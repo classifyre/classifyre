@@ -1,13 +1,25 @@
-import { formatDistanceToNow } from "date-fns";
-import { de } from "date-fns/locale";
+import { formatDistanceToNow, type Locale as DateFnsLocale } from "date-fns";
+import { de, enUS, es, fr, it, pl, sv } from "date-fns/locale";
 
-export type DateLanguage = "ENGLISH" | "GERMAN";
+import { languageIntlTag, type ResolvedLanguage } from "./locale-detection";
+
+export type DateLanguage = ResolvedLanguage;
 export type DateTimeFormatPreference = "TWELVE_HOUR" | "TWENTY_FOUR_HOUR";
 
 export type DateFormattingPreferences = {
   language: DateLanguage;
   timezone: string;
   timeFormat: DateTimeFormatPreference;
+};
+
+const DATE_FNS_LOCALES: Record<DateLanguage, DateFnsLocale> = {
+  ENGLISH: enUS,
+  GERMAN: de,
+  SPANISH: es,
+  ITALIAN: it,
+  FRENCH: fr,
+  SWEDISH: sv,
+  POLISH: pl,
 };
 
 const DEFAULT_DATE_PREFERENCES: DateFormattingPreferences = {
@@ -31,16 +43,6 @@ export function getUserTimezone(): string {
   }
 }
 
-function getLocaleForLanguage(language: DateLanguage): string {
-  switch (language) {
-    case "GERMAN":
-      return "de-DE";
-    case "ENGLISH":
-    default:
-      return "en-US";
-  }
-}
-
 function is12Hour(timeFormat: DateTimeFormatPreference): boolean {
   return timeFormat !== "TWENTY_FOUR_HOUR";
 }
@@ -51,7 +53,7 @@ function getActiveTimezone(): string {
 }
 
 function getActiveLocale(): string {
-  return getLocaleForLanguage(datePreferences.language);
+  return languageIntlTag(datePreferences.language);
 }
 
 function toDate(value: Date | string | null | undefined): Date | null {
@@ -168,7 +170,7 @@ export function formatRelative(value?: Date | string | null): string {
   if (!d) return "—";
   return formatDistanceToNow(d, {
     addSuffix: true,
-    locale: datePreferences.language === "GERMAN" ? de : undefined,
+    locale: DATE_FNS_LOCALES[datePreferences.language],
   });
 }
 
@@ -195,6 +197,21 @@ export function formatLogTimestamp(iso?: string | null): string {
   } catch {
     return "--:--:--";
   }
+}
+
+/** An hour for a short label: "3" + "pm" on the 12-hour clock, else "15:00". */
+export function clockHour(
+  hour: number,
+  minute: number,
+): { hour: string; suffix: string } {
+  if (is12Hour(datePreferences.timeFormat)) {
+    return {
+      hour: String(hour % 12 || 12),
+      suffix: hour >= 12 ? "pm" : "am",
+    };
+  }
+  const two = (value: number) => String(value).padStart(2, "0");
+  return { hour: `${two(hour)}:${two(minute)}`, suffix: "" };
 }
 
 /**

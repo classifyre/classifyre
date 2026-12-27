@@ -25605,7 +25605,12 @@
             "enum": [
               "AUTOMATIC",
               "ENGLISH",
-              "GERMAN"
+              "GERMAN",
+              "SPANISH",
+              "ITALIAN",
+              "FRENCH",
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -25675,7 +25680,12 @@
             "enum": [
               "AUTOMATIC",
               "ENGLISH",
-              "GERMAN"
+              "GERMAN",
+              "SPANISH",
+              "ITALIAN",
+              "FRENCH",
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -25718,7 +25728,12 @@
             "enum": [
               "AUTOMATIC",
               "ENGLISH",
-              "GERMAN"
+              "GERMAN",
+              "SPANISH",
+              "ITALIAN",
+              "FRENCH",
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -37679,7 +37694,12 @@
             "description": "A `choice` field: its values, the first the default.",
             "example": [
               "en",
-              "de"
+              "de",
+              "es",
+              "it",
+              "fr",
+              "sv",
+              "pl"
             ],
             "type": "array",
             "items": {

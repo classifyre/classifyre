@@ -1,6 +1,7 @@
 import { SourceIcon } from "@workspace/ui/components/source-icon";
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   DemoFrame,
@@ -22,61 +23,22 @@ const SOURCES = [
 
 const FINDINGS = [
   {
-    what: "IBAN",
     where: "crm.customers.iban",
     score: 0.99,
-    why: {
-      en: "Valid checksum in 4,211 of 4,215 rows",
-      de: "Gültige Prüfsumme in 4.211 von 4.215 Zeilen",
-    },
   },
   {
-    what: "AWS access key",
     where: "wiki / Deploy notes",
     score: 0.96,
-    why: {
-      en: "Key and secret on the same page",
-      de: "Schlüssel und Secret auf derselben Seite",
-    },
   },
   {
-    what: { en: "National ID", de: "AT SVNR" },
     where: "exports/2026-10.parquet",
     score: 0.93,
-    why: {
-      en: "Check digit valid, column named national_id",
-      de: "Prüfziffer gültig, Spalte heißt svnr",
-    },
   },
   {
-    what: "Email",
     where: "crm.tickets.body",
     score: 0.81,
-    why: {
-      en: "Addresses in free text, 312 tickets",
-      de: "Adressen im Freitext, 312 Tickets",
-    },
   },
 ] as const;
-
-const L = {
-  en: {
-    title: "Scan · 3 sources",
-    scanning: "Scanning",
-    done: "Scanned",
-    findings: "Findings, ranked",
-    classified:
-      "crm.customers.iban classified as Personal · masked from the next query",
-  },
-  de: {
-    title: "Scan · 3 Quellen",
-    scanning: "Scannt",
-    done: "Gescannt",
-    findings: "Funde, gewichtet",
-    classified:
-      "crm.customers.iban als personenbezogen klassifiziert · ab der nächsten Abfrage maskiert",
-  },
-} as const;
 
 const SCAN_AT = 300;
 const SCAN_MS = 1700;
@@ -92,7 +54,7 @@ export function DiscoverDemo({
 }) {
   const timeline = useTimeline(7000);
   const { t } = timeline;
-  const l = L[locale];
+  const l = getDemos(locale).discoverDemo;
 
   return (
     <DemoFrame
@@ -139,14 +101,9 @@ export function DiscoverDemo({
           {FINDINGS.map((f, i) => {
             const show = step(t, FINDINGS_AT + i * 650, 300);
             const top = i === 0 && t >= CLASSIFY_AT;
-            const what = typeof f.what === "string" ? f.what : f.what[locale];
             return (
               <li
-                key={
-                  typeof f.what === "string"
-                    ? f.what
-                    : `${f.what.en}/${f.what.de}`
-                }
+                key={f.where}
                 className={cn(
                   "grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 border-b border-[#0a0a0a]/10 py-2 sm:grid-cols-[7rem_1fr_6.5rem]",
                   top && "bg-accent/40",
@@ -156,9 +113,9 @@ export function DiscoverDemo({
                   transform: `translateY(${(1 - show) * 8}px)`,
                 }}
               >
-                <span className="text-[13px] font-semibold">{what}</span>
+                <span className="text-[13px] font-semibold">{l.what[i]}</span>
                 <span className="order-3 col-span-2 font-mono text-[11px] text-[#0a0a0a]/60 sm:order-none sm:col-span-1">
-                  {f.where} · {f.why[locale]}
+                  {f.where} · {l.why[i]}
                 </span>
                 <span className="flex items-center gap-2 justify-self-end">
                   <span className="h-1.5 w-12 bg-[#0a0a0a]/10">

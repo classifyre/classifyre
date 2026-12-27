@@ -1,3 +1,4 @@
+import type { Locale } from "@site/src/lib/locale";
 import Layout from "@theme/Layout";
 
 import { getTopic, topicPath, type TopicId } from "@site/src/content/topics";
@@ -8,7 +9,7 @@ import { ogImage } from "@site/src/lib/og-image";
 type Props = {
   topicMeta: {
     topicId: TopicId;
-    locale: "en" | "de";
+    locale: Locale;
   };
 };
 
@@ -16,8 +17,6 @@ export default function TopicRoutePage({ topicMeta }: Props) {
   const { topicId, locale } = topicMeta;
   const topic = getTopic(locale, topicId);
 
-  const enPath = topicPath("en", topicId);
-  const dePath = topicPath("de", topicId);
   const img = ogImage(locale, topicId, topic.metaTitle);
 
   return (
@@ -25,8 +24,7 @@ export default function TopicRoutePage({ topicMeta }: Props) {
       <MarketingHead
         title={`${topic.metaTitle} | Classifyre`}
         description={topic.metaDescription}
-        enPath={enPath}
-        dePath={dePath}
+        path={topicPath("en", topicId)}
         locale={locale}
         keywords={topic.keywords}
         ogImagePath={img.url}

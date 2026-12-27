@@ -123,7 +123,7 @@ BI wünscht sich eine einheitliche **Customer-360-Sicht**. Hängt Governance nur
 
 - **Sieben Quellen in einem Katalog:** PostgreSQL, S3-kompatibler Speicher, Iceberg, DuckLake, Azure Blob, Python-API-Konnektor und Live-Databricks.
 - **Dieselben Masken für denselben Spaltentyp in jedem System:** Kundennamen und E-Mail-Adressen erhalten überall identische Pseudonymisierungsregeln.
-- **Der zertifizierte Datensatz `Unified lakehouse customer 360`:** eine Zeile je Kunde über vier verschiedene Speicherformate (`PostgreSQL`, `Iceberg`, `Delta auf S3` und `DuckLake`), mit maskierten Namen und gehashten E-Mails für BI.
+- **Der zertifizierte Datensatz `Unified lakehouse customer 360`** (inzwischen ersetzt durch [Datenprodukte](/de/data-products/), siehe die [Dokumentation zu Datenprodukten](https://docs.classifyre.com/data-products/)): eine Zeile je Kunde über vier verschiedene Speicherformate (`PostgreSQL`, `Iceberg`, `Delta auf S3` und `DuckLake`), mit maskierten Namen und gehashten E-Mails für BI.
 
 <WorkspaceScreen
   locale="de"
@@ -141,15 +141,16 @@ SELECT
   c.full_name,
   c.email,
   c.country,
-  coalesce(o.orders, 0)         AS orders,
-  coalesce(o.spent_eur, 0)      AS spent_eur,
-  coalesce(p.products, 0)       AS distinct_products,
-  coalesce(w.web_visits, 0)     AS web_visits,
+  coalesce(o.orders, 0)       AS orders,
+  coalesce(o.spent_eur, 0)    AS spent_eur,
+  coalesce(p.products, 0)     AS distinct_products,
+  coalesce(w.web_visits, 0)   AS web_visits,
   coalesce(m.newsletter, false) AS newsletter_opt_in
 FROM shop.customers c
 LEFT JOIN (
   SELECT customer_id, count(*) AS orders, sum(total_eur) AS spent_eur
-  FROM shop.orders GROUP BY 1
+  FROM shop.orders
+  GROUP BY 1
 ) o ON o.customer_id = c.customer_id
 LEFT JOIN (
   SELECT so.customer_id, count(DISTINCT oi.product) AS products
@@ -159,12 +160,14 @@ LEFT JOIN (
 ) p ON p.customer_id = c.customer_id
 LEFT JOIN (
   SELECT customer_id, count(*) AS web_visits
-  FROM object_storage_s3_delta.web_sessions GROUP BY 1
+  FROM object_storage_s3_delta.web_sessions
+  GROUP BY 1
 ) w ON w.customer_id = c.customer_id
 LEFT JOIN (
   SELECT customer_id, bool_or(granted) AS newsletter
   FROM marketing_ducklake.consents
-  WHERE purpose = 'newsletter' GROUP BY 1
+  WHERE purpose = 'newsletter'
+  GROUP BY 1
 ) m ON m.customer_id = c.customer_id;
 ```
 

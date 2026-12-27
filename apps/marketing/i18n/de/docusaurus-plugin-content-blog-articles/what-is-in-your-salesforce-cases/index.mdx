@@ -103,7 +103,7 @@ Geheimnisse. In unseren 218 Fällen fand es beide AWS-Schlüssel und einige
 US-Sozialversicherungsnummern. Eine Analystin sieht, was gefunden wurde, aber nicht die
 Werte:
 
-![Kritische Funde in Salesforce-Fällen, darunter AWS-Schlüssel, US-Sozialversicherungsnummern und Codes für Bankwechsel; für die Analystin ist jeder Wert verborgen](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+![Kritische Befunde in Salesforce-Fällen, darunter AWS-Schlüssel, US-Sozialversicherungsnummern und Codes für Bankwechsel; für die Analystin ist jeder Wert verborgen](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
 
 ## 2. Den Zugang jeder App prüfen
 
@@ -137,7 +137,7 @@ konnte die Analystin alle 60 Codes lesen. Nachdem der Data Owner die Stufe auf
 
 ![Dieselbe Abfrage derselben Analystin: lesbare Codes für Bankwechsel vor der Einstufung des Detektors als Sensibel, danach in jeder Zeile vier Sternchen](/blog/assets/images/salesforce-codes-before-and-after.webp)
 
-Auch andere Detektoren können eine Stufe erhalten. Was sie schützt, hängt vom Fund ab:
+Auch andere Detektoren können eine Stufe erhalten. Was sie schützt, hängt vom Befund ab:
 
 | Detektor | Was seine Stufe schützt |
 | --- | --- |
@@ -154,10 +154,10 @@ keine umbenannte Spalte den Schutz dort aufheben.
 Der Data Owner kann diese Stufe erhöhen. Um sie zu senken, braucht man jedoch
 unmaskierten Zugriff auf den gesamten Workspace. Danach hat die Data Stewardin den
 Zugriff auf die Spalte **beschränkt**. Jetzt sehen nur noch Owner und Data Stewards die
-Codes, nicht einmal der Mandanten-Admin. Das ist wichtig: Werden die Funde eines
+Codes, nicht einmal der Mandanten-Admin. Das ist wichtig: Werden die Befunde eines
 Detektors als erledigt markiert, kann die davon abgeleitete Stufe wegfallen. Die
 Einstellung eines Data Stewards bleibt bestehen. Wie Sie Stufen und Spalten festlegen, erklärt
-die [Anleitung für eigene Detektoren (auf
+die [Anleitung für Custom-Detektoren (auf
 Englisch)](https://docs.classifyre.com/detectors/custom-detectors/).
 
 ## 4. Auch die Kopien schützen

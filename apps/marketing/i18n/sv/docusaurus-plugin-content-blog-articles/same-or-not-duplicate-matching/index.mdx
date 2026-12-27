@@ -1,0 +1,292 @@
+---
+slug: /same-or-not-duplicate-matching
+title: "Samma eller inte? Så väger dubblettmatchning bevisen"
+description: "Dubblettmatchning förklarad med vanliga ord. Hur två dokument jämförs värde för värde, vad en vikt är och hur poängen räknas ut, vad de två gränserna avgör, hur du trimmar bort bruset en ändring i taget och vad du gör med en matchning som visar sig vara viktig, visat på en påhittad firmas delade filyta."
+date: 2026-10-23T00:00:00.000Z
+tags:
+  - dubbletter
+  - matchning
+  - vikter
+  - datakvalitet
+  - utredningar
+  - förklaring
+image: /blog/assets/images/same-or-not-duplicate-matching.jpg
+keywords:
+  - dubbletthantering förklarat
+  - viktad matchning
+  - matchningspoäng
+  - hitta dubbletter automatiskt
+  - tröskelvärde för matchning
+  - entity resolution grunder
+  - dubbla leverantörsfakturor
+  - hitta standardtext i dokument
+  - ställa in deduplicering
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Värden, vikter och två gränser med vanliga ord, bruset bortrimmat i en riktig arbetsyta och två leverantörsfakturor som betalas till ett och samma bankkonto."
+  twitterDescription: "Vad en vikt är, vad de två gränserna avgör och hur en viktig matchning går från en poäng till ett ärende."
+  tags: ["dubbletter", "matchning", "vikter", "datakvalitet"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/same-or-not-duplicate-matching.jpg"
+  eyebrow="Förklaring"
+  title="Samma eller inte? Så väger dubblettmatchning bevisen"
+  description="Hur två dokument jämförs, vad en vikt är, vad de två gränserna avgör och vad du gör med en matchning som spelar roll."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Samma eller inte? Så väger dubblettmatchning bevisen"
+  description="Dubblettmatchning förklarad med vanliga ord. Hur två dokument jämförs värde för värde, vad en vikt är och hur poängen räknas ut, vad de två gränserna avgör, hur du trimmar bort bruset en ändring i taget och vad du gör med en matchning som visar sig vara viktig, visat på en påhittad firmas delade filyta."
+  path="/sv/blog/articles/same-or-not-duplicate-matching"
+  datePublished="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={[
+    "Dubbletthantering",
+    "Viktad matchning",
+    "Tröskelvärden för matchning",
+    "Standardtext",
+    "Datakvalitet",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Samma eller inte? Så väger dubblettmatchning bevisen"
+  path="/sv/blog/articles/same-or-not-duplicate-matching/"
+  tags={["dubbletter", "matchning", "vikter", "datakvalitet", "förklaring"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/YAx7i_Yr63w"
+  title="Samma eller inte? Så väger dubblettmatchning bevisen"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Två fakturor för samma jobb. Två avfuktare, en torkfläkt, nio dagar. Den ena på 612,00
+pund, den andra på 598,50, med en dags mellanrum. Olika namn högst upp: Wexcombe Drying
+Hire Ltd och Wexcomb Dry Hire Ltd. Samma bankkonto längst ner.
+
+![Två fakturor på ett svart bord, leverantörsnamnen och raderna med bankkontot överstrukna i limegrönt, med lapparna two names och one bank account, och en stämpel: same or not?](/blog/assets/images/two-invoices-one-bank-account.webp)
+
+En leverantör som fakturerar två gånger, eller två leverantörer? Innan någon ens kan
+ställa frågan måste något märka att de två hör ihop. Det här inlägget handlar om hur en
+maskin avgör att två dokument är samma sak, hur du ställer in den och vad du gör när den
+har rätt.
+
+<Alert>
+  <AlertTitle>Vad som är påhittat och vad som är på riktigt</AlertTitle>
+  <AlertDescription>
+    Firman Hollowmere Restoration, dess kunder och leverantörer, deras medarbetare,
+    bankkonton och telefonnummer är påhittade. Matchningen och varje siffra som citeras
+    här är riktiga: det är arbetsytans egna svar den 23 oktober 2026. Bilderna kommer
+    från en kort film som vi gjorde till inlägget. De limegröna ramarna och lapparna på
+    skärmbilderna är våra.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Uppdaterad i december 2026</AlertTitle>
+  <AlertDescription>
+    När det här skrevs väntade osäkra matchningar i en granskningskö. Den kön är borta:
+    Classifyre hittar dubbletter på egen hand efter varje skanning, och poängen avgör.
+    Vad som jämförs, vikterna och poängen är desamma. Hur strikt det ska vara ställer du
+    in under Inställningar → Dubbletter. Filmen och några av bilderna visar fortfarande
+    de tidigare skärmarna.
+  </AlertDescription>
+</Alert>
+
+## Vad en maskin jämför
+
+En maskin läser inte de två fakturorna på samma sätt som du. Detektorer plockar ut
+värdena i dem: namn, datum, telefonnummer, bankkonton. Sedan jämförs de två listorna.
+
+Ett värde som finns i båda dokumenten är en tråd mellan dem. Ett värde som bara finns i
+det ena är en lös ände. Värdena städas innan de jämförs (små bokstäver, hopslagna
+mellanslag, bara siffrorna i ett telefonnummer), så `020 7946 0588` och `02079460588` är
+samma värde. ”Orrin Fairweather” och ”Oren Fairwether” är det inte: de stavas olika och är
+därför olika värden.
+
+![Värdena från båda fakturorna i två kolumner, limegröna trådar mellan telefonnumret, bankkontot och de nio dagarna, lösa ändar på resten](/blog/assets/images/values-threads-and-loose-ends.webp)
+
+## Vikter, med vanliga ord
+
+Alla trådar är inte lika mycket värda. Två brev där det står ”nio dagar” säger dig
+ingenting. Två fakturor som betalas till samma bankkonto säger mycket. Därför har varje
+sorts värde en vikt. Så här ser standardvikterna ut, och alla går att ändra:
+
+| När det här är gemensamt… | väger det |
+| --- | --- |
+| datum, ort, organisation, allt som inte står här | 1 |
+| namn | 2 |
+| adress | 3 |
+| telefonnummer | 4 |
+| e-postadress | 5 |
+| bankkonto (IBAN), kortnummer, pass | 6 |
+
+Poängen är hur stor andel av all den vikten, på båda sidorna, som hittade en motsvarighet.
+För de två fakturorna, med standardvikterna:
+
+| Sort | Vikt | Värden (den ena + den andra) | Räknas med | Matchade |
+| --- | --- | --- | --- | --- |
+| Bankkonto | 6 | 1 + 1 | 12 | 12 |
+| Telefon | 4 | 1 + 1 | 8 | 8 |
+| Datum | 1 | 3 + 3 | 6 | 2 |
+| Namn | 2 | 2 + 1 | 6 | 0 |
+| Företag | 1 | 1 + 2 | 3 | 0 |
+| **Totalt** | | | **35** | **22** |
+
+22 ÷ 35 = **0,63**. Personnamnen och företagsnamnen drar ner poängen: de räknas med men
+hittade ingen motsvarighet.
+
+![Räkneexemplet på papper: en balansvåg, stegen med vikter och tabellen som slutar med att 22 delat med 35 är 0.63, med stämpeln how much of the evidence agrees](/blog/assets/images/match-weight-worked-example.webp)
+
+Poängen är alltså inte hur lika två filer känns. Den är hur stor del av bevisen som stämmer
+överens. Det är också därför en kort post med två matchande värden kan få högre poäng än en
+lång rapport som har tjugo värden av fyrahundra gemensamma: det är faktiskt mer sannolikt
+att den korta posten är samma sak.
+
+## Den andra motorn: upprepad text
+
+Värden fångar ett kontonummer. De missar ett stycke som har skrivits två gånger. För det
+finns en andra motor som gör om text till listor med tal som placerar den efter betydelse.
+[Vår förklaring av vektorer](/sv/blog/articles/search-by-meaning/) (och
+[filmen](https://www.youtube.com/watch?v=25SHwzepPKE)) visar hur.
+
+Här har den en enda uppgift: den upptäcker samma avsnitt i mer än ett dokument. Det kan
+vara ett brev som någon har kopierat, eller ett brevhuvud, en sidfot, en mall. Den andra
+sorten är standardtext, inte bevis, och om dina filer är fulla av den kan du stänga av motorn.
+
+## Två gränser
+
+Två gränser avgör vad som händer med en poäng:
+
+| Under den nedre gränsen | Mellan gränserna | Över den övre gränsen |
+| --- | --- | --- |
+| Sorteras bort | Besläktade: visas som att de har gemensamma värden | En dubblett: behandlas som samma sak |
+
+Som standard går gränserna vid 0,30 och 0,60. De två fakturorna, på 0,63, hamnar precis över
+den övre: samma sak. I inställningarna väljer du **Strikt** (Strict), **Balanserad**
+(Balanced) eller **Generös** (Loose) i stället för siffror. Siffrorna finns under Avancerat.
+
+## Trimma bort bruset, en ändring i taget
+
+Firmans delade filyta hade 146 matchade par i Classifyre efter skanningen, varav 100 över
+den övre gränsen. Många var brus: 38 par bestod av firmans egna fakturor, till sex olika
+kunder.
+
+**1. Firmans egna värden.** Ett sådant par fick 0,86. Olika kunder, olika jobb. Det
+gemensamma var firmans eget bankkonto, telefonnummer, adress och betalningsvillkor, som
+vart och ett fanns i åtta eller nio dokument. Samma fyra hade skapat 25 andra par. När du
+lägger till de fyra värdena under **Ignorera det här** (Ignore these) i inställningarna
+försvinner de, och bara de: firmans eget bankkonto slutar matcha, men en leverantörs
+bankkonto på två fakturor gör det fortfarande.
+
+**2. Sidfoten.** Efter omräkningen var värdena borta, och kvar fanns själva sidfoten på
+fakturorna: motorn för upprepad text hade hittat samma avsnitt i åtta fakturor. Den ena
+motorn säger vad som matchade, den andra säger att det var standardtext. På en filyta som den
+här kan **Upprepad text** (Repeated text) stängas av.
+
+**3. Vikter.** Vi provade att sätta datum till noll. Sju par som inte hade något mer
+gemensamt än ett ortnamn hoppade upp till perfekta 1,00. Noll betyder inte ”bortse från
+ett datum när det inte stämmer”. Det betyder att datumet inte finns, och då försvinner
+även det som talade emot:
+
+| Ett gemensamt ortnamn, tre datum på varje sida, inget gemensamt | Poäng |
+| --- | --- |
+| Datum på 1 | 2 ÷ 8 = 0,25 |
+| Datum på 0 | 2 ÷ 2 = 1,00 |
+
+Datum fick gå tillbaka till 1. I stället sänktes namn från 2 till 1: en underskrift sätter
+samma namn på varje brev. Paren som matchade enbart på ett namn gick från 23 med ett
+genomsnitt på 0,65 till 21 på 0,58.
+
+![Inställningsskärmen med datum satt till 0 och en panel som räknar igenom ett par: 0.25 med datum på 1, 1.00 med datum på 0](/blog/assets/images/dates-at-zero-worked-example.webp)
+
+**4. Gränserna.** Besläktade från 0,40, dubblett från 0,85, sparat. Inget under 0,40
+behålls längre. De två fakturorna från början, nu på 0,71, räknas inte längre som en och
+samma sak. De är två dokument med ett gemensamt bankkonto, och det är precis det som är
+intressant med dem.
+
+| | Matchade par | Dubbletter |
+| --- | --- | --- |
+| Efter skanningen, standardgränser | 146 | 100 |
+| Efter de fyra stegen | 141 | 36 |
+
+## Så läser du ett par
+
+Leverantörsparet, efter justeringen, läst uppifrån:
+
+- **Matchningsvikt** (Match weight), 0,71: andelen av de viktade bevisen som matchade.
+- **Grönt och rött**: gröna värden finns på båda sidorna, röda bara på den ena.
+- **Därför blev poängen** (Why it scored): en stapel per sorts värde. Staplarna summeras till
+  siffran ovanför, och inget göms i en sammanvägning. Det är bankkontot (+0,39) och
+  telefonnumret (+0,26) som bär upp poängen, medan namnen drar ner den.
+- **Länkade dokument**: en ansökan om en ny leverantör matchar båda, med 0,77 och 0,67.
+- **Värdena bakom matchningen** (The values behind this match): varje sort, dess vikt, vad
+  den bidrog med och de gemensamma värdena.
+
+![Därför blev poängen 0.71: staplarna för bankkontot och telefonnumret bär upp den, namn och företag drar ner den, och bredvid syns ansökan om den nya leverantören, länkad till båda fakturorna](/blog/assets/images/classifyre-why-it-scored.webp)
+
+Var finns bankkontot annars? En träff visar under **Finns även här** (Where else found) var
+dess värde också förekommer: här i fyra dokument. Ett av dem är listan över godkända
+leverantörer, där kontot har tillhört leverantör S-007, Wexcombe Drying Hire Ltd, sedan den
+2 november 2022. Den ”nya” leverantören får alltså betalt till en gammal leverantörs konto,
+och båda har fakturerat för samma maskiner, samma nio dagar och samma jobb.
+
+![Här förekommer värdet också: bankkontot i fyra dokument, bland dem listan över godkända leverantörer](/blog/assets/images/classifyre-where-else-supplier-list.webp)
+
+## Vart matchningen tar vägen
+
+Öppna en av fakturorna: bland dess kopplingar finns den andra och ansökan om den nya
+leverantören, och varje rad säger vad som är gemensamt. Därifrån går de in i ett ärende. Det
+här innehöll 3 dokument och deras 23 träffar. För par över den övre gränsen letar ärendet
+själv: det föreslår kopiorna av sina bevis.
+
+För att fortsätta hålla uppsikt sparar du bankkontot och telefonnumret som en bevakning. Den
+dagen hade den åtta matchningar (båda värdena i vart och ett av fyra dokument). Nästa faktura
+som innehåller dem hamnar där.
+
+![En bevakning: värden som är bankkontot eller telefonnumret, åtta matchningar](/blog/assets/images/classifyre-inquiry-watches-values.webp)
+
+## Det här gör det inte
+
+- **Det slår inte ihop något och raderar inget.** Det visar att det finns två. Dina filer
+  förblir som de är.
+- **Det kan inte tala om varför det finns två leverantörsposter**: ett misstag, ett namnbyte
+  eller något annat. Det är det ärendet är till för.
+- **Det väger det du har bett det väga.** Vikterna är dina. Standardvärdena är en början,
+  inte ett svar om just dina data.
+
+## Två vanor
+
+Läs de gemensamma värdena före poängen. Ändra en sak i taget och se vad som händer.
+
+Hur det fungerar och vad du kan ställa in står i dokumentationen:
+[docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/same-or-not-duplicate-matching"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

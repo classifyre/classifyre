@@ -1,3 +1,4 @@
+import { LETTERS } from "@site/src/components/poster/factory";
 import { BoxGeometry, CylinderGeometry, PlaneGeometry } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -35,8 +36,8 @@ export async function createLaptop(
   options: MachineOptions,
 ) {
   await Promise.all([
-    document.fonts.load(`600 40px ${SANS}`),
-    document.fonts.load(`500 40px ${MONO}`),
+    document.fonts.load(`600 40px ${SANS}`, LETTERS),
+    document.fonts.load(`500 40px ${MONO}`, LETTERS),
   ]);
   return createMachine(canvas, options, (hall) => {
     const { steel, plate, dull, enamel, glow, off, put, face, group } = hall;

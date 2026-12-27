@@ -4,6 +4,8 @@ import { Check, Globe } from "lucide-react";
 
 import { translate } from "@site/src/i18n-data";
 import {
+  LOCALE_INFO,
+  LOCALES,
   stripLocalePrefix,
   withLocalePrefix,
   writeLocaleCookie,
@@ -15,8 +17,8 @@ import {
  *
  * Derives active locale from the URL pathname (`stripLocalePrefix`) rather than
  * trusting `i18n.currentLocale` alone — so switching languages always resets
- * `NEXT_LOCALE` and navigates cleanly to the paired EN/DE route (including
- * asymmetric topic slugs).
+ * `NEXT_LOCALE` and navigates cleanly to the same page in that language (topic
+ * slugs differ).
  */
 export default function TopicLocaleSwitcherNavbarItem({
   mobile,
@@ -59,10 +61,7 @@ export default function TopicLocaleSwitcherNavbarItem({
     window.location.assign(`${normalized}${search}${hash}`);
   };
 
-  const options: Array<{ id: Locale; label: string }> = [
-    { id: "en", label: translate(activeLocale, "chrome.englishName") },
-    { id: "de", label: translate(activeLocale, "chrome.germanName") },
-  ];
+  const options = LOCALES.map((id) => ({ id, label: LOCALE_INFO[id].name }));
 
   if (mobile) {
     return (
@@ -71,7 +70,7 @@ export default function TopicLocaleSwitcherNavbarItem({
           <Globe className="size-3.5" aria-hidden="true" />
           {translate(activeLocale, "chrome.language")}
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {options.map((opt) => (
             <button
               key={opt.id}

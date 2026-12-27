@@ -1,0 +1,389 @@
+{
+  "microsoft-purview-alternative": {
+    "label": "Före och efter den 12 november 2027",
+    "sceneLabel": "En balk med en lampa över fem system. Microsoft Purview lyser på alla fram till den 12 november 2027. Därefter är bara Microsoft 365 upplyst. Classifyre lyser upp de fyra databaserna och CRM-systemen igen.",
+    "systems": {
+      "0": {
+        "name": "Microsoft 365"
+      },
+      "1": {
+        "name": "SQL Server"
+      },
+      "2": {
+        "name": "Dynamics"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview",
+        "short": "Purview i dag",
+        "reach": {
+          "0": {
+            "say": "Efterlevnad"
+          },
+          "1": {
+            "say": "Katalog"
+          },
+          "2": {
+            "say": "Katalog"
+          },
+          "3": {
+            "say": "Katalog"
+          },
+          "4": {
+            "say": "Katalog"
+          }
+        },
+        "say": "I dag listar Purview dina databaser i Unified Catalog och Data Map och skyddar e-post och dokument i Microsoft 365."
+      },
+      "1": {
+        "name": "Efter 12 nov. 2027",
+        "reach": {
+          "0": {
+            "say": "Blir kvar"
+          }
+        },
+        "say": "Data Governance avvecklas. Security och Compliance för Microsoft 365 blir kvar. För resten är Fabric den väg som Microsoft själva anvisar."
+      },
+      "2": {
+        "name": "Classifyre",
+        "short": "Med Classifyre",
+        "reach": {
+          "0": {
+            "say": "Skanning"
+          },
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Classifyre tar databaserna och CRM-systemen där de är och maskerar dem i varje fråga. Behåll Purview för e-post och dokument."
+      }
+    }
+  },
+  "datahub-openmetadata-comparison": {
+    "label": "Vad får du från varje verktyg?",
+    "sceneLabel": "En balk med en lampa över fem system. DataHub ger metadata och lineage för alla, OpenMetadata lägger till tester av datakvalitet, Classifyre ger maskerade rader.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "PostgreSQL"
+      },
+      "2": {
+        "name": "Databricks"
+      },
+      "3": {
+        "name": "SQL Server"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "DataHub",
+        "reach": {
+          "0": {
+            "say": "Metadata"
+          },
+          "1": {
+            "say": "Metadata"
+          },
+          "2": {
+            "say": "Metadata"
+          },
+          "3": {
+            "say": "Metadata"
+          },
+          "4": {
+            "say": "Metadata"
+          }
+        },
+        "say": "En karta över dina data: vad som finns, vem som äger det, vart det flödar. Har flest konnektorer av de tre. Raderna är inte med."
+      },
+      "1": {
+        "name": "OpenMetadata",
+        "reach": {
+          "0": {
+            "say": "Metadata, tester"
+          },
+          "1": {
+            "say": "Metadata, tester"
+          },
+          "2": {
+            "say": "Metadata, tester"
+          },
+          "3": {
+            "say": "Metadata, tester"
+          },
+          "4": {
+            "say": "Metadata, tester"
+          }
+        },
+        "say": "Också en karta, med inbyggda tester av datakvalitet och taggar för personuppgifter. Frågorna går fortfarande vid sidan av."
+      },
+      "2": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Maskerade rader"
+          },
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Du får själva raderna, med personuppgifter maskerade, i SQL, BI-verktyg och AI-assistenter. Har färre konnektorer än de två katalogerna."
+      }
+    }
+  },
+  "delta-sharing-alternative": {
+    "label": "Vad når den andra sidan?",
+    "sceneLabel": "En balk med en lampa över fem system. Delta Sharing delar ut hela filer från Delta-tabeller. Classifyre lämnar ut maskerade rader från alla fem. Tillsammans läser Classifyre delningen som källa.",
+    "systems": {
+      "0": {
+        "name": "Delta-tabeller"
+      },
+      "1": {
+        "name": "Iceberg"
+      },
+      "2": {
+        "name": "Parquet på S3"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Delta Sharing",
+        "reach": {
+          "0": {
+            "say": "Hela filer"
+          },
+          "1": {
+            "say": "Bara Unity"
+          }
+        },
+        "say": "Partnern laddar ner tabellens filer direkt från lagringen. Starkt för terabyte och Spark. Protokollet har varken maskering eller radfilter."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Maskerade rader"
+          },
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Partnern frågar i SQL eller ett BI-verktyg och får ett svar: bara sina egna rader, med namnen maskerade. Inte gjort för att flytta terabyte."
+      },
+      "2": {
+        "name": "Båda tillsammans",
+        "reach": {
+          "0": {
+            "say": "Delat, maskerat"
+          },
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Delar någon Delta-tabeller med dig? Classifyre läser delningen som källa, hittar personuppgifterna i den och maskerar dem för dina team."
+      }
+    }
+  },
+  "immuta-alternative": {
+    "label": "Var gäller reglerna?",
+    "sceneLabel": "En balk med en lampa över fem system. Immuta arbetar inne i Snowflake och Databricks och delvis på andra ställen. Classifyre arbetar framför alla fem.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "Databricks"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Oracle"
+      },
+      "4": {
+        "name": "Filer på S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Immuta",
+        "reach": {
+          "0": {
+            "say": "Inbyggd policy"
+          },
+          "1": {
+            "say": "Inbyggd policy"
+          },
+          "2": {
+            "say": "Delvis"
+          },
+          "3": {
+            "say": "Delvis"
+          },
+          "4": {
+            "say": "Delvis"
+          }
+        },
+        "say": "Immuta skriver in dina policyer i själva datalagret, så de gäller även i dess egna notebooks och konsoler. Det är en kommersiell produkt."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Maskerade rader"
+          },
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Classifyre står framför alla och maskerar det som läses den vägen. Den som loggar in direkt i Snowflake följer Snowflakes regler."
+      }
+    }
+  },
+  "unity-catalog-alternative": {
+    "label": "Vilken del av dina data?",
+    "sceneLabel": "En balk med en lampa över fem saker. Unity Catalog lyser på tabeller och notebooks i Databricks och delvis på systemen utanför. Classifyre lyser på tabeller, databaser, CRM och filer, men inte på notebooks. Tillsammans är alla fem upplysta.",
+    "systems": {
+      "0": {
+        "name": "Notebooks"
+      },
+      "1": {
+        "name": "Delta-tabeller"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Salesforce"
+      },
+      "4": {
+        "name": "Filer på S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Unity Catalog",
+        "reach": {
+          "0": {
+            "say": "Inbyggt"
+          },
+          "1": {
+            "say": "Inbyggt"
+          },
+          "2": {
+            "say": "Federerat"
+          },
+          "3": {
+            "say": "Delvis"
+          },
+          "4": {
+            "say": "Volymer"
+          }
+        },
+        "say": "I Databricks är inget närmare arbetet: tabeller, notebooks, Spark och modeller följer dess regler."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "1": {
+            "say": "Maskerade rader"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Classifyre täcker även det som ligger bredvid Databricks, på dina egna servrar. Det styr inte notebooks eller Spark-jobb."
+      },
+      "2": {
+        "name": "Sida vid sida",
+        "reach": {
+          "0": {
+            "say": "Unity Catalog"
+          },
+          "1": {
+            "say": "Valfritt"
+          },
+          "2": {
+            "say": "Maskerade rader"
+          },
+          "3": {
+            "say": "Maskerade rader"
+          },
+          "4": {
+            "say": "Maskerade rader"
+          }
+        },
+        "say": "Många team behöver båda: Unity Catalog för dem som bygger i Databricks, Classifyre för alla som läser från flera system."
+      }
+    }
+  }
+}

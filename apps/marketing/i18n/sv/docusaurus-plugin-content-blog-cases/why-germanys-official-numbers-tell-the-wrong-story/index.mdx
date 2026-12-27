@@ -1,0 +1,338 @@
+---
+slug: /why-germanys-official-numbers-tell-the-wrong-story
+title: "Därför berättar Tysklands officiella siffror gång på gång fel historia"
+description: "Varje siffra är rätt, och ändå är historien fel. Vi samlade verkliga data från Destatis, BKA och EU i ett och samma system och letade efter ställen där en sann siffra säger något falskt. Vi hittade sex."
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - utredningar
+  - officiell-statistik
+  - datakvalitet
+  - ordlista
+  - entiteter
+image: /blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg
+keywords:
+  - officiell statistik
+  - Destatis
+  - folkräkning Tyskland 2022
+  - vilseledande statistik
+  - brottsstatistik ranking
+  - fallgropar i statistik per invånare
+  - tidig varning ekonomi
+  - verksamhetsordlista
+  - entity resolution
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Varje siffra är rätt, och ändå är historien fel. Sex ställen där en sann siffra säger något falskt, hittade i verkliga data från Destatis, BKA och EU."
+  twitterDescription: "Varje siffra är rätt, och ändå är historien fel. Sex ställen där en sann siffra säger något falskt."
+  tags: ["officiell statistik", "folkräkning", "datakvalitet", "vilseledande statistik"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg"
+  eyebrow="Fältanteckningar"
+  title="Därför berättar Tysklands officiella siffror gång på gång fel historia"
+  description="Köln förlorade 64 000 invånare på en enda dag, och ingen flyttade. Saarland ”har inga utlänningar”. Ett distrikt är ”det näst farligaste i Tyskland”. Vi prövade sex historier mot Tysklands egna officiella data."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Därför berättar Tysklands officiella siffror gång på gång fel historia"
+  description="Varje siffra är rätt, och ändå är historien fel. Vi samlade verkliga data från Destatis, BKA och EU i ett och samma system och letade efter ställen där en sann siffra säger något falskt. Vi hittade sex."
+  path="/sv/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-05T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Fältanteckningar"
+  about={[
+    "Officiell statistik",
+    "Folkräkningen 2022",
+    "Statistik per invånare",
+    "Brottsstatistik",
+    "Tidig varning i ekonomin",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Germany's Official Numbers workspace"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Därför berättar Tysklands officiella siffror gång på gång fel historia"
+  path="/sv/blog/cases/why-germanys-official-numbers-tell-the-wrong-story/"
+  tags={["utredningar", "officiell-statistik", "datakvalitet", "ordlista", "entiteter"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+Den 15 maj 2022 förlorade Köln omkring 64 000 invånare. På en dag.
+
+Ingen flyttade. Ingen dog. Tyskland hade hållit en folkräkning, den hittade färre människor än det fanns i registren, och den
+officiella siffran justerades till det nya resultatet. Köln har sedan dess gått till domstol om saken.
+
+Se nu vad den enda dagen gör med en tioårstrend. Mellan 2015 och 2025 förlorade Köln enligt Destatis, Tysklands federala
+statistikmyndighet, 3,3 % av sina invånare. Trier förlorade 8,6 %. Halle förlorade 4,6 %. Lägg ihop dem, så har du en rubrik på
+ungefär en minut:
+
+> **Tyska städer krymper.**
+
+Varje siffra bakom den meningen är officiell. Och meningen är fel. Mäter man på samma sätt i båda ändar **har Köln vuxit, med
+omkring 3 %.**
+
+Problemet är inte siffrorna. Det är vad vi läser in i dem. En siffra kan vara sann och ändå berätta motsatsen till det som hände.
+
+Så vi började leta efter de andra.
+
+Vi samlade verkliga data från Destatis, från den federala kriminalpolisen (BKA) och från EU-rätten i ett och samma system:
+befolkningen i alla 400 distrikt under tio år, och dessutom brott, flyttningar, månadsekonomin i de 16 delstaterna,
+pressmeddelanden och katalogen över statistikmyndighetens egna tabeller. Sedan ställde vi en enkel fråga om varje historia som
+är lätt att bygga på de uppgifterna: *vad måste vara sant för att det här ska stämma, och är det sant?*
+
+Ingen av de sex klarade sig oskadd. Det här gömde sig i var och en.
+
+| | Historien | Den officiella siffran bakom | Vad som egentligen händer |
+|---|---|---|---|
+| **1** | Tyska städer krymper | Köln −3,3 %, Trier −8,6 %, Halle −4,6 % | I var och en av dem gömmer sig folkräkningens justering |
+| **2** | Östra Tyskland töms igen, och Berlins förorter växer tack vare inflyttade från utlandet | Öst −8 596 netto 2025 | Sant, men inte det som det låter som |
+| **3** | Frankfurt (Oder) är det näst farligaste distriktet i Tyskland | 14 303 registrerade fall per 100 000 | Plats 73 när gränsen är borträknad |
+| **4** | Saarland har knappt några utlänningar | Ett streck i fem av sex distrikt | Strecket är en adress, ingen nolla |
+| **5** | Bayerns befolkningssiffror går inte ihop, så statistiken är trasig | 24 814 personer utan förklaring 2024 | Glappet är verkligt. ”Trasig” är det inte |
+| **6** | Konkurserna rusar i Schleswig-Holstein på grund av byggbranschen, och arbetslösheten följer efter | +36,6 % | Ökningen är verklig. Båda förklaringarna faller |
+
+**Vems siffror är det här?** Nedan finns två slag, och vi håller isär dem. *Officiella* siffror är lästa direkt ur en publicerad
+tabell eller ett pressmeddelande. *Våra uppskattningar* har vi själva räknat fram ur de tabellerna: de 57 distrikten, de
+korrigerade brottsplaceringarna, storleken på Bayerns glapp. När en siffra är vår står det i texten. Källorna finns i slutet.
+
+## Hur förlorar en stad 64 000 människor på en dag?
+
+Den 15 maj 2022 höll Tyskland en folkräkning, och den hittade omkring **1,4 miljoner färre människor** än den löpande
+framskrivningen hade räknat med: 82,7 miljoner. Sju av tio som saknades var utländska medborgare. Det är lätt att flytta
+utomlands utan att anmäla det. Alla officiella befolkningsserier justerades sedan till den nya räkningen, från 2022 och framåt.
+Åren innan lämnades som de var.
+
+Varje siffra som jämför åren före 2022 med åren efter innehåller alltså två saker på samma gång: människor som flyttar, och en
+korrigering.
+
+För Köln är den officiella korrigeringen **omkring 63 800 invånare**, 5,9 % av staden. Hela den publicerade minskningen från 2015
+till 2025 är 35 059. Räknar man bort korrigeringen går Köln från −3,3 % till ungefär +2,7 %. Stadens eget befolkningsregister
+pekar åt samma håll: det räknade 1 092 607 invånare med huvudsaklig bostad där i slutet av 2025, omkring 67 000 fler än den
+officiella siffran. I juni 2025 lämnade staden in en stämning mot resultatet av folkräkningen.
+
+Köln har en officiell siffra för sin korrigering. Det har de flesta distrikt inte. Därför uppskattade vi en för varje distrikt,
+enbart utifrån distriktets egna publicerade siffror. Siffrorna över utländska medborgare kommer från ett register som
+folkräkningen inte justerade. Vi tar alltså invånarna minus de registrerade utländska medborgarna och tittar på hoppet mellan
+2021 och 2022, utöver det steg som distriktet brukar ta på ett år. Det är vår metod, inte Destatis.
+
+Enligt den uppskattningen försvinner en publicerad minskning i **57 distrikt** när justeringen räknas bort. Man skulle kunna
+gissa att det är storstäder. Det är det inte: bara 22 av de 57 är städer. Halle går från −4,6 % till +2,1 %. Trier går från −8,6 %
+till +0,1 %: det växer inte, men står stilla. Och det kan gå åt andra hållet. I Pforzheim *lade* folkräkningen *till* uppskattningsvis
+6 354 personer, så de publicerade +10,0 % är egentligen +4,8 %.
+
+Duger uppskattningen? Vi kontrollerade den två gånger. Summerad över hela landet ger den −1,48 miljoner mot de 1,4 miljoner som
+Destatis uppger: 5,8 % ifrån. För Köln, det enda distriktet där vi kan jämföra, ger den −74 346 mot de officiella 63 800. Där
+ligger den alltså för högt, och vår siffra för Kölns tillväxt (+3,7 %) ligger en procentenhet över den som bygger på den officiella
+korrigeringen (+2,7 %). Nära nog för att vända ett tecken. Inte nära nog för att citeras till sista siffran.
+
+> **Så vilka krymper på riktigt?** Enligt vår uppskattning krymper 59 distrikt även efter korrigeringen. 56 av dem åldras
+> dessutom snabbt, och 42 av de 56 ligger i öst.
+
+En fråga kan vi inte svara på: om det är universitetsstäderna som bär de största korrigeringarna. Ingen tabell säger vilka
+distrikt som har ett universitet, och vi tänker inte gissa.
+
+## Töms östra Tyskland igen?
+
+Första halvan av den historien är sann. Östra Tyskland, räknat utan Berlin, förlorade **8 596 personer netto** till väst 2025.
+Destatis anger samma siffra, avrundad till 8 600. Det är den tredje förlusten i rad, efter sex år av små vinster.
+
+Titta inuti siffran. Räknar man bara tyska medborgare *vann* öst 3 511. År 2000 förlorade öst 75 951 personer, och 68 806 av dem,
+nio av tio, var tyskar. Det var den gamla utflyttningen. Det här är något annat. De flyttvägar som står för dagens förlust består
+till stor del av utländska medborgare som flyttar vidare: från Sachsen-Anhalt till Nordrhein-Westfalen är **58 %** utländska
+medborgare. Från Thüringen **53 %**. Från Sachsen **49 %**.
+
+En varning, så att vi inte byter en bekväm historia mot en annan. Det tyska överskottet krymper: +15 743 år 2021, +3 511 år 2025.
+Blir det negativt stämmer den gamla rubriken igen, och då syns det först i samma tabell.
+
+Den andra halvan, att Berlins förorter växer så det knakar tack vare inflyttade från utlandet, faller på samma prov. Alla åtta växande
+distrikt runt Berlin växte med mellan 5 % och 13 %, och **alla åtta växer fortfarande, med 1,8 % till 5,1 %, när ökningen av
+utländska invånare räknas bort.** Berlin skickar 31 071 personer till Brandenburg och får tillbaka 18 619. Det är vanlig
+utflyttning till förorterna.
+
+Och så en rättelse av oss själva. Vår första läsning sade att det var ont om bostäder i nio distrikt, där invånarna ökade snabbare
+än bostäderna. Kontrollerat mot rådata håller det i **ett**. I de andra åtta var ”bristen” folkräkningens korrigering igen:
+räkningen av byggnader justerade bostadsbeståndet också. Systemet behåller det som en egen träff, *tryck skapat av
+folkräkningen*, alldeles bredvid den verkliga.
+
+## Är Frankfurt (Oder) verkligen den näst farligaste platsen i Tyskland?
+
+Enligt siffran i rubriken, ja. I BKA:s distriktstabell för 2025 har Frankfurt (Oder), en stad med 57 000 invånare vid den polska
+gränsen, 14 303 registrerade fall per 100 000 invånare. Rangordnar man de 400 distrikten efter det talet hamnar staden på plats
+två, före Berlin.
+
+Men **48 %** av allt som registreras där, 3 935 av 8 168 fall, är ett enda slags brott: att resa in i eller vistas i landet utan
+papper. De brotten registreras där polisen *upptäcker* dem, och polisen upptäcker dem vid gränsen. I hela Tyskland utgör de 3,8 %
+av de registrerade brotten. BKA publicerar totalsumman även utan dem. Rangordna efter den, så hamnar Frankfurt (Oder) på **plats
+73**.
+
+Staden är inte ensam. Freising, intill Münchens flygplats, faller från plats 119 till 324. Berchtesgadener Land går från 62 till 236.
+Dahme-Spreewald, där Berlins flygplats ligger, faller från 18 till 100. Sammanlagt åtta distrikt.
+
+Efter korrigeringen är de tio i topp alla kretsfria städer, med Bremen, Berlin och Halle främst. I 391 distrikt följer den
+korrigerade brottsnivån hur tätbefolkad och hur socialt utsatt en plats är. Placeringarna är våra, framräknade ur BKA:s tabell. Och
+en mening hör hemma på varje karta som byggs på de här uppgifterna: *siffrorna säger var brott registreras, inte vem som begår dem.*
+
+## Vad betyder ett streck i en statistiktabell?
+
+Enligt teckenförklaringen: **inget att redovisa**.
+
+Fem av Saarlands sex distrikt visar ett streck för utländska medborgare. Tar man tabellen på orden finns det knappt några i
+Saarland.
+
+Det sjätte distriktet, Saarlouis, visar **164 395 utländska medborgare** på 204 087 invånare. Det är 81 %. Tar man tabellen på orden
+en gång till är fyra av fem i Saarlouis utlänningar.
+
+Inget av det är sant. Saarland har en enda migrationsmyndighet för hela delstaten, och den ligger i distriktet Saarlouis. Registret
+bokför varje utländsk medborgare i delstaten på den adressen. 164 395 är hela Saarland, som har drygt en miljon invånare: **16 %**,
+inte 81 %. Strecket betyder inte noll. Det betyder *räknad hos myndigheten*. Destatis förklarar faktiskt detta, i en fotnot. Tabellen
+visar ett streck.
+
+Samma sak händer Landkreis Kassel, som delar myndighet med staden Kassel och bokförs där. Och Spree-Neiße visar ett streck utan att
+någon fotnot säger var dess invånare har hamnat. Grannstaden Cottbus ligger nära till hands. Vi kunde inte bekräfta det, så det
+säger vi också.
+
+Bilarna går i samma fälla. Trier visar 1 511 bilar per 1 000 invånare, fler bilar än människor. Trier är ingen stad av bilsamlare.
+Staden delar registreringskontor med distriktet runt omkring, Trier-Saarburg, som inte har någon bilsiffra alls. Räknar man de två
+tillsammans blir svaret 626. Wolfsburg, med 954, är den andra varianten: företagsflottor som är registrerade där biltillverkaren har
+sitt säte.
+
+Det praktiska resultatet: **nio distrikt måste lämnas utanför alla siffror per invånare om utländska medborgare**, Trier och
+Trier-Saarburg utanför alla om bilar, och vi vet ännu inte om det finns fler som gömmer sig utan streck.
+
+## Går Tysklands befolkningssiffror ihop?
+
+Befolkningen i slutet av ett år ska vara lika med befolkningen i början, plus födda, minus döda, plus flyttnetto. Fyra publicerade
+tabeller, en ekvation. Vi räknade den för varje delstat och varje år sedan 2000.
+
+Den spricker i **27** kombinationer av delstat och år, alla från 2011 och 2022, folkräkningsåren, precis som den måste.
+
+Utanför folkräkningsåren mätte vi det som blir över mot antalet födda det året. I **33 kombinationer till** är resten större än 5 %
+av de födda. Bayern 2024: befolkningen växte med 72 502, och födda, döda och flyttningar förklarar 47 688. Kvar blir **24 814
+personer**, som om det hade fötts 21,7 % fler barn än det gjorde. Sachsen 2025: 4 957 personer. Mecklenburg-Vorpommern 2025: 7 421,
+där tabellerna förutsäger en förlust på 7 333 och befolkningen inte rörde sig. Berlin och Bremen missar med mer än 5 % av de födda i
+nio år vardera.
+
+Håll proportionerna i minnet. 24 814 personer är 0,19 % av Bayern. Det är ett glapp i fyra tabeller, ingen trasig statistik.
+
+Det finns två förklaringar på bordet: flyttningarna räknades för lågt och kommer att revideras, eller så städades registren efter
+folkräkningen. Den officiella befolkningssiffran innehåller registerkorrigeringar, och de finns inte i de fyra tabeller som vi
+kombinerade. Uppgifterna vi har läst in kan alltså inte skilja de två åt. ”Statistiken är trasig” är mer än de ger stöd för. ”Det var
+folkräkningen” är helt enkelt fel för 2024.
+
+Till det hör en sidohistoria om förtroende. Tabeller försvinner. Den 13 september var 118 av Destatis tabeller listade men tomma. Fyra
+dagar senare var det bara två. Den 19 september hade 62 *andra* tabeller slocknat. 116 av de första 118 visade sig vara
+omladdningar, inte återkallade tabeller, och med en enda titt går det inte att se skillnad. Det gör det med en daterad historik.
+
+## Går det att varna för en kris med data som redan är månader gamla?
+
+Företagskonkurserna i Schleswig-Holstein ökar med **28,6 %**, sedan **31,8 %**, sedan **36,6 %** i de tremånadersperioder som slutar i
+januari, februari och juni 2026: 291 fall mot 213 ett år tidigare. Ökningen är verklig. Den nationella rubriksiffran stämmer med
+tabellen på siffran: 2 266 konkurser i juni, upp 15,8 %.
+
+Sedan kommer förklaringen, och den faller på två ställen.
+
+*Är det byggbranschens fel?* I februari, ja: byggbranschen stod för 45 % av ökningen. I juni ligger ingen bransch över 40 %, och den
+bredaste, handel och fordonsreparation, ligger på 24 %. Historien ändrades på fyra månader.
+
+*Följer arbetslösheten efter konkurserna?* Det prövade vi på den senaste vändningen i konjunkturen. I januari 2024 vände
+arbetslösheten uppåt i Hamburg, Bremen, Rheinland-Pfalz, Berlin och Sachsen **samtidigt**. Konkursvågorna i de delstaterna kom två till
+tre månader *senare*. Arbetsmarknaden rörde sig först.
+
+Och alla de här signalerna är gamla, på två sätt. Junisiffrorna publicerades den 11 september, tio veckor efter månadens slut. Dessutom
+påpekar Destatis att ett fall kommer in i statistiken först vid domstolens första beslut, som i många fall kommer ungefär tre månader
+efter att företaget ansökte. En ”junikonkurs” är typiskt sett en ansökan från mars som läses i september. En varning som bygger på den
+är ett uttalande om våren.
+
+## Hur upptäckte vi allt det här?
+
+Fyra idéer gör jobbet, och ingen av dem är en dashboard.
+
+**Kontroller som bedömer, inte taggar.** Sju kontroller läser posterna och räknar själva fram varje träff: folkräkningseffekten för
+varje distrikt, strecket som inte är noll, ökningen i den månad då en svit börjar. Ändra en siffra i data, så ändras träffen med den.
+Ingenting är inskrivet för hand.
+
+**En ordlista som ger varje träff en betydelse.** ”Folkräkningseffekt”, ”räknad vid sätet” och ”tryck skapat av folkräkningen” är
+definierade en gång, på enkel engelska, och varje slags träff är kopplad till det begrepp den syftar på. Kopplingarna är mer än
+etiketter: ett distrikts utveckling läses ur *värdet* på en träff, ett omnämnande av Sachsen betyder *östra Tyskland*, och strecket i en
+tabellcell läses genom en definition som förklarar varför det inte alltid är noll.
+
+**Saker med namn, inte textsträngar.** 416 delstater och distrikt, 23 tabeller och en handfull utgivare är entiteter. Kölns sida samlar
+stadens profil, dess brottsdata och de anteckningar som nämner den, från fyra olika källor, och visar vilka tabeller siffrorna kommer
+ifrån.
+
+**Frågor som följer betydelsen.** *Vilka siffror räknas på fel plats?* är definierad av ett enda begrepp och ger 19 träffar från fyra
+olika kontroller. Ingen har skrivit en sökning för det.
+
+Ovanpå det blev varje historia ett ärende med konkurrerande förklaringar, bevis för och emot och en slutsats som kan ändras. Sex
+ärenden, 32 hypoteser. Några har stöd, många är motbevisade och flera är lämnade öppna, eftersom det är vad data faktiskt räcker till.
+
+## Tre frågor som hade avslöjat alla sex
+
+*Sedan när?* Finns det en justering, en ny definition eller en fördröjd publicering inom perioden? Det är Köln, och det är konkursen
+som ansöktes om i mars.
+
+*Räknat var?* I hemmet eller hos myndigheten? Det är Saarland, Trier och brottsnivån i en gränsstad.
+
+*Vem finns i summan?* Det är östra Tyskland, där summan och de tyska medborgarna pekar åt motsatta håll, och Bayern, där summan
+innehåller en kolumn som tabellerna inte visar.
+
+## Vad vi inte kan säga
+
+Folkräkningseffekten är en uppskattning, ingen mätning, och för den enda stad där vi kan pröva den ligger den för högt. Att räkna bort
+justeringen är att jämföra båda åren på den gamla grunden. Registren gled iväg under ett årtionde, så en del av överskottet fanns
+förmodligen redan i siffrorna för 2015, och ingen tabell säger hur mycket: riktningen håller, sista siffran gör det inte. Registrerade
+brott är det som polisen registrerar och beror på hur mycket som anmäls och på vad polisen gör. En korrigerad rangordning är bättre,
+inte neutral. Ett samband mellan brott och andelen utländska medborgare beskrivs men görs aldrig till en orsak. Och en fråga som data
+inte kan avgöra, som den om universitetsstäderna, får förbli öppen i stället för att få en gissning.
+
+## Titta själv
+
+Arbetsytan, med alla källor, kontroller, begrepp, stående frågor och ärenden som beskrivs ovan, är tillgänglig på begäran: skriv till **[contact@classifyre.com](mailto:contact@classifyre.com)** så ger vi dig åtkomst.
+
+En rundtur på tre minuter när du är inne:
+
+1. Öppna ärendet **Are Germany's big cities really shrinking?** och klicka på den första hypotesen. Se hur Köln, Trier och Halle lyses upp.
+2. Öppna entiteten **Köln** och titta på var den nämns.
+3. Öppna ärendet **Whose people and cars are counted in the wrong place?** och leta upp Saarlouis på tavlan. Det är distriktet som bär en
+   hel delstat.
+
+## Källor
+
+De officiella siffrorna, och var du kan kontrollera dem:
+
+- Folkräkningen 2022, 82,7 miljoner och omkring 1,4 miljoner färre: [pressmeddelande från Destatis](https://www.destatis.de/EN/Press/Census2022_press_releases/PM_census2022_44.html) och [omräkningen av befolkningsserierna](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Bevoelkerungsstand/aktuell-neuberechnung.html).
+- Köln, 1 017 355 och omkring 63 800 färre: [stadens frågor och svar om folkräkningen](https://www.stadt-koeln.de/politik-und-verwaltung/statistik/fragen-antworten-zum-zensus-2022), [stämningen mot resultatet](https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/klage-gegen-zensus) och [stadens egen registersiffra för 2025](https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-einwohner-und-haushalte/ksn_3_2026_bev%C3%B6lkerung_in_k%C3%B6ln_2025.pdf).
+- Varför registret över utländska medborgare inte justerades: [Destatis, skillnader mellan de två källorna](https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Methods/differences-between-the-data-on-the-foreign-population.html).
+- Öst och väst, −8 600 år 2025: [Destatis, flyttningar mellan öst och väst](https://www.destatis.de/DE/Themen/Querschnitt/Demografischer-Wandel/Aspekte/demografie-wanderungen.html). Fördelningen efter medborgarskap finns i [GENESIS-tabell 12711-0022](https://genesis.destatis.de/datenbank/online/statistic/12711/table/12711-0022).
+- Brott: BKA:s distriktstabell ur Polizeiliche Kriminalstatistik 2025 och [Brandenburgpolisens rapport för 2025](https://polizei.brandenburg.de/pressemeldung/erneut-weniger-straftaten-in-brandenburg/5700657), vars 15 384 brott mot utlänningslagstiftningen stämmer med de 15 368 i våra distriktsrader.
+- Saarlands enda migrationsmyndighet och den gemensamma i Kassel: [Destatis, utländsk befolkning enligt folkräkning och register](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-kreise-pdf.pdf?__blob=publicationFile), fotnot 1 och 2. Delstatens summa på 164 395 finns i [utländsk befolkning per delstat](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-bundeslaender.html).
+- Triers gemensamma registreringskontor med Trier-Saarburg: [Stadt Trier](https://www.trier.de/service/dienstleistungen-a-z/15763.Aemter-und-Dienststellen.html?detID=1105).
+- Konkurser, 2 266 i juni 2026 och anmärkningen om tre månader: [Destatis](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Gewerbemeldungen-Insolvenzen/_inhalt.html) och [pressmeddelande 325](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_325_52411.html).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

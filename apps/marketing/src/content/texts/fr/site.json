@@ -1,0 +1,188 @@
+{
+  "pages": {
+    "home": {
+      "title": "Classifyre – Plateforme souveraine de gouvernance des données",
+      "description": "Gouvernance open source sur vos serveurs : trouvez les données personnelles (bases, fichiers), masquez-les en direct dans SQL, Power BI, Excel et IA (MCP).",
+      "keywords": {
+        "0": "gouvernance des données souveraine",
+        "1": "plateforme data product open source",
+        "2": "produits de données gouvernés",
+        "3": "Bitol ODPS v1.1",
+        "4": "contrat de données ODCS v3.2",
+        "5": "gouvernance des accès aux données",
+        "6": "gouvernance des données on-premise",
+        "7": "sécurité au niveau des lignes (RLS)",
+        "8": "masquage dynamique des données"
+      },
+      "howTo": "Comment une table devient un produit de données"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité et cookies | Classifyre",
+      "description": "Ce que les sites Classifyre font de vos données : rôle des cookies d’audience, base légale, retrait du consentement, et pourquoi un Classifyre auto-hébergé ne nous envoie rien."
+    },
+    "imprint": {
+      "title": "Mentions légales | Classifyre",
+      "description": "Mentions légales des sites Classifyre : éditeur du site et objet de l’activité, conformément au § 25 de la loi autrichienne sur les médias."
+    },
+    "blog": {
+      "title": "Blog et démo en ligne | Classifyre",
+      "description": "Guides pratiques sur la gouvernance des données auto-hébergée, le contrôle d’accès, le masquage et les produits de données, plus douze espaces de travail de démo en ligne."
+    },
+    "security": {
+      "title": "Sécurité : comment Classifyre protège vos données | Classifyre",
+      "description": "Comment un Classifyre auto-hébergé protège vos données, ce qu’il stocke chez vous, comment marchent masques, filtres de lignes, départs et journal des lectures SQL, et ce qu’il ne fait pas."
+    },
+    "get": {
+      "title": "Déployer et auto-héberger | Classifyre",
+      "description": "Classifyre gratuitement : une image Docker avec la base, l’interface et les workers de scan, ou le chart Helm sur Kubernetes et OpenShift. Prérequis, commande de lancement, premiers pas et mises à jour."
+    },
+    "sources": {
+      "title": "Sources prises en charge | Classifyre",
+      "description": "Tous les systèmes que Classifyre peut gouverner : 42 connecteurs pour bases de données, entrepôts et lakehouses, streaming, stockage objet, outils collaboratifs, analytique et contenus publics. Chacun renvoie à sa référence de configuration."
+    },
+    "support": {
+      "title": "Support et contact : Classifyre pour votre entreprise",
+      "description": "Adaptez Classifyre à votre entreprise : posez vos questions sur vos systèmes, la connexion, les règles ou les serveurs, directement aux personnes qui le développent."
+    },
+    "releaseNotes": {
+      "title": "Notes de version | Classifyre",
+      "description": "Ce qui a changé dans chaque version de Classifyre : nouveautés, modifications, corrections et mises à jour de sécurité, directement depuis le changelog du dépôt."
+    },
+    "about": {
+      "title": "À propos de Classifyre – Gouvernance souveraine des données",
+      "description": "Classifyre est une plateforme souveraine de gouvernance des données, conçue en Autriche selon les normes européennes de protection des données et de sécurité, et déployée en Europe, en Amérique du Nord et dans le monde entier."
+    },
+    "cases": {
+      "title": "Démo en ligne et dossiers – 12 espaces de travail de gouvernance",
+      "description": "Douze espaces de travail en ligne, en lecture seule, sur showcase.classifyre.com (Salesforce, reporting groupe, partage avec des partenaires, IA et MCP, RGPD, NIS2, lakehouses, plus de 40 types de fichiers, produits de données), et des dossiers archivés sur demande."
+    }
+  },
+  "menu": {
+    "product": "Produit",
+    "dataProducts": "Produits de données",
+    "access": "Gouvernance des accès aux données",
+    "automated": "Gouvernance par exception",
+    "crm": "Gouvernance des données CRM",
+    "salesforce": "Gouvernance des données Salesforce",
+    "sources": "Sources prises en charge",
+    "incident": "Réponse aux incidents (module)",
+    "allPosts": "Toutes les publications",
+    "articles": "Articles",
+    "cases": "Démo en ligne et dossiers"
+  },
+  "tagline": "Plateforme souveraine de gouvernance des données",
+  "llmsTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
+  "feeds": {
+    "journal": "Flux RSS du journal Classifyre",
+    "articles": "Articles de Classifyre",
+    "cases": "Dossiers de Classifyre",
+    "combined": "Journal Classifyre",
+    "combinedDescription": "Guides pratiques sur la gouvernance souveraine des données, le contrôle d’accès et le masquage, et dossiers traités pas à pas."
+  },
+  "blog": {
+    "articles": "Articles",
+    "articlesDescription": "Les guides pratiques de Classifyre sur la gouvernance des accès aux données, le masquage dynamique, la qualité des données et l’analytique auto-hébergée.",
+    "cases": "Dossiers",
+    "casesDescription": "Classifyre en pratique : pas-à-pas et notes de terrain sur de vrais jeux de données publics et des scénarios de gouvernance.",
+    "casesSidebar": "Dossiers"
+  },
+  "schema": {
+    "site": "Plateforme souveraine de gouvernance et de produits de données (Apache-2.0) : applique à chaque requête les produits de données Bitol ODPS v1.1 et les contrats de données ODCS v3.2, sur les tables en SQL direct et celles de dbt, Databricks ou Spark, pour Power BI, Excel, SQL et les agents IA en MCP.",
+    "siteLong": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et ouvrez l’accès en SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "organization": "Classifyre développe une plateforme souveraine de gouvernance des données sous Apache-2.0. Conçue en Autriche selon les normes européennes de protection des données et de sécurité, elle est déployée en Europe, en Amérique du Nord et dans le monde entier.",
+    "blog": "Nouveautés du produit, notes techniques, conseils de déploiement et articles sur la conception des détecteurs, par Classifyre.",
+    "softwareName": "Classifyre – Plateforme souveraine de gouvernance des données",
+    "softwareCategory": "Plateforme souveraine de gouvernance des données",
+    "software": "Plateforme souveraine et open source (Apache-2.0) de gouvernance et de produits de données : applique à chaque requête les produits de données Bitol ODPS v1.1 et les contrats de données ODCS v3.2 sur plus de 40 sources, sur les tables en SQL direct et celles de dbt, Databricks ou Spark, dans Power BI, Excel, SQL et pour les agents IA via MCP.",
+    "features": {
+      "0": "S’intègre aux systèmes existants (plus de 40 bases de données, Iceberg, Delta, Parquet, dbt/Databricks/Spark, stockage cloud) et à l’IAM en place (Entra ID, Active Directory, Okta, OIDC/SAML)",
+      "1": "Détection flexible : détecteurs prêts à l’emploi pour les données personnelles et les secrets, lineage au niveau des colonnes et détecteurs personnalisés pour votre métier, de la regex aux modèles d’IA locaux et aux LLM",
+      "2": "Contrôle d’accès par groupe, avec accord limité dans le temps du propriétaire, agents d’approbation par exception et filtrage au niveau des lignes",
+      "3": "Masquage des colonnes avec un minimum que personne ne peut abaisser (occulté, 4 derniers, pseudonymisé par hachage, vide, caché) et champs « Restreint » totalement bloqués, en SQL comme dans le lineage",
+      "4": "Catalogue unique de produits de données, en SQL direct (jusqu’à 8 sources) ou construits ailleurs avec dbt, Databricks, Spark et Airflow : lineage sur 5 niveaux, certification qui se suspend d’elle-même et passage en v2 sans interruption",
+      "5": "Accès gouverné depuis Power BI, Excel, Tableau, psql et ODBC, et contexte MCP pour Claude, ChatGPT et Copilot, avec les droits de la personne connectée",
+      "6": "Manifestes de produits de données natifs Bitol ODPS v1.1.0 et contrats de données ODCS v3.2.0 appliqués à l’exécution, avec un journal d’audit de toutes les lectures de tables en SQL",
+      "7": "100 % open source sous Apache-2.0, pour Docker, Kubernetes et OpenShift"
+    },
+    "about": "À propos de Classifyre",
+    "contact": "Support Classifyre et déploiements sur mesure"
+  },
+  "crumbs": {
+    "get": "Déploiement",
+    "sources": "Sources"
+  },
+  "faqMore": "En savoir plus dans la doc",
+  "run": "Exécuter",
+  "footer": {
+    "governance": "Gouvernance",
+    "compare": "Comparatifs"
+  },
+  "brandLine": "Gouvernance souveraine des données",
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page demandée n’existe pas ou a été déplacée. Lancez une recherche ou revenez à l’accueil.",
+    "home": "Retour à l’accueil"
+  },
+  "workspace": {
+    "label": "Fiche de l’espace de travail",
+    "eyebrow": "Pour les décideurs",
+    "note": "En pause et en lecture seule · Sans compte",
+    "question": "La question posée",
+    "speaksTo": "S’adresse à",
+    "systems": "Systèmes connectés",
+    "people": "Personnes et rôles",
+    "proves": "Ce que cela démontre",
+    "jump": "Accès direct à l’espace de travail en ligne :",
+    "open": "Ouvrir en ligne",
+    "faq": "Questions fréquentes",
+    "next": "Et maintenant · Apache-2.0",
+    "headline": "Testez sur vos propres sources, ou explorez cet espace de travail en ligne",
+    "body": "Classifyre, c’est de la gouvernance des données open source sous Apache-2.0. Rien n’est à vendre : ni tarifs, ni formules, ni pilotes, ni support payant. Si vous vous demandez comment appliquer ce modèle à vos propres systèmes, écrivez à contact@classifyre.com : cela n’enclenche aucune démarche commerciale.",
+    "openWorkspace": "Ouvrir l’espace de travail en ligne",
+    "install": "Installer avec Docker ou Helm",
+    "mail": "Classifyre sur nos propres sources ({{title}})"
+  },
+  "versus": {
+    "microsoft-purview-alternative": "Face à Microsoft Purview",
+    "datahub-openmetadata-comparison": "Face à DataHub et OpenMetadata",
+    "delta-sharing-alternative": "Face à Delta Sharing",
+    "immuta-alternative": "Face à Immuta",
+    "unity-catalog-alternative": "Face à Unity Catalog"
+  },
+  "og": {
+    "kicker": "Plateforme souveraine de gouvernance des données",
+    "home": "Vous décidez qui voit quoi.\nChaque requête s’y tient.",
+    "dataProducts": "Des produits de données\nqui font respecter leurs règles.",
+    "incident": "Une fuite de données sensibles ?\nRemontez vite la piste."
+  },
+  "categories": {
+    "CRM & Revenue": {
+      "label": "CRM et chiffre d’affaires",
+      "description": "Croisez les données du CRM, de la facturation et de l’usage produit, sans exposer les coordonnées des clients ni les conditions des contrats."
+    },
+    "AI & Automation": {
+      "label": "IA et automatisation",
+      "description": "Moins de tickets d’accès de routine, et des données d’entreprise que Claude, ChatGPT et Copilot peuvent lire sans risque via MCP."
+    },
+    "Reporting & Sharing": {
+      "label": "Reporting et partage",
+      "description": "Un seul reporting groupe pour tous les pays, sans déplacer de données, et des tables en direct pour vos partenaires au lieu d’exports CSV."
+    },
+    "Risk & Compliance": {
+      "label": "Risques et conformité",
+      "description": "Trouvez les données personnelles, les exports qui ont fuité et les secrets dans les bases de données, les wikis et plus de 40 types de fichiers, puis suivez-les dans des dossiers."
+    },
+    "DACH & EU Compliance": {
+      "label": "Conformité DACH et UE",
+      "description": "Comité d’entreprise (Betriebsrat), demandes d’accès au titre de l’article 15 du RGPD, contrôles NIS2 de la chaîne d’approvisionnement, registres du commerce autrichien et allemand."
+    },
+    "Lakehouses & Sources": {
+      "label": "Lakehouses et sources",
+      "description": "Un seul catalogue et un seul jeu de règles de masquage pour Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure, Databricks et les partages de fichiers."
+    },
+    "Data Products": {
+      "label": "Produits de données",
+      "description": "Des produits avec un propriétaire, des versions et l’accord des équipes concernées : une seule adresse SQL pour les outils BI et les agents IA, du SQL direct aux tables dbt."
+    }
+  }
+}

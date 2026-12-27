@@ -1,0 +1,223 @@
+---
+slug: /sensitive-data-leak-triage
+title: "Hitta personuppgifter och hemligheter: exporter på drift, läckta nycklar och leverantörsavtal"
+description: "Så spårar säkerhetsteam och dataskyddsombud vart en kundexport ur CRM-systemet har spridits i delade mappar, hittar åtkomstnycklar i en teknisk wiki och en konfigurationsbucket och inventerar personuppgifter i fyrtio leverantörsavtal."
+date: 2026-12-16T10:30:00.000Z
+tags:
+  - hitta-personuppgifter
+  - läckta-hemligheter
+  - incidenthantering
+  - kopiedetektering
+  - avtal
+  - livedemo
+image: /blog/assets/showcase/covers/sensitive-data-leak-triage-sv.webp
+keywords:
+  - hitta personuppgifter och hemligheter
+  - hitta kundexporter i CSV-filer
+  - hitta läckta API-nycklar i wiki och S3
+  - hitta kopior av kundregister
+  - inventera personuppgifter i leverantörsavtal
+  - utreda dataläcka öppen källkod
+authors:
+  - classifyre
+showcaseSlug: sensitive-data-leak-triage
+showcaseLive: true
+showcaseOrder: 7
+showcaseCategories:
+  - Risk & Compliance
+showcaseQuestion: "Vart har en kundexport spridits, och vilka nycklar ligger framme?"
+showcaseAudience: "Säkerhet, incidenthantering, dataskyddsombud"
+showcaseSystems:
+  - PostgreSQL
+  - S3-mappar
+  - Wiki
+  - Konfigurationsbucket
+showcaseAngle: "Din kundlista finns på fler ställen än i ditt CRM."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/sensitive-data-leak-triage-sv.webp"
+  eyebrow="Livedemo · Risk och regelefterlevnad"
+  title="Hitta personuppgifter och hemligheter: exporter på drift, läckta nycklar och leverantörsavtal"
+  description="Skanna en kunddatabas, delade mappar, en teknisk wiki och konfigurationsexporter i ett svep. Skilj äkta kopior av en läckt CRM-export från filer som bara liknar den, och samla alla träffar i ett ärende med en ägare."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Hitta personuppgifter och hemligheter: exporter på drift, läckta nycklar och leverantörsavtal"
+  description="Så spårar säkerhetsteam och dataskyddsombud vart en kundexport ur CRM-systemet har spridits i delade mappar, hittar åtkomstnycklar i en teknisk wiki och en konfigurationsbucket och inventerar personuppgifter i fyrtio leverantörsavtal."
+  path="/sv/blog/cases/sensitive-data-leak-triage"
+  datePublished="2026-12-16T10:30:00.000Z"
+  dateModified="2026-12-16T10:30:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  liveCaseName="Personal Data & Secrets Discovery"
+  about={[
+    "Hitta personuppgifter",
+    "Hitta hemligheter i filer och wikier",
+    "Hitta kopior av läckta exporter",
+    "Ärendehantering vid incidenter",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  caseName="Personal Data & Secrets Discovery"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Hitta personuppgifter och hemligheter: exporter på drift, läckta nycklar och leverantörsavtal"
+  path="/sv/blog/cases/sensitive-data-leak-triage/"
+  tags={["hitta-personuppgifter", "läckta-hemligheter", "incidenthantering", "kopiedetektering"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="sensitive-data-leak-triage"
+  angle="Din kundlista finns på fler ställen än i ditt CRM."
+  question="Vart har en kundexport spridits, och vilka nycklar ligger framme?"
+  speaksTo="Säkerhet, incidenthantering, dataskyddsombud"
+  systems={["Kunddatabas (PostgreSQL)", "Delade filer (S3)", "Teknisk wiki (S3)", "Konfigurationsexporter (S3)"]}
+  people={[
+    "Stefan Reiter (säkerhet)",
+    "David Okafor (kundtjänst)",
+    "Jakob Lindner (plattformsteamet)",
+  ]}
+  proves="En och samma genomsökning av databaser, delade mappar, wikier och konfigurationsbucketar. Personuppgifter och läckta hemligheter hittas i samma skanning. Kopior känns igen, och SQL-frågor live visar exakt vilka kunder som överlappar, allt i ärenden med en ägare."
+  quickLinks={[
+    { label: "Öppna ärenden om incident och inventering", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Alla träffar i 4 källor", path: "/sensitive-data-leak-triage/findings" },
+    { label: "Granska dubbletter och kopior", path: "/sensitive-data-leak-triage/duplicates" },
+    { label: "Anslutna källor", path: "/sensitive-data-leak-triage/sources" },
+  ]}
+/>
+
+## Utgångsläget
+
+Säkerhetsincidenter börjar sällan med att ett larm går. De börjar med att någon ville göra det enkelt för sig:
+
+- Den 12 oktober exporterade någon kundtabellen ur CRM-databasen. Inom några veckor dök kopior upp i de delade mapparna, bland annat en som i tysthet döpts om till `customers_q3_final (1).csv` i en mapp med styrelsens säkerhetskopior.
+- Under en sen kväll med felsökning klistrade utvecklare in aktiva åtkomstnycklar och inloggningsuppgifter på en wikisida och i en bucket med konfigurationsexporter.
+- Samma kvartal behöver inköp och dataskyddsombudet en korrekt förteckning över vilka av **fyrtio leverantörsavtal** som innebär behandling av personuppgifter utan att det finns något personuppgiftsbiträdesavtal.
+
+De flesta organisationer löser de tre problemen med tre olika verktyg: en skanner för hemligheter, en filklassificerare och manuella genomgångar i kalkylark. Ändå kan de inte svara på det första styrelsen frågar: **hur många aktiva kunder ur vår kunddatabas finns i den där CSV-filen?**
+
+Arbetsytan är byggd efter just den typiska uppsättningen. PostgreSQL-databasen och S3-bucketarna är riktiga. Posterna och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.classifyre.com/sensitive-data-leak-triage), utan konto, och titta på:
+
+- **Fyra skannade källor i en arbetsyta:** `Customer operations` (PostgreSQL), `Shared files` (S3), `Engineering wiki` (S3) och `Config exports` (S3).
+- **Tre sparade bevakningar (stående frågor):**
+  1. Var ligger nycklar och lösenord framme?
+  2. Vilka avtal innebär behandling av personuppgifter utan biträdesavtal?
+  3. Var finns kundernas bankkonton utanför databasen?
+- **Två utredningsärenden med ägare och alla bevis:**
+  - **”Exposed customer export and access keys in shared folders”** (exponerad kundexport och åtkomstnycklar i delade mappar, 198 träffar)
+  - **”Q4 inventory: personal data in forty supplier contracts”** (inventering för fjärde kvartalet: personuppgifter i fyrtio leverantörsavtal, 23 träffar)
+- **Automatisk kopiedetektering:** visar vilka filer som är verkliga kopior av kundtabellen och vilka som bara har en liknande struktur.
+- **Exakt överlapp, bevisat i SQL:** en join live mellan CSV-filen på S3 och kundtabellen i PostgreSQL visar att **60 kunder** finns i båda.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
+  alt="Ärendevyn i arbetsytan Personal Data & Secrets Discovery med ”Exposed customer export and access keys in shared folders” (198 träffar) och ”Q4 inventory: personal data in forty supplier contracts” (23 träffar)"
+  caption="Träffarna försvinner inte i en platt CSV-lista med larm. De går direkt till ärenden med ägare, tidslinje, länkade tillgångar och sparade bevakningar."
+  livePath="/sensitive-data-leak-triage/cases"
+/>
+
+## Under huven: från träffar i skanningen till bevis i SQL, i samma arbetsyta
+
+Att hitta en fil som heter `customers_q3_final (1).csv` är första steget. För att bedöma incidenten enligt artikel 33 i GDPR måste du också kunna visa hur många som berörs. Det kräver en enda SQL-fråga som live sammanfogar filen på S3 med kundtabellen i PostgreSQL:
+
+```sql
+SELECT count(*) AS overlapping_customers
+FROM shared_files.board_backup.customers_q3_final_1 f
+JOIN customer_operations.crm.customers c
+  USING (customer_id);
+-- Resultat: 60 kunder finns både i den vilsna exporten och i kundtabellen
+```
+
+Lägg märke till vad som händer samtidigt:
+
+- **Inbyggda och egna detektorer körs tillsammans.** AWS-nycklar, lösenord, IBAN och personliga identifierare fångas i samma skanning som egna detektorer för avtalsklausuler om personuppgiftsbehandling och interna kodnamn på projekt.
+- **Du slipper gissa vad som är en kopia.** Classifyre jämför filernas struktur och värden med hjälp av fingeravtryck. De som hanterar incidenten kan då skilja exakta och nästan exakta kopior av den läckta exporten från kalkylark som bara råkar ha liknande kolumnrubriker.
+- **Bevisen hör till en person.** Stefan Reiter äger ärendet om läckan. Träffar och bevakningar ligger kvar i ärendet, så att nästa skanning kan bekräfta att felen är åtgärdade i stället för att de glöms bort i en chattråd.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-findings.webp"
+  alt="Vyn Träffar i arbetsytan Personal Data & Secrets Discovery, med träffar av kritisk, hög och medelhög prioritet i databaser, delade mappar, wikisidor och konfigurationsexporter"
+  caption="Hemligheter, exponerade bankkonton och personuppgifter i avtal från alla fyra källorna, sorterade efter prioritet i en och samma vy."
+  livePath="/sensitive-data-leak-triage/findings"
+/>
+
+<WorkspaceCallout
+  eyebrow="Varför det inte räcker att hitta"
+  title="En träff utan ärende och ägare är bara ännu ett larm"
+  pose="stop"
+  poseAlt="Mr. Fyre höjer handen och varnar för läckta exporter och åtkomstnycklar"
+>
+
+Att hitta är bara det första steget i data governance. När Classifyre har visat var bankkonton och åtkomstnycklar har tagit sig ut ur databasen kan du direkt räkna de berörda kunderna med SQL, skilja äkta kopior från filer som bara liknar dem och följa åtgärderna i ett ärende som går att granska i efterhand.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Classifyre sparar träffarna i din egen infrastruktur.** En träff kan innehålla det hittade värdet, så att den som granskar kan kontrollera och bedöma det. Kör därför Classifyre innanför din egen nätverksgräns och skydda åtkomsten till arbetsytan därefter.
+- **Classifyre visar vad som är exponerat men raderar inga filer i din lagring.** Att ta bort `customers_q3_final (1).csv` eller byta ut en exponerad nyckel gör du i lagringen och i ditt IAM-system. Sedan bekräftar en ny skanning att träffen är borta.
+
+## Läs mer
+
+- [Användningsområde: dataläckor och incidenthantering](/sv/use-cases/incident-response/)
+- [DataHub, OpenMetadata och Classifyre i jämförelse](/sv/jamforelse-datahub-openmetadata/)
+- [Så skiljer dubblettmatchning äkta kopior från filer som bara liknar dem](/sv/blog/articles/same-or-not-duplicate-matching/)
+- [Hitta läckta hemligheter på din egen dator](/sv/blog/articles/leaked-secrets-on-your-laptop/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Kan Classifyre hitta både personuppgifter och läckta inloggningsuppgifter i samma skanning?",
+      answer: "Ja. Inbyggda detektorer för personuppgifter, detektorer för hemligheter och nycklar (till exempel AWS-nycklar och lösenord) och företagets egna detektorer körs i samma arbetsyta över databaser, objektlagring, wikier och konfigurationsexporter."
+    },
+    {
+      question: "Hur bekräftar Classifyre att en omdöpt CSV-fil i en mapp med säkerhetskopior kommer från CRM-systemet?",
+      answer: "På två sätt som kompletterar varandra. Kopiedetekteringen använder fingeravtryck och känner igen hela och partiella kopior även efter ett namnbyte. Dessutom kan Classifyres SQL-motor sammanfoga CSV-filen på S3 direkt med kundtabellen i PostgreSQL och räkna exakt hur många kund-id som finns i båda (60 i den här arbetsytan)."
+    },
+    {
+      question: "Skickar Classifyre skannade dokument eller hemligheter till ett externt moln?",
+      answer: "Nej. Classifyre är Apache-2.0-licensierad programvara som du kör på egna servrar, i din egen Docker- eller Kubernetes-miljö. Inbyggda detektorer och detektorer som körs lokalt på CPU arbetar inne i din miljö."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="sensitive-data-leak-triage"
+  workspaceTitle="Personal Data & Secrets Discovery"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/sensitive-data-leak-triage/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

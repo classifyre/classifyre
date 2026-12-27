@@ -1,0 +1,221 @@
+{
+  "crumb": "Säkerhet",
+  "pageName": "Så skyddar Classifyre dina data, och det här gör det inte",
+  "pageDescription": "Var Classifyre körs på egna servrar, vad som lagras, vem som ser vad, vad som loggas, hur åtkomst upphör och vad Classifyre inte gör.",
+  "hero": {
+    "title": "Så skyddar Classifyre dina data, och det här gör det inte.",
+    "lede": "För CISO:er, dataskyddsombud och alla som ska granska det. I klarspråk, med begränsningarna.",
+    "policy": "Läs SECURITY.md",
+    "report": "Rapportera en sårbarhet",
+    "label": "Titta in i kassaskåpet",
+    "sceneLabel": "Ett kassaskåp av stål: var det står, vad som ligger i det, vad ett kort låter sin ägare se, vad skåpet antecknar och vad som händer med kortet när någon har slutat.",
+    "safe": {
+      "place": "Dina egna servrar",
+      "stored": {
+        "0": "Träffar",
+        "1": "Resultat, 24 timmar",
+        "2": "Inloggningar, krypterade"
+      },
+      "outside": "Dina tabeller",
+      "column": "IBAN",
+      "cards": {
+        "0": {
+          "who": "Analytiker"
+        },
+        "1": {
+          "who": "Ägare",
+          "sees": "AT61 1904 1234"
+        }
+      },
+      "log": {
+        "0": {
+          "0": "Anna",
+          "1": "Ordrar",
+          "2": "Power BI"
+        },
+        "1": {
+          "0": "Tom",
+          "1": "Löner",
+          "2": "Export"
+        },
+        "2": {
+          "0": "Lena",
+          "1": "Supportärenden",
+          "2": "AI, MCP"
+        }
+      },
+      "left": {
+        "who": "Max",
+        "stamp": "Har slutat",
+        "sees": "Ingen åtkomst"
+      }
+    },
+    "steps": {
+      "0": {
+        "name": "Plats",
+        "say": "På dina egna servrar, med Docker, Kubernetes eller OpenShift. Det finns inget Classifyre-moln, och varje rad kod är öppen för dina granskare.",
+        "link": "Installationsguide"
+      },
+      "1": {
+        "name": "Innehåll",
+        "say": "Dina tabeller blir kvar där de är. Classifyre sparar det som en skanning har hittat, och det kan vara själva värdena, samt frågeresultat i 24 timmar.",
+        "link": "Så fungerar frågor"
+      },
+      "2": {
+        "name": "Åtkomst",
+        "say": "Samma fråga, två personer: analytikern får det maskerade värdet, tabellens ägare får originalet.",
+        "link": "Åtkomst och roller"
+      },
+      "3": {
+        "name": "Logg",
+        "say": "Varje tabell som läses med SQL: vem, vilken tabell och med vilket verktyg. Att någon tittar i katalogen antecknas inte.",
+        "link": "Läsloggen"
+      },
+      "4": {
+        "name": "Avslut",
+        "say": "Inaktivera kontot i identitetsservern, så stoppas öppna anslutningar inom en minut.",
+        "link": "Guide för avslutade konton"
+      }
+    }
+  },
+  "rules": {
+    "title": "Sex regler som ingen tar sig runt.",
+    "lede": "De gäller i appen, i Power BI och Excel, i exporter och för AI.",
+    "items": {
+      "0": {
+        "title": "Dina grupper bestämmer",
+        "body": "Entra ID, Active Directory, Okta, Keycloak, OIDC eller SAML. Åtkomst ges till grupper, för en arbetsyta, en källa eller en enskild tabell. Åtkomst till omaskerade värden kan ha ett slutdatum."
+      },
+      "1": {
+        "title": "Maskerat i själva frågan",
+        "body": "Personliga och känsliga kolumner maskeras som standard, och hemligheter döljs. Maskeringen gäller redan i WHERE, JOIN och GROUP BY, så ingen kan gissa ett värde genom att filtrera på det. Det finns fem sätt att maskera, från **** till en hash som fortfarande fungerar i joins."
+      },
+      "2": {
+        "title": "Ingen regel, inga rader",
+        "body": "Radfilter går före allt annat i en fråga. Om ett filter inte går att tillämpa nekas frågan. Det är spärrat att läsa filer eller adresser direkt i SQL."
+      },
+      "3": {
+        "title": "Restricted betyder spärrat",
+        "body": "En Restricted-kolumn är dold även för den som får läsa omaskerade data. Bara ägarna och stewards för tabellen eller dess källa ser den."
+      },
+      "4": {
+        "title": "En dataprodukt visar aldrig mer",
+        "body": "Den tar över maskeringar, filter och spärrar från tabellerna den är byggd av. Ingen kan lätta på dem, inte ens en tenantadmin. Tabellens ägare kan spärra läsning när som helst."
+      },
+      "5": {
+        "title": "AI läser som en person",
+        "body": "Claude, ChatGPT och Copilot läser via MCP med en token från någon som har loggat in, och ser aldrig mer än den personen. Agenter som körs på egen hand läser inga tabellrader."
+      }
+    }
+  },
+  "leaving": {
+    "title": "När någon slutar.",
+    "lede": "Det beror på var du tar bort personen. Båda sätten är exakta, och inget av dem kräver att personen loggar in igen.",
+    "ways": {
+      "0": {
+        "time": "1 minut",
+        "action": "Inaktiverad i identitetsservern",
+        "effect": "Personens anslutningar från Power BI, Excel, ODBC och AI stoppas. Använd det här när det är bråttom."
+      },
+      "1": {
+        "time": "30 dagar",
+        "action": "Bara borttagen i företagets katalogtjänst",
+        "effect": "Öppna anslutningar fortsätter först. De stoppas senast 30 dagar efter den senaste inloggningen via katalogtjänsten. Du kan ställa in en kortare tid."
+      }
+    },
+    "link": "Avsluta konton steg för steg"
+  },
+  "limits": {
+    "title": "Det här gör det inte.",
+    "lede": "Bättre att du läser det här än upptäcker det senare.",
+    "items": {
+      "0": {
+        "title": "Inga certifieringar än",
+        "body": "Classifyre har ingen SOC 2-rapport och inget ISO 27001-certifikat. Du kan granska koden och images själv och köra det i din egen certifierade miljö."
+      },
+      "1": {
+        "title": "Det stoppar inte direkta inloggningar",
+        "body": "Reglerna gäller för allt som går via Classifyre. Den som har en inloggning till databasen, lagringen eller Salesforce ser det som den inloggningen tillåter. Ta bort de inloggningarna."
+      },
+      "2": {
+        "title": "Ägare ser originalen",
+        "body": "Arbetsytans administratörer ser inte omaskerade värden som standard. Det gör däremot tabellens ägare och stewards, även Restricted-kolumner."
+      },
+      "3": {
+        "title": "Allt tittande loggas inte",
+        "body": "Läsning av tabellrader med SQL loggas, och ändringar som administratörer gör. Att öppna en sida i katalogen loggas inte."
+      },
+      "4": {
+        "title": "En ny tabell har inga träffar än",
+        "body": "Fram till den första skanningen gäller bara maskeringar som någon har satt för hand. De som bygger på träffar kommer med skanningen."
+      },
+      "5": {
+        "title": "Extern AI får det du skickar till den",
+        "body": "Detektorerna fungerar utan den, på dina egna processorer. Om du ansluter en extern AI-leverantör lämnar de data som skickas dit din miljö.",
+        "link": "Inställningar för AI-leverantörer"
+      },
+      "6": {
+        "title": "Servrarna är fortfarande ditt ansvar",
+        "body": "Värdmaskiner, nätverk, certifikat, Kubernetes och databasen bakom Classifyre måste säkras av ditt team."
+      }
+    }
+  },
+  "check": {
+    "title": "Lita inte på oss. Kontrollera.",
+    "lede": "Varje version går att kontrollera innan du installerar den.",
+    "items": {
+      "0": {
+        "title": "Signerat",
+        "body": "Våra images och vår Helm-chart är signerade med Cosign. Ett kommando visar att ingen har bytt ut dem."
+      },
+      "1": {
+        "title": "Förtecknat",
+        "body": "Varje version har en lista över alla paket i varje image, som en SPDX-fil för din skanner."
+      },
+      "2": {
+        "title": "Bevakat",
+        "body": "Varje natt kontrolleras den senaste versionen mot nypublicerade sårbarheter.",
+        "link": "Verifiera en version"
+      }
+    }
+  },
+  "tell": {
+    "title": "Hittat ett hål? Berätta för oss först.",
+    "body": "Skapa inte ett publikt issue. Skriv med ”Security” i ämnesraden eller rapportera det privat på GitHub. Vi siktar på att bekräfta inom 2 arbetsdagar och kommer överens med dig om när det ska publiceras.",
+    "mail": "Skriv till oss",
+    "github": "Rapportera på GitHub",
+    "policy": "Versioner som stöds och hela policyn: SECURITY.md"
+  },
+  "talk": {
+    "title": "Frågor från er säkerhetsgranskning?",
+    "cta": "Fråga utvecklarna",
+    "privacy": "Integritetspolicy för webbplatsen"
+  },
+  "faqTitle": "Frågor från säkerhetsgranskningar.",
+  "faq": {
+    "0": {
+      "q": "Lagrar Classifyre några kunddata?",
+      "a": "Ja, i din egen infrastruktur. Classifyre läser tabeller på plats utan att kopiera hela tabeller, men lagrar träffar från skanningar, som kan innehålla de värden en detektor har hittat, och frågeresultat, som försvinner efter 24 timmar, i din installations databas och lagring."
+    },
+    "1": {
+      "q": "Hur snabbt dras åtkomsten in när någon slutar på företaget?",
+      "a": "När användaren inaktiveras i identitetsservern stoppas SQL-anslutningar och MCP-token inom en minut. Om personen bara tas bort i företagets katalogtjänst avslutas aktiva SQL-anslutningar inte direkt. De stoppas senast 30 dagar (går att ändra) efter personens senaste inloggning via katalogtjänsten, även om personen aldrig loggar in igen."
+    },
+    "2": {
+      "q": "Är Classifyre certifierat enligt SOC 2 eller ISO 27001?",
+      "a": "Nej. Classifyre är i dag inte certifierat enligt SOC 2 eller ISO 27001. Det är programvara med öppen källkod under Apache-2.0 som körs på egna servrar och aldrig som SaaS för flera kunder. Ditt säkerhetsteam kan alltså granska hela källkoden och köra den i er egen certifierade miljö."
+    },
+    "3": {
+      "q": "Registreras varje läsning i granskningsloggen?",
+      "a": "Nej. Tabellrader som läses med SQL registreras. Det omfattar frågor, exporter, SQL-anslutningar som Power BI och Excel, dataprodukter och läsningar via MCP, och dessutom ändringar som görs av administratörer för arbetsytan och tenanten. Visningar av metadata registreras inte i läsloggen."
+    },
+    "4": {
+      "q": "Kan vi kontrollera att en image verkligen är er?",
+      "a": "Ja. Container-images och Helm-chart är signerade med Cosign, och varje version har en lista över paketen i varje image som en SPDX-fil. Kommandona för att kontrollera båda finns i dokumentationen. Images för Keycloak och PostgreSQL kommer från sina egna projekt och omfattas inte av vår signatur."
+    },
+    "5": {
+      "q": "Hur rapporterar jag en säkerhetsbrist?",
+      "a": "Skriv till contact@classifyre.com med ”Security” i ämnesraden eller rapportera den privat på GitHub i stället för att skapa ett publikt issue. I SECURITY.md i kodförrådet står vilka versioner som stöds, att du kan räkna med svar inom 2 arbetsdagar och hur publiceringen samordnas."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Nota prawna",
+  "lede": "Kto stoi za stronami Classifyre. Informacja zgodnie z § 25 ust. 5 austriackiej ustawy o mediach (MedienG).",
+  "rows": {
+    "0": {
+      "0": "Właściciel medium",
+      "1": "Michael Bender"
+    },
+    "1": {
+      "0": "Przedmiot działalności",
+      "1": "Rozwój i wsparcie oprogramowania open source do data governance"
+    },
+    "2": {
+      "0": "Kraj",
+      "1": "Austria"
+    }
+  },
+  "contact": "Kontakt",
+  "license": "Classifyre jest dostępny na licencji Apache-2.0.",
+  "privacy": "Polityka prywatności"
+}

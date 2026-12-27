@@ -1,0 +1,43 @@
+{
+  "marker": "Was Classifyre leistet",
+  "title": "Durchgängige Data Governance auf Ihrer eigenen Infrastruktur",
+  "lede": "Sechs nahtlos verbundene Bausteine, die sich in Ihre bestehenden Systeme und Werkzeuge einfügen.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Verbinden & erkennen",
+      "title": "40+ Quellen und flexible Detektoren",
+      "body": "Verbinden Sie Datenbanken, Iceberg, Delta, Parquet, Object Storage und Fachsysteme – oder eigene Konnektoren. Erkennen Sie PII, Secrets und Geschäftsregeln per Regex, Python, lokalen CPU-KI-Modellen oder privaten LLMs.",
+      "hrefLabel": "Detektoren ansehen"
+    },
+    "1": {
+      "marker": "02 · Gruppenrechte",
+      "title": "Berechtigungen direkt aus Ihrem Verzeichnis",
+      "body": "Integrieren Sie Entra ID, Active Directory, Okta oder OIDC/SAML. Freigaben gelten für Gruppen, mit optionalem Ablaufdatum, Zugriffsanfragen, die Eigentümer genehmigen, und Zeilenfiltern je Abteilung oder Region.",
+      "hrefLabel": "Zugriffssteuerung ansehen"
+    },
+    "2": {
+      "marker": "03 · Mehrstufige Maskierung",
+      "title": "Spalten- und Zeilenschutz je Gruppe",
+      "body": "Maskieren Sie sensible Spalten geschwärzt, mit den letzten vier Stellen, als deterministisch gehashte Pseudonymisierung, leer oder verborgen – direkt in der Abfrage auf Quelltabellen und Datenprodukten.",
+      "hrefLabel": "Maskierung verstehen"
+    },
+    "3": {
+      "marker": "04 · SQL & BI-Zugriff",
+      "title": "Power BI, Excel, Tableau und ODBC",
+      "body": "Stellen Sie verwaltete Daten über einen PostgreSQL-kompatiblen Endpunkt mit persönlichen, befristeten TLS-Verbindungen bereit – für SQL, Power BI, Excel und KI-Agenten via MCP ohne geteilte Passwörter.",
+      "hrefLabel": "SQL- & BI-Verbindungen"
+    },
+    "4": {
+      "marker": "05 · Geregelte Datenprodukte",
+      "title": "Datenprodukte aus Live-SQL & externen Pipelines",
+      "body": "Schlagen Sie Datenprodukte vor, bauen Sie sie per Live-SQL oder binden Sie dbt-, Databricks- und Spark-Tabellen an – mit befristeter Eigentümerfreigabe, unabschwächbaren Masken, sicherem v2-Versioning und Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Datenprodukte entdecken"
+    },
+    "5": {
+      "marker": "06 · Vertrauen, Audit & Verträge",
+      "title": "Live-Zertifizierung & offene Verträge",
+      "body": "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und Änderung wird mit Person und Werkzeug protokolliert. Klare Verantwortlichkeiten, geplante Qualitätsprüfungen, sich selbst prüfende Siegel und Bitol ODCS v3.2 + ODPS v1.1 erleichtern jedes Audit.",
+      "hrefLabel": "Governance & Audit"
+    }
+  }
+}

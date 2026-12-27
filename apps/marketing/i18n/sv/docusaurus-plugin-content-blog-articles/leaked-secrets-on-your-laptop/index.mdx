@@ -1,0 +1,375 @@
+---
+slug: /leaked-secrets-on-your-laptop
+title: "Din dator minns: så hittar du läckta hemligheter i skärmbilder, .env-filer och gamla anteckningar"
+description: "En API-nyckel i en skärmbild, en .env-fil i ett övergivet sidoprojekt, en anteckning full av lösenord. Steg för steg hittar du alla läckta hemligheter på din egen dator med ett Docker-kommando, skrivskyddat och utan att något lämnar maskinen."
+date: 2026-10-10T00:00:00.000Z
+tags:
+  - hemligheter
+  - säkerhet
+  - guide
+  - utredningar
+  - docker
+image: /blog/assets/images/leaked-secrets-on-your-laptop.jpg
+keywords:
+  - hitta läckta lösenord på datorn
+  - skanna lokala filer efter hemligheter
+  - API-nyckel i skärmbild
+  - hemligheter i .env-fil
+  - läckt AWS-nyckel
+  - secret scanner öppen källkod
+  - skanna datorn efter lösenord
+  - hitta hemligheter med OCR
+  - secret scanning Docker
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "En API-nyckel i en skärmbild, en .env-fil i ett övergivet sidoprojekt, en anteckning full av lösenord. Hitta alla läckta hemligheter på din egen dator med ett Docker-kommando, skrivskyddat."
+  twitterDescription: "Hitta alla läckta hemligheter på din egen dator med ett Docker-kommando, skrivskyddat och utan att något lämnar maskinen."
+  tags: ["secret scanning", "läckta inloggningsuppgifter", "lokala filer", "Docker"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/leaked-secrets-on-your-laptop.jpg"
+  eyebrow="Guide"
+  title="Din dator minns: så hittar du läckta hemligheter i skärmbilder, .env-filer och gamla anteckningar"
+  description="En API-nyckel i en skärmbild, en .env-fil i ett övergivet sidoprojekt, en anteckning full av lösenord. Så hittar du alla läckta hemligheter på din egen dator, skrivskyddat och utan att något lämnar maskinen."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Din dator minns: så hittar du läckta hemligheter i skärmbilder, .env-filer och gamla anteckningar"
+  description="En API-nyckel i en skärmbild, en .env-fil i ett övergivet sidoprojekt, en anteckning full av lösenord. Steg för steg hittar du alla läckta hemligheter på din egen dator med ett Docker-kommando, skrivskyddat och utan att något lämnar maskinen."
+  path="/sv/blog/articles/leaked-secrets-on-your-laptop"
+  datePublished="2026-10-10T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={[
+    "Skanning efter hemligheter",
+    "Läckta inloggningsuppgifter",
+    "Exponerade API-nycklar",
+    "Skanning av lokala filer",
+    "Ärendehantering för utredningar",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Din dator minns: så hittar du läckta hemligheter i skärmbilder, .env-filer och gamla anteckningar"
+  path="/sv/blog/articles/leaked-secrets-on-your-laptop/"
+  tags={["hemligheter", "säkerhet", "guide", "utredningar", "docker"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+För ett tag sedan tog du en skärmbild. På skärmen fanns en API-nyckel, i det
+enda ögonblick då en molnkonsol visar den för dig. Det var just därför du tog
+bilden.
+
+I ett sidoprojekt som du slutade arbeta med ligger en `.env`-fil. Och någonstans
+finns en anteckning med lösenord som du tänkte flytta till en
+lösenordshanterare.
+
+Du har glömt alltihop. Din dator har inte gjort det.
+
+![Skrivbordet på en bärbar dator med ett Finder-fönster som visar en .env-fil i ett övergivet sidoprojekt, en öppen anteckning full av lösenord och en skärmbild på skrivbordet](/blog/assets/images/leaked-secrets-laptop-forgotten-env-file-and-password-note.webp)
+
+Här går vi igenom hur du hittar sådant på din egen maskin med Classifyre: ett
+Docker-kommando, dina filer monterade skrivskyddat och ingenting som laddas upp
+någonstans. Det kräver ungefär femton minuter av din uppmärksamhet. Resten
+sköter skanningen själv.
+
+<Alert>
+  <AlertTitle>Om skärmbilderna</AlertTitle>
+  <AlertDescription>
+    Datorn på bilderna är iordningställd för artikeln. Varje nyckel på den är
+    ett dokumenterat exempel från leverantören eller en uppenbar platshållare,
+    och personen den tillhör finns inte. Bilderna av produkten är äkta.
+  </AlertDescription>
+</Alert>
+
+## Det här får du
+
+- **Alla hemligheter som detektorerna kan se**, i varje mapp du pekar ut:
+  molnnycklar, token, privata nycklar, lösenord i konfigurationsfiler och
+  anteckningar, även text som bara finns inne i en bild.
+- **En stående fråga** som besvaras på nytt efter varje skanning: *var har
+  hemligheter läckt på min dator?*
+- **Ett ärende med en tavla som fyller sig själv**, och som töms igen allteftersom
+  du städar.
+
+---
+
+## 1. Ett kommando och en extra rad
+
+Snabbstarten på [classifyre.com](https://www.classifyre.com/sv) är ett enda
+`docker run`. Lägg till en rad innan du klistrar in det: din hemkatalog,
+monterad i containern som **skrivskyddad**.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 \
+  -p 5433:5433 \
+  --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+![En terminal med docker run-kommandot för Classifyre, där monteringen av hemkatalogen är markerad som skrivskyddad, och ett diagram som visar att Classifyre läser hemkatalogen men inte kan skriva till den och att allt stannar på maskinen](/blog/assets/images/classifyre-docker-run-home-folder-read-only-mount.webp)
+
+Två saker är bra att veta om den raden.
+
+**`:ro` är filsystemets löfte, inte vårt.** Classifyre läser bara från en källa
+av typen mapp, aldrig något annat. Att den är skrivskyddat monterad betyder att
+inte ens en bugg kan ändra, flytta eller radera en av dina filer: containern har
+inget sätt att skriva dit.
+
+**Ingenting lämnar datorn.** Imagen innehåller appen, dess databas och dess
+skanner. Den öppnar två portar på din egen maskin: `3000` för appen och `5433`
+för SQL-anslutningar, som ett BI-verktyg som Power BI eller Excel kan använda
+och som bara svarar på en anslutning du själv har skapat i appen. Du behöver
+inget konto och ingen registrering, och det som skanningarna hittar sparas i en
+Docker-volym bredvid dina andra containrar.
+
+Du behöver Docker och ungefär 4 GB minne. På macOS kan systemet fråga om Docker
+får läsa mapparna Skrivbord, Dokument och Hämtade filer: säg ja till dem du vill
+skanna. Känns det för mycket att montera hela hemkatalogen monterar du bara det
+som ska granskas, till exempel
+`-v "$HOME/Desktop:/my-laptop/Desktop:ro"`. Resten står i
+[Docker-guiden](https://docs.classifyre.com/deployment/docker/).
+
+## 2. En arbetsyta, med skrivbordet som första källa
+
+Öppna `http://localhost:3000` och skapa en arbetsyta. En arbetsyta är en
+utredning med egna källor, träffar och ärenden, så ge den ett namn som säger vad
+den gäller.
+
+Tala sedan om var den ska leta. Under **Källor** (Sources) väljer du **Lägg till
+källa** (Add Source) och **Monterad mapp** (Mounted Folder). Det mesta hamnar
+förr eller senare på skrivbordet, så börja där.
+
+![Formuläret i Classifyre för en ny källa av typen Mounted Folder, med namnet Desktop, där sökvägen /my-laptop/Desktop skrivs in i fältet Path](/blog/assets/images/classifyre-mounted-folder-source-path.webp)
+
+Sökvägen är det som oftast blir fel. Det är sökvägen **som skanningen ser den**,
+inne i containern, inte som Finder visar den. Du monterade hemkatalogen på
+`/my-laptop`, så ditt skrivbord är `/my-laptop/Desktop`.
+
+### Läs allt och behåll det nattliga tidsschemat
+
+Nya källor får som standard urvalet **Senaste** (Latest) och ett **slumpmässigt
+nattligt tidsschema** (00:00–01:59). En mapp på din dator vill du ha genomgången
+från början till slut, så ställ om
+[urvalet](https://docs.classifyre.com/sources/sampling/) till **Allt** (All). Då
+skannas varje fil i mappen första gången. Därefter cachelagras filer som inte
+har ändrats, så senare körningar läser bara om det som är nytt eller ändrat.
+
+Låt det återkommande tidsschemat vara på (eller välj ett cron-schema som passar
+när datorn är vaken), så fångas nya skärmbilder och anteckningar upp
+automatiskt.
+
+### Slå på två färdiga detektorer
+
+Du behöver inte skriva några regler.
+[Färdiga detektorer](https://docs.classifyre.com/detectors/pre-built/) följer
+med imagen. För det här jobbet räcker det med två:
+
+- **Secrets** (hemligheter), med alla mönster påslagna: AWS, GitHub, Stripe,
+  Slack, OpenAI, privata nycklar, JSON Web Token, URL:er med basic auth,
+  strängar med hög entropi, nyckelord för lösenord och ungefär tjugo till.
+- **YARA**, för filer som ser ut som skadlig kod. Det har inget med hemligheter
+  att göra men kostar lite att köra, och mappen med hämtade filer är precis där
+  du vill ha den.
+
+![Detektorn Secrets påslagen för en källa i Classifyre, med förvalet Enterprise Full Sweep och alla mönster aktiverade, som aws, github, private key, slack och stripe](/blog/assets/images/classifyre-secrets-detector-enabled-patterns.webp)
+
+Välj **Spara och skanna** (Save & Scan). Hämta sedan en kopp kaffe: det finns
+inget att göra förrän de första skanningarna är klara.
+
+## 3. Den första träffen finns inte i kod
+
+När du kommer tillbaka har källan Desktop hunnit skannas ett par gånger, och
+sidan **Träffar** (Findings) har något att berätta. Träffarna är rangordnade, så
+den viktigaste ligger överst.
+
+![Tabellen med träffar i Classifyre: tolv hemligheter som hittats på skrivbordet, rangordnade efter vikt, med en AWS-åtkomstnyckel från en skärmbild överst](/blog/assets/images/classifyre-findings-leaked-secrets-on-desktop.webp)
+
+Här är det en **AWS-åtkomstnyckel**. Inte i ett kodförråd, inte i en
+konfigurationsfil. I en skärmbild.
+
+![Detaljsidan för en träff i Classifyre, en AWS-åtkomstnyckel: skärmbilden den hittades i, nyckeln och metadata som visar att tillgången är en bild vars text lästes med OCR](/blog/assets/images/classifyre-aws-access-key-found-in-screenshot.webp)
+
+Classifyre [läser texten inne i bilder](https://docs.classifyre.com/sources/content-extraction/)
+innan detektorerna körs. För en filhanterare är en skärmbild av en molnkonsol
+`Screenshot 2024-03-14 at 09.41.12.png`. För detektorn Secrets är den två rader
+text, och en av dem är en inloggningsuppgift.
+
+Det är den här träffen som ändrar frågan. Om en nyckel ligger i en bild på
+skrivbordet är det inte längre just den nyckeln som är intressant.
+
+Det är: **var finns det fler?**
+
+## 4. Gör frågan till en bevakning
+
+I Classifyre kallas en stående fråga för en
+[bevakning](https://docs.classifyre.com/investigations/inquiry/): en sparad
+fråga över dina träffar som fortsätter att matcha när nya skanningar blir klara.
+
+Under **Utredningar** (Investigations) skapar du en **Ny bevakning** (New
+watch). Ge den frågan som namn, *Var har hemligheter läckt på min dator?*, och
+välj detektorn **Secrets**. Låt källorna stå på *Alla källor*: det är hela
+poängen.
+
+![Förhandsvisningen av en ny bevakning i Classifyre med tolv träffar som matchar just nu, var och en med typ, prioritet, värde och fil, alla från skrivbordet](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
+
+Förhandsvisningen svarar innan du har sparat något. På datorn i artikeln: tolv
+läckta hemligheter, bara på skrivbordet.
+
+Spara den. Från och med nu svarar bevakningen på nytt efter varje skanning, av
+varje källa, även de som du inte har lagt till än.
+
+## 5. Öppna ett ärende som sköter sig självt
+
+En bevakning behöver någonstans att rapportera. Öppna ett
+[ärende](https://docs.classifyre.com/investigations/cases/), koppla bevakningen
+till det som den som driver ärendet och slå på **Håll ärendet uppdaterat** (Keep
+this case topped up). Då lägger senare skanningar till bevakningens nya svar i
+ärendet på egen hand.
+
+Gå sedan ner till **Automatisk städning** (Automatic clean-up) och slå på två
+regler:
+
+- **Ta bort träffar som försvinner.** En träff som en skanning inte längre
+  hittar, eller vars fil har raderats, lämnar ärendet.
+- **Ta bort lösta träffar.** En träff som markeras som löst lämnar ärendet.
+
+![Avsnittet Automatic clean-up i ett nytt ärende i Classifyre, med reglerna Remove findings that disappear och Remove resolved findings påslagna](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+
+Båda är avstängda som standard, och det är meningen: ett ärende som släpper sina
+egna bevis kommer som en överraskning om du inte har bett om det. Här ber du om
+det. Ärendet är en att göra-lista, och en sådan ska bli kortare när arbetet är
+gjort. Allt som lämnar ärendet skrivs in på dess tidslinje: vilken träff, och
+varför.
+
+## 6. Skriv ner hypotesen
+
+Varje ärende öppnas på sin tavla: filerna som cirklar, och träffarna i dem som
+mindre cirklar i prioritetens färg.
+
+Lägg till en hypotes och skriv ner vad du faktiskt misstänker: *Hemligheter har
+läckt på fler ställen än skrivbordet.* I panelen **Bevakningar** (Watches)
+lägger du sedan till en
+[hypotesregel](https://docs.classifyre.com/investigations/cases/hypothesis-rules/):
+allt som bevakningen hittar kopplas till den hypotesen, som bevis som
+**stödjer** den.
+
+![Tavlan för ett ärende i Classifyre med hypotesen Secrets are leaked beyond the Desktop, kopplad med gröna stödjande linjer till tolv träffar i elva filer, och panelen Watches med regeln som kopplar alla bevakningens svar till hypotesen](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+
+Ingen behöver dra något för hand. Varje svar från bevakningen kopplas till
+hypotesen i samma stund som det kommer in och hamnar bredvid den på tavlan.
+
+För att pröva hypotesen måste den kunna visa sig vara fel. Lägg till tre källor
+till av typen Monterad mapp, `/my-laptop/Documents`, `/my-laptop/Downloads` och
+mappen där dina projekt ligger, med samma två detektorer. Låt sedan datorn stå på
+och gå och lägg dig.
+
+## 7. Morgonen därpå
+
+Ingen har rört tavlan, och den har växt. På datorn i artikeln: 38 filer och 47
+träffar, alla redan kopplade till hypotesen.
+
+![Tavlan för ärendet i Classifyre morgonen därpå, med 38 filer och 47 träffar i fyra grupper märkta Desktop, Documents, Downloads och Projects, alla kopplade till en hypotes](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+
+Mappnamnen i bilden har vi lagt till för artikeln. Tavlan placerar nya bevis till
+höger om hypotesen, i den ordning de kommer in. Det den hittade är sådant som
+finns på varje dator som används i jobbet:
+
+| Var | Vad |
+| --- | --- |
+| Ett gammalt infrastrukturprojekt | Två AWS-åtkomstnycklar i en `credentials`-fil |
+| `.env` i ett övergivet sidoprojekt | Ett databaslösenord, en Stripe-nyckel, en OpenAI-token |
+| En anteckning i Dokument | Inloggningen till tandläkarens portal, koden till cykellåset |
+| Hämtade filer | En nyckel till ett tjänstkonto, en `credentials.csv` som exporterades en gång och aldrig raderades |
+
+![Närbild av ärendets tavla i Classifyre med filen budget-bot/.env och tre träffar: ett nyckelord för ett databaslösenord, en Stripe-nyckel och en OpenAI-token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+
+Hypotesen håller. Och vad som är nyttigare: nu vet du exakt var allt finns,
+vilken fil, vilken rad, vilken sorts hemlighet och hur illa det är.
+
+## 8. Städa, och se tavlan krympa
+
+Nästa del är din, och inget verktyg bör göra den åt dig.
+
+1. **Byt ut nycklarna.** En nyckel som har legat i en fil i två år får räknas som
+   röjd, för du kan inte bevisa motsatsen. Skapa en ny och radera den gamla.
+2. **Radera filerna** som du inte längre behöver: skärmbilden, den exporterade
+   CSV-filen, `.env` i projektet som du aldrig kommer att gå tillbaka till.
+3. **Flytta lösenorden** dit de hör hemma. En lösenordshanterare, inte en
+   textfil.
+
+Gör sedan ingenting. Nästa skanning märker att filerna är borta, träffarna blir
+lösta, och ärendet, som du har bett att släppa det som är löst, släpper dem.
+
+Bevakningen är kvar. När en ny fil med inloggningsuppgifter dyker upp bland de
+hämtade filerna några veckor senare väntar den inte på att du ska komma ihåg
+något av det här:
+
+![Ärendets tavla i Classifyre efter städningen: en hypotes och en enda ny fil, aws-cli-setup.txt, med en ny träff för en AWS-åtkomstnyckel som bevakningen själv har lagt till](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+
+## Det här gör det inte
+
+En sådan här genomgång är bara till nytta om den är ärlig om sina gränser.
+
+- **Det byter inga nycklar och raderar inga filer.** Skrivskyddat betyder
+  skrivskyddat. Att hitta är verktygets jobb, att bestämma är ditt.
+- **Det hittar det som mönstren kan se.** En molnnyckel har en form som går att
+  känna igen. Det har inte en fyrsiffrig kod på en egen rad. Den hittas när
+  raden säger vad det är (`password:`, `secret=`), eller när du lägger till en
+  [egen detektor](https://docs.classifyre.com/detectors/custom-detectors/) för
+  dina egna format.
+- **En träff är ingen dom.** Strängar med hög entropi är ibland bara
+  kontrollsummor. Det är därför du går igenom dem på tavlan.
+- **Det skannar när datorn är vaken.** En dator i viloläge pausar Docker, och
+  därmed skanningarna.
+
+## Börja med skrivbordet
+
+Ett kommando, på din egen maskin:
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+Och när en dator inte räcker, när det gäller teamets delade filyta, en filserver
+eller de bucketar som ingen har tittat i sedan migreringen, körs samma Classifyre
+i ett kluster, med samma källor, detektorer, bevakningar och ärenden.
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Hämta Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/leaked-secrets-on-your-laptop"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

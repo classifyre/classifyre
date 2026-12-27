@@ -1,0 +1,267 @@
+---
+slug: /austrian-firmenbuch-counterparty-due-diligence
+title: Företagsregistret som bevakar sig självt
+description: Tre ärenden om Österrikes företagsregister som själva tar in och släpper bolag allteftersom handlingar lämnas in. Under de första sju timmarna live tog de in 123 svar utan att någon rörde dem. Så byggde vi dem, och det här påstår de inte.
+date: 2026-09-08T00:00:00.000Z
+tags:
+  - utredningar
+  - detektordesign
+  - öppna-data
+  - levande-ärenden
+image: /blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg
+keywords:
+  - Firmenbuch
+  - österrikiska företagsregistret
+  - tidig varning för konkurs
+  - upptäcka skalbolag
+  - analys av årsredovisningar
+  - motpartskontroll
+  - egna detektorer
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Tre ärenden om Österrikes företagsregister som själva tar in och släpper bolag allteftersom handlingar lämnas in. Under de första sju timmarna live tog de in 123 svar utan att någon rörde dem."
+  twitterDescription: "Tre ärenden om Österrikes företagsregister som själva tar in och släpper bolag allteftersom handlingar lämnas in."
+  tags: ["company register", "insolvency early warning", "living cases", "custom detectors"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg"
+  eyebrow="Fältanteckningar"
+  title="Företagsregistret som bevakar sig självt"
+  description="Tre ärenden om Österrikes företagsregister som själva tar in och släpper bolag allteftersom handlingar lämnas in. Ingen lägger till ett bolag. Ingen tar bort ett. Så går det till, och det här påstår de inte."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Företagsregistret som bevakar sig självt"
+  description="Tre ärenden om Österrikes företagsregister som själva tar in och släpper bolag allteftersom handlingar lämnas in: tidig varning för insolvens, registreringar utan verksamhet och tillväxt som är värd en närmare titt."
+  path="/sv/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  datePublished="2026-09-08T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Fältanteckningar"
+  about={[
+    "Tidig varning för insolvens",
+    "Österrikes företagsregister (Firmenbuch)",
+    "Upptäckt av skalbolag",
+    "Analys av årsredovisningar",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Firmenbuch HVD - FBW-WebServices (justizonline.gv.at)",
+      url: "https://justizonline.gv.at/jop/web/firmenbuchabfrage",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Austrian Company Watch"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Företagsregistret som bevakar sig självt"
+  path="/sv/blog/cases/austrian-firmenbuch-counterparty-due-diligence/"
+  tags={["utredningar", "detektordesign", "öppna-data", "levande-ärenden"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+Vi slog på schemaläggaren och gick därifrån.
+
+Sju timmar senare hade arbetsytan kört **260 skanningar** och läst **8 346 poster** som den inte hade sett tidigare. Tre ärenden hade tagit in **123 svar** på sina stående frågor utan att någon tryckt på en knapp. Och tjugofem minuter efter starten hade ett bolags träff försvunnit från listan för tidig varning, eftersom nästa skanning inte längre gav den. Ingen tog bort den, och ingen behövde göra det.
+
+Det är hela idén med arbetsytan. Ett ärende som någon hela tiden måste fylla på är ett kalkylark med rubrik. Vi ville ha ärenden som **sköter sig själva**: ett bolag kommer in när dess handlingar säger det, och går ut när de inte säger det längre.
+
+> **Kort svar:** Österrikes företagsregister, läst med tre frågor som aldrig avslutas. *Vem är på väg mot insolvens? Vilka registreringar är inga riktiga företag? Vilka bolag förtjänar att en investerare tittar närmare?* Sex öppna källor, nio detektorer och tre ärenden som tar in och släpper bolag på egen hand. Varje flagga är ett faktum i registret eller en siffra i en inlämnad årsredovisning, och varje flagga säger vad den inte kan veta.
+
+Siffrorna i artikeln kommer från två dagar. Inledningen beskriver de första sju timmarna live, den 7 oktober. Allt annat räknades den **10 oktober 2026**, fyra dagar in, när arbetsytan innehöll **89 274 poster** och de tre ärendena på egen hand hade tagit in **929 svar**. Arbetsytan har hunnit längre när du läser det här, och det är just det som är poängen.
+
+## Samma historia som film
+
+*Before you sign* berättar om arbetsytan på sex och en halv minut, utifrån den fråga som en leverantör, en hyresvärd eller en bank ställer först: vem är det jag är på väg att skriva avtal med?
+
+![Titelbilden till filmen Before you sign: ett avtal och ett registerutdrag på ett mörkt bord, med titeln ovanpå](/blog/assets/images/before-you-sign-counterparty-due-diligence-film.webp)
+
+<Alert>
+  <AlertTitle>Om bilderna</AlertTitle>
+  <AlertDescription>
+    Bilderna i artikeln är stillbilder ur filmen. Alla bolag som nämns i dem är
+    påhittade, med påhittade registreringsnummer och påhittade siffror, och
+    varje namn har sökts i det officiella registret utan resultat.
+    Produktvyerna, reglerna, antalen och resultaten för hypoteserna är
+    verkliga.
+  </AlertDescription>
+</Alert>
+
+## Därför byggde vi den en andra gång
+
+Den första versionen av arbetsytan, i september, läste samma register men gav inga ärenden som gick att arbeta med. Fyra saker var fel, och alla fyra var egentligen samma misstag:
+
+- **Konnektorerna skrev träffarna.** 21 av 23 detektorer var bara etiketter. Analysen låg inne i notebookarna, där en regel inte gick att läsa, testa eller ändra utan att man skrev om en konnektor.
+- **En träff per räkenskapsår, inte per bolag.** Ett bolag med ett enda dåligt 2023 var flaggat för alltid, och ”på obestånd” slog till på hälften av alla årsredovisningar.
+- **Ärendena rörde sig inte.** Bolag lades till för hand och försvann aldrig. Ärendet var ett fotografi av en tisdag.
+- **Den läste allt.** Varje handling ända tillbaka till 1990-talet: tiotals gigabyte för en bråkdel av registret, och nästan inget av det sade något om *nuläget*.
+
+Den nya versionen följer en enda regel: **poster anger fakta, regler bedömer.** Källans uppgift är att säga vad som står i registret. Att avgöra om det är oroande är en uppgift för en regel som du kan läsa.
+
+## Så är den uppbyggd
+
+| Lager | Vad det är här |
+|---|---|
+| **Sex källor** | Företagsregistret, inlämnade årsredovisningar, finansiella profiler, kungörelseplattformen, näringstillstånd och centralbankens förteckningar över finansinstitut |
+| **Poster** | En per bolag (och per person med ett uppdrag), per inlämnad handling och per finansiell profil |
+| **Nio detektorer** | Åtta enkla Python-regler som läser en post och räknar fram varje siffra i sina träffar, och en som länkar alla bolag och företrädare som nämns någonstans |
+| **En vokabulär** | 104 begrepp i 11 scheman i ordlistan: vad *överskuldsatt*, *avregistrerat* eller *tecken på skalbolag* betyder, på engelska och tyska |
+| **Stående frågor** | 16 sparade frågor som fortsätter att matcha när nya poster kommer in |
+| **Tre ärenden** | Utredningarna, som matas av frågorna och hålls i ordning av sina egna regler |
+
+Registret är offentligt, och det är källorna också. Det du annars hade fått bygga själv är delen däremellan.
+
+### Bara de senaste åren
+
+Den gamla versionen läste varje handling ända tillbaka till 1990-talet. Den nya läser årsredovisningar för räkenskapsår som slutade under de tre senaste kalenderåren, plus registerposter och kungörelser från samma period. Ett bolag som lämnade registret tidigare sparas som en post på en rad, och inget mer hämtas om det.
+
+Det beslutet är hela förklaringen till att en första skanning tar några minuter och att arbetsytan är liten nog för en enda blygsam server.
+
+### En profil per bolag, inte en träff per år
+
+Varje bolag får **en finansiell profil** med sina senaste år sida vid sida. En regel som vill veta om det egna kapitalet sjunker kan se att det sjunker, i stället för att bedöma varje år för sig. När nästa årsredovisning kommer ändras profilen och bedöms på nytt.
+
+Vart femte österrikiskt bolag redovisar negativt eget kapital ett givet år, ofta för att ägarna finansierar det med lån. Därför letar reglerna inte efter negativt eget kapital i sig. De letar efter **riktningen**.
+
+![Ett ark med femtio lappar, en per bolag, varav elva är märkta med ett minustecken, bredvid räkningen: av 584 bolag med negativt eget kapital och verkliga skulder är 289 stabila eller på väg uppåt, medan 295 blir sämre](/blog/assets/images/negative-equity-half-stable-half-getting-worse.webp)
+
+## Regler som går att läsa
+
+Varje regel får plats på en sida och säger vad den utgår från. Regeln för tidig varning, i klarspråk:
+
+| Träff | När den slår till |
+|---|---|
+| **Akut insolvensrisk** | eget kapital som är negativt för andra året i rad och fortfarande sjunker, med nästan inga likvida medel mot skulderna |
+| **Nyligen överskuldsatt** | det egna kapitalet blev negativt under det senaste året |
+| **Behov av rekonstruktion** | eget kapital under 8 % av balansomslutningen *och* skulder som årets resultat inte skulle kunna betala av på 15 år (presumtionen i den österrikiska lagen om företagsrekonstruktion, URG §§ 22–24) |
+| **Urholkat eget kapital** | fortfarande positivt, men mer än hälften är borta |
+| **Långvarig överskuldsättning** | negativt men stabilt eller på väg uppåt: *en anledning att titta, inget larm* |
+
+Bara bolag med betydande skulder bedöms (minst 250 000 euro som standard). Banker och försäkringsbolag är undantagna eftersom deras balansräkningar följer andra regler, och ett bolag som har lämnat registret bedöms inte alls. Varje bolag får en träff: den allvarligaste regeln som är uppfylld.
+
+Tröskelvärdena är **variabler, inte kod**. Höj skuldgränsen så blir ärendet kortare, utan att en enda regel ändras.
+
+De andra detektorerna läser registret på samma sätt:
+
+- **Status i registret**: nyregistrerat, avfört, avregistrerat av domstol, under likvidation, i insolvensförfarande.
+- **Kontroll av verksamheten**: poängsätter åtta iakttagelser (inga årsredovisningar trots att de skulle ha lämnats in, årsredovisningar som upphört, ingen adress dit post går fram, en företrädare som leder fem eller fler bolag, en delad adress och några svagare tecken). Vid fyra poäng är bolaget ett *misstänkt skalbolag* och vid tre *under uppsikt*. Varje tecken har en oskyldig förklaring. Först när flera sammanfaller sticker ett bolag ut.
+- **Kontroll av lovande bolag**: både tillgångar och eget kapital har vuxit med minst 10 % vart och ett av de två senaste åren, minst 70 % av ökningen är intjänad och inte tillskjuten, balansräkningen är solid (eget kapital på minst en fjärdedel), tillgångarna är minst 500 000 euro och bolaget är inte ett holdingbolag.
+- **Punktlig inlämning**, **tomma årsredovisningar**, **kungörelser**, **uppslag av näringstillstånd** och en som länkar varje registreringsnummer och företrädare, var de än nämns, till samma sida.
+
+Den 10 oktober hade reglerna, bland **5 198 finansiella profiler**, flaggat 208 bolag för akut risk, 87 som nyligen överskuldsatta, 180 med behov av rekonstruktion och 289 som långvarigt överskuldsatta. Åttiotvå bolag var lovande och ytterligare 103 stod på bevakningslistan för tillväxt. Bland registerposterna för 14 499 aktiva bolag fanns 152 misstänkta skalbolag och ytterligare 203 under uppsikt.
+
+![Poängkortet från kontrollen av verksamheten för ett påhittat bolag: inga inlämnade årsredovisningar trots att tiden gått ut, tre poäng; den enda företrädaren leder fem eller fler bolag, två poäng; totalt fem poäng och stämpeln misstänkt skalbolag](/blog/assets/images/substance-check-points-suspected-shell.webp)
+
+## Tre ärenden som sköter sig själva
+
+Varje ärende är en fråga utan slut, med en egen regel för vem som kommer in och vem som går ut.
+
+| Ärende | Frågan | Ett bolag kommer in när | och går ut när |
+|---|---|---|---|
+| **Tidig varning: bolag på väg mot insolvens** | Vem är på väg mot insolvens, upptäckt så tidigt att det spelar roll? | det egna kapitalet är negativt för andra året och fortfarande sjunker med nästan inga likvida medel, eller blev negativt under det senaste året, vid skulder på minst 250 000 euro; eller när en insolvensdomstol har agerat | nästa årsredovisning visar att det egna kapitalet är återställt, förfarandet avslutas eller bolaget lämnar registret |
+| **Registreringar utan verksamhet: misstänkta skalbolag** | Vilka aktiva bolag är en registrering men inget företag? | det når fyra poäng på fakta ur registret | det lämnar in, får en adress eller avförs |
+| **Lovande bolag: tillväxt betald med egna vinster** | Vilka bolag förtjänar att en investerare tittar närmare? | tillgångar och eget kapital har vuxit med minst 10 % vart och ett av de två senaste åren, minst 70 % är intjänat och balansräkningen är solid | ett år blir en besvikelse, soliditeten sjunker eller statusen i registret inte längre är i ordning |
+
+Ingen lägger till eller tar bort ett bolag för hand. Det är två saker som gör det:
+
+**Stående frågor som hämtar in.** *Vilka bolag löper akut risk för insolvens? Vilka är redan i insolvensdomstol?* Var och en är en sparad fråga som matchar nya träffar när skanningarna levererar dem. Ärendet är länkat till frågan med **Lägg till nya svar automatiskt** (Auto-add) påslaget, och varje nytt svar tas in.
+
+**Regler som släpper.** När en skanning slutar ge en träff tar det ärende som har bett om det bort bolaget på egen hand. Tidslinjen säger varför: *träffen är borta, avskriven av skanningen*.
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/7AH3xZX0wk4"
+  title="Tavlan för ärendet om misstänkta skalbolag: ett påhittat bolag lämnar in sin årsredovisning, träffen försvinner, bolaget lämnar tavlan och tidslinjen noterar att skanningen har tagit bort en träff"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Den 10 oktober fanns **748 poster** på tavlan i ärendet för tidig varning, 152 i skalbolagsärendet och 82 i ärendet om lovande bolag.
+
+### Tavlan ordnar sig kring teorierna
+
+En lista med bolag är ett resultat, inte en utredning. Därför formulerar varje ärende också **hypoteser**, påståenden om själva varningstecknen som går att pröva, och tavlan är ordnad efter dem: en ram per hypotes, med bevisen inuti.
+
+Det nya är att **bevakningarna nu matar hypoteserna**. Du kan tala om för en bevakning: *svaren hör till den här hypotesen, som stödjande, motsägande eller neutrala.* Därefter kopplas varje nytt svar med den ställningen och hamnar i hypotesens ram, bredvid dess kort. Tavlan blir aldrig en hög, och bevisläget för varje hypotes ändras av sig självt allteftersom skanningarna går. Regeln hör till ärendet, inte till bevakningen, så ett annat ärende kan tolka samma bevakning på ett annat sätt. [Så fungerar det](https://docs.classifyre.com/investigations/cases/hypothesis-rules/).
+
+![Tavlan för ärendet med tidig varning: en ram för hypotesen ”A second year of falling negative equity ends before the insolvency court”, med fyra påhittade bolags träffar kopplade till den, och filmens räkning av 295 bolag i riskzonen varav 21 också finns i domstol](/blog/assets/images/classifyre-case-board-hypothesis-insolvency-court.webp)
+
+### Vad hypoteserna säger i dag
+
+Vi formulerade nio och räknade om var och en den 10 oktober. En del av resultaten är själva skälet till att man har hypoteser.
+
+- **”Negativt eget kapital är ingen varning i sig.”** Av 584 bolag med negativt eget kapital och betydande skulder är 289 stabila eller på väg uppåt, medan 295 blir sämre. En regel som flaggade varje negativ balansräkning skulle slå larm om ungefär dubbelt så många bolag som den borde. Därför jämför reglerna år med år.
+- **”Ett andra år med sjunkande eget kapital slutar i insolvensdomstol.”** Av de 295 bolag som är i riskzonen enligt sina årsredovisningar finns 21 också i domstol. Totalt finns 363 bolag i domstol, så 342 av dem är där utan den varningen. Årsredovisningen ska lämnas in nio månader efter det år den beskriver, så domstolen är ofta snabbare än balansräkningen. För den som kontrollerar en motpart är slutsatsen enkel: läs årsredovisningarna *och* domstolarnas kungörelser.
+- **”En delad adress är inte i sig tecken på ett skalbolag.”** 365 aktiva bolag har en adress som delas av minst fem. Sju av dem är misstänkta skalbolag. I registret ser en företagspark eller en byrå som bildar bolag likadan ut.
+- **”Bolag i kris lämnar in årsredovisningen för sent.”** 58 av 475 bolag med en träff om ekonomisk kris har lämnat in för sent minst en gång (12 %), mot 359 av 4 723 övriga bolag med profil (8 %). De första timmarna såg det ut som dubbelt så ofta. Med tio gånger så många bolag är det en och en halv gång så ofta.
+- **”Två goda år följs av ett tredje.”** 92 bolag har nu fyra år i följd i registret. Åtta av dem växte två gånger, och tre av dem växte en tredje gång. Det är för tidigt att säga något, och det säger ärendet också.
+
+En hypotes här bär med sig meningen som prövar den, antalen och datumet då den prövades. Anteckningarna i de aktiva ärendena är äldre än de här siffrorna. När bygget körs igen ersätts de, och räkningen ändras.
+
+## Den lever
+
+Tre saker gör det här till en levande arbetsyta och inte till en färdig rapport.
+
+**Den fortsätter att läsa.** Varje källa går igenom registret i etapper som kan återupptas och **talar om att den bara har sett en del**, så att ett bolag utanför körningens etapp aldrig misstas för ett avfört. Registrets ändringsflöde ger nya registreringar, ändringar och avföringar inom ett dygn. En genomgång av alla registreringsnummer når de vilande bolagen som aldrig dyker upp i något flöde.
+
+**Den fortsätter att bedöma.** En post som ändras bedöms på nytt. Ett bolags träff ersätts när årsredovisningen gör det, och en träff som skanningen slutar ge avskrivs. Ärendena följer med.
+
+**Den för bok över sig själv.** Ärendets tidslinje antecknar vad ärendet gjorde på egen hand: *lade till 14 svar från en bevakning, kopplade 44 träffar till en hypotes, tog bort en träff som skanningarna inte längre ser*. En bevakning som skannar varannan minut blir en enda rad som växer, inte hundratals. När ett bolag lämnar ett ärende kan du läsa varför.
+
+## En vokabulär som sköter översättningen
+
+Österrikisk bolagsrätt är full av ord som inte säger en lekman någonting och som för en specialist betyder exakt en sak. Vi läste in **104 begrepp i 11 scheman** (bolagsformer, bolagsstatus, ekonomisk kris, faktisk verksamhet, tillväxt, branscher med mera), vart och ett med sitt tyska och engelska namn och registrets egna koder.
+
+Varje träff betyder ett begrepp. En fråga ställs med ett begrepp, inte med en textsträng, så *”over-indebted”*, *Überschuldung* och registrets egen kod hittar samma poster. Och bolag och personer är **entiteter**: när ett registreringsnummer eller en företrädare nämns, i vilken källa som helst, hamnar det på bolagets eller personens sida. Den 10 oktober kände arbetsytan till 15 260 bolag och 19 400 personer.
+
+![En tavla med fyra lappar från fyra källor som alla nämner samma påhittade registreringsnummer, med trådar till ett enda entitetskort för bolaget](/blog/assets/images/company-number-four-sources-one-entity.webp)
+
+## Det här påstår den inte
+
+Ett verktyg som antyder mer än det har är sämre än ett som erkänner mindre.
+
+**Ingen vinst och ingen omsättning för de flesta bolag.** Små bolag enligt § 278 UGB behöver inte publicera någon resultaträkning. Tillväxten läses här ur balansräkningen över flera år, och *”årets resultat”* är förändringen i balanserad vinst.
+
+**Ett nekande är en träff, inte tystnad.** Registret över näringstillstånd nekar vår nyckel att slå upp enskilda bolag. I stället för att det försvinner i en logg antecknas varje nekande: 5 050 uppslag har träffen *okänt näringstillstånd*, så inget ärende kan läsa ”inget tillstånd” när svaret är ”vi fick inte fråga”.
+
+**Registret är bara delvis genomgånget.** För vilket bolag som helst är det ärliga svaret antingen data eller *”inte skannat än”*, aldrig *”inget hittades”*.
+
+**En flagga är en anledning att titta.** Bokföringsmässig överskuldsättning är aldrig detsamma som konstaterad insolvens: om ett bolag kan leva vidare är en prognos som inte står i någon handling. Listan över lovande bolag är en kortlista, inte råd. Registret säger inte vem som äger ett bolag, om det är till salu eller vilka kunderna är.
+
+**Artikeln nämner inget verkligt bolag**, och inget i arbetsytan anklagar något. Bolagen som nämns i filmen och i stillbilderna är påhittade. En flagga bygger på offentliga handlingar och kan vara fel.
+
+## Så byggdes den
+
+Nästan helt genom Classifyres egen MCP-server. De sex konnektorerna är notebookar, de nio reglerna är Python-filer, och ordlistan, frågorna, ärendena och deras hypoteser är alla deklarerade i kod och skapade med samma verktyg som läser tillbaka dem: skapa, skicka, kör, läs, justera. Det enda vi inte skrev om är delen som talar med registret. Koden som hämtar och tolkar är samma beprövade kod som i den första versionen.
+
+## Titta själv
+
+Arbetsytan, med alla regler, frågor, ärenden och hypoteser som beskrivs ovan, är tillgänglig på begäran: skriv till **[contact@classifyre.com](mailto:contact@classifyre.com)** så ger vi dig åtkomst.
+
+När du är inne öppnar du ett av ärendena och tittar på tidslinjen. Den berättar vad ärendet har gjort sedan du tittade senast. Öppna sedan panelen **Bevakningar** (Watches) och se vilken hypotes varje fråga matar.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

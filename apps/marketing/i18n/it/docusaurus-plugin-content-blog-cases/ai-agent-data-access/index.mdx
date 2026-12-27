@@ -1,0 +1,218 @@
+---
+slug: /ai-agent-data-access
+title: "Data governance per gli assistenti AI: decidi cosa può leggere un’AI prima che lo legga"
+description: "Come i team AI e security controllano ciò che Claude, ChatGPT e Copilot possono leggere via MCP: email e IBAN spariscono dai ticket di assistenza e le tabelle degli stipendi restano chiuse, prima che un solo token arrivi al modello."
+date: 2026-12-16T10:40:00.000Z
+tags:
+  - ai-governance
+  - mcp
+  - mascheramento
+  - privacy
+  - dati-assistenza-clienti
+  - demo-live
+image: /blog/assets/showcase/covers/ai-agent-data-access-it.webp
+keywords:
+  - data governance per assistenti AI
+  - controllare quali dati legge l’AI
+  - mascheramento dati MCP Claude ChatGPT Copilot
+  - rimuovere dati personali prima dell’LLM
+  - audit privacy intelligenza artificiale
+  - server MCP self-hosted
+authors:
+  - classifyre
+showcaseSlug: ai-agent-data-access
+showcaseLive: true
+showcaseOrder: 5
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Cosa può leggere un assistente AI, e cosa mai?"
+showcaseAudience: "Team AI, CISO, ufficio privacy"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - MCP
+showcaseAngle: "Decidi cosa può leggere la tua AI prima che lo legga."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/ai-agent-data-access-it.webp"
+  eyebrow="Demo live · AI e automazione"
+  title="Data governance per gli assistenti AI: decidi cosa può leggere un’AI prima che lo legga"
+  description="Togli indirizzi email e coordinate bancarie dai ticket di assistenza prima che arrivino a un modello linguistico, tieni chiuse le tabelle degli stipendi e offri a Claude, ChatGPT e Copilot dataset condivisi e governati via MCP."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance per gli assistenti AI: decidi cosa può leggere un’AI prima che lo legga"
+  description="Come i team AI e security controllano ciò che Claude, ChatGPT e Copilot possono leggere via MCP: email e IBAN spariscono dai ticket di assistenza e le tabelle degli stipendi restano chiuse, prima che un solo token arrivi al modello."
+  path="/it/blog/cases/ai-agent-data-access"
+  datePublished="2026-12-16T10:40:00.000Z"
+  dateModified="2026-12-16T10:40:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/ai-agent-data-access"
+  liveCaseName="Data Governance for AI Assistants"
+  about={[
+    "Data governance per assistenti AI",
+    "Model Context Protocol (MCP)",
+    "Mascheramento dei dati personali prima del modello",
+    "Audit privacy prima del lancio dell’AI",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/ai-agent-data-access"
+  caseName="Data Governance for AI Assistants"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Data governance per gli assistenti AI: decidi cosa può leggere un’AI prima che lo legga"
+  path="/it/blog/cases/ai-agent-data-access/"
+  tags={["ai-governance", "mcp", "mascheramento", "privacy"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="ai-agent-data-access"
+  angle="Decidi cosa può leggere la tua AI prima che lo legga."
+  question="Cosa può leggere un assistente AI, e cosa mai?"
+  speaksTo="Team AI, CISO, ufficio privacy"
+  systems={["Hub clienti (PostgreSQL)", "Knowledge base (S3)", "Analisi dei ricavi (S3)", "Server MCP governato"]}
+  people={[
+    "Yusuf Demir (AI Enablement)",
+    "David Okafor (Customer Care)",
+    "Ana Petrović (BI)",
+    "Lena Brunner (People & Culture)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="Via MCP un assistente AI segue esattamente le stesse regole di accesso e di mascheramento di una persona, che si usi Claude, ChatGPT o Copilot. I dati personali vengono tolti prima di arrivare al modello, non dopo."
+  quickLinks={[
+    { label: "Dataset condivisi sicuri per l’AI", path: "/ai-agent-data-access/assets?tab=governed" },
+    { label: "Caso di audit prima del lancio", path: "/ai-agent-data-access/cases" },
+    { label: "Glossario per persone e AI", path: "/ai-agent-data-access/glossary" },
+    { label: "Rilevamenti nei ticket di assistenza", path: "/ai-agent-data-access/findings" },
+  ]}
+/>
+
+## Il punto di partenza
+
+In questo trimestre ogni CISO e ogni DPO si sente fare la stessa richiesta: *«Possiamo collegare un assistente AI ai ticket di assistenza e agli indicatori di salute dei clienti, così gli account manager preparano più in fretta le chiamate?»*
+
+L’ostacolo è evidente: quello che si nasconde nel testo libero dei ticket e nelle tabelle operative accanto. I clienti incollano IBAN e indirizzi email personali direttamente nelle richieste di rimborso. E nello stesso database PostgreSQL c’è una tabella `employees` con gli stipendi, che solo People & Culture può toccare. Scrivere a un assistente AI *«per favore, non ripetere dati personali»* nel prompt di sistema non è controllo degli accessi: quando il prompt viene eseguito, i valori originali hanno già lasciato il tuo server e sono nella finestra di contesto del modello.
+
+In questo scenario tipico, il team di AI enablement deve dimostrare al CISO e all’ufficio privacy, **prima di attivare gli assistenti**, che cosa può leggere esattamente un assistente e che cosa resta chiuso. I database e i bucket S3 sono reali; l’organizzazione e le persone sono state create per la demo, che è in pausa e in sola lettura per chi la visita.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access), senza bisogno di un account, e dai un’occhiata a:
+
+- **Due dataset condivisi sicuri per l’AI** (oggi sostituiti dai [data product](/it/data-products/); vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)): `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) e `AI-safe account health` (`shared.assistants.ai_safe_account_health`). Sono ciò che gli assistenti interrogano al posto delle tabelle grezze di clienti e HR.
+- **Il caso di audit prima del lancio:** **«Pre-launch audit: may assistants read support data?»** (gli assistenti possono leggere i dati dell’assistenza?), completo delle evidenze che dimostrano che i dati personali vengono tolti dal testo dei ticket e che gli stipendi restano chiusi per chi non è in HR.
+- **Un glossario aziendale condiviso, scritto sia per le persone sia per gli assistenti:** un assistente AI che interroga la salute dei clienti usa così la stessa definizione di rischio di abbandono e di valore annuo del contratto che usano BI e controllo di gestione.
+- **Accesso a `employees` separato per ruolo:** Lena Brunner (People & Culture) può leggere gli stipendi quando serve; gli utenti di BI e AI enablement leggono solo il numero di persone per team, oppure ricevono un rifiuto netto su `salary_eur`.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/ai-agent-data-access-assets.webp"
+  alt="Vista degli asset governati nel workspace Data Governance for AI Assistants, con i dataset AI-safe support themes e AI-safe account health accanto a Customer hub, Knowledge base e Revenue analytics"
+  caption="Invece di puntare un assistente sugli schemi operativi grezzi, i team pubblicano dataset condivisi, governati e sicuri per l’AI, in cui maschere e restrizioni della sorgente si applicano prima che venga restituita una sola riga."
+  livePath="/ai-agent-data-access/assets?tab=governed"
+/>
+
+## Dietro le quinte: i dati vengono ripuliti prima che il modello veda un solo token
+
+Classifyre applica la governance **dentro il motore di query**, prima che i risultati lascino la tua infrastruttura via MCP. E lo fa su due livelli:
+
+1. **Le tabelle con restrizioni restano chiuse.** Quando un analista, o un assistente che agisce con il suo token, prova a interrogare `salary_eur` in `customer_hub.employees`, il motore respinge la query, perché il token di quell’utente non ha i permessi di People & Culture.
+2. **I dati personali, nel testo libero o nelle colonne, vengono prima tolti o pseudonimizzati.** Nel testo dei ticket gli indirizzi email e gli IBAN sono oscurati, mentre i dataset condivisi aggregano o preparano solo i campi sicuri che servono a un assistente:
+
+```sql
+-- Cosa interroga un assistente AI via MCP per il triage dell’assistenza:
+SELECT product, sum(tickets) AS tickets
+FROM shared.assistants.ai_safe_support_themes
+GROUP BY 1
+ORDER BY 2 DESC;
+
+-- Cosa interroga per preparare rinnovi e incontri con i clienti:
+SELECT health, count(*) AS accounts, sum(annual_value_eur) AS value
+FROM shared.assistants.ai_safe_account_health
+GROUP BY 1;
+```
+
+Poiché l’assistente AI si collega al server MCP di Classifyre con il **token della persona che ha effettuato l’accesso**, non legge mai più di quanto potrebbe leggere quella persona. Passare da Claude a ChatGPT o a Microsoft Copilot non richiede di riscrivere nemmeno una regola: le regole stanno in Classifyre, non nei modelli di prompt.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
+  alt="Vista dei casi nel workspace Data Governance for AI Assistants, con il caso di audit su privacy e sicurezza svolto prima di attivare gli assistenti AI"
+  caption="Il caso di audit prima del lancio documenta i controlli esatti che privacy e security hanno esaminato prima di approvare l’accesso degli assistenti ai dati di assistenza e clienti."
+  livePath="/ai-agent-data-access/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Un confine che non dipende dal modello"
+  title="I dati personali vengono tolti prima di arrivare al modello, non dopo con un prompt"
+  pose="guard"
+  poseAlt="Mr. Fyre con uno scudo, simbolo della data governance prima del modello"
+>
+
+Un prompt di sistema è una richiesta cortese; il mascheramento nel motore di query è una regola che vale sempre. Con Classifyre davanti a PostgreSQL e S3 via MCP, gli stessi permessi di gruppo, le stesse maschere di colonna e le stesse definizioni del glossario valgono allo stesso modo per Claude, ChatGPT, Copilot e qualsiasi assistente futuro.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **Un assistente eredita i permessi di una persona reale: per le letture SQL non ha un’identità bot separata.** Solo il token di una persona che ha effettuato l’accesso legge righe tramite Classifyre; se colleghi un assistente con il token di un data steward che vede i dati in chiaro, l’assistente vede ciò che vede lui.
+- **Mascherare è pseudonimizzare, non anonimizzare.** Togliere email e IBAN dai temi di assistenza riduce moltissimo l’esposizione, ma il testo libero dei ticket può comunque contenere dettagli insoliti, da valutare prima di abilitare modelli ospitati da terzi.
+- **Il log delle letture SQL registra le letture di tabelle.** Ogni tabella letta con SQL, anche via MCP, viene registrata con la persona il cui token ha eseguito la query.
+
+## Per approfondire
+
+- [MCP governato per Claude, ChatGPT e Copilot](/it/blog/articles/governed-mcp-across-claude-chatgpt-copilot/)
+- [Perché i valori di esempio non sono un accesso sicuro ai dati](/it/blog/articles/sample-values-are-not-data-access/)
+- [Documentazione: collegare un assistente via MCP](https://docs.classifyre.com/settings/mcp-server/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Funziona con Claude, ChatGPT e Microsoft Copilot senza riscrivere le regole?",
+      answer: "Sì. Ogni assistente compatibile con MCP si collega allo stesso server MCP di Classifyre, self-hosted. Permessi di gruppo, filtri di riga e mascheramento delle colonne vengono applicati in Classifyre prima che qualsiasi risultato torni al modello."
+    },
+    {
+      question: "Un assistente AI può aggirare le maschere di colonna filtrando con una clausola WHERE?",
+      answer: "No. Le maschere valgono per l’intera query, comprese WHERE, JOIN e GROUP BY, e le condizioni sulle colonne mascherate non vengono mai inviate al database sottostante. Le letture dirette di file, come read_csv o i percorsi s3://, sono bloccate nell’SQL governato."
+    },
+    {
+      question: "Perché tenere un glossario aziendale nello stesso workspace dei dataset per l’AI?",
+      answer: "Perché via MCP gli assistenti leggono le definizioni del glossario insieme agli schemi delle tabelle. Se «cliente attivo» o «rischio di abbandono» sono definiti una sola volta nel glossario del workspace, analisti e assistenti calcolano i numeri con lo stesso significato di business."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="ai-agent-data-access"
+  workspaceTitle="Data Governance for AI Assistants"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/ai-agent-data-access/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

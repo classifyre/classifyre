@@ -30,6 +30,7 @@
     "typecheck": "turbo check-types --filter=!@workspace/devops",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "codegen": "turbo codegen",
+    "i18n": "bun packages/i18n/src/cli.ts",
     "api:migrate": "cd apps/api && bun --env-file=.env run prisma:deploy && bun run prisma:generate",
     "test": "turbo test --filter=!@workspace/devops",
     "test:e2e": "turbo test:e2e",

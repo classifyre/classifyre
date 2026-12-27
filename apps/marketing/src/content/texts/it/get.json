@@ -1,0 +1,354 @@
+{
+  "code": {
+    "copy": "Copia",
+    "copied": "Copiato",
+    "yours": "Dove è verde, inserisci il tuo valore.",
+    "steps": "Passaggi"
+  },
+  "docker": {
+    "title": "Un comando. E parte.",
+    "lede": "È tutto in un solo container: l’applicazione, il database, l’accesso e lo scanner. Incolla questo comando nel terminale di un computer Mac, Windows o Linux con Docker.",
+    "steps": {
+      "0": {
+        "name": "Incollalo",
+        "say": "Un solo comando Docker. Nessun account, nessuna chiave di licenza, niente da configurare."
+      },
+      "1": {
+        "name": "Si avvia",
+        "say": "Il primo avvio richiede un minuto o due. Database, accesso e un primo workspace si configurano da soli."
+      },
+      "2": {
+        "name": "Accedi",
+        "say": "Apri localhost:3000 e accedi con classifyre / classifyre. Scegli subito una nuova password."
+      }
+    },
+    "needs": "Serve Docker con 4 GB di memoria, meglio 8, e 2 core CPU. Gira su Intel, AMD e Apple Silicon.",
+    "guide": "Guida a Docker",
+    "sceneLabel": "Un portatile d’acciaio. Sullo schermo viene digitato il comando, un container con dentro cinque componenti scende sulla tastiera e si avvia, e lo schermo mostra Classifyre con i dati personali trovati e mascherati.",
+    "scene": {
+      "parts": {
+        "0": "App web",
+        "1": "API",
+        "2": "Database",
+        "3": "Accesso",
+        "4": "Scanner"
+      },
+      "typed": "docker run classifyre",
+      "starting": "Preparazione in corso",
+      "ready": {
+        "0": "Database",
+        "1": "Accesso",
+        "2": "Workspace"
+      },
+      "app": {
+        "title": "Ordini",
+        "head": {
+          "0": "cliente",
+          "1": "email",
+          "2": "totale"
+        },
+        "rows": {
+          "0": {
+            "1": "m•••@•••.com",
+            "2": "129 €"
+          },
+          "1": {
+            "1": "l•••@•••.com",
+            "2": "58 €"
+          },
+          "2": {
+            "1": "s•••@•••.com",
+            "2": "310 €"
+          }
+        },
+        "note": "2 colonne mascherate"
+      }
+    },
+    "moreTitle": "E poi ti serviranno questi.",
+    "moreLede": "I tuoi dati stanno in tre volumi Docker. Restano lì quando aggiorni o rimuovi il container.",
+    "more": {
+      "0": {
+        "name": "Leggere una cartella",
+        "file": "Terminale, al posto del primo comando",
+        "say": "Dà a Classifyre una tua cartella, in sola lettura. Nell’app aggiungi una sorgente di tipo Cartella montata con il percorso /data/documents."
+      },
+      "1": {
+        "name": "Interrogare in SQL",
+        "say": "Power BI, Excel, DBeaver e psql si collegano alla porta 5433. Utente e password si creano in Impostazioni, Connessioni SQL."
+      },
+      "2": {
+        "name": "Aggiornare",
+        "say": "Scarica la versione più recente e riavvia con le stesse impostazioni e gli stessi dati."
+      },
+      "3": {
+        "name": "Guardare dentro",
+        "say": "Mostra cosa sta facendo. Utile durante il primo avvio."
+      },
+      "4": {
+        "name": "Fermare e riavviare",
+        "say": "Dà al database due minuti per chiudersi correttamente, poi lo riavvia."
+      }
+    }
+  },
+  "kubernetes": {
+    "title": "La stessa cosa, per tutta l’azienda.",
+    "lede": "Su Kubernetes ogni componente gira per conto suo e ottiene più copie quando c’è più lavoro. Guarda cosa succede nel cluster in una giornata lavorativa.",
+    "demoLabel": "Cosa sta succedendo?",
+    "sceneLabel": "Quattro scaffali con dei container: app web, API, query SQL e scansioni. Altri container arrivano quando le persone aprono i report o partono le scansioni, e poi se ne vanno. Se uno si guasta, un altro prende il suo posto.",
+    "bays": {
+      "0": {
+        "name": "App web"
+      },
+      "1": {
+        "name": "API"
+      },
+      "2": {
+        "name": "Query SQL"
+      },
+      "3": {
+        "name": "Scansioni"
+      }
+    },
+    "of": "su",
+    "loads": {
+      "0": {
+        "name": "Un’ora tranquilla",
+        "say": "Ci sono sempre due copie dell’app web e dell’API: una può guastarsi o essere aggiornata mentre l’altra risponde. Nessuna scansione in corso, quindi nessuno scanner."
+      },
+      "1": {
+        "name": "Tutti aprono il report",
+        "say": "Lunedì, ore nove. Il cluster aggiunge copie da solo: fino a dieci dell’app web, dieci dell’API e cinque per le query. I limiti li puoi cambiare."
+      },
+      "2": {
+        "name": "Le scansioni notturne",
+        "say": "Ogni scansione è un Job Kubernetes a sé. Ha la sua memoria e la sua CPU, fa il suo lavoro e sparisce."
+      },
+      "3": {
+        "name": "Una si guasta",
+        "say": "La seconda copia continua a rispondere. Kubernetes ne avvia una nuova al posto di quella guasta, e nessuno deve alzarsi di notte."
+      }
+    },
+    "installTitle": "Installalo con Helm.",
+    "ways": {
+      "0": {
+        "name": "Prima prova",
+        "say": "Una piccola installazione su k3s, k3d o kind, con il database incluso. Per provarlo, non per la produzione.",
+        "snippets": {
+          "0": {
+            "name": "Namespace",
+            "say": "Uno spazio tutto suo nel tuo cluster."
+          },
+          "1": {
+            "name": "Valori",
+            "say": "Nessun ingress, una porta aperta e un piccolo PostgreSQL incluso. Salva il file con questo nome."
+          },
+          "2": {
+            "name": "Installazione",
+            "say": "Il chart arriva direttamente da Docker Hub. Non c’è nessun repository da aggiungere."
+          },
+          "3": {
+            "name": "Controllo",
+            "say": "Aspetta che tutto sia attivo. Poi apri la porta 30100 del tuo nodo."
+          }
+        }
+      },
+      "1": {
+        "name": "Produzione",
+        "say": "Il tuo PostgreSQL 15 o successivo, TLS e due copie di tutto ciò che le persone usano in tempo reale.",
+        "snippets": {
+          "0": {
+            "name": "Verifica",
+            "say": "Immagini e chart sono firmati. Prima che qualcosa parta, Cosign controlla che siano davvero nostri."
+          },
+          "1": {
+            "name": "Secret",
+            "say": "Le password di due database sul tuo server PostgreSQL: uno per Classifyre, uno per l’accesso."
+          },
+          "2": {
+            "name": "Valori",
+            "say": "Il tuo indirizzo, il tuo certificato e il tuo database. L’autoscaling è già attivo, senza altre righe."
+          },
+          "3": {
+            "name": "Installazione",
+            "say": "Per aggiornare in seguito usa helm upgrade con lo stesso file. Il database si migra da solo."
+          },
+          "4": {
+            "name": "Controllo",
+            "say": "Aspetta che tutto sia attivo. Poi apri il tuo indirizzo."
+          }
+        }
+      },
+      "2": {
+        "name": "Una riga",
+        "say": "Per un cluster che ha già un ingress, con il database incluso.",
+        "snippets": {
+          "0": {
+            "name": "Installazione",
+            "say": "L’indirizzo che apriranno gli utenti è l’unico valore di cui il chart non può fare a meno."
+          }
+        }
+      }
+    },
+    "needsTitle": "Cosa serve",
+    "needs": {
+      "0": {
+        "name": "Kubernetes",
+        "value": "1.28 o successivo"
+      },
+      "1": {
+        "name": "Helm",
+        "value": "3.12 o successivo"
+      },
+      "2": {
+        "name": "PostgreSQL",
+        "value": "15 o successivo, oppure CloudNativePG"
+      },
+      "3": {
+        "name": "Gira su",
+        "value": "EKS, GKE, AKS, k3s, k3d, kind"
+      },
+      "4": {
+        "name": "Processori",
+        "value": "amd64 e arm64"
+      },
+      "5": {
+        "name": "Utente",
+        "value": "mai root"
+      }
+    },
+    "links": {
+      "0": {
+        "label": "Guida a Kubernetes"
+      },
+      "1": {
+        "label": "Database"
+      },
+      "2": {
+        "label": "Object storage"
+      },
+      "3": {
+        "label": "Aggiornamenti"
+      }
+    }
+  },
+  "openshift": {
+    "title": "OpenShift. Senza eccezioni.",
+    "lede": "Lo stesso chart e le stesse immagini, con le regole severe che OpenShift ha fin dall’inizio. Non devi chiedere al team della piattaforma di allentare nulla.",
+    "demoLabel": "Cosa chiederà il team della piattaforma",
+    "sceneLabel": "Un container con il logo di OpenShift dentro una pressa. La pressa vi imprime quattro targhette, una per ogni garanzia.",
+    "stamps": {
+      "0": {
+        "name": "Quale policy di sicurezza?",
+        "say": "restricted-v2, quella predefinita. Ogni pod gira con gli ID utente che OpenShift assegna al progetto. Non c’è nessuna security context constraint da aggiungere.",
+        "plate": {
+          "0": "restricted-v2",
+          "1": "ID utente propri"
+        }
+      },
+      "1": {
+        "name": "Chi deve essere admin?",
+        "say": "Nessuno, a livello di cluster. Chi amministra il progetto può installarlo: il chart non crea oggetti validi per tutto il cluster.",
+        "plate": {
+          "0": "Admin di progetto",
+          "1": "è sufficiente"
+        }
+      },
+      "2": {
+        "name": "Come si entra?",
+        "say": "Dalle Route di OpenShift. Una per l’app web e una per gli strumenti SQL sulla porta 443, dove TLS arriva fino a Classifyre.",
+        "plate": {
+          "0": "Route",
+          "1": "con TLS"
+        }
+      },
+      "3": {
+        "name": "Qualcuno l’ha provato?",
+        "say": "Noi, a ogni modifica: lo installiamo su MicroShift, l’OpenShift per un singolo server, e un browser accede e lo usa.",
+        "plate": {
+          "0": "Testato",
+          "1": "a ogni modifica"
+        }
+      }
+    },
+    "installTitle": "Passo per passo con oc e Helm.",
+    "snippets": {
+      "0": {
+        "name": "Progetto",
+        "say": "Servono circa 4 CPU, 10 GiB di memoria e una storage class predefinita."
+      },
+      "1": {
+        "name": "Valori",
+        "say": "Il tuo indirizzo e le due reti del tuo cluster. Questo comando mostra le reti: oc get network.config cluster -o jsonpath='{.spec}'"
+      },
+      "2": {
+        "name": "Installazione",
+        "say": "Lo stesso chart di Kubernetes. Per la prima prova è incluso un piccolo database."
+      },
+      "3": {
+        "name": "Route",
+        "say": "Apre l’app web al tuo indirizzo, con il certificato del router. Il timeout più lungo serve per gli export di grandi dimensioni."
+      },
+      "4": {
+        "name": "Controllo",
+        "say": "Aspetta che tutto sia attivo, poi verifica che app web, API e accesso rispondano."
+      },
+      "5": {
+        "name": "Accesso",
+        "say": "Mostra la prima password dell’utente admin. La cambi al primo accesso."
+      },
+      "6": {
+        "name": "Strumenti SQL",
+        "file": "Terminale, se ti serve",
+        "say": "Una seconda Route per Power BI, DBeaver e psql. Le due impostazioni necessarie sono nella guida."
+      }
+    },
+    "needs": "OpenShift 4.15 o successivo, OKD o MicroShift.",
+    "guide": "Guida a OpenShift"
+  },
+  "which": {
+    "title": "Quale scelgo?",
+    "docker": {
+      "heading": "Docker, se",
+      "items": {
+        "0": "vuoi vederlo oggi stesso con i tuoi dati",
+        "1": "lo usa un solo team, su un computer o una macchina virtuale",
+        "2": "un riavvio ogni tanto non è un problema"
+      }
+    },
+    "cluster": {
+      "heading": "Kubernetes o OpenShift, se",
+      "items": {
+        "0": "ci fanno affidamento più reparti",
+        "1": "scansioni e data product girano 24 ore su 24",
+        "2": "deve restare attivo anche se un server si guasta o durante un aggiornamento"
+      }
+    },
+    "note": "È lo stesso software con tutte le funzioni, con licenza Apache 2.0, e in entrambi i casi girano le stesse immagini."
+  },
+  "first": {
+    "title": "È partito. E adesso?",
+    "steps": {
+      "0": {
+        "title": "Collega una sorgente",
+        "say": "Un database, un lakehouse, un bucket, un wiki o una cartella. Le password vengono salvate cifrate."
+      },
+      "1": {
+        "title": "Avvia una scansione",
+        "say": "Attiva i rilevatori che ti servono. Ogni rilevamento dice dove si trova e quanto Classifyre ne è sicuro."
+      },
+      "2": {
+        "title": "Decidi chi vede cosa",
+        "say": "Dai la tabella a un gruppo, scegli le righe e maschera le colonne. Poi interrogala in SQL o da Excel."
+      }
+    },
+    "video": {
+      "title": "Classifyre sul tuo portatile: guida rapida a Docker All-in-One",
+      "caption": "Sette minuti, registrati live, in inglese: l’installazione, una prima scansione, SQL da pgAdmin e Metabase, e l’aggiornamento."
+    },
+    "guide": "Tutti i passaggi per iscritto",
+    "helpTitle": "Qualcosa non va, o hai in mente qualcosa di più grande?",
+    "help": "Scrivi a chi lo sviluppa: per l’accesso degli utenti, le tue regole di sicurezza o una sorgente che manca.",
+    "helpCta": "Scrivici",
+    "showcase": "Prima dai un’occhiata"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "hero": {
+    "mark": "Fuentes compatibles",
+    "titleA": "Gobierna los sistemas",
+    "titleBLead": "que",
+    "titleBHighlight": "ya tienes.",
+    "lede": {
+      "count": "conectores incluidos",
+      "tail": "para bases de datos relacionales, lakehouses (Iceberg, Delta, Parquet), almacenamiento de objetos en la nube, streaming, plataformas de colaboración y analítica, además de conectores personalizados para sistemas propios. Cada fuente se escanea donde está en busca de datos personales, secretos y lo que definan las reglas de tu negocio. Las tablas que se pueden consultar se sirven directamente a SQL, Power BI, Excel y ODBC, con filtros de filas y enmascaramiento de columnas por grupo."
+    },
+    "micro": "{count} conectores · generado en vivo a partir del esquema",
+    "ctaCatalog": "Ver el catálogo de fuentes",
+    "ctaGet": "Instalar y conectar una fuente"
+  },
+  "catalog": {
+    "marker": "Catálogo completo",
+    "title": "Los {count} conectores",
+    "lede": "Busca por nombre, categoría o función. Cada entrada enlaza con su referencia de configuración en la documentación: campos obligatorios, autenticación y un ejemplo completo.",
+    "action": "Referencia de configuración"
+  },
+  "categories": {
+    "marker": "Por categoría",
+    "title": "Dónde están tus datos",
+    "lede": "Los conectores se agrupan por lo que son, no por proveedor. Las cifras salen directamente del esquema, así que esta página siempre coincide con lo que el producto admite de verdad.",
+    "label": "Categoría",
+    "shortLabel": "Conectores"
+  },
+  "capabilities": {
+    "marker": "Todos los conectores",
+    "title": "Qué tienen todos en común",
+    "lede": "Cambia el sistema que hay al otro lado. Lo que Classifyre hace con lo que lee, no.",
+    "items": {
+      "0": {
+        "title": "Activos, no solo filas",
+        "body": "Cada conector entrega activos con los metadatos de la fuente (propietario, ruta, fechas), así que un hallazgo siempre dice de dónde viene.",
+        "hrefLabel": "Activos y metadatos"
+      },
+      "1": {
+        "title": "Prueba antes de escanear",
+        "body": "Puedes hacer una simulación de cualquier fuente desde la aplicación: comprueba las credenciales, mira qué leería y solo entonces lanza un escaneo completo.",
+        "hrefLabel": "Probar fuentes"
+      },
+      "2": {
+        "title": "Muestras que limitan el coste",
+        "body": "Las tablas y los archivos grandes se leen por muestras, con un cursor para cada activo. Así, un escaneo lee una parte acotada en lugar de todo.",
+        "hrefLabel": "Muestreo"
+      },
+      "3": {
+        "title": "Un solo juego de reglas de acceso",
+        "body": "Los permisos por grupo, los filtros de filas, las máscaras y el registro de lecturas funcionan igual venga la tabla del sistema que venga, así que el modelo de acceso se define una vez y no en cada base de datos.",
+        "hrefLabel": "Quién puede consultar qué"
+      }
+    }
+  },
+  "closing": {
+    "titleLead": "¿Falta el que",
+    "titleHighlight": "necesitas?",
+    "body": "Los conectores son plugins y el proyecto es de código abierto, así que la respuesta es un pull request o una conversación. Si necesitas un conector para los sistemas de tu sector, o ayuda con la configuración y la adaptación, escríbenos.",
+    "ctaPrimary": "Pedir un conector",
+    "ctaSecondary": "Pedir ayuda"
+  },
+  "mascots": {
+    "hiddenGem": "El investigador de Classifyre sostiene una lupa sobre una joya escondida"
+  }
+}

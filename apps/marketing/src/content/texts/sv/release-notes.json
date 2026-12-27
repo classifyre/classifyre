@@ -1,0 +1,18 @@
+{
+  "eyebrow": "Ändringslogg",
+  "titleLead": "Nytt i",
+  "titleMark": "varje version",
+  "lede": "Alla ändringar som märks för användarna i varje version av Classifyre, den senaste först.",
+  "intro": "Texterna hämtas från ändringsloggen i Classifyres kodförråd när en version släpps. Det du läser här är alltså det som faktiskt levererades.",
+  "latest": "Senaste versionen",
+  "languageNote": "Själva posterna visas på engelska, så som de är skrivna i kodförrådet.",
+  "githubReleases": "Alla versioner på GitHub",
+  "types": {
+    "Added": "Tillagt",
+    "Changed": "Ändrat",
+    "Deprecated": "Utfasat",
+    "Removed": "Borttaget",
+    "Fixed": "Rättat",
+    "Security": "Säkerhet"
+  }
+}

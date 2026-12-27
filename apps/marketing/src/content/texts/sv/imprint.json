@@ -1,0 +1,21 @@
+{
+  "title": "Juridisk information",
+  "lede": "Vem som står bakom Classifyres webbplatser. Uppgifter enligt 25 § femte stycket i den österrikiska medielagen (MedienG).",
+  "rows": {
+    "0": {
+      "0": "Medieägare",
+      "1": "Michael Bender"
+    },
+    "1": {
+      "0": "Verksamhet",
+      "1": "Utveckling och support av programvara med öppen källkod för data governance"
+    },
+    "2": {
+      "0": "Land",
+      "1": "Österrike"
+    }
+  },
+  "contact": "Kontakt",
+  "license": "Classifyre är licensierat under Apache-2.0.",
+  "privacy": "Integritetspolicy"
+}

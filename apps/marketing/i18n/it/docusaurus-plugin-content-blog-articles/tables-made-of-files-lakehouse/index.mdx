@@ -1,0 +1,402 @@
+---
+slug: /tables-made-of-files-lakehouse
+title: "Tabelle fatte di file: che cos’è un lakehouse e quando serve"
+description: Che cos’è un data lakehouse, in parole semplici. Formati di file, formati di tabella come Iceberg e Delta, cataloghi e motori, quando usarlo e perché un DELETE non è una cancellazione.
+date: 2026-11-03T00:00:00.000Z
+tags:
+  - lakehouse
+  - iceberg
+  - delta-lake
+  - data-engineering
+  - privacy
+  - approfondimenti
+image: /blog/assets/images/tables-made-of-files-lakehouse-thumbnail.jpg
+keywords:
+  - che cos’è un data lakehouse
+  - lakehouse vs data warehouse
+  - differenza tra data lake e lakehouse
+  - formato di tabella e formato di file
+  - apache iceberg spiegato
+  - delta lake vs iceberg vs hudi
+  - parquet vs orc vs avro
+  - iceberg rest catalog
+  - ducklake
+  - formato lance
+  - lakehouse gdpr cancellazione dati
+  - data lakehouse significato
+  - apache hudi
+  - apache paimon
+  - copy-on-write vs merge-on-read
+  - small files problem
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Formato di file, formato di tabella, catalogo, motore. Che cosa fa ogni parte, perché è nata, quando un lakehouse serve davvero e perché un DELETE non è una cancellazione."
+  twitterDescription: "Perché non bastano Postgres o S3, che cosa sono Iceberg e Parquet, quando usare un lakehouse e quanto costa."
+  tags: ["lakehouse", "iceberg", "delta lake", "data engineering", "parquet"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  eyebrow="Approfondimento"
+  title="Tabelle fatte di file: che cos’è un lakehouse e quando serve"
+  description="Formato di file, formato di tabella, catalogo e motore: che cosa fa ogni parte, perché esiste, quando serve davvero e quanto costa."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Tabelle fatte di file: che cos’è un lakehouse e quando serve"
+  description="I lakehouse spiegati in parole semplici. Perché non bastano un database o un bucket, che cosa fanno formati di file, formati di tabella, cataloghi e motori, da dove vengono Iceberg, Delta, Hudi, Paimon, DuckLake e Lance, quando usarne uno e quanto costa."
+  path="/it/blog/articles/tables-made-of-files-lakehouse"
+  datePublished="2026-11-03T00:00:00.000Z"
+  dateModified="2026-11-03T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  video={{
+    name: "Il lakehouse spiegato: formati di file, formati di tabella, cataloghi e motori",
+    description:
+      "Una cliente chiede a un negozio di eliminare i suoi dati. La tabella dice che non c’è più; il bucket contiene ancora la sua riga. Quel divario è il lakehouse: formati di file, formati di tabella, cataloghi e motori, una parte alla volta, e quando serve davvero.",
+    youtubeId: "uTsg2ERe2ms",
+    uploadDate: "2026-11-03T12:18:26-08:00",
+    duration: "PT8M12S",
+  }}
+  about={[
+    "Data lakehouse",
+    "Formati di tabella aperti",
+    "Apache Iceberg",
+    "Delta Lake",
+    "Apache Parquet",
+    "Cataloghi di dati",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Tabelle fatte di file: che cos’è un lakehouse e quando serve"
+  path="/it/blog/articles/tables-made-of-files-lakehouse/"
+  tags={["lakehouse", "iceberg", "delta-lake", "approfondimenti"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/uTsg2ERe2ms?hl=it&cc_lang_pref=it&cc_load_policy=1"
+  title="Il lakehouse spiegato: formati di file, formati di tabella, cataloghi e motori"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Una cliente scrive a un piccolo negozio online: eliminate i miei dati, per
+favore. Qualcuno elimina la sua riga, e la tabella dei clienti risponde: undici
+clienti. Lei non c’è più.
+
+Ora apri il bucket in cui vive quella tabella e leggi i suoi file di dati. Tre
+file, ventuno righe. In uno lei c’è ancora, e altri nove clienti compaiono due
+volte.
+
+Nessuno ha sbagliato, ed entrambe le risposte sono vere. Una riguarda i file,
+l’altra una tabella. Il divario tra le due è il lakehouse.
+
+![Una richiesta di cancellazione, un’istruzione DELETE e la tabella dei clienti con il timbro «11 rows»; poi i tre file Parquet del bucket, 21 righe, con la cliente cancellata ancora in uno di essi](/blog/assets/images/lakehouse-files-and-table.webp)
+
+<Alert>
+  <AlertTitle>Che cosa è inventato e che cosa è reale</AlertTitle>
+  <AlertDescription>
+    Il negozio, i suoi clienti e i loro indirizzi sono inventati. I file, le
+    tabelle Iceberg e Delta e la scansione sono reali: scritti in un bucket
+    compatibile con S3 in un laboratorio di test locale e letti il 3 novembre
+    2026. I diagrammi sono nostri e vengono dal video qui sopra; quando un
+    diagramma è un’illustrazione e non una misurazione, lo dice.
+  </AlertDescription>
+</Alert>
+
+## Perché non Postgres e basta?
+
+Per un’applicazione è la scelta giusta. Un database tiene nella stessa scatola i
+dati e il motore che li legge, ed è bravissimo quando si tratta di un cliente, un
+ordine, una riga alla volta.
+
+L’analisi fa la domanda opposta: una colonna, su un miliardo di righe. Un
+database a righe tiene insieme su disco i valori di ogni riga, quindi per sommare
+una colonna deve leggere per intero tutte le righe. Quando i dati non stanno più
+nella scatola, ne compri una più grande. E i suoi file li sa leggere solo quel
+database: ogni altro strumento, un notebook, uno strumento di BI, un job di
+training, deve passare da lì o farsi dare una copia.
+
+![Un database come un’unica scatola con i dati e il motore; una tabella degli ordini memorizzata riga per riga, con tutte le righe lette per sommare una colonna](/blog/assets/images/lakehouse-why-not-postgres.webp)
+
+## Perché non un bucket e basta?
+
+Allora mettiamo i dati nell’object storage. Un bucket costa poco, non si riempie
+mai e qualsiasi strumento può leggerne i file. È il data lake.
+
+Ma un bucket conosce solo file. Se gli chiedi la tabella dei clienti, non sa dirti
+quali file siano. Due job scrivono nello stesso momento e uno sovrascrive l’altro.
+Chi legge arriva a metà di una scrittura e ne vede metà. Per eliminare un cliente,
+o rinominare una colonna, riscrivi i file a mano. I team avevano un nome per il
+punto in cui si va a finire: data swamp, la palude dei dati.
+
+![Un bucket di file sparsi e quattro problemi: due che scrivono insieme, uno che legge a metà scrittura, l’eliminazione di un cliente, una colonna da rinominare](/blog/assets/images/lakehouse-why-not-a-bucket.webp)
+
+Il rimedio abituale era una seconda copia, caricata ogni notte in un data
+warehouse per l’SQL. Due copie da pagare, una dashboard in ritardo di un giorno,
+un formato che solo il data warehouse sa leggere, e il machine learning che
+continuava a leggere dal lake: lo stesso numero arrivava da due posti, e non
+sempre coincideva.
+
+## Che cos’è un data lakehouse?
+
+Un data lakehouse tiene una sola copia dei dati: file aperti in uno storage
+economico. Poi aggiunge un po’ di contabilità, quella che serve perché una
+cartella di file si comporti come una tabella di database. Il nome viene da un
+articolo scientifico del 2021; i pezzi sono più vecchi. Sono quattro, sopra lo
+storage:
+
+| Parte | Che cosa fa | Esempi |
+|---|---|---|
+| **Formato di file** | Dispone i byte all’interno di un file | Parquet, ORC, Avro, Lance, CSV, JSON |
+| **Formato di tabella** | Dice quali file compongono la tabella in questo momento | Iceberg, Delta Lake, Hudi, Paimon, DuckLake, Lance |
+| **Catalogo** | Dice dove si trova una tabella, per nome, e chi può usarla | Hive Metastore, Polaris, Unity Catalog, Glue, Nessie, Gravitino |
+| **Motore** | Legge ed esegue i calcoli | Spark, Trino, Flink, DuckDB, i data warehouse cloud |
+
+![Le quattro parti come strisce di carta impilate sullo storage: motore, catalogo, formato di tabella, formato di file](/blog/assets/images/lakehouse-four-parts.webp)
+
+## I formati di file: come sono disposti i byte
+
+**CSV e JSON** sono testo, una riga dopo l’altra: facili per le persone,
+ingombranti e lenti per le macchine. Ogni valore è una stringa finché qualcosa non
+la interpreta.
+
+**Parquet** (2013) tiene insieme i valori di ogni colonna, compressi, e annota il
+valore minimo e massimo di ogni blocco di righe. Una query sul totale di ottobre
+legge una sola colonna e salta tutti i blocchi le cui date cadono fuori da
+ottobre. Per questo una query su una grande tabella Parquet può leggerne solo una
+piccola parte.
+
+![Parquet come colonne divise in blocchi, ognuno con il suo valore minimo e massimo; la query su ottobre accende un solo blocco di una sola colonna](/blog/assets/images/lakehouse-parquet-blocks.webp)
+
+**ORC** fa lo stesso e viene dal mondo Hive. **Avro** conserva righe intere con il
+loro schema, ed è adatto a messaggi e flussi (Iceberg scrive in Avro i propri
+elenchi di file). Anche **Lance** è colonnare, ma recupera velocemente singole
+righe e vettori, che è ciò che serve al machine learning.
+
+| Formato di file | Struttura | Adatto a |
+|---|---|---|
+| CSV, JSON | Testo, riga per riga | Scambio con persone e altri sistemi |
+| Parquet | Colonne, compresso, min/max per blocco | Analisi: poche colonne su molte righe |
+| ORC | Colonne, compresso, indici | Lo stesso, nel mondo Hive |
+| Avro | Righe, schema nel file | Messaggi, flussi, metadati |
+| Lance | Colonne, accesso casuale veloce | Embedding, dati di training, ricerca |
+
+Un file Parquet, però, resta un file. Diecimila file non sono una tabella.
+
+## I formati di tabella: il registro
+
+È questo il compito del formato di tabella: un registro, tenuto accanto ai file,
+di quali file compongono la tabella in questo momento.
+
+Nulla viene modificato sul posto. Una scrittura aggiunge nuovi file, poi una nuova
+versione del registro. Chi legge segue il registro, quindi vede la tabella prima
+della scrittura o dopo, mai a metà. Dato che le vecchie versioni restano, puoi
+leggere la tabella com’era martedì. Rinominare una colonna è una voce del
+registro, non una riscrittura. Un’eliminazione o riscrive il solo file in cui si
+trova la riga (*copy-on-write*) o lascia una breve nota che dice che quella riga
+non c’è più (*merge-on-read*: delete file, deletion vector).
+
+![Le cinque versioni del registro della tabella dei clienti: creazione, aggiunta del file A, email rinominata in contact_email, aggiunta del file B, eliminazione del n. 4 togliendo il file A e aggiungendo il file C](/blog/assets/images/lakehouse-ledger.webp)
+
+### La nostra tabella, letta due volte
+
+Ecco la tabella dei clienti del negozio nel suo bucket: tre file di dati, cinque
+versioni del registro (`metadata.json`) e gli elenchi Avro che tengono insieme il
+tutto.
+
+```text
+s3://lake/shop/customers/
+  data/
+    00000-0-4871a10d-….parquet    10 righe, colonna "email"
+    00000-0-93e15aee-….parquet     2 righe, colonna "contact_email"
+    00000-0-2a35b1a0-….parquet     9 righe, senza la cliente 4
+  metadata/
+    00000-….metadata.json … 00004-….metadata.json
+    snap-….avro (3)   ….avro manifests (4)
+```
+
+Se leggi la cartella dei dati come semplici file Parquet, ottieni **21 righe**,
+due nomi per la stessa colonna e la cliente che ha chiesto di essere dimenticata.
+Se la leggi come tabella, ottieni **11 righe**, una colonna di nome
+`contact_email` e nessuna traccia di lei. I file non sono mai cambiati. È il
+registro che è passato a un file senza di lei.
+
+![Due fogli affiancati: letti come semplici file, 21 righe, email e contact_email, il n. 4 presente; letti come tabella, 11 righe, contact_email, nessuna traccia del n. 4](/blog/assets/images/lakehouse-read-twice.webp)
+
+È la cosa più pratica da sapere su un lakehouse: **uno strumento che legge i file
+invece della tabella dà risposte sbagliate.** Conta righe eliminate, ne conta
+alcune due volte e riporta colonne con nomi che la tabella non usa più.
+
+## Da dove vengono i formati di tabella
+
+I formati di tabella sono nati da team che si erano scontrati con lo stesso muro.
+
+| Formato | Origine | Come tiene il registro | Pensato per | Nel bucket |
+|---|---|---|---|---|
+| **Tabelle Hive** | Facebook, 2008 | Una tabella è una cartella, una partizione è una cartella al suo interno | SQL sui file | `customers/country=NL/…` |
+| **Apache Iceberg** | Netflix, 2017 | Un albero di metadati sopra i file di dati | Correttezza su larga scala, molti motori | `metadata/*.metadata.json` |
+| **Delta Lake** | Databricks, open source dal 2019 | Un log numerato di commit | Pipeline Spark | `_delta_log/00…01.json` |
+| **Apache Hudi** | Uber, 2016 | Una timeline di commit | Upsert, lettura delle sole modifiche | `.hoodie/` |
+| **Apache Paimon** | Il table store di Flink | Snapshot su un LSM tree | Aggiornamenti in streaming, uniti man mano che arrivano | `snapshot/`, `schema/` |
+| **DuckLake** | DuckDB Labs, 2025 | Tabelle in un normale database SQL | Configurazioni semplici, piccoli commit veloci | il database del catalogo |
+| **Lance** | Il progetto Lance | File versionati propri | Machine learning, vettori | `_versions/*.manifest` |
+
+La regola di Hive era semplice, e su larga scala non ha retto: elencare milioni di
+file era lento, e nessuna modifica era «tutto o niente». Iceberg è nato in Netflix
+proprio per risolvere questo, e oggi ha il supporto più ampio tra i motori. Delta
+Lake è cresciuto insieme a Spark. Hudi è nato in Uber per dati che cambiano tutto
+il giorno. Paimon spinge più in là l’idea dello streaming. DuckLake tiene il
+registro in un database che sai già gestire. Lance versiona i propri dataset.
+
+![Schede per Hive, Iceberg e Delta Lake, ognuna con ciò che lascia in un bucket](/blog/assets/images/lakehouse-table-formats.webp)
+
+## I cataloghi: quale registro è quello attuale
+
+Una tabella conserva molte versioni del proprio registro. Qualcosa deve dire qual
+è quella attuale e come si chiama la tabella. Il catalogo associa un nome,
+`shop.customers`, al registro attuale, e quando una scrittura va a buon fine
+sposta quel puntatore in un solo passo. È quello spostamento a rendere un commit
+«tutto o niente». Ed è anche il punto in cui si concede l’accesso.
+
+![Un cassetto da schedario, cinque versioni del registro e una voce di catalogo il cui puntatore passa da 00003 a 00004 in un solo passo](/blog/assets/images/lakehouse-catalog-pointer.webp)
+
+Il metastore di Hive è stato il primo. Oggi la maggior parte dei cataloghi parla
+anche un protocollo aperto comune, **Iceberg REST**: tra gli altri Apache Polaris,
+Unity Catalog, AWS Glue, Amazon S3 Tables, Project Nessie, Apache Gravitino,
+Lakekeeper e il metastore BigLake. Così un motore può lavorare con molti cataloghi.
+
+Scegli il tuo con attenzione. I formati ormai sono aperti. È nel catalogo che si è
+spostato il lock-in: lì vivono i nomi, i permessi e la cronologia.
+
+## I motori: una copia, molti lettori
+
+Il motore è ciò che legge ed esegue i calcoli: Spark, Trino, Flink, DuckDB e i
+data warehouse cloud, che oggi leggono anche le tabelle aperte. È il senso
+dell’intera architettura. Una sola copia dei dati, e ogni team porta il motore
+adatto al lavoro: le dashboard su uno, il training su un altro, e nessuno che
+copia.
+
+## Quando ne vuoi uno?
+
+Una regola approssimativa:
+
+- **I dati stanno su un server e li usa una sola applicazione?** Usa un database.
+  Postgres andrà bene per anni.
+- **Un data warehouse risponde a tutto, a un costo che accetti?** Resta lì.
+- **Passa a un lakehouse** quando i dati non stanno più su una macchina, quando più
+  motori o più team hanno bisogno delle stesse tabelle, quando report e modelli
+  devono concordare, o quando vuoi che il formato dei tuoi dati sia nelle tue mani.
+
+Poi scegli il formato di tabella in base a chi scrive:
+
+| Chi scrive | Formato |
+|---|---|
+| Molti motori | Iceberg |
+| Una piattaforma costruita intorno a Spark | Delta Lake |
+| Un flusso continuo di aggiornamenti | Hudi o Paimon |
+| Embedding e dati di training | Lance |
+| Un piccolo team che gestisce già un database | DuckLake |
+
+![Una regola approssimativa su carta: un database, resta dove sei o un lakehouse, e il formato scelto in base a chi scrive](/blog/assets/images/lakehouse-rule-of-thumb.webp)
+
+## Quanto costa
+
+- **File piccoli.** Ogni scrittura lascia dietro di sé file e versioni. Un job di
+  streaming che fa un commit ogni 30 secondi ne produce 2.880 al giorno, e le
+  letture rallentano finché qualcuno non compatta i file.
+- **Le vecchie versioni si accumulano** finché qualcuno non le fa scadere. Il time
+  travel non è gratis.
+- **I motori restano indietro.** Le nuove funzioni (deletion vector, nuovi tipi)
+  arrivano nei motori a velocità diverse, quindi uno può scrivere ciò che un altro
+  non sa ancora leggere.
+- **Quattro parti, quattro configurazioni.** Storage, formato, catalogo e motore
+  vanno aggiornati e tenuti d’occhio uno per uno.
+- **Non per i dati live di un’applicazione.** Letture e scritture di singole righe
+  spettano a un database.
+
+E quello che conta per la privacy: **un DELETE non è una cancellazione.** La nostra
+cliente resta nello storage finché non scadono le versioni che puntano al suo
+vecchio file e il file non viene rimosso. Il GDPR ti chiede di rispondere a una
+richiesta di cancellazione entro un mese (articolo 12, paragrafo 3), quindi
+pianificalo:
+
+1. Elimina la riga. La tabella è a posto.
+2. Fai scadere le vecchie versioni che puntano ancora al vecchio file.
+3. Rimuovi i file a cui non punta più nulla (con i deletion vector, elimina
+   definitivamente anche quelli).
+4. Trova le copie fatte prima: export, backup, repliche.
+
+![Il vecchio file Parquet con la cliente cancellata evidenziata, il timbro «delete is not erase» e i quattro passi per farla sparire dallo storage](/blog/assets/images/lakehouse-delete-is-not-erase.webp)
+
+Il costo meno visibile è sapere che cosa c’è dentro. Le tabelle si moltiplicano tra
+bucket, cataloghi e motori, e presto nessuno sa più dire dove sono i dati
+personali.
+
+## Leggere un lakehouse con Classifyre
+
+È la domanda a cui risponde [Classifyre](https://docs.classifyre.com/sources/lakehouse/),
+che legge un lakehouse come farebbe un motore: attraverso la tabella, non i file.
+
+Indicagli un bucket (compatibile con S3, Azure, Google Cloud Storage o una cartella
+montata) e riconosce le tabelle Delta, Iceberg, Hudi, Paimon e Lance dalla loro
+struttura, leggendo ciascuna come una sola tabella. Oppure passa da un catalogo
+Iceberg REST, o da un motore come Trino, Athena, BigQuery o Redshift.
+
+![Le sorgenti del workspace di test, tra cui un bucket, un catalogo Iceberg REST e Trino](/blog/assets/images/classifyre-lakehouse-sources.webp)
+
+![Il bucket del negozio in Classifyre: customers, orders e product_vectors.lance come tabelle, gli export CSV e Parquet come file](/blog/assets/images/classifyre-lakehouse-assets.webp)
+
+Ogni tabella diventa un asset: il suo formato e la sua versione, lo snapshot letto,
+le colonne e ciò che i rilevatori hanno trovato nelle righe attuali.
+
+![Le proprietà della tabella customers: 11 righe, ID dello snapshot, formato di tabella iceberg, versione della tabella 00004, versione del formato 2 e le sue cinque colonne con contact_email](/blog/assets/images/classifyre-lakehouse-table-facts.webp)
+
+Nel bucket del negozio ha letto undici clienti e trovato i loro undici indirizzi
+email. Non quello di chi aveva chiesto di essere eliminata. L’ha però trovata
+un’altra volta: in un export CSV fatto prima dell’eliminazione, un semplice file
+nello stesso bucket, una copia di cui nessun registro sa nulla.
+
+![Una ricerca esatta dell’indirizzo della cliente cancellata: un rilevamento, in newsletter_signups.csv](/blog/assets/images/classifyre-lakehouse-export.webp)
+
+Le schermate sono catturate dall’app in funzione nel nostro laboratorio di test
+locale.
+
+## File, tabella, catalogo, motore
+
+I file contengono i byte. Il formato di tabella dice quali byte contano. Il
+catalogo dice dove si trova la tabella. Il motore fa il lavoro.
+
+Passa a un lakehouse quando molti strumenti hanno bisogno degli stessi dati, in
+quantità che una sola macchina non regge. E ricorda: un DELETE non è una
+cancellazione finché i vecchi file non sono spariti.
+
+Quali formati si leggono su quale storage, e con quali cataloghi e motori, è
+spiegato nella documentazione: [Lakehouse Tables](https://docs.classifyre.com/sources/lakehouse/),
+[Iceberg REST Catalog](https://docs.classifyre.com/sources/iceberg-rest/),
+[DuckLake](https://docs.classifyre.com/sources/ducklake/) e
+[Trino](https://docs.classifyre.com/sources/trino/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/tables-made-of-files-lakehouse"
+  heading="Altri articoli dal blog"
+/>

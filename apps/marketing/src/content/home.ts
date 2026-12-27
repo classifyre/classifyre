@@ -1,5 +1,10 @@
-import de from "@site/src/content/home-de";
-import type { Locale } from "@site/src/lib/locale";
+import de from "@site/src/content/texts/de/home.json";
+import es from "@site/src/content/texts/es/home.json";
+import it from "@site/src/content/texts/it/home.json";
+import fr from "@site/src/content/texts/fr/home.json";
+import sv from "@site/src/content/texts/sv/home.json";
+import pl from "@site/src/content/texts/pl/home.json";
+import { localized, phrase } from "@site/src/content/localized";
 
 /**
  * Copy of the home page below the opening: where Classifyre sits (layer), what
@@ -13,7 +18,7 @@ const layer = {
   title: "One layer between your data and everyone who needs it.",
   lede: "Classifyre is open-source data governance software that you run yourself. Your databases stay and your tools stay. It goes in between.",
   sourcesTitle: "Your data stays put",
-  sourcesAll: (n: number) => `All ${n} sources`,
+  sourcesAll: phrase<[n: number]>(["n"], "All {{n}} sources"),
   toolsTitle: "Your tools stay the same",
   tools: [
     { id: "bi", name: "Power BI, Tableau" },
@@ -256,25 +261,25 @@ const agents = {
   switchLabel: "May it act on its own?",
   on: "Yes, it may act",
   off: "No, it only suggests",
-  sensitive: (n: number, all: number) => `${n} of ${all}`,
+  sensitive: phrase<[n: number, all: number]>(["n", "all"], "{{n}} of {{all}}"),
   asks: {
-    summary: (t: string) => `Summarise ${t} for this week`,
+    summary: phrase<[t: string]>(["t"], "Summarise {{t}} for this week"),
     summaryAnswer: "Here you go",
     summaryNote: "Read with Lena’s rights. The log says so.",
-    who: (t: string) => `Who is in ${t}?`,
+    who: phrase<[t: string]>(["t"], "Who is in {{t}}?"),
     whoAnswer: "Names stay masked",
     whoNote: "Lena may not see them, so neither may Claude.",
-    export: (t: string) => `Export ${t} with all names`,
+    export: phrase<[t: string]>(["t"], "Export {{t}} with all names"),
     exportAnswer: "Without the names",
     exportNote: "Asking an AI is not a way around a mask.",
-    count: (t: string) => `Which columns in ${t} are personal?`,
+    count: phrase<[t: string]>(["t"], "Which columns in {{t}} are personal?"),
     countNote: "It answers from the scan, with the reasons.",
-    request: (t: string) => `Lena wants ${t}. Masked, 30 days.`,
+    request: phrase<[t: string]>(["t"], "Lena wants {{t}}. Masked, 30 days."),
     requestAnswer: "Approved",
     requestNote: "With an end date, in your name, on the record.",
     requestHeld: "Your call",
     requestHeldNote: "It suggests: approve. You click.",
-    clear: (t: string) => `Tom wants ${t} in clear. No reason.`,
+    clear: phrase<[t: string]>(["t"], "Tom wants {{t}} in clear. No reason."),
     clearAnswer: "Your call",
     clearNote: "You told it to leave these to you.",
     scan: "The night scan failed. Wrong port.",
@@ -369,6 +374,4 @@ type Widen<T> = T extends string
 
 export type HomeCopy = Widen<typeof en>;
 
-export function getHome(locale: Locale): HomeCopy {
-  return locale === "de" ? de : en;
-}
+export const getHome = localized<HomeCopy>(en, { de, es, it, fr, sv, pl });

@@ -122,7 +122,7 @@ This workspace is modeled on that typical setup. The PostgreSQL database and S3 
 Open [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.classifyre.com/sensitive-data-leak-triage) without an account and inspect:
 
 - **Four scanned sources in one workspace:** `Customer operations` (PostgreSQL), `Shared files` (S3), `Engineering wiki` (S3), and `Config exports` (S3).
-- **Three saved inquiries (standing questions):**
+- **Three saved watches (standing questions):**
   1. Where do keys and passwords lie around?
   2. Which contracts process personal data without an agreement?
   3. Where are customers' bank accounts outside the database?
@@ -136,7 +136,7 @@ Open [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
   locale="en"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
   alt="Cases view in the Personal Data & Secrets Discovery workspace showing 'Exposed customer export and access keys in shared folders' (198 findings) and 'Q4 inventory: personal data in forty supplier contracts' (23 findings)"
-  caption="Discovery findings do not disappear into a flat CSV alert list: they feed directly into owned cases with timelines, linked assets, and saved inquiries."
+  caption="Discovery findings do not disappear into a flat CSV alert list: they feed directly into owned cases with timelines, linked assets, and saved watches."
   livePath="/sensitive-data-leak-triage/cases"
 />
 
@@ -156,13 +156,13 @@ Notice what happens simultaneously:
 
 - **Built-in and custom detectors run together.** AWS access keys, passwords, IBANs, and personal identifiers are caught alongside custom detectors for contract processing clauses and internal project codenames.
 - **Copy detection eliminates guesswork.** Fingerprinting compares file structure and values so incident responders can separate exact/near copies of the leaked export from unrelated spreadsheets that merely have similar column headers.
-- **Evidence stays attached to a person.** Stefan Reiter owns the leak triage case; findings and inquiries stay linked so remediation can be verified on the next scan rather than forgotten in chat threads.
+- **Evidence stays attached to a person.** Stefan Reiter owns the leak triage case; findings and watches stay linked so remediation can be verified on the next scan rather than forgotten in chat threads.
 
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-findings.webp"
   alt="Findings view in the Personal Data & Secrets Discovery workspace showing ranked critical, high, and medium findings across databases, shared folders, wiki pages, and config exports"
-  caption="Secrets, exposed bank accounts, and contract personal-data findings ranked by severity across all four sources in one view."
+  caption="Secrets, exposed bank accounts, and contract personal-data findings ranked by priority across all four sources in one view."
   livePath="/sensitive-data-leak-triage/findings"
 />
 

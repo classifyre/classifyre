@@ -1,0 +1,440 @@
+---
+slug: /two-hundred-contracts-one-pass
+title: "Wskaż słowa: ekstrakcja zero-shot na 200 prawdziwych umowach"
+description: Czym są rozpoznawanie encji nazwanych i ekstrakcja zero-shot, jak działa GLiNER2 oraz co znalazł, a co przeoczył w 200 prawdziwych umowach czytanych na CPU.
+date: 2026-10-27T00:00:00.000Z
+tags:
+  - umowy
+  - ekstrakcja
+  - due-diligence
+  - glosariusz
+  - analizy
+image: /blog/assets/images/two-hundred-contracts-one-pass.jpg
+keywords:
+  - zero-shot named entity recognition
+  - zero-shot NER
+  - rozpoznawanie encji nazwanych co to jest
+  - GLiNER2
+  - GLiNER2.5
+  - ekstrakcja danych z umów
+  - prawo właściwe umowy wyszukiwanie
+  - okres wypowiedzenia ekstrakcja z umów
+  - analiza umów due diligence
+  - model ekstrakcyjny a model decyzyjny
+  - zbiór umów CUAD
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Encje nazwane, zero-shot i GLiNER2: najpierw wyjaśnienie, potem próba na 200 prawdziwych umowach. Jakie prawo wskazują, co model pomylił w sprawie Anglii i jakie sprawy z tego powstały."
+  tags: ["rozpoznawanie encji nazwanych", "zero-shot", "umowy", "due diligence"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/two-hundred-contracts-one-pass.jpg"
+  eyebrow="Notatki z praktyki"
+  title="Wskaż słowa: ekstrakcja zero-shot na 200 prawdziwych umowach"
+  description="Co znaczą rozpoznawanie encji nazwanych i zero-shot, jak mały model znajduje fakty, na których nigdy go nie trenowano, oraz co znalazł, a co przeoczył w 200 prawdziwych umowach."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Wskaż słowa: ekstrakcja zero-shot na 200 prawdziwych umowach"
+  description="Czym są rozpoznawanie encji nazwanych i ekstrakcja zero-shot, jak działa GLiNER2 oraz co znalazł, a co przeoczył w 200 prawdziwych umowach handlowych czytanych na CPU, w porównaniu z odpowiedziami prawników."
+  path="/pl/blog/cases/two-hundred-contracts-one-pass"
+  datePublished="2026-10-27T00:00:00.000Z"
+  dateModified="2026-10-28T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Notatki z praktyki"
+  about={[
+    "Rozpoznawanie encji nazwanych (NER)",
+    "Ekstrakcja informacji zero-shot",
+    "Ekstrakcja danych z umów",
+    "Due diligence",
+    "Prawo właściwe",
+    "Okresy wypowiedzenia",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+    {
+      "@type": "Dataset",
+      name: "Contract Understanding Atticus Dataset (CUAD)",
+      license: "https://creativecommons.org/licenses/by/4.0/",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="obszar roboczy Contract Data Room"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Wskaż słowa: ekstrakcja zero-shot na 200 prawdziwych umowach"
+  path="/pl/blog/cases/two-hundred-contracts-one-pass/"
+  tags={["umowy", "ekstrakcja", "due-diligence", "glosariusz", "analizy"]}
+  backHref="/pl/blog/cases"
+  backLabel="Wszystkie akta spraw"
+  locale="pl"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/NY-vrC80hIc"
+  title="Rozpoznawanie encji nazwanych, zero-shot i GLiNER2: wyjaśnienie"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Firma ma zostać sprzedana. Prawnicy kupującego otwierają data room i znajdują
+200 umów. Każdej zadają te same pytania:
+
+- Kto ją podpisał?
+- Kiedy ją podpisano i do kiedy obowiązuje?
+- Z jakim wyprzedzeniem trzeba ją wypowiedzieć?
+- Jakiemu prawu podlega?
+
+Każda odpowiedź jest gdzieś w umowie zapisana. Zdanie *„This Agreement shall be
+governed by the laws of the State of Delaware”* znajduje się na stronie
+czternastej. Znaleźć je dwieście razy to całe tygodnie starannego, nudnego
+czytania.
+
+Nie potrzebujesz do tego modelu, który pisze. Potrzebujesz takiego, który
+**wskazuje**.
+
+<Alert>
+  <AlertTitle>Co jest prawdziwe, a co nie</AlertTitle>
+  <AlertDescription>
+    Te 200 umów jest prawdziwych: to umowy handlowe, które spółki notowane
+    w USA złożyły w amerykańskiej komisji giełdowej (Securities and Exchange
+    Commission, SEC), opublikowane przez The Atticus Project jako Contract
+    Understanding Atticus Dataset (CUAD, CC BY 4.0). CUAD publikuje też
+    odpowiedzi, które prawnicy zapisali dla każdej umowy. Używamy ich tylko do
+    sprawdzenia modelu. Sprzedaż firmy i kupujący to nasza rama, podobnie jak
+    dwa przykładowe zdania z podpisem „illustration”. Wszystkie liczby
+    policzono w obszarze roboczym 28 października 2026 r. Obrazy to kadry
+    z filmu: limonkowe ramki, etykiety i notatki na nich są nasze, nie
+    pochodzą z produktu.
+  </AlertDescription>
+</Alert>
+
+## Czym jest rozpoznawanie encji nazwanych
+
+**Rozpoznawanie encji nazwanych** (named entity recognition, NER) to jedno
+z najstarszych zadań przetwarzania języka: znaleźć w tekście nazwy
+i powiedzieć, czym jest każda z nich. Osoba, firma, miejsce, data.
+
+![Zmyślone zdanie „Mara Feld of Larkmoor Homes signed the lease in Leeds on 3 March 2026”, w którym każda nazwa jest w ramce i ma etykietę: osoba, firma, miejsce, data](/blog/assets/images/contract-data-room-ner-sentence.webp)
+
+Klasyczna metoda to wytrenować model na tysiącach zdań, które ludzie oznaczyli
+ręcznie. Model uczy się tych etykiet i tylko tych. Chcesz *prawa właściwego*
+albo *okresu wypowiedzenia*? Oznaczasz kilka tysięcy kolejnych zdań i trenujesz
+od nowa. Dlatego NER przez długi czas oznaczał stały zestaw czterech lub pięciu
+etykiet.
+
+## Co znaczy zero-shot
+
+**Zero-shot** odwraca ten porządek. Zero oznacza zero przykładów: model nie uczy
+się etykiety wcześniej, wpisujesz ją w chwili, gdy pytasz. Model ekstrakcyjny
+zero-shot czyta twoją etykietę jak tekst, tak samo jak dokument, porównuje ją
+z każdym ciągiem słów i zostawia te, które pasują wystarczająco dobrze.
+
+![Etykieta notice_period z jednozdaniowym opisem, porównana z czterema fragmentami klauzuli umowy; „ninety (90) days' prior written notice” dostaje 0,97, a pozostałe poniżej 0,05 (ilustracja)](/blog/assets/images/contract-data-room-zero-shot.webp)
+
+*Okres wypowiedzenia* przestaje więc być projektem treningowym. Staje się jedną
+linijką, którą wpisujesz: *„Notice needed to end the contract, e.g. 'ninety (90)
+days'”*.
+
+## GLiNER2 i GLiNER2.5
+
+GLiNER2 to jeden z takich modeli. Ukazał się w 2025 roku z otwartymi wagami
+(Apache 2.0) i ma około 205 milionów parametrów. To na tyle mało, że działa na
+zwykłym CPU, podczas gdy modele czatowe mają ich miliardy.
+
+To **enkoder**: czyta tekst i nie pisze ani słowa. Wszystko, co zwraca, to albo
+fragment twojego dokumentu razem z pozycją, albo jedna z twoich etykiet.
+W jednym przejściu wykonuje kilka zadań: nazwy, klasyfikację i ustrukturyzowany
+rekord, a wszystko na podstawie jednego schematu.
+
+![Co zwraca model ekstrakcyjny: nie napisane zdanie, lecz fragment dokumentu z pozycjami znaków i jedną z twoich etykiet](/blog/assets/images/contract-data-room-what-comes-back.webp)
+
+Dlaczego używa go tyle zespołów:
+
+- **Koszt.** Nie płacisz za stronę.
+- **Szybkość.** Ocenia wszystkie etykiety naraz, więc pięćdziesiąt trwa niewiele
+  dłużej niż pięć (autorzy zmierzyli w publikacji 130 ms dla 5 etykiet i 208 ms
+  dla 50, na CPU).
+- **Prywatność.** Umowy, dokumentacja medyczna i akta osobowe nie opuszczają
+  firmy.
+- **Wystarczająca jakość.** W teście zero-shot z publikacji, w którym szukał
+  nazw w pięciu dziedzinach, uzyskał F1 równe 59,0, niecały punkt mniej niż duży
+  model czatowy (59,9).
+
+Służy do zaczerniania danych osobowych, wyciągania pól z dokumentów, kierowania
+wniosków do właściwych osób i budowania grafów wiedzy.
+
+**GLiNER2.5** pojawił się w sierpniu 2026 roku. Starszy model sprawdzał każdy
+krótki ciąg słów jako możliwą odpowiedź. Nowy przewiduje, gdzie odpowiedź się
+zaczyna i gdzie kończy, więc może ona mieć dowolną długość, a model czyta
+jednorazowo około 4000 słów. Są trzy rozmiary, od 74 do 287 milionów parametrów.
+Największy czyta wiele języków.
+
+![Te same słowa czytane na dwa sposoby: każdy krótki ciąg sprawdzany jako kandydat oraz odpowiedź wyznaczona przez początek i koniec](/blog/assets/images/contract-data-room-start-and-end.webp)
+
+## Zasada, którą warto zapamiętać
+
+Model ekstrakcyjny nie myśli. Nie ocenia i nie liczy.
+
+![Cztery karty: Point, gdy odpowiedź jest zapisana w tekście; Decide, ocena ze stałym zestawem odpowiedzi; Write, gdy coś trzeba wyliczyć; Pattern, gdy wartość ma stały format](/blog/assets/images/contract-data-room-rule-of-thumb.webp)
+
+- **Zapisane w tekście:** model, który wskazuje (ekstrakcja). Strony umowy,
+  daty, okresy wypowiedzenia, prawo właściwe.
+- **Ocena ze stałym zestawem odpowiedzi:** model, który decyduje. *Czy ta umowa
+  odnawia się sama?* Pisaliśmy o nich w artykule
+  [One Look](/pl/blog/articles/decision-models-system-one-explained/).
+- **Coś do wyliczenia:** model, który pisze. Data, do której trzeba złożyć
+  wypowiedzenie.
+- **Stały format:** wzorzec. Numer zamówienia albo konta.
+
+## Data room
+
+Żeby sprawdzić, jak daleko zajdzie się samym wskazywaniem, zbudowaliśmy data
+room, który każdy może otworzyć.
+
+![Zbiór testowy: 510 umów handlowych złożonych w SEC przez spółki notowane w USA, z odpowiedziami prawników dla 41 rodzajów klauzul](/blog/assets/images/contract-data-room-cuad.webp)
+
+Umowy pochodzą z CUAD, publicznego zbioru stworzonego właśnie do takiego testu:
+510 umów handlowych, które spółki notowane w USA złożyły w SEC, z odpowiedziami
+prawników dla 41 rodzajów klauzul. Źródło czyta 200 z nich, w wersji tekstowej,
+prosto z publicznej kopii na Hugging Face. Bez konta, bez tokenu, bez kopii
+pośredniej.
+
+Obszar roboczy ma jedno źródło, jeden detektor, trzy schematy glosariusza, trzy
+obserwacje i dwie sprawy. Wszystko powstało w zwykłym produkcie.
+
+![Obszar roboczy Contract Data Room: jedno źródło, SEC contract filings (CUAD), odczytane z Hugging Face w 75 minut](/blog/assets/images/contract-data-room-source.webp)
+
+**Jeden detektor, jedno przejście.** Nazywa siedem faktów i zadaje jedno
+pytanie. Każdy fakt to krótka etykieta i jednozdaniowy opis (w detektorze opisy
+są po angielsku, tak jak umowy):
+
+| Fakt | Opis, który czyta model |
+| --- | --- |
+| `party` | Firma lub osoba, która podpisuje tę umowę |
+| `agreement_date` | Data zawarcia umowy |
+| `effective_date` | Data, od której umowa obowiązuje |
+| `term` | Jak długo umowa trwa lub kiedy wygasa |
+| `renewal` | Sformułowanie, które przedłuża umowę |
+| `notice_period` | Wyprzedzenie potrzebne, by wypowiedzieć umowę lub zatrzymać jej odnowienie |
+| `governing_law` | Stan lub kraj, którego prawu podlega umowa |
+
+Pytanie brzmi: *co to za umowa*: licencja, dystrybucja, usługi, dostawy,
+marketing, partnerstwo czy przeniesienie własności intelektualnej. Detektor
+używa nowszego GLiNER2.5 w rozmiarze podstawowym, wewnątrz skanu, na CPU tego
+samego skanu.
+
+![Detektor w edytorze: każdy fakt to etykieta z jednozdaniowym opisem i przykładem](/blog/assets/images/contract-data-room-detector.webp)
+
+**Glosariusz.** Trzy schematy mówią, co znaczą wyniki: taksonomia rodzajów umów,
+pojęcia umowne oraz lista jurysdykcji, w której stany USA są pod *United
+States*, a cała reszta pod *Outside the United States* (poza Stanami
+Zjednoczonymi). Wartości prawa właściwego są w niej wyszukiwane, dlatego *„the
+laws of the State of New York”*, *„New York law”* i *„State of New York”*
+sprowadzają się do jednego: **New York**.
+
+## Jedno przejście, jedna angielska klauzula
+
+Jedno przejście przez umowę zwraca słowa i miejsce, w którym się znajdują. Oto umowa
+o świadczenie usług: *„This Agreement is governed by the laws of England and
+Wales.”* Glosariusz umieszcza Anglię i Walię pod *Outside the United States*.
+Nikt nie pisał reguły dla Anglii.
+
+![Znaczenie wartości: Governing law; England and Wales, znalezione na liście jurysdykcji; oraz Outside the United States, wynikające z England and Wales](/blog/assets/images/contract-data-room-england-meaning.webp)
+
+Wszystko, co jedno przejście wydobyło z jednej umowy, etykieta po etykiecie,
+z pewnością dla każdej wartości:
+
+![Wszystko, co jedno przejście wydobyło z jednej umowy, etykieta po etykiecie, z pewnością dla każdej wartości](/blog/assets/images/contract-data-room-one-pass.webp)
+
+## Jakie prawo wybierają umowy
+
+W całej dwusetce rozkład jest taki, jakiego można się spodziewać: Delaware w 75
+umowach, Nowy Jork w 49, Kalifornia w 34, a dalej Nevada, Floryda i Teksas.
+
+Jednak **51 umów wskazuje prawo spoza Stanów Zjednoczonych**: Anglia i Walia
+w 16, Chiny w 13, Izrael w 7, potem Hongkong, Szwajcaria, Japonia, Holandia,
+Niemcy i Singapur. 26 z nich w ogóle nie wymienia prawa amerykańskiego.
+
+![Liczba umów według prawa, tak jak porządkuje je glosariusz: Delaware 75, Nowy Jork 49, Kalifornia 34; poza Stanami Zjednoczonymi Anglia i Walia 16, Chiny 13, Izrael 7, Hongkong 5](/blog/assets/images/contract-data-room-laws.webp)
+
+Rodzaje umów rozkładają się dość równo: usługi 39, dostawy 38, licencje 36,
+marketing 17, partnerstwa 13, dystrybucja 8 i przeniesienie własności
+intelektualnej 2. Mapa glosariusza pokazuje wszystkie te pojęcia i wszystkie
+jurysdykcje na jednej stronie:
+
+![Mapa znaczeń: pojęcia umowne, rodzaje umów i wszystkie znalezione jurysdykcje, stany USA pod United States, a reszta pod Outside the United States](/blog/assets/images/contract-data-room-meaning-map.webp)
+
+**Kto podpisuje więcej niż raz.** 26 firm występuje jako strona w co najmniej
+dwóch umowach: Cardlytics w czterech, A.M. Best i American International Group
+w trzech. Każda stała się encją, więc do wszystkich umów danej firmy prowadzi
+jedno kliknięcie.
+
+![Encje: firmy, które podpisały co najmniej dwie z tych umów, każda ze wzmiankami i umowami, w których występuje](/blog/assets/images/contract-data-room-entities.webp)
+
+## Trzy razy Anglia
+
+Przyjrzyj się jednak bliżej tej Anglii.
+
+Umowa jednego z członków kadry kierowniczej przyznaje płatny urlop *„in
+addition to the usual public or bank holidays in England”* (oprócz zwykłych dni
+wolnych w Anglii). Model zapisał **Anglię** jako prawo właściwe z pewnością 99%.
+
+![Klauzula urlopowa „the usual public or bank holidays in England” i Anglia zapisana jako prawo właściwe z pewnością 99%](/blog/assets/images/contract-data-room-holiday-clause.webp)
+
+Druga umowa wymienia Anglię i Walię tylko jako miejsce rejestracji spółki: *„a
+company incorporated under the laws of England and Wales”*. Znowu 99%.
+
+![Wzmianka o rejestracji spółki, „a company incorporated under the laws of England and Wales”, zapisana jako prawo właściwe z pewnością 99%](/blog/assets/images/contract-data-room-incorporated.webp)
+
+A prawdziwa klauzula prawa właściwego, w umowie o świadczenie usług
+z poprzedniego przykładu, dostała **65%**, najmniej z sześciu wartości w swoim
+wierszu. Na pierwszym miejscu było *FCA*, urząd nadzoru, ze 100%.
+
+![Wiersz prawa właściwego jednej umowy: FCA, urząd nadzoru, ze 100% i prawdziwa klauzula, „the laws of England and Wales”, z 65%](/blog/assets/images/contract-data-room-real-clause.webp)
+
+Model widzi słowa *„the laws of England”*. Nie potrafi powiedzieć, w jakiej
+klauzuli się znajdują. Wysoki wynik znaczy, że słowa wyglądają jak prawo właściwe, a nie
+że klauzula naprawdę o nim mówi. W całym obszarze roboczym 88 z 1064 wartości
+prawa właściwego, w 48 umowach, stoi tuż po *incorporated*, *organized* lub
+*formed* under the laws of. To prawo, według którego utworzono spółkę, a nie
+prawo umowy.
+
+## Jak blisko był prawników
+
+CUAD zawiera odpowiedzi, które prawnicy zapisali dla każdej umowy. Fakt uznajemy
+za znaleziony, gdy jedna z wydobytych wartości zawiera odpowiedź prawników albo
+odwrotnie. Daty porównujemy jako daty.
+
+| Pytanie | Znaleziono | Z ilu | Udział |
+| --- | --- | --- | --- |
+| Kto podpisał (co najmniej jedna strona) | 190 | 193 | 98% |
+| Jakiemu prawu podlega | 155 | 164 | 95% |
+| Kiedy ją podpisano | 124 | 158 | 78% |
+| Co to za umowa (gdy mówi o tym tytuł) | 98 | 144 | 68% |
+| Czy się odnawia i jak | 4 | 65 | 6% |
+
+*Z ilu* to liczba umów, dla których prawnicy zapisali odpowiedź.
+
+![W porównaniu z odpowiedziami prawników: 190 z 193, 155 z 164, 124 z 158, a odnowienie 4 z 65; pytanie o zmianę kontroli model potwierdził z wynikiem od 0,82 do 0,99 tam, gdzie prawnicy klauzuli nie znaleźli](/blog/assets/images/contract-data-room-scores.webp)
+
+Klauzule o odnowieniu są pisane na zbyt wiele sposobów (*„shall continue from
+year to year”*, *„unless either party gives notice”*), by wystarczył jeden
+krótki opis. A na pytanie, czy umowa ma klauzulę o zmianie kontroli (change of
+control), model prawie zawsze odpowiadał „tak”: umowom, które według prawników
+jej nie mają, dawał od 0,82 do 0,99. To ocena, a nie zadanie dla modelu, który
+wskazuje.
+
+## Obserwacja i dwie sprawy
+
+Właśnie dlatego wykrycia trafiają do ludzi, przez obserwacje i sprawy.
+
+**Obserwacja śledzi znaczenie, a nie pisownię.** *Governed by law outside the
+United States* (podlega prawu spoza Stanów Zjednoczonych) wyłapuje każdą umowę,
+którą glosariusz tam umieści, także nową, bez względu na użyte w niej słowa.
+
+![Obserwacja „Governed by law outside the United States”, która zasila sprawę o tej samej nazwie](/blog/assets/images/contract-data-room-watch-drives-case.webp)
+
+**Sprawa pierwsza: umowy podlegające prawu spoza Stanów Zjednoczonych.**
+Obserwacja zasila sprawę dla prawników prowadzących transakcję: 26 umów, które
+wskazują wyłącznie prawo obce. Każda wymaga prawnika znającego to prawo, zanim
+ktokolwiek oprze się na jej interpretacji. Wniosek roboczy: zlecić to lokalnym
+kancelariom w poszczególnych jurysdykcjach, zaczynając od tych, które pojawiają
+się więcej niż raz. Nowa umowa na prawie angielskim lub chińskim sama trafi do
+sprawy.
+
+![Akta sprawy: 26 z 200 umów wskazuje wyłącznie prawo spoza USA; priorytet średni, odpowiada Deal counsel, w toku](/blog/assets/images/contract-data-room-foreign-law-case.webp)
+
+**Sprawa druga: okresy wypowiedzenia.** 145 umów podaje okres wypowiedzenia, od
+dziesięciu dni do dwudziestu czterech miesięcy. W sprawie sprawdzono na tych
+wartościach jedną tezę: *większość umów wymaga wypowiedzenia z wyprzedzeniem co
+najmniej dwóch miesięcy*. Tak jest w 100 ze 145, mediana to 90 dni, więc teza
+się broni. Model oddaje *„twenty-four months”*. Przeliczenie tego na datę
+w kalendarzu to już zadanie w sprawie.
+
+![Tablica sprawy: hipoteza „Most contracts need two months' notice or more”, potwierdzona, 100 ze 145](/blog/assets/images/contract-data-room-notice-hypothesis.webp)
+
+To w sprawach wychodzi na jaw pomyłka z Anglią. Umowę, która trafiła pod
+*Outside the United States* przez klauzulę urlopową, prawnik otwiera, czyta
+i usuwa ze sprawy. Model podkreśla. Glosariusz mówi, co to znaczy. Decydują
+ludzie.
+
+## Co zrobiło różnicę
+
+**Jedno zdanie opisu na fakt, z przykładem.** Opis to jedyna instrukcja dla
+modelu. *„State or country whose laws govern the agreement, e.g. 'the State of
+New York'”* działa. Dłuższy opis, który wymieniał też, czym wartość *nie* jest,
+pogorszył wyniki.
+
+**Właściwy model do języka.** Wersja wielojęzyczna była na tych angielskich
+umowach dwa razy wolniejsza i zwracała znacznie więcej błędnych wartości prawa
+właściwego. Wybierz ją do tekstów niemieckich lub francuskich, a nie domyślnie.
+
+**O rodzaj dokumentu pytaj na podstawie jego początku.** Przy pytaniu o całą
+umowę wygrywała etykieta, która miała najwyższy wynik w dowolnym jej fragmencie:
+umowa serwisowa z długim rozdziałem o własności intelektualnej stawała się
+*przeniesieniem własności intelektualnej*. Na 23 umowach rodzaj zgadzał się
+z tytułem 7 razy, gdy model oceniał cały tekst, i 15 razy, gdy oceniał początek.
+
+**Reguły za modelem.** Reguła walidacji mówi, jak ma wyglądać wartość: prawo
+właściwe nie zawiera cyfr i nie jest ustawą (*Act*), czas trwania wspomina
+o latach, miesiącach lub dniach, a data zawiera cyfrę. Przy pierwszym pełnym
+skanie te reguły usunęły 485 z 1485 wartości prawa właściwego i połowę wartości
+czasu trwania, a ani jednej, która zgadzała się z odpowiedziami prawników. Nie
+wyłapią *Anglii* w klauzuli urlopowej, bo ta wygląda dokładnie jak prawo
+właściwe.
+
+## Gdzie to nie wystarcza
+
+- **Nie ocenia.** *Czy jest klauzula, która robi X?* to pytanie do modelu
+  decyzyjnego albo dotrenowanego.
+- **Nie zna klauzuli.** Znajduje *„the laws of England”* wszędzie, gdzie te
+  słowa występują: w klauzuli prawa właściwego, w opisie spółki albo w klauzuli
+  urlopowej.
+- **Nie liczy.** Zwraca *„ninety (90) days prior written notice”*, a nie datę,
+  do której trzeba złożyć wypowiedzenie.
+- **Bierze role za strony umowy.** *Licensor*, *the Company* i *Provider*
+  pojawiają się obok prawdziwych nazw firm.
+- **Kosztuje czas CPU.** W naszej konfiguracji około 8 sekund na 1000 słów dla
+  każdego workera na CPU skanu. Dwieście umów zajęło 75 minut. Nie płacisz za
+  stronę i nic nie opuszcza firmy.
+
+## Kiedy użyć którego modelu
+
+- **Odpowiedź jest zapisana w tekście i chcesz ją słowo w słowo:** model
+  ekstrakcyjny. Strony, daty, kwoty, okresy wypowiedzenia, nazwy produktów, dane
+  osobowe bez stałego formatu.
+- **Odpowiedź to ocena ze stałym zestawem możliwości:** model decyzyjny. Czy to
+  pilne, do którego zespołu, czy umowa ma klauzulę o zmianie kontroli.
+- **Odpowiedź trzeba wypracować:** model czatowy. Policz dni do terminu, streść
+  klauzulę.
+- **Wartość ma stały format:** wzorzec. Numery IBAN, numery zamówień, numery
+  kart.
+
+Contract Data Room z wykryciami, glosariuszem, obserwacjami i obiema sprawami
+udostępniamy na życzenie. Napisz na
+[contact@classifyre.com](mailto:contact@classifyre.com). Detektor opisuje
+[przewodnik po ekstrakcji GLiNER2](https://docs.classifyre.com/detectors/custom-detectors/gliner2/).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/two-hundred-contracts-one-pass"
+  heading="Więcej akt spraw"
+  locale="pl"
+/>

@@ -1,0 +1,243 @@
+---
+slug: /crm-revenue-governance
+title: "Data governance w Salesforce: zagrożone odnowienia bez ujawniania danych klientów"
+description: "Zobacz, jak zespół przychodów łączy na żywo Salesforce, rozliczenia z lakehouse’u Iceberg i dane o użyciu z PostgreSQL w jedną listę odnowień na 90 dni, z zamaskowanymi kontaktami klientów i kontami filtrowanymi według regionu sprzedaży."
+date: 2026-12-16T11:00:00.000Z
+tags:
+  - salesforce
+  - crm-governance
+  - dynamiczne-maskowanie
+  - filtry-wierszy
+  - iceberg
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/crm-revenue-governance-pl.webp
+keywords:
+  - data governance Salesforce CRM
+  - maskowanie danych Salesforce
+  - zabezpieczenia na poziomie wierszy w CRM
+  - łączenie Salesforce z Iceberg i PostgreSQL w SQL
+  - maskowanie telefonu i e-maila klienta Salesforce
+  - własne detektory notatki w CRM
+  - data governance CRM self-hosted
+authors:
+  - classifyre
+showcaseSlug: crm-revenue-governance
+showcaseLive: true
+showcaseOrder: 1
+showcaseCategories:
+  - CRM & Revenue
+showcaseQuestion: "Które odnowienia są zagrożone, bez pokazywania wszystkim danych klientów?"
+showcaseAudience: "RevOps, szefowie sprzedaży, administratorzy CRM"
+showcaseSystems:
+  - Salesforce (na żywo)
+  - PostgreSQL
+  - Iceberg
+showcaseAngle: "Lista odnowień, w której nie ma numerów telefonu twoich klientów."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/crm-revenue-governance-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · CRM i przychody"
+  title="Data governance w Salesforce: zagrożone odnowienia bez ujawniania danych klientów"
+  description="Połącz Salesforce na żywo, salda rozliczeń z Iceberg i dane o użyciu produktu z PostgreSQL w jedną kontrolowaną listę. Kontakty klientów są spseudonimizowane, a każdy region sprzedaży widzi tylko własne konta."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance w Salesforce: zagrożone odnowienia bez ujawniania danych klientów"
+  description="Zobacz, jak zespół przychodów łączy na żywo Salesforce, rozliczenia z lakehouse’u Iceberg i dane o użyciu z PostgreSQL w jedną listę odnowień na 90 dni, z zamaskowanymi kontaktami klientów i kontami filtrowanymi według regionu sprzedaży."
+  path="/pl/blog/cases/crm-revenue-governance"
+  datePublished="2026-12-16T11:00:00.000Z"
+  dateModified="2026-12-16T11:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/crm-revenue-governance"
+  liveCaseName="Salesforce CRM Governance"
+  about={[
+    "Data governance w Salesforce",
+    "Dynamiczne maskowanie kolumn",
+    "Zabezpieczenia na poziomie wierszy",
+    "SQL na wielu źródłach",
+    "Własne detektory",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/crm-revenue-governance"
+  caseName="Salesforce CRM Governance"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Data governance w Salesforce: zagrożone odnowienia bez ujawniania danych klientów"
+  path="/pl/blog/cases/crm-revenue-governance/"
+  tags={["salesforce", "crm-governance", "dynamiczne-maskowanie", "filtry-wierszy", "iceberg"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="crm-revenue-governance"
+  angle="Lista odnowień, w której nie ma numerów telefonu twoich klientów."
+  question="Które odnowienia są zagrożone, bez pokazywania wszystkim danych klientów?"
+  speaksTo="RevOps, szefowie sprzedaży, administratorzy CRM"
+  systems={["Salesforce (na żywo)", "Lakehouse z rozliczeniami (Iceberg)", "Użycie produktu (PostgreSQL)"]}
+  people={[
+    "Clara Hofer (Revenue Operations, właścicielka Salesforce)",
+    "Nina Vogel (sprzedaż, region West)",
+    "David Okafor (obsługa klienta)",
+    "Markus Ebner (controlling grupy)",
+  ]}
+  proves="Pseudonimizacja kolumn i filtry wierszy na systemie CRM w modelu SaaS, bez wyprowadzania z niego danych; jeden widok SQL na CRM, lakehouse Iceberg i PostgreSQL; własne detektory dla pojęć, które zna tylko twoja firma."
+  quickLinks={[
+    { label: "Zasoby objęte nadzorem i lista odnowień", path: "/crm-revenue-governance/assets?tab=governed" },
+    { label: "Własne detektory", path: "/crm-revenue-governance/detectors" },
+    { label: "Wykrycia w notatkach CRM", path: "/crm-revenue-governance/findings" },
+    { label: "Podłączone źródła", path: "/crm-revenue-governance/sources" },
+    { label: "Glosariusz przychodów", path: "/crm-revenue-governance/glossary" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+Większość raportów o zagrożonych odnowieniach przegrywa, zanim powstanie pierwszy wykres. Szanse sprzedaży i otwarte zgłoszenia są w **Salesforce**, przeterminowane faktury w **lakehouse’ie z rozliczeniami (Iceberg)**, a liczba aktywnych logowań w miesiącu w **bazie produktu (PostgreSQL)**. RevOps chce jednej listy odnowień na 90 dni, którą controlling, obsługa klienta i szefowie sprzedaży w regionach mogą czytać bez czekania na cotygodniowe sklejanie plików CSV.
+
+Kłopot w tym, co przy okazji wyjeżdża z CRM. W rekordach kont są e-maile do faktur i bezpośrednie numery telefonu. W notatkach obsługi: kody weryfikacyjne do zmiany konta bankowego, nazwy konkurentów i poufne warunki rabatów. Wyeksportuj wszystkie trzy systemy do jednego ekstraktu BI, a każdy analityk, który sprawdza stan odnowień, nagle ma w rękach listy kontaktów i wrażliwe notatki z negocjacji.
+
+Ten działający obszar roboczy odwzorowuje właśnie taką typową konfigurację. Salesforce, katalog Iceberg i serwer PostgreSQL są prawdziwe. Firmy i osoby powstały na potrzeby wersji pokazowej i nie odpowiadają nikomu. Obszar jest wstrzymany i tylko do odczytu: żadne kliknięcie nie zmienia danych.
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/crm-revenue-governance](https://showcase.classifyre.com/crm-revenue-governance) bez logowania i obejrzyj pięć konkretnych rzeczy:
+
+- **Trzy źródła na żywo obok siebie:** Salesforce czytany przez login tylko do odczytu, lakehouse Iceberg z rozliczeniami i baza PostgreSQL z danymi o użyciu produktu.
+- **Wykrycia w polach Salesforce i notatkach obsługi:** wbudowane wykrywanie danych osobowych i trzy własne detektory: **Bank-change code** (kody zmiany konta bankowego), **Competitors and discounts in deal notes** (konkurenci i rabaty w notatkach) oraz **Data owner** (właściciel danych). Nazwy firm omyłkowo wzięte za nazwiska są wyraźnie oznaczone jako fałszywe alarmy.
+- **To samo konto Salesforce oczami dwóch ról:** w zapytaniu do `account` z warunkiem `Customer_Ref__c = 'QM-1001'` Nina Vogel (sprzedaż, region West) widzi konta z regionu West z e-mailem i telefonem, a David Okafor (obsługa klienta) widzi deterministyczny hash zamiast e-maila i telefon zamaskowany do `••••0112`.
+- **Certyfikowany współdzielony zbiór danych `Renewal risk: 90-day watchlist`** (dziś jego miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)): połączony na żywo z trzech systemów i pilnowany przez automatyczne reguły jakości, które sprawdzają, że każde odnowienie występuje raz, a lista nigdy nie jest pusta.
+- **Pierwotny wniosek o dane** (dziś zastąpiony przez [propozycje produktów danych](https://docs.classifyre.com/data-products/creating-and-proposing/)) **i glosariusz przychodów:** wniosek, od którego zaczęła się lista, oraz uzgodnione definicje pojęć związanych z przychodami.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/crm-revenue-governance-assets.webp"
+  alt="Widok zasobów Classifyre w obszarze roboczym Salesforce CRM Governance: 11 zasobów objętych nadzorem, 7 certyfikowanych, 1 współdzielony zbiór danych i statystyki odczytów SQL dla tabel Account, Case, Opportunity, faktur oraz renewal_risk_90_day_watchlist"
+  caption="Zasoby objęte nadzorem i statystyki odczytów SQL w obszarze roboczym Salesforce CRM Governance: obiekty Salesforce, tabele rozliczeń w Iceberg, tabele użycia w PostgreSQL i certyfikowana lista odnowień na 90 dni pod wspólnymi regułami."
+  livePath="/crm-revenue-governance/assets?tab=governed"
+/>
+
+## Jak to działa: jeden widok SQL na CRM w SaaS, Iceberg i PostgreSQL
+
+Classifyre nie każe budować pipeline’u ETL, który skopiuje Salesforce do hurtowni tylko po to, żeby potem usuwać z niej kolumny. Czyta obiekty Salesforce na żywo przez API w trakcie zapytania i łączy je na miejscu z Iceberg i PostgreSQL w tymczasowym workerze DuckDB.
+
+Oto główne złączenie, na którym stoi współdzielony zbiór danych **Renewal risk: 90-day watchlist**:
+
+```sql
+SELECT
+  o."Name"              AS opportunity_name,
+  o."Customer_Ref__c"   AS customer_ref,
+  o."Amount"            AS renewal_amount,
+  o."CloseDate"         AS renewal_date,
+  c.open_cases,
+  u.avg_monthly_logins,
+  b.overdue_amount
+FROM salesforce.opportunity o
+JOIN (
+  SELECT "Customer_Ref__c", count(*) AS open_cases
+  FROM salesforce."case"
+  WHERE NOT "IsClosed"
+  GROUP BY 1
+) c ON c."Customer_Ref__c" = o."Customer_Ref__c"
+JOIN (
+  SELECT customer_ref, avg(active_users) AS avg_monthly_logins
+  FROM product_usage.monthly_usage
+  GROUP BY 1
+) u ON u.customer_ref = o."Customer_Ref__c"
+JOIN billing.overdue_balances b
+  ON b.customer_ref = o."Customer_Ref__c";
+```
+
+Za każdym razem, gdy ktoś lub jakieś narzędzie BI odpytuje ten zbiór danych albo tabele pod nim, obowiązują dwie zasady:
+
+1. **Filtry wierszy działają przed `WHERE`, `JOIN` i `GROUP BY`.** Gdy Nina Vogel odpytuje `salesforce.account`, regionalny filtr wierszy ogranicza ją do `Region__c = 'West'`, zanim zadziałają warunki jej własnego zapytania. Nie policzy kont z regionów East ani DACH i niczego się o nich nie domyśli.
+2. **Maski wyznaczają twardy poziom minimalny i działają przed filtrowaniem.** Dzięki deterministycznemu hashowi e-maila `COUNT(DISTINCT)` i złączenia między tabelami nadal działają bez ujawniania adresów, a warunek na zamaskowanej kolumnie nigdy nie jest przekazywany do Salesforce.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/crm-revenue-governance-detectors.webp"
+  alt="Strona własnych detektorów w obszarze roboczym Salesforce CRM Governance z detektorami firmowymi: kody zmiany konta bankowego, konkurenci i rabaty w notatkach z transakcji oraz właściciele danych"
+  caption="Własne detektory wychwytują ryzyka specyficzne dla firmy w polach CRM i notatkach obsługi, na przykład wewnętrzne kody zmiany konta bankowego albo wzmianki o rabatach konkurencji. Działają obok wbudowanej klasyfikacji danych osobowych."
+  livePath="/crm-revenue-governance/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="Co to pokazuje"
+  title="Reguły idą za zapytaniem, nie za kopią w CSV"
+  pose="compare"
+  poseAlt="Mr. Fyre porównuje dwa widoki tego samego konta Salesforce"
+>
+
+Aby połączyć Salesforce z Iceberg i PostgreSQL pod regułami opartymi na grupach, nie potrzebujesz osobnej hurtowni przejściowej ani drugiej kopii dla BI. Pseudonimizacja kolumn i regionalne filtry wierszy działają bezpośrednio na odczycie na żywo, a każdy odczyt tabeli przez SQL jest zapisany razem z osobą, która go wykonała.
+
+</WorkspaceCallout>
+
+## Ograniczenia, które warto znać przed wdrożeniem
+
+Dobre data governance zaczyna się od wiedzy, gdzie leży granica:
+
+- **Reguły dotyczą odczytów przez Classifyre, nie interfejsu Salesforce.** Classifyre nie zmienia tego, co widzi osoba zalogowana bezpośrednio do Salesforce. Uprawnienia do raportów w CRM i eksportu CSV nadal trzeba ograniczyć w samym Salesforce.
+- **Obowiązuje limit API Salesforce.** Każdy skan i każde zapytanie SQL na żywo czyta Salesforce przez API i zużywa dzienny limit organizacji.
+- **Duże raporty Salesforce ucinają wiersze.** Gdy potrzebujesz wszystkich, odpytuj bezpośrednio obiekty (`Account`, `Opportunity`, `Case`), a nie raporty Salesforce.
+- **Maskowanie to pseudonimizacja, nie anonimizacja.** Hash adresu e-mail czy skrócenie numeru telefonu do czterech ostatnich cyfr ogranicza ekspozycję danych w codziennym raportowaniu, ale nie czyni rekordu anonimowym w rozumieniu RODO.
+
+## Czytaj dalej
+
+- [Przewodnik: data governance w CRM i Salesforce](/pl/maskowanie-danych-salesforce/)
+- [Data governance w CRM: Salesforce, HubSpot, Dynamics 365 i Attio](/pl/kontrola-dostepu-do-danych-crm/)
+- [Notatka z praktyki: co się kryje w twoich zgłoszeniach w Salesforce](/pl/blog/articles/what-is-in-your-salesforce-cases/)
+- [Lineage na poziomie kolumn w widokach SQL i systemach CRM](/pl/blog/articles/column-level-lineage-sql-views-crms/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Czy Classifyre kopiuje dane z Salesforce do osobnej bazy, zanim je zamaskuje?",
+      answer: "Nie. Zapytania SQL na żywo czytają obiekty Salesforce przez API, loginem tylko do odczytu, i łączą je na miejscu z Iceberg i PostgreSQL w tymczasowym workerze zapytań. Wykrycia ze skanów i wyniki zapytań przechowywane przez 24 godziny zostają w twojej infrastrukturze, nigdy w SaaS dla wielu klientów."
+    },
+    {
+      question: "Czy regionalny szef sprzedaży może warunkiem WHERE odgadnąć konta spoza swojego regionu?",
+      answer: "Nie. Filtry wierszy są dodawane, zanim wykona się jakiekolwiek WHERE, JOIN lub GROUP BY, a warunki na zamaskowanych kolumnach nigdy nie trafiają do systemu źródłowego. Sprzedaż w regionie West widzi wyłącznie wiersze z regionu West."
+    },
+    {
+      question: "Jak własne detektory radzą sobie z nazwami firm branymi za nazwiska?",
+      answer: "Data stewardzi mogą oznaczać konkretne fałszywe alarmy bezpośrednio w widoku Wykrycia, tak jak w tym obszarze roboczym, i definiować własne detektory z osobnym poziomem wrażliwości dla wzorców typowych dla firmy, takich jak kody zmiany konta bankowego czy warunki rabatów."
+    },
+    {
+      question: "Czy możemy podłączyć Power BI lub Excela bezpośrednio do tej listy odnowień?",
+      answer: "Tak. Classifyre udostępnia endpoint TLS zgodny z PostgreSQL, z osobistymi, wygasającymi połączeniami. Maski i regionalne filtry wierszy działają w Power BI (zalecany tryb importu) i w Excelu dokładnie tak samo jak w widoku Zapytania SQL."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="crm-revenue-governance"
+  workspaceTitle="Salesforce CRM Governance"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/crm-revenue-governance/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

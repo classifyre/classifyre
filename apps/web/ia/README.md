@@ -16,8 +16,9 @@ How the UI is organised, named and ordered. It covers `apps/web` only; `packages
 2. **Find its home.** Use "Where does it go?" in `map.md`. The sidebar is the last resort.
 3. **Reuse the order and the words** from `objects.md` and `vocabulary.md`. To differ, change the file, not only the screen.
 4. **Pick the pattern** from `patterns.md`.
-5. **Update these files in the same change**, and log what you noticed but did not fix in `gaps.md`.
-6. **Say what it means for the IA** when you report the work: what moved, was named or was added, any rule it bends, and your advice. "No IA impact" is a fine answer.
+5. **Bring every language along.** A new or changed text is translated in the same change, in the words of the glossary: [packages/i18n](../../../packages/i18n/README.md).
+6. **Update these files in the same change**, and log what you noticed but did not fix in `gaps.md`.
+7. **Say what it means for the IA** when you report the work: what moved, was named or was added, any rule it bends, and your advice. "No IA impact" is a fine answer.
 
 `lib/ia-map.spec.ts` fails when `map.md` and the code disagree about pages, the sidebar or the settings tabs. `lib/route-titles.spec.ts` and `lib/breadcrumbs.spec.ts` check that every page has a tab title and crumbs that open.
 

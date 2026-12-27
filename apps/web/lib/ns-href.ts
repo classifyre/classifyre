@@ -1,8 +1,4 @@
-import {
-  DEFAULT_LOCALE,
-  withLocalePrefix,
-  type Locale,
-} from "@/lib/locale-detection";
+import { joinLocale, type Locale } from "@/lib/locale-detection";
 
 /**
  * The single place an app path gains its `/<locale>/<slug>` prefix. `nsPath`,
@@ -20,5 +16,5 @@ export function withLocaleAndSlug(
 ): string {
   if (!path.startsWith("/")) return path;
   const scoped = slug ? `/${slug}${path === "/" ? "" : path}` : path;
-  return locale === DEFAULT_LOCALE ? scoped : withLocalePrefix(locale, scoped);
+  return joinLocale(locale, scoped);
 }

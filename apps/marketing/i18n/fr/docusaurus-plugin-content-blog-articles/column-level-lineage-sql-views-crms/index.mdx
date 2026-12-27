@@ -1,0 +1,188 @@
+---
+slug: /column-level-lineage-sql-views-crms
+title: "Le lineage des colonnes au-delà des vues SQL : chaînes de fonctions, colonnes de filtre et formules CRM"
+description: "Pourquoi les graphes de tables et les clés étrangères faussent l’analyse d’impact, comment lire les chaînes de fonctions et les colonnes de filtre des vues SQL, et comment le lineage s’étend aux CRM."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - lineage-colonnes
+  - data-lineage
+  - sql
+  - salesforce
+  - gouvernance-des-donnees
+image: /blog/assets/images/column-level-lineage-sql-views-crms.webp
+keywords:
+  - data lineage colonnes open source
+  - lineage colonnes rapports Salesforce
+  - lineage colonnes vue SQL
+  - clé étrangère ou data lineage
+  - DataHub sqlglot lineage colonnes
+  - OpenMetadata sqllineage
+  - lineage propriétés calculées HubSpot
+  - lineage FetchXML Dynamics 365
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Pourquoi les graphes de tables et les clés étrangères faussent l’analyse d’impact, comment séparer chaînes de fonctions SQL et colonnes de filtre, et comment le lineage des colonnes s’étend à Salesforce, HubSpot et Dynamics 365."
+  twitterTitle: "Lineage des colonnes : fonctions SQL, filtres et CRM"
+  twitterDescription: "Séparer les chaînes de valeur (CASE -> SUM -> ROUND), les colonnes qui filtrent les lignes, les clés étrangères qui ne propagent rien et le lineage des formules CRM."
+  tags: ["lineage des colonnes", "data lineage", "vues SQL", "Salesforce", "gouvernance des données"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  eyebrow="Guide"
+  title="Le lineage des colonnes au-delà des vues SQL : chaînes de fonctions, colonnes de filtre et formules CRM"
+  description="Un graphe de tables vous dit que deux vues lisent orders. Il ne vous dira jamais si supprimer customers.email casse un tableau de bord, ni quelle formule du CRM a recopié un champ sensible."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Le lineage des colonnes au-delà des vues SQL : chaînes de fonctions, colonnes de filtre et formules CRM"
+  description="Pourquoi les graphes de tables et les clés étrangères faussent l’analyse d’impact, comment lire les chaînes de fonctions et les colonnes de filtre des vues SQL, et comment le lineage des colonnes s’étend à Salesforce, HubSpot, Microsoft Dynamics 365 et Attio."
+  path="/fr/blog/articles/column-level-lineage-sql-views-crms"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  about={[
+    "Data lineage au niveau des colonnes",
+    "Analyse d’impact des vues SQL",
+    "Lineage des colonnes dans les rapports Salesforce",
+    "Classes de relations du data lineage",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Le lineage des colonnes au-delà des vues SQL : chaînes de fonctions, colonnes de filtre et formules CRM"
+  path="/fr/blog/articles/column-level-lineage-sql-views-crms/"
+  tags={["lineage-colonnes", "data-lineage", "sql", "salesforce", "gouvernance-des-donnees"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+Un graphe de lineage entre tables fait toujours son effet en démo. Il ne sert plus à grand-chose le jour d’une vraie migration de schéma ou d’une fuite de données personnelles. Savoir que `top_customers` dépend de `orders` et de `customers` ne répond pas aux deux questions que posent réellement les ingénieurs et les DPO : *est-ce que quelque chose lit encore `customers.email` ?* et *de quelle colonne en amont viennent les noms de clients qui se retrouvent dans cette vue, et leur a-t-on fait quelque chose en route ?*
+
+Pire, beaucoup de graphes confondent clés étrangères, rattachements à un tableau de bord et vraies dérivations de données dans un seul type de lien, et l’analyse d’impact devient une pelote illisible. Voici où en sont aujourd’hui les moteurs open source de lineage SQL, pourquoi il faut séparer les chaînes de valeur des colonnes de filtre et des clés étrangères, et comment le lineage des colonnes sort de l’entrepôt SQL pour aller jusqu’aux CRM.
+
+## Comment les moteurs open source analysent les vues SQL aujourd’hui
+
+L’examen des dépôts de [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) et d’[OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`) en décembre 2026 révèle deux stratégies bien distinctes :
+
+- **DataHub** s’appuie sur un seul parseur, un `sqlglot` 30.22 modifié, associé à `SchemaResolver` (alimenté par les schémas ingérés) et à `SqlParsingAggregator`. Cette architecture donne un lineage des colonnes solide sur les vues SQL, les journaux de requêtes des entrepôts, les modèles dbt et le SQL embarqué dans les outils BI.
+- **OpenMetadata** utilise son fork `collate-sqllineage` (qui essaie tour à tour SqlGlot, SqlFluff et SqlParse) et résout les noms de tables et les définitions de vues à travers son index Elasticsearch/OpenSearch, dans un pipeline de lineage à part. L’ingestion des métadonnées doit donc être terminée et l’index de recherche en bon état pour que le lineage se résolve.
+
+Les deux approches se concentrent sur le SQL des entrepôts et les journaux de requêtes. Aucune ne sépare proprement, dans le graphe, les chaînes de fonctions qui transforment une valeur et les colonnes qui servent uniquement de filtre. Aucune ne suit non plus, colonne par colonne, les formules et les champs de rapport des CRM opérationnels.
+
+## Chaînes de valeur, colonnes de filtre et bruit du moteur
+
+Prenons une vue de reporting posée sur une vue intermédiaire, elle-même construite sur `orders` et `customers` :
+
+```sql
+CREATE VIEW customer_income AS
+SELECT
+  c.id,
+  LOWER(c.name) AS customer,
+  SUM(CASE WHEN o.amount > 0 THEN o.amount ELSE 0 END) AS income
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2026-01-01'
+GROUP BY c.id, c.name;
+
+CREATE VIEW top_customers AS
+SELECT customer, ROUND(income, 2) AS income
+FROM customer_income;
+```
+
+Quand on remonte de `top_customers.income` à son origine, trois informations différentes comptent. Les mélanger ruine l’analyse d’impact :
+
+1. **La chaîne de fonctions qui transforme la valeur :** `orders.amount` passe par `CASE → SUM` pour donner `customer_income.income`, puis par `ROUND` pour donner `top_customers.income`. De son côté, `customers.name` passe par `LOWER` et devient `customer` : la donnée personnelle est toujours là, même si la casse a changé. Le bruit du moteur, comme les conversions de constantes de PostgreSQL (`'web'::text`, `NULL::numeric`) ou les simples conditions de branche (`amount > 0`), ne modifie pas la valeur et n’a rien à faire dans la chaîne.
+2. **Les colonnes qui décident seulement des lignes affichées :** `orders.created_at` (dans `WHERE`), `o.customer_id` et `c.id` (dans `JOIN`) et les clés de `GROUP BY` ne mettent jamais une valeur dans `income`. Pourtant, les supprimer casse la vue. En les listant à part, on ne confond plus la sensibilité d’une valeur et le risque de casser une requête.
+3. **Le moment où il faut refuser de deviner :** une vue en `SELECT *` ou une colonne sans préfixe dans une jointure (`SELECT amount FROM orders JOIN refunds`) est réellement ambiguë. Mieux vaut laisser le lien au niveau de la table que d’inventer un lien entre colonnes : personne n’ira supprimer une colonne sur la foi d’une trace imaginaire.
+
+![Schéma du lineage des colonnes sur plusieurs étapes : orders.amount passe par CASE et SUM vers customer_income.income, puis par ROUND vers top_customers.income, et customers.name passe par LOWER vers order_summary.customer. Les colonnes WHERE/JOIN/GROUP BY qui façonnent le résultat et les clés étrangères de classe REFERENCE, qui ne propagent rien, sont présentées à part.](/blog/assets/images/column-lineage-transformation-chain.png)
+
+## Pourquoi les clés étrangères n’ont pas leur place dans un chemin de lineage
+
+Le moyen le plus rapide de rendre un graphe de lineage inutilisable, c’est de traiter une clé étrangère comme un mouvement de données. La clé `orders.customer_id → customers.id` ne déplace aucune donnée : c’est un pointeur dans le schéma. Si votre graphe suit les clés étrangères pendant que vous enquêtez sur une fuite, une seule colonne sensible de `customers` semble « couler » dans toutes les tables de la base.
+
+Dans [le modèle de relations de Classifyre](https://docs.classifyre.com/sources/lineage/), chaque lien enregistré appartient à une classe et une seule parmi cinq : `FLOW`, `CONTAINMENT`, `IDENTITY`, `REFERENCE` et `USAGE`. Seule `FLOW` construit le graphe de lineage. Les clés étrangères et les champs de recherche (lookup) des CRM restent en `REFERENCE`, une classe qui ne propage jamais ni impact ni sensibilité.
+
+![Schéma des classes de relations en cinq lignes : FLOW, surlignée en vert citron, est la seule qui forme des chemins de lineage ; CONTAINMENT sert à replier les parties, IDENTITY à fusionner les doublons, REFERENCE, en rouge, couvre les clés étrangères et les lookups qui ne propagent rien, et USAGE ne fait que mesurer l’activité.](/blog/assets/images/column-lineage-five-relationship-classes.png)
+
+## Le lineage des colonnes dans les vues SQL, Unity Catalog et les CRM
+
+[Le lineage des colonnes de Classifyre](https://docs.classifyre.com/sources/lineage/column-level/) suit les vues SQL à travers les CTE (`WITH`), les sous-requêtes, les branches `UNION` et les vues empilées sur d’autres vues (jusqu’à cinq étapes en arrière dans le panneau des colonnes), sur PostgreSQL, SQL Server, Oracle, Hive, Snowflake et Dremio. Sur Databricks, il lit le lineage natif d’Unity Catalog. Ces liens portent la mention *Catalog · 95 %* et le type *Mapped*, car le catalogue nomme les colonnes sans indiquer les fonctions intermédiaires. Les chaînes de vues reconstituées à partir du SQL affichent, elles, une confiance de 80 % (*SQL parsed · 80 %*) et un bouton pour consulter l’expression SQL exacte.
+
+Pour les DPO et les équipes revenue ops, ce qui se passe hors de l’entrepôt compte tout autant. Les données clients circulent en permanence dans les [CRM](https://www.classifyre.com/fr/controle-acces-donnees-crm/), où le lineage des colonnes existe rarement :
+
+- **[Salesforce](https://www.classifyre.com/fr/masquage-donnees-salesforce/) :** suit les SObjects → rapports Analytics → tableaux de bord, avec les correspondances directes et les colonnes de filtre, ainsi que les formules entre objets et les récapitulatifs de cumul (roll-up summary). Les champs de recherche et les relations principal-détail restent des liens `REFERENCE` qui ne propagent rien.
+- **HubSpot :** relie les objets du CRM → listes et segments, et suit les propriétés calculées et de cumul colonne par colonne. Les associations entre objets sont stockées comme références.
+- **Microsoft Dynamics 365 :** analyse le FetchXML des vues enregistrées sur les tables Dataverse (entités liées comprises) pour en tirer les correspondances directes et les colonnes de filtre, plus les champs calculés et les cumuls.
+- **Attio :** relie les objets parents → listes (`record_id → parent_record_id`) et garde les références entre enregistrements hors du lineage.
+
+Quand un pipeline maison transporte des données entre deux systèmes dont les catalogues s’ignorent, [l’enrichissement de source](https://docs.classifyre.com/sources/augmentation/) permet de déclarer des liens `FLOW` explicites (étapes de transformation comprises) en Python, directement dans le scan.
+
+## Comparatif du lineage des colonnes (décembre 2026)
+
+| Critère | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Parseur SQL** | `sqlglot` 30.22 modifié + `SchemaResolver` + `SqlParsingAggregator` | Fork `collate-sqllineage` (repli SqlGlot → SqlFluff → SqlParse) | Parseur SQL des vues : CTE, sous-requêtes, `UNION`, vues sur vues (5 étapes) |
+| **Dépendance pour résoudre** | Schémas ingérés + journaux de requêtes / dbt / SQL des outils BI | Tables et SQL des vues résolus via l’index de recherche d’OpenMetadata | Stocké par vue + lineage natif des colonnes d’Unity Catalog (confiance de 95 %) |
+| **Valeur ou filtre** | Liens entre colonnes issus des journaux de requêtes, des vues et de dbt | Liens entre tables et colonnes issus des vues et de l’historique des requêtes | Chaîne de fonctions exacte (`CASE → SUM → ROUND`) + colonnes de filtre listées à part |
+| **Lineage des colonnes CRM** | Connecteur de métadonnées Salesforce (pas de graphe des colonnes de formules ou de rapports) | Connecteur de métadonnées Salesforce | Salesforce : SObjects → rapports → tableaux de bord + formules et cumuls ; HubSpot, FetchXML de Dynamics, Attio |
+| **Propreté du graphe et limites** | Large couverture des journaux de requêtes, entrepôts et BI | Index de recherche en bon état requis ; lineage dans un pipeline à part | 5 classes strictes (clé étrangère = `REFERENCE`) ; ignore `SELECT *` et les jointures ambiguës plutôt que de deviner |
+
+<Alert>
+  <AlertTitle>Les limites, en toute franchise</AlertTitle>
+  <AlertDescription>
+    Pour que le lineage se reconstitue, les vues doivent être incluses dans le scan de la source (option <em>Include views</em>) et les tables de base doivent faire partie du périmètre. Les vues en <code>SELECT *</code> et les colonnes sans préfixe dans une jointure de plusieurs tables restent volontairement au niveau de la table : il suffit d’ajouter un préfixe explicite, comme <code>o.amount</code>, pour obtenir la chaîne des colonnes. Si vous avez besoin du lineage des journaux de requêtes sur des centaines de traitements ETL ponctuels ou d’exécutions dbt, le <code>SqlParsingAggregator</code> de DataHub reste le graphe de métadonnées le plus large.
+  </AlertDescription>
+</Alert>
+
+## Questions fréquentes
+
+### Pourquoi les clés étrangères ne doivent-elles pas figurer dans le data lineage ?
+Une clé étrangère est une contrainte d’intégrité référentielle, pas une copie ni une transformation de valeurs. La traiter comme du lineage fait déborder la sensibilité et l’analyse d’impact sur des tables sans rapport. Classifyre la range dans `REFERENCE`, une classe qui ne se propage jamais dans les traces de lineage.
+
+### Classifyre prend-il en charge le lineage des colonnes pour les rapports et formules Salesforce ?
+Oui. Classifyre suit les SObjects Salesforce → rapports Analytics → tableaux de bord, avec les correspondances directes et les colonnes de filtre, ainsi que les formules entre objets et les récapitulatifs de cumul. Les champs de recherche et les relations principal-détail restent des références qui ne propagent rien.
+
+## Suivez une vraie pile de vues et un rapport CRM avant votre prochaine migration
+
+Une fois que vous distinguez les colonnes qui portent des valeurs de celles qui filtrent des lignes, reste à savoir quels champs sensibles arrivent dans vos propres vues de reporting et vos tableaux de bord Salesforce ou HubSpot. Classifyre est 100 % Apache-2.0, tourne sur votre infrastructure et analyse dès le premier scan les chaînes de vues SQL et le lineage des colonnes de vos CRM.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Donnez au moins 4 Go de mémoire à Docker, ouvrez `localhost:3000`, connectez-vous avec `classifyre` / `classifyre`, puis raccordez une base PostgreSQL en incluant les vues (ou une sandbox Salesforce). Ouvrez l’onglet **Connexions** (*Connections*) d’une vue et cliquez sur une colonne : vous voyez sa chaîne de transformation et le SQL exact. Suivez le [guide de déploiement Docker](https://docs.classifyre.com/deployment/docker/) ou, pour une équipe plateforme, déployez avec le [chart Helm pour Kubernetes et OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

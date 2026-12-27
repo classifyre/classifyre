@@ -1,0 +1,226 @@
+---
+slug: /same-or-not-duplicate-matching
+title: "To samo czy nie? Jak wykrywanie duplikatów waży dowody"
+description: Wykrywanie duplikatów wyjaśnione prostymi słowami. Jak porównuje się dwa dokumenty wartość po wartości, czym jest waga i skąd bierze się ocena, o czym decydują dwa progi, jak krok po kroku pozbyć się szumu i co zrobić z dopasowaniem, które okazuje się ważne. Wszystko na przykładzie dysku współdzielonego wymyślonej firmy.
+date: 2026-10-23T00:00:00.000Z
+tags:
+  - duplikaty
+  - dopasowywanie
+  - wagi
+  - jakość-danych
+  - analizy
+  - jak-to-działa
+image: /blog/assets/images/same-or-not-duplicate-matching.jpg
+keywords:
+  - jak działa wykrywanie duplikatów
+  - dopasowywanie rekordów z wagami
+  - ocena dopasowania
+  - automatyczne wykrywanie duplikatów
+  - próg dopasowania
+  - entity resolution podstawy
+  - zduplikowane faktury od dostawców
+  - wykrywanie powtarzalnego tekstu
+  - deduplikacja danych ustawienia
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Wartości, wagi i dwa progi prostymi słowami, szum usunięty w prawdziwym obszarze roboczym i dwie faktury od dostawców opłacone na jedno konto bankowe."
+  twitterDescription: "Czym jest waga, o czym decydują dwa progi i jak ważne dopasowanie trafia od oceny do sprawy."
+  tags: ["duplikaty", "dopasowywanie", "wagi", "jakość danych"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/same-or-not-duplicate-matching.jpg"
+  eyebrow="Jak to działa"
+  title="To samo czy nie? Jak wykrywanie duplikatów waży dowody"
+  description="Jak porównuje się dwa dokumenty, czym jest waga, o czym decydują dwa progi i co zrobić z dopasowaniem, które ma znaczenie."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="To samo czy nie? Jak wykrywanie duplikatów waży dowody"
+  description="Wykrywanie duplikatów wyjaśnione prostymi słowami. Jak porównuje się dwa dokumenty wartość po wartości, czym jest waga i skąd bierze się ocena, o czym decydują dwa progi, jak krok po kroku pozbyć się szumu i co zrobić z dopasowaniem, które okazuje się ważne. Wszystko na przykładzie dysku współdzielonego wymyślonej firmy."
+  path="/pl/blog/articles/same-or-not-duplicate-matching"
+  datePublished="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  about={[
+    "Wykrywanie duplikatów",
+    "Dopasowywanie z wagami",
+    "Progi dopasowania",
+    "Powtarzalny tekst",
+    "Jakość danych",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="To samo czy nie? Jak wykrywanie duplikatów waży dowody"
+  path="/pl/blog/articles/same-or-not-duplicate-matching/"
+  tags={["duplikaty", "dopasowywanie", "wagi", "jakość-danych", "jak-to-działa"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/YAx7i_Yr63w"
+  title="To samo czy nie? Jak wykrywanie duplikatów waży dowody"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Dwie faktury za to samo zlecenie. Dwa osuszacze, jedna dmuchawa, dziewięć dni. Jedna na 612,00 £, druga na 598,50 £, wystawione dzień po dniu. U góry różne nazwy: Wexcombe Drying Hire Ltd i Wexcomb Dry Hire Ltd. Na dole to samo konto bankowe.
+
+![Dwie faktury na czarnym stole, nazwy dostawców i wiersze z kontem bankowym zakreślone na limonkowo, z karteczkami „dwie nazwy” i „jedno konto bankowe” oraz pieczątką „to samo czy nie?”](/blog/assets/images/two-invoices-one-bank-account.webp)
+
+Jeden dostawca, który wystawił rachunek dwa razy, czy dwóch dostawców? Zanim ktokolwiek zada to pytanie, coś musi zauważyć, że te dwie faktury są ze sobą związane. Ten artykuł opowiada o tym, jak maszyna rozstrzyga, że dwa dokumenty to to samo, jak ją wyregulować i co zrobić, gdy ma rację.
+
+<Alert>
+  <AlertTitle>Co jest wymyślone, a co prawdziwe</AlertTitle>
+  <AlertDescription>
+    Firma Hollowmere Restoration, jej klienci, dostawcy, ich pracownicy, konta bankowe i numery telefonów są wymyślone. Dopasowywanie i każda podana tu liczba są prawdziwe: to odpowiedzi samego obszaru roboczego z 23 października 2026. Obrazy pochodzą z krótkiego filmu, który nakręciliśmy do tego artykułu. Limonkowe ramki i karteczki na ekranach dodaliśmy sami.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Aktualizacja z grudnia 2026</AlertTitle>
+  <AlertDescription>
+    Gdy powstawał ten tekst, niepewne dopasowania czekały w kolejce do przejrzenia. Tej kolejki już nie ma: Classifyre sam znajduje duplikaty po każdym skanie, a decyduje ocena. To, co porównuje, wagi i sama ocena się nie zmieniły. Jak ściśle ma to robić, ustawisz w sekcji Ustawienia → Duplikaty. Film i niektóre obrazy pokazują jeszcze wcześniejsze ekrany.
+  </AlertDescription>
+</Alert>
+
+## Co porównuje maszyna
+
+Maszyna nie czyta tych dwóch faktur tak jak ty. Detektory wyciągają z nich wartości: nazwiska i nazwy, daty, numery telefonów, konta bankowe. Potem porównuje się obie listy.
+
+Wartość, która jest w obu dokumentach, to nić między nimi. Wartość, którą ma tylko jeden, to luźny koniec. Przed porównaniem wartości są ujednolicane (małe litery, zbędne spacje usunięte, z numeru telefonu zostają same cyfry), więc `020 7946 0588` i `02079460588` to ta sama wartość. „Orrin Fairweather” i „Oren Fairwether” już nie: inna pisownia to inna wartość.
+
+![Wartości z obu faktur w dwóch kolumnach: limonkowe nici łączą telefon, konto bankowe i dziewięć dni, reszta to luźne końce](/blog/assets/images/values-threads-and-loose-ends.webp)
+
+## Wagi prostymi słowami
+
+Nie każda nić jest warta tyle samo. Dwa pisma, w których pada „dziewięć dni”, nic ci nie mówią. Dwie faktury z tym samym kontem bankowym mówią dużo. Dlatego każdy rodzaj wartości ma swoją wagę. Oto wagi domyślne, każdą możesz zmienić:
+
+| Wspólna wartość… | waży |
+| --- | --- |
+| data, miejsce, organizacja i wszystko, czego nie ma na liście | 1 |
+| imię i nazwisko | 2 |
+| adres | 3 |
+| numer telefonu | 4 |
+| adres e-mail | 5 |
+| konto bankowe (IBAN), numer karty, paszport | 6 |
+
+Ocena to ta część całej wagi po obu stronach, która znalazła swoją parę. Dla naszych dwóch faktur, przy wagach domyślnych:
+
+| Rodzaj | Waga | Wartości (jedna + druga) | W grze | Dopasowane |
+| --- | --- | --- | --- | --- |
+| Konto bankowe | 6 | 1 + 1 | 12 | 12 |
+| Telefon | 4 | 1 + 1 | 8 | 8 |
+| Daty | 1 | 3 + 3 | 6 | 2 |
+| Imiona i nazwiska | 2 | 2 + 1 | 6 | 0 |
+| Firmy | 1 | 1 + 2 | 3 | 0 |
+| **Razem** | | | **35** | **22** |
+
+22 ÷ 35 = **0,63**. Nazwiska i nazwy firm obniżają ocenę: były w grze i nie znalazły pary.
+
+![Przykład rozpisany na papierze: waga szalkowa, drabina wag i tabela, która kończy się działaniem 22 podzielone przez 35 równa się 0,63, z pieczątką „ile dowodów się zgadza”](/blog/assets/images/match-weight-worked-example.webp)
+
+Ocena nie mówi więc, jak bardzo dwa pliki wydają się podobne. Mówi, jaka część ich dowodów się zgadza. Dlatego krótki rekord z dwiema zgodnymi wartościami może dostać wyższą ocenę niż długi raport, w którym wspólnych jest dwadzieścia wartości z czterystu: w przypadku krótkiego rekordu szansa, że to to samo, naprawdę jest większa.
+
+## Drugi silnik: powtórzony tekst
+
+Wartości wyłapią numer konta. Przegapią akapit napisany dwa razy. Do tego służy drugi silnik, który zamienia tekst na listy liczb i układa go według znaczenia. Jak to działa, pokazuje [nasz artykuł o wektorach](/pl/blog/articles/search-by-meaning/) (i [film](https://www.youtube.com/watch?v=25SHwzepPKE)).
+
+Tutaj ma jedno zadanie: zauważyć ten sam fragment w więcej niż jednym dokumencie. Może to być pismo, które ktoś skopiował, albo papier firmowy, stopka czy szablon. Ten drugi rodzaj to element wystroju, a nie dowód. Jeśli twoje pliki są go pełne, możesz ten silnik wyłączyć.
+
+## Dwa progi
+
+O tym, co się stanie z oceną, decydują dwa progi:
+
+| Poniżej dolnego progu | Między progami | Powyżej górnego progu |
+| --- | --- | --- |
+| Odrzucone | Powiązane: pokazywane jako mające wspólne wartości | Duplikat: traktowane jako to samo |
+
+Domyślne progi to 0,30 i 0,60. Nasze dwie faktury z oceną 0,63 trafiają tuż nad górny: to samo. W ustawieniach zamiast liczb wybierasz **Ściśle** (Strict), **Średnio** (Balanced) lub **Luźno** (Loose), a same liczby znajdziesz w sekcji Zaawansowane.
+
+## Usuwanie szumu, jedna zmiana naraz
+
+Po skanie dysku współdzielonego firmy Classifyre miał 146 dopasowanych par, z czego 100 powyżej górnego progu. Dużo z nich było szumem: 38 par to faktury samej firmy dla sześciu różnych klientów.
+
+**1. Własne dane firmy.** Jedna z takich par miała ocenę 0,86. Różni klienci, różne zlecenia, a wspólne były własne konto bankowe firmy, jej telefon, adres i warunki płatności, każde w ośmiu lub dziewięciu dokumentach. Te same cztery wartości stworzyły 25 innych par. Wystarczy dodać je w ustawieniach do listy **Pomijaj** (Ignore these), żeby zniknęły, i to tylko one: własne konto bankowe firmy przestaje się liczyć, a konto dostawcy na dwóch fakturach nadal się liczy.
+
+**2. Stopka.** Po ponownej ocenie tych wartości już nie było, a została sama stopka faktury: silnik powtórzonego tekstu znalazł ten sam fragment w ośmiu fakturach. Jeden silnik mówi, co się zgadza, drugi pokazuje, że to tylko wystrój. Na takim dysku **Powtórzony tekst** (Repeated text) można wyłączyć.
+
+**3. Wagi.** Spróbowaliśmy ustawić wagę dat na zero. Siedem par, w których wspólna była tylko nazwa miejscowości, skoczyło do idealnego 1,00. Zero nie znaczy „pomiń datę, gdy się nie zgadza”. Znaczy, że daty w ogóle nie ma, a razem z nią znika dowód przeciw:
+
+| Jedna wspólna nazwa miejscowości, po trzy daty z każdej strony, żadna wspólna | Ocena |
+| --- | --- |
+| Daty z wagą 1 | 2 ÷ 8 = 0,25 |
+| Daty z wagą 0 | 2 ÷ 2 = 1,00 |
+
+Daty wróciły do 1. Zamiast tego nazwiska spadły z 2 na 1, bo podpis stawia to samo nazwisko pod każdym pismem. Par dopasowanych tylko po nazwisku było przedtem 23, ze średnią oceną 0,65, a potem 21, ze średnią 0,58.
+
+![Ekran ustawień z wagą dat równą 0 i panel, który rozpisuje jedną parę: 0,25 przy wadze dat 1 i 1,00 przy wadze dat 0](/blog/assets/images/dates-at-zero-worked-example.webp)
+
+**4. Progi.** Powiązane od 0,40, duplikat od 0,85, zapisane. Nic poniżej 0,40 nie jest już przechowywane. Dwie faktury z początku artykułu, teraz z oceną 0,71, nie są już traktowane jako to samo. To dwa dokumenty ze wspólnym kontem bankowym, i właśnie to jest w nich ciekawe.
+
+| | Dopasowane pary | Duplikaty |
+| --- | --- | --- |
+| Po skanie, progi domyślne | 146 | 100 |
+| Po czterech krokach | 141 | 36 |
+
+## Jak czytać parę
+
+Para faktur od dostawców po tych zmianach, czytana od góry:
+
+- **Siła dopasowania** (Match weight), 0,71: część ważonych dowodów, która się zgadza.
+- **Zielone i czerwone**: zielone wartości są po obu stronach, czerwone tylko po jednej.
+- **Skąd ocena** (Why it scored): po jednym słupku na każdy rodzaj wartości. Słupki sumują się do liczby powyżej, nic nie jest ukryte w uśrednieniu. Ocenę niosą konto bankowe (+0,39) i telefon (+0,26), a nazwiska ją obniżają.
+- **Powiązane dokumenty** (Linked documents): wniosek o dodanie nowego dostawcy pasuje do obu faktur, z oceną 0,77 i 0,67.
+- **Wartości, z których wynika to dopasowanie** (The values behind this match): każdy rodzaj, jego waga, wkład w ocenę i wspólne wartości.
+
+![Skąd ocena 0,71: niosą ją słupki konta bankowego i telefonu, a nazwiska i firmy ją obniżają; obok wniosek o dodanie nowego dostawcy powiązany z obiema fakturami](/blog/assets/images/classifyre-why-it-scored.webp)
+
+Gdzie jeszcze pojawia się to konto bankowe? Wykrycie podaje, **gdzie jeszcze występuje** jego wartość (Where else found): tutaj w czterech dokumentach. Jednym z nich jest lista zatwierdzonych dostawców, na której to konto od 2 listopada 2022 należy do dostawcy S-007, Wexcombe Drying Hire Ltd. „Nowy” dostawca dostaje więc pieniądze na konto starego, a obaj wystawili faktury za te same maszyny, te same dziewięć dni i to samo zlecenie.
+
+![Gdzie jeszcze występuje ta wartość: konto bankowe w czterech dokumentach, wśród nich lista zatwierdzonych dostawców](/blog/assets/images/classifyre-where-else-supplier-list.webp)
+
+## Co dalej z dopasowaniem
+
+Otwórz jedną z faktur: jej połączenia prowadzą do drugiej i do wniosku o dodanie dostawcy, a przy każdym widać, co jest wspólne. Stamtąd trafiają do sprawy. W tej znalazły się 3 dokumenty i ich 23 wykrycia. Par powyżej górnego progu sprawa szuka sama: podpowiada kopie swoich dowodów.
+
+Żeby mieć to dalej na oku, zapisz konto bankowe i numer telefonu jako obserwację. Tamtego dnia miała osiem dopasowań (obie wartości w każdym z czterech dokumentów). Następna faktura z tymi danymi też tam trafi.
+
+![Obserwacja z warunkiem: wartość to konto bankowe lub numer telefonu, osiem dopasowań](/blog/assets/images/classifyre-inquiry-watches-values.webp)
+
+## Czego to nie robi
+
+- **Niczego nie scala i niczego nie usuwa.** Pokazuje, że są dwa dokumenty. Twoje pliki zostają takie, jakie były.
+- **Nie powie ci, dlaczego istnieją dwa rekordy dostawcy**: przez pomyłkę, zmianę nazwy czy z innego powodu. Od tego jest sprawa.
+- **Waży to, co każesz mu ważyć.** Wagi ustalasz ty. Domyślne są punktem wyjścia, a nie odpowiedzią na temat twoich danych.
+
+## Dwa nawyki
+
+Najpierw czytaj wspólne wartości, potem ocenę. I zmieniaj jedną rzecz naraz, a potem sprawdzaj wynik.
+
+Jak to działa i co możesz ustawić, opisuje dokumentacja: [docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/same-or-not-duplicate-matching"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

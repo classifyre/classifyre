@@ -12,6 +12,7 @@ import {
 
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   DemoFrame,
@@ -23,211 +24,6 @@ type WorkflowTab = "access" | "reuse" | "quality";
 
 const TABS: readonly WorkflowTab[] = ["access", "reuse", "quality"];
 
-const L = {
-  en: {
-    frameTitle: "Settings · Automated Agents · Live workspace rules",
-    tabs: {
-      access: {
-        num: "01",
-        label: "Auto-approve vs. escalate",
-        event: "access_request.created",
-      },
-      reuse: {
-        num: "02",
-        label: "Reuse before create",
-        event: "data_product.proposed",
-      },
-      quality: {
-        num: "03",
-        label: "Quality & source triage",
-        event: "governance.quality_failing · scan.failed",
-      },
-    },
-    access: {
-      ruleStrip:
-        "Agents: Access Request & Data Product Consent Reviewer · Scope: Everything I govern · Owner: Clara Bauer",
-      safe: {
-        badge: "AUTO-APPROVED · 30 DAYS",
-        requester: "Lukas Weber · /bi-analysts",
-        request: "data-reader (masked) on shop.public.customers",
-        reason:
-          "“Monthly regional cohort retention dashboard for Q4 board pack; masked PII is fine.”",
-        checks: [
-          "email → personal · hashed in DuckDB",
-          "name → restricted · hidden from analysts",
-          "duration 30d ≤ 90d policy ceiling",
-        ],
-        sqlHead: "Live SQL result as Lukas (engine-enforced):",
-        sqlRows: [
-          ["1", "e8c91a4f7b02c11d", "DE", "— hidden"],
-          ["2", "3f74b29e0a61d8e5", "DE", "— hidden"],
-        ],
-        sqlCols: ["id", "email (hashed)", "country", "name"],
-        provenance:
-          "Channel: Agent · Clara Bauer · via Access Request Reviewer",
-      },
-      risky: {
-        badge: "ESCALATED TO HUMAN OWNER",
-        requester: "Nina Keller · /finance",
-        request: "data-reader-unmasked · 180 days on shop.public.customers",
-        reason:
-          "“Need full raw customer records for an ad-hoc spreadsheet export.”",
-        checks: [
-          "Unmasked PII requested (> 90 days)",
-          "Table holds Restricted column (name)",
-          "No compliance justification provided",
-        ],
-        reviewTitle: "Dashboard → Waiting on you · HIGH",
-        reviewBody:
-          "Held PENDING. Recommend denying or asking Nina for a masked 30-day request instead.",
-        actions: ["Approve", "Deny", "Dismiss"],
-      },
-    },
-    reuse: {
-      ruleStrip:
-        "Agent: Data Product Proposal Triage · Search before create",
-      incomingLabel: "PROPOSED DATA PRODUCT",
-      incomingTitle: "EU Customer Directory & Country Breakdown for BI",
-      incomingMeta:
-        "Proposed by Lukas Weber · No team yet",
-      incomingCols: ["shop.public.customers.id", "email (masked)", "country"],
-      scanLabel: "SEARCH BEFORE CREATE · list_data_products()",
-      matchBadge: "CERTIFIED MATCH FOUND",
-      matchName: "products.customers_eu.metrics",
-      matchMeta:
-        "Zero-copy live SQL view · Inherited floor: email hashed · name excluded",
-      matchAudience: "Already shared with /bi-analysts (data-reader)",
-      outcomeTitle: "Duplicate prevented: reuse recommended",
-      outcomeBody:
-        "Instead of creating a 6th copy of customers, the agent puts a note on the team’s dashboard that products.customers_eu.metrics already covers the proposal.",
-      auditStrip:
-        "Channel: Agent · flag_for_human_review · 0 duplicate tables created",
-    },
-    quality: {
-      ruleStrip:
-        "Agents: Data Quality Watchdog + Failed Scan Auto-Fixer · 0 writes to source DBs",
-      odcsLabel: "ODCS QUALITY BREACH · 1-QUERY CHECK",
-      odcsTitle: "Country code must be AT (eu_country_only_at)",
-      odcsStat: "4,389 invalid rows · threshold 0 · severity HIGH",
-      lineageLabel: "DOWNSTREAM IMPACT · list_data_product_uses()",
-      impacted: "products.customers_eu.metrics",
-      impactedNote:
-        "Reads shop.public.customers unfiltered · flagged degraded in review brief",
-      reviewLabel: "Dashboard → Waiting on you · Reversible recommendation",
-      reviewBody:
-        "Upstream scan succeeded cleanly — data content drift, not pipeline outage. Review country contract or block the Data Product input. Zero source tables modified.",
-      scanLabel: "FAILED SCAN AUTO-FIXER · scan.failed",
-      scanSteps: [
-        "1. Read run logs: Lab · Broken ERP timed out on port 5439",
-        "2. Updated Classifyre source config: port 5439 → 5432",
-        "3. test_source_connection: PASS → queued recovery scan",
-      ],
-      boundaryBadge: "HARD BOUNDARY · NEVER WRITES BACK TO SOURCE DATABASES",
-    },
-  },
-  de: {
-    frameTitle: "Einstellungen · Automatisierte Agenten · Live-Regeln",
-    tabs: {
-      access: {
-        num: "01",
-        label: "Auto-Freigabe vs. Eskalation",
-        event: "access_request.created",
-      },
-      reuse: {
-        num: "02",
-        label: "Wiederverwenden statt kopieren",
-        event: "data_product.proposed",
-      },
-      quality: {
-        num: "03",
-        label: "Qualitäts- & Quellen-Triage",
-        event: "governance.quality_failing · scan.failed",
-      },
-    },
-    access: {
-      ruleStrip:
-        "Agenten: Access Request & Data Product Consent Reviewer · Bereich: Alles, was ich verwalte · Owner: Clara Bauer",
-      safe: {
-        badge: "AUTO-FREIGEGEBEN · 30 TAGE",
-        requester: "Lukas Weber · /bi-analysts",
-        request: "data-reader (maskiert) auf shop.public.customers",
-        reason:
-          "„Monatliches Kohorten-Dashboard nach Ländern für Q4; maskierte PII reichen aus.“",
-        checks: [
-          "email → personenbezogen · in DuckDB gehasht",
-          "name → Restricted · für Analysten verborgen",
-          "Laufzeit 30 Tage ≤ 90-Tage-Grenze",
-        ],
-        sqlHead: "Live-SQL-Ergebnis als Lukas (Engine-erzwungen):",
-        sqlRows: [
-          ["1", "e8c91a4f7b02c11d", "DE", "— verborgen"],
-          ["2", "3f74b29e0a61d8e5", "DE", "— verborgen"],
-        ],
-        sqlCols: ["id", "email (gehasht)", "country", "name"],
-        provenance: "Kanal: Agent · Clara Bauer · über Access Request Reviewer",
-      },
-      risky: {
-        badge: "AN DATA OWNER ESKALIERT",
-        requester: "Nina Keller · /finance",
-        request: "data-reader-unmasked · 180 Tage auf shop.public.customers",
-        reason:
-          "„Benötige vollständige Rohdaten für einen Ad-hoc-Tabellenexport.“",
-        checks: [
-          "Klartext-PII angefragt (> 90 Tage)",
-          "Tabelle enthält Restricted-Spalte (name)",
-          "Keine Compliance-Begründung angegeben",
-        ],
-        reviewTitle: "Dashboard → Wartet auf Sie · HOCH",
-        reviewBody:
-          "Bleibt OFFEN. Empfehlung: Ablehnen oder auf maskierten 30-Tage-Zugriff verweisen.",
-        actions: ["Freigeben", "Ablehnen", "Verwerfen"],
-      },
-    },
-    reuse: {
-      ruleStrip:
-        "Agent: Data Product Proposal Triage · Prüfen vor Erstellen",
-      incomingLabel: "VORGESCHLAGENES DATENPRODUKT",
-      incomingTitle: "EU-Kundenverzeichnis & Länderverteilung für BI",
-      incomingMeta:
-        "Vorgeschlagen von Lukas Weber · Noch kein Team",
-      incomingCols: ["shop.public.customers.id", "email (maskiert)", "country"],
-      scanLabel: "PRÜFEN VOR ERSTELLEN · list_data_products()",
-      matchBadge: "ZERTIFIZIERTER TREFFER",
-      matchName: "products.customers_eu.metrics",
-      matchMeta:
-        "Zero-Copy Live-SQL-View · Vererbte Untergrenze: email gehasht · name ausgeschlossen",
-      matchAudience: "Bereits für /bi-analysts freigegeben (data-reader)",
-      outcomeTitle: "Duplikat verhindert: Wiederverwendung empfohlen",
-      outcomeBody:
-        "Statt einer 6. Kopie von customers legt der Agent dem Team einen Hinweis ins Dashboard, dass products.customers_eu.metrics den Vorschlag bereits abdeckt.",
-      auditStrip:
-        "Kanal: Agent · flag_for_human_review · 0 doppelte Tabellen erzeugt",
-    },
-    quality: {
-      ruleStrip:
-        "Agenten: Data Quality Watchdog + Failed Scan Auto-Fixer · 0 Schreibzugriffe auf Quellen",
-      odcsLabel: "ODCS-QUALITÄTSVERSTOSS · 1-QUERY-CHECK",
-      odcsTitle: "Ländercode muss AT sein (eu_country_only_at)",
-      odcsStat: "4.389 ungültige Zeilen · Schwellwert 0 · Schwere HOCH",
-      lineageLabel: "AUSWIRKUNG · list_data_product_uses()",
-      impacted: "products.customers_eu.metrics",
-      impactedNote:
-        "Liest shop.public.customers ungefiltert · im Prüfbericht als beeinträchtigt markiert",
-      reviewLabel: "Dashboard → Wartet auf Sie · Reversibler Vorschlag",
-      reviewBody:
-        "Quell-Scan lief sauber durch — Dateninhalt statt Pipeline-Ausfall. Vertrag prüfen oder Input des Datenprodukts vorübergehend sperren. Keine Quelltabellen verändert.",
-      scanLabel: "FAILED SCAN AUTO-FIXER · scan.failed",
-      scanSteps: [
-        "1. Run-Logs gelesen: Lab · Broken ERP Timeout auf Port 5439",
-        "2. Classifyre-Quellenkonfig korrigiert: Port 5439 → 5432",
-        "3. test_source_connection: OK → Wiederherstellungs-Scan gestartet",
-      ],
-      boundaryBadge:
-        "HARTE GRENZE · SCHREIBT NIEMALS IN QUELLDATENBANKEN ZURÜCK",
-    },
-  },
-} as const;
-
 export function AgentsDemo({
   locale,
   caption,
@@ -235,7 +31,7 @@ export function AgentsDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).agentsDemo;
   const [activeTab, setActiveTab] = React.useState<WorkflowTab>("access");
   const timeline = useTimeline(2400, 12000);
   const { t, replay } = timeline;
@@ -543,11 +339,7 @@ export function AgentsDemo({
 
             <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0a0a0a] px-3 py-1.5 font-mono text-[10px] text-white">
               <span className="text-accent">{l.reuse.auditStrip}</span>
-              <span className="text-white/65">
-                {locale === "de"
-                  ? "Gesteuerte Data Products"
-                  : "Governed Data Products"}
-              </span>
+              <span className="text-white/65">{l.governed}</span>
             </div>
           </div>
         )}

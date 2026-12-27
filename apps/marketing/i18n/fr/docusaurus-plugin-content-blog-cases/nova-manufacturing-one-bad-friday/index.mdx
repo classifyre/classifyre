@@ -1,0 +1,229 @@
+---
+slug: /nova-manufacturing-one-bad-friday
+title: "Un vendredi noir dans une usine de pompes : quatre idées de sauvetage, et celle que les preuves ont laissée debout"
+description: "Une livraison glisse de deux semaines et trois commandes en dépendent. Quatre idées de sauvetage arrivent comme hypothèses sur le tableau d’un dossier, une seule y survit. Un dossier sur Nova Manufacturing : un fabricant de pompes inventé, dans un véritable espace de travail."
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - enquêtes
+  - industrie
+  - chaîne-d-approvisionnement
+  - glossaire
+image: /blog/assets/images/nova-manufacturing-one-bad-friday.jpg
+keywords:
+  - analyse de données industrielles
+  - rupture chaîne d’approvisionnement
+  - dépendance fournisseur
+  - maintenance prédictive
+  - traçabilité qualité
+  - qualité des données
+  - glossaire métier
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Une livraison glisse de deux semaines et trois commandes en dépendent. Quatre idées de sauvetage arrivent comme hypothèses sur le tableau d’un dossier, une seule y survit. Un dossier sur Nova Manufacturing : un fabricant de pompes inventé, dans un véritable espace de travail."
+  tags: ["industrie", "chaîne d’approvisionnement", "maintenance", "traçabilité"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/nova-manufacturing-one-bad-friday.jpg"
+  eyebrow="Notes de terrain"
+  title="Un vendredi noir dans une usine de pompes : quatre idées de sauvetage, et celle que les preuves ont laissée debout"
+  description="Une livraison glisse de deux semaines et trois commandes en dépendent. Quatre idées de sauvetage arrivent comme hypothèses sur le tableau d’un dossier. Une seule survit, et ce n’est encore qu’une offre."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un vendredi noir dans une usine de pompes : quatre idées de sauvetage, et celle que les preuves ont laissée debout"
+  description="Une livraison glisse de deux semaines et trois commandes en dépendent. Quatre idées de sauvetage arrivent comme hypothèses sur le tableau d’un dossier, une seule y survit. Un dossier sur Nova Manufacturing : un fabricant de pompes inventé, dans un véritable espace de travail."
+  path="/fr/blog/cases/nova-manufacturing-one-bad-friday"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notes de terrain"
+  about={[
+    "Rupture de la chaîne d’approvisionnement",
+    "Dépendance à un fournisseur",
+    "Maintenance prédictive",
+    "Traçabilité qualité",
+    "Qualité des données industrielles",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de classification des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Espace de travail Nova Manufacturing"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Un vendredi noir dans une usine de pompes : quatre idées de sauvetage, et celle que les preuves ont laissée debout"
+  path="/fr/blog/cases/nova-manufacturing-one-bad-friday/"
+  tags={["enquêtes", "industrie", "chaîne-d-approvisionnement", "glossaire"]}
+  backHref="/fr/blog/cases"
+  backLabel="Tous les dossiers"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kBYIJEZS-bE"
+  title="Un vendredi noir dans une usine de pompes : quatre idées de sauvetage, et celle que les preuves ont laissée debout"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Vendredi, dix heures, Munich. La réunion de planification a commencé depuis neuf minutes quand quelqu’un lâche : *les corps de pompe n’arriveront que le dix-huit.*
+
+Cinq cents corps de pompe d’Elbe Precision Castings, attendus le 4 octobre, arriveront avec deux semaines de retard. Trois commandes clients en ont besoin entre le 5 et le 7. Ensemble, elles valent **870 000 €**.
+
+Autour de la table, chacun a son idée. *Hambourg a du stock.* *Quelqu’un a déniché un lot de mille pièces à bas prix.* *On a justement un deuxième fournisseur pour ça.*
+
+> **La réponse courte :** aucune des trois ne tient. Chacune échoue pour une raison qui se trouve dans un service différent : un créneau de camion, un indice de révision, une fonderie que se partagent deux fournisseurs. Une quatrième idée arrive par note interne à onze heures et demie. Elle couvre toutes les commandes, et ce n’est encore qu’une offre.
+
+<Alert>
+  <AlertTitle>Nova Manufacturing n’existe pas</AlertTitle>
+  <AlertDescription>
+    L’entreprise est inventée, tout comme ses fournisseurs, ses clients et chaque commande, prix, mesure et date de cet article. Toute ressemblance avec une entreprise réelle serait fortuite. L’espace de travail, lui, est réel : ses sources, ses contrôles, ses détections et ses dossiers sont ceux que vous voyez en l’ouvrant. Les décomptes de cet article datent du 10 octobre 2026.
+  </AlertDescription>
+</Alert>
+
+## La même histoire en film
+
+*One bad Friday* raconte ce dossier en cinq minutes.
+
+![Carton de titre du film One bad Friday : une table de réunion, une note qui déplace une livraison du 4 au 18 octobre, trois commandes clients et le titre par-dessus](/blog/assets/images/one-bad-friday-supply-chain-case-film.webp)
+
+Les images de cet article en sont tirées. Du papier sur une table noire, c’est le film qui explique ; une fenêtre de navigateur sombre, c’est l’espace de travail lui-même. Les photographies ont été générées pour le film et ne montrent aucun lieu ni aucun produit réel.
+
+## La réponse était déjà dans la maison
+
+Un vendredi comme celui-là, ce ne sont pas les données qui manquent. Les commandes sont dans l’ERP. Le stock est dans le logiciel d’entrepôt. Les créneaux de camion sont chez le transporteur. Et la raison du report figure dans une note que quelqu’un a rédigée à 7 h 15.
+
+Ce qui manque, c’est un endroit où les quatre se rencontrent. L’espace de travail relie donc **sept services** :
+
+| Source | Ce qu’elle contient |
+|---|---|
+| **Données de référence** | Fournisseurs, fonderies, clients, usines, machines, pièces, pompes |
+| **Approvisionnement et commandes** | Commandes clients, la commande d’achat et sa nouvelle date, stock, créneaux de camion, offres, la note des opérations |
+| **Achats et calcul des coûts** | Devis d’acier, offres de résine, la feuille du poste de finition, notes de sourcing |
+| **Machines et maintenance** | Quatre-vingt-dix jours de mesures horaires sur 16 machines, historique de maintenance, passations de consignes |
+| **Qualité et traçabilité** | 400 contrôles de corps de pompe, 2 000 contrôles finaux, expéditions, lots finis |
+| **Gestion des stocks** | Stock, lots, réservations et transferts dans trois usines |
+| **Flux d’intégration de données** | Extractions de SAP, du MES, de l’entrepôt, des événements de commande et des appareils de contrôle qualité, et les tickets qui les expliquent |
+
+Cela fait **196 enregistrements** en tout. Huit détecteurs les lisent. Six sont des *contrôles*, un par service : des règles simples qui disent en une phrase ce qui ne va pas et montrent le calcul. En voici un, mot pour mot (l’espace de travail est en anglais) :
+
+> PO101 from Elbe Precision Castings (500 housings) now arrives 18 Oct, 14 days
+> after the promised 4 Oct — too late for all 3 orders that need it.
+
+Le septième détecteur repère dans les notes les phrases qui changent ce qui est autorisé. Le huitième repère les noms et les codes, pour qu’un fournisseur soit le même fournisseur partout où il est écrit. Nous les retrouverons tous les deux plus loin.
+
+## Quatre idées, chacune avec son test
+
+Chaque idée de sauvetage arrive sur le tableau du dossier comme une **hypothèse**, avec le test qu’elle doit passer. Pour la première : *si elle est vraie, au moins 380 corps de pompe peuvent atteindre Munich d’ici au 4 octobre.*
+
+### 1. « Hambourg a du stock »
+
+C’est exact. Hambourg affiche 260 corps de pompe. Mais 160 d’entre eux couvrent des réservations et le stock de sécurité ; il en reste 100 de libres. Et le seul créneau de camion qui arrive à temps en transporte 80.
+
+De quoi sauver une commande. **570 000 €** restent exposés. Le contrôle le dit à sa façon : *« Hamburg has 100 free housings, but the only truck slot arriving by 4 Oct carries 80: 20 housings that exist cannot reach Munich in time. »* **Réfutée.**
+
+### 2. « Il y a un lot de mille pièces à bas prix »
+
+Une quatrième commande, de pompes sanitaires, manque elle aussi de pièces, et Adria Value Metals propose 1 000 corps de pompe à 145 € l’unité. Ils sont à l’indice de révision C, avec une homologation industrielle. Cette pompe exige l’indice D, avec une homologation sanitaire.
+
+![Une offre de 1 000 corps de pompe à 145 euros, indice de révision C, à côté d’une note où une phrase est surlignée : les achats ne peuvent pas déroger à cette exigence, et les deux détections qui la citent](/blog/assets/images/cheap-housing-lot-wrong-revision-memo-sentence.webp)
+
+Peut-on y déroger ? Aucune table ne le dit. C’est écrit dans la note des opérations, et le détecteur de notes a trouvé la phrase et l’a placée à côté du prix : *« Revision C has a different seal interface; purchasing cannot waive this requirement. »* **Réfutée.**
+
+### 3. « On a deux fournisseurs »
+
+C’est l’idée confortable. Les cent prochains corps de pompe sont réservés chez deux fournisseurs, Elbe et Morava, et la feuille de réservation porte deux coches.
+
+![Deux fiches fournisseur, Elbe et Morava, reliées par un fil vert à la photo d’une même fonderie marquée à l’arrêt du 2 au 16 octobre, avec en dessous la détection d’une dépendance commune en amont](/blog/assets/images/two-suppliers-one-foundry-shared-dependency.webp)
+
+Un niveau plus haut, tous deux font couler leurs corps de pompe dans la même fonderie, et cette fonderie est à l’arrêt du 2 au 16 octobre. Les 100 pièces réservées tombent toutes pendant l’arrêt. Deux noms, une fonderie. **Réfutée**, et c’est la plus dangereuse des trois, parce que la feuille des achats paraissait en ordre.
+
+### 4. La note de onze heures et demie
+
+À 11 h 30 arrive une note des achats. Un quatrième fournisseur propose 200 corps de pompe finis, coulés dans une autre fonderie et validés par le bureau d’études pour ces pompes précisément.
+
+![Une note des achats avec une offre de secours et, en dessous, une barre : 100 corps de pompe à Munich, 80 de Hambourg, 200 du nouveau lot, 380 sur 380, les trois commandes étant marquées comme couvertes](/blog/assets/images/recovery-offer-380-of-380-housings-covered.webp)
+
+100 à Munich, 80 de Hambourg, 200 du nouveau lot : 380 sur 380. Toutes les commandes sont couvertes. Le tableau fait passer cette hypothèse à **étayée, à 75 %**, et dit pourquoi pas davantage : c’est une offre, pas du stock, elle expire l’après-midi même, et la note précise qu’aucun achat ni transfert n’a été approuvé.
+
+![Le tableau du dossier dans Classifyre, en vue large : trois cadres d’hypothèse marqués comme réfutés et un quatrième comme étayé à 75 pour cent, avec la situation de dix heures et la mise à jour de midi sur le même tableau](/blog/assets/images/classifyre-case-board-three-refuted-one-supported.webp)
+
+La situation de dix heures est toujours là. Ce que l’on savait alors et ce que l’on sait à midi sont deux enregistrements sur le même tableau. Les preuves plus récentes ont changé le verdict, pas l’historique. (Les étiquettes sur les côtés du tableau sont des annotations du film ; tout ce qui est dans la fenêtre est l’espace de travail.)
+
+## Un fournisseur, quatre services
+
+Voici maintenant ce qu’aucun système ne montre à lui seul. Prenez un nom de ce vendredi-là : Elbe Precision Castings. Il est en retard sur la commande d’achat. Il partage une fonderie avec son concurrent. Il a coulé le lot de corps de pompe à l’origine d’une réclamation qualité. Et il est le fournisseur en place dans un devis d’acier.
+
+![La page d’entité d’Elbe Precision Castings dans Classifyre : 21 mentions dans 13 enregistrements de quatre sources, son code fournisseur et son nom comme identifiants, et la liste de tous les enregistrements qui le mentionnent](/blog/assets/images/classifyre-entity-page-one-supplier-four-sources.webp)
+
+Quatre services, treize enregistrements, une page. Une note dit « S001 », un tableur « Elbe Precision Castings », et les deux mènent à la même entité : pour l’espace de travail, un fournisseur est une chose, pas une chaîne de caractères.
+
+## La machine qui n’était pas la fuite
+
+Venons-en à cette réclamation : des pompes fuient chez les clients. Il y a un suspect évident, la machine M001. En une semaine, ses vibrations sont passées de 2,0 à 8,0 mm/s, dans son propre mode de fonctionnement. C’est vrai, et une inspection le lendemain trouve le roulement endommagé.
+
+![Un tableau des contrôles de corps de pompe en échec, lot par machine : le lot sain échoue à 2 et 3 pour cent, le lot suspect à 20 et 18 pour cent, sur une machine qui dérive et sur une machine stable](/blog/assets/images/defects-follow-the-batch-not-the-machine.webp)
+
+Mais les contrôles disent autre chose. Sur cette machine, un lot sain échoue à 2 %. Le lot suspect échoue à 18 % sur une machine parfaitement stable. Les défauts suivent la matière. Il fallait bien remplacer le roulement ; simplement, la fuite ne venait pas de lui.
+
+M001 est le même enregistrement dans les deux dossiers : la machine défaillante dans celui de la maintenance, l’alibi dans celui de la qualité. Sans ce lien, on aurait reproché au roulement des fuites qu’il n’a pas causées. Avec lui, l’affirmation reste ce qu’elle est : une association assez forte pour agir, pas une cause prouvée. Il n’existe encore aucun rapport de laboratoire, et le dossier le dit.
+
+## Trois autres chiffres du même vendredi
+
+![Trois feuilles : un devis d’acier remisé de 9 pour cent qui coûte 4 188 euros de plus, une machine à 190 degrés qui est à 87,8 degrés Celsius, et un manque de 380 jeux de joints qui est en fait un stock de 420](/blog/assets/images/steel-discount-fahrenheit-alarm-gasket-boxes.webp)
+
+- **L’acier à −9 %** coûte **4 188 € de plus** par tranche de 10 000 kilogrammes utilisables. Le prix s’entend par kilogramme acheté ; avec les 86 % de rendement matière du fournisseur le moins cher, il en faut beaucoup plus.
+- **Une machine à 190 degrés.** Fahrenheit : le capteur avait changé d’unité le 30 septembre, pas son libellé. Il fait 87,8 °C, sous un seuil d’alarme de 95 °C.
+- **380 jeux de joints manquants.** Le décompte de SAP datait de la veille. L’entrepôt avait 35 cartons de douze : 420, pour un besoin de 400. Rien à acheter.
+
+Chacun est une détection, dans un dossier différent, issue d’un contrôle différent. L’espace de travail en contient d’autres du même genre : une bonne affaire sur de la résine qui se périmerait en stock, une « crise » des rebuts qui n’était qu’un changement de mix produits, une approbation relancée qui n’a rien réservé en double.
+
+## Le décompte
+
+Six dossiers. **Vingt-cinq hypothèses. Vingt réfutées.**
+
+Et douze questions permanentes restent en veille. L’une d’elles demande : *où deux fournisseurs dépendent-ils de la même source ?* Elle est posée par le sens, à travers le concept du glossaire « dépendance commune cachée », et non par mot-clé. Le prochain scan qui en trouve une vous la met donc sous les yeux. Avant le vendredi.
+
+## Ce qu’il ne fait pas
+
+L’espace de travail ne décide pas. Et il ne laisse aucun chiffre passer pour plus qu’il n’est :
+
+- Un chiffre d’affaires menacé est une exposition, pas une perte.
+- Une offre n’est pas du stock.
+- Des unités exposées ne sont pas des unités défectueuses.
+- Une courte période sans panne après une réparation ne prouve pas la fiabilité.
+
+Ces réserves sont écrites dans les détections et citées depuis les notes : *« No purchase or transfer has been approved yet. »* Il faut toujours que quelqu’un tranche, cet après-midi-là.
+
+## Ouvrez-le
+
+L’espace de travail, avec toutes les sources, tous les contrôles, concepts, questions permanentes et dossiers ci-dessus, est accessible sur demande : écrivez à **[contact@classifyre.com](mailto:contact@classifyre.com)** et nous vous donnerons accès.
+
+Trois choses à essayer une fois à l’intérieur :
+
+1. Ouvrez le **dossier approvisionnement** et cliquez sur une hypothèse. Ses preuves s’éclairent, le reste s’estompe.
+2. Ouvrez l’entité **Elbe Precision Castings** et lisez où elle est mentionnée.
+3. Ouvrez le **dossier qualité** et retrouvez M001 sur le tableau. C’est la machine que vous avez vue à la maintenance.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/nova-manufacturing-one-bad-friday"
+  heading="Autres dossiers"
+  locale="fr"
+/>

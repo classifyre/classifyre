@@ -1,0 +1,699 @@
+---
+slug: /from-9601-clinton-email-files-to-eight-open-cases
+title: Jak AI przeanalizowała 9601 e-maili Hillary Clinton
+description: Zobacz, jak Classifyre samodzielnie przeanalizował 9601 plików z e-mailami Hillary Clinton, sprawdził 20 detektorów i założył osiem spraw popartych dowodami.
+date: 2026-08-11T00:00:00.000Z
+tags:
+  - analizy
+  - projektowanie-detektorów
+  - dane-publiczne
+  - agenci-ai
+image: /blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg
+keywords:
+  - e-maile Hillary Clinton
+  - analiza e-maili Clinton
+  - analiza dokumentów AI
+  - autonomiczni agenci AI
+  - kody zaczernień FOIA
+  - klasyfikacja danych
+  - własne detektory
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Zobacz, jak Classifyre samodzielnie przeanalizował 9601 plików z e-mailami Hillary Clinton, sprawdził 20 detektorów i założył osiem spraw popartych dowodami."
+  tags: ["analiza AI", "klasyfikacja danych", "własne detektory", "FOIA"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg"
+  eyebrow="Notatki z praktyki"
+  title="Jak AI przeanalizowała 9601 e-maili Hillary Clinton"
+  description="Zobacz, jak Classifyre samodzielnie przeanalizował 9601 plików z e-mailami Hillary Clinton, sprawdził 20 detektorów i założył osiem spraw popartych dowodami."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Jak AI przeanalizowała 9601 e-maili Hillary Clinton"
+  description="Zobacz, jak Classifyre samodzielnie przeanalizował 9601 plików z e-mailami Hillary Clinton, sprawdził 20 detektorów i założył osiem spraw popartych dowodami."
+  path="/pl/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  datePublished="2026-08-11T00:00:00.000Z"
+  dateModified="2026-08-11T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notatki z praktyki"
+  about={[
+    "Autonomiczna analiza prowadzona przez AI",
+    "Zbiór e-maili Hillary Clinton",
+    "Klasyfikacja danych",
+    "Analiza zaczernień FOIA",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Hillary Clinton Emails - WikiLeaks",
+      url: "https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="obszar roboczy z e-mailami Hillary Clinton"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Jak AI przeanalizowała 9601 e-maili Hillary Clinton"
+  path="/pl/blog/cases/from-9601-clinton-email-files-to-eight-open-cases/"
+  tags={["analizy", "projektowanie-detektorów", "dane-publiczne", "agenci-ai"]}
+  backHref="/pl/blog/cases"
+  backLabel="Wszystkie akta spraw"
+  locale="pl"
+/>
+
+
+
+Pierwszego dnia wcześnie rano Classifyre utworzył swoją pierwszą obserwację na
+zbiorze e-maili Clinton. Nie dotyczyła klauzul tajności, depesz dyplomatycznych
+ani tajemnicy adwokackiej. Dotyczyła adresów e-mail.
+
+W pierwszej części skanu system znalazł prosty wzorzec: służbowe adresy
+`state.gov` i prywatne adresy `clintonemail.com` powtarzały się w tej samej
+korespondencji. Osiem minut później założył sprawę, żeby zapytać, co to
+nakładanie się znaczy. Dołączył dowody, postawił dwie sprawdzalne hipotezy
+i dodał pierwsze nazwiska i aliasy do roboczego glosariusza.
+
+Tak zaczęła się nasza pierwsza analiza prawdziwych danych publicznych
+w Classifyre. Przez kolejne trzy dni ten sam Harness AI pisał i testował
+detektory, wycofywał pomysły, które nic nie dały, oddzielał stemple udostępnienia
+od oznaczeń, które naprawdę coś znaczą, ustawił siedem stałych obserwacji
+i przygotował osiem spraw do przejrzenia.
+
+Powstały w ten sposób obszar roboczy, z opisanymi niżej detektorami,
+obserwacjami, sprawami, hipotezami, wątkami dyskusji i osiami czasu,
+udostępniamy na życzenie. Napisz na
+[contact@classifyre.com](mailto:contact@classifyre.com).
+
+> **W skrócie:** Classifyre samodzielnie przeskanował 9601 publicznych plików
+> z e-mailami Hillary Clinton, sprawdził 20 pomysłów na detektory, zachował 14,
+> wycofał sześć, zbudował siedem obserwacji i założył osiem spraw popartych
+> dowodami. Pracę analityczną AI zorganizowała sama. Terminologię nadal
+> sprawdzają ludzie i to oni rozstrzygają, co ostatecznie znaczą dowody.
+
+To zapis tego, jak do tego doszło. Nie jest wyrokiem na osobach, które
+pojawiają się w zbiorze, a trafienie detektora nie dowodzi niczyjej winy.
+Otwarte sprawy to pytania z dołączonymi dowodami, a nie wnioski, do których na
+końcu dopisano znaki zapytania.
+
+![Przegląd obszaru roboczego Classifyre z analizą e-maili Hillary Clinton: hillary-clinton-emails z 9601 wczytanymi zasobami, siedmioma aktywnymi obserwacjami i ośmioma otwartymi sprawami](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+
+
+
+## Jedno źródło, celowo
+
+Podłączyliśmy jedno źródło:
+[from-our-page/hillary-clinton-emails-wikileaks](https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks),
+publiczny tekstowy zbiór danych na Hugging Face. Nie dodaliśmy artykułów
+prasowych, raportów Kongresu, biografii ani drugiej kopii archiwum. W stanie,
+który opisuje ten artykuł, Classifyre miał z tego źródła 9601 zasobów
+tekstowych. Powstały z nich 312 733 otwarte wiersze wykryć. To głównie szerokie
+wykrywanie encji i powtarzające się metadane udostępnienia, a nie 312 733 osobne
+wnioski.
+
+Wąski zakres się przydał. Zmusił system do odróżnienia tego, co dokumenty
+naprawdę zawierają, od tego, co się o nich zwykle mówi. Wyznaczył też ważną
+granicę: ta analiza może ustalić, że ciąg znaków, oznaczenie, adres lub kod
+udostępnienia występuje w tym zbiorze. Na podstawie samego tego źródła nie
+rozstrzygnie, dlaczego występuje, czy dany dokument jest pod każdym względem
+autentyczny ani jaki płynie z tego wniosek prawny.
+
+Historię wczytywania zapisuje log skanów w obszarze roboczym. Pierwszy skan
+użył wbudowanego detektora danych osobowych. Dał on Harness nazwiska, miejsca,
+daty, adresy, URL-e i inne encje, na których dało się pracować. Dał też mnóstwo
+śmieci. Zwykłe słowa, takie jak „Thankfully”, „OBITUARY”, „IRELAND” czy
+„Breakthrough”, bywały oznaczane jako osoby lub miejsca. Zwroty względne, jak
+„last weekend”, pojawiały się jako daty. Błędy OCR zamieniały adresy w warianty
+typu `clintonennail.com` i `clintonemall.co`.
+
+Miało to znaczenie, bo wiele z tych pomyłek trafiało wysoko w rankingu.
+Jednorazowy błąd ekstrakcji może wyglądać statystycznie nietypowo, a nietypowe to
+nie to samo co ważne. Harness szybko się tego nauczył i zapisał to w pamięci:
+w tym zbiorze do ogólnych wykryć PERSON, LOCATION, DATE_TIME i NRP trzeba
+podchodzić sceptycznie, a czystszym sygnałem na początek są adresy e-mail.
+
+![Konfiguracja źródła w Classifyre dla analizy e-maili Hillary Clinton: zbiór danych hillary-clinton-emails-wikileaks z Hugging Face podłączony jako automatycznie próbkowane źródło, ze statusem skanu](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
+
+### Ranking dowodów uwidocznił szum
+
+Dobrze to widać na jednym wykryciu LOCATION. Detektor danych osobowych oznaczył
+słowo `OBITUARY` (nekrolog) z pewnością 85%, a ranking dowodów w Classifyre dał mu
+ważność 97 i jakość dowodu 88. Na papierze dużo, bo pomógł czytelny kontekst
+i wartość, która wyglądała w zbiorze na jedyną w swoim rodzaju. Graf podobnych
+wykryć pokazuje, jak było naprawdę. Najbliżsi sąsiedzi to `LOCATION` z tego
+samego ciągu `OBITUARY` w innym zasobie, wykrycie `URL` wskazujące na
+`tnr.com/article/79956/richard-holbrooke-wieseltier-obituary` oraz przypadkowe
+`PERSON`/`NRP`, takie jak `Historian`, `Emeritus` i `Deaths`. Osobna wartość
+`Memorial Day` powtarzała się na tyle często, że utworzyła jawną grupę
+duplikatów w sześciu zasobach. Nic z tego nie jest osobą, miejscem ani datą
+w użytecznym sensie. To jeden dział nekrologów z archiwum, wielokrotnie
+parsowany przez model danych osobowych ogólnego przeznaczenia.
+
+Dzięki temu Harness mógł ten klaster pominąć, zamiast za nim gonić. Ten sam widok
+podobieństwa semantycznego, który pokazuje prawdziwe duplikaty dowodów w różnych
+dokumentach, pokazuje też zdublowany szum. Detektor można więc ocenić po tym, czy
+jego sąsiedzi potwierdzają sygnał, czy powtarzają tę samą pomyłkę.
+
+![Szczegóły wykrycia LOCATION dla słowa OBITUARY w Classifyre: semantyczny graf podobnych wykryć, wynik rankingu dowodów oraz sąsiednie wykrycia PERSON, NRP i zgrupowane duplikaty DATE_TIME, które razem ujawniają klaster szumu w zbiorze e-maili Hillary Clinton](/blog/assets/images/classifyre-simmilarity-detection-hillary-clinton-case.webp)
+
+
+
+## Co Harness naprawdę zrobił
+
+„AI to przeanalizowała” brzmi zbyt mgliście, by coś z tego wynikało. Pracę
+podzielono między agentów o różnych zadaniach i różnych prawach do zmian:
+
+| Agent | Jego zadanie w tej analizie |
+| --- | --- |
+| Obserwacje | Znajduje spójne grupy wykryć, które warto śledzić, i zapisuje je jako obserwacje. |
+| Sprawy | Zamienia obserwowane wykrycia w sprawy, dołącza dowody i prowadzi hipotezy oraz notatki. |
+| Konfiguracja | Dostosowuje ustawienia źródła i korelacji, gdy widać szum albo braki w pokryciu. |
+| Autor detektorów | Proponuje po jednej brakującej klasie, testuje ją, tworzy detektor, podłącza go do źródła i sprawdza wynik prawdziwego skanu. |
+| Eskalacja | Powiadamia operatora dopiero po sprawdzeniu, że sprawa ma istotne dowody, a nie powtarzalne formułki. |
+| Dream | Porządkuje pamięć i przepisuje krótkie wprowadzenie dla systemu, gdy analiza ma już dość historii. |
+
+W miarę wzrostu zbioru osobny przebieg utrzymywał odciski i klastry duplikatów.
+Nie była to kosmetyka. W pewnym momencie wszechobecny stempel udostępnienia
+`UNCLASSIFIED` i ogólne daty sprawiały, że niepowiązane dokumenty wyglądały niemal
+identycznie. Agent konfiguracji obniżył ich wagę w korelacji do zera, więc
+w porównaniu bardziej liczyły się wspólne adresy, nazwiska i konkretne wartości
+z detektorów.
+
+Do czwartego dnia ślad audytowy objął 743 uruchomienia agentów, każde zapisane
+w dzienniku aktywności Harness AI:
+
+| Rodzaj uruchomienia | Uruchomienia |
+| --- | ---: |
+| Utrzymanie duplikatów i odcisków | 476 |
+| Przegląd obserwacji | 65 |
+| Konfiguracja źródła i korelacji | 61 |
+| Praca nad sprawami | 51 |
+| Przegląd eskalacji | 45 |
+| Tworzenie detektorów | 44 |
+| Porządkowanie pamięci | 1 |
+
+Te uruchomienia dały 1270 zapisanych działań biznesowych i 115 trwałych wpisów
+w pamięci. Pamięć nie była zrzutem zapisu rozmów. Trzymała profile źródeł, wnioski
+o detektorach, mapy encji i precedensy decyzyjne w rodzaju „nie zakładaj ogólnej
+obserwacji na zaszumionych wykryciach PERSON” czy „nie alarmuj ponownie w tej
+sprawie, dopóki nie wzrośnie jej priorytet”.
+
+Sama praca analityczna ma w API wskazanego autora: siedem obserwacji i osiem
+spraw utworzył `ai-autopilot`, tworzenie detektorów i zmiany źródła są widoczne
+jako decyzje agentów, a dowody w sprawach mają ten sam ślad audytowy. Ludzi nie
+zwolniono z odpowiedzialności. Wpisy w glosariuszu sprawdził operator, a sprawy
+pozostają otwarte do przeglądu przez człowieka.
+
+### Co znaczyło tu „samodzielnie”
+
+Żaden operator nie dał Harness gotowej listy ośmiu spraw. Agenci powtarzali pętlę,
+która pamięta swój stan: sprawdź, co wiadomo w obszarze roboczym, wybierz jedno
+pytanie bez pokrycia, wykonaj dozwolone działanie, sprawdź wynik, zapisz decyzję
+i wróć później, gdy skan się zmieni. Praca trwała w obszarze roboczym między
+uruchomieniami, zamiast znikać wraz z końcem odpowiedzi na czacie.
+
+Tę różnicę widać w kolejności zdarzeń:
+
+| Kiedy | Co zrobiła AI |
+| --- | --- |
+| Dzień pierwszy, rano | Utworzyła pierwszą obserwację, gdy uznała adresy e-mail za najczystszy użyteczny sygnał w zaszumionych wynikach detektora danych osobowych. |
+| Dzień pierwszy, rano | Założyła sprawę o prywatnych i służbowych adresach e-mail, wybrała dowody i sformułowała dwie hipotezy. |
+| Dzień pierwszy, późnym rankiem | Zaczęła pierwszą próbę własnego detektora, poradziła sobie z dwoma błędnymi wywołaniami narzędzi, przeszła testy na przykładach i kontrprzykładach i skierowała detektor do źródła. |
+| Dzień pierwszy, od popołudnia do wieczora | Dodała obserwacje oznaczeń postępowania, sieci, depesz i tajemnicy adwokackiej, w miarę jak wyniki detektorów nadawały się do przeglądu. |
+| Dzień drugi, tuż po północy | Założyła sprawę Top Secret o wysokim priorytecie, a potem zauważyła, że powiązana obserwacja wcale nie obejmuje `regex:top_secret`. |
+| Dzień drugi, nad ranem | Poszerzyła istniejącą obserwację oznaczeń, zamiast tworzyć jej duplikat. |
+| Dzień drugi, nad ranem | Wróciła do sprawy Top Secret po ponownym przejściu, wyjaśniła dwa nowe wykrycia, dołączyła je i zapisała, że 427 innych wysoko ocenionych pozycji to szum z detektora danych osobowych. |
+| Od drugiego do trzeciego dnia | Założyła sprawy o FOIA i o fundacji, powiązała nowe dowody i rozpoznała oznaczenia udostępnienia FOIA jako spójną grupę, której wciąż brakowało obserwacji. |
+| Dzień czwarty | Sprawdziła ponownie otwarte tematy przy pełnym pokryciu zbioru i zostawiła nierozstrzygnięte hipotezy, zamiast zamykać je na siłę. |
+
+Właśnie to dała w praktyce automatyzacja: ciągłość. Autor detektorów mógł stworzyć
+nowy sygnał, agent obserwacji go zauważyć, agent spraw dołączyć wybrane dowody
+i postawić hipotezę, a późniejsze uruchomienie mogło wcześniejszą pracę podważyć,
+rozwinąć albo odrzucić. Każdy krok zostawił na osi czasu wpis, który analityk może
+sprawdzić.
+
+Całość była tania. Wszyscy agenci, czyli autor detektorów, agent obserwacji
+i agent spraw, działali na DeepSeek V4 Flash, a czterodniowa analiza 9601
+zasobów, 20 detektorów, siedmiu obserwacji i ośmiu spraw kosztowała łącznie
+**4,91 USD** za model. Wykres zużycia Harness rozbija tę kwotę na poszczególne
+uruchomienia.
+
+![Koszty DeepSeek V4 Flash dla Harness AI w Classifyre podczas analizy e-maili Hillary Clinton, w rozbiciu na uruchomienia](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
+
+
+
+## Pierwsze użyteczne pytanie nie było najbardziej sensacyjne
+
+Pierwsza zapisana obserwacja śledziła adresy e-mail. Uzasadnienie agenta było
+proste: to czytelne wartości o wysokiej pewności, powtarzają się w różnych
+dokumentach i nie obejmuje ich żadna obserwacja.
+
+Potem agent spraw założył sprawę **Personal email accounts in official State
+Department correspondence** (prywatne konta e-mail w oficjalnej korespondencji
+Departamentu Stanu). Dziś jako jedyna ma status `IN_PROGRESS` (w toku), a pozostałe
+siedem ma `OPEN` (otwarta). Zawiera 17 zasobów dowodowych i 19 dołączonych wykryć
+adresów e-mail. Są wśród nich korespondenci z `state.gov`, prywatne adresy
+`clintonemail.com`, adres `att.blackberry.net` oraz warianty z OCR, które sprawa
+traktuje jako uszkodzone formy, a nie nowe tożsamości.
+
+Dwie hipotezy są obecnie oznaczone jako potwierdzone:
+
+- prywatne konta `clintonemail.com` służyły do oficjalnej korespondencji
+  Departamentu Stanu, pewność 0,75;
+- urzędnicy Departamentu Stanu byli uczestnikami tej korespondencji, pewność
+  0,70.
+
+Te wartości pewności opisują stan sprawy, a nie ocenę prawną. Najmocniejszym
+dowodem jest współwystępowanie w zbiorze: służbowe i prywatne adresy w tych samych
+wiadomościach oraz powtórzenia w kolejnych dokumentach.
+
+Ta pierwsza sprawa wyznaczyła też wzór dla reszty analizy. Harness nie zakładał
+sprawy dla każdej pozycji z wysoką oceną. Przeglądał zaszumione grupy bez
+obserwacji, zapisywał, dlaczego są słabe, i wracał do wzorca z adresami, bo ten
+przetrwał przegląd.
+
+## Jak próba stała się prawdziwym detektorem
+
+Jeszcze tego samego ranka do pracy po raz pierwszy ruszył autor detektorów. Widział
+zbiór e-maili Departamentu Stanu z wykryciami wbudowanego detektora danych
+osobowych, ale bez własnych detektorów. Założył, że brakuje klasy obejmującej
+klauzule tajności i oznaczenia postępowania z dokumentem: `SECRET`,
+`CONFIDENTIAL`, `SBU`, `NOFORN`, `FOUO`, `EYES ONLY` i formy pokrewne.
+
+Próba miała cztery etapy.
+
+1. **Test na przykładzie pozytywnym.** Agent podał reprezentatywny tekst, który
+   powinien pasować do proponowanych wyrażeń regularnych.
+2. **Test na kontrprzykładzie.** Podał zwykłą prozę z podobnymi słowami, dobraną
+   tak, by wyłapać zbyt szerokie wzorce.
+3. **Test zapisanego detektora.** Po utworzeniu sprawdził detektor po jego ID, żeby
+   mieć pewność, że zapisana konfiguracja działa jak wersja robocza.
+4. **Uruchomienie na całym zbiorze.** Dopiero wtedy dodał detektor do źródła,
+   zlecił ponowny skan i zostawił w pamięci notatkę do sprawdzenia w następnym
+   cyklu.
+
+Pierwsze podejście nie poszło gładko. Agent wysłał jedną niedozwoloną właściwość,
+a potem umieścił schemat pipeline’u na złym poziomie. Oba wywołania się nie
+powiodły. Za trzecim razem przykład pozytywny dał dziewięć oczekiwanych wykryć,
+a kontrprzykład ani jednego. Zapisany detektor znalazł potem siedem oczekiwanych
+pozycji w przykładzie pozytywnym i zero w kontrprzykładzie.
+
+To rozróżnienie, udana próba na sztucznym tekście, a potem kontrola na prawdziwym
+zbiorze, okazało się kluczowe. Kilka pomysłów przeszło testy na przykładach
+i kontrprzykładach, a w prawdziwych e-mailach nie znalazło niczego. Poprawny
+wzorzec na tekst, którego nie ma, to dla analizy nadal nieudana próba.
+
+## Co zadziałało, a co nie
+
+W ciągu trzydniowego przeglądu Harness stworzył 20 koncepcji detektorów.
+Czternaście jest dziś aktywnych. Trzynaście z nich ma obecnie wykrycia, a najnowszy,
+od dostępu kompartmentowego, nie ma żadnych. Konfiguracja każdego jest na liście
+własnych detektorów w obszarze roboczym.
+
+Oto detektory aktywne w stanie opisanym w artykule. „Wiersze wykryć” to bieżąca
+liczba z API, a nie liczba osób, czynów ani unikalnych dokumentów. Formułki
+udostępnienia i powtarzające się wartości potrafią ją mocno zawyżyć.
+
+| Aktywny detektor | Czego szuka | Wiersze wykryć |
+| --- | --- | ---: |
+| `classified_handling_marks` | SECRET, CONFIDENTIAL, SBU, NOFORN, FOUO, EYES ONLY, UNCLASSIFIED | 10 483 |
+| `classified_network_references` | SIPRNet, NIPRNet, JWICS, STU-III | 4 |
+| `diplomatic_cable_references` | Odwołania do depesz STATE, SECSTATE i z ambasad | 4 |
+| `state_dissemination_controls` | LIMDIS, NODIS, SIPDIS, REL TO, odwołania do E.O. | 19 |
+| `legal_privilege_markers` | Oznaczenia attorney-client, work-product oraz privileged/confidential | 28 |
+| `clinton_foundation_references` | Nazwy Clinton Foundation i Clinton Global Initiative | 24 |
+| `foia_release_control_numbers` | Numer sprawy FOIA, numer dokumentu i stemple statusu udostępnienia | 27 655 |
+| `top_secret_handling_marks` | Formy TOP SECRET i kompartmenty TS | 12 |
+| `foia_case_number` | Numery spraw FOIA Departamentu Stanu | 9641 |
+| `classification_authority_markings` | Bloki z podstawą nadania klauzuli | 8 |
+| `foia_exemption_redaction_codes` | Wyłączenia w nawiasach i osobne wiersze B1–B7 | 3731 |
+| `state_dissemination_control_markings` | EXDIS, ORCON, PROPIN, REL TO i podobne ograniczenia | 1 |
+| `classification_reason_codes` | Kody uzasadnienia klauzuli według E.O. 13526, na przykład 1.4(B) | 602 |
+| `compartmented_access_handling_marks` | SCI, SAR, TALENT KEYHOLE, BYEMAN, ograniczenia kanału | 0 |
+
+Zera mówiły tyle samo co trafienia. Sześć wcześniejszych koncepcji wypadło
+z aktywnego zestawu, bo nie potwierdził ich prawdziwy zbiór:
+
+| Wycofana próba | Co się stało |
+| --- | --- |
+| `intelligence_community_markers` | Próba na przykładzie się udała, ale skan nie znalazł oznaczeń typu SIGINT/HUMINT/COMINT. |
+| `cable_distribution_markings` | Nie znaleziono prawdziwych wierszy dystrybucji depesz. |
+| `foia_exemption_codes` | Pierwsza wersja, w tekście i w nawiasach, nie znalazła nic. Użytecznym formatem okazały się osobne kody blokady udostępnienia Departamentu Stanu. |
+| `declassification_instructions` | Wzorzec poprawnie pasował do tekstu testowego, takiego jak `DECLASSIFY ON`, ale zbiór nie dał żadnych wykryć. |
+| `sipdis_distribution_control_marking` | Osobny wzorzec SIPDIS przeszedł testy, a potem nie znalazł w zbiorze żadnego oznaczenia SIPDIS. |
+| `state_cable_tags` | Próba w stylu `TAGS: PREL, KDEM` się powiodła, ale nie było prawdziwych wyników i ją wycofano. |
+
+Harness odrzucił też kilka złych propozycji, zanim trafiły do aktywnego zestawu.
+Nie przyjął własnego detektora adresów e-mail, bo tę klasę obejmował już
+wbudowany wzorzec EMAIL_ADDRESS. Nie przyjął prawie identycznych detektorów FOIA
+i podstawy klauzuli, a agentowi kazał doprecyzować ten istniejący. W innym
+momencie wstrzymał tworzenie nowych, dopóki nie rozwiąże się trzech detektorów bez
+wykryć. Dzięki tym odmowom katalog nie zamienił się w listę lekko różnych nazw
+tego samego pomysłu.
+
+Najnowszy detektor z zerowym wynikiem, `compartmented_access_handling_marks`,
+pozostaje aktywny. Szuka najbardziej wrażliwych określeń dostępu specjalnego.
+W opisywanym stanie nie znalazł niczego. Uczciwy wynik nie brzmi „zbiór jest
+czysty”, tylko „ten detektor nie ma dopasowań i wciąż czeka na zakończony przegląd
+albo decyzję o wycofaniu”.
+
+
+## Glosariusz stał się częścią metody
+
+Agenci proponowali wpisy do glosariusza, gdy trafiali na nazwiska, aliasy,
+uszkodzone zapisy, kody udostępnienia i nazwy instytucji. Wszystkie 17 obecnych
+wpisów, dostępnych w glosariuszu obszaru roboczego, sprawdzili operatorzy.
+
+Glosariusz jest na tyle mały, że można go przejrzeć:
+
+| Typ | Wpisy |
+| --- | --- |
+| Osoby (9) | Hillary Clinton; Huma Abedin; Cheryl Mills; Jacob „Jake” Sullivan; Sidney Blumenthal; Abdullah bin Zayed Al Nahyan; Hamad bin Khalifa Al-Thani; Hamad bin Isa al-Khalifa; Rachel Kleinfeld |
+| Odniesienia (7) | `clintonemail.com`; SIPRNet; sprawy FOIA F-2014-20439 i F-2016-07895; kody wyłączeń FOIA; numer kontrolny udostępnienia FOIA; kod uzasadnienia klauzuli |
+| Organizacja (1) | Clinton Foundation, razem z aliasami William J. Clinton Foundation, WJC Foundation, Clinton Global Initiative i CGI |
+
+To było coś więcej niż lista definicji. Dzięki glosariuszowi system przestał
+traktować `HRC`, `HDR22` i „Hillary Rodham Clinton” jak niepowiązane, połączył
+`SullivanJJ@state.gov` z Jacobem Sullivanem i zapisał, że `clintonennail.com`
+i `clintonemall.co` to warianty z OCR lub literówki znalezione w danych.
+
+Rozdzielił też pojęcia, które wyglądają podobnie, ale odpowiadają na inne pytania.
+Kod wyłączenia FOIA, taki jak B1 lub B5, wyjaśnia zaczernienie przy udostępnieniu.
+Kod uzasadnienia klauzuli, taki jak 1.4(B), podaje kategorię niejawności. Wartość
+`Doc No. C057xxxxx` wskazuje udostępniony dokument. Gdyby wszystkie trzy uznać za
+jeden „kod klauzuli”, zniknęłaby struktura potrzebna w sprawie FOIA.
+
+
+## Siedem obserwacji: czego system wciąż pilnuje
+
+Obserwacja to nie sprawa. Odpowiada na pytanie: „które nowe wykrycia należą do
+tego tematu?” Siedem aktywnych obserwacji zawiera obecnie następujące wiersze
+dopasowań, a ich lista jest na karcie Obserwacje w obszarze roboczym:
+
+| Obserwacja | Obecne dopasowania | Czego pilnuje |
+| --- | ---: | --- |
+| Adresy e-mail korespondentów Departamentu Stanu | 16 517 | Wbudowane wykrycia EMAIL_ADDRESS w tym źródle |
+| Oznaczenia postępowania z informacjami niejawnymi | 1540 | Detektory oznaczeń, Top Secret i uzasadnienia klauzuli, bez wszechobecnego stempla UNCLASSIFIED |
+| Odwołania do sieci niejawnych | 4 | Detektor sieci niejawnych, obecnie trafienia SIPRNet |
+| Odwołania do depesz dyplomatycznych Departamentu Stanu | 4 | Formaty odwołań do depesz |
+| Oznaczenia tajemnicy adwokackiej | 28 | Detektor tajemnicy adwokackiej |
+| Odniesienia do Clinton Foundation | 24 | Nazwy fundacji i CGI |
+| Kody zaczernień według wyłączeń FOIA | 3731 | Detektor kodów wyłączeń |
+
+Wielkości obserwacji nie należy porównywać jak wyników głosowania. Jeden e-mail
+może zawierać kilka adresów. Kod udostępnienia może się powtarzać w powielonym
+materiale. Obserwacja z czterema dopasowaniami bywa ważniejsza od takiej
+z tysiącami. Jest przydatna, bo trzyma się wąskiej reguły i dostarcza nowy
+materiał do powiązanej sprawy.
+
+W razie potrzeby agent obserwacji zmieniał też zdanie. Sprawa Top Secret ujawniła
+na początku lukę: jej wykryć `regex:top_secret` nie było w filtrze typów wykryć
+obserwacji oznaczeń. Późniejsza zmiana poszerzyła istniejącą obserwację, zamiast
+tworzyć kolejną dla tego samego tematu klauzul. Obecna obejmuje też kody
+uzasadnienia klauzuli.
+
+To przydatna różnica między wyszukiwaniem a obserwacją. Wyszukiwanie daje
+odpowiedź na daną chwilę. Obserwacje zachowują źródło, klucze detektorów, typy
+wykryć i wykluczenia, które definiują każde pytanie. Gdy skan źródła szedł dalej,
+agent nie musiał odkrywać pytania na nowo. Sprawdzał nowe dopasowania według tej
+samej reguły. Wszystkie siedem utworzył `ai-autopilot`, a każda jest powiązana ze
+sprawą lub sprawami, które wyjaśniają, po co istnieje.
+
+
+## Osiem spraw: pytania pozostawione otwarte
+
+Sprawy są węższe i bardziej wymagające niż obserwacje. Zawierają wybrane dowody,
+dołączone wykrycia, hipotezy, notatki i powiązania z obserwacjami. Wszystkie osiem
+obecnych spraw założył Harness. Są na liście spraw w obszarze roboczym.
+
+| Sprawa | Status | Priorytet | Zasoby dowodowe / dołączone wykrycia |
+| --- | --- | --- | ---: |
+| Prywatne konta e-mail w oficjalnej korespondencji Departamentu Stanu | W toku | Wysoki | 17 / 19 |
+| Oznaczenia postępowania z informacjami niejawnymi | Otwarta | Średni | 8 / 9 |
+| Odwołania do sieci niejawnych | Otwarta | Średni | 4 / 4 |
+| Oznaczenia tajemnicy adwokackiej | Otwarta | Średni | 5 / 6 |
+| Odwołania do depesz dyplomatycznych Departamentu Stanu | Otwarta | Średni | 2 / 4 |
+| Oznaczenia Top Secret | Otwarta | Wysoki | 5 / 5 |
+| Kody zaczernień według wyłączeń FOIA | Otwarta | Średni | 7 / 7 |
+| Odniesienia do Clinton Foundation | Otwarta | Średni | 2 / 2 |
+
+### Spis spraw: hipotezy, wątki i osie czasu
+
+Lista spraw to nie tylko osiem tytułów wygenerowanych z nazw detektorów.
+W opisywanym stanie akta spraw zawierają 16 wątków utworzonych przez AI, 41 wpisów
+w wątkach i 158 zdarzeń na osiach czasu. Wątki hipotez przechowują sprawdzane
+twierdzenie i jego obecny status. Wątki dyskusji zawierają notatki po ponownych
+przejściach, luki w obserwacjach, decyzje o szumie i dalsze zadania. Osie czasu
+pokazują, kiedy zmieniły się dowody, powiązania z obserwacjami, notatki i relacje
+wspierające.
+
+| Sprawa | Hipotezy w opisywanym stanie | Wątki / wpisy | Zdarzenia na osi czasu |
+| --- | --- | ---: | ---: |
+| Prywatne i służbowe konta e-mail | Dwie potwierdzone: pewność 0,75 i 0,70 | 3 / 7 | 50 |
+| Oznaczenia postępowania z informacjami niejawnymi | Potwierdzona, 0,70; konkurencyjne wyjaśnienie o pozostałości stempla zaproponowane, 0,40 | 3 / 11 | 26 |
+| Odwołania do sieci niejawnych | Obecność SIPRNet potwierdzona, 0,60; wyjaśnienie o przypadkowej wzmiance zaproponowane, 0,40 | 3 / 5 | 16 |
+| Oznaczenia tajemnicy adwokackiej | Obecność takich sformułowań potwierdzona, 0,60 | 1 / 1 | 9 |
+| Odwołania do depesz dyplomatycznych | Obecność w wielu zasobach potwierdzona, 0,60 | 1 / 1 | 7 |
+| Oznaczenia Top Secret | Interpretacja jako prawdziwy stempel zaproponowana, 0,40 | 2 / 4 | 13 |
+| Kody wyłączeń FOIA | Interpretacja jako zaczernienia przy udostępnieniu potwierdzona, 0,80 | 2 / 11 | 32 |
+| Odniesienia do Clinton Foundation | Obecność w oficjalnej korespondencji potwierdzona, 0,70 | 1 / 1 | 5 |
+
+Wartości pewności pokazujemy celowo, bo dzięki nim sprawy da się skontrolować. AI
+mogła napisać „potwierdzona”, gdy wybrane dowody pasowały do roboczej hipotezy, ale
+mogła też utrzymać konkurencyjne wyjaśnienie z wartością 0,40. W sprawach oznaczeń
+i SIPRNet dokładnie to zrobiła. To przydatniejsze niż jednozdaniowe podsumowanie
+AI, bo osoba sprawdzająca widzi twierdzenie, powiązane z nim dowody, stanowisko
+przeciwne i kolejność zdarzeń, z której to wszystko wynikło.
+
+
+### Klauzule tajności bez przedwczesnego wniosku
+
+Ogólna sprawa oznaczeń zawiera dołączone przykłady `SECRET`, `NOFORN`,
+`EYES ONLY` i `Top Secret`. Jej potwierdzona hipoteza jest ograniczona: w zbiorze
+są klauzule tajności i oznaczenia postępowania, które wyglądają na autentyczne.
+Druga hipoteza pozostaje propozycją: oznaczenia mogą być pozostałością stempli na
+przekazanym lub cytowanym materiale, a nie klauzulą nadaną samemu e-mailowi.
+
+Osobna sprawa **Top Secret handling marks** (oznaczenia Top Secret) ma priorytet
+`HIGH`, bo dołączone do niej wykrycia są `CRITICAL`. Jedno wykrycie `Top Secret`
+miało ważność 0,97 i czytelny kontekst. Kilka innych należało do grupy duplikatów,
+co może znaczyć, że ten sam stempel powtarza się w różnych zasobach. Główna hipoteza
+sprawy pozostaje w statusie `PROPOSED` z pewnością 0,40. I tak powinno być: ciąg
+znaków jest obecny, a jego kontekst w dokumencie i znaczenie nadal wymagają
+przeglądu.
+
+
+### Odwołania do sieci i depesz
+
+Detektor sieci znalazł cztery wzmianki o SIPRNet w czterech zasobach. Sprawa
+potwierdza wąskie stwierdzenie, że takie odwołania istnieją. Zapisuje też
+możliwość konkurencyjną: wzmianki mogą być przypadkowe, cytowane lub opisowe i nie
+dowodzić, że korespondenci używali sieci niejawnej.
+
+Sprawa depesz dyplomatycznych zawiera obecnie cztery dołączone odwołania w dwóch
+zasobach: `STATE 82581`, `STATE 86734`, `STATE 121442` i `11 STATE 121442`.
+Pytanie brzmi, gdzie pojawia się materiał z depesz i jak trafił do tego zbioru
+e-maili albo w nim krążył. I tu numer depeszy jest tropem, a nie dowodem, że
+konkretna wiadomość sama była depeszą.
+
+### Język tajemnicy adwokackiej
+
+Sprawa tajemnicy adwokackiej zaczęła się od czterech sprawdzonych wykryć w trzech
+zasobach: „privileged and confidential”, „attorney-client privilege” i „attorney
+work product”. Urosła potem do pięciu zasobów dowodowych i sześciu dołączonych
+wykryć. Żadne z pierwotnie sprawdzonych wykryć nie należało do klastra formułek,
+który zbadał agent.
+
+Potwierdzona hipoteza, z pewnością 0,60, mówi, że w zbiorze są prawdziwe
+sformułowania o tajemnicy adwokackiej. Nie rozstrzyga, czy tajemnica prawnie
+obowiązywała, czy się jej zrzeczono ani czy otaczający materiał należało zatrzymać.
+To inne pytania.
+
+### Kody FOIA: mapa ukryta na marginesach
+
+Sprawa FOIA może być najbardziej użytecznym wynikiem dla kogoś, kto kiedyś podejmie
+ten temat. Zawiera dołączone kody B1, B5 i B6. Według
+[przewodnika po FOIA Departamentu Sprawiedliwości USA](https://www.justice.gov/oip/department-justice-freedom-information-act-reference-guide)
+odpowiednie wyłączenia dotyczą:
+
+- B1: wstrzymania ze względu na bezpieczeństwo narodowe;
+- B5: poufności procesu decyzyjnego lub tajemnicy adwokackiej;
+- B6: prywatności osób.
+
+Sprawa pyta, czy dokumenty z kodem B1 pokrywają się ze sprawami o klauzulach
+tajności, a te z kodem B5 ze sprawą tajemnicy adwokackiej. Na poziomie zasobów
+jeszcze na to nie odpowiada.
+
+Harness znalazł też większą, wciąż niewykorzystaną strukturę: numery kontrolne
+dokumentów, takie jak `Doc No. C057xxxxx`, numery spraw FOIA oraz `RELEASE IN FULL`
+i `RELEASE IN PART`. Osobny detektor oznaczeń udostępnienia ma dziś 27 655 wierszy
+wykryć, ale żadna z siedmiu aktywnych obserwacji nie śledzi go bezpośrednio. Pamięć
+wskazuje go jako największą spójną grupę bez obserwacji. Połączenie numerów
+kontrolnych z kodami B1/B5/B6 mogłoby zamienić luźny zestaw zaczernień w mapę
+udostępnienia, dokument po dokumencie.
+
+To wynik zaskakujący, a zarazem uczciwie nazwana luka. System znalazł materiał na
+indeks, ale obecna analiza nie zamieniła go jeszcze w stałą obserwację i skończone
+porównanie.
+
+![Kody zaczernień FOIA B1, B5 i B6 dołączone jako dowody w zbiorze e-maili Clinton, obok detektora foia_release_control_numbers i wykrycia z numerem Doc No.](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
+
+### Odniesienia do fundacji
+
+Obserwacja fundacji ma obecnie 24 dopasowania. W sprawie są dwa wybrane zasoby
+dowodowe i dwa dołączone wykrycia: `WJC FOUNDATION` i `Clinton Global initiative`.
+Potwierdzona hipoteza jest celowo skromna: w zbiorze oficjalnej korespondencji
+pojawiają się odniesienia do fundacji i CGI. Sprawa nie wyprowadza z tych wzmianek
+żadnych nieprawidłowości.
+
+## Co nas zaskoczyło
+
+Najbardziej dramatyczne określenia nie zawsze dawały najbardziej użyteczne
+wykrycia.
+
+Najczęstsza wartość związana z klauzulami, `UNCLASSIFIED`, była głównie stemplem
+udostępnienia FOIA. Bez korekty sprawiała, że niepowiązane dokumenty wyglądały na
+połączone. Pomogło obniżenie jej wagi, a nie cieszenie się z tysięcy dopasowań.
+
+Najliczniejsza kategoria wykryć, dane osobowe, zawierała jednocześnie pierwszy
+mocny sygnał analizy i jej najbardziej uporczywy szum. EMAIL_ADDRESS połączył
+prywatną korespondencję ze służbową. Ta sama rodzina detektorów oznaczała też
+zwykłe słowa jako osoby i miejsca. Harness musiał pamiętać o obu tych faktach naraz.
+
+Detektor może przejść wszystkie próby i mimo to nic nie dać analizie. SIPDIS,
+instrukcje odtajnienia, określenia ze świata wywiadu i TAGS z depesz działały
+poprawnie na przykładach, a w prawdziwym zbiorze nie znalazły niczego.
+
+A najmniej efektowny detektor może stać się najlepszym kolejnym narzędziem
+badawczym. Numery dokumentów i stemple udostępnienia FOIA to metadane
+administracyjne, ale mogą być kluczem złączenia potrzebnym do porównania podstaw
+zaczernień, klauzul i konkretnych udostępnionych dokumentów.
+
+## Co samodzielna AI naprawdę dodała
+
+Wartość nie polegała na tym, że model potrafi przeszukiwać tekst e-maili. Człowiek
+z wyrażeniami regularnymi też to umie. Pożytek był w tym, że tysiące plików
+i setki tysięcy surowych wykryć zamieniły się w stan analizy, który ktoś
+podtrzymuje:
+
+- **Powstała kolejka do przeglądu.** Siedem obserwacji dba o aktualność ważnych
+  pytań, a osiem spraw oddziela dowody wymagające oceny od znacznie większej puli
+  dopasowań.
+- **Konkurencyjne wyjaśnienia przetrwały.** „Oznaczenie istnieje” i „oznaczenie może
+  należeć do przekazanego materiału” mogą istnieć obok siebie jako osobne hipotezy,
+  zamiast zlać się w pewnie brzmiącą odpowiedź.
+- **Narzędzia zostały sprawdzone.** Przykłady pozytywne, kontrprzykłady, testy
+  zapisanych detektorów, skany zbioru i późniejsze ponowne przejścia pokazały
+  różnicę między dobrym wyrażeniem regularnym a użytecznym detektorem.
+- **Odrzucona praca nie poszła w niepamięć.** Zdublowane detektory, puste próby,
+  pomyłki detektora danych osobowych i wykluczone formułki zapisano, więc następny
+  cykl nie proponował w kółko tego samego.
+- **Wyszły na jaw luki w działaniu.** Agent zauważył, że w pozornie właściwej
+  obserwacji brakuje wykryć Top Secret, i naprawił filtr. Później wskazał numery
+  kontrolne dokumentów FOIA jako dużą, spójną grupę, której nie śledziła żadna
+  obserwacja.
+- **Powstał ślad audytowy.** Osie czasu spraw pokazują dodane dowody, powiązania
+  z hipotezami, zmiany obserwacji i notatki agentów. Osoba sprawdzająca może
+  odtworzyć drogę do twierdzenia, zamiast ufać wygładzonemu ostatniemu akapitowi.
+
+Tyle ten przykład może uczciwie potwierdzić jako hasło marketingowe: Classifyre nie
+tylko opisał etykietami publiczny zbiór danych. Jego agenci AI samodzielnie
+uporządkowali pracę w detektory, obserwacje, sprawy, hipotezy, powiązania dowodów,
+wątki dyskusji, osie czasu i zapamiętane decyzje. Wnieśli ciągłość i strukturę. Nie
+wnieśli prawa do zamiany otwartej hipotezy w fakt.
+
+## Czego ta analiza nie ustala
+
+Bez tej listy artykuł wprowadzałby w błąd.
+
+- Dopasowanie `SECRET`, `Top Secret` lub `SIPRNet` samo w sobie nie ustala statusu
+  e-maila, który je zawiera. Może to być stempel udostępnienia, cytat, przekazany
+  dokument albo przypadkowa wzmianka.
+- Liczba wykryć to nie liczba unikalnych dokumentów. Dokument może mieć wiele
+  dopasowań, a powtarzalny tekst udostępnienia może zdominować detektor.
+- Oceny ważności i pewności porządkują dowody wewnątrz tego systemu. Nie są
+  prawdopodobieństwem, że zarzut jest prawdziwy.
+- Źródłem jest jeden publiczny zbiór danych. W tym obszarze roboczym nie ma
+  niezależnego źródła, które potwierdziłoby kontekst lub pochodzenie.
+- Żadna z ośmiu spraw nie jest zamknięta. Obecny stan to trwający przegląd po
+  skanie, a nie zakończone rozstrzygnięcie.
+- Glosariusz zaproponowali agenci, ale sprawdził go operator. Ostateczne wnioski ze
+  spraw również należą do człowieka.
+
+## Co powinno wydarzyć się dalej
+
+Analiza ma teraz konkretną kolejkę zadań zamiast mglistej obietnicy „przeanalizujemy
+te e-maile”.
+
+Po pierwsze: utworzyć lub poszerzyć obserwację numerów kontrolnych udostępnienia
+FOIA, a potem połączyć numery dokumentów ze sprawą kodów wyłączeń. Po drugie:
+wykonać na poziomie zasobów porównania wskazane już w hipotezach FOIA, czyli B1 ze
+sprawami o klauzulach i B5 ze sprawą tajemnicy adwokackiej. Po trzecie: przejrzeć
+powtarzającą się grupę Top Secret w kontekście źródłowym, żeby odróżnić jeden
+skopiowany stempel od niezależnych dokumentów. Po czwarte: rozstrzygnąć, co
+z detektorem dostępu kompartmentowego, który nic nie znalazł. Na koniec: dodać
+niezależne źródło tylko wtedy, gdy jest konkretne pytanie o potwierdzenie. Więcej
+danych dla samych danych utrudniłoby czytanie śladu dowodowego.
+
+Użyteczny wynik tej pierwszej próby na prawdziwych danych nie polega na tym, że AI
+„rozwiązała” słynne archiwum. Nie rozwiązała. Wynikiem jest analiza, którą da się
+skontrolować: widać nieudane próby, szum ma zapisane powody, aliasy mają znane
+pochodzenie, obserwacje mają jawne reguły, a sprawy mówią, co pozostaje niepewne.
+
+To znacznie lepszy początek poważnej pracy niż pole wyszukiwania i 9601 plików.
+
+## Pytania o tę analizę AI
+
+### Czy AI sama utworzyła obserwacje i sprawy o e-mailach Clinton?
+
+Tak. API obszaru roboczego przypisuje wszystkie siedem obserwacji, wszystkie osiem
+spraw i wszystkie 16 wątków w sprawach do `ai-autopilot`. Agenci wybierali tematy
+bez pokrycia, tworzyli lub doprecyzowywali detektory, dołączali dowody, formułowali
+hipotezy i wracali do pracy po kolejnych skanach. Operatorzy sprawdzili wpisy
+w glosariuszu i nadal odpowiadają za ostateczne wnioski.
+
+### Co Classifyre znalazł w zbiorze e-maili Hillary Clinton?
+
+Klauzule tajności i oznaczenia postępowania, cztery odwołania do SIPRNet, cztery
+odwołania do depesz dyplomatycznych, sformułowania o tajemnicy adwokackiej,
+odniesienia do fundacji, kody wyłączeń FOIA, powiązania między adresami e-mail oraz
+obszerne metadane udostępnienia FOIA. To wyniki detektorów i tropy do sprawdzenia,
+a nie stwierdzenie czyjejś winy.
+
+### Po co obserwacje i sprawy zamiast podsumowania AI?
+
+Obserwacja to trwała reguła, która czeka na nowe pasujące dowody. Sprawa wybiera
+istotne dowody, stawia sprawdzalne hipotezy, prowadzi wątki dyskusji i zapisuje każdą
+zmianę na osi czasu. Taką strukturę można sprawdzić, zaktualizować lub podważyć, gdy
+model skończy już pracę.
+
+### Gdzie mogę obejrzeć tę analizę?
+
+Obszar roboczy z detektorami, obserwacjami, sprawami, hipotezami, wątkami i osiami
+czasu udostępniamy na życzenie. Napisz na
+[contact@classifyre.com](mailto:contact@classifyre.com).
+
+
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  heading="Więcej akt spraw"
+  locale="pl"
+/>

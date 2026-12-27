@@ -1,0 +1,43 @@
+{
+  "marker": "Det här gör Classifyre",
+  "title": "Data governance från början till slut, i din egen infrastruktur",
+  "lede": "Sex funktioner som hänger ihop och fungerar med systemen och verktygen du redan har.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Anslut och upptäck",
+      "title": "Över 40 källor och flexibla detektorer",
+      "body": "Anslut databaser, Iceberg, Delta, Parquet, objektlagring och samarbetsplattformar, eller koppla in egna källor. Hitta personuppgifter, hemligheter och sådant som är specifikt för verksamheten med regex, Python-regler, lokala AI-modeller för extrahering på CPU eller privata LLM:er.",
+      "hrefLabel": "Utforska detektorerna"
+    },
+    "1": {
+      "marker": "02 · Åtkomst per grupp",
+      "title": "Behörigheter som följer din katalogtjänst",
+      "body": "Anslut Entra ID, Active Directory, Okta eller valfri katalogtjänst med OIDC/SAML. Behörigheter gäller grupper och kan ha slutdatum, åtkomstbegäranden godkänns av ägaren och rader filtreras per avdelning eller region.",
+      "hrefLabel": "Så fungerar åtkomstkontrollen"
+    },
+    "2": {
+      "marker": "03 · Maskering i flera nivåer",
+      "title": "Skydd för kolumner och rader per grupp",
+      "body": "Maskera känsliga kolumner helt, med de fyra sista tecknen kvar, som deterministiskt hashad pseudonymisering, tomma eller dolda, och spärra Restricted-fält helt. Det sker i frågemotorn, både för källtabeller och dataprodukter. Administratörer får inte omaskerade värden som standard.",
+      "hrefLabel": "Så fungerar maskeringen"
+    },
+    "3": {
+      "marker": "04 · Åtkomst via SQL, BI och MCP",
+      "title": "Power BI, Excel, Tableau, ODBC och AI-agenter",
+      "body": "Gör styrda tabeller och dataprodukter tillgängliga via en PostgreSQL-kompatibel TLS-endpoint med personliga, tidsbegränsade anslutningar, plus MCP-kontextkontrakt för Claude, ChatGPT och Copilot. Inga delade lösenord.",
+      "hrefLabel": "SQL- och BI-anslutningar"
+    },
+    "4": {
+      "marker": "05 · Styrda dataprodukter",
+      "title": "Dataprodukter från Live SQL och externa pipelines",
+      "body": "Föreslå, ta över och publicera dataprodukter från Live SQL över flera källor eller tabeller i dbt, Databricks och Spark. Ägaren godkänner för en begränsad tid, maskeringen har en lägstanivå som inte går att kringgå, v2 införs utan avbrott och allt följer Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Utforska dataprodukter"
+    },
+    "5": {
+      "marker": "06 · Förtroende, granskning och kontrakt",
+      "title": "Certifiering som bevakar sig själv, och öppna kontrakt",
+      "body": "Varje tabell som läses med SQL, varje export, ändrad behörighet och godkännande från en ägare loggas med användare och verktyg. Namngivna ägare, schemalagda kvalitetskontroller, certifieringsmärken som pausar sig själva och kontrakt enligt Bitol ODCS v3.2 + ODPS v1.1 gör revisioner enkla.",
+      "hrefLabel": "Governance och granskning"
+    }
+  }
+}

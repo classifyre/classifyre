@@ -7,7 +7,7 @@ import {
   releasesLatestUrl,
 } from "@workspace/ui/lib/site-links";
 
-import type { Locale } from "@site/src/lib/locale";
+import { localePrefix, type Locale } from "@site/src/lib/locale";
 
 /**
  * Marketing-site constants shared by the landing page and its sub-pages.
@@ -22,16 +22,14 @@ export const showcaseUrl = "https://showcase.classifyre.com/";
 export const contactEmail = "contact@classifyre.com";
 
 /**
- * Showcase link for a locale. The showcase is the web app, which serves
- * German under the same `/de` prefix convention as this site — so German
- * pages point readers at the German showcase (`/de/…`) while English pages
- * keep the unprefixed URL. English output is byte-identical to `showcaseUrl`
+ * Showcase link for a locale. The showcase is the web app, which serves the
+ * same languages under the same prefixes as this site, so German pages point
+ * at the German showcase (`/de/…`). English output is byte-identical to `showcaseUrl`
  * plus `path`, so existing links do not change.
  */
 export function showcaseUrlFor(locale: Locale, path = "/"): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  const prefixed = locale === "de" ? `/de${normalized}` : normalized;
-  return `${showcaseUrl.replace(/\/$/, "")}${prefixed}`;
+  return `${showcaseUrl.replace(/\/$/, "")}${localePrefix(locale)}${normalized}`;
 }
 
 /**

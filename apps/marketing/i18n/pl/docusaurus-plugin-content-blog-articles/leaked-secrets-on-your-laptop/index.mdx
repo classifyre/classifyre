@@ -1,0 +1,274 @@
+---
+slug: /leaked-secrets-on-your-laptop
+title: "Laptop pamięta wszystko: jak znaleźć ujawnione sekrety w zrzutach ekranu, plikach .env i starych notatkach"
+description: Klucz API na zrzucie ekranu, plik .env w porzuconym projekcie, notatka pełna haseł. Krok po kroku pokazujemy, jak znaleźć wszystkie ujawnione sekrety na własnym laptopie jednym poleceniem Dockera, tylko do odczytu i bez wysyłania czegokolwiek poza urządzenie.
+date: 2026-10-10T00:00:00.000Z
+tags:
+  - sekrety
+  - bezpieczeństwo
+  - poradnik
+  - analizy
+  - docker
+image: /blog/assets/images/leaked-secrets-on-your-laptop.jpg
+keywords:
+  - jak znaleźć wyciekłe hasła na laptopie
+  - skanowanie sekretów w plikach lokalnych
+  - klucz API na zrzucie ekranu
+  - plik .env hasła
+  - wyciek klucza AWS
+  - skaner sekretów open source
+  - skanowanie laptopa w poszukiwaniu haseł
+  - OCR wykrywanie sekretów
+  - Docker skaner sekretów
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Klucz API na zrzucie ekranu, plik .env w porzuconym projekcie, notatka pełna haseł. Znajdź wszystkie ujawnione sekrety na własnym laptopie jednym poleceniem Dockera, tylko do odczytu."
+  twitterDescription: "Znajdź wszystkie ujawnione sekrety na własnym laptopie jednym poleceniem Dockera, tylko do odczytu i bez wysyłania czegokolwiek poza urządzenie."
+  tags: ["wykrywanie sekretów", "ujawnione dane logowania", "pliki lokalne", "Docker"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/leaked-secrets-on-your-laptop.jpg"
+  eyebrow="Poradnik"
+  title="Laptop pamięta wszystko: jak znaleźć ujawnione sekrety w zrzutach ekranu, plikach .env i starych notatkach"
+  description="Klucz API na zrzucie ekranu, plik .env w porzuconym projekcie, notatka pełna haseł. Jak znaleźć wszystkie ujawnione sekrety na własnym laptopie, tylko do odczytu i bez wysyłania czegokolwiek poza urządzenie."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Laptop pamięta wszystko: jak znaleźć ujawnione sekrety w zrzutach ekranu, plikach .env i starych notatkach"
+  description="Klucz API na zrzucie ekranu, plik .env w porzuconym projekcie, notatka pełna haseł. Krok po kroku pokazujemy, jak znaleźć wszystkie ujawnione sekrety na własnym laptopie jednym poleceniem Dockera, tylko do odczytu i bez wysyłania czegokolwiek poza urządzenie."
+  path="/pl/blog/articles/leaked-secrets-on-your-laptop"
+  datePublished="2026-10-10T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  about={[
+    "Wykrywanie sekretów",
+    "Ujawnione dane logowania",
+    "Ujawnione klucze API",
+    "Skanowanie plików lokalnych",
+    "Prowadzenie spraw i analiz",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Laptop pamięta wszystko: jak znaleźć ujawnione sekrety w zrzutach ekranu, plikach .env i starych notatkach"
+  path="/pl/blog/articles/leaked-secrets-on-your-laptop/"
+  tags={["sekrety", "bezpieczeństwo", "poradnik", "analizy", "docker"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+Dawno temu na twoim laptopie powstał zrzut ekranu. Był na nim klucz API: konsola chmurowa pokazuje go tylko raz i właśnie dlatego trzeba było go uwiecznić.
+
+W projekcie po godzinach, do którego już nie zaglądasz, leży plik `.env`. A gdzieś jeszcze notatka z hasłami, które miały trafić do menedżera haseł.
+
+Z twojej pamięci to wszystko już wyleciało. Z pamięci laptopa nie.
+
+![Pulpit laptopa: okno Findera z plikiem .env w porzuconym projekcie, otwarta notatka pełna haseł i plik zrzutu ekranu na pulpicie](/blog/assets/images/leaked-secrets-laptop-forgotten-env-file-and-password-note.webp)
+
+W tym poradniku pokazujemy, jak znaleźć takie rzeczy na własnym komputerze z Classifyre: jedno polecenie Dockera, twoje pliki zamontowane tylko do odczytu, nic nigdzie nie jest wysyłane. Potrzeba na to około piętnastu minut twojej uwagi. Resztę skany robią same.
+
+<Alert>
+  <AlertTitle>O zrzutach ekranu</AlertTitle>
+  <AlertDescription>
+    Laptop na tych zdjęciach jest zainscenizowany. Każdy klucz to przykład z dokumentacji dostawcy albo oczywista atrapa, a osoba, do której laptop należy, nie istnieje. Ekrany produktu są prawdziwe.
+  </AlertDescription>
+</Alert>
+
+## Co będziesz mieć na końcu
+
+- **Wszystkie sekrety, które widzą detektory**, w każdym folderze, który im wskażesz: klucze do chmury, tokeny, klucze prywatne, hasła w plikach konfiguracyjnych i notatkach, a także tekst, który istnieje tylko na obrazie.
+- **Stałe pytanie**, na które po każdym skanie pojawia się nowa odpowiedź: *gdzie na moim laptopie są ujawnione sekrety?*
+- **Tablicę sprawy, która sama się zapełnia** i sama pustoszeje, gdy robisz porządki.
+
+---
+
+## 1. Jedno polecenie i jedna dodatkowa linia
+
+Szybki start na [classifyre.com](https://www.classifyre.com/pl/) to jedno `docker run`. Zanim je wkleisz, dodaj jedną linię: swój folder domowy, zamontowany w kontenerze **tylko do odczytu**.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 \
+  -p 5433:5433 \
+  --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+![Terminal z poleceniem docker run dla Classifyre, montowanie folderu domowego oznaczone jako tylko do odczytu, a obok schemat: Classifyre czyta folder domowy, ale nie może w nim zapisywać, i wszystko zostaje na komputerze](/blog/assets/images/classifyre-docker-run-home-folder-read-only-mount.webp)
+
+O tej linii warto wiedzieć dwie rzeczy.
+
+**`:ro` to gwarancja systemu plików, a nie nasza obietnica.** Classifyre i tak tylko czyta ze źródła typu folder. Montowanie tylko do odczytu oznacza, że nawet błąd w programie nie mógłby zmienić, przenieść ani usunąć żadnego z twoich plików: kontener po prostu nie ma jak tam pisać.
+
+**Nic nie opuszcza laptopa.** Obraz zawiera aplikację, jej bazę danych i skaner. Udostępnia dwa porty na twoim własnym komputerze: `3000` dla aplikacji i `5433` dla połączeń SQL, z których może korzystać narzędzie BI, takie jak Power BI czy Excel. Ten drugi odpowiada tylko na połączenia utworzone przez ciebie w aplikacji. Nie ma konta ani rejestracji, a to, co znajdą skany, jest zapisane w wolumenie Dockera obok twoich innych kontenerów.
+
+Potrzebujesz Dockera i około 4 GB pamięci. macOS może zapytać, czy Docker może czytać foldery Biurko, Dokumenty i Pobrane: zgódź się na te, które mają być przeskanowane. Jeśli nie chcesz montować całego folderu domowego, zamontuj tylko to, co ma być sprawdzone, na przykład `-v "$HOME/Desktop:/my-laptop/Desktop:ro"`. Resztę opisuje [przewodnik po Dockerze](https://docs.classifyre.com/deployment/docker/).
+
+## 2. Obszar roboczy i pulpit jako pierwsze źródło
+
+Otwórz `http://localhost:3000` i utwórz obszar roboczy. Obszar roboczy to jedna analiza z własnymi źródłami, wykryciami i sprawami, więc nazwij go zgodnie z tym, czego dotyczy.
+
+Potem wskaż mu, gdzie ma szukać. W widoku **Źródła** (Sources) wybierz **Dodaj źródło** (Add Source), a następnie **Zamontowany folder** (Mounted Folder). Prawie wszystko prędzej czy później ląduje na pulpicie, więc zacznij od niego.
+
+![Formularz nowego źródła Mounted Folder w Classifyre o nazwie Desktop, w polu Path wpisywana jest ścieżka /my-laptop/Desktop](/blog/assets/images/classifyre-mounted-folder-source-path.webp)
+
+Najłatwiej pomylić się w ścieżce. Chodzi o ścieżkę **widzianą przez skan**, czyli wewnątrz kontenera, a nie o tę, którą pokazuje Finder. Folder domowy jest zamontowany jako `/my-laptop`, więc twój pulpit to `/my-laptop/Desktop`.
+
+### Ustaw próbkowanie „Wszystko” i zostaw nocny harmonogram
+
+Nowe źródła mają domyślnie próbkowanie **Najnowsze** (Latest) i **losowy harmonogram nocny** (00:00–01:59). Folder na laptopie chcesz sprawdzić od początku do końca, więc przełącz [próbkowanie](https://docs.classifyre.com/sources/sampling/) na **Wszystko** (All), żeby pierwszy skan objął każdy plik w folderze. Niezmienione pliki trafiają potem do cache, więc kolejne skany czytają tylko to, co się zmieniło lub doszło.
+
+Zostaw harmonogram włączony (albo ustaw w cronie porę, o której laptop zwykle nie śpi), żeby nowe zrzuty ekranu i notatki były sprawdzane automatycznie.
+
+### Włącz dwa gotowe detektory
+
+Nie piszesz żadnych reguł. [Gotowe detektory](https://docs.classifyre.com/detectors/pre-built/) są w obrazie. Do tego zadania wystarczą dwa:
+
+- **Sekrety** (Secrets) z włączonymi wszystkimi wzorcami: AWS, GitHub, Stripe, Slack, OpenAI, klucze prywatne, JSON Web Tokens, adresy URL z basic auth, ciągi o wysokiej entropii, słowa kluczowe przy hasłach i około dwudziestu innych.
+- **YARA** do plików, które wyglądają na złośliwe oprogramowanie. Z sekretami nie ma nic wspólnego, ale prawie nic nie kosztuje, a folder Pobrane na laptopie to właśnie miejsce, w którym warto go mieć.
+
+![Detektor Secrets włączony w źródle Classifyre, z zestawem Enterprise Full Sweep i wszystkimi wzorcami, takimi jak aws, github, private key, slack i stripe](/blog/assets/images/classifyre-secrets-detector-enabled-patterns.webp)
+
+Kliknij **Zapisz i skanuj** (Save & Scan). Potem idź na kawę: do pierwszych wyników nie ma nic do roboty.
+
+## 3. Pierwsze wykrycie nie jest w kodzie
+
+Gdy wrócisz, źródło Desktop będzie już po kilku skanach, a na stronie **Wykrycia** (Findings) będzie co czytać. Wykrycia są uporządkowane, więc najważniejsze jest na górze.
+
+![Tabela wykryć w Classifyre: dwanaście sekretów znalezionych na pulpicie, ułożonych od najważniejszego, na pierwszym miejscu klucz dostępu AWS ze zrzutu ekranu](/blog/assets/images/classifyre-findings-leaked-secrets-on-desktop.webp)
+
+Tutaj to **klucz dostępu AWS**. Nie w repozytorium i nie w pliku konfiguracyjnym. Na zrzucie ekranu.
+
+![Szczegóły wykrycia klucza dostępu AWS w Classifyre: zrzut ekranu, na którym go znaleziono, dopasowany klucz i metadane mówiące, że zasób jest obrazem, a tekst odczytał OCR](/blog/assets/images/classifyre-aws-access-key-found-in-screenshot.webp)
+
+Classifyre [czyta tekst z obrazów](https://docs.classifyre.com/sources/content-extraction/), zanim ruszą detektory. Dla przeglądarki plików zrzut ekranu konsoli chmurowej to `Screenshot 2024-03-14 at 09.41.12.png`. Dla detektora sekretów to dwie linie tekstu, a jedna z nich to dane logowania.
+
+To wykrycie zmienia pytanie. Skoro klucz leży na obrazku na pulpicie, najciekawszy nie jest już ten jeden klucz.
+
+Pytanie brzmi: **gdzie jeszcze?**
+
+## 4. Zamień pytanie w obserwację
+
+Stałe pytanie to w Classifyre [obserwacja](https://docs.classifyre.com/investigations/inquiry/) (watch): zapisane zapytanie do twoich wykryć, które przy każdym nowym skanie szuka dalej.
+
+W widoku **Analizy** (Investigations) wybierz **Nowa obserwacja** (New watch). Jako nazwę wpisz samo pytanie, na zrzutach *Where are secrets leaked on my laptop?*, i wybierz detektor **Sekrety**. W źródłach zostaw *Wszystkie źródła* (All sources): właśnie o to chodzi.
+
+![Podgląd nowej obserwacji w Classifyre: dwanaście pasujących teraz wykryć, każde z typem, priorytetem, znalezioną wartością i plikiem, wszystkie z pulpitu](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
+
+Podgląd odpowiada, zanim cokolwiek zapiszesz. Na zainscenizowanym laptopie: dwanaście ujawnionych sekretów na samym pulpicie.
+
+Zapisz obserwację. Od tej chwili odpowiada na nowo po każdym skanie każdego źródła, także tych, których jeszcze nie ma na liście.
+
+## 5. Załóż sprawę, która sama się aktualizuje
+
+Obserwacja potrzebuje miejsca, do którego trafią jej wyniki. Załóż [sprawę](https://docs.classifyre.com/investigations/cases/), podepnij obserwację jako tę, która ją zasila, i włącz **Uzupełniaj tę sprawę na bieżąco** (Keep this case topped up): kolejne skany będą wtedy same dodawać do sprawy nowe odpowiedzi obserwacji.
+
+Potem przewiń do sekcji **Automatyczne porządki** (Automatic clean-up) i włącz dwie reguły:
+
+- **Usuwaj wykrycia, które zniknęły** (Remove findings that disappear). Wykrycie, którego skan już nie znajduje albo którego plik został usunięty, znika ze sprawy.
+- **Usuwaj rozwiązane wykrycia** (Remove resolved findings). Wykrycie oznaczone jako rozwiązane znika ze sprawy.
+
+![Sekcja Automatic clean-up w nowej sprawie Classifyre z włączonymi regułami Remove findings that disappear i Remove resolved findings](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+
+Obie są domyślnie wyłączone i to celowo: sprawa, która sama gubi dowody, to niemiła niespodzianka, chyba że właśnie o to prosisz. Tutaj prosisz. Ta sprawa jest listą zadań, a lista zadań powinna się skracać, gdy praca jest zrobiona. Wszystko, co znika, zostaje zapisane na osi czasu sprawy: które wykrycie i dlaczego.
+
+## 6. Zapisz hipotezę
+
+Każda sprawa otwiera się na swojej tablicy: pliki to kółka, a wykrycia w nich to mniejsze kółka w kolorze swojego priorytetu.
+
+Dodaj hipotezę i zapisz to, co naprawdę podejrzewasz: *Secrets are leaked beyond the Desktop* (ujawnione sekrety są nie tylko na pulpicie). Potem w panelu **Obserwacje** (Watches) dodaj [regułę hipotezy](https://docs.classifyre.com/investigations/cases/hypothesis-rules/): wszystko, co znajdzie ta obserwacja, trafia do tej hipotezy jako dowód, który ją **wspiera**.
+
+![Tablica sprawy w Classifyre: hipoteza „Secrets are leaked beyond the Desktop” połączona zielonymi liniami wsparcia z dwunastoma wykryciami w jedenastu plikach, a obok panel Watches z regułą, która wiąże wszystkie odpowiedzi obserwacji z hipotezą](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+
+Nikt niczego nie przeciąga. Każda odpowiedź obserwacji zostaje powiązana z hipotezą w chwili, gdy się pojawia, i ląduje obok niej na tablicy.
+
+Żeby sprawdzić hipotezę, daj jej szansę okazać się fałszywą. Dodaj trzy kolejne źródła typu Zamontowany folder: `/my-laptop/Documents`, `/my-laptop/Downloads` i folder, w którym trzymasz projekty, z tymi samymi dwoma detektorami. Potem zostaw włączony laptop i idź spać.
+
+## 7. Następnego ranka
+
+Nikt nie dotykał tablicy, a jednak urosła. Na zainscenizowanym laptopie: 38 plików i 47 wykryć, wszystkie już powiązane z hipotezą.
+
+![Tablica sprawy w Classifyre następnego ranka: 38 plików i 47 wykryć w czterech grupach z etykietami Desktop, Documents, Downloads i Projects, wszystkie powiązane z jedną hipotezą](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+
+Etykiety folderów na ilustracji dodaliśmy na potrzeby artykułu. Tablica umieszcza nowe dowody na prawo od hipotezy, w kolejności, w jakiej przychodzą. Znalazła to, co leży na każdym laptopie używanym do pracy:
+
+| Gdzie | Co |
+| --- | --- |
+| Stary projekt infrastrukturalny | Dwa klucze dostępu AWS w pliku `credentials` |
+| Plik `.env` porzuconego projektu | Hasło do bazy danych, klucz Stripe, token OpenAI |
+| Notatka w Dokumentach | Login do portalu dentysty, kod do blokady rowerowej |
+| Pobrane | Klucz konta serwisowego, `credentials.csv` wyeksportowany raz i nigdy nieusunięty |
+
+![Zbliżenie na tablicę sprawy w Classifyre: plik budget-bot/.env z trzema wykryciami: hasłem do bazy danych znalezionym po słowie kluczowym, kluczem dostępu Stripe i tokenem OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+
+Hipoteza się broni. Co ważniejsze, dokładnie wiesz, gdzie co leży: który plik, która linia, jaki rodzaj sekretu i jak poważna to sprawa.
+
+## 8. Posprzątaj i patrz, jak tablica się kurczy
+
+Następna część należy do ciebie i żadne narzędzie nie powinno cię w niej wyręczać.
+
+1. **Wymień klucze.** Klucz, który dwa lata leżał w pliku, trzeba uznać za przejęty, bo nie udowodnisz, że nie jest. Utwórz nowy, usuń stary.
+2. **Usuń pliki**, których już nie potrzebujesz: zrzut ekranu, wyeksportowany CSV, `.env` projektu, do którego nigdy nie wrócisz.
+3. **Przenieś hasła** tam, gdzie ich miejsce. Do menedżera haseł, a nie do pliku tekstowego.
+
+Potem nie rób nic. Następny skan zauważy, że plików już nie ma, wykrycia zostaną rozwiązane, a sprawa, która zgodnie z twoim ustawieniem pozbywa się rozwiązanych wykryć, usunie je z tablicy.
+
+Obserwacja działa dalej. Gdy kilka tygodni później w folderze Pobrane wyląduje nowy plik z danymi logowania, nie będzie czekać, aż przypomnisz sobie o tym wszystkim:
+
+![Tablica sprawy w Classifyre po porządkach: jedna hipoteza i jeden nowy plik, aws-cli-setup.txt, z nowym wykryciem klucza dostępu AWS, które obserwacja dodała sama](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+
+## Czego to nie robi
+
+Taki poradnik jest coś wart tylko wtedy, gdy uczciwie mówi o swoich granicach.
+
+- **Nie wymienia kluczy i nie usuwa plików.** Tylko do odczytu znaczy tylko do odczytu. Narzędzie ma znajdować, a decyzja należy do ciebie.
+- **Znajduje to, co widzą jego wzorce.** Klucz do chmury ma rozpoznawalny kształt. Czterocyfrowy kod w osobnej linii go nie ma. Zostanie znaleziony, gdy linia mówi, czym jest (`password:`, `secret=`), albo gdy dodasz [własny detektor](https://docs.classifyre.com/detectors/custom-detectors/) dla swoich formatów.
+- **Wykrycie to nie wyrok.** Ciągi o wysokiej entropii to czasem zwykłe sumy kontrolne. Po to jest przegląd na tablicy.
+- **Skanuje, gdy laptop nie śpi.** Uśpiony laptop wstrzymuje Dockera, a razem z nim skany.
+
+## Zacznij od pulpitu
+
+Jedno polecenie na własnym komputerze:
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+A gdy jeden laptop to za mało i przychodzi kolej na dysk współdzielony zespołu, serwer plików czy buckety, do których nikt nie zaglądał od migracji, ten sam Classifyre działa na klastrze, z tymi samymi źródłami, detektorami, obserwacjami i sprawami.
+
+<Button asChild size="lg">
+  <a href="/pl/get/">Uruchom Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/leaked-secrets-on-your-laptop"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

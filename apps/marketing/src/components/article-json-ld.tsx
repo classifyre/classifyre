@@ -1,3 +1,4 @@
+import { LOCALE_INFO, stripLocalePrefix } from "@site/src/lib/locale";
 import Head from "@docusaurus/Head";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useBlogPost } from "@docusaurus/plugin-content-blog/client";
@@ -60,7 +61,7 @@ export function ArticleJsonLd({
   const articleUrl = `${siteUrl}${path.replace(/\/?$/, "/")}`;
   const articleImage = image ?? frontMatter.image;
   const modified = dateModified ?? datePublished;
-  const inLanguage = path.startsWith("/de/") ? "de-DE" : "en-US";
+  const inLanguage = LOCALE_INFO[stripLocalePrefix(path).locale].tag;
 
   const schema = {
     "@context": "https://schema.org",

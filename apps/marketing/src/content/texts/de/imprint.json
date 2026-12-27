@@ -1,0 +1,21 @@
+{
+  "title": "Impressum",
+  "lede": "Wer hinter den Classifyre-Websites steht. Offenlegung gemäß § 25 Abs. 5 Mediengesetz.",
+  "rows": {
+    "0": {
+      "0": "Medieninhaber",
+      "1": "Michael Bender"
+    },
+    "1": {
+      "0": "Unternehmensgegenstand",
+      "1": "Entwicklung und Betreuung von Open-Source-Software für Data Governance"
+    },
+    "2": {
+      "0": "Land",
+      "1": "Österreich"
+    }
+  },
+  "contact": "Kontakt",
+  "license": "Classifyre steht unter der Apache-2.0-Lizenz.",
+  "privacy": "Datenschutzerklärung"
+}

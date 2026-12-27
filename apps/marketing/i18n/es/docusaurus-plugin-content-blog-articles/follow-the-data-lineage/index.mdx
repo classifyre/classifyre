@@ -1,0 +1,276 @@
+---
+slug: /follow-the-data-lineage
+title: "Sigue el dato: qué es el linaje y cómo se lee"
+description: El linaje de datos, explicado con palabras sencillas. Por qué casi todos los grafos de linaje son ilegibles, qué significa que los datos fluyan, cómo funciona el linaje de columnas, cuánto fiarse de una flecha, cómo pasa el linaje de un sistema a otro y una columna real seguida desde un data warehouse hasta su base de datos.
+date: 2026-10-30T00:00:00.000Z
+tags:
+  - linaje-de-datos
+  - linaje-de-columnas
+  - gobierno-del-dato
+  - privacidad
+  - investigaciones
+  - conceptos
+image: /blog/assets/images/follow-the-data-lineage-thumbnail.jpg
+keywords:
+  - qué es el linaje de datos
+  - linaje de datos a nivel de columna
+  - linaje de tablas y linaje de columnas
+  - análisis de impacto
+  - data lineage upstream y downstream
+  - clave foránea y linaje
+  - procedencia de los datos
+  - linaje entre sistemas
+  - linaje foreign catalog Databricks
+  - rastrear datos sensibles
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "De dónde ha salido un valor y qué se rompe si lo cambias. Cinco tipos de relación, el linaje de columnas con palabras sencillas y una columna real seguida de un sistema a otro."
+  twitterDescription: "Por qué los grafos de linaje acaban siendo una maraña, qué aporta el linaje de columnas y cómo distinguir una flecha fiable de una que no lo es."
+  tags: ["linaje de datos", "linaje de columnas", "gobierno del dato", "privacidad"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/follow-the-data-lineage.jpg"
+  eyebrow="Conceptos"
+  title="Sigue el dato: qué es el linaje y cómo se lee"
+  description="De dónde ha salido un valor, qué se rompe si lo cambias y cómo distinguir una flecha fiable de una que no lo es."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Sigue el dato: qué es el linaje y cómo se lee"
+  description="El linaje de datos, explicado con palabras sencillas. Por qué casi todos los grafos de linaje son ilegibles, qué significa que los datos fluyan, cómo funciona el linaje de columnas, cuánto fiarse de una flecha, cómo pasa el linaje de un sistema a otro y una columna real seguida desde un data warehouse hasta su base de datos."
+  path="/es/blog/articles/follow-the-data-lineage"
+  datePublished="2026-10-30T00:00:00.000Z"
+  dateModified="2026-10-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  about={[
+    "Linaje de datos",
+    "Linaje de columnas",
+    "Análisis de impacto",
+    "Procedencia de los datos",
+    "Privacidad",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Sigue el dato: qué es el linaje y cómo se lee"
+  path="/es/blog/articles/follow-the-data-lineage/"
+  tags={["linaje-de-datos", "linaje-de-columnas", "privacidad", "conceptos"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/Z_mOCAxN4qg"
+  title="Follow the data: what lineage is and how to read it"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Un martes te escribe un socio. El archivo que le mandas todas las semanas lleva los números de cuenta de tus clientes.
+
+Necesitas dos respuestas hoy mismo. ¿De dónde ha salido esa columna? ¿Y qué se rompe si la quitas? En la sala no lo sabe nadie. El archivo sale de una tabla, que sale de una vista, que sale de una base de datos de otro equipo, a tres equipos de distancia.
+
+Esas dos preguntas tienen un solo nombre: linaje.
+
+![La nota de un socio y la exportación semanal sobre una mesa negra, con la columna iban marcada en verde lima y dos sellos: «where from» y «what breaks»](/blog/assets/images/lineage-two-questions.webp)
+
+<Alert>
+  <AlertTitle>Qué es inventado y qué es real</AlertTitle>
+  <AlertDescription>
+    Las personas, los datos bancarios y las cifras son inventados. Las bases de datos, los escaneos y el linaje son reales: tres sistemas en marcha en un espacio de trabajo de pruebas público, el 30 de octubre de 2026. Las pantallas son de ese espacio de trabajo, salvo la de la flecha que espera, que se tomó en una copia de pruebas antes de que se enlazara. Los diagramas son nuestros, de un cortometraje que hicimos para acompañar este artículo.
+  </AlertDescription>
+</Alert>
+
+## Aguas arriba y aguas abajo
+
+El linaje es el registro de dónde han salido los valores. Piensa en un río: aguas arriba (*upstream*) está el lugar del que viene el agua; aguas abajo (*downstream*), todo aquello a lo que llega.
+
+Un buen grafo respeta una regla: las flechas apuntan en el sentido en que se mueven los datos, así que el origen queda a la izquierda y lo derivado, a la derecha. Si caminas hacia el origen, averiguas de dónde ha salido algo. Si caminas en el otro sentido, averiguas qué se rompe si cambia.
+
+## Por qué los grafos de linaje acaban siendo una maraña
+
+Porque todo se reduce a un único tipo de relación. Un adjunto, una clave foránea, un archivo duplicado y una tabla construida a partir de otra son cuatro cosas distintas, y solo una de ellas responde a *¿qué se rompe?*
+
+![Una maraña de cables en la calle junto a cuatro tarjetas: un adjunto, una clave foránea, un archivo duplicado y una tabla construida a partir de otra, la única en verde lima](/blog/assets/images/lineage-one-kind-of-link.webp)
+
+Así que hazle una sola pregunta a cada relación: ¿se han movido valores?
+
+| Clase | Significa | Ejemplo | ¿Es un paso del camino? |
+|---|---|---|---|
+| **Linaje** (flujo) | Los valores de uno han salido del otro | Una vista sobre sus tablas | Sí. Esto es el grafo de linaje |
+| **Contiene** | Uno es parte del otro | Un gráfico en un panel | No. Sirve para plegar el dibujo |
+| **Es el mismo que** | Una sola cosa real, vista dos veces | Un archivo en dos buckets | No. Fusiona dos nodos |
+| **Hace referencia a** | Uno apunta al otro | Una clave foránea | No. Es un indicio que no transporta nada |
+| **Usado por** | Alguien lo ha tocado | Quién abrió un archivo | No. Es un peso, no un camino |
+
+La que sorprende es la clave foránea. Es un buen indicio de por dónde puede ir el linaje, pero no se ha movido ningún dato, así que nunca es un paso. Todo aquello de lo que un sistema no está seguro va al mismo sitio: una relación que no transporta nada. Así es como un grafo sigue siendo legible. Las [cinco clases](https://docs.classifyre.com/sources/lineage/#not-every-connection-is-lineage) están en la documentación, con lo que significa cada una al recorrer el grafo.
+
+![Cinco tarjetas sobre una mesa bajo la pregunta «did values move»: solo la de linaje está en verde lima](/blog/assets/images/lineage-five-classes.webp)
+
+## Qué tipo de movimiento
+
+Dentro del flujo, el tipo de movimiento te dice qué puedes esperar al otro lado.
+
+- **Copia de.** Los mismos valores, en otro sitio. Si el origen es sensible, la copia también.
+- **Vista de.** Una consulta guardada. No contiene nada propio, así que un cambio en lo que hay debajo le llega al instante.
+- **Derivado.** Hay lógica de verdad por medio. Los valores pueden sobrevivir o no, así que hay que mirar más de cerca.
+- **Escrito por.** Lo ha generado un proceso.
+- **Exportado a, enviado a.** Ha salido del sistema. Aquí es donde una cuestión de privacidad deja de ser interna.
+
+![Seis tipos de movimiento a lo largo de una flecha, con una línea discontinua antes de «exported to» y «sent to»: a partir de esa línea ya no es interno](/blog/assets/images/lineage-kinds-of-move.webp)
+
+## Linaje de columnas
+
+El linaje de tablas dice que una vista se construye a partir de dos tablas. Es verdad, y no basta para tomar una decisión. Antes de eliminar una columna necesitas saber si *esa* columna alimenta algo.
+
+El linaje de columnas registra, para cada columna de salida, qué la ha alimentado y todas las funciones del camino. Se lee como una frase: `customer` es `name`, pasado por `LOWER`. `income` es `amount`, pasado por un `CASE` y después por un `SUM`.
+
+Las funciones son la parte útil, porque te dicen si lo sensible ha sobrevivido al viaje. Un nombre en minúsculas sigue siendo un nombre. Una suma de muchas filas ya no contiene el importe de una persona, salvo que en el grupo haya una sola. Por eso cada correspondencia dice una de tres cosas: copiado tal cual, transformado o agregado.
+
+![El mismo diagrama con las tres opciones al lado, copiado tal cual, transformado y agregado, y un sello: «did the sensitive thing survive?»](/blog/assets/images/column-lineage-did-it-survive.webp)
+
+## Dónde y por qué
+
+Aquí ayuda una idea que ya tiene sus años. En 2001, unos investigadores de bases de datos dividieron en dos la pregunta de dónde han salido los datos.
+
+- **Dónde** es el lugar del que se copió un valor.
+- **Por qué** son los datos que han hecho que esa fila aparezca.
+
+![Un libro de cuentas antiguo, el año 2001 y dos tarjetas: «where», el lugar del que se copió este valor, y «why», los datos que han hecho que aparezca esta fila](/blog/assets/images/lineage-where-and-why.webp)
+
+Fíjate en un filtro. Un `WHERE country <> 'CH'` no alimenta ninguna columna de salida y, sin embargo, decide quién está en el resultado. Lo mismo ocurre con la clave de un join. Si las dibujaras como flechas hacia las columnas, parecería que cada columna depende de todo. Por eso van aparte, en otra lista: las columnas que han decidido qué filas salen.
+
+Si sigues un valor, puedes saltarte esa lista. Si vas a eliminar una columna, no: quita la columna del filtro y la vista se rompe.
+
+![El diagrama con un recuadro alrededor de country, que no tiene flecha; una hoja con las columnas que han decidido qué filas salen, y dos sellos: si sigues un valor, sáltatela; si eliminas una columna, léela](/blog/assets/images/lineage-columns-that-shaped-the-rows.webp)
+
+## Cómo lo sabe una herramienta
+
+La mayoría de las bases de datos dicen de qué tablas depende una vista, pero no de qué columnas. Así que la herramienta lee el SQL de la propia vista y sigue hacia atrás cada columna de salida: por las expresiones de tabla comunes (CTE), por cada rama de un `UNION`, por las vistas construidas sobre otras vistas.
+
+Algunas plataformas informan de las columnas desde su propio catálogo. Nombran las columnas, pero no las funciones que hay entre ellas, de modo que cada método es bueno en una cosa.
+
+![Dos tarjetas: el SQL nombra las columnas y las funciones; el catálogo nombra las columnas y no dice nada de las funciones](/blog/assets/images/lineage-sql-and-catalog.webp)
+
+Y a veces la respuesta honrada es ninguna. `SELECT *` no nombra columnas. Una columna sin prefijo en un join podría ser de cualquiera de las dos tablas. Si falta una respuesta, vas y lo miras. Si la respuesta es errónea pero suena segura, te vas directo a producción.
+
+![Dos consultas: un SELECT con asterisco, con el sello «no columns named», y un amount sin prefijo en un join, con el sello «which table?». Debajo: «no answer beats a wrong one»](/blog/assets/images/lineage-no-answer-beats-a-wrong-one.webp)
+
+En [Linaje a nivel de columna](https://docs.classifyre.com/sources/lineage/column-level/) están todos los casos, y también cómo leer el panel fila a fila.
+
+## Cuánto fiarse de una flecha
+
+No todas las flechas son igual de seguras, así que cada una debe decir cómo se ha sabido.
+
+![Cinco formas de conocer una flecha, desde la observada en ejecución hasta la manual, con el SQL guardado al lado](/blog/assets/images/lineage-how-was-it-known.webp)
+
+Cuando una flecha sale del SQL, guarda el SQL a su lado: así puedes leer de dónde viene en lugar de fiarte de una etiqueta.
+
+## De un sistema a otro
+
+El linaje más valioso cruza una frontera: dos sistemas y dos escaneos, a veces con meses de diferencia. El truco está en el nombre. No en un ID del escaneo, sino en cómo llama la propia plataforma al objeto: host, base de datos, esquema, tabla. Dos escáneres que nunca se han visto escriben la misma cadena.
+
+![Dos hojas, una de marzo y otra de octubre, con la misma dirección para una tabla y etiquetas para el host, la base de datos, el esquema y la tabla](/blog/assets/images/lineage-same-name.webp)
+
+Así, un escaneo puede señalar una tabla que todavía no ha escaneado nadie. La flecha se guarda y termina en un nodo dibujado solo con el contorno: un nombre sin nada dentro. Eso ya es un descubrimiento, porque te enseña adónde van tus datos sin que nadie los vigile.
+
+![Un nodo de línea discontinua llamado customers, aún sin escanear, con una flecha hacia una tabla del data warehouse y un sello: «where your data goes that you are not watching»](/blog/assets/images/lineage-arrow-waits.webp)
+
+Cuando más adelante conectas ese sistema, las dos mitades se reconocen. El linaje se completa solo, hacia atrás en el tiempo. Aquí se ve cómo ocurre de verdad, en una prueba que hicimos antes de añadir un esquema al escaneo e inmediatamente después:
+
+![El lienzo antes: vendor_feed, en Postgres, como nodo de línea discontinua, sin nada que abrir, y una flecha con la etiqueta «derived» hacia supplier_costs](/blog/assets/images/classifyre-lineage-waiting.webp)
+
+![El lienzo después de escanear el esquema: la misma flecha, ahora desde el activo real lab_ext.vendor_feed](/blog/assets/images/classifyre-lineage-bound.webp)
+
+El nombre incluye el host y el puerto, así que los dos escáneres tienen que llegar a la base de datos de la misma manera. A nosotros casi se nos escapa: una conexión usaba un pooler en el puerto 6543 y la otra, el puerto 5432. Las dos habrían dado dos nombres a la misma tabla y la flecha no se habría unido nunca. Se arregló apuntando ambas al mismo puerto.
+
+## Otra utilidad: los duplicados
+
+Dos tablas parecen casi idénticas. La cuestión no es cuánto se parecen, sino por qué.
+
+![Tres filas con dos tablas cada una: si las une un camino, tienen un origen común y la prioridad es baja; si no hay camino, salta la alarma; si no se conoce un lado, hay que juzgar los valores](/blog/assets/images/lineage-duplicates-verdicts.webp)
+
+El contenido y el linaje proceden de evidencias distintas, y por eso juntarlos te dice algo. En la documentación se explica [cómo aclara el linaje un duplicado](https://docs.classifyre.com/sources/lineage/#lineage-as-evidence-for-duplicates).
+
+## Una columna real
+
+Volvamos al archivo. Este es un [espacio de trabajo de pruebas](https://showcase.classifyre.com/all-sources-test/sources/) con tres sistemas reales: [Postgres](https://showcase.classifyre.com/all-sources-test/sources/6fb22b2a-6c2a-4964-b6d3-36138c448666/), [MySQL](https://showcase.classifyre.com/all-sources-test/sources/cc0accc8-3f10-43c1-94b2-582633add046/) y un [data warehouse de Databricks](https://showcase.classifyre.com/all-sources-test/sources/97b0b309-28f7-41d4-8687-71de2dd4d2fe/). Todo lo que viene a continuación está abierto: puedes recorrerlo por tu cuenta.
+
+La [exportación](https://showcase.classifyre.com/all-sources-test/assets/1df5dabc-468c-488c-8fce-9e22a38ab48a/?tab=connections) lleva cinco números de cuenta, y cada uno aparece en diez tablas, repartidas entre dos sistemas.
+
+Diez sospechosas. La más evidente es una lista de contactos del CRM. Buscar el valor no resuelve nada, porque es el mismo en las diez. El linaje, sí.
+
+Sube hacia el origen. La exportación lee un extracto, el extracto lee una tabla de staging y ahí el camino sale del data warehouse. Este lee la base de datos a través de un [foreign catalog](https://docs.classifyre.com/sources/databricks/#lineage) y deja constancia de la lectura, y dos escaneos que nunca se han visto han escrito el mismo nombre.
+
+![El lienzo de linaje recorrido hacia el origen desde la exportación: el data warehouse a la derecha, Postgres en el centro y MySQL a la izquierda, con cada nodo etiquetado con su fuente](/blog/assets/images/classifyre-lineage-three-systems.webp)
+
+Elige una sola columna. El IBAN viene de [`customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections), en tres pasos, y no de la [lista del CRM](https://showcase.classifyre.com/all-sources-test/assets/94993165-a6e0-4872-ae5a-17af1ca6547a/?tab=connections). Esa idea queda descartada.
+
+![El panel de linaje de columnas para iban: tres filas, hacia atrás por partner_statement y staged.customers hasta postgres.lab_core.customers](/blog/assets/images/classifyre-column-three-steps.webp)
+
+`value_band` va más lejos: cinco pasos, al otro lado de la frontera, a través de dos vistas de Postgres, hasta cantidad por precio. Lee las filas. Dentro del data warehouse dicen *catalog, 95%, mapped*: conoce la relación, no la lógica. Dentro de Postgres dicen *SQL parsed, 80%*, con las funciones.
+
+![El panel de linaje de columnas para value_band: cinco filas, tres con «catalog 95% mapped» y dos con «SQL parsed 80%», con SUM, CAST y la multiplicación](/blog/assets/images/classifyre-column-five-steps.webp)
+
+Ahora baja desde [esa tabla de staging](https://showcase.classifyre.com/all-sources-test/assets/ebd69191-1f6b-4bc9-924e-ab0e2ce7f28d/?tab=connections). Un extracto, una exportación y nada más. El arreglo es una columna en un `SELECT`.
+
+![El lienzo recorrido hacia los derivados desde staged.customers: un extracto, una exportación y nada más](/blog/assets/images/classifyre-lineage-downstream.webp)
+
+Hay una flecha de la que no informó nadie. Un proceso nocturno copia los gestores de cuentas de [MySQL](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) a [Postgres](https://showcase.classifyre.com/all-sources-test/assets/8bed4d9b-c39a-486b-b0fd-faa723d75884/?tab=connections), y ninguna de las dos bases de datos lo sabe. Así que está [dibujada a mano](https://docs.classifyre.com/how-it-works/explore/), en ámbar, para que nadie la confunda con algo que haya dicho una plataforma.
+
+![El mismo lienzo más de cerca: una flecha ámbar de lab_hr.employees, en MySQL, a account_managers, en Postgres, con la etiqueta «nightly copy»](/blog/assets/images/classifyre-hand-drawn-link.webp)
+
+Un camino, tres tipos de evidencia. El [caso](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) guarda las conclusiones: la idea del CRM, refutada; `customers`, respaldada; el arreglo, dimensionado.
+
+![El tablero del caso: la hipótesis del CRM, refutada, en rojo; la hipótesis de customers y el tamaño del arreglo, respaldados, en verde; y la relación ámbar en la parte inferior](/blog/assets/images/classifyre-lineage-case-board.webp)
+
+## Lo que no te va a decir
+
+- **Solo sabe lo que dice una plataforma.** Los procedimientos almacenados, los triggers y los procesos externos no dejan flecha, salvo que alguien la declare.
+- **Dice cómo pueden fluir los datos, no que haya fluido una fila concreta.** Una flecha habla de la estructura.
+- **Los nombres tienen que coincidir.** Si llegas a una misma base de datos con dos nombres de host, las mitades no se encuentran nunca.
+
+Que falte una flecha significa que nadie ha informado de ella. No significa que no se haya movido nada.
+
+![Tres sellos: procedimientos, triggers y procesos externos; cómo puede fluir, no qué fila lo hizo; dos nombres de host, dos tablas. Debajo: «no arrow is not no movement»](/blog/assets/images/lineage-what-it-will-not-say.webp)
+
+Si sabes cómo se mueven los datos y ningún sistema lo va a decir, un [conector personalizado](https://docs.classifyre.com/sources/custom-connectors/) puede declararlo, con el detalle de las columnas incluido.
+
+Hazle las dos preguntas a una columna, no a una tabla, y comprueba cómo se supo de cada flecha.
+
+## Ábrelo tú
+
+Todo lo que aparece en el caso está en vivo en el [espacio de trabajo all-sources-test](https://showcase.classifyre.com/all-sources-test/sources/).
+
+| Empieza por aquí | En qué fijarte |
+|---|---|
+| [`partner_export`](https://showcase.classifyre.com/all-sources-test/assets/1df5dabc-468c-488c-8fce-9e22a38ab48a/?tab=connections) | Pestaña Connections, View, Upstream, ∞: el camino completo. Elige `value_band` en el panel de columnas |
+| [`lab_core.customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections) | Recórrelo hacia los derivados: todo lo que la lee, en los dos sistemas |
+| [`lab_hr.employees`](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) | La flecha dibujada a mano que sale de MySQL |
+| [`supplier_costs`](https://showcase.classifyre.com/all-sources-test/assets/43c1a59c-44c7-4d04-86a7-c135fab634f4/?tab=connections) | La flecha que esperó a un esquema y se enlazó sola |
+| [El caso](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | Las hipótesis, las conclusiones y la evidencia |
+
+La guía completa está en la documentación: [Linaje y relaciones](https://docs.classifyre.com/sources/lineage/), [Linaje a nivel de columna](https://docs.classifyre.com/sources/lineage/column-level/) y las páginas de las fuentes [Databricks](https://docs.classifyre.com/sources/databricks/), [PostgreSQL](https://docs.classifyre.com/sources/postgresql/) y [MySQL](https://docs.classifyre.com/sources/mysql/). De los casos trata [Relaciones en el tablero](https://docs.classifyre.com/investigations/cases/links/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/follow-the-data-lineage"
+  heading="Más del blog"
+/>

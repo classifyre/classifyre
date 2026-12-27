@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "product": "Producto",
+    "get": "Instalación",
+    "sources": "Fuentes",
+    "support": "Soporte",
+    "blog": "Blog",
+    "overview": "Todas las publicaciones",
+    "articles": "Artículos",
+    "cases": "Casos",
+    "documentation": "Documentación",
+    "getCta": "Instalar",
+    "showcase": "Demo en vivo",
+    "githubLabel": "Classifyre en GitHub"
+  },
+  "footer": {
+    "tagline": "Gobierno del dato soberano",
+    "blurb": "Gobierno del dato soberano, de principio a fin, para los sistemas que ya tienes. Conecta tus fuentes, clasifica los datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y da a tus equipos acceso en vivo con SQL, Power BI y Excel. Cada lectura de una tabla con SQL queda registrada.",
+    "navHeading": "Navegación",
+    "navHome": "Inicio",
+    "navAbout": "Quiénes somos",
+    "navGet": "Instalación",
+    "navSources": "Fuentes",
+    "navSupport": "Soporte y adaptación",
+    "navBlog": "Blog",
+    "navDocumentation": "Documentación",
+    "navShowcase": "Demo en vivo",
+    "navGithub": "GitHub",
+    "legalHeading": "Aviso legal y contacto",
+    "security": "Seguridad",
+    "privacy": "Política de privacidad y cookies",
+    "imprint": "Aviso legal",
+    "releaseNotes": "Notas de la versión",
+    "cookieSettings": "Configuración de cookies",
+    "contact": "Contacto",
+    "madeIn": "Desarrollado en Austria",
+    "baselineTagline": "Desarrollado en Austria · Apache-2.0 · En uso en todo el mundo",
+    "topicsHeading": "Gobierno y comparativas"
+  },
+  "cookie": {
+    "message": "Usamos cookies de análisis para saber qué páginas se leen, y para nada más. Sin anuncios, sin perfiles y sin vender datos. Si las rechazas, el sitio funciona exactamente igual.",
+    "policyLabel": "Política de privacidad y cookies",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "regionLabel": "Cookies",
+    "ariaLabel": "Consentimiento de cookies"
+  },
+  "blog": {
+    "caseFile": "Caso",
+    "article": "Blog",
+    "openCaseFile": "Abrir el caso",
+    "readArticle": "Leer el artículo",
+    "backToOverview": "Volver a todas las publicaciones"
+  },
+  "catalog": {
+    "heading": "Catálogo de fuentes",
+    "subheading": "Elige un conector por categoría",
+    "matches": "Resultados",
+    "sources": "Fuentes",
+    "searchPlaceholder": "Busca fuentes, categorías o funciones",
+    "clear": "Limpiar",
+    "queryable": "Consulta con SQL",
+    "queryableHint": "Classifyre escanea esta fuente y permite consultarla con SQL: con máscaras, control de acceso y registro.",
+    "scanOnly": "Solo escaneo",
+    "scanOnlyHint": "Classifyre escanea esta fuente. Todavía no se puede consultar con SQL.",
+    "emptyTitle": "No se han encontrado fuentes",
+    "emptyDescription": "Prueba con otra palabra, como SQL, BI, web o chat."
+  },
+  "docker": {
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyCommand": "Copiar comando",
+    "notes": [
+      "la aplicación, la API y esta documentación",
+      "conexiones SQL para Power BI, Excel y psql (no 5432: lo ocupa el PostgreSQL del propio contenedor)",
+      "Postgres lo necesita; el valor predeterminado es demasiado bajo",
+      "tus datos",
+      "logs de escaneo + clave de las credenciales",
+      "se conserva al actualizar"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Cambiar tema"
+  },
+  "liveCase": {
+    "ariaLabel": "Abrir el espacio de trabajo {{caseName}} en la demo en vivo de Classifyre (se abre en otra pestaña)",
+    "liveNamespace": "Espacio de trabajo de la demo en vivo · en pausa y de solo lectura, sin registro",
+    "inspect": "Abrir {{caseName}} en vivo",
+    "open": "Abrir espacio de trabajo",
+    "openLive": "Abrir espacio de trabajo en vivo",
+    "requestLabel": "Espacio de trabajo a petición",
+    "requestTitle": "Pídenos acceso a {{caseName}}",
+    "requestAction": "Escríbenos",
+    "requestPill": "Solicitar acceso",
+    "requestAriaLabel": "Solicitar acceso a {{caseName}}: escribe a contact@classifyre.com"
+  },
+  "evidence": {
+    "ariaLabel": "El proceso de Classifyre: las fuentes se convierten en activos, los detectores generan hallazgos, los hallazgos alimentan seguimientos y duplicados, y ambos confluyen en casos. Autopilot se encarga de la mitad dedicada a la investigación",
+    "autopilotSide": "AQUÍ TRABAJA AUTOPILOT",
+    "nodes": {
+      "sources": {
+        "label": "FUENTES",
+        "sub": "bases de datos · archivos · SaaS"
+      },
+      "assets": {
+        "label": "ACTIVOS",
+        "sub": "elementos + metadatos"
+      },
+      "detectors": {
+        "label": "DETECTORES",
+        "sub": "incluidos + propios"
+      },
+      "findings": {
+        "label": "HALLAZGOS",
+        "sub": "por importancia"
+      },
+      "inquiries": {
+        "label": "SEGUIMIENTOS",
+        "sub": "preguntas permanentes"
+      },
+      "duplicates": {
+        "label": "DUPLICADOS",
+        "sub": "tras cada escaneo"
+      },
+      "cases": {
+        "label": "CASOS",
+        "sub": "evidencias + hipótesis"
+      }
+    }
+  },
+  "matchWeight": {
+    "title": "Peso de la coincidencia",
+    "perfect": "Coincidencia perfecta = 1,00",
+    "barsPrefix": "las barras de abajo suman ",
+    "weight": "peso",
+    "footerA": "A la izquierda de la línea está la evidencia ",
+    "footerEm": "en contra",
+    "footerB": ": una dirección y un teléfono que un activo tiene y el otro no. Cuenta dentro de la suma; no se deja fuera."
+  },
+  "share": {
+    "share": "Compartir",
+    "shareThis": "Compartir este caso",
+    "filedUnder": "Archivado en",
+    "x": "Compartir en X",
+    "linkedIn": "Compartir en LinkedIn",
+    "email": "Compartir por correo",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado"
+  },
+  "chrome": {
+    "tocTitle": "En esta página",
+    "backToTop": "Volver arriba",
+    "language": "Idioma"
+  },
+  "site": {
+    "title": "Classifyre – Plataforma soberana de gobierno del dato",
+    "description": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "websiteDescription": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "blogDescription": "Novedades del producto, arquitectura para el gobierno del dato, guías de despliegue y artículos sobre detectores de Classifyre.",
+    "orgDescription": "Classifyre desarrolla una plataforma soberana de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y todo el mundo."
+  },
+  "findingTags": [
+    "correo filtrado",
+    "tarjeta de crédito",
+    "saldo no válido",
+    "secreto expuesto",
+    "dirección errónea",
+    "credencial filtrada",
+    "insolvencia",
+    "factura impagada",
+    "contrato vencido",
+    "entidad sancionada",
+    "exportación obsoleta",
+    "cuenta huérfana",
+    "falta consentimiento",
+    "proveedor duplicado"
+  ],
+  "closingBoard": {
+    "exhibitA": "Enmascarado por defecto",
+    "confirmed": "Cada lectura con SQL, registrada"
+  },
+  "caseGraph": {
+    "ariaLabel": "Grafo del caso 42, una filtración de documentos clasificados por correo: las hipótesis sobre el remitente y el impacto, unidas a hallazgos de correo, identidad, marca de clasificación y duplicados, con un vínculo creado por un analista y la autoría de Autopilot",
+    "analystLink": "VÍNCULO DEL ANALISTA",
+    "duplicateMatch": "DUPLICADO · ARCHIVO ENVIADO = ARCHIVO INTERNO",
+    "caseOpen": "CASO N.º 42 · ABIERTO",
+    "caseTitle": "Documentos clasificados filtrados",
+    "hypothesis1": "HIPÓTESIS 1",
+    "hypothesis1Text": "Remitente localizado: A. Novak",
+    "hypothesis2": "HIPÓTESIS 2",
+    "hypothesis2Text": "214 registros expuestos",
+    "autopilot": "POR AUTOPILOT"
+  },
+  "governanceTags": [
+    "grupo: ventas norte",
+    "grupos de entra id sincronizados",
+    "filtro de filas: norte",
+    "finanzas: en claro hasta 30/6",
+    "analistas: 90 días",
+    "iban detectado 0,99",
+    "n.º de identidad detectado",
+    "columna enmascarada",
+    "secreto oculto",
+    "propietario: finanzas",
+    "data steward asignado",
+    "producto de datos compartido",
+    "pedidos + clientes",
+    "máscaras heredadas",
+    "power bi por odbc",
+    "excel conectado",
+    "lectura por mcp registrada",
+    "lectura registrada"
+  ]
+}

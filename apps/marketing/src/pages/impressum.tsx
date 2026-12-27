@@ -1,3 +1,5 @@
+import { getSite } from "@site/src/content/site";
+import { siteLocale } from "@site/src/lib/locale";
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
@@ -6,21 +8,16 @@ import { ImprintPage } from "@site/src/components/imprint";
 
 export default function ImpressumRoute() {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
-  const de = locale === "de";
+  const locale = siteLocale(i18n.currentLocale);
 
-  const title = de ? "Impressum | Classifyre" : "Legal Notice | Classifyre";
-  const description = de
-    ? "Impressum der Classifyre-Websites: Medieninhaber und Unternehmensgegenstand gemäß § 25 Mediengesetz."
-    : "Legal notice of the Classifyre websites: media owner and business purpose, as required by § 25 of the Austrian Media Act.";
+  const { title, description } = getSite(locale).pages.imprint;
 
   return (
     <Layout>
       <MarketingHead
         title={title}
         description={description}
-        enPath="/impressum/"
-        dePath="/de/impressum/"
+        path="/impressum/"
         locale={locale}
       />
       <ImprintPage locale={locale} />

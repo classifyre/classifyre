@@ -1,0 +1,226 @@
+---
+slug: /search-by-meaning
+title: "La recherche par le sens : ce qu’est un vecteur, où s’arrête la recherche de texte et comment elle apprend à regarder"
+description: "Les vecteurs expliqués simplement. Ce qu’est un embedding, comment la recherche par le sens fonctionne sur un processeur ordinaire, où elle s’arrête (images, autres langues, sons qu’aucune transcription ne contient) et ce que change un modèle qui lit les images et le son, mesuré sur le disque partagé d’une entreprise inventée."
+date: 2026-10-22T00:00:00.000Z
+tags:
+  - embeddings
+  - vecteurs
+  - recherche-sémantique
+  - multimodal
+  - audio
+  - décryptage
+image: /blog/assets/images/search-by-meaning.jpg
+keywords:
+  - vecteurs expliqués simplement
+  - qu’est-ce qu’un embedding
+  - recherche par le sens
+  - recherche sémantique sur CPU
+  - recherche d’images sans OCR
+  - recherche audio au-delà des transcriptions
+  - embeddings multimodaux
+  - recherche multilingue
+  - recherche hybride
+  - similarité cosinus
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Les vecteurs avec des mots simples, la recherche de texte sur un processeur et ses lacunes, et ce que change un modèle qui lit les images et le son."
+  twitterDescription: "Les vecteurs avec des mots simples, là où s’arrête la recherche de texte, et une photo et un message vocal retrouvés par ce qu’ils montrent et font entendre."
+  tags: ["embeddings", "vecteurs", "recherche sémantique", "multimodal"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/search-by-meaning.jpg"
+  eyebrow="Décryptage"
+  title="La recherche par le sens : ce qu’est un vecteur, où s’arrête la recherche de texte et comment elle apprend à regarder"
+  description="Ce qu’est un vecteur, comment la recherche de texte par le sens fonctionne sur un processeur ordinaire, où elle s’arrête, et comment un modèle apprend à regarder et à écouter."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="La recherche par le sens : ce qu’est un vecteur, où s’arrête la recherche de texte et comment elle apprend à regarder"
+  description="Les vecteurs expliqués simplement. Ce qu’est un embedding, comment la recherche par le sens fonctionne sur un processeur ordinaire, où elle s’arrête (images, autres langues, sons qu’aucune transcription ne contient) et ce que change un modèle qui lit les images et le son, mesuré sur le disque partagé d’une entreprise inventée."
+  path="/fr/blog/articles/search-by-meaning"
+  datePublished="2026-10-22T00:00:00.000Z"
+  dateModified="2026-10-22T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={[
+    "Embeddings vectoriels",
+    "Recherche sémantique",
+    "Embeddings multimodaux",
+    "Recherche multilingue",
+    "Recherche hybride",
+    "Embeddings audio",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="La recherche par le sens : ce qu’est un vecteur, où s’arrête la recherche de texte et comment elle apprend à regarder"
+  path="/fr/blog/articles/search-by-meaning/"
+  tags={["embeddings", "vecteurs", "recherche-sémantique", "multimodal", "décryptage"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/25SHwzepPKE"
+  title="La recherche par le sens : comment une recherche retrouve le mémo vocal et la photo, pas seulement les mots"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Lundi. Une canalisation éclate, une chambre est inondée, et le soir venu, le chantier a laissé ses traces sur le disque partagé : un rapport, un mémo vocal, des photos, un bon de livraison scanné.
+
+Trois semaines plus tard, quelqu’un demande simplement : montrez-moi tout ce qui concerne le plafond de la chambre. Une recherche par mots trouve le rapport, parce que le rapport contient ces mots. La photo du plafond, elle, n’en contient aucun.
+
+![Une table noire avec un disque dur, un rapport d’inspection tamponné « trouvé », un magnétophone, un bon de livraison scanné et la photo d’un plafond taché, avec une étiquette : aucun mot dedans](/blog/assets/images/photo-with-no-words-search-misses.webp)
+
+Cet article parle de ce qui comble cette lacune : les vecteurs. Ce qu’ils sont, comment la recherche par le sens fonctionne sur un processeur ordinaire, où elle s’arrête, et comment un modèle apprend à regarder une image et à écouter un enregistrement.
+
+<Alert>
+  <AlertTitle>Ce qui est inventé, ce qui est réel</AlertTitle>
+  <AlertDescription>
+    L’entreprise, Hollowmere Restoration, ses équipes, ses chantiers et les fichiers de son disque sont inventés. Les modèles et tous les résultats cités ici sont réels : ce sont les réponses de l’espace de travail lui-même, le 22 octobre 2026, sur une seule machine. Les images viennent d’un court film réalisé en même temps que cet article ; les photos qu’on y voit sont générées et ne montrent ni personne, ni lieu, ni produit réels.
+  </AlertDescription>
+</Alert>
+
+## Ce qu’est un vecteur
+
+Un vecteur est une liste de nombres qui représente le sens de quelque chose. Un modèle lit une phrase et note ces nombres.
+
+Prenez seulement deux nombres : chaque phrase devient un point sur une carte. Celles qui veulent dire la même chose tombent près les unes des autres, même sans aucun mot en commun. L’anglais « a burst pipe » (une canalisation éclatée) et l’allemand *Rohrbruch* obtiennent presque les deux mêmes nombres ; « holiday rota » (le planning des congés), des nombres très différents.
+
+![Trois phrases sur des étiquettes en papier, chacune avec deux nombres : a burst pipe −0,79 et 0,61 ; Rohrbruch −0,80 et 0,60 ; holiday rota 0,40 et 0,92](/blog/assets/images/vector-two-numbers-alike.webp)
+
+Pour chercher, on place la question sur la même carte et on regarde ce qui se trouve le plus près. La proximité se mesure par l’angle entre deux flèches qui partent du centre : plus l’angle est petit, plus les sens sont proches. C’est la similarité cosinus, et c’est elle que Classifyre compare.
+
+![Une carte sur papier quadrillé avec des flèches partant du centre : un petit angle vert citron entre la question et « de l’eau à travers le plafond », un grand angle en pointillés vers « planning des congés »](/blog/assets/images/vector-map-angle-between-arrows.webp)
+
+Les vrais modèles utilisent des centaines ou des milliers de nombres plutôt que deux, mais l’idée est la même.
+
+## La recherche de texte sur le processeur
+
+L’installation la plus simple tourne sur n’importe quel ordinateur, et c’est ce que Classifyre fait d’origine :
+
+1. Chaque fichier est lu sous forme de texte : les documents Word, les tableurs et les e-mails tels quels, les images par un lecteur qui cherche des lettres (OCR), les enregistrements par un outil de transcription.
+2. Le texte est découpé en passages de 1 200 caractères au maximum, chacun recouvrant le précédent de 200 caractères.
+3. Un petit modèle intégré transforme chaque passage en 384 nombres, sur le processeur de la machine où tourne Classifyre. Rien n’en sort.
+
+C’est rapide. Sur ce disque, le modèle a traité 716 morceaux de texte en 12 secondes, et une question a pris 3 à 4 millièmes de seconde.
+
+![Trois passages d’un rapport entrent dans une puce étiquetée « un petit modèle » et en ressortent en lignes de nombres ; 716 morceaux de texte en 12 secondes, une question en 3 à 4 ms](/blog/assets/images/text-search-passages-384-numbers.webp)
+
+Demandez « water coming through the bedroom ceiling » (de l’eau qui traverse le plafond de la chambre) : le mémo vocal enregistré sur place et le rapport d’inspection arrivent en tête, car les deux contiennent ces mots. Pour du texte, c’est un bon point de départ.
+
+## Où elle s’arrête
+
+### La photo
+
+Une image ne devient du texte que grâce à un lecteur qui cherche des lettres, et une tache au plafond n’en a pas. Rien ne va sur la carte : aucune question ne la fera donc jamais ressortir. Sur ce disque, trois des cinq photos ne portent aucun écrit : le plafond, la moisissure dans l’angle derrière l’armoire, le tuyau sous l’évier.
+
+![La photo du plafond, une loupe étiquetée « un lecteur cherche des lettres », une feuille vide étiquetée « aucune lettre », et une petite carte où figurent le rapport, le mémo et le bon de livraison mais aucune photo, tamponnée « pas sur la carte »](/blog/assets/images/gap-photo-not-on-the-map.webp)
+
+### La langue
+
+Le petit modèle a appris l’anglais. Interrogé en allemand, « Schimmel im Schlafzimmer hinter dem Schrank » (moisissure dans la chambre derrière l’armoire), il a bien mis le mémo allemand en premier. En deuxième position venait une phrase tirée des textes d’exemple du disque, sur deux personnes endormies sur un canapé : *Ein Mann und eine Frau schlafen auf dem Sofa.* Elle partage des lettres avec *Schlafzimmer*, pas son sens. Le rapport d’inspection en anglais, qui décrit exactement cette moisissure, ne figurait pas dans les douze premiers.
+
+![Une fiche de recherche avec la question en allemand et les résultats : 1. le mémo allemand, 2. d-030.txt à propos d’un canapé, marqué ; en dessous, le rapport anglais sur la même moisissure, absent des 12 premiers, tamponné « manqué »](/blog/assets/images/gap-german-question-sofa-sentence.webp)
+
+## Comment un modèle apprend à regarder
+
+Un modèle qui lit les images comble la première lacune. Il découpe une image en petits carrés, les lit comme un modèle de texte lit des mots, et produit le même genre de liste de nombres, sur la même carte que le texte. La photo d’un plafond taché se retrouve à côté de la phrase « de l’eau a traversé le plafond ».
+
+![La photo du plafond sous une grille vert citron, des rangées de carrés étiquetées « lus comme des mots », un court vecteur, et une carte où la photo se place à côté de « de l’eau à travers le plafond »](/blog/assets/images/picture-cut-into-squares-same-map.webp)
+
+Il l’apprend à partir d’images accompagnées de leur légende : chaque image est attirée vers sa propre légende et éloignée de toutes les autres.
+
+![Trois photos reliées par des fils vert citron à leur propre légende, et par des pointillés aux autres : un plafond taché qui s’affaisse ; de la moisissure noire dans un angle ; un tuyau qui fuit sous un évier](/blog/assets/images/pictures-pulled-to-their-captions.webp)
+
+Un modèle plus grand de ce type comble aussi la deuxième lacune. Il a appris de nombreuses langues : une question en allemand se retrouve donc à côté d’une réponse en anglais. À la question allemande sur la moisissure, posée uniquement par le sens, les deux premiers textes renvoyés étaient des fichiers anglais au sujet de la même armoire : les relevés (« mur derrière l’armoire 27,4 ») et la vidéo de la visite (« voici l’angle derrière l’armoire, là où se trouve la moisissure »). La phrase du canapé ne figurait pas dans les quarante premiers résultats.
+
+## Le son, quand l’important n’est pas dans les mots
+
+Le son fonctionne de la même façon. Un enregistrement est transformé en une image de son contenu sonore, découpé en tranches d’une fraction de seconde, et chaque tranche est lue comme un mot. Dans Classifyre, un enregistrement est traité par extraits de dix secondes : un bruit derrière la voix de quelqu’un a ainsi un extrait, et un vecteur, presque pour lui seul.
+
+Cela compte quand l’important n’est pas dans les mots. À deux heures du matin, une voisine laisse un message sur le téléphone du bureau : *Bonsoir. C’est l’appartement un, au 14 Alder Row. Désolée d’appeler si tard. Ça a recommencé. Écoutez.* Puis quinze secondes d’eau qui coule dans son entrée, et : *Que quelqu’un passe demain matin, s’il vous plaît.*
+
+Une transcription contient ses mots, rien d’autre. À la requête « water running » (eau qui coule), la recherche de texte n’a pas renvoyé son message dans les douze premiers. L’eau n’est que dans le son.
+
+![Son message vocal sous forme d’onde, avec la transcription sous la voix et « aucun mot » sous les quinze secondes d’eau, marquées en vert citron ; en dessous, une recherche de texte seule sur « water running » où son message n’est pas dans les 12 premiers, tamponnée « manqué »](/blog/assets/images/voicemail-water-only-in-the-sound.webp)
+
+Il y avait un second message vocal, celui du gardien de l’immeuble : *Vous entendez ça ?*, avec un détecteur de fumée qui sonne derrière lui. Celui-là ne s’est pas détaché. Pour le modèle, une alarme dans une cage d’escalier ressemble à un bébé qui pleure et à un coq, et les deux figuraient parmi les sons d’exemple du disque : son message est donc arrivé loin dans la liste. Les sons bien distincts sont retrouvés ; ceux qui ressemblent à d’autres du même corpus se classent au milieu d’eux.
+
+## Dans Classifyre
+
+C’est un réglage, pas un projet. Dans **Harness AI → Embedding** :
+
+1. **Modèle.** D’origine, c’est *Inférence locale* (*Local inference*) : le modèle intégré, sur le processeur. Pour les images et le son, choisissez *Fournisseur distant* (*Remote provider*), puis un fournisseur d’IA enregistré dont le modèle les accepte. La carte en dessous indique ce que le modèle accepte en plus (images, son).
+2. **Contenus pris en compte.** Le texte l’est toujours. Activez **Images**, et **Son** si vous voulez que les enregistrements soient aussi traités comme du son.
+3. **Scan.** Le scan suivant d’une source relit une fois chaque image et chaque enregistrement, qui prennent alors place sur la carte à côté du texte.
+
+Changer de modèle recalcule tous les embeddings depuis zéro, et revenir à un modèle qui ne lit que le texte supprime ce qui était stocké pour les images et le son. La référence complète se trouve dans la documentation : [Paramètres → Embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+![Les réglages d’embedding de l’espace de travail, avec Pictures et Sound activés et la ligne « the next scan reads them again » mise en évidence](/blog/assets/images/classifyre-embedding-pictures-switch.webp)
+
+Après le scan, ce disque contenait 802 vecteurs, dont 77 pour les images et les extraits sonores. Les mêmes questions, avant et après :
+
+| Question | Modèle de texte intégré, premiers résultats | Modèle qui lit les images et le son, premiers résultats |
+| --- | --- | --- |
+| water coming through the bedroom ceiling (de l’eau qui traverse le plafond de la chambre) | le mémo vocal, le rapport | **la photo du plafond**, le mémo vocal, le rapport |
+| black mould in the corner of a room (moisissure noire dans l’angle d’une pièce) | le rapport d’inspection | **la photo de l’angle** |
+| a leaking pipe under a kitchen sink (un tuyau qui fuit sous un évier) | une note sur une fuite de chaudière | **la photo du tuyau** |
+| Schimmel im Schlafzimmer hinter dem Schrank | le mémo allemand, puis le canapé | **la photo de l’angle**, le mémo allemand, le rapport |
+| Wasserschaden an der Decke im Schlafzimmer (dégât des eaux au plafond de la chambre) | le mémo allemand | **la photo du plafond**, le rapport allemand |
+| water running (eau qui coule) | deux phrases contenant ces mots ; son message vocal absent des douze premiers | les deux mêmes phrases, puis **son message vocal** (premier par le sens seul) |
+
+Aucune des trois photos ne contient le moindre mot, et son message vocal ne contient aucun de ceux qui ont permis de le retrouver.
+
+![La liste des objets interrogée sur le plafond de la chambre : la photo du plafond en premier, annotée « la photo, première, aucun mot dedans »](/blog/assets/images/classifyre-search-ceiling-photo-first.webp)
+
+![La liste des objets avec la question allemande sur la moisissure : la photo de l’angle derrière l’armoire en premier, puis le mémo et le rapport allemands](/blog/assets/images/classifyre-search-german-corner-photo-first.webp)
+
+![La liste des objets avec la recherche « water running » : d’abord deux phrases d’exemple contenant ces mots, annotées comme telles ; puis le message vocal, annoté « aucun mot en commun, retrouvé par le son »](/blog/assets/images/classifyre-search-water-voicemail-by-its-sound.webp)
+
+Ce sont des captures de l’espace de travail en fonctionnement. Les cadres et les étiquettes vert citron ont été ajoutés par nos soins, tout comme les caches noirs sur les deux lignes qui nomment le modèle du fournisseur : ce qui compte ici, c’est ce que fait un tel modèle, pas lequel c’est.
+
+## Ce qu’un vecteur ne fera pas
+
+- **Il dit que deux choses se ressemblent, pas pourquoi.** Une photo proche de votre question est une piste, pas une réponse.
+- **Il reste vague sur ce qui est exact**, comme un numéro de chantier ou un nom. Interrogé sur « HR-2242 » uniquement par le sens, le disque a renvoyé trois images sans rapport et un message vocal avant la note du chantier HR-2242. Avec un nom, même comportement. C’est pourquoi le champ de recherche de Classifyre classe à la fois par le sens, par les mots des passages et par les noms de fichiers, puis fusionne les trois listes.
+
+| « HR-2242 » | Premier résultat | Rang de la note du chantier |
+| --- | --- | --- |
+| Par le sens seul | une image sans rapport | 5ᵉ |
+| Champ de recherche (sens et mots) | la note du chantier | 1ʳᵉ |
+
+![Une fiche de recherche HR-2242 et deux feuilles de résultats : par le sens seul, des images et un message vocal d’abord, la note du chantier en cinquième ; dans le champ de recherche, la note du chantier en premier](/blog/assets/images/vector-vague-about-job-number.webp)
+
+- **Un modèle distant voit ce qu’il traite.** Avec le modèle d’un fournisseur, le texte et, une fois activés, les images et les enregistrements sont envoyés à ce fournisseur. Le modèle intégré garde tout sur la machine.
+
+## En règle générale
+
+Commencez par le texte, sur votre propre processeur. Ajoutez un modèle qui lit les images et le son quand vos réponses s’y trouvent. Et vérifiez les premiers résultats de vos propres yeux, sur des questions dont vous connaissez la réponse.
+
+Pour la configuration : [docs.classifyre.com/settings/embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/search-by-meaning"
+  heading="Autres articles du blog"
+  locale="fr"
+/>

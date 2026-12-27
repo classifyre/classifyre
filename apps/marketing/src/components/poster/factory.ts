@@ -116,10 +116,17 @@ export function fall(t: number) {
   return 1 - 0.03 * (1 - ((t - 0.915) / 0.085) ** 2);
 }
 
+/**
+ * What is drawn does not make the browser fetch its letters. These two stand
+ * for the basic file of a font and for the one with the Polish letters, which
+ * only the Polish pages have.
+ */
+export const LETTERS = "Ał";
+
 /** Throws when WebGL is not there: the caller keeps the words. */
 export async function openFactory(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  await document.fonts.load('100px "League Gothic"');
+  await document.fonts.load('100px "League Gothic"', LETTERS);
   const scene = new Scene();
   const light = studio(renderer);
   scene.environment = light.texture;

@@ -1,3 +1,4 @@
+import { getSite } from "@site/src/content/site";
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import posts from "@generated/classifyre-marketing-data-plugin/default/posts.json";
@@ -9,15 +10,14 @@ import { Band, BandHead } from "@site/src/components/poster/band";
 import { SlabButton } from "@site/src/components/poster/slab-button";
 import { MarketingHead } from "@site/src/components/seo-head";
 import { getBlogPages } from "@site/src/content/blog-pages";
-import { withLocalePrefix } from "@site/src/lib/locale";
+import { withLocalePrefix, siteLocale } from "@site/src/lib/locale";
 import type { BlogPostSummary } from "@site/src/lib/posts";
 import { showcaseUrlFor } from "@site/src/lib/site";
 
 /** Newest guides first, then the live workspaces, then the archive. */
 export default function BlogOverviewPage() {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
-  const de = locale === "de";
+  const locale = siteLocale(i18n.currentLocale);
   const words = getBlogPages(locale).overview;
   const all = posts as BlogPostSummary[];
   const articles = all.filter((post) => post.section === "articles");
@@ -28,20 +28,14 @@ export default function BlogOverviewPage() {
   const articlesHref = `${withLocalePrefix(locale, "/blog/articles")}/`;
   const casesHref = `${withLocalePrefix(locale, "/blog/cases")}/`;
 
-  const title = de
-    ? "Blog & Live-Showcase | Classifyre"
-    : "Blog & Live Showcase | Classifyre";
-  const description = de
-    ? "Praxisnahe Artikel zu selbst betriebener Data Governance, Zugriffssteuerung, Datenmaskierung und Datenprodukten sowie zwölf live prüfbare Showcase-Workspaces."
-    : "Practical guides on self-hosted data governance, access control, masking, and data products, plus twelve live showcase workspaces.";
+  const { title, description } = getSite(locale).pages.blog;
 
   return (
     <Layout>
       <MarketingHead
         title={title}
         description={description}
-        enPath="/blog/"
-        dePath="/de/blog/"
+        path="/blog/"
         locale={locale}
       />
       <main className="flex w-full flex-col">

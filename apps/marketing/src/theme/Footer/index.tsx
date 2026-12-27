@@ -1,3 +1,5 @@
+import { getSite } from "@site/src/content/site";
+import { localePrefix, pagePath, siteLocale } from "@site/src/lib/locale";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { SiteFooter } from "@workspace/ui/components/site-footer";
 
@@ -10,7 +12,7 @@ import { showcaseUrlFor } from "@site/src/lib/site";
 
 export default function Footer() {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
 
   const copy = {
     tagline: translate(locale, "footer.tagline"),
@@ -38,22 +40,22 @@ export default function Footer() {
   return (
     <footer className="footer">
       <SiteFooter
-        origin={locale === "de" ? "/de" : ""}
+        origin={localePrefix(locale)}
         logoSrc="/classifyre-icon-96.webp"
         copy={copy}
         showcaseHref={showcaseUrlFor(locale)}
         topics={{
-          heading: locale === "de" ? "Governance" : "Governance",
+          heading: getSite(locale).footer.governance,
           links: [
             {
-              label: "Data Products",
-              href: locale === "de" ? "/de/data-products/" : "/data-products/",
+              label: getSite(locale).menu.dataProducts,
+              href: pagePath(locale, "/data-products/"),
             },
             ...governanceTopicLinks(locale),
           ],
         }}
         compare={{
-          heading: locale === "de" ? "Vergleich" : "Compare",
+          heading: getSite(locale).footer.compare,
           links: compareTopicLinks(locale),
         }}
       />

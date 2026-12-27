@@ -1,0 +1,466 @@
+---
+slug: /britains-free-cash-flow
+title: "El beneficio se declara, la caja se cuenta: el flujo de caja libre de 385 empresas británicas"
+description: "Qué es el flujo de caja libre y cuánto generan todas las cotizadas británicas con trayectoria: 1823 informes anuales etiquetados de filings.xbrl.org, leídos año por año. Quién convierte el beneficio en caja, quién crece todos los años y a qué llaman las empresas flujo de caja libre."
+date: 2026-10-21T00:00:00.000Z
+tags:
+  - flujo-de-caja-libre
+  - esef
+  - xbrl
+  - investigaciones
+  - glosario
+image: /blog/assets/images/britains-free-cash-flow.jpg
+keywords:
+  - qué es el flujo de caja libre
+  - free cash flow empresas británicas
+  - flujo de caja operativo menos capex
+  - conversión de beneficio en caja
+  - informes anuales ESEF
+  - filings.xbrl.org
+  - estados financieros etiquetados iXBRL
+  - cobertura del dividendo con flujo de caja libre
+  - modelo de decisión clasificación sectorial
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Qué es el flujo de caja libre, medido en 1823 informes anuales etiquetados de cotizadas británicas. Quién convierte el beneficio en caja y qué hace con ella."
+  tags: ["flujo de caja libre", "ESEF", "XBRL", "empresas británicas"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/britains-free-cash-flow.jpg"
+  eyebrow="Notas de campo"
+  title="El beneficio se declara, la caja se cuenta: el flujo de caja libre de 385 empresas británicas"
+  description="¿Convierte un negocio su beneficio en caja, y qué hace con ella? Se lo preguntamos a todas las cotizadas británicas con trayectoria, con las cifras que ellas mismas etiquetan en sus informes anuales."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="El beneficio se declara, la caja se cuenta: el flujo de caja libre de 385 empresas británicas"
+  description="Qué es el flujo de caja libre, medido en 1823 informes anuales etiquetados de cotizadas británicas, tomados de filings.xbrl.org: quién convierte el beneficio en caja, quién crece todos los años y a qué llaman las empresas flujo de caja libre."
+  path="/es/blog/cases/britains-free-cash-flow"
+  datePublished="2026-10-21T00:00:00.000Z"
+  dateModified="2026-10-21T00:00:00.000Z"
+  authorName="Equipo de Classifyre"
+  articleSection="Notas de campo"
+  about={[
+    "Flujo de caja libre",
+    "Conversión del beneficio en caja",
+    "Informes anuales etiquetados en ESEF",
+    "Empresas cotizadas del Reino Unido",
+    "Dividendos y recompras de acciones",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de clasificación de datos",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Britain's Free Cash Flow"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="El beneficio se declara, la caja se cuenta: el flujo de caja libre de 385 empresas británicas"
+  path="/es/blog/cases/britains-free-cash-flow/"
+  tags={["flujo-de-caja-libre", "esef", "xbrl", "investigaciones", "glosario"]}
+  backHref="/es/blog/cases"
+  backLabel="Todos los casos"
+  locale="es"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kyOa2w6Gxdw"
+  title="El beneficio se declara, la caja se cuenta: el flujo de caja libre de 385 empresas británicas"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Una empresa puede declarar beneficios todos los años y aun así quedarse sin dinero.
+
+El beneficio es lo que las cuentas dicen que se ha ganado. Se apoya en
+estimaciones: cuándo cuenta una venta, a qué ritmo se desgasta una máquina, cuánto
+vale todavía una deuda pendiente de cobro. La caja es lo que ha entrado de verdad, y
+se cuenta. Los dos se separan constantemente, y la mayoría de las preguntas
+interesantes sobre un negocio están en esa diferencia.
+
+Así que hicimos una pregunta sencilla a todas las empresas cotizadas en el Reino Unido
+con un historial de informes anuales digitales: **¿convierte el negocio su beneficio en
+caja, y qué hace con esa caja?** Este artículo explica la medida, de dónde salen las
+cifras, cómo está montado el espacio de trabajo que las lee y qué resultaron hacer 385
+empresas.
+
+![Una hoja mecanografiada sobre una mesa negra: beneficio 90, caja al principio 50, caja al final 20; al lado, el visor de una caja registradora con CASH NO SALE .00, una tira de papel de sumadora con el sello COUNTED y la pregunta de si el negocio convierte su beneficio en caja y qué hace con ella](/blog/assets/images/uk-free-cash-flow-profit-reported-cash-counted.webp)
+
+<Alert>
+  <AlertTitle>Qué es real y qué no</AlertTitle>
+  <AlertDescription>
+    Todas las cifras de empresas de este artículo son reales: se leyeron en los
+    informes etiquetados de las propias empresas y se contaron en el espacio de
+    trabajo el 21 de octubre de 2026. La hoja de la primera imagen (beneficio 90,
+    caja que baja a 20) es un ejemplo inventado. Las imágenes son fotogramas de un
+    vídeo que hicimos junto con este artículo; el tablero del caso y las pantallas
+    de detectores que aparecen en ellas son del espacio de trabajo real, y el papel
+    sobre la mesa negra es nuestro.
+  </AlertDescription>
+</Alert>
+
+## Qué es el flujo de caja libre
+
+La medida para esta pregunta es el **flujo de caja libre** (*free cash flow*).
+
+- El **flujo de caja operativo** es el dinero que el negocio ha ingresado con su
+  actividad, después de pagar a la plantilla, a los proveedores y los impuestos. Es una
+  línea de cualquier estado de flujos de efectivo.
+- La **inversión en inmovilizado** (capex) es lo que ha pagado por máquinas, edificios y
+  software: en términos de las NIIF, adquisiciones de inmovilizado material y de activos
+  intangibles.
+- El **flujo de caja libre** es lo que queda: flujo de caja operativo menos capex.
+
+Es el dinero que deja un negocio después de mantener y ampliar sus activos. De ahí se paga
+a los prestamistas, los dividendos y las recompras de acciones. Cuando es negativo año tras
+año, el dinero sale de otra parte: de los ahorros, de acciones nuevas o de deuda nueva.
+
+Un año real. NEXT plc, la cadena de tiendas, en el ejercicio cerrado el 31 de enero de
+2026, según su propio informe etiquetado:
+
+| Millones de £ | |
+| --- | ---: |
+| Flujo de caja operativo | 1233,6 |
+| − Adquisiciones de inmovilizado material | 135,4 |
+| − Adquisiciones de activos intangibles | 35,8 |
+| **= Flujo de caja libre** | **1062,4** |
+| Beneficio del ejercicio | 898,0 |
+| Flujo de caja libre como parte del beneficio | **118 %** |
+| Dividendos pagados | 286,5 |
+| Recompras de acciones | 131,4 |
+
+Cada libra de beneficio llegó en forma de caja, y algo más: la amortización es un gasto en la
+cuenta de resultados, pero no un pago. Unos 420 millones de libras volvieron a los accionistas.
+
+![El ejercicio de NEXT plc hasta enero de 2026 en una hoja mecanografiada: flujo de caja operativo 1233,6, inversión 171,2, flujo de caja libre 1062,4 marcado en verde lima, beneficio 898,0, flujo de caja libre ÷ beneficio 118 %; al lado, una caja de caudales y etiquetas de dividendos 286,5, recompras 131,4 y unos 420 devueltos a los accionistas](/blog/assets/images/next-plc-free-cash-flow-worked-example.webp)
+
+Conviene tener algo presente desde el principio: **el flujo de caja libre no es una línea de las
+cuentas según las NIIF.** Las empresas que lo publican lo definen ellas mismas, como *medida
+alternativa del rendimiento*. Este espacio de trabajo aplica a todas la fórmula sencilla de
+arriba, para poder compararlas, y trata lo que cada empresa llama flujo de caja libre como una
+pregunta aparte (más abajo).
+
+## De dónde salen las cifras
+
+Para los ejercicios que empiezan a partir del 1 de enero de 2021, los emisores con valores en un
+mercado regulado del Reino Unido publican su informe financiero anual en el Formato Electrónico
+Único Europeo (ESEF, por sus siglas en inglés; norma DTR 4.1.14 de la FCA, el supervisor
+financiero británico). El informe es una página web (XHTML) en la que cada cifra de los estados
+financieros principales lleva una etiqueta de la taxonomía NIIF: el flujo de caja operativo es
+`ifrs-full:CashFlowsFromUsedInOperatingActivities` en todos los informes, sea quien sea quien
+diseñó la página.
+
+![Una página dibujada de un informe anual con tres cifras recuadradas en verde lima y debajo los nombres de sus elementos NIIF, junto a una lámina de un antiguo archivo de expedientes y otra de un almacén de tarjetas perforadas](/blog/assets/images/esef-tagged-annual-report-ifrs-elements.webp)
+
+**XBRL International**, la organización sin ánimo de lucro que está detrás del estándar XBRL, reúne
+estos informes en [filings.xbrl.org](https://filings.xbrl.org/). De cada uno ofrece un visor Inline
+XBRL, todas las cifras etiquetadas en xBRL-JSON, el paquete tal como se presentó y los mensajes del
+validador. Según la propia organización, por ahora no hay restricciones sobre los usos que se pueden
+dar a los datos, y el repositorio no está completo. Los informes llegan desde los mecanismos
+nacionales de recopilación, a veces bastante después de su presentación original.
+
+![El índice de filings.xbrl.org filtrado por el país GB, en un navegador](/blog/assets/images/filings-xbrl-org-gb-filings-index.webp)
+
+Por eso leemos de ahí:
+
+- **Las cifras son de la propia empresa**, etiquetadas por ella, no adivinadas por un scraper a partir
+  de un PDF.
+- **Las etiquetas encajan** entre empresas y entre años, así que se pueden poner los años uno al lado
+  del otro sin una tabla de correspondencias para cada empresa.
+- **Cualquiera puede comprobarlas**, cifra por cifra, en la misma página que leemos.
+- **No hace falta clave ni cuenta.** La JSON:API de `filings.xbrl.org/api/filings` devuelve 500
+  informes por petición.
+
+## Quién entra
+
+Una empresa entra si tiene **al menos tres periodos en el índice** y **un informe presentado este
+año**: trayectoria, y al día. Entonces se leen todos sus informes, por antiguos que sean; en algunos
+casos, hasta 2020.
+
+Una sorpresa por el camino: **en el índice, «GB» significa presentado ante el supervisor del Reino
+Unido, no británico.** La lista de la FCA incluye a todos los emisores con valores en Londres: grupos
+kazajos, rusos, coreanos, japoneses, de Hong Kong y de Bermudas, los grupos irlandeses y una cadena
+británica constituida en Luxemburgo. De las 444 empresas que cumplían la regla, **59 indican en sus
+propios informes un domicilio o un país de constitución fuera del Reino Unido**, y se han dejado fuera.
+Un primer filtro, ingenuo, descartó además unas sesenta empresas británicas, porque los informes
+convertidos desde PDF escriben el lugar como «En gl an d & Wal es»; ahora, al leer el lugar, se ignoran
+los espacios.
+
+Lo que queda: **385 empresas británicas, 1823 informes presentados** con periodos cerrados entre 2020 y
+2026, y **12 informes anuales impresos** (2890 páginas) de los mayores grupos británicos no financieros,
+leídos página por página.
+
+![Una tarjeta con la regla (tres o más periodos, un informe este año), una pila de archivadores y una lámina del puente de la Torre de Londres entre la niebla con el pie 385 British companies; al lado, 385 empresas británicas, 1823 informes, 12 informes anuales impresos](/blog/assets/images/uk-cash-flow-selection-385-british-companies.webp)
+
+## El espacio de trabajo: tres fuentes y su linaje
+
+En Classifyre, esto es un espacio de trabajo con tres fuentes, cada una un pequeño notebook de Python:
+
+| Fuente | Un registro por | Qué lee |
+| --- | --- | --- |
+| **Informes ESEF del Reino Unido** | informe presentado | el índice, empezando por lo más reciente; el xBRL-JSON de cada informe (estado de flujos de efectivo, cuenta de resultados, balance, ejercicio actual y comparativo) y sus mensajes de validación |
+| **Perfiles de empresas del Reino Unido** | empresa, más una referencia por ejercicio | calculado a partir de los informes: los años de una empresa uno al lado del otro, convertidos a libras con los tipos cruzados del BCE; una referencia contiene las medianas de todas las empresas en un año |
+| **Informes anuales del Reino Unido** | informe impreso | los doce mayores grupos británicos no financieros por ingresos, divididos en páginas para que un hallazgo pueda señalar una concreta |
+
+La primera fuente consulta el índice de forma programada, así que el siguiente informe de una empresa
+se incorpora solo, y una empresa que presenta su primer informe de un año nuevo entra en el espacio de
+trabajo.
+
+Los conectores también **declaran el linaje**: un perfil nombra los informes a partir de los que se
+calculó; una referencia, los perfiles que hay detrás de sus medianas; un informe presentado, el informe
+impreso del que se leyó. Abre el perfil de NEXT y tendrás a un clic sus cinco informes anuales y todas las
+referencias en las que cuenta.
+
+![El grafo de linaje del perfil de NEXT plc: los informes anuales que lo alimentan y las referencias anuales a las que alimenta, en la página del activo en Classifyre](/blog/assets/images/classifyre-lineage-company-profile-filings-benchmarks.webp)
+
+## El vocabulario: glosario y entidades
+
+Los registros contienen cifras. Una pregunta necesita palabras, y las palabras están en el glosario: **84
+conceptos en seis grupos** (flujo de caja libre, cifras NIIF, calidad de datos, sectores, tendencias de
+varios años y tipos de registro), cada uno definido en una frase. Una *máquina de generar caja* (*cash
+machine*), por ejemplo, es «flujo de caja libre positivo dos años seguidos, de al menos el 10 % de los
+ingresos y al menos el 80 % del beneficio: el beneficio llega en forma de caja».
+
+Cada tipo de hallazgo que puede producir un detector está **vinculado** a uno de esos conceptos. El detector
+dice `cash_machine`; el glosario sabe qué significa y que pertenece a *flujo de caja libre sólido*. Ese
+vínculo es lo que permite formular una pregunta permanente con palabras y no con claves de detectores.
+
+![El concepto Cash machine del glosario en Classifyre: 81 activos, 81 hallazgos y su vínculo con el resultado cash_machine del detector](/blog/assets/images/classifyre-glossary-cash-machine-binding.webp)
+
+Las empresas están en el mismo glosario, como **entidades**: 385, declaradas por la fuente de perfiles. Un
+pequeño detector de patrones encuentra en cada registro el identificador de entidad jurídica (LEI) de la
+empresa, así que sus informes, su perfil y su informe impreso acaban en una misma página de entidad.
+
+## Quién lee: reglas, un modelo de decisión y un modelo de lenguaje
+
+Diez detectores leen los registros. **La mayoría son simples reglas en Python** que cualquiera puede leer:
+si cuadra el estado de flujos de efectivo, cuál es el flujo de caja libre, qué muestran juntos entre tres y
+seis años, en qué lugar de su sector está una empresa. Para restar dos números no hace falta ningún modelo.
+
+Dos preguntas sí lo necesitan, y solo ahí lo usa el espacio de trabajo.
+
+### Un modelo de decisión para el sector
+
+Un margen de flujo de caja libre dice poco sin empresas comparables: a una compañía de software y a una de
+aguas no se les puede pedir la misma cifra. **Ninguna etiqueta ESEF dice a qué sector pertenece una
+empresa.** Lo que todas incluyen en su informe es una descripción de sus actividades principales, con sus
+propias palabras.
+
+Por eso, un **modelo de decisión** lee ese texto y elige uno de once sectores, y responde además si la
+empresa es una entidad financiera. Un modelo de decisión no es un chatbot: recibe la pregunta y las opciones,
+cada una con su descripción, y devuelve una probabilidad para cada opción, sin texto. Aquí es Decider, de
+Perplexity (`pplx-decider-v1.2`), a través de OpenRouter. (En otro artículo explicamos
+[qué son los modelos de decisión](/es/blog/articles/decision-models-system-one-explained/).)
+
+En el caso de Rio Tinto, cuyo informe dice que se dedica a «finding, mining, and processing mineral
+resources» (buscar, extraer y procesar minerales), la respuesta fue *materiales*, con un 99,6 %. Después, una
+regla en Python sitúa el margen de flujo de caja libre de cada empresa dentro de su sector: cuarto superior,
+cuarto inferior o un capex muy por encima del habitual en el sector.
+
+![Sobre una mesa: una lámina de una oficina de clasificación de correo con casilleros, la descripción que Rio Tinto hace de su negocio con las palabras finding, mining y processing mineral resources marcadas, y la probabilidad que el modelo de decisión dio a cada uno de los once sectores, materiales 99,6](/blog/assets/images/decision-model-industry-probabilities-rio-tinto.webp)
+
+### Un modelo de lenguaje para lo que las empresas llaman flujo de caja libre
+
+Lo que una empresa entiende por flujo de caja libre está en el **texto** de su informe, no en sus etiquetas, y
+los informes impresos llegan a las 396 páginas (el de BP). Un **modelo de lenguaje**, GLM 5.3 Flash, lee solo
+las páginas que usan el término: lo decide un patrón del detector (`content_pattern`), en dieciocho idiomas.
+Resultó ser más o menos **una de cada veinte páginas** (142 de 2890).
+
+En cada página anota la cifra, la página, las palabras empleadas y la definición, y si se descuentan
+arrendamientos, intereses y adquisiciones. Unilever, página 46: «cash flow from operating activities, less
+income taxes paid, net capital expenditure and net interest payments» (flujo de caja de las actividades de
+explotación, menos los impuestos sobre beneficios pagados, la inversión neta en inmovilizado y los pagos netos
+de intereses). Después, una regla en Python compara la cifra declarada con el flujo de caja operativo menos
+capex, según las etiquetas del mismo informe.
+
+![Un informe grueso junto a una cuadrícula de ciento veinte páginas pequeñas, seis de ellas recuadradas en verde lima y el resto atenuadas, con una lupa encima y etiquetas que dicen GLM 5.3 Flash y «only pages that use the term, about 1 in 20»](/blog/assets/images/llm-reads-free-cash-flow-pages-one-in-twenty.webp)
+
+## Preguntas que siguen planteadas
+
+Los hallazgos son respuestas. Una investigación necesita **preguntas que sigan planteadas**: el espacio de
+trabajo tiene treinta en forma de *seguimientos*, cada una formulada con conceptos del glosario. *¿Qué empresas
+son máquinas de generar caja? ¿Quién lidera su sector en flujo de caja libre? ¿A quién no le cuadra el estado de
+flujos de efectivo?*
+
+Sobre ellas se construyen **ocho casos**, cada uno con una sola pregunta y su propia mesa de trabajo:
+
+| Caso | Pregunta |
+| --- | --- |
+| Máquinas de generar caja | ¿Quién convierte el beneficio en caja, año tras año? |
+| Compounders | ¿Quién ha aumentado su capital y su caja todos los años? |
+| Repartir lo que no se ha ganado | ¿Quién ha devuelto a sus accionistas más de lo que generó y ha pedido prestada la diferencia? |
+| Crecimiento que cuesta caja | ¿A quién le consume caja el crecimiento? ¿Quién está en un ciclo de inversión? |
+| Beneficio sin caja | ¿Qué beneficios no llegan nunca en forma de dinero? |
+| Cifras que no cuadran | ¿Hasta qué punto son fiables los informes anuales digitales del Reino Unido? |
+| Lo que las empresas llaman flujo de caja libre | ¿Cuánto se aleja la cifra de cada empresa de la fórmula? |
+| ¿Encuentra la cifra un buscador? | ¿Sirven los informes etiquetados como referencia verificada para evaluar una búsqueda? |
+
+Un caso **incorpora respuestas nuevas** a medida que los escaneos las traen, y suelta a una empresa cuando su
+siguiente informe ya no respalda el hallazgo. Cada caso plantea además dos o tres **hipótesis**, afirmaciones que
+suenan bien, escritas antes de ponerlas a examen. El espacio de trabajo hace el recuento de cada una con los datos,
+lo anota con fecha en la hipótesis, vincula unos cuantos hallazgos a favor y en contra, y le asigna un resultado.
+De 23 hipótesis, 12 quedaron respaldadas, **9 refutadas** y 2 no concluyentes. Las refutadas son las más
+interesantes.
+
+![El tablero del caso Cash machines en Classifyre: la hipótesis «Cash machines keep most of their cash» con el sello SUPPORTED, líneas hacia los hallazgos cash_machine de seis empresas y su nota con fecha: 69 máquinas de generar caja pagaron dividendos; la mediana repartió el 35 % de su flujo de caja libre](/blog/assets/images/classifyre-case-board-cash-machines-hypothesis.webp)
+
+## Qué hicieron con su caja 385 empresas
+
+Todas las cifras son los recuentos de las hipótesis a 21 de octubre de 2026, con empresas no financieras.
+
+**La mitad son constantes.** De 231 empresas con cuatro años o más, **117 (51 %) no tuvieron ni un año con flujo de
+caja libre negativo**. *(La mayoría de las empresas británicas genera caja todos los años: respaldada.)*
+
+**El beneficio crece de forma sostenida más a menudo que la caja, pero no mucho más.** De 232 empresas con tres años o
+más, 61 aumentaron el beneficio al menos un 10 % al año; **44 aumentaron a ese ritmo el flujo de caja libre, con todos
+los años en positivo.** El tópico dice «muchísimo más a menudo». *(Refutada.)*
+
+**Los auténticos compounders son pocos y se pagan solos el crecimiento.** Doce empresas aumentaron su patrimonio neto un
+10 % o más todos los años, **entre ellas Greggs, NEXT y Halma; once de las doce lo hicieron sin endeudarse** ni repartir
+más de lo que generaban. *(Los compounders crecen con su propia caja, no con deuda: respaldada.)*
+
+![Una ficha mecanografiada: patrimonio neto con un aumento del 10 % o más todos los años, 12 empresas, 11 autofinanciadas, entre ellas Greggs, NEXT y Halma, junto a una lámina de una sala de delineación; la hipótesis «Compounders grow on their own cash, not on debt» con el sello SUPPORTED](/blog/assets/images/uk-capital-compounders-greggs-next-halma.webp)
+
+**Las máquinas de generar caja se quedan con la mayor parte de lo que ganan.** De 69 que pagaron dividendos, la mediana
+repartió el **35 % de su flujo de caja libre**. *(Respaldada.)*
+
+**Repartir más de lo que genera el negocio mientras sube la deuda es la excepción.** De 169 empresas que pagaron
+dividendos en tres años o más, **18 (11 %)** repartieron en dividendos y recompras más de lo que generaron en el periodo
+mientras aumentaba su deuda neta. *(Una de cada diez empresas británicas que pagan dividendo se endeuda para hacerlo:
+respaldada.)* Y el sospechoso habitual no es el culpable: donde lo repartido supera a la caja, **la mayor parte son
+dividendos, no recompras, en 18 de 21.** *(Son las recompras, y no los dividendos, las que abren la brecha: refutada.)* En
+un solo año es más frecuente: 32 de 213 empresas que reparten dividendo pagaron más que el flujo de caja libre de ese año
+(15 %).
+
+![Una ficha mecanografiada: 18 de 169 repartieron más de lo que generaron mientras subía su deuda neta, junto a una lámina de monedas de una libra; dos hipótesis, «One UK dividend payer in ten borrows to pay out» con el sello SUPPORTED y «Buybacks, not dividends, open the gap» con el sello REFUTED](/blog/assets/images/uk-dividends-beyond-free-cash-flow-18-of-169.webp)
+
+**Crecer deprisa quemando caja no es una fase de inversión.** Ocho empresas aumentaron sus ingresos un 10 % o más al año
+mientras quemaban caja en el periodo; **ninguna había elevado el peso de su capex**, y cinco de las ocho aumentaron su deuda
+neta en un 50 % o más. *(Crecimiento impulsado por la inversión: refutada. Pagado con deuda: respaldada.)*
+
+**La NIIF 16 esconde menos de lo que se cree.** Desde 2019, la mayor parte de los alquileres es flujo de caja de
+financiación y queda fuera de la fórmula habitual. De 191 empresas con flujo de caja libre positivo que etiquetan los pagos
+por arrendamientos, solo **8 (4 %)** pasan a negativo cuando se descuentan esos pagos. *(La NIIF 16 esconde quema de caja:
+refutada.)*
+
+**Importa dónde se presentan los intereses.** La NIC 7 permite incluir los intereses pagados en el flujo de caja de
+explotación o en el de financiación. 102 de 385 empresas los incluyen en el de financiación; en 50 equivalen al menos a una
+décima parte del flujo de caja libre, y **8 máquinas de generar caja bajarían del margen del 10 %** si los presentaran como sus
+comparables.
+
+**Los sectores con pocos activos se quedan con más parte de sus ingresos.** El margen mediano de flujo de caja libre de las
+empresas de tecnología, sanidad y consumo básico es del **11,5 %**, frente al **7,7 %** en servicios públicos, energía,
+materiales y telecomunicaciones. *(Respaldada.)*
+
+Los mayores flujos de caja libre del último año: Shell (16 650 millones de £), BP (8550 millones), AstraZeneca (6580 millones),
+Vodafone (6030 millones) y Unilever (5790 millones).
+
+## A qué llaman las empresas flujo de caja libre
+
+Diez de los doce informes impresos declaran un flujo de caja libre propio. Llaman la atención dos cosas.
+
+- **Suele ser más estricto que la fórmula.** En 8 de los 10, la cifra de la empresa es menor que el flujo de caja operativo
+  menos capex según las etiquetas del mismo informe: las empresas británicas descuentan también intereses, impuestos,
+  arrendamientos o inversiones. En BP y Rio Tinto es mayor. *(El flujo de caja libre que declaran las empresas suele ser mayor
+  que el de la fórmula: refutada.)*
+- **Viene con adjetivo.** Seis de las diez le añaden un apellido: el *adjusted* y el *modified free cash flow* de BP, el
+  *underlying* de Compass, el *retail* de Sainsbury's, el *free cash flow from operations* de M&S y el *adjusted* de Vodafone. El
+  propio nombre ya avisa de que es una medida suya.
+
+Así que el «flujo de caja libre» de dos empresas rara vez es la misma cifra. Por eso este espacio de trabajo calcula una sola
+fórmula para todas y conserva al lado las cifras de cada una, con sus definiciones.
+
+## ¿Hasta qué punto son fiables los informes digitales?
+
+Las etiquetas son de la propia empresa, y eso es un arma de doble filo.
+
+- **Cuatro de cada cinco informes anuales** de empresas no financieras etiquetan el flujo de caja operativo y el capex con
+  elementos NIIF estándar (1219 de 1520); en otros 57, el flujo de caja libre solo se puede leer a través del elemento de capex
+  propio de la empresa.
+- **El 7 % de los informes presentados** (131 de 1823) tiene cifras etiquetadas que se contradicen: un estado de flujos de
+  efectivo que no cuadra, una cifra con dos valores, estados que no coinciden, un pago con el signo cambiado, un informe
+  indexado en un año que contiene otro. La proporción se mantiene, no baja: 4 %, 9 %, 8 %, 6 % y 8 % entre 2021 y 2025.
+- **Etiquetar el capex con un elemento propio es una costumbre**, no un problema de rodaje: el 13 % de los informes en 2021 y
+  entre el 16 y el 17 % todos los años desde 2023. Un filtro que solo lea etiquetas estándar pasa por alto esa inversión y
+  exagera el flujo de caja libre. Diageo etiqueta el capex como
+  `PurchaseOfPropertyPlantAndEquipmentAndComputerSoftware`; RELX, Unilever, Diageo y Tesco etiquetan sus recompras con elementos
+  propios. Sin leerlos, el caso sobre lo que se reparte no vería la mayoría de las recompras del FTSE.
+
+## ¿Encuentra la cifra un buscador?
+
+Cada cifra etiquetada es una respuesta verificada e impresa en una página conocida, y eso convierte los doce informes impresos en
+un banco de ensayo gratuito para la búsqueda de documentos. Hicimos al buscador del espacio de trabajo 201 preguntas redactadas a
+partir de las etiquetas (`text-embedding-3-small`, 2890 páginas):
+
+| Pregunta | El informe correcto, primero | Fragmento de la página que imprime la cifra |
+| --- | ---: | ---: |
+| Con palabras corrientes («el flujo de caja operativo de BP en 2025») | 97–100 % | 23 % |
+| Con las palabras del propio estado financiero | 91–100 % | 29 % |
+| Solo la cifra («¿en qué página aparece 24,483?»), solo por significado | 10 % | 1,6 % |
+| Solo la cifra, búsqueda híbrida (significado y palabras) | 24 % | **48 %** |
+
+La búsqueda por significado encuentra casi siempre el informe correcto (gracias al nombre de la empresa), pero prefiere la nota que
+*comenta* una cifra al estado financiero que la *imprime*. Y los embeddings no leen dígitos: con la cifra sola se encontraba su
+página el 1,6 % de las veces, hasta que la búsqueda híbrida aprendió a comparar también las palabras de los fragmentos, cifras
+incluidas.
+
+## Lo que no te dice
+
+- **Aquí, el flujo de caja libre es la fórmula de manual.** La medida propia de una empresa puede encajar mejor con ella.
+- **No se juzgan bancos, aseguradoras, sociedades de inversión, inmobiliarias ni cuentas que son solo de la matriz**, según sus
+  etiquetas, el peso de sus inversiones inmobiliarias o el sector que lee el modelo.
+- **El sector es la lectura de un modelo**, y un modelo puede equivocarse.
+- **El capex etiquetado con un elemento propio se reconoce por el nombre**; el anclaje que exige ESEF no está en el xBRL-JSON.
+- **«Tres años» significa tres periodos en el índice**, donde los informes del Reino Unido solo llegan hasta 2020/21.
+- **Un grupo y su filial que también presenta informes pueden estar los dos** (Rolls-Royce Holdings y Rolls-Royce plc, BT Group y
+  British Telecommunications). Las medianas apenas se mueven.
+- **Los importes están en la moneda de la empresa**, con las libras al tipo del BCE al lado.
+
+Y, sobre todo: **un hallazgo es una pregunta que hacerse sobre una empresa, no un veredicto sobre ella.**
+
+![Una hoja mecanografiada con el título «What this does not tell you» que enumera los límites y termina con «A finding is a question, not a verdict» marcado en verde lima](/blog/assets/images/free-cash-flow-limits-question-not-verdict.webp)
+
+## Ábrelo tú
+
+El espacio de trabajo se puede ver si lo pides: escribe a
+[contact@classifyre.com](mailto:contact@classifyre.com) y te daremos acceso. Una vez dentro:
+
+1. Abre el caso **Cash machines** (máquinas de generar caja) y haz clic en una hipótesis: se ilumina su evidencia, y su nota con
+   fecha dice cómo se hizo el recuento.
+2. Abre **NEXT PLC** en Entidades y sigue su linaje hasta los informes.
+3. Abre el detector **Industry from the company's own words** (el sector, con las palabras de la propia empresa) y lee las once
+   opciones entre las que elige el modelo.
+
+## Fuentes
+
+- XBRL International, [filings.xbrl.org](https://filings.xbrl.org/) y
+  [su página de presentación](https://filings.xbrl.org/about.html), consultadas el 21 de octubre de 2026.
+- Financial Reporting Council, [UK Structured Reporting Resources](https://www.frc.org.uk/documents/2622/UK_Structured_reporting_Resources.pdf)
+  (DTR 4.1.14).
+- Herbert Smith Freehills, [Delay to implementation of European Single
+  Electronic Format for annual reports](https://www.hsfkramer.com/notes/corporate/2020-11/delay-to-implementation-of-european-single-electronic-format-for-annual-reports),
+  noviembre de 2020 (FCA PS20/14).
+- ESMA, Directrices sobre medidas alternativas del rendimiento (2015).
+- NIC 7 *Estado de flujos de efectivo* y NIIF 16 *Arrendamientos*.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/britains-free-cash-flow"
+  heading="Más casos"
+  locale="es"
+/>

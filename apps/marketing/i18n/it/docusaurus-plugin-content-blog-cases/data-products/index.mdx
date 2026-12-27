@@ -1,0 +1,267 @@
+---
+slug: /data-products
+title: "I data product di un retailer: owner, versioni e consenso su un unico indirizzo SQL"
+description: "Come un rivenditore di articoli outdoor serve 20 data product su PostgreSQL, Iceberg, object storage e data mart dbt: consenso degli owner con scadenza, versioni incompatibili fianco a fianco, stato di salute che chiude in caso di guasto, Metabase via SQL e agenti AI via MCP."
+date: 2026-12-21T10:00:00.000Z
+tags:
+  - data-product
+  - dbt
+  - odps
+  - metabase
+  - mcp
+  - demo-live
+image: /blog/assets/showcase/covers/data-products-it.webp
+keywords:
+  - esempi di data product
+  - versionamento data product breaking change
+  - consenso data owner data product
+  - governance data product dbt
+  - import export ODPS ODCS
+  - Metabase data product SQL
+  - agente AI MCP data product
+authors:
+  - classifyre
+showcaseSlug: data-products
+showcaseLive: true
+showcaseOrder: 12
+showcaseCategories:
+  - Data Products
+showcaseQuestion: "Che cosa serve a un data product prima che un team possa farci affidamento?"
+showcaseAudience: "Team della piattaforma dati, analytics engineer, data owner, BI"
+showcaseSystems:
+  - PostgreSQL
+  - Iceberg
+  - Parquet
+  - dbt
+showcaseAngle: "Un indirizzo per ogni data product, con un owner, una versione e un data contract."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/data-products-it.webp"
+  eyebrow="Demo live · Data product"
+  title="I data product di un retailer: owner, versioni e consenso su un unico indirizzo SQL"
+  description="Venti data product su un database del negozio, un help desk, pagamenti in Iceberg, eventi web su object storage e data mart dbt: ognuno con un owner, una versione, il consenso di chi risponde dei dati che usa e uno stato di salute che lo chiude quando qualcosa si rompe."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="I data product di un retailer: owner, versioni e consenso su un unico indirizzo SQL"
+  description="Come un rivenditore di articoli outdoor serve 20 data product su PostgreSQL, Iceberg, object storage e data mart dbt: consenso degli owner con scadenza, versioni incompatibili fianco a fianco, stato di salute che chiude in caso di guasto, Metabase via SQL e agenti AI via MCP."
+  path="/it/blog/cases/data-products"
+  datePublished="2026-12-21T10:00:00.000Z"
+  dateModified="2026-12-21T10:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/data-products"
+  liveCaseName="Data Products"
+  about={[
+    "Data product",
+    "Versionamento dei data product",
+    "Consenso dei data owner",
+    "Data mart dbt come data product",
+    "Open Data Product Standard (ODPS)",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Metabase",
+      url: "https://www.metabase.com/",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "dbt",
+      url: "https://www.getdbt.com/",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/data-products"
+  caseName="Data Products"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="I data product di un retailer: owner, versioni e consenso su un unico indirizzo SQL"
+  path="/it/blog/cases/data-products/"
+  tags={["data-product", "dbt", "odps", "metabase", "mcp"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="data-products"
+  angle="Un indirizzo per ogni data product, con un owner, una versione e un data contract."
+  question="Che cosa serve a un data product prima che un team possa farci affidamento?"
+  speaksTo="Team della piattaforma dati, analytics engineer, data owner, BI"
+  systems={[
+    "Negozio (PostgreSQL) con staging e data mart dbt",
+    "Help desk (PostgreSQL)",
+    "Pagamenti e approvvigionamento (Iceberg)",
+    "Sessioni web e spesa pubblicitaria (Parquet e CSV su S3)",
+  ]}
+  people={[
+    "Felix Auer (Commerce Analytics)",
+    "Clara Hofer (Revenue Operations, Customer 360)",
+    "Jakob Lindner (piattaforma dati, gestisce dbt)",
+    "Karin Schubert (owner dei dati del negozio)",
+    "Miriam Adler (Ufficio privacy)",
+    "Markus Ebner (Controllo di gestione di gruppo)",
+    "Ana Petrović (BI, Metabase)",
+    "Vera Holzer (Direzione)",
+  ]}
+  proves="Un data product è più di una vista: ha un owner, il consenso di chiunque risponda dei dati che usa, versioni che non rompono le dashboard, un certificato che viene sospeso quando i controlli falliscono e un unico indirizzo SQL per strumenti di BI e agenti AI, con le maschere della sorgente sempre attive."
+  quickLinks={[
+    { label: "Tutti i 20 data product", path: "/data-products/data-products" },
+    { label: "Sorgenti collegate", path: "/data-products/sources" },
+    { label: "Interroga i dati", path: "/data-products/query" },
+    { label: "Glossario dei data product", path: "/data-products/glossary" },
+  ]}
+/>
+
+## Il punto di partenza
+
+Un rivenditore con nove negozi in quattro paesi e un negozio online ha il solito patrimonio dati: un database degli ordini, un help desk, i pagamenti in un lakehouse, gli eventi web in un object storage e un progetto dbt che ogni notte costruisce i data mart per l’amministrazione. Tutti ne vogliono i numeri. Gli analisti copiano l’SQL dalle dashboard dei colleghi, il report per il CdA viene rifatto a mano e, quando dbt rinomina una colonna, tre report mostrano zeri prima che qualcuno se ne accorga.
+
+La risposta che cerca la maggior parte dei team si chiama «data product»: una tabella con un nome, un owner e una promessa. Il difficile è tutto ciò che sta intorno al nome. Chi ha acconsentito che Revenue Operations costruisse sulla tabella clienti del negozio? Che cosa succede a una dashboard Metabase quando un prodotto elimina una colonna? Chi si accorge che un numero certificato poggia su un controllo che fallisce? Che cosa può leggere un assistente AI?
+
+In questo scenario tipico, **Bergfeld Outdoor** risponde a queste domande con venti data product, da un catalogo articoli su una sola tabella a un pacchetto di KPI per il CdA che poggia su tre livelli di prodotti. I sistemi, il progetto dbt, Metabase e gli agenti AI sono reali; l’azienda e le sue persone sono state create per la demo, che è in pausa e in sola lettura per chi la visita.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/data-products](https://showcase.classifyre.com/data-products) senza accedere. Per vedere chi ha chiesto l’accesso e per eseguire query serve invece un account. I prodotti vanno dal semplice al complesso:
+
+- **Una tabella, un output port.** *Product Catalog*, *Store Directory* e *Daily Store Sales* arrivano dal team che gestisce il sistema del negozio, quindi non servono approvazioni. Daily Store Sales è certificato, e il suo port mostra a Vendite UK solo le righe UK.
+- **Consenso.** *Customer 360* è costruito da Revenue Operations sui clienti e sugli ordini del negozio. L’agente Consent Reviewer dell’owner lo ha approvato per 180 giorni con una nota; l’ufficio privacy ha respinto una lista di contatti per la newsletter costruita sulla stessa tabella, e la motivazione è agli atti.
+- **Creati altrove.** I data mart dbt sono pubblicati come prodotti esterni. È il lineage a decidere quanto ci si può fidare: *Daily Revenue (dbt)* è una vista materializzata di cui si tracciano le colonne, quindi è certificata. *Store Scorecard* è una semplice tabella con lineage sconosciuto: può essere promossa, ma mai certificata.
+- **Versioni.** Customer 360 è alla v1.1.0. La v2.0.0 elimina nomi e numeri di telefono e gira accanto, a un proprio indirizzo fisso; la v1.0.0 è ritirata. *Regional Revenue* è passato all’euro con una 2.0.0 incompatibile, e il suo certificato è tornato in revisione.
+- **Stato di salute.** *Inventory Health* è certificato, finché il controllo di magazzino sulle scorte non fallisce: il prodotto passa a «Degradato» (Degraded) e il certificato viene sospeso, con la motivazione sulla pagina. L’owner dei pagamenti ha bloccato *Refund Monitor* durante un incidente.
+- **Ciclo di vita.** *Weekly Sales (legacy)* è obsoleto, con una data di fine e un sostituto; *Black Friday 2026* è ritirato e *Loyalty Segments* è passato a un altro team.
+- **Proposte, accessi e standard.** Un’analista senza accesso alle tabelle ha proposto *Churn Risk Signals* disegnandolo; un altro team ha preso in carico *Returns by Reason*. Customer Care ha chiesto l’accesso a Customer 360 e lo ha ottenuto per 180 giorni; al partner logistico è stato negato. *Supplier On-Time Delivery* è stato importato da un file ODPS in Git.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/data-products-storefront.webp"
+  alt="Elenco dei data product nel workspace Bergfeld: Customer 360, Daily Revenue (dbt), Regional Revenue e Daily Store Sales con letture, stato di salute e badge di certificazione"
+  caption="Venti data product con le letture degli ultimi 30 giorni, lo stato di salute, la certificazione e il luogo in cui sono costruiti. Quattro richiedono attenzione: due degradati, uno bloccato, uno non disponibile."
+  livePath="/data-products/data-products"
+/>
+
+## Dietro le quinte: un indirizzo, versioni fianco a fianco
+
+Ogni prodotto si legge all’indirizzo `products.<slug>.<port>`, dalla pagina delle query, da uno strumento di BI, da psql o da un agente AI. Questa è la connessione Metabase di Ana, limitata a sei prodotti, tramite il protocollo PostgreSQL:
+
+```sql
+SELECT customer_id, full_name, email, phone, segment, net_revenue
+FROM products.customer_360.main
+LIMIT 3;
+
+ customer_id | full_name |      email       | phone |    segment    | net_revenue
+-------------+-----------+------------------+-------+---------------+-------------
+ CU-100156   | ****      | e2b74a0910e26c76 | ****  | Gift buyer    |      850.30
+ CU-100055   | ****      | 84da72bd16d8bb69 | ****  | Weekend hiker |     3827.50
+ CU-100517   | ****      | d0d53f46937ae609 | ****  | Outdoor pro   |     5312.75
+```
+
+Le maschere sono quelle della tabella del negozio: un prodotto non può mai mostrare una colonna più apertamente della tabella da cui legge. La data di nascita del cliente è soggetta a restrizioni su quella tabella, quindi nessun prodotto può selezionarla né usarla in un filtro, e solo l’owner e il data steward della tabella la vedono, barrata, quando costruiscono su di essa.
+
+Una versione fissata ha un proprio indirizzo. Una dashboard su `products.customer_360.main_v2_0_0` continua a funzionare mentre la versione principale cambia, e la scheda Versioni (Versions) mostra chi verrebbe colpito prima di una modifica incompatibile: l’Executive KPI Pack costruito sopra, la connessione Metabase di Ana e le letture via MCP.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/data-products-versions.webp"
+  alt="Scheda Versions di Customer 360: v2.0.0 disponibile, v1.1.0 principale, v1.0.0 ritirata, con le letture per versione e l’elenco Who uses this con prodotti, connessioni SQL e lettori MCP"
+  caption="Tre versioni di Customer 360 e chi le legge: il prodotto costruito sopra, una connessione Metabase e un assistente AI. Una versione incompatibile gira accanto a quella principale, a un proprio indirizzo."
+  livePath="/data-products/data-products"
+/>
+
+## Chi li usa: Metabase e un agente AI
+
+**Metabase** si collega ai prodotti come a qualsiasi database PostgreSQL, con una connessione personale che scade dopo 90 giorni. Il suo query builder e l’SQL nativo funzionano entrambi sugli indirizzi dei prodotti: ricavi per paese da Daily Store Sales, segmenti di clienti da Customer 360, la v2 accanto alla v1 fissata di Regional Revenue e due port di Marketing Attribution in join. Una tabella grezza, o un prodotto che la connessione non nomina, per Metabase non esiste.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/data-products-metabase.webp"
+  alt="Dashboard Metabase Bergfeld — Data Products con ricavi netti per paese, ordini al mese, segmenti di clienti e ricavi per regione, tutti letti dai data product di Classifyre"
+  caption="Uno strumento di BI open source su data product governati: ogni scheda legge l’indirizzo di un prodotto, con le sue maschere, le sue versioni e il suo consenso in vigore."
+/>
+
+**Un agente AI** riceve gli stessi strumenti per i data product via MCP, con i permessi di una sola persona. Alla domanda su quale prodotto usare per una dashboard settimanale per categoria, un modello open-weight ha controllato il prodotto da solo e ha risposto che *Weekly Category Sales (dbt)* non è disponibile perché dbt ha rinominato `units_sold`, suggerendo al suo posto Daily Store Sales. Quando gli sono stati chiesti i ricavi per segmento di clienti, si è visto negare il pacchetto di KPI riservato al CdA, lo ha detto e ha usato Customer 360.
+
+<WorkspaceCallout
+  eyebrow="Se qualcosa si rompe, si chiude"
+  title="Un prodotto guasto smette di rispondere, invece di rispondere male"
+  pose="crossed"
+  poseAlt="Mr. Fyre non arretra davanti a un prodotto che ha smesso di rispondere"
+>
+
+Quando una nuova release di dbt ha rinominato una colonna, la scansione notturna se n’è accorta e *Weekly Category Sales* è passato a «Non disponibile» (Unavailable): una lettura restituisce un errore che nomina la colonna mancante, non una tabella piena di null. Quando il controllo di magazzino sulle scorte è fallito, Inventory Health è rimasto leggibile ma ha perso il certificato, e chiunque lo legga vede perché.
+
+</WorkspaceCallout>
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/data-products-health.webp"
+  alt="Pagina del prodotto Inventory Health: attivo, certificato ma sospeso, degradato, con la motivazione che la regola No negative stock fallisce su supply_chain.dp_supply.stock_levels"
+  caption="Inventory Health dopo il fallimento del controllo sulle scorte: degradato, certificato sospeso e la regola a monte che lo ha causato."
+  livePath="/data-products/data-products"
+/>
+
+## I limiti, detti con chiarezza
+
+- **Classifyre non esegue le tue pipeline.** Le tabelle le costruiscono dbt, Spark o Databricks; Classifyre le condivide, le controlla dopo ogni scansione e chiude un port la cui tabella non rispetta più il data contract.
+- **La certificazione dipende dal lineage.** I modelli dbt costruiti come viste o viste materializzate hanno, su PostgreSQL, il lineage a livello di colonna. Un modello costruito come semplice tabella ha un lineage sconosciuto: può essere promosso, non certificato.
+- **L’SQL live ha dei limiti.** Le letture arrivano alle sorgenti entro i limiti di query del workspace (di default 10.000 righe, 32 MB e 120 secondi per query). Non è una via per esportazioni massive.
+- **Gli agenti propongono, le persone rispondono.** Gli agenti per consenso e triage usano un modello configurato dal workspace; le loro decisioni vengono registrate con una nota, e un owner può cambiarle.
+
+## Per approfondire
+
+- [I data product in Classifyre](/it/data-products/)
+- [Documentazione sui data product](https://docs.classifyre.com/data-products/)
+- [Condividere dati con i partner: tabelle live governate invece di CSV via email](/it/blog/cases/zero-copy-data-sharing/)
+- [Accesso MCP per ogni team](/it/blog/cases/mcp-for-every-team/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "In che cosa un data product è diverso da una vista?",
+      answer: "Una vista è SQL. Un data product aggiunge un owner, il consenso degli owner di ogni tabella che legge, versioni con un proprio indirizzo, uno stato di salute che lo chiude quando un input si rompe, un certificato che viene sospeso quando i controlli falliscono e un registro di chi lo legge via SQL, strumenti di BI e MCP."
+    },
+    {
+      question: "I modelli dbt possono diventare data product?",
+      answer: "Sì. Scegli la tabella costruita da dbt e le colonne che ricevono i lettori. Classifyre la controlla dopo ogni scansione e chiude il port quando dbt la cambia. I modelli costruiti come viste o viste materializzate su PostgreSQL hanno il lineage a livello di colonna: le maschere seguono i dati e il prodotto può essere certificato."
+    },
+    {
+      question: "Quali strumenti di BI possono leggere i data product?",
+      answer: "Qualsiasi strumento che parli PostgreSQL: Metabase, Power BI, Excel, Tableau, psql. Ogni persona riceve una connessione personale con scadenza, che si può limitare a pochi prodotti. In questo workspace sia il query builder sia l’SQL nativo di Metabase lavorano sugli indirizzi dei prodotti."
+    },
+    {
+      question: "Posso spostare la definizione di un prodotto tra istanze o in Git?",
+      answer: "Sì. Ogni prodotto si esporta come file Open Data Product Standard (ODPS v1.1.0), con un data contract Open Data Contract Standard (ODCS v3.2.0) per ogni port, verificato rispetto agli schemi ufficiali. Un file ODPS si può anche importare, prima con una simulazione."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="data-products"
+  workspaceTitle="Data Products"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/data-products/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

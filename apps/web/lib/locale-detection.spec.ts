@@ -8,6 +8,7 @@ import {
   LOCALES,
   autoRedirectTarget,
   isLocale,
+  localeFromAcceptLanguage,
   languageToLocale,
   localeHtmlLang,
   localeOpenGraph,
@@ -48,11 +49,12 @@ describe("resolveLocaleTag", () => {
     ["en", "ENGLISH"],
     ["en-US", "ENGLISH"],
     ["en-GB", "ENGLISH"],
-    ["fr-FR", "ENGLISH"],
-    ["es", "ENGLISH"],
+    ["fr-FR", "FRENCH"],
+    ["es", "SPANISH"],
+    ["pl-PL", "POLISH"],
     ["ja-JP", "ENGLISH"],
     ["", "ENGLISH"],
-  ] as const)("maps %s to ENGLISH (fallback)", (tag, expected) => {
+  ] as const)("resolves %s to %s", (tag, expected) => {
     expect(resolveLocaleTag(tag)).toBe(expected);
   });
 });
@@ -90,20 +92,28 @@ describe("detectBrowserLanguage", () => {
 
   it("returns ENGLISH when no supported language is found", () => {
     Object.defineProperty(globalThis, "navigator", {
-      value: { languages: ["fr-FR", "es-ES"], language: "fr-FR" },
+      value: { languages: ["fi-FI", "nl-NL"], language: "fi-FI" },
       writable: true,
       configurable: true,
     });
     expect(detectBrowserLanguage()).toBe("ENGLISH");
   });
 
-  it("picks first supported non-English language from the list", () => {
+  it.each([
+    [["fi-FI", "de-CH", "en-US"], "GERMAN"],
+    [["sv-SE", "en-US"], "SWEDISH"],
+    [["pl-PL", "de-DE"], "POLISH"],
+    [["fr-CA", "es-MX"], "FRENCH"],
+    // English counts like any other: who reads it first gets it.
+    [["en-US", "es-ES"], "ENGLISH"],
+    [["en-GB", "de"], "ENGLISH"],
+  ])("takes the first language it speaks: %j", (languages, expected) => {
     Object.defineProperty(globalThis, "navigator", {
-      value: { languages: ["fr-FR", "de-CH", "en-US"], language: "fr-FR" },
+      value: { languages, language: languages[0] },
       writable: true,
       configurable: true,
     });
-    expect(detectBrowserLanguage()).toBe("GERMAN");
+    expect(detectBrowserLanguage()).toBe(expected);
   });
 
   it("returns ENGLISH when navigator is undefined (SSR)", () => {
@@ -113,6 +123,24 @@ describe("detectBrowserLanguage", () => {
       configurable: true,
     });
     expect(detectBrowserLanguage()).toBe("ENGLISH");
+  });
+});
+
+// ─── localeFromAcceptLanguage ───────────────────────────────────────
+
+describe("localeFromAcceptLanguage", () => {
+  it.each([
+    ["it-IT,it;q=0.9,en;q=0.8", "it"],
+    ["en-US,en;q=0.9,de;q=0.8", "en"],
+    ["en;q=0.5, fr;q=0.9", "fr"],
+    ["fi,sv;q=0.4", "sv"],
+    ["es;q=0,de;q=0.1", "de"],
+    ["pl", "pl"],
+    ["fi", "en"],
+    ["", "en"],
+    [null, "en"],
+  ])("%j is %s", (header, expected) => {
+    expect(localeFromAcceptLanguage(header)).toBe(expected);
   });
 });
 
@@ -292,7 +320,7 @@ describe("language cookie", () => {
   });
 
   it("ignores invalid cookie values", () => {
-    document.cookie = "classifyre-language=FRENCH; path=/";
+    document.cookie = "classifyre-language=KLINGON; path=/";
     expect(getLanguageOverride()).toBeNull();
   });
 
@@ -315,7 +343,7 @@ describe("locale ↔ language", () => {
 
   it("recognises exactly the supported locales", () => {
     expect(LOCALES.every(isLocale)).toBe(true);
-    expect(isLocale("fr")).toBe(false);
+    expect(isLocale("fi")).toBe(false);
     expect(isLocale("EN")).toBe(false);
     expect(isLocale(undefined)).toBe(false);
   });
@@ -353,6 +381,13 @@ describe("stripLocalePrefix / withLocalePrefix", () => {
       rest: "/acme/findings",
     });
     expect(stripLocalePrefix("/de")).toEqual({ locale: "de", rest: "/" });
+  });
+
+  it("keeps a workspace whose name has become a language apart from it", () => {
+    expect(withLocalePrefix("en", "/en/it/findings")).toBe("/en/it/findings");
+    expect(withLocalePrefix("sv", "/en/it/findings")).toBe("/sv/it/findings");
+    expect(withLocalePrefix("en", "/de/it")).toBe("/en/it");
+    expect(withLocalePrefix("en", "/it/findings")).toBe("/findings");
   });
 
   it("does not mistake a namespace that merely starts with a locale", () => {
@@ -440,13 +475,13 @@ describe("next.config.mjs locale table", () => {
     });
 
     it("does not swallow a slug that merely starts with a locale", () => {
-      for (const path of ["england", "england/findings", "denmark", "dev"]) {
+      for (const path of ["england", "england/findings", "denmark", "dev", "italy", "it-team", "essen", "sverige/assets"]) {
         expect(pattern.test(path)).toBe(true);
       }
     });
 
     it("leaves already-prefixed paths alone", () => {
-      for (const path of ["en", "de", "en/acme", "de/acme/findings"]) {
+      for (const path of ["en", "de", "en/acme", "de/acme/findings", "it", "sv/acme", "en/it/findings"]) {
         expect(pattern.test(path)).toBe(false);
       }
     });
