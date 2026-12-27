@@ -59,5 +59,6 @@ model {
   person -> classifyre 'Governs, queries and investigates data'
   operator -> classifyre 'Manages tenants'
   biTool -> classifyre 'Queries governed tables' { technology 'PostgreSQL protocol' }
+  biTool -> classifyre 'Reads metrics as Ossie models (beta)' { technology 'HTTPS' }
   aiClient -> classifyre 'Uses tools' { technology 'MCP over HTTPS' }
 }

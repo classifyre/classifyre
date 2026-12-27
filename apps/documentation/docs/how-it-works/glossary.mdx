@@ -140,6 +140,26 @@ Besides its name, a term has three kinds of labels:
 Single letters and short abbreviations belong in hidden aliases — as an alias,
 `E` would match half the corpus.
 
+## Business objects
+
+A concept can say more than what a word means. A **business object** is a kind of
+thing your data is about, with **properties**: a *Customer* has a number and a
+region, an *Order line* belongs to a customer. Choose **What it is** when you add
+or edit a concept:
+
+| What it is | For example |
+|---|---|
+| **Word** | *Force majeure*: a term with a meaning |
+| **Business object** | *Customer*: a kind of thing with properties |
+| **Value type** | *Customer number*: what a property holds |
+
+**Model**, the third view of the map, draws business objects and how they belong
+together. A Data Product says which of its tables hold them, so that people and
+AI agents find the data behind a word.
+
+- [Business objects](/semantic-layer/business-objects/): add, connect and review them
+- [What is an ontology?](/semantic-layer/ontology/): the idea behind them
+
 ## Schemes and relations
 
 A **scheme** is a controlled vocabulary: the legal forms of a register, the
@@ -333,7 +353,9 @@ documents, terms or aliases — those stay yours.
 
 ## Import and export
 
-Import and export CSV or SKOS (JSON-LD), with a dry run first. Derived data —
+Import and export CSV or SKOS (JSON-LD), with a dry run first. Business objects
+are imported and exported as [Apache Ossie files](/semantic-layer/ossie-files-and-api/), and always
+arrive as drafts. Derived data —
 the vocabulary inventory, semantic links, pending suggestions and the map — is
 rebuilt after an import. In Settings →
 Cleanup the curated glossary is protected, and the derived datasets can be

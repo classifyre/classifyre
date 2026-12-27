@@ -18,7 +18,7 @@ import { Callout } from "@site/src/components/doc-components";
 
 # Data Products
 
-A **Data Product** is a ready-to-use, governed data package that business analysts, BI tools, and AI agents consume at one stable SQL address (`products.<slug>.<port>`) without ever needing direct access to the raw source tables. Every Data Product combines a named owning team, upstream owner approvals, strict-floor column masking, versioned Output Ports, 13 personal-token MCP tools, and open **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** standards.
+A **Data Product** is a ready-to-use, governed data package that business analysts, BI tools, and AI agents consume at one stable SQL address (`products.<slug>.<port>`) without ever needing direct access to the raw source tables. Every Data Product combines a named owning team, upstream owner approvals, strict-floor column masking, versioned Output Ports, [metrics](/semantic-layer/metrics/) that everybody calculates the same way, personal-token MCP tools, and open **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** standards.
 
 ![Architecture flow showing Catalog tables, Governed Assets, and upstream Data Products feeding Live query and Built elsewhere Data Products at products.slug.port for BI tools, SQL clients, MCP AI agents, and Delta Sharing](./images/data-product-architecture-flow.webp)
 
@@ -107,12 +107,13 @@ _The Data Products storefront opens in table view with a summary strip (total pr
 
 ### Inside a Data Product
 
-Opening any Data Product displays five URL-synced tabs:
+Opening any Data Product displays six URL-synced tabs:
 
 | Tab              | What it shows                                                                                                                                                                       |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Overview**     | Visual Input-to-Output flow canvas, **Certification** gate checklist, health cause alerts, AI instructions & limits, and every Input Port with its owner approval status            |
 | **Output ports** | One sub-tab per Output Port (published first) with **Overview**, **Definition**, **Governance**, **Connections**, **Activity**, and **Data** (rows only run when you open **Data**) |
+| **Metrics**      | Numbers such as net revenue, defined once by the owning team, with whether you get them. Ask for them by month or region without SQL. See [Metrics](/semantic-layer/metrics/) |
 | **Access**       | **Open to SQL connections** toggle, product-scoped SQL connections, **Reader groups** with optional end dates, and incoming access requests                                         |
 | **Activity**     | Complete audit log of changes, approvals, blocks, and SQL/MCP reads for the whole product or a single port (requires `activity.view`)                                               |
 | **Versions**     | Current **Main** version, unpublished **Draft**, pinned **Available** and **Retired** versions, 30-day read counts per version, and the **Who uses this** blast-radius list         |
@@ -151,5 +152,6 @@ Data Products surface automatically on the workspace **Dashboard**:
 | Share a dbt, Databricks, Spark, or Airflow table with lineage and drift checks                     | [External Data Products](/data-products/external-data-products/)      |
 | Approve upstream consent, automate with agents, block reads, or certify a product                  | [Governance, Consent & Trust](/data-products/governance-and-trust/)   |
 | Connect Power BI/Tableau/psql/MCP, chain products, ship breaking v2 safely, or troubleshoot errors | [Consuming & Versioning](/data-products/consuming-and-versioning/)    |
+| Define numbers that people and AI agents calculate the same way | [Semantic layer](/semantic-layer/) |
 | Export/import Bitol ODPS v1.1.0 & ODCS v3.2.0 files or automate via REST API and MCP               | [Open Standards: ODPS & ODCS](/data-products/odps-and-contracts/)     |
 | Explore the executive & architecture overview on classifyre.com                                    | [Classifyre Data Products](https://www.classifyre.com/data-products/) |

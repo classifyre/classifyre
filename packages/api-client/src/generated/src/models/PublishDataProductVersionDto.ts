@@ -49,6 +49,12 @@ export interface PublishDataProductVersionDto {
      * @memberof PublishDataProductVersionDto
      */
     changeSummary?: string;
+    /**
+     * Removes the metrics and links this would break. Without it, such a version is refused (409 `METRICS_WOULD_BREAK`).
+     * @type {string}
+     * @memberof PublishDataProductVersionDto
+     */
+    metrics?: PublishDataProductVersionDtoMetricsEnum;
 }
 
 
@@ -70,6 +76,14 @@ export const PublishDataProductVersionDtoBumpEnum = {
     Patch: 'patch'
 } as const;
 export type PublishDataProductVersionDtoBumpEnum = typeof PublishDataProductVersionDtoBumpEnum[keyof typeof PublishDataProductVersionDtoBumpEnum];
+
+/**
+ * @export
+ */
+export const PublishDataProductVersionDtoMetricsEnum = {
+    DropBroken: 'drop_broken'
+} as const;
+export type PublishDataProductVersionDtoMetricsEnum = typeof PublishDataProductVersionDtoMetricsEnum[keyof typeof PublishDataProductVersionDtoMetricsEnum];
 
 
 /**
@@ -94,6 +108,7 @@ export function PublishDataProductVersionDtoFromJSONTyped(json: any, ignoreDiscr
         'makeMain': json['makeMain'] == null ? undefined : json['makeMain'],
         'bump': json['bump'] == null ? undefined : json['bump'],
         'changeSummary': json['changeSummary'] == null ? undefined : json['changeSummary'],
+        'metrics': json['metrics'] == null ? undefined : json['metrics'],
     };
 }
 
@@ -113,6 +128,7 @@ export function PublishDataProductVersionDtoToJSONTyped(value?: PublishDataProdu
         'makeMain': value['makeMain'],
         'bump': value['bump'],
         'changeSummary': value['changeSummary'],
+        'metrics': value['metrics'],
     };
 }
 

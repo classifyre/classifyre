@@ -7,6 +7,8 @@ import { CustomDetectorsService } from '../custom-detectors.service';
 import { CustomDetectorTestsService } from '../custom-detector-tests.service';
 import { GlossaryController } from './glossary.controller';
 import { GlossaryService } from './glossary.service';
+import { GlossaryModelController } from './glossary-model.controller';
+import { GlossaryModelService } from './glossary-model.service';
 import { GlossaryRelationsService } from './glossary-relations.service';
 import { GlossaryImportExportService } from './glossary-import-export.service';
 import { BindingsService } from '../semantic/bindings/bindings.service';
@@ -47,6 +49,7 @@ import { EntityValuesService } from '../entities/entity-values.service';
   imports: [EmbeddingModule],
   controllers: [
     GlossaryController,
+    GlossaryModelController,
     GlossarySemanticController,
     SemanticController,
     EntitiesController,
@@ -61,6 +64,7 @@ import { EntityValuesService } from '../entities/entity-values.service';
     CustomDetectorTestsService,
     GlossaryService,
     GlossaryRelationsService,
+    GlossaryModelService,
     GlossaryImportExportService,
     BindingsService,
     VocabularyService,
@@ -88,6 +92,7 @@ import { EntityValuesService } from '../entities/entity-values.service';
   exports: [
     GlossaryService,
     GlossaryRelationsService,
+    GlossaryModelService,
     GlossaryImportExportService,
     BindingsService,
     VocabularyService,

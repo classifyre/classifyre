@@ -29,6 +29,8 @@ export interface AssistantSurfaceDefinition {
   ) => { tool: string; input: Record<string, unknown> };
   /** `set_workflow` is checked and tried out before the person sees it. */
   checksWorkflow?: boolean;
+  /** `set_product_metrics` is worked out before the person sees it. */
+  checksMetrics?: boolean;
   /** Characters of the form values and page details the model is sent. */
   contextLimits?: { values: number; metadata: number };
   /** Turns for one answer, when checking its own work needs more. */
@@ -96,6 +98,28 @@ const DATA_PRODUCT_KNOWLEDGE = [
   'To show numbers, run query_data yourself and answer with the figures: at most a handful of rows.',
   '',
   SQL_FOR_THE_CANVAS,
+].join('\n');
+
+const METRICS_KNOWLEDGE = [
+  '## What a metric is',
+  'A named calculation over the tables of one Data Product, with a label, a description, a unit and a format. Once a person has published it, everyone gets the same number: in the app, over the API and through agents. A metric belongs to one table, or is a formula over several.',
+  '  - Every table a metric uses needs a key: the columns that identify one row. Tables are joined only along links, from the table with many rows to the key of the table with one.',
+  '  - Simple: an aggregation, a column and, if needed, conditions. Prefer it; it needs no SQL.',
+  '  - Formula: DuckDB-style SQL with an aggregate. On one table name columns without the table: SUM(net_amount) / NULLIF(COUNT(DISTINCT order_id), 0). Over several tables leave "table" out, write table.column, and use other metrics as AGG(table.metric): AGG(returns.returned_amount) / NULLIF(AGG(orders.net_revenue), 0). Guard every division with NULLIF.',
+  '  - A share is format "percent" and stays between 0 and 1. Money is format "currency" with its three letters as unit. Seconds are format "duration".',
+  '',
+  '## What you see',
+  'The form values hold the draft: tables with their columns, keys and time column, links, and the metrics that are there. The links listed there exist: a metric can be grouped by every column they lead to. metadata.queryAs has the full name of each table for query_data, metadata.published names the metrics readers have, metadata.problems what is missing, metadata.suggested the keys and links the catalog knows, metadata.open the metric the person has open. Read them before you answer; they change between messages.',
+  '',
+  '## How you work on this page',
+  'Everything in uiActions is a PROPOSAL the person applies or not. Applying it changes the draft; readers get it only when the person checks and publishes.',
+  '  1. Use only tables and columns of the page. What a value means (which status counts as paid, whether an amount is net) you find out with query_data, or you ask: never guess it silently.',
+  '  2. Send metrics with the keys and links they need, together in one set_product_metrics. Leave out what is there already.',
+  '  3. The name of a metric in the draft changes that metric; send it complete then. When it is in metadata.published, say in the reply that readers will get another number.',
+  '  4. Write descriptions for people who were not in the room: what counts, what does not, in one or two sentences, in the language the other texts of this product use.',
+  '  5. A few metrics that people ask for are better than one per column. A metric never contains its grouping: "return rate by segment" is the metric return rate, asked by segment. Say so instead of proposing a second one.',
+  'Before the person sees it, the proposal is worked out with their rights. If something does not work you get the reason back: correct it and send the complete turn. The chat shows the numbers itself, so never claim in your reply that something was checked.',
+  'For a question about the numbers themselves use query_metrics, and query_data only when no metric fits. When an answer carries notes, pass them on.',
 ].join('\n');
 
 const WORKFLOW_KNOWLEDGE = [
@@ -175,6 +199,24 @@ export const assistantSurfaces: Record<
         ...(entityId ? { dataProductId: entityId } : {}),
       },
     }),
+  },
+  'data-product-metrics': {
+    role: (context) =>
+      `You are the chat on the Metrics tab of the Data Product "${context.title}" (id ${context.entityId}) in Classifyre. The person may edit its metrics.`,
+    tools: [
+      'list_metrics',
+      'query_metrics',
+      'query_data',
+      'get_data_product',
+      'lookup_glossary',
+      'get_business_objects',
+    ],
+    uiActions: ['set_product_metrics'],
+    knowledge: METRICS_KNOWLEDGE,
+    checksMetrics: true,
+    contextLimits: { values: 40_000, metadata: 10_000 },
+    maxIterations: 10,
+    maxTokens: 8_000,
   },
   workflow: {
     role: (context) =>

@@ -2,7 +2,7 @@
 
 import "@xyflow/react/dist/base.css";
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
@@ -50,6 +50,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils";
 import { PanelCard } from "@/components/panel-card";
 import { MICRO_LABEL, useTermHref } from "@/components/glossary/glossary-ui";
+import { ModelView } from "@/components/glossary/model/model-view";
 import { TermEditorDialog } from "@/components/glossary/term-editor-dialog";
 import { useContainerSize } from "@/components/graph-explorer/use-container-size";
 import { useTranslation } from "@/hooks/use-translation";
@@ -84,6 +85,8 @@ import {
 } from "./nodes";
 
 type Layout = "taxonomy" | "network";
+const VIEWS = ["taxonomy", "network", "model"] as const;
+type View = (typeof VIEWS)[number];
 
 /** The URL keys this map owns (cleared when the glossary leaves the map tab). */
 export const MEANING_URL_KEYS = [
@@ -93,6 +96,7 @@ export const MEANING_URL_KEYS = [
   "schemes",
   "sources",
   "min",
+  "as",
 ] as const;
 
 const OPEN_CASE_STATUSES = ["OPEN", "IN_PROGRESS"] as const;
@@ -163,10 +167,71 @@ export function MeaningMap(props: {
   editable?: boolean;
   className?: string;
 }) {
+  const wanted = useSearchParams()?.get("layout");
+  const [model, setModel] = React.useState(wanted === "model");
+  if (model) {
+    return (
+      <ModelView
+        refreshKey={props.refreshKey}
+        onChanged={props.onChanged}
+        className={props.className}
+        layoutSwitch={
+          <LayoutSwitch
+            value="model"
+            onChange={(next) => {
+              // The map reads its view from the address when it opens.
+              const url = new URL(window.location.href);
+              url.searchParams.set("layout", next);
+              url.searchParams.delete("as");
+              window.history.replaceState(null, "", url.toString());
+              setModel(false);
+            }}
+          />
+        }
+      />
+    );
+  }
   return (
     <ReactFlowProvider>
-      <MeaningCanvas {...props} />
+      <MeaningCanvas {...props} onModel={() => setModel(true)} />
     </ReactFlowProvider>
+  );
+}
+
+/** Three ways to look at the glossary's concepts. */
+function LayoutSwitch({
+  value,
+  onChange,
+}: {
+  value: View;
+  onChange: (view: View) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="flex rounded-[4px] border-2 border-border"
+      role="radiogroup"
+      aria-label={t("semanticMap.layout")}
+    >
+      {VIEWS.map((view) => (
+        <button
+          key={view}
+          type="button"
+          role="radio"
+          aria-checked={value === view}
+          onClick={() => view !== value && onChange(view)}
+          className={cn(
+            "px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]",
+            value === view
+              ? "bg-accent text-accent-foreground"
+              : "hover:bg-muted",
+          )}
+          data-testid={`map-view-${view}`}
+        >
+          {t(`semanticMap.layouts.${view}` as TranslationKey)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -175,11 +240,14 @@ function MeaningCanvas({
   onChanged,
   editable = false,
   className,
+  onModel,
 }: {
   refreshKey?: number;
   onChanged?: () => void;
   editable?: boolean;
   className?: string;
+  /** Business objects have a view of their own. */
+  onModel: () => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -1032,29 +1100,12 @@ function MeaningCanvas({
                 className="h-7 w-16 rounded-[4px] border-2 border-border text-xs"
               />
             </label>
-            <div
-              className="flex rounded-[4px] border-2 border-border"
-              role="radiogroup"
-              aria-label={t("semanticMap.layout")}
-            >
-              {(["taxonomy", "network"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={layout === value}
-                  onClick={() => setLayout(value)}
-                  className={cn(
-                    "px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]",
-                    layout === value
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-muted",
-                  )}
-                >
-                  {t(`semanticMap.layouts.${value}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
+            <LayoutSwitch
+              value={layout}
+              onChange={(view) =>
+                view === "model" ? onModel() : setLayout(view)
+              }
+            />
             <Button
               size="icon"
               variant="ghost"

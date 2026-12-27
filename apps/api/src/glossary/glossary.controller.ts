@@ -11,6 +11,7 @@ import {
   Post,
   Query,
   Res,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
@@ -41,8 +42,10 @@ import {
   UpsertGlossaryTermDto,
   UpsertGlossaryTermResponseDto,
 } from './dto/glossary.dto';
+import { TermModelDto } from './dto/glossary-property.dto';
 import { AccessArea, Requires } from '../identity/access.decorators';
 
+const TERM_MODEL = new ValidationPipe({ transform: true });
 const STATUSES = new Set<string>(Object.values(GlossaryStatus));
 
 /** Comma-separated statuses from a query string, unknown values refused. */
@@ -77,6 +80,7 @@ export class GlossaryController {
       query: query.query,
       entityType: query.entityType,
       kind: query.kind,
+      modelKind: query.modelKind,
       schemeId: query.schemeId,
       schemeKey: query.schemeKey,
       status: parseStatuses(query.status),
@@ -128,7 +132,16 @@ export class GlossaryController {
   @Post()
   @ApiOperation({ summary: 'Create or update a glossary term (operator)' })
   @ApiOkResponse({ type: UpsertGlossaryTermResponseDto })
-  upsert(@Body() dto: UpsertGlossaryTermDto, @ActorRef() actor?: string) {
+  async upsert(@Body() dto: UpsertGlossaryTermDto, @ActorRef() actor?: string) {
+    // Only these are nested or end up in enums; the rest is cleaned on saving.
+    const { modelKind, valueBase, properties } = (await TERM_MODEL.transform(
+      {
+        modelKind: dto.modelKind,
+        valueBase: dto.valueBase,
+        properties: dto.properties,
+      },
+      { type: 'body', metatype: TermModelDto },
+    )) as TermModelDto;
     return this.glossary.upsert({
       id: dto.id,
       term: dto.term,
@@ -145,6 +158,9 @@ export class GlossaryController {
       entityType: dto.entityType,
       notes: dto.notes ?? undefined,
       createNew: dto.createNew,
+      modelKind,
+      valueBase,
+      properties,
       refType: dto.refType,
       refId: dto.refId,
       origin: 'OPERATOR',
@@ -336,7 +352,7 @@ export class GlossaryController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.',
+      'Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.',
   })
   import(@Body() dto: GlossaryImportDto, @ActorRef() actor?: string) {
     if (!dto?.content) throw new BadRequestException('content is required');
@@ -359,7 +375,10 @@ export class GlossaryController {
   @Requires('data.export')
   @Get('export')
   @ReadsOnly()
-  @ApiOperation({ summary: 'Export as CSV or SKOS JSON-LD' })
+  @ApiOperation({
+    summary:
+      'Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology',
+  })
   async export(
     @Res() reply: FastifyReply,
     @Query('format') format = 'csv',
@@ -367,8 +386,8 @@ export class GlossaryController {
     @Query('kinds') kinds?: string,
     @Query('baseUrl') baseUrl?: string,
   ) {
-    if (format !== 'csv' && format !== 'skos') {
-      throw new BadRequestException('format is csv or skos');
+    if (format !== 'csv' && format !== 'skos' && format !== 'ossie') {
+      throw new BadRequestException('format is csv, skos or ossie');
     }
     // Given twice, it arrives as a list.
     if (baseUrl !== undefined && typeof baseUrl !== 'string') {

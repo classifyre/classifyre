@@ -10,6 +10,8 @@ Name | Type
 `bump` | string
 `breaking` | boolean
 `ports` | [Array&lt;NextVersionPortDto&gt;](NextVersionPortDto.md)
+`brokenMetrics` | [Array&lt;BrokenMetricDto&gt;](BrokenMetricDto.md)
+`brokenLinks` | [Array&lt;BrokenLinkDto&gt;](BrokenLinkDto.md)
 
 ## Example
 
@@ -22,6 +24,8 @@ const example = {
   "bump": null,
   "breaking": null,
   "ports": null,
+  "brokenMetrics": null,
+  "brokenLinks": null,
 } satisfies NextVersionDto
 
 console.log(example)

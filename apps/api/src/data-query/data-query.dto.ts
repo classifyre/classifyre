@@ -361,6 +361,46 @@ export class QueryRunErrorDto {
 
   @ApiProperty()
   message: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description:
+      'For a refused question about metrics: the `metric`, `column` or `table` it is about, as far as you may see it.',
+  })
+  details?: Record<string, unknown>;
+}
+
+/** @see MetricRunView */
+export class MetricRunDto {
+  @ApiProperty()
+  dataProductId: string;
+
+  @ApiProperty({ description: 'The version of the Data Product it asked.' })
+  version: string;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    description: 'What was asked: metrics, groupBy, filters, orderBy, limit.',
+  })
+  question: Record<string, unknown>;
+
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'object', additionalProperties: true },
+    description:
+      'What each column of the answer is: `name`, `kind` (group or metric), `of` and, for a date, `grain`.',
+  })
+  columns: Record<string, unknown>[];
+
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'object', additionalProperties: true },
+    description:
+      'What a reader has to know, by `code`: `row_filtered` (only the rows you may read were counted), `hashed_groups`.',
+  })
+  notes: Record<string, unknown>[];
 }
 
 export class SavedQueryDto {
@@ -464,6 +504,14 @@ export class QueryRunDto {
 
   @ApiPropertyOptional({ nullable: true, type: QueryRunErrorDto })
   error: QueryRunErrorDto | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: MetricRunDto,
+    description:
+      'Set for a question about metrics. `sql` is a comment until the worker has written the SQL that ran.',
+  })
+  metricQuery: MetricRunDto | null;
 
   @ApiPropertyOptional({ nullable: true, type: Number })
   resultBytes: number | null;

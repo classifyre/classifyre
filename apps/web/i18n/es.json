@@ -57,7 +57,11 @@
       "lookup_glossary": "Consultando el glosario",
       "check_sql": "Comprobando el SQL",
       "other": "Trabajando",
-      "test_run": "Probando el código"
+      "test_run": "Probando el código",
+      "list_metrics": "Buscando métricas",
+      "query_metrics": "Calculando métricas",
+      "get_business_objects": "Leyendo objetos de negocio",
+      "check_metrics": "Calculando las métricas propuestas"
     },
     "dataProduct": {
       "placeholder": "Pregunta sobre este lienzo…",
@@ -128,6 +132,25 @@
       "more": "Buscar más tablas que encajen",
       "promise": "Fijar las columnas y sus tipos",
       "aboutTable": "¿Qué hay en la tabla {{table}} y cómo podría ayudar a este flujo de trabajo?"
+    },
+    "metrics": {
+      "placeholder": "Pregunta sobre estas métricas…",
+      "empty": "Todavía no hay métricas. Di qué cifras pide la gente y escribiré los cálculos y los comprobaré antes de que los veas.",
+      "greeting": "Veo las métricas de este borrador, las tablas y sus claves. Las métricas que proponga se calculan antes de que las veas.",
+      "problems": "Algo impide todavía publicar este borrador.",
+      "applied": "Guardado en el borrador. Los lectores lo tendrán cuando lo publiques.",
+      "checked": "Calculado con tu acceso.",
+      "open": "Falta por comprobar antes de publicar: {{note}}",
+      "ask": {
+        "suggest": "Sugerir métricas para estas tablas",
+        "build": "Escribir una métrica para mí",
+        "buildPrefill": "Necesito una cifra que diga ",
+        "tables": "¿Qué se puede medir con estas tablas?",
+        "fix": "Corregir lo que impide publicar este borrador",
+        "keys": "Encontrar las claves y los vínculos que faltan",
+        "missing": "¿Qué métricas faltan? Añádelas",
+        "explain": "¿Qué cuentan estas métricas y qué no?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Concepto",
       "ENTITY": "Entidad"
     },
+    "modelKinds": {
+      "WORD": "Palabra",
+      "OBJECT": "Objeto de negocio",
+      "VALUE": "Tipo de valor"
+    },
+    "baseTypes": {
+      "TEXT": "Texto",
+      "INTEGER": "Número entero",
+      "NUMBER": "Número",
+      "DECIMAL": "Número decimal",
+      "BOOLEAN": "Sí o no",
+      "DATE": "Fecha",
+      "DATETIME": "Fecha y hora"
+    },
+    "multiplicities": {
+      "ONE": "Uno",
+      "ONE_UNIQUE": "Uno, y no hay dos que lo compartan",
+      "MANY": "Varios"
+    },
     "statuses": {
       "APPROVED": "Aprobado",
       "DRAFT": "Borrador",
@@ -426,6 +468,17 @@
       "definitionLabel": "Definición",
       "definitionPlaceholder": "Una o dos frases: qué hace que algo sea este concepto.",
       "schemeLabel": "Esquema",
+      "modelKindLabel": "Qué es",
+      "modelKindHelp": {
+        "WORD": "Un término con un significado",
+        "OBJECT": "Un tipo de cosa con propiedades (Cliente)",
+        "VALUE": "Lo que contiene una propiedad (Número de cliente)"
+      },
+      "valueBaseLabel": "Tipo simple",
+      "valueBaseBroader": "El mismo que el de su tipo de valor más amplio",
+      "identityLabel": "¿Qué distingue a uno de otro?",
+      "identityPlaceholder": "Número",
+      "identityHelp": "Un objeto de negocio lo necesita para poder aprobarse. Sin ello, uno nuevo se guarda como borrador.",
       "noScheme": "Sin esquema",
       "codesLabel": "Códigos",
       "codesHelp": "Notaciones exactas; se distingue entre mayúsculas y minúsculas (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Términos",
         "ALIAS": "Alias",
         "RELATION": "Relaciones",
+        "PROPERTY": "Propiedades",
         "LINK": "Documentos",
         "TERM_REF": "Referencias desconocidas",
         "ENTITY_MENTION": "Valores de entidades",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "Exportar CSV",
-      "skos": "Exportar SKOS (JSON-LD)"
+      "skos": "Exportar SKOS (JSON-LD)",
+      "ossie": "Exportar objetos de negocio (Ossie)",
+      "ossieTitle": "Objetos de negocio como Apache Ossie",
+      "ossieDesc": "Objetos de negocio y tipos de valor aprobados, con sus propiedades aprobadas. Las propuestas, los demás términos y las entidades no están en el archivo.",
+      "ossieEmpty": "Aquí todavía no hay ningún objeto de negocio ni tipo de valor aprobado."
     },
     "import": {
       "title": "Importar",
-      "description": "CSV o SKOS. Haz primero una simulación para ver qué cambiaría.",
+      "description": "Términos de CSV o SKOS, u objetos de negocio de Apache Ossie. Comprueba primero: muestra qué cambiaría y no escribe nada.",
       "conflictSkip": "Omitir las claves existentes",
       "conflictMerge": "Combinar etiquetas",
       "conflictOverwrite": "Sobrescribir",
       "asDraft": "Importar como borradores",
       "placeholder": "Pega el contenido del archivo o elige un archivo arriba.",
-      "report": "Informe",
-      "counts": "Crear {{create}} · actualizar {{update}} · omitir {{skip}} · conflictos {{conflict}} · rechazados {{refused}}",
-      "dryRun": "Simulación",
       "run": "Importar",
       "done": "Importación terminada",
-      "failed": "La importación ha fallado"
+      "failed": "La importación ha fallado",
+      "format": "Formato",
+      "ossie": "Objetos de negocio (Ossie)",
+      "ossieHint": "Los objetos de negocio, los tipos de valor y sus propiedades llegan siempre como borradores. Las reglas del archivo se conservan y se vuelven a exportar, pero nunca se ejecutan.",
+      "content": "Contenido del archivo",
+      "terms": "Términos",
+      "relations": "Relaciones",
+      "doneDraft": "Importado como borradores"
     },
     "term": {
       "notFound": "Término no encontrado",
@@ -604,6 +666,7 @@
       "reinstated": "Restablecido",
       "tabs": {
         "overview": "Resumen",
+        "properties": "Propiedades",
         "evidence": "Evidencia",
         "bindings": "Vínculos",
         "activity": "Actividad",
@@ -622,6 +685,76 @@
       "showOnMap": "Mostrar en el mapa",
       "connections": "Con qué está conectado",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Añadir propiedad",
+      "edit": "Editar propiedad",
+      "saved": "Propiedad guardada",
+      "removed": "Propiedad eliminada",
+      "hint": "Lo que se sabe de «{{object}}».",
+      "label": "Propiedad",
+      "labelPlaceholder": "p. ej., Región",
+      "holds": "Contiene",
+      "readsAs": "Se lee como",
+      "has": "tiene",
+      "howMany": "Cuántos",
+      "identifies": "Distingue a un objeto «{{object}}» de otro",
+      "required": "Siempre está presente",
+      "always": "Siempre presente",
+      "description": "Descripción",
+      "name": "Nombre en los archivos",
+      "nameHelp": "Así lo llaman los archivos y los agentes. Letras minúsculas, cifras y _.",
+      "identity": "Distingue a uno de otro",
+      "intro": "Lo que se sabe de «{{object}}». La llave marca lo que distingue a uno de otro.",
+      "notIdentified": "Indica qué distingue a un objeto «{{object}}» de otro, por ejemplo un número. Sin ello no se puede aprobar.",
+      "none": "Aún no hay propiedades.",
+      "from": "De",
+      "usedBy": "Usado por propiedades",
+      "fromVerb": "Convertir en propiedad",
+      "removeTitle": "¿Quitar «{{property}}»?",
+      "removeHint": "Las tablas que contienen este objeto dejarán de indicar en qué columna está. Sus datos no cambian.",
+      "columns": {
+        "property": "Propiedad",
+        "holds": "Contiene",
+        "readsAs": "Se lee como",
+        "howMany": "Cuántos",
+        "status": "Estado"
+      },
+      "rules": "Reglas de un archivo",
+      "rulesHint": "Llegaron con un archivo importado. Classifyre las conserva y las vuelve a exportar, pero no las ejecuta."
+    },
+    "model": {
+      "add": "Añadir objeto de negocio",
+      "search": "Buscar un objeto de negocio…",
+      "count": "{{count}} objetos de negocio",
+      "shape": "Mostrar como",
+      "shapes": {
+        "drawing": "Dibujo",
+        "list": "Lista"
+      },
+      "canvas": "Objetos de negocio y cómo se relacionan",
+      "isA": "es un",
+      "proposed": "Propuesta",
+      "moreProperties": "+{{count}} más",
+      "objects": "Objetos de negocio",
+      "valueTypes": "Tipos de valor",
+      "plainTypes": "Tipos simples",
+      "searchValue": "Buscar tipos y objetos…",
+      "chooseValue": "Elige qué contiene",
+      "columns": {
+        "object": "Objeto de negocio",
+        "properties": "Propiedades",
+        "heldBy": "Contenido en",
+        "status": "Estado"
+      },
+      "heldByNone": "Ninguna tabla de un producto de datos lo contiene todavía.",
+      "empty": "Aún no hay objetos de negocio",
+      "emptyScheme": "Aún no hay objetos de negocio en este esquema",
+      "emptyHint": "Los objetos de negocio dicen de qué tratan tus datos: un Cliente tiene un número y pertenece a una región. Empieza por un término que ya tengas.",
+      "noMatchHint": "Busca otro nombre u otra propiedad, o elige todos los esquemas.",
+      "tooMany": "{{count}} objetos de negocio son demasiados para un solo dibujo",
+      "tooManyHint": "Elige un esquema o busca un nombre. La lista los muestra todos.",
+      "asList": "Mostrar como lista"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "Por significado y por las palabras exactas",
       "exact": "Exacta",
       "exactHint": "Solo las palabras exactas"
-    }
+    },
+    "nothingFound": "No se ha encontrado nada"
   },
   "settings": {
     "title": "Configuración",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}}: término del glosario",
           "descriptionWithEntity": "{{name}}: definición, alias, códigos y relaciones en el glosario, con los datos y casos que se apoyan en él."
         },
+        "properties": {
+          "titleWithEntity": "{{name}}: propiedades",
+          "descriptionWithEntity": "{{name}}: lo que se sabe de este objeto de negocio y las tablas que lo contienen."
+        },
         "entity": {
           "titleWithEntity": "{{name}}: menciones e identificadores",
           "descriptionWithEntity": "{{name}}: identificadores, atributos y todas las menciones de esta entidad encontradas en tus datos."
@@ -6335,7 +6473,8 @@
     "minAssets": "Mín. de activos",
     "layouts": {
       "taxonomy": "Taxonomía",
-      "network": "Red"
+      "network": "Red",
+      "model": "Modelo"
     },
     "rebuild": "Reconstruir",
     "rebuildQueued": "Reconstruyendo el mapa…",
@@ -6601,6 +6740,10 @@
       "agent": "Agente"
     },
     "ops": {
+      "ossie": {
+        "read": "Métricas leídas por un programa",
+        "list": "Lista de métricas leída por un programa"
+      },
       "governance": {
         "update": "Datos de gobierno editados",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Productos de datos",
       "subtitle": "Datos listos para usar: una dirección, un contrato y máscaras que no se quitan. Creados a partir de tus tablas o de otros productos de datos.",
-      "searchPlaceholder": "Buscar productos de datos por nombre, slug, dominio o etiqueta…",
+      "searchPlaceholder": "Buscar productos de datos por nombre, slug, dominio, etiqueta o métrica…",
       "gridView": "Vista de tarjetas",
       "tableView": "Vista de tabla",
       "emptyTitle": "Todavía no hay productos de datos",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Resumen",
       "ports": "Puertos de salida",
+      "metrics": "Métricas",
       "access": "Acceso",
       "versions": "Versiones",
       "activity": "Actividad"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Las consultas y los informes que lo leen dejarán de funcionar. Esta acción no se puede deshacer.",
       "removeAction": "Quitar puerto",
       "draftTab": "{{name}} (borrador)"
+    },
+    "metrics": {
+      "title": "Métricas",
+      "seeAll": "Ver todas las métricas",
+      "aTable": "Una tabla",
+      "unnamed": "Nueva métrica",
+      "severalTables": "Varias tablas",
+      "add": "Añadir métrica",
+      "edit": "Editar métrica",
+      "tryIt": "Probar",
+      "suggest": "Sugerir métricas",
+      "tablesAndKeys": "Tablas y claves",
+      "moreActions": "Más acciones para las métricas",
+      "search": "Buscar métricas",
+      "allTables": "Todas las tablas",
+      "readyForMe": "Listas para mí",
+      "clearFilters": "Quitar filtros",
+      "columns": {
+        "metric": "Métrica",
+        "meaning": "Significado",
+        "table": "Tabla",
+        "unit": "Unidad",
+        "forYou": "Para ti",
+        "forYouHint": "Si obtienes este número con tu acceso."
+      },
+      "empty": {
+        "editorTitle": "Aún no hay métricas",
+        "editor": "Define un número una vez y todos lo calcularán igual.",
+        "reader": "El propietario no ha publicado métricas.",
+        "noPort": "Las métricas se calculan a partir de los puertos de salida. Publica uno primero.",
+        "openPorts": "Abrir los puertos de salida",
+        "noMatchTitle": "Ninguna métrica coincide",
+        "noMatch": "Quita un filtro o busca otra cosa."
+      },
+      "readiness": {
+        "ready": "Lista",
+        "readyFiltered": "Lista, tus filas",
+        "refused": "No con tu acceso",
+        "noAccess": "Sin acceso",
+        "unavailable": "No disponible",
+        "unpublished": "Sin publicar"
+      },
+      "reason": {
+        "readyFiltered": "Se te aplica una regla de filas: el número se refiere a las filas que puedes leer.",
+        "unavailable": "{{table}} no se puede leer en este momento.",
+        "noAccess": "No tienes acceso a {{table}}.",
+        "keyMasked": "La clave de {{table}} está enmascarada para ti, así que sus filas no se pueden contar con seguridad.",
+        "hiddenColumn": "Usa una columna que no puedes leer.",
+        "masked": "{{column}} de {{table}} está enmascarada para ti. Un número calculado con valores enmascarados sería erróneo, por eso no hay ninguno.",
+        "wayOwner": "Pide al propietario acceso a los valores.",
+        "wayTotals": "El propietario también puede publicar una tabla con totales: se puede leer sin los valores individuales."
+      },
+      "change": {
+        "added": "Nueva",
+        "changed": "Cambiada",
+        "removed": "Quitada"
+      },
+      "changes": {
+        "metric": {
+          "added": "Nueva métrica: {{name}}.",
+          "removed": "Métrica quitada: {{name}}.",
+          "renamed": "{{from}} ahora se llama {{name}}.",
+          "calculation": "Ha cambiado el cálculo de {{name}}.",
+          "unit": "Ha cambiado la unidad o el formato de {{name}}.",
+          "text": "Ha cambiado la descripción de {{name}}."
+        },
+        "link": {
+          "added": "Nuevo vínculo: {{name}}.",
+          "removed": "Vínculo quitado: {{name}}.",
+          "renamed": "El vínculo {{from}} ahora se llama {{name}}.",
+          "calculation": "Ha cambiado el vínculo {{name}}.",
+          "unit": "Ha cambiado el vínculo {{name}}.",
+          "text": "Ha cambiado el vínculo {{name}}."
+        },
+        "key": {
+          "added": "Nueva clave: {{name}}.",
+          "removed": "Clave quitada: {{name}}.",
+          "renamed": "Ha cambiado la clave de {{name}}.",
+          "calculation": "Ha cambiado la clave de {{name}}.",
+          "unit": "Ha cambiado la clave de {{name}}.",
+          "text": "Ha cambiado la clave de {{name}}."
+        },
+        "table": {
+          "added": "Nueva descripción de la tabla {{name}}.",
+          "removed": "Descripción quitada de la tabla {{name}}.",
+          "renamed": "La tabla {{name}} se describe de otra forma.",
+          "calculation": "La tabla {{name}} se describe de otra forma.",
+          "unit": "La tabla {{name}} se describe de otra forma.",
+          "text": "La tabla {{name}} se describe de otra forma."
+        },
+        "model": {
+          "text": "Han cambiado datos de un archivo importado."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}}: el nombre lleva minúsculas, cifras y _, y empieza por una letra.",
+        "name_taken": "Otra métrica ya tiene el nombre de {{metric}}.",
+        "label_missing": "{{metric}} necesita una etiqueta.",
+        "description_missing": "{{metric}} necesita un significado.",
+        "table_missing": "{{metric}} necesita una tabla.",
+        "port_gone": {
+          "metric": "La tabla de {{metric}} ya no existe.",
+          "link": "Un vínculo lleva a una tabla que ya no existe.",
+          "table": "Una tabla ya no existe."
+        },
+        "column_missing": "{{metric}} necesita una columna.",
+        "column_gone": {
+          "metric": "{{metric}} usa {{column}}, que ya no está en {{table}}.",
+          "link": "El vínculo de {{from}} a {{to}} usa {{column}}, que ya no existe.",
+          "table": "La clave de {{table}} nombra {{column}}, que ya no existe."
+        },
+        "not_a_number": "{{metric}} calcula con {{column}}, que no contiene números.",
+        "value_missing": "Una condición de {{metric}} necesita un valor para {{column}}.",
+        "formula_missing": "{{metric}} necesita una fórmula.",
+        "key_missing": "{{table}} necesita una clave: las columnas que identifican una fila.",
+        "link_incomplete": "El vínculo de {{from}} a {{to}} necesita una columna en ambos lados.",
+        "link_not_key": "El vínculo de {{from}} a {{to}} tiene que llevar a la clave de {{table}}.",
+        "ambiguous": "Dos caminos llevan de {{table}} a la misma tabla. Quita un vínculo.",
+        "too_many_tables": "Hay demasiadas tablas vinculadas.",
+        "object_unknown": "{{table}} contiene un objeto de negocio que no está aprobado o que ya no existe: {{detail}}.",
+        "object_column_missing": "Indica qué columna de {{table}} es «{{detail}}»: distingue una fila de otra.",
+        "object_column_gone": "«{{detail}}» de {{table}} está en {{column}}, que ya no existe.",
+        "key_not_unique": "La clave de {{table}} no es única: {{rows}} filas, pero solo {{different}} valores distintos.",
+        "key_empty": "La clave de {{table}} está vacía en algunas filas.",
+        "link_no_match": "Ninguna fila de {{from}} coincide con una fila de {{to}}.",
+        "needs_clear": {
+          "metric": "Para comprobar {{metric}} necesitas leer {{column}} sin enmascarar.",
+          "link": "Para comprobar el vínculo de {{from}} a {{to}} necesitas leer {{column}} sin enmascarar.",
+          "table": "Para comprobar la clave de {{table}} necesitas leer {{column}} sin enmascarar."
+        },
+        "needs_all_rows": "En {{table}} se te aplica una regla de filas. Tiene que comprobarlo alguien que lea todas las filas.",
+        "not_readable": {
+          "metric": "{{table}} no se puede leer, así que no se ha comprobado {{metric}}.",
+          "link": "{{from}} o {{to}} no se puede leer, así que no se ha comprobado el vínculo.",
+          "table": "{{table}} no se puede leer."
+        },
+        "calculation": {
+          "metric": "No se ha podido calcular {{metric}}: {{detail}}",
+          "link": "No se ha podido comprobar el vínculo de {{from}} a {{to}}: {{detail}}",
+          "table": "No se ha podido comprobar {{table}}: {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Cálculo",
+        "hidden": "Usa una columna que no puedes leer.",
+        "name": "Nombre en las consultas",
+        "term": "Término del glosario",
+        "groupBy": "Se puede agrupar por",
+        "noGroupBy": "Nada: el número va solo.",
+        "changedIn": "Cambiada en la v{{version}} por {{name}}, {{when}}.",
+        "notFound": "Aquí no hay ninguna métrica llamada {{name}}.",
+        "remove": "Quitar métrica",
+        "removeTitle": "¿Quitar {{name}}?",
+        "removeDesc": "Se quita ahora del borrador. Los lectores la conservan hasta que publiques.",
+        "removedToast": "{{name}} se ha quitado del borrador.",
+        "show": "Detalles de {{name}}",
+        "actions": "Acciones de {{name}}"
+      },
+      "aggregation": {
+        "sum": "Suma",
+        "avg": "Media",
+        "min": "Valor más pequeño",
+        "max": "Valor más grande",
+        "count_rows": "Número de filas",
+        "count_distinct": "Número de valores distintos"
+      },
+      "op": {
+        "in": "es uno de",
+        "not_in": "no es ninguno de",
+        "gt": "es mayor que",
+        "gte": "es como mínimo",
+        "lt": "es menor que",
+        "lte": "es como máximo",
+        "is_null": "está vacío",
+        "is_not_null": "no está vacío"
+      },
+      "calc": {
+        "of": "{{aggregation}} de {{column}} en {{table}}",
+        "rows": "Número de filas en {{table}}",
+        "where": "Solo si"
+      },
+      "format": {
+        "number": "Número",
+        "currency": "Moneda",
+        "percent": "Porcentaje",
+        "duration": "Duración",
+        "numberHint": "Se muestra con su unidad.",
+        "currencyHint": "La unidad es un código de moneda, como EUR.",
+        "percentHint": "Una proporción: 0,124 se muestra como 12,4 %.",
+        "durationHint": "El valor está en segundos y se muestra en horas, minutos y segundos."
+      },
+      "editor": {
+        "addTitle": "Añadir métrica",
+        "editTitle": "Editar {{name}}",
+        "label": "Etiqueta",
+        "labelPlaceholder": "Ingresos netos",
+        "name": "Nombre en las consultas",
+        "nameHint": "Las consultas y los agentes de IA la llaman por este nombre.",
+        "meaning": "Significado",
+        "meaningPlaceholder": "Importe neto de todas las líneas de pedido, antes de devoluciones",
+        "term": "Término del glosario",
+        "termHint": "Si el significado está vacío, se usa la definición del término.",
+        "calculation": "Cálculo",
+        "simple": "Sencillo",
+        "simpleHint": "Una tabla, una columna y condiciones.",
+        "formula": "Fórmula",
+        "formulaHint": "SQL que puede usar varias tablas vinculadas.",
+        "table": "Tabla",
+        "aggregation": "Calcular",
+        "column": "Columna",
+        "chooseColumn": "Elegir una columna",
+        "chooseTable": "Elegir una tabla",
+        "conditions": "Solo si",
+        "addCondition": "Añadir condición",
+        "removeCondition": "Quitar condición",
+        "value": "Valor",
+        "valuesHint": "Varios valores: sepáralos con comas.",
+        "formulaLabel": "Fórmula",
+        "formulaNote": "Escribe las columnas como tabla.columna. Cada columna va dentro de un cálculo como SUM o COUNT.",
+        "insert": "Insertar {{column}}",
+        "unit": "Unidad",
+        "unitPlaceholder": "EUR",
+        "format": "Formato",
+        "decimals": "Decimales",
+        "better": "Mejor si es",
+        "higher": "Más alto",
+        "lower": "Más bajo",
+        "neither": "Ninguno",
+        "key": "Clave de {{table}}",
+        "keyHint": "Las columnas que identifican una fila. Sin clave, las filas podrían contarse dos veces.",
+        "check": "Comprobar",
+        "checkTitle": "Comprobación",
+        "checking": "Comprobando…",
+        "checkIntro": "La comprobación calcula la métrica una vez y revisa las claves. Lee datos.",
+        "notChecked": "Sin comprobar desde el último cambio.",
+        "calculated": "Calculada: {{value}}",
+        "calculatedHidden": "Calculada. Su valor está oculto para ti.",
+        "keyOk": "{{table}} tiene una clave comprobada: {{rows}} filas",
+        "groupsWithout": "Quien lee columnas enmascaradas no obtiene ningún número: {{without}} de {{all}} grupos ({{names}})",
+        "groupsAll": "Todos los grupos con acceso obtienen el número.",
+        "save": "Guardar borrador",
+        "savedToast": "Borrador guardado. Los lectores lo reciben cuando lo publiques.",
+        "leave": "¿Salir sin guardar?",
+        "leaveDesc": "Se perderán tus cambios en esta métrica.",
+        "leaveAction": "Salir",
+        "display": "Presentación",
+        "stepsLabel": "Pasos de una métrica",
+        "pageDesc": "Un número de {{product}} que todos calculan igual. Los lectores lo reciben cuando lo publicas.",
+        "stepBasics": "Etiqueta, nombre y significado",
+        "stepBasicsDesc": "Las personas y los agentes de IA eligen una métrica por su etiqueta y su significado.",
+        "stepCalculation": "Tabla, columna, condiciones",
+        "stepDisplay": "Unidad y formato",
+        "stepCheck": "El número y quién lo recibe",
+        "cannotEdit": "No puedes cambiar las métricas de este producto de datos.",
+        "foreign": "El archivo importado tiene este cálculo para {{dialect}}. Escribe lo mismo en SQL aquí abajo."
+      },
+      "suggestions": {
+        "added": "Métricas sugeridas: {{count}}. Revisa cada una antes de publicar.",
+        "none": "No hay nada más que sugerir a partir de las tablas."
+      },
+      "unpublished": {
+        "note": "Métricas aún sin publicar: {{changes}}.",
+        "added": "nuevas: {{count}}",
+        "removed": "quitadas: {{count}}",
+        "calculation": "cálculo cambiado: {{count}}",
+        "other": "otros cambios: {{count}}",
+        "discard": "Descartar",
+        "discardTitle": "¿Descartar los cambios en las métricas?",
+        "discardDesc": "Las métricas, las claves y los vínculos vuelven a lo que tienen los lectores. No se puede deshacer.",
+        "discardedToast": "Se han descartado los cambios en las métricas.",
+        "publish": "Publicar métricas"
+      },
+      "publish": {
+        "title": "Publicar métricas",
+        "desc": "Las tablas se quedan como están. Solo cambian las métricas, las claves y los vínculos.",
+        "whatChanges": "Qué cambia para los lectores",
+        "becomes": "Pasa a ser la v{{version}}.",
+        "major": "Un cálculo cambiado da lugar a una versión mayor, porque la misma pregunta da otro número.",
+        "stay": "Los lectores siguen en la v{{current}} hasta que hagas el cambio.",
+        "checkFirst": "Las métricas se comprueban antes de publicarlas.",
+        "problems": "Por corregir antes de publicar",
+        "without": "Grupos que no obtienen ningún número en algunas métricas: {{names}}",
+        "confirm": "Publicar la v{{version}}",
+        "checkAndPublish": "Comprobar",
+        "nothing": "Nada ha cambiado desde la última versión."
+      },
+      "broken": {
+        "title": "Estas métricas ya no funcionan con los puertos de salida cambiados y salen de la versión: {{names}}.",
+        "links": "Vínculos que salen de la versión: {{count}}.",
+        "accept": "Publicar sin ellos"
+      },
+      "versions": {
+        "title": "Métricas"
+      },
+      "tablesView": {
+        "title": "Tablas y claves",
+        "back": "Volver a las métricas",
+        "intro": "Las métricas cuentan cada fila una vez. Para eso, cada tabla necesita una clave, y las tablas se unen con vínculos que llevan a una clave.",
+        "key": "Clave",
+        "keyNone": "Aún sin clave",
+        "keyChecked": "{{rows}} filas, única",
+        "keyUnchecked": "Aún sin comprobar",
+        "time": "Fecha para series temporales",
+        "timeNone": "Ninguna",
+        "holds": "Contiene",
+        "holdsNone": "Ningún objeto de negocio",
+        "holdsHint": "Qué es una fila de esta tabla, en palabras del glosario.",
+        "useHolds": "Usar «{{object}}»",
+        "noColumn": "Ninguna columna",
+        "link": "Vínculo",
+        "links": "Vínculos",
+        "linksNone": "Sin vínculos. Las métricas se quedan dentro de una tabla.",
+        "addLink": "Añadir vínculo",
+        "from": "De",
+        "to": "A",
+        "fromColumn": "Columna de {{table}}",
+        "toColumn": "Clave de {{table}}",
+        "oneToOne": "Cada fila tiene como máximo una pareja en ambos lados",
+        "matched": "{{matched}} de {{rows}} filas tienen pareja",
+        "removeLink": "Quitar vínculo",
+        "suggested": "Vínculos sugeridos",
+        "suggestedOne": "{{from}} a {{to}}, por {{columns}}",
+        "use": "Usar",
+        "useKey": "Usar {{columns}} como clave",
+        "canvas": "Dibujo de las tablas y sus vínculos",
+        "select": "Elige una tabla para definir su clave.",
+        "unsaved": "Cambios sin guardar",
+        "save": "Guardar borrador",
+        "check": "Comprobar",
+        "allGood": "Todas las claves son únicas y todos los vínculos encajan."
+      },
+      "try": {
+        "show": "Mostrar",
+        "groupBy": "Agrupar por",
+        "only": "Solo",
+        "addMetric": "Añadir una métrica",
+        "addGroup": "Añadir una columna para agrupar",
+        "addFilter": "Añadir una condición",
+        "remove": "Quitar {{name}}",
+        "unreachable": "No para {{metric}}: ningún vínculo lleva ahí",
+        "notYours": "No con tu acceso",
+        "calculate": "Calcular",
+        "stop": "Detener",
+        "waiting": "Esperando para empezar…",
+        "running": "Calculando…",
+        "intro": "Elige qué quieres ver y haz clic en «Calcular». Se leen datos, así que nada se calcula por sí solo.",
+        "noneReady": "Con tu acceso no obtienes ninguna métrica de este producto de datos.",
+        "rowFiltered": "Para las filas que puedes leer. Se aplica una regla de filas a {{tables}}.",
+        "rowFilteredLinked": "Se aplica una regla de filas a {{tables}}. Las filas que no puedes ver ahí se cuentan en «Sin valor».",
+        "hashedGroups": "{{columns}} se muestra como códigos porque está enmascarada para ti.",
+        "chart": "Gráfico",
+        "table": "Tabla",
+        "noRows": "Ninguna fila coincide.",
+        "noValue": "Sin valor",
+        "summary": "{{rows}} filas · {{seconds}} s",
+        "openInQuery": "Abrir en «Consultar datos»",
+        "copyCall": "Copiar llamada",
+        "copyTitle": "Preguntar desde otro sitio",
+        "copyDesc": "La misma pregunta para un programa o un agente de IA. Cada persona obtiene los números que permite su acceso.",
+        "rest": "REST",
+        "agent": "Para un agente de IA",
+        "agentText": "Usa Classifyre. En el producto de datos {{product}}, calcula {{metrics}}{{by}}. Usa las métricas publicadas, no escribas tu propio cálculo.",
+        "agentBy": ", agrupado por {{columns}}",
+        "filterColumn": "Columna",
+        "filterOp": "Condición",
+        "addThis": "Añadir",
+        "requestAccess": "Solicitar acceso",
+        "changeThis": "Cambiar",
+        "startWith": "Empieza con:",
+        "shortcut": "Ctrl o ⌘ e Intro",
+        "number": "Número",
+        "noChart": "Un gráfico necesita una columna para agrupar, como máximo cuatro métricas y una misma unidad para todas."
+      },
+      "grain": {
+        "day": "por día",
+        "week": "por semana",
+        "month": "por mes",
+        "quarter": "por trimestre",
+        "year": "por año"
+      },
+      "import": {
+        "open": "Importar",
+        "title": "Importar métricas",
+        "desc": "Métricas, claves, vínculos y lo que contienen las tablas, desde archivos de Apache Ossie. Todo va al borrador: los lectores no ven nada nuevo hasta que publiques.",
+        "hint": "Elige el archivo con las métricas. Añade los archivos con la correspondencia y los objetos de negocio si los tienes.",
+        "keep": "Conservar y añadir lo que falta",
+        "replace": "Reemplazar en el borrador",
+        "tables": "Tablas del archivo",
+        "tablesDesc": "Cada tabla del archivo pertenece a un puerto de salida de este producto de datos. Una importación nunca añade una tabla ni una fuente.",
+        "chooseTable": "Elige una tabla",
+        "leaveOut": "Dejar fuera",
+        "tableOpen": "Elige una tabla para cada línea o déjala fuera.",
+        "done": "Importado en el borrador",
+        "failed": "La importación ha fallado",
+        "what": {
+          "metric": "Métricas",
+          "table": "Tablas y claves",
+          "link": "Vínculos",
+          "object": "Objetos de negocio"
+        },
+        "note": {
+          "table_left_out": "La tabla se deja fuera: {{detail}}",
+          "column_missing": "Columnas que no están en esta tabla: {{detail}}",
+          "no_column": "Ninguna columna de este producto de datos dice cuál es.",
+          "other_dialect": "Escrito para otro sistema: {{detail}}",
+          "metric_missing": "Usa una métrica que no está en el archivo: {{detail}}",
+          "renamed": "Ahora el nombre es {{detail}}",
+          "calculated_fields": "Los campos calculados se escriben en las métricas que los usan: {{detail}}",
+          "term_unknown": "No hay ningún término aprobado en el glosario: {{detail}}",
+          "object_unknown": "El glosario no tiene ningún objeto de negocio aprobado {{detail}}. Impórtalo y apruébalo allí primero.",
+          "property_unknown": "El objeto de negocio no tiene esa propiedad: {{detail}}",
+          "several_tables": "Sus columnas están en varias tablas.",
+          "same_table": "Vincula una tabla consigo misma.",
+          "not_kept": "No se incorpora: {{detail}}",
+          "texts_stay": "La descripción de la tabla se queda como está en el puerto de salida."
+        }
+      },
+      "allMetrics": "Todas las métricas",
+      "count": "{{count}} métricas",
+      "views": {
+        "label": "Qué mostrar de las métricas",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Las claves de {{tables}} se comprobaron una vez. Una regla de calidad detecta si más adelante se repite alguna, lo que daría sumas demasiado altas.",
+        "add": "Comprobar en cada escaneo",
+        "ruleName": "La clave es única: {{columns}}",
+        "done": "Ahora cada escaneo comprueba que las claves son únicas."
+      }
     },
     "portCard": {
       "parentLabel": "Puerto de salida del producto de datos",
@@ -8734,10 +9307,33 @@
       "importApply": "Importar producto de datos",
       "importedToast": "Producto de datos «{{name}}» importado.",
       "button": "Archivos estándar",
-      "exportTitle": "{{name}} como ODPS v1.1.0",
-      "bundle": "Producto y contratos (ZIP)",
+      "exportTitle": "Archivos estándar de {{name}}",
+      "bundle": "Todos los archivos (ZIP)",
       "copy": "Copiar",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "files": {
+        "label": "Archivos",
+        "product": "Producto de datos",
+        "semantic_model": "Métricas",
+        "ontology": "Objetos de negocio",
+        "mapping": "Correspondencia",
+        "semantic_modelDesc": "Tablas, vínculos y métricas como modelo semántico de Apache Ossie, para herramientas de BI y agentes de IA. Otra herramienta que calcule estas métricas lee con sus propios permisos: las máscaras y los filtros de filas no viajan con un archivo.",
+        "ontologyDesc": "Los objetos de negocio que contienen estas tablas, con sus tipos de valor y propiedades, como ontología de Apache Ossie.",
+        "mappingDesc": "Qué columna contiene qué propiedad, como correspondencia de Apache Ossie. Va junto con los archivos Métricas y Objetos de negocio.",
+        "format": "Formato",
+        "format03": "Ossie 0.3 (actual)",
+        "format01": "Ossie 0.1.1 (para dbt y Snowflake)",
+        "leftOut": "Omitido, porque no puedes verlo o no está aprobado: {{what}}",
+        "otherDialect": "Se omiten las métricas que solo DuckDB puede calcular, porque dbt y Snowflake no pueden ejecutarlas: {{count}}. El formato actual las incluye."
+      },
+      "leftOut": {
+        "tables": "Tablas",
+        "columns": "Columnas",
+        "links": "Vínculos",
+        "metrics": "Métricas",
+        "objects": "Objetos de negocio",
+        "properties": "Propiedades"
+      }
     },
     "publish": {
       "button": "Publicar como producto de datos",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo, o al subir archivos.",
     "unusedTables": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo.",
     "allowWorkflowsHint": "Quienes puedan consultar esta fuente podrán guardar resultados en todo aquello donde su inicio de sesión pueda escribir. Quienes gestionan fuentes siempre pueden hacerlo."
+  },
+  "fileImport": {
+    "choose": "Elegir archivo",
+    "chooseMany": "Elegir archivos",
+    "none": "Ningún archivo elegido",
+    "check": "Comprobar",
+    "importDraft": "Importar como borrador",
+    "existing": "Lo que ya existe",
+    "more": "No se muestran {{count}} más.",
+    "action": {
+      "new": "Nuevo",
+      "changed": "Cambiado",
+      "equal": "Igual",
+      "kept": "Se queda como está",
+      "rewrite": "Hay que reescribirlo",
+      "left_out": "No se incorpora"
+    },
+    "problems": {
+      "too_large": "Es demasiado para una importación: como máximo 5 MB, 2000 objetos de negocio y tipos de valor, o 200 métricas en un producto de datos.",
+      "not_yaml": "Este archivo no se puede leer. Tiene que ser YAML o JSON sencillo, sin partes que remitan a otras partes (& y *) y sin etiquetas (!).",
+      "not_ossie": "Esto no es un archivo de Ossie: no describe tablas ni objetos de negocio en la forma que Ossie pide.",
+      "old_version": "Este archivo está escrito para una versión anterior de Ossie. Classifyre lee 0.3.0.dev0. Cómo actualizar un archivo se describe en «Migrating earlier document shapes», en core-spec/spec.md de github.com/apache/ossie.",
+      "other_version": "Classifyre no conoce la versión de Ossie para la que está escrito este archivo. Lee 0.3.0.dev0.",
+      "invalid": "Este archivo no sigue las reglas de Ossie 0.3.0.dev0:",
+      "other_kind": "Este archivo describe tablas y métricas. Impórtalo en la pestaña Métricas de un producto de datos.",
+      "twice": "Dos de estos archivos son del mismo tipo. Impórtalos uno después de otro.",
+      "no_model": "Ninguno de estos archivos describe tablas y métricas. Los objetos de negocio se importan en el glosario."
+    }
   }
 }

@@ -7,6 +7,7 @@ import type {
 export const PRODUCT_TABS = [
   "overview",
   "ports",
+  "metrics",
   "access",
   "activity",
   "versions",
@@ -76,6 +77,25 @@ export function versionPath(product: ProductId, version: string): string {
   return `/data-products/${product.id}?${query.toString()}`;
 }
 
+/** What the Metrics tab shows: the list, asking them, or tables and keys. */
+export const METRICS_VIEWS = ["list", "try", "tables"] as const;
+export type MetricsView = (typeof METRICS_VIEWS)[number];
+
+/** A metric inside its product, or all of them. */
+export function metricPath(product: ProductId, metric?: string): string {
+  const query = new URLSearchParams({ tab: "metrics" });
+  if (metric) query.set("metric", metric);
+  return `/data-products/${product.id}?${query.toString()}`;
+}
+
+/** The page a metric is added on. */
+export const newMetricPath = (product: ProductId): string =>
+  `/data-products/${product.id}/metrics/new`;
+
+/** The page a metric is changed on. */
+export const editMetricPath = (product: ProductId, metricId: string): string =>
+  `/data-products/${product.id}/metrics/${encodeURIComponent(metricId)}/edit`;
+
 /** Live ports first: a draft has nothing to read yet. */
 export function portsInOrder<T extends { isPublished: boolean }>(
   ports: readonly T[],
@@ -93,6 +113,11 @@ export interface ProductPageState {
   view: PortView;
   /** The version whose details are open. */
   version: string | null;
+  /** The metric whose details are open, by its name or id. */
+  metric: string | null;
+  metricsView: MetricsView;
+  /** What *Try it* asks, so that a link opens the same question. */
+  ask: string | null;
 }
 
 export function readProductPage(query: string): ProductPageState {
@@ -102,6 +127,12 @@ export function readProductPage(query: string): ProductPageState {
     port: params.get("port"),
     view: PORT_VIEWS.find((view) => view === params.get("view")) ?? "overview",
     version: params.get("version"),
+    metric: params.get("metric"),
+    metricsView:
+      (params.get("tab") === "metrics" &&
+        METRICS_VIEWS.find((view) => view === params.get("view"))) ||
+      "list",
+    ask: params.get("ask"),
   };
 }
 
@@ -116,8 +147,18 @@ export function writeProductPage(
     value === null ? params.delete(key) : params.set(key, value);
   set("tab", state.tab);
   set("port", onPorts ? state.port : null);
-  set("view", onPorts && state.port ? state.view : null);
+  const onMetrics = state.tab === "metrics";
+  set(
+    "view",
+    onPorts && state.port
+      ? state.view
+      : onMetrics && state.metricsView !== "list"
+        ? state.metricsView
+        : null,
+  );
   set("version", state.tab === "versions" ? state.version : null);
+  set("metric", onMetrics ? state.metric : null);
+  set("ask", onMetrics && state.metricsView === "try" ? state.ask : null);
   return params.toString();
 }
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Principal } from '../identity/identity.service';
 import type { QueryCatalogService } from '../data-query/query-catalog.service';
 import type { DataProductsService } from './data-products.service';
+import type { ProductExportService } from './product-export.service';
 import type { InputSuggestionsService } from './input-suggestions.service';
 
 /** An external port: named columns of one scanned table built elsewhere. */
@@ -141,6 +142,7 @@ export function registerDataProductMcpTools(
   products: DataProductsService | undefined,
   getPrincipal: () => Principal,
   inputs: DataProductInputSearch = {},
+  files?: Pick<ProductExportService, 'odps'>,
 ): void {
   const requireService = (): DataProductsService => {
     if (!products) {
@@ -194,7 +196,7 @@ export function registerDataProductMcpTools(
     {
       title: 'Get Data Product',
       description:
-        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it.',
+        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it. `metricCount` says how many metrics it has: if a metric fits the question, use query_metrics (list_metrics names them) instead of writing SQL.',
       inputSchema: {
         id: z.string().min(1).describe('Data Product UUID or slug.'),
       },
@@ -696,9 +698,8 @@ export function registerDataProductMcpTools(
     },
     async (args) => {
       try {
-        return ok(
-          await requireService().exportOdps(String(args.dataProductId)),
-        );
+        if (!files) throw new Error('Data products service is unavailable.');
+        return ok(await files.odps(String(args.dataProductId)));
       } catch (err) {
         return fail(err);
       }

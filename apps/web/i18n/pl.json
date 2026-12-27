@@ -57,7 +57,11 @@
       "lookup_glossary": "Sprawdzanie glosariusza",
       "check_sql": "Sprawdzanie SQL",
       "other": "Praca w toku",
-      "test_run": "Testowanie kodu"
+      "test_run": "Testowanie kodu",
+      "list_metrics": "Wyszukiwanie wskaźników",
+      "query_metrics": "Obliczanie wskaźników",
+      "get_business_objects": "Odczytywanie obiektów biznesowych",
+      "check_metrics": "Obliczanie proponowanych wskaźników"
     },
     "dataProduct": {
       "placeholder": "Zapytaj o tę kanwę…",
@@ -128,6 +132,25 @@
       "more": "Znajdź więcej pasujących tabel",
       "promise": "Ustal kolumny i ich typy",
       "aboutTable": "Co zawiera tabela {{table}} i jak może pomóc w tym workflow?"
+    },
+    "metrics": {
+      "placeholder": "Zapytaj o te wskaźniki…",
+      "empty": "Nie ma jeszcze wskaźników. Powiedz, o jakie liczby pytają ludzie, a napiszę obliczenia i sprawdzę je, zanim je zobaczysz.",
+      "greeting": "Widzę wskaźniki tej wersji roboczej, tabele i ich klucze. Wskaźniki, które proponuję, są obliczane, zanim je zobaczysz.",
+      "problems": "Coś jeszcze uniemożliwia opublikowanie tej wersji roboczej.",
+      "applied": "Zapisano w wersji roboczej. Odbiorcy zobaczą to po opublikowaniu.",
+      "checked": "Obliczono z Twoim dostępem.",
+      "open": "Do sprawdzenia przed publikacją: {{note}}",
+      "ask": {
+        "suggest": "Zaproponuj wskaźniki dla tych tabel",
+        "build": "Napisz wskaźnik za mnie",
+        "buildPrefill": "Potrzebuję liczby, która mówi, ",
+        "tables": "Co można zmierzyć na podstawie tych tabel?",
+        "fix": "Napraw to, co uniemożliwia publikację tej wersji roboczej",
+        "keys": "Znajdź brakujące klucze i powiązania",
+        "missing": "Których wskaźników brakuje? Dodaj je",
+        "explain": "Co liczą te wskaźniki, a czego nie?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Pojęcie",
       "ENTITY": "Encja"
     },
+    "modelKinds": {
+      "WORD": "Słowo",
+      "OBJECT": "Obiekt biznesowy",
+      "VALUE": "Typ wartości"
+    },
+    "baseTypes": {
+      "TEXT": "Tekst",
+      "INTEGER": "Liczba całkowita",
+      "NUMBER": "Liczba",
+      "DECIMAL": "Liczba dziesiętna",
+      "BOOLEAN": "Tak lub nie",
+      "DATE": "Data",
+      "DATETIME": "Data i godzina"
+    },
+    "multiplicities": {
+      "ONE": "Jedna",
+      "ONE_UNIQUE": "Jedna i nigdy taka sama dla dwóch",
+      "MANY": "Kilka"
+    },
     "statuses": {
       "APPROVED": "Zatwierdzony",
       "DRAFT": "Wersja robocza",
@@ -426,6 +468,17 @@
       "definitionLabel": "Definicja",
       "definitionPlaceholder": "Jedno lub dwa zdania: po czym poznać to pojęcie.",
       "schemeLabel": "Schemat",
+      "modelKindLabel": "Co to jest",
+      "modelKindHelp": {
+        "WORD": "Termin, który ma znaczenie",
+        "OBJECT": "Rodzaj rzeczy z właściwościami (Klient)",
+        "VALUE": "To, co zawiera właściwość (Numer klienta)"
+      },
+      "valueBaseLabel": "Typ prosty",
+      "valueBaseBroader": "Taki sam jak szerszy typ wartości",
+      "identityLabel": "Co odróżnia jeden od drugiego?",
+      "identityPlaceholder": "Numer",
+      "identityHelp": "Obiekt biznesowy potrzebuje tego, zanim będzie można go zatwierdzić. Bez tego nowy obiekt zostanie zapisany jako wersja robocza.",
       "noScheme": "Bez schematu",
       "codesLabel": "Kody",
       "codesHelp": "Dokładne zapisy, z rozróżnianiem wielkości liter (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Terminy",
         "ALIAS": "Aliasy",
         "RELATION": "Relacje",
+        "PROPERTY": "Właściwości",
         "LINK": "Dokumenty",
         "TERM_REF": "Nieznane odwołania",
         "ENTITY_MENTION": "Wartości encji",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "Eksportuj CSV",
-      "skos": "Eksportuj SKOS (JSON-LD)"
+      "skos": "Eksportuj SKOS (JSON-LD)",
+      "ossie": "Eksportuj obiekty biznesowe (Ossie)",
+      "ossieTitle": "Obiekty biznesowe w formacie Apache Ossie",
+      "ossieDesc": "Zatwierdzone obiekty biznesowe i typy wartości z zatwierdzonymi właściwościami. Propozycji, innych pojęć i encji nie ma w pliku.",
+      "ossieEmpty": "Nie ma tu jeszcze zatwierdzonego obiektu biznesowego ani typu wartości."
     },
     "import": {
       "title": "Import",
-      "description": "CSV lub SKOS. Zacznij od uruchomienia próbnego, aby zobaczyć, co się zmieni.",
+      "description": "Terminy z CSV lub SKOS albo obiekty biznesowe z Apache Ossie. Najpierw sprawdź: zobaczysz, co by się zmieniło, i nic nie zostanie zapisane.",
       "conflictSkip": "Pomiń istniejące klucze",
       "conflictMerge": "Scal etykiety",
       "conflictOverwrite": "Nadpisz",
       "asDraft": "Importuj jako wersje robocze",
       "placeholder": "Wklej zawartość pliku albo wybierz plik powyżej.",
-      "report": "Raport",
-      "counts": "Nowe: {{create}} · aktualizacje: {{update}} · pominięte: {{skip}} · konflikty: {{conflict}} · odrzucone: {{refused}}",
-      "dryRun": "Uruchomienie próbne",
       "run": "Importuj",
       "done": "Import zakończony",
-      "failed": "Import się nie powiódł"
+      "failed": "Import się nie powiódł",
+      "format": "Format",
+      "ossie": "Obiekty biznesowe (Ossie)",
+      "ossieHint": "Obiekty biznesowe, typy wartości i ich właściwości zawsze trafiają tu jako wersje robocze. Reguły z pliku są zachowywane i ponownie eksportowane, ale nigdy nie są wykonywane.",
+      "content": "Zawartość pliku",
+      "terms": "Terminy",
+      "relations": "Relacje",
+      "doneDraft": "Zaimportowano jako wersje robocze"
     },
     "term": {
       "notFound": "Nie znaleziono terminu",
@@ -604,6 +666,7 @@
       "reinstated": "Przywrócono",
       "tabs": {
         "overview": "Przegląd",
+        "properties": "Właściwości",
         "evidence": "Dowody",
         "bindings": "Powiązania",
         "activity": "Aktywność",
@@ -622,6 +685,76 @@
       "showOnMap": "Pokaż na mapie",
       "connections": "Gdzie jest połączony",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Dodaj właściwość",
+      "edit": "Edytuj właściwość",
+      "saved": "Zapisano właściwość",
+      "removed": "Usunięto właściwość",
+      "hint": "Co wiadomo o obiekcie „{{object}}”.",
+      "label": "Właściwość",
+      "labelPlaceholder": "np. Region",
+      "holds": "Zawiera",
+      "readsAs": "Czyta się jako",
+      "has": "ma",
+      "howMany": "Ile",
+      "identifies": "Odróżnia jeden obiekt „{{object}}” od drugiego",
+      "required": "Jest zawsze podana",
+      "always": "Zawsze podana",
+      "description": "Opis",
+      "name": "Nazwa w plikach",
+      "nameHelp": "Tak nazywają ją pliki i agenci. Małe litery, cyfry i _.",
+      "identity": "Odróżnia jeden od drugiego",
+      "intro": "Co wiadomo o obiekcie „{{object}}”. Klucz oznacza to, co odróżnia jeden od drugiego.",
+      "notIdentified": "Podaj, co odróżnia jeden obiekt „{{object}}” od drugiego, na przykład numer. Bez tego nie można go zatwierdzić.",
+      "none": "Nie ma jeszcze właściwości.",
+      "from": "Z pojęcia",
+      "usedBy": "Używany przez właściwości",
+      "fromVerb": "Zamień na właściwość",
+      "removeTitle": "Usunąć „{{property}}”?",
+      "removeHint": "Tabele, które zawierają ten obiekt, nie będą już wskazywać, w której kolumnie jest ta właściwość. Ich dane się nie zmienią.",
+      "columns": {
+        "property": "Właściwość",
+        "holds": "Zawiera",
+        "readsAs": "Czyta się jako",
+        "howMany": "Ile",
+        "status": "Status"
+      },
+      "rules": "Reguły z pliku",
+      "rulesHint": "Pochodzą z zaimportowanego pliku. Classifyre je zachowuje i ponownie eksportuje, ale ich nie wykonuje."
+    },
+    "model": {
+      "add": "Dodaj obiekt biznesowy",
+      "search": "Znajdź obiekt biznesowy…",
+      "count": "Obiekty biznesowe: {{count}}",
+      "shape": "Pokaż jako",
+      "shapes": {
+        "drawing": "Rysunek",
+        "list": "Lista"
+      },
+      "canvas": "Obiekty biznesowe i ich powiązania",
+      "isA": "to",
+      "proposed": "Zaproponowana",
+      "moreProperties": "+{{count}} więcej",
+      "objects": "Obiekty biznesowe",
+      "valueTypes": "Typy wartości",
+      "plainTypes": "Typy proste",
+      "searchValue": "Szukaj typów i obiektów…",
+      "chooseValue": "Wybierz, co zawiera",
+      "columns": {
+        "object": "Obiekt biznesowy",
+        "properties": "Właściwości",
+        "heldBy": "Zawarty w",
+        "status": "Status"
+      },
+      "heldByNone": "Żadna tabela produktu danych jeszcze go nie zawiera.",
+      "empty": "Nie ma jeszcze obiektów biznesowych",
+      "emptyScheme": "W tym schemacie nie ma jeszcze obiektów biznesowych",
+      "emptyHint": "Obiekty biznesowe mówią, czego dotyczą Twoje dane: Klient ma numer i należy do regionu. Zacznij od terminu, który już masz.",
+      "noMatchHint": "Poszukaj innej nazwy lub właściwości albo wybierz wszystkie schematy.",
+      "tooMany": "Zbyt wiele obiektów biznesowych na jeden rysunek: {{count}}",
+      "tooManyHint": "Wybierz schemat lub wyszukaj nazwę. Lista pokazuje wszystkie.",
+      "asList": "Pokaż jako listę"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "Według znaczenia i dokładnych słów",
       "exact": "Dokładnie",
       "exactHint": "Tylko dokładne słowa"
-    }
+    },
+    "nothingFound": "Nic nie znaleziono"
   },
   "settings": {
     "title": "Ustawienia",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}} – termin z glosariusza",
           "descriptionWithEntity": "{{name}} – definicja, aliasy, kody i relacje w glosariuszu oraz dane i sprawy, które z niego korzystają."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – właściwości",
+          "descriptionWithEntity": "{{name}} – co wiadomo o tym obiekcie biznesowym i które tabele go zawierają."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – wzmianki i identyfikatory",
           "descriptionWithEntity": "{{name}} – identyfikatory, atrybuty i wszystkie wzmianki o tej encji w twoich danych."
@@ -6335,7 +6473,8 @@
     "minAssets": "Min. zasobów",
     "layouts": {
       "taxonomy": "Taksonomia",
-      "network": "Sieć"
+      "network": "Sieć",
+      "model": "Model"
     },
     "rebuild": "Odbuduj",
     "rebuildQueued": "Odbudowywanie mapy…",
@@ -6601,6 +6740,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Program odczytał wskaźniki",
+        "list": "Program odczytał listę wskaźników"
+      },
       "governance": {
         "update": "Edytowano dane governance",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Produkty danych",
       "subtitle": "Dane gotowe do użycia: jeden adres, jeden kontrakt i maskowanie, które zawsze obowiązuje. Zbudowane z twoich tabel lub innych produktów danych.",
-      "searchPlaceholder": "Szukaj produktów danych po nazwie, slugu, domenie lub tagu…",
+      "searchPlaceholder": "Szukaj produktów danych po nazwie, slugu, domenie, tagu lub wskaźniku…",
       "gridView": "Widok kart",
       "tableView": "Widok tabeli",
       "emptyTitle": "Nie ma jeszcze produktów danych",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Przegląd",
       "ports": "Porty wyjściowe",
+      "metrics": "Wskaźniki",
       "access": "Dostęp",
       "versions": "Wersje",
       "activity": "Aktywność"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Zapytania i raporty, które go czytają, przestaną działać. Tego nie można cofnąć.",
       "removeAction": "Usuń port",
       "draftTab": "{{name}} (wersja robocza)"
+    },
+    "metrics": {
+      "title": "Wskaźniki",
+      "seeAll": "Zobacz wszystkie wskaźniki",
+      "aTable": "Tabela",
+      "unnamed": "Nowy wskaźnik",
+      "severalTables": "Kilka tabel",
+      "add": "Dodaj wskaźnik",
+      "edit": "Edytuj wskaźnik",
+      "tryIt": "Wypróbuj",
+      "suggest": "Zaproponuj wskaźniki",
+      "tablesAndKeys": "Tabele i klucze",
+      "moreActions": "Więcej akcji dla wskaźników",
+      "search": "Szukaj wskaźników",
+      "allTables": "Wszystkie tabele",
+      "readyForMe": "Gotowe dla mnie",
+      "clearFilters": "Wyczyść filtry",
+      "columns": {
+        "metric": "Wskaźnik",
+        "meaning": "Znaczenie",
+        "table": "Tabela",
+        "unit": "Jednostka",
+        "forYou": "Dla ciebie",
+        "forYouHint": "Czy z twoim dostępem otrzymasz tę liczbę."
+      },
+      "empty": {
+        "editorTitle": "Nie ma jeszcze wskaźników",
+        "editor": "Zdefiniuj liczbę raz, a wszyscy policzą ją tak samo.",
+        "reader": "Właściciel nie opublikował wskaźników.",
+        "noPort": "Wskaźniki są obliczane z portów wyjściowych. Najpierw opublikuj port.",
+        "openPorts": "Otwórz porty wyjściowe",
+        "noMatchTitle": "Żaden wskaźnik nie pasuje",
+        "noMatch": "Wyczyść filtr lub wyszukaj coś innego."
+      },
+      "readiness": {
+        "ready": "Gotowy",
+        "readyFiltered": "Gotowy, twoje wiersze",
+        "refused": "Nie z twoim dostępem",
+        "noAccess": "Brak dostępu",
+        "unavailable": "Niedostępny",
+        "unpublished": "Nieopublikowany"
+      },
+      "reason": {
+        "readyFiltered": "Obowiązuje cię reguła wierszy: liczba dotyczy wierszy, które możesz czytać.",
+        "unavailable": "Tabeli {{table}} nie można teraz odczytać.",
+        "noAccess": "Nie masz dostępu do tabeli {{table}}.",
+        "keyMasked": "Klucz tabeli {{table}} jest dla ciebie zamaskowany, więc jej wierszy nie da się bezpiecznie policzyć.",
+        "hiddenColumn": "Używa kolumny, której nie możesz czytać.",
+        "masked": "Kolumna {{column}} w tabeli {{table}} jest dla ciebie zamaskowana. Liczba z zamaskowanych wartości byłaby błędna, więc jej nie ma.",
+        "wayOwner": "Poproś właściciela o dostęp do wartości.",
+        "wayTotals": "Właściciel może też opublikować tabelę z sumami: da się ją czytać bez pojedynczych wartości."
+      },
+      "change": {
+        "added": "Nowy",
+        "changed": "Zmieniony",
+        "removed": "Usunięty"
+      },
+      "changes": {
+        "metric": {
+          "added": "Nowy wskaźnik: {{name}}.",
+          "removed": "Usunięty wskaźnik: {{name}}.",
+          "renamed": "{{from}} nazywa się teraz {{name}}.",
+          "calculation": "Zmieniono obliczenie: {{name}}.",
+          "unit": "Zmieniono jednostkę lub format: {{name}}.",
+          "text": "Zmieniono opis: {{name}}."
+        },
+        "link": {
+          "added": "Nowe powiązanie: {{name}}.",
+          "removed": "Usunięte powiązanie: {{name}}.",
+          "renamed": "Powiązanie {{from}} nazywa się teraz {{name}}.",
+          "calculation": "Zmieniono powiązanie {{name}}.",
+          "unit": "Zmieniono powiązanie {{name}}.",
+          "text": "Zmieniono powiązanie {{name}}."
+        },
+        "key": {
+          "added": "Nowy klucz: {{name}}.",
+          "removed": "Usunięty klucz: {{name}}.",
+          "renamed": "Zmieniono klucz tabeli {{name}}.",
+          "calculation": "Zmieniono klucz tabeli {{name}}.",
+          "unit": "Zmieniono klucz tabeli {{name}}.",
+          "text": "Zmieniono klucz tabeli {{name}}."
+        },
+        "table": {
+          "added": "Nowy opis tabeli {{name}}.",
+          "removed": "Usunięty opis tabeli {{name}}.",
+          "renamed": "Tabela {{name}} ma inny opis.",
+          "calculation": "Tabela {{name}} ma inny opis.",
+          "unit": "Tabela {{name}} ma inny opis.",
+          "text": "Tabela {{name}} ma inny opis."
+        },
+        "model": {
+          "text": "Zmieniono dane z zaimportowanego pliku."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}}: nazwa składa się z małych liter, cyfr i znaku _ i zaczyna się od litery.",
+        "name_taken": "Inny wskaźnik ma już tę samą nazwę co {{metric}}.",
+        "label_missing": "Wskaźnik {{metric}} wymaga etykiety.",
+        "description_missing": "Wskaźnik {{metric}} wymaga znaczenia.",
+        "table_missing": "Wskaźnik {{metric}} wymaga tabeli.",
+        "port_gone": {
+          "metric": "Nie ma już tabeli wskaźnika {{metric}}.",
+          "link": "Powiązanie prowadzi do tabeli, której już nie ma.",
+          "table": "Jednej z tabel już nie ma."
+        },
+        "column_missing": "Wskaźnik {{metric}} wymaga kolumny.",
+        "column_gone": {
+          "metric": "Wskaźnik {{metric}} używa kolumny {{column}}, której nie ma już w tabeli {{table}}.",
+          "link": "Powiązanie {{from}} – {{to}} używa kolumny {{column}}, której już nie ma.",
+          "table": "Klucz tabeli {{table}} wskazuje kolumnę {{column}}, której już nie ma."
+        },
+        "not_a_number": "Wskaźnik {{metric}} liczy na kolumnie {{column}}, która nie zawiera liczb.",
+        "value_missing": "Warunek wskaźnika {{metric}} wymaga wartości dla kolumny {{column}}.",
+        "formula_missing": "Wskaźnik {{metric}} wymaga wzoru.",
+        "key_missing": "Tabela {{table}} wymaga klucza: kolumn, które identyfikują jeden wiersz.",
+        "link_incomplete": "Powiązanie {{from}} – {{to}} wymaga kolumny po obu stronach.",
+        "link_not_key": "Powiązanie {{from}} – {{to}} musi prowadzić do klucza tabeli {{table}}.",
+        "ambiguous": "Od tabeli {{table}} dwie drogi prowadzą do tej samej tabeli. Usuń jedno powiązanie.",
+        "too_many_tables": "Powiązano zbyt wiele tabel.",
+        "object_unknown": "{{table}} zawiera obiekt biznesowy, który nie jest zatwierdzony lub już nie istnieje: {{detail}}.",
+        "object_column_missing": "Wskaż, która kolumna tabeli {{table}} to „{{detail}}”: odróżnia ona jeden wiersz od drugiego.",
+        "object_column_gone": "„{{detail}}” w tabeli {{table}} jest w kolumnie {{column}}, której już nie ma.",
+        "key_not_unique": "Klucz tabeli {{table}} nie jest unikalny. Wiersze: {{rows}}, różne wartości: tylko {{different}}.",
+        "key_empty": "Klucz tabeli {{table}} jest pusty w niektórych wierszach.",
+        "link_no_match": "Żaden wiersz tabeli {{from}} nie pasuje do wiersza tabeli {{to}}.",
+        "needs_clear": {
+          "metric": "Aby sprawdzić wskaźnik {{metric}}, musisz móc czytać kolumnę {{column}} bez maski.",
+          "link": "Aby sprawdzić powiązanie {{from}} – {{to}}, musisz móc czytać kolumnę {{column}} bez maski.",
+          "table": "Aby sprawdzić klucz tabeli {{table}}, musisz móc czytać kolumnę {{column}} bez maski."
+        },
+        "needs_all_rows": "W tabeli {{table}} obowiązuje cię reguła wierszy. Sprawdzić musi osoba, która czyta wszystkie wiersze.",
+        "not_readable": {
+          "metric": "Tabeli {{table}} nie można odczytać, więc wskaźnik {{metric}} nie został sprawdzony.",
+          "link": "Tabeli {{from}} lub {{to}} nie można odczytać, więc powiązanie nie zostało sprawdzone.",
+          "table": "Tabeli {{table}} nie można odczytać."
+        },
+        "calculation": {
+          "metric": "Nie udało się obliczyć wskaźnika {{metric}}: {{detail}}",
+          "link": "Nie udało się sprawdzić powiązania {{from}} – {{to}}: {{detail}}",
+          "table": "Nie udało się sprawdzić tabeli {{table}}: {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Obliczenie",
+        "hidden": "Używa kolumny, której nie możesz czytać.",
+        "name": "Nazwa w zapytaniach",
+        "term": "Termin z glosariusza",
+        "groupBy": "Można grupować według",
+        "noGroupBy": "Niczego: to pojedyncza liczba.",
+        "changedIn": "Zmiana w v{{version}}: {{name}}, {{when}}.",
+        "notFound": "Nie ma tu wskaźnika o nazwie {{name}}.",
+        "remove": "Usuń wskaźnik",
+        "removeTitle": "Usunąć {{name}}?",
+        "removeDesc": "Zniknie teraz z wersji roboczej. Odbiorcy zachowają go do czasu publikacji.",
+        "removedToast": "Usunięto z wersji roboczej: {{name}}.",
+        "show": "Szczegóły: {{name}}",
+        "actions": "Akcje: {{name}}"
+      },
+      "aggregation": {
+        "sum": "Suma",
+        "avg": "Średnia",
+        "min": "Najmniejsza wartość",
+        "max": "Największa wartość",
+        "count_rows": "Liczba wierszy",
+        "count_distinct": "Liczba różnych wartości"
+      },
+      "op": {
+        "in": "to jedna z wartości",
+        "not_in": "to żadna z wartości",
+        "gt": "jest większe niż",
+        "gte": "wynosi co najmniej",
+        "lt": "jest mniejsze niż",
+        "lte": "wynosi co najwyżej",
+        "is_null": "jest puste",
+        "is_not_null": "nie jest puste"
+      },
+      "calc": {
+        "of": "{{aggregation}}: {{column}} w tabeli {{table}}",
+        "rows": "Liczba wierszy w tabeli {{table}}",
+        "where": "Tylko gdy"
+      },
+      "format": {
+        "number": "Liczba",
+        "currency": "Waluta",
+        "percent": "Procent",
+        "duration": "Czas trwania",
+        "numberHint": "Pokazywana z jednostką.",
+        "currencyHint": "Jednostka to kod waluty, na przykład EUR.",
+        "percentHint": "Udział: 0,124 jest pokazywane jako 12,4%.",
+        "durationHint": "Wartość jest w sekundach, a pokazywana w godzinach, minutach i sekundach."
+      },
+      "editor": {
+        "addTitle": "Dodaj wskaźnik",
+        "editTitle": "Edytuj: {{name}}",
+        "label": "Etykieta",
+        "labelPlaceholder": "Przychód netto",
+        "name": "Nazwa w zapytaniach",
+        "nameHint": "Tej nazwy używają zapytania i agenci AI.",
+        "meaning": "Znaczenie",
+        "meaningPlaceholder": "Kwota netto wszystkich pozycji zamówień, przed zwrotami",
+        "term": "Termin z glosariusza",
+        "termHint": "Gdy znaczenie jest puste, używana jest definicja terminu.",
+        "calculation": "Obliczenie",
+        "simple": "Proste",
+        "simpleHint": "Jedna tabela, jedna kolumna i warunki.",
+        "formula": "Wzór",
+        "formulaHint": "SQL, który może używać kilku powiązanych tabel.",
+        "table": "Tabela",
+        "aggregation": "Oblicz",
+        "column": "Kolumna",
+        "chooseColumn": "Wybierz kolumnę",
+        "chooseTable": "Wybierz tabelę",
+        "conditions": "Tylko gdy",
+        "addCondition": "Dodaj warunek",
+        "removeCondition": "Usuń warunek",
+        "value": "Wartość",
+        "valuesHint": "Kilka wartości: rozdziel je przecinkami.",
+        "formulaLabel": "Wzór",
+        "formulaNote": "Zapisuj kolumny jako tabela.kolumna. Każda kolumna stoi wewnątrz obliczenia, takiego jak SUM lub COUNT.",
+        "insert": "Wstaw {{column}}",
+        "unit": "Jednostka",
+        "unitPlaceholder": "EUR",
+        "format": "Format",
+        "decimals": "Miejsca po przecinku",
+        "better": "Lepiej, gdy",
+        "higher": "Wyżej",
+        "lower": "Niżej",
+        "neither": "Bez znaczenia",
+        "key": "Klucz tabeli {{table}}",
+        "keyHint": "Kolumny, które identyfikują jeden wiersz. Bez klucza wiersze mogłyby zostać policzone dwa razy.",
+        "check": "Sprawdź",
+        "checkTitle": "Sprawdzenie",
+        "checking": "Sprawdzanie…",
+        "checkIntro": "Sprawdzenie oblicza wskaźnik raz i przegląda klucze. Czyta dane.",
+        "notChecked": "Nie sprawdzono od ostatniej zmiany.",
+        "calculated": "Obliczono: {{value}}",
+        "calculatedHidden": "Obliczono. Wartość jest przed tobą ukryta.",
+        "keyOk": "Tabela {{table}} ma sprawdzony klucz. Wiersze: {{rows}}",
+        "groupsWithout": "Kto czyta zamaskowane kolumny, nie otrzyma liczby. Takie grupy: {{without}} z {{all}} ({{names}})",
+        "groupsAll": "Każda grupa z dostępem otrzymuje liczbę.",
+        "save": "Zapisz wersję roboczą",
+        "savedToast": "Zapisano wersję roboczą. Odbiorcy otrzymają ją po publikacji.",
+        "leave": "Wyjść bez zapisywania?",
+        "leaveDesc": "Twoje zmiany w tym wskaźniku przepadną.",
+        "leaveAction": "Wyjdź",
+        "display": "Wygląd",
+        "stepsLabel": "Kroki wskaźnika",
+        "pageDesc": "Liczba z produktu danych {{product}}, którą wszyscy obliczają tak samo. Odbiorcy otrzymają ją, gdy ją opublikujesz.",
+        "stepBasics": "Etykieta, nazwa i znaczenie",
+        "stepBasicsDesc": "Ludzie i agenci AI wybierają wskaźnik na podstawie etykiety i znaczenia.",
+        "stepCalculation": "Tabela, kolumna, warunki",
+        "stepDisplay": "Jednostka i format",
+        "stepCheck": "Liczba i kto ją otrzymuje",
+        "cannotEdit": "Nie możesz zmieniać wskaźników tego produktu danych.",
+        "foreign": "Zaimportowany plik zawiera to obliczenie dla systemu {{dialect}}. Napisz to samo w SQL poniżej."
+      },
+      "suggestions": {
+        "added": "Zaproponowane wskaźniki: {{count}}. Przejrzyj każdy przed publikacją.",
+        "none": "Z tabel nie wynika nic więcej do zaproponowania."
+      },
+      "unpublished": {
+        "note": "Nieopublikowane wskaźniki: {{changes}}.",
+        "added": "nowe: {{count}}",
+        "removed": "usunięte: {{count}}",
+        "calculation": "zmienione obliczenie: {{count}}",
+        "other": "inne zmiany: {{count}}",
+        "discard": "Odrzuć",
+        "discardTitle": "Odrzucić zmiany we wskaźnikach?",
+        "discardDesc": "Wskaźniki, klucze i powiązania wrócą do stanu, który mają odbiorcy. Tego nie można cofnąć.",
+        "discardedToast": "Odrzucono zmiany we wskaźnikach.",
+        "publish": "Opublikuj wskaźniki"
+      },
+      "publish": {
+        "title": "Opublikuj wskaźniki",
+        "desc": "Tabele zostają bez zmian. Zmieniają się tylko wskaźniki, klucze i powiązania.",
+        "whatChanges": "Co się zmieni dla odbiorców",
+        "becomes": "Powstanie v{{version}}.",
+        "major": "Zmienione obliczenie oznacza nową wersję major, bo to samo pytanie daje inną liczbę.",
+        "stay": "Odbiorcy zostają przy v{{current}}, dopóki nie przełączysz wersji.",
+        "checkFirst": "Wskaźniki są sprawdzane przed publikacją.",
+        "problems": "Do poprawienia przed publikacją",
+        "without": "Grupy, które dla niektórych wskaźników nie otrzymają liczby: {{names}}",
+        "confirm": "Opublikuj v{{version}}",
+        "checkAndPublish": "Sprawdź",
+        "nothing": "Od ostatniej wersji nic się nie zmieniło."
+      },
+      "broken": {
+        "title": "Te wskaźniki nie działają już ze zmienionymi portami wyjściowymi i znikną z wersji: {{names}}.",
+        "links": "Powiązania, które znikną z wersji: {{count}}.",
+        "accept": "Opublikuj bez nich"
+      },
+      "versions": {
+        "title": "Wskaźniki"
+      },
+      "tablesView": {
+        "title": "Tabele i klucze",
+        "back": "Wróć do wskaźników",
+        "intro": "Wskaźniki liczą każdy wiersz raz. Dlatego każda tabela potrzebuje klucza, a tabele łączą się powiązaniami, które prowadzą do klucza.",
+        "key": "Klucz",
+        "keyNone": "Brak klucza",
+        "keyChecked": "Wiersze: {{rows}}, unikalny",
+        "keyUnchecked": "Jeszcze nie sprawdzono",
+        "time": "Data dla szeregów czasowych",
+        "timeNone": "Brak",
+        "holds": "Zawiera",
+        "holdsNone": "Brak obiektu biznesowego",
+        "holdsHint": "Czym jest jeden wiersz tej tabeli, słowami glosariusza.",
+        "useHolds": "Użyj „{{object}}”",
+        "noColumn": "Brak kolumny",
+        "link": "Powiązanie",
+        "links": "Powiązania",
+        "linksNone": "Brak powiązań. Wskaźniki pozostają w obrębie jednej tabeli.",
+        "addLink": "Dodaj powiązanie",
+        "from": "Z",
+        "to": "Do",
+        "fromColumn": "Kolumna w tabeli {{table}}",
+        "toColumn": "Klucz tabeli {{table}}",
+        "oneToOne": "Każdy wiersz ma najwyżej jeden odpowiednik po obu stronach",
+        "matched": "Wiersze z odpowiednikiem: {{matched}} z {{rows}}",
+        "removeLink": "Usuń powiązanie",
+        "suggested": "Proponowane powiązania",
+        "suggestedOne": "{{from}} – {{to}}, według {{columns}}",
+        "use": "Użyj",
+        "useKey": "Użyj {{columns}} jako klucza",
+        "canvas": "Rysunek tabel i ich powiązań",
+        "select": "Wybierz tabelę, aby ustawić jej klucz.",
+        "unsaved": "Niezapisane zmiany",
+        "save": "Zapisz wersję roboczą",
+        "check": "Sprawdź",
+        "allGood": "Każdy klucz jest unikalny i każde powiązanie pasuje."
+      },
+      "try": {
+        "show": "Pokaż",
+        "groupBy": "Grupuj według",
+        "only": "Tylko",
+        "addMetric": "Dodaj wskaźnik",
+        "addGroup": "Dodaj kolumnę do grupowania",
+        "addFilter": "Dodaj warunek",
+        "remove": "Usuń: {{name}}",
+        "unreachable": "Nie dla wskaźnika {{metric}}: nie prowadzi tam żadne powiązanie",
+        "notYours": "Nie z twoim dostępem",
+        "calculate": "Oblicz",
+        "stop": "Zatrzymaj",
+        "waiting": "Oczekiwanie na start…",
+        "running": "Obliczanie…",
+        "intro": "Wybierz, co chcesz zobaczyć, i kliknij „Oblicz”. Wymaga to odczytu danych, więc nic nie oblicza się samo.",
+        "noneReady": "Z twoim dostępem nie otrzymasz żadnego wskaźnika tego produktu danych.",
+        "rowFiltered": "Dla wierszy, które możesz czytać. Reguła wierszy obowiązuje w: {{tables}}.",
+        "rowFilteredLinked": "Reguła wierszy obowiązuje w: {{tables}}. Wiersze, których tam nie możesz zobaczyć, są liczone jako „Brak wartości”.",
+        "hashedGroups": "{{columns}}: wartości są pokazane jako kody, bo kolumna jest dla ciebie zamaskowana.",
+        "chart": "Wykres",
+        "table": "Tabela",
+        "noRows": "Żaden wiersz nie pasuje.",
+        "noValue": "Brak wartości",
+        "summary": "Wiersze: {{rows}} · {{seconds}} s",
+        "openInQuery": "Otwórz w „Zapytania SQL”",
+        "copyCall": "Kopiuj wywołanie",
+        "copyTitle": "Zapytaj z innego miejsca",
+        "copyDesc": "To samo pytanie dla programu lub agenta AI. Każdy otrzymuje liczby, na które pozwala jego dostęp.",
+        "rest": "REST",
+        "agent": "Dla agenta AI",
+        "agentText": "Użyj Classifyre. W produkcie danych {{product}} oblicz: {{metrics}}{{by}}. Użyj opublikowanych wskaźników, nie pisz własnego obliczenia.",
+        "agentBy": ", grupowanie według {{columns}}",
+        "filterColumn": "Kolumna",
+        "filterOp": "Warunek",
+        "addThis": "Dodaj",
+        "requestAccess": "Złóż wniosek o dostęp",
+        "changeThis": "Zmień",
+        "startWith": "Zacznij od:",
+        "shortcut": "Ctrl lub ⌘ i Enter",
+        "number": "Liczba",
+        "noChart": "Wykres wymaga jednej kolumny do grupowania, najwyżej czterech wskaźników i jednej wspólnej jednostki."
+      },
+      "grain": {
+        "day": "według dnia",
+        "week": "według tygodnia",
+        "month": "według miesiąca",
+        "quarter": "według kwartału",
+        "year": "według roku"
+      },
+      "import": {
+        "open": "Importuj",
+        "title": "Importuj wskaźniki",
+        "desc": "Wskaźniki, klucze, powiązania i to, co zawierają tabele, z plików Apache Ossie. Wszystko trafia do wersji roboczej: odbiorcy nie widzą niczego nowego, dopóki nie opublikujesz.",
+        "hint": "Wybierz plik ze wskaźnikami. Dodaj pliki z mapowaniem i obiektami biznesowymi, jeśli je masz.",
+        "keep": "Zachowaj i dodaj to, czego brakuje",
+        "replace": "Zastąp w wersji roboczej",
+        "tables": "Tabele w pliku",
+        "tablesDesc": "Każda tabela z pliku należy do portu wyjściowego tego produktu danych. Import nigdy nie dodaje tabeli ani źródła.",
+        "chooseTable": "Wybierz tabelę",
+        "leaveOut": "Pomiń",
+        "tableOpen": "Wybierz tabelę dla każdego wiersza albo go pomiń.",
+        "done": "Zaimportowano do wersji roboczej",
+        "failed": "Import nie powiódł się",
+        "what": {
+          "metric": "Wskaźniki",
+          "table": "Tabele i klucze",
+          "link": "Powiązania",
+          "object": "Obiekty biznesowe"
+        },
+        "note": {
+          "table_left_out": "Tabela jest pominięta: {{detail}}",
+          "column_missing": "Kolumny, których nie ma w tej tabeli: {{detail}}",
+          "no_column": "Żadna kolumna tego produktu danych nie mówi, który to jest.",
+          "other_dialect": "Napisane dla innego systemu: {{detail}}",
+          "metric_missing": "Używa wskaźnika, którego nie ma w pliku: {{detail}}",
+          "renamed": "Nazwa to teraz {{detail}}",
+          "calculated_fields": "Pola obliczane są wpisane do wskaźników, które ich używają: {{detail}}",
+          "term_unknown": "Brak zatwierdzonego terminu w glosariuszu: {{detail}}",
+          "object_unknown": "Glosariusz nie ma zatwierdzonego obiektu biznesowego {{detail}}. Najpierw zaimportuj go tam i zatwierdź.",
+          "property_unknown": "Obiekt biznesowy nie ma takiej właściwości: {{detail}}",
+          "several_tables": "Jego kolumny są w kilku tabelach.",
+          "same_table": "Łączy tabelę z nią samą.",
+          "not_kept": "Nie przejęto: {{detail}}",
+          "texts_stay": "Opis tabeli na porcie wyjściowym pozostaje bez zmian."
+        }
+      },
+      "allMetrics": "Wszystkie wskaźniki",
+      "count": "Wskaźniki: {{count}}",
+      "views": {
+        "label": "Co pokazać ze wskaźników",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Klucze tabel {{tables}} sprawdzono raz. Reguła jakości zauważy, gdy później któryś się powtórzy, co zawyżyłoby sumy.",
+        "add": "Sprawdzaj przy każdym skanie",
+        "ruleName": "Klucz jest unikalny: {{columns}}",
+        "done": "Każdy skan sprawdza teraz, czy klucze są unikalne."
+      }
     },
     "portCard": {
       "parentLabel": "Port wyjściowy produktu danych",
@@ -8734,10 +9307,33 @@
       "importApply": "Importuj produkt danych",
       "importedToast": "Zaimportowano produkt danych „{{name}}”.",
       "button": "Pliki w standardzie ODPS",
-      "exportTitle": "{{name}} jako ODPS v1.1.0",
-      "bundle": "Produkt i kontrakty (ZIP)",
+      "exportTitle": "Pliki standardowe: {{name}}",
+      "bundle": "Wszystkie pliki (ZIP)",
       "copy": "Kopiuj",
-      "copied": "Skopiowano"
+      "copied": "Skopiowano",
+      "files": {
+        "label": "Pliki",
+        "product": "Produkt danych",
+        "semantic_model": "Wskaźniki",
+        "ontology": "Obiekty biznesowe",
+        "mapping": "Mapowanie",
+        "semantic_modelDesc": "Tabele, powiązania i wskaźniki jako model semantyczny Apache Ossie, dla narzędzi BI i agentów AI. Inne narzędzie, które oblicza te wskaźniki, czyta z własnymi prawami: maskowanie i filtry wierszy nie są przenoszone z plikiem.",
+        "ontologyDesc": "Obiekty biznesowe zawarte w tych tabelach, z typami wartości i właściwościami, jako ontologia Apache Ossie.",
+        "mappingDesc": "Która kolumna zawiera którą właściwość, jako mapowanie Apache Ossie. Plik należy do plików Wskaźniki i Obiekty biznesowe.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (bieżący)",
+        "format01": "Ossie 0.1.1 (dla dbt i Snowflake)",
+        "leftOut": "Pominięto, bo nie możesz tego zobaczyć lub nie jest to zatwierdzone: {{what}}",
+        "otherDialect": "Pominięto wskaźniki, które potrafi obliczyć tylko DuckDB, bo dbt i Snowflake nie mogą ich uruchomić: {{count}}. Aktualny format je zawiera."
+      },
+      "leftOut": {
+        "tables": "Tabele",
+        "columns": "Kolumny",
+        "links": "Powiązania",
+        "metrics": "Wskaźniki",
+        "objects": "Obiekty biznesowe",
+        "properties": "Właściwości"
+      }
     },
     "publish": {
       "button": "Opublikuj jako produkt danych",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow albo tam, gdzie przesyłasz pliki.",
     "unusedTables": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow.",
     "allowWorkflowsHint": "Osoby, które mogą wykonywać zapytania na tym źródle, mogą wtedy przechowywać wyniki wszędzie tam, gdzie konto używane do zalogowania się ma prawo zapisu. Osoby zarządzające źródłami mogą to robić zawsze."
+  },
+  "fileImport": {
+    "choose": "Wybierz plik",
+    "chooseMany": "Wybierz pliki",
+    "none": "Nie wybrano pliku",
+    "check": "Sprawdź",
+    "importDraft": "Importuj jako wersję roboczą",
+    "existing": "To, co już istnieje",
+    "more": "Nie pokazano jeszcze {{count}}.",
+    "action": {
+      "new": "Nowe",
+      "changed": "Zmienione",
+      "equal": "Bez różnic",
+      "kept": "Pozostaje bez zmian",
+      "rewrite": "Wymaga napisania od nowa",
+      "left_out": "Nie przejęto"
+    },
+    "problems": {
+      "too_large": "To za dużo na jeden import: najwyżej 5 MB, 2000 obiektów biznesowych i typów wartości albo 200 wskaźników w produkcie danych.",
+      "not_yaml": "Tego pliku nie da się odczytać. Musi to być zwykły YAML lub JSON, bez części odsyłających do innych części (& i *) i bez tagów (!).",
+      "not_ossie": "To nie jest plik Ossie: nie opisuje tabel ani obiektów biznesowych w formie, jakiej wymaga Ossie.",
+      "old_version": "Ten plik jest napisany dla starszej wersji Ossie. Classifyre czyta 0.3.0.dev0. Jak zaktualizować plik, opisano w części „Migrating earlier document shapes” w core-spec/spec.md na github.com/apache/ossie.",
+      "other_version": "Classifyre nie zna wersji Ossie, dla której napisano ten plik. Czyta 0.3.0.dev0.",
+      "invalid": "Ten plik nie spełnia reguł Ossie 0.3.0.dev0:",
+      "other_kind": "Ten plik opisuje tabele i wskaźniki. Zaimportuj go na karcie Wskaźniki produktu danych.",
+      "twice": "Dwa z tych plików są tego samego rodzaju. Zaimportuj je jeden po drugim.",
+      "no_model": "Żaden z tych plików nie opisuje tabel i wskaźników. Obiekty biznesowe importuje się w glosariuszu."
+    }
   }
 }

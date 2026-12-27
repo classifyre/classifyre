@@ -57,7 +57,11 @@
       "lookup_glossary": "Looking up the glossary",
       "check_sql": "Checking the SQL",
       "other": "Working",
-      "test_run": "Testing the code"
+      "test_run": "Testing the code",
+      "list_metrics": "Listing metrics",
+      "query_metrics": "Calculating metrics",
+      "get_business_objects": "Reading business objects",
+      "check_metrics": "Calculating the proposed metrics"
     },
     "dataProduct": {
       "placeholder": "Ask about this canvas…",
@@ -128,6 +132,25 @@
       "more": "Find more tables that fit",
       "promise": "Fix the columns and their types",
       "aboutTable": "What is in the table {{table}}, and how could it help this workflow?"
+    },
+    "metrics": {
+      "placeholder": "Ask about these metrics…",
+      "empty": "There are no metrics yet. Say which numbers people ask for, and I'll write the calculations and work them out before you see them.",
+      "greeting": "I can see the metrics of this draft, the tables and their keys. Metrics I propose are calculated before you see them.",
+      "problems": "Something still keeps this draft from being published.",
+      "applied": "Saved in the draft. Readers get it once you publish.",
+      "checked": "Calculated with your access.",
+      "open": "Still to be checked before publishing: {{note}}",
+      "ask": {
+        "suggest": "Suggest metrics for these tables",
+        "build": "Write a metric for me",
+        "buildPrefill": "I need a number that says ",
+        "tables": "What can be measured with these tables?",
+        "fix": "Fix what keeps this draft from being published",
+        "keys": "Find the missing keys and links",
+        "missing": "Which metrics are missing? Add them",
+        "explain": "What do these metrics count, and what not?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Concept",
       "ENTITY": "Entity"
     },
+    "modelKinds": {
+      "WORD": "Word",
+      "OBJECT": "Business object",
+      "VALUE": "Value type"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Whole number",
+      "NUMBER": "Number",
+      "DECIMAL": "Decimal number",
+      "BOOLEAN": "Yes or no",
+      "DATE": "Date",
+      "DATETIME": "Date and time"
+    },
+    "multiplicities": {
+      "ONE": "One",
+      "ONE_UNIQUE": "One, and no two share it",
+      "MANY": "Several"
+    },
     "statuses": {
       "APPROVED": "Approved",
       "DRAFT": "Draft",
@@ -426,6 +468,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "One or two sentences: what makes something this concept.",
       "schemeLabel": "Scheme",
+      "modelKindLabel": "What it is",
+      "modelKindHelp": {
+        "WORD": "A term with a meaning",
+        "OBJECT": "A kind of thing with properties (Customer)",
+        "VALUE": "What a property holds (Customer number)"
+      },
+      "valueBaseLabel": "Plain type",
+      "valueBaseBroader": "The same as its broader value type",
+      "identityLabel": "What tells one from another?",
+      "identityPlaceholder": "Number",
+      "identityHelp": "A business object needs this before it can be approved. Without it, a new one is saved as a draft.",
       "noScheme": "No scheme",
       "codesLabel": "Codes",
       "codesHelp": "Exact notations, matched case-sensitively (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Terms",
         "ALIAS": "Aliases",
         "RELATION": "Relations",
+        "PROPERTY": "Properties",
         "LINK": "Documents",
         "TERM_REF": "Unknown references",
         "ENTITY_MENTION": "Entity values",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "Export CSV",
-      "skos": "Export SKOS (JSON-LD)"
+      "skos": "Export SKOS (JSON-LD)",
+      "ossie": "Export business objects (Ossie)",
+      "ossieTitle": "Business objects as Apache Ossie",
+      "ossieDesc": "Approved business objects and value types with their approved properties. Proposals, other words and entities are not in the file.",
+      "ossieEmpty": "There is no approved business object or value type here yet."
     },
     "import": {
       "title": "Import",
-      "description": "CSV or SKOS. Run a dry run first to see what would change.",
+      "description": "Terms from CSV or SKOS, or business objects from Apache Ossie. Check first: it shows what would change and writes nothing.",
       "conflictSkip": "Skip existing keys",
       "conflictMerge": "Merge labels",
       "conflictOverwrite": "Overwrite",
       "asDraft": "Import as drafts",
       "placeholder": "Paste the file's contents, or choose a file above.",
-      "report": "Report",
-      "counts": "Create {{create}} · update {{update}} · skip {{skip}} · conflicts {{conflict}} · refused {{refused}}",
-      "dryRun": "Dry run",
       "run": "Import",
       "done": "Import finished",
-      "failed": "Import failed"
+      "failed": "Import failed",
+      "format": "Format",
+      "ossie": "Business objects (Ossie)",
+      "ossieHint": "Business objects, value types and their properties always arrive as drafts. Rules in the file are kept and exported again, but never run.",
+      "content": "Contents of the file",
+      "terms": "Terms",
+      "relations": "Relations",
+      "doneDraft": "Imported as drafts"
     },
     "term": {
       "notFound": "Term not found",
@@ -604,6 +666,7 @@
       "reinstated": "Reinstated",
       "tabs": {
         "overview": "Overview",
+        "properties": "Properties",
         "evidence": "Evidence",
         "bindings": "Bindings",
         "activity": "Activity",
@@ -622,6 +685,76 @@
       "showOnMap": "Show on map",
       "connections": "Where it is connected",
       "stewardLabel": "Steward"
+    },
+    "property": {
+      "add": "Add property",
+      "edit": "Edit property",
+      "saved": "Property saved",
+      "removed": "Property removed",
+      "hint": "What is known about every {{object}}.",
+      "label": "Property",
+      "labelPlaceholder": "e.g. Region",
+      "holds": "Holds",
+      "readsAs": "Reads as",
+      "has": "has",
+      "howMany": "How many",
+      "identifies": "It tells one {{object}} from another",
+      "required": "It is always there",
+      "always": "Always there",
+      "description": "Description",
+      "name": "Name in files",
+      "nameHelp": "What files and agents call it. Small letters, digits and _.",
+      "identity": "Tells one from another",
+      "intro": "What is known about every {{object}}. The key marks what tells one from another.",
+      "notIdentified": "Say what tells one {{object}} from another, such as a number. Without it, it cannot be approved.",
+      "none": "No properties yet.",
+      "from": "From",
+      "usedBy": "Used by properties",
+      "fromVerb": "Make it a property",
+      "removeTitle": "Remove “{{property}}”?",
+      "removeHint": "Tables that hold this object no longer say which column it is in. Their data does not change.",
+      "columns": {
+        "property": "Property",
+        "holds": "Holds",
+        "readsAs": "Reads as",
+        "howMany": "How many",
+        "status": "Status"
+      },
+      "rules": "Rules from a file",
+      "rulesHint": "They came with an imported file. Classifyre keeps them and exports them again, but does not run them."
+    },
+    "model": {
+      "add": "Add business object",
+      "search": "Find a business object…",
+      "count": "{{count}} business objects",
+      "shape": "Show as",
+      "shapes": {
+        "drawing": "Drawing",
+        "list": "List"
+      },
+      "canvas": "Business objects and how they belong together",
+      "isA": "is a",
+      "proposed": "Proposed",
+      "moreProperties": "+{{count}} more",
+      "objects": "Business objects",
+      "valueTypes": "Value types",
+      "plainTypes": "Plain types",
+      "searchValue": "Search types and objects…",
+      "chooseValue": "Choose what it holds",
+      "columns": {
+        "object": "Business object",
+        "properties": "Properties",
+        "heldBy": "Held by",
+        "status": "Status"
+      },
+      "heldByNone": "No table of a Data Product holds it yet.",
+      "empty": "No business objects yet",
+      "emptyScheme": "No business objects in this scheme yet",
+      "emptyHint": "Business objects say what your data is about: a Customer has a number and belongs to a region. Start with a term you already have.",
+      "noMatchHint": "Search for another name or property, or choose all schemes.",
+      "tooMany": "{{count}} business objects are too many for one drawing",
+      "tooManyHint": "Choose a scheme or search for a name. The list shows them all.",
+      "asList": "Show as list"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "By meaning and by the exact words",
       "exact": "Exact",
       "exactHint": "The exact words only"
-    }
+    },
+    "nothingFound": "Nothing found"
   },
   "settings": {
     "title": "Settings",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}} — Glossary Term",
           "descriptionWithEntity": "{{name}} — definition, aliases, codes and relations in the glossary, with the data and cases that rely on it."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} — Properties",
+          "descriptionWithEntity": "{{name}} — what is known about this business object, and the tables that hold it."
+        },
         "entity": {
           "titleWithEntity": "{{name}} — Mentions & Identifiers",
           "descriptionWithEntity": "{{name}} — identifiers, attributes and every mention of this entity found in your data."
@@ -6335,7 +6473,8 @@
     "minAssets": "Min assets",
     "layouts": {
       "taxonomy": "Taxonomy",
-      "network": "Network"
+      "network": "Network",
+      "model": "Model"
     },
     "rebuild": "Rebuild",
     "rebuildQueued": "Rebuilding the map…",
@@ -6601,6 +6740,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Metrics read by a program",
+        "list": "List of metrics read by a program"
+      },
       "governance": {
         "update": "Governance details edited",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Data Products",
       "subtitle": "Data that is ready to use: one address, one contract, and masks that stay on. Built from your tables or from other Data Products.",
-      "searchPlaceholder": "Search Data Products by name, slug, domain, or tag…",
+      "searchPlaceholder": "Search Data Products by name, slug, domain, tag, or metric…",
       "gridView": "Card grid view",
       "tableView": "Table view",
       "emptyTitle": "No Data Products yet",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Overview",
       "ports": "Output ports",
+      "metrics": "Metrics",
       "access": "Access",
       "versions": "Versions",
       "activity": "Activity"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Queries and reports that read it stop working. This cannot be undone.",
       "removeAction": "Remove port",
       "draftTab": "{{name}} (draft)"
+    },
+    "metrics": {
+      "title": "Metrics",
+      "seeAll": "See all metrics",
+      "aTable": "A table",
+      "unnamed": "New metric",
+      "severalTables": "Several tables",
+      "add": "Add metric",
+      "edit": "Edit metric",
+      "tryIt": "Try it",
+      "suggest": "Suggest metrics",
+      "tablesAndKeys": "Tables and keys",
+      "moreActions": "More actions for metrics",
+      "search": "Search metrics",
+      "allTables": "All tables",
+      "readyForMe": "Ready for me",
+      "clearFilters": "Clear filters",
+      "columns": {
+        "metric": "Metric",
+        "meaning": "Meaning",
+        "table": "Table",
+        "unit": "Unit",
+        "forYou": "For you",
+        "forYouHint": "Whether you get this number with your access."
+      },
+      "empty": {
+        "editorTitle": "No metrics yet",
+        "editor": "Define a number once, and everybody calculates it the same way.",
+        "reader": "The owner has not published metrics.",
+        "noPort": "Metrics are calculated from output ports. Publish one first.",
+        "openPorts": "Open output ports",
+        "noMatchTitle": "No metric matches",
+        "noMatch": "Clear a filter or search for something else."
+      },
+      "readiness": {
+        "ready": "Ready",
+        "readyFiltered": "Ready, your rows",
+        "refused": "Not with your access",
+        "noAccess": "No access",
+        "unavailable": "Not available",
+        "unpublished": "Not published"
+      },
+      "reason": {
+        "readyFiltered": "A row rule applies to you: the number is about the rows you may read.",
+        "unavailable": "{{table}} cannot be read right now.",
+        "noAccess": "You have no access to {{table}}.",
+        "keyMasked": "The key of {{table}} is masked for you, so its rows cannot be counted safely.",
+        "hiddenColumn": "It uses a column you may not read.",
+        "masked": "{{column}} in {{table}} is masked for you. A number from masked values would be wrong, so there is none.",
+        "wayOwner": "Ask the owner for access to the values.",
+        "wayTotals": "The owner can also publish a table with totals: they can be read without the single values."
+      },
+      "change": {
+        "added": "New",
+        "changed": "Changed",
+        "removed": "Removed"
+      },
+      "changes": {
+        "metric": {
+          "added": "New metric: {{name}}.",
+          "removed": "Removed metric: {{name}}.",
+          "renamed": "{{from}} is now called {{name}}.",
+          "calculation": "The calculation of {{name}} changed.",
+          "unit": "The unit or format of {{name}} changed.",
+          "text": "The description of {{name}} changed."
+        },
+        "link": {
+          "added": "New link: {{name}}.",
+          "removed": "Removed link: {{name}}.",
+          "renamed": "The link {{from}} is now called {{name}}.",
+          "calculation": "The link {{name}} changed.",
+          "unit": "The link {{name}} changed.",
+          "text": "The link {{name}} changed."
+        },
+        "key": {
+          "added": "New key: {{name}}.",
+          "removed": "Removed key: {{name}}.",
+          "renamed": "The key of {{name}} changed.",
+          "calculation": "The key of {{name}} changed.",
+          "unit": "The key of {{name}} changed.",
+          "text": "The key of {{name}} changed."
+        },
+        "table": {
+          "added": "New description of the table {{name}}.",
+          "removed": "Removed description of the table {{name}}.",
+          "renamed": "The table {{name}} is described differently.",
+          "calculation": "The table {{name}} is described differently.",
+          "unit": "The table {{name}} is described differently.",
+          "text": "The table {{name}} is described differently."
+        },
+        "model": {
+          "text": "Details from an imported file changed."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}}: the name has small letters, digits and _ and starts with a letter.",
+        "name_taken": "Another metric already has the name of {{metric}}.",
+        "label_missing": "{{metric}} needs a label.",
+        "description_missing": "{{metric}} needs a meaning.",
+        "table_missing": "{{metric}} needs a table.",
+        "port_gone": {
+          "metric": "The table of {{metric}} is not there any more.",
+          "link": "A link leads to a table that is not there any more.",
+          "table": "A table is not there any more."
+        },
+        "column_missing": "{{metric}} needs a column.",
+        "column_gone": {
+          "metric": "{{metric}} uses {{column}}, which is not in {{table}} any more.",
+          "link": "The link from {{from}} to {{to}} uses {{column}}, which is not there any more.",
+          "table": "The key of {{table}} names {{column}}, which is not there any more."
+        },
+        "not_a_number": "{{metric}} calculates with {{column}}, which holds no numbers.",
+        "value_missing": "A condition of {{metric}} needs a value for {{column}}.",
+        "formula_missing": "{{metric}} needs a formula.",
+        "key_missing": "{{table}} needs a key: the columns that identify one row.",
+        "link_incomplete": "The link from {{from}} to {{to}} needs a column on both sides.",
+        "link_not_key": "The link from {{from}} to {{to}} has to lead to the key of {{table}}.",
+        "ambiguous": "Two ways lead from {{table}} to the same table. Remove one link.",
+        "too_many_tables": "Too many tables are linked.",
+        "object_unknown": "{{table}} holds a business object that is not approved or not there any more: {{detail}}.",
+        "object_column_missing": "Say which column of {{table}} is “{{detail}}”: it tells one row from another.",
+        "object_column_gone": "“{{detail}}” of {{table}} is in {{column}}, which is not there any more.",
+        "key_not_unique": "The key of {{table}} is not unique: {{rows}} rows, but only {{different}} different values.",
+        "key_empty": "The key of {{table}} is empty in some rows.",
+        "link_no_match": "No row of {{from}} matches a row of {{to}}.",
+        "needs_clear": {
+          "metric": "You need to read {{column}} unmasked to check {{metric}}.",
+          "link": "You need to read {{column}} unmasked to check the link from {{from}} to {{to}}.",
+          "table": "You need to read {{column}} unmasked to check the key of {{table}}."
+        },
+        "needs_all_rows": "A row rule applies to you in {{table}}. Somebody who reads all rows has to check it.",
+        "not_readable": {
+          "metric": "{{table}} cannot be read, so {{metric}} was not checked.",
+          "link": "{{from}} or {{to}} cannot be read, so the link was not checked.",
+          "table": "{{table}} cannot be read."
+        },
+        "calculation": {
+          "metric": "{{metric}} could not be calculated: {{detail}}",
+          "link": "The link from {{from}} to {{to}} could not be checked: {{detail}}",
+          "table": "{{table}} could not be checked: {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Calculation",
+        "hidden": "Uses a column you may not read.",
+        "name": "Name in queries",
+        "term": "Glossary term",
+        "groupBy": "Can be grouped by",
+        "noGroupBy": "Nothing: the number stands on its own.",
+        "changedIn": "Changed in v{{version}} by {{name}}, {{when}}.",
+        "notFound": "There is no metric called {{name}} here.",
+        "remove": "Remove metric",
+        "removeTitle": "Remove {{name}}?",
+        "removeDesc": "It goes from the draft now. Readers keep it until you publish.",
+        "removedToast": "{{name}} is removed from the draft.",
+        "show": "Details of {{name}}",
+        "actions": "Actions for {{name}}"
+      },
+      "aggregation": {
+        "sum": "Sum",
+        "avg": "Average",
+        "min": "Smallest value",
+        "max": "Largest value",
+        "count_rows": "Number of rows",
+        "count_distinct": "Number of different values"
+      },
+      "op": {
+        "in": "is one of",
+        "not_in": "is none of",
+        "gt": "is more than",
+        "gte": "is at least",
+        "lt": "is less than",
+        "lte": "is at most",
+        "is_null": "is empty",
+        "is_not_null": "is not empty"
+      },
+      "calc": {
+        "of": "{{aggregation}} of {{column}} in {{table}}",
+        "rows": "Number of rows in {{table}}",
+        "where": "Only where"
+      },
+      "format": {
+        "number": "Number",
+        "currency": "Currency",
+        "percent": "Percent",
+        "duration": "Duration",
+        "numberHint": "Shown with its unit.",
+        "currencyHint": "The unit is a currency code, such as EUR.",
+        "percentHint": "A share: 0.124 is shown as 12.4 %.",
+        "durationHint": "The value is in seconds and shown as hours, minutes and seconds."
+      },
+      "editor": {
+        "addTitle": "Add metric",
+        "editTitle": "Edit {{name}}",
+        "label": "Label",
+        "labelPlaceholder": "Net revenue",
+        "name": "Name in queries",
+        "nameHint": "Queries and AI agents call it by this name.",
+        "meaning": "Meaning",
+        "meaningPlaceholder": "Net amount of all order lines, before returns",
+        "term": "Glossary term",
+        "termHint": "Its definition becomes the meaning when that is empty.",
+        "calculation": "Calculation",
+        "simple": "Simple",
+        "simpleHint": "One table, one column, and conditions.",
+        "formula": "Formula",
+        "formulaHint": "SQL that may use several linked tables.",
+        "table": "Table",
+        "aggregation": "Calculate",
+        "column": "Column",
+        "chooseColumn": "Choose a column",
+        "chooseTable": "Choose a table",
+        "conditions": "Only where",
+        "addCondition": "Add condition",
+        "removeCondition": "Remove condition",
+        "value": "Value",
+        "valuesHint": "Several values: separate them with commas.",
+        "formulaLabel": "Formula",
+        "formulaNote": "Name columns as table.column. Every column stands inside a calculation such as SUM or COUNT.",
+        "insert": "Insert {{column}}",
+        "unit": "Unit",
+        "unitPlaceholder": "EUR",
+        "format": "Format",
+        "decimals": "Decimals",
+        "better": "Better when",
+        "higher": "Higher",
+        "lower": "Lower",
+        "neither": "Neither",
+        "key": "Key of {{table}}",
+        "keyHint": "The columns that identify one row. Without a key, rows could be counted twice.",
+        "check": "Check",
+        "checkTitle": "Check",
+        "checking": "Checking…",
+        "checkIntro": "The check calculates the metric once and looks at the keys. It reads data.",
+        "notChecked": "Not checked since the last change.",
+        "calculated": "Calculated: {{value}}",
+        "calculatedHidden": "Calculated. Its value is hidden from you.",
+        "keyOk": "{{table}} has a checked key: {{rows}} rows",
+        "groupsWithout": "Readers with masked columns get no number: {{without}} of {{all}} groups ({{names}})",
+        "groupsAll": "Every group with access gets the number.",
+        "save": "Save draft",
+        "savedToast": "Draft saved. Readers get it once you publish it.",
+        "leave": "Leave without saving?",
+        "leaveDesc": "Your changes to this metric are lost.",
+        "leaveAction": "Leave",
+        "display": "Display",
+        "stepsLabel": "Steps of a metric",
+        "pageDesc": "A number of {{product}} that everybody calculates the same way. Readers get it once you publish it.",
+        "stepBasics": "Label, name and meaning",
+        "stepBasicsDesc": "People and AI agents choose a metric by its label and its meaning.",
+        "stepCalculation": "Table, column, conditions",
+        "stepDisplay": "Unit and format",
+        "stepCheck": "The number, and who gets it",
+        "cannotEdit": "You cannot change the metrics of this Data Product.",
+        "foreign": "The imported file has this calculation for {{dialect}}. Write the same in SQL below."
+      },
+      "suggestions": {
+        "added": "{{count}} metrics suggested. Look at each before you publish.",
+        "none": "Nothing more to suggest from the tables."
+      },
+      "unpublished": {
+        "note": "Metrics not published yet: {{changes}}.",
+        "added": "new: {{count}}",
+        "removed": "removed: {{count}}",
+        "calculation": "changed calculation: {{count}}",
+        "other": "other changes: {{count}}",
+        "discard": "Discard",
+        "discardTitle": "Discard the changes to the metrics?",
+        "discardDesc": "Metrics, keys and links go back to what readers have. This cannot be undone.",
+        "discardedToast": "The changes to the metrics are discarded.",
+        "publish": "Publish metrics"
+      },
+      "publish": {
+        "title": "Publish metrics",
+        "desc": "The tables stay as they are. Only the metrics, keys and links change.",
+        "whatChanges": "What changes for readers",
+        "becomes": "It becomes v{{version}}.",
+        "major": "A changed calculation makes a major version, because the same question gives another number.",
+        "stay": "Readers stay on v{{current}} until you switch.",
+        "checkFirst": "The metrics are checked before they are published.",
+        "problems": "To fix before publishing",
+        "without": "Groups that get no number for some metrics: {{names}}",
+        "confirm": "Publish v{{version}}",
+        "checkAndPublish": "Check",
+        "nothing": "Nothing changed since the last version."
+      },
+      "broken": {
+        "title": "These metrics no longer work with the changed output ports and leave the version: {{names}}.",
+        "links": "Links that leave the version: {{count}}.",
+        "accept": "Publish without them"
+      },
+      "versions": {
+        "title": "Metrics"
+      },
+      "tablesView": {
+        "title": "Tables and keys",
+        "back": "Back to the metrics",
+        "intro": "Metrics count each row once. For that, every table needs a key, and tables are joined by links that lead to a key.",
+        "key": "Key",
+        "keyNone": "No key yet",
+        "keyChecked": "{{rows}} rows, unique",
+        "keyUnchecked": "Not checked yet",
+        "time": "Date for time series",
+        "timeNone": "None",
+        "holds": "Holds",
+        "holdsNone": "No business object",
+        "holdsHint": "What one row of this table is, in the words of the glossary.",
+        "useHolds": "Use “{{object}}”",
+        "noColumn": "No column",
+        "link": "Link",
+        "links": "Links",
+        "linksNone": "No links. Metrics stay within one table.",
+        "addLink": "Add link",
+        "from": "From",
+        "to": "To",
+        "fromColumn": "Column in {{table}}",
+        "toColumn": "Key of {{table}}",
+        "oneToOne": "Every row has at most one partner on both sides",
+        "matched": "{{matched}} of {{rows}} rows have a partner",
+        "removeLink": "Remove link",
+        "suggested": "Suggested links",
+        "suggestedOne": "{{from}} to {{to}}, by {{columns}}",
+        "use": "Use",
+        "useKey": "Use {{columns}} as key",
+        "canvas": "Drawing of the tables and their links",
+        "select": "Choose a table to set its key.",
+        "unsaved": "Changes not saved",
+        "save": "Save draft",
+        "check": "Check",
+        "allGood": "Every key is unique and every link matches."
+      },
+      "try": {
+        "show": "Show",
+        "groupBy": "Group by",
+        "only": "Only",
+        "addMetric": "Add a metric",
+        "addGroup": "Add a column to group by",
+        "addFilter": "Add a condition",
+        "remove": "Remove {{name}}",
+        "unreachable": "Not for {{metric}}: no link leads there",
+        "notYours": "Not with your access",
+        "calculate": "Calculate",
+        "stop": "Stop",
+        "waiting": "Waiting to start…",
+        "running": "Calculating…",
+        "intro": "Choose what to see and click Calculate. It reads data, so nothing is calculated by itself.",
+        "noneReady": "You get no metric of this Data Product with your access.",
+        "rowFiltered": "For the rows you may read. A row rule applies to {{tables}}.",
+        "rowFilteredLinked": "A row rule applies to {{tables}}. Rows you may not see there are counted under “No value”.",
+        "hashedGroups": "{{columns}} is shown as codes, because it is masked for you.",
+        "chart": "Chart",
+        "table": "Table",
+        "noRows": "No rows match.",
+        "noValue": "No value",
+        "summary": "{{rows}} rows · {{seconds}} s",
+        "openInQuery": "Open in Query",
+        "copyCall": "Copy call",
+        "copyTitle": "Ask this from elsewhere",
+        "copyDesc": "The same question for a program or an AI agent. Everybody gets the numbers their access allows.",
+        "rest": "REST",
+        "agent": "For an AI agent",
+        "agentText": "Use Classifyre. In the Data Product {{product}}, calculate {{metrics}}{{by}}. Use the published metrics, do not write your own calculation.",
+        "agentBy": ", grouped by {{columns}}",
+        "filterColumn": "Column",
+        "filterOp": "Condition",
+        "addThis": "Add",
+        "requestAccess": "Request access",
+        "changeThis": "Change",
+        "startWith": "Start with:",
+        "shortcut": "Ctrl or ⌘ and Enter",
+        "number": "Number",
+        "noChart": "A chart needs one column to group by, at most four metrics, and one unit for all of them."
+      },
+      "grain": {
+        "day": "by day",
+        "week": "by week",
+        "month": "by month",
+        "quarter": "by quarter",
+        "year": "by year"
+      },
+      "import": {
+        "open": "Import",
+        "title": "Import metrics",
+        "desc": "Metrics, keys, links and what the tables hold, from Apache Ossie files. Everything goes into the draft: readers see nothing new until you publish.",
+        "hint": "Choose the file with the metrics. Add the files with the mapping and the business objects if you have them.",
+        "keep": "Keep it, add what is missing",
+        "replace": "Replace it in the draft",
+        "tables": "Tables in the file",
+        "tablesDesc": "Every table of the file belongs to an output port of this Data Product. An import never adds a table or a source.",
+        "chooseTable": "Choose a table",
+        "leaveOut": "Leave out",
+        "tableOpen": "Choose a table for every line, or leave it out.",
+        "done": "Imported into the draft",
+        "failed": "Import failed",
+        "what": {
+          "metric": "Metrics",
+          "table": "Tables and keys",
+          "link": "Links",
+          "object": "Business objects"
+        },
+        "note": {
+          "table_left_out": "The table is left out: {{detail}}",
+          "column_missing": "Columns that are not in this table: {{detail}}",
+          "no_column": "No column of this Data Product says which one it is.",
+          "other_dialect": "Written for another system: {{detail}}",
+          "metric_missing": "It uses a metric that is not in the file: {{detail}}",
+          "renamed": "The name is now {{detail}}",
+          "calculated_fields": "Calculated fields are written into the metrics that use them: {{detail}}",
+          "term_unknown": "No approved term in the glossary: {{detail}}",
+          "object_unknown": "The glossary has no approved business object {{detail}}. Import and approve it there first.",
+          "property_unknown": "The business object has no such property: {{detail}}",
+          "several_tables": "Its columns are in several tables.",
+          "same_table": "It links a table with itself.",
+          "not_kept": "Not taken over: {{detail}}",
+          "texts_stay": "The description of the table stays as it is on the output port."
+        }
+      },
+      "allMetrics": "All metrics",
+      "count": "{{count}} metrics",
+      "views": {
+        "label": "What to show of the metrics",
+        "list": "List"
+      },
+      "watchKeys": {
+        "note": "The keys of {{tables}} were checked once. A quality rule notices when one repeats later, which would make sums too high.",
+        "add": "Check on every scan",
+        "ruleName": "Key is unique: {{columns}}",
+        "done": "Every scan now checks that the keys are unique."
+      }
     },
     "portCard": {
       "parentLabel": "Data Product Output Port",
@@ -8734,10 +9307,33 @@
       "importApply": "Import Data Product",
       "importedToast": "Imported Data Product \"{{name}}\".",
       "button": "Standard files",
-      "exportTitle": "{{name}} as ODPS v1.1.0",
-      "bundle": "Product and contracts (ZIP)",
+      "exportTitle": "Standard files of {{name}}",
+      "bundle": "All files (ZIP)",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "files": {
+        "label": "Files",
+        "product": "Data Product",
+        "semantic_model": "Metrics",
+        "ontology": "Business objects",
+        "mapping": "Mapping",
+        "semantic_modelDesc": "Tables, links and metrics as an Apache Ossie semantic model, for BI tools and AI agents. Another tool that calculates these metrics reads with its own rights: masks and row filters do not travel with a file.",
+        "ontologyDesc": "The business objects these tables hold, with their value types and properties, as an Apache Ossie ontology.",
+        "mappingDesc": "Which column holds which property, as an Apache Ossie mapping. It belongs to the files Metrics and Business objects.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (current)",
+        "format01": "Ossie 0.1.1 (for dbt and Snowflake)",
+        "leftOut": "Left out, because you may not see it or it is not approved: {{what}}",
+        "otherDialect": "Metrics only DuckDB can calculate are left out, because dbt and Snowflake cannot run them: {{count}}. The current format has them."
+      },
+      "leftOut": {
+        "tables": "Tables",
+        "columns": "Columns",
+        "links": "Links",
+        "metrics": "Metrics",
+        "objects": "Business objects",
+        "properties": "Properties"
+      }
     },
     "publish": {
       "button": "Publish as Data Product",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Nothing yet. Choose this source under “Keep results in” in a workflow, or where you upload files.",
     "unusedTables": "Nothing yet. Choose this source under “Keep results in” in a workflow.",
     "allowWorkflowsHint": "People who may query this source can then keep results in everything its sign-in can write to. People who manage sources always can."
+  },
+  "fileImport": {
+    "choose": "Choose file",
+    "chooseMany": "Choose files",
+    "none": "No file chosen",
+    "check": "Check",
+    "importDraft": "Import as draft",
+    "existing": "What is there already",
+    "more": "{{count}} more are not shown.",
+    "action": {
+      "new": "New",
+      "changed": "Changed",
+      "equal": "The same",
+      "kept": "Stays as it is",
+      "rewrite": "Has to be rewritten",
+      "left_out": "Not taken over"
+    },
+    "problems": {
+      "too_large": "This is too much for one import: at most 5 MB, 2,000 business objects and value types, or 200 metrics in a Data Product.",
+      "not_yaml": "This file cannot be read. It has to be plain YAML or JSON, without parts that refer to other parts (& and *) and without tags (!).",
+      "not_ossie": "This is not an Ossie file: it describes no tables and no business objects in the form Ossie asks for.",
+      "old_version": "This file is written for an older version of Ossie. Classifyre reads 0.3.0.dev0. How to bring a file up to date is described under “Migrating earlier document shapes” in core-spec/spec.md of github.com/apache/ossie.",
+      "other_version": "Classifyre does not know the version of Ossie this file is written for. It reads 0.3.0.dev0.",
+      "invalid": "This file does not follow the rules of Ossie 0.3.0.dev0:",
+      "other_kind": "This file describes tables and metrics. Import it on the Metrics tab of a Data Product.",
+      "twice": "Two of these files are of the same kind. Import one after the other.",
+      "no_model": "None of these files describes tables and metrics. Business objects are imported in the glossary."
+    }
   }
 }

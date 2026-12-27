@@ -1,0 +1,124 @@
+---
+title: "Metrics: Define a Number Once, Use It Everywhere"
+sidebar_label: Metrics
+description: Define a number such as net revenue once on a Data Product, and everybody calculates it the same way, by month, region or any other column, in the app, over REST and with AI agents.
+keywords:
+  - data product metrics
+  - metric definition
+  - net revenue by region
+  - semantic layer
+  - AI agent metrics
+---
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Metrics
+
+A **metric** is a number with a name, a meaning and one calculation, such as *Net revenue*. The owning team of a Data Product defines it once on the **Metrics** tab. From then on everybody who asks for it gets the same calculation, whether they click in the app, call the REST API or ask an AI agent.
+
+New to this? Start with the [tutorial](/semantic-layer/first-metric/), or read [why a semantic layer](/semantic-layer/) helps.
+
+A metric reads the **published output ports** of its own Data Product, with the masks and row rules of whoever asks. It is right for you, or you get the reason why there is no number.
+
+---
+
+## Use a metric
+
+Open a Data Product and choose **Metrics**. The column **For you** says whether you get the number with your access:
+
+| It says | What it means |
+| --- | --- |
+| **Ready** | You get the number. |
+| **Ready, your rows** | A row rule applies to you. The number is about the rows you may read. |
+| **Not with your access** | It uses a column that is masked for you or that you may not read. A number from masked values would be wrong, so there is none. |
+| **No access** | You may not read the table. Request access to the Data Product. |
+
+Click a row to see how the metric is calculated, by which columns it can be grouped, and who changed it last. The address then leads to this metric, so you can share it.
+
+### Try it
+
+**Try it** asks a question without SQL. In the row of a metric it calculates at once. In the view **Try it** above the list you choose freely:
+
+- **Show**: one or more metrics. Metrics from different tables can stand side by side.
+- **Group by**: a date **by month**, week, quarter or year, or any column a link leads to. A column that cannot be used is there with the reason.
+- **Only**: conditions, such as *region is north*.
+
+![Try it with paid revenue by month as a line chart](./images/try-it.webp)
+
+**Calculate** (Ctrl or ⌘ and Enter) reads the data, so nothing runs by itself when you change the question. The answer is a **chart**, a **table** or the **SQL** that was run. **Open in Query** goes on in SQL, where you can also export the rows, and **Copy call** gives you the same question for a program or for an AI agent. The address holds the question, and whoever opens it gets the numbers their own access allows.
+
+---
+
+## Define metrics
+
+You need to be in the owning team of the Data Product, or be its steward.
+
+1. **Tables and keys** (in **⋯**). Every table a metric reads needs a **key**: the columns that identify one row. **Links** lead from a table to the key of another one. Classifyre suggests both from what it knows about your tables. Keys and links keep a row from being counted twice, however a question is grouped.
+2. **Add metric.** A page with four steps: **Basics** (label and meaning), **Calculation**, **Display** (unit and format) and **Check**. The calculation is either **Simple** (one table, one column, conditions) or a **Formula** that may use several linked tables.
+3. **Check.** Classifyre calculates the metric once, checks that keys are unique and that links match, and lists the reader groups that will get no number because a column is masked for them.
+4. **Publish metrics.** Until then all of this is a draft that only the owning team sees.
+
+![The page of a metric with the steps Basics, Calculation, Display and Check](./images/metric-editor.webp)
+
+Keys are checked once. **Check on every scan** adds a [quality rule](/data-products/governance-and-trust/) that notices if a key repeats later, which would make sums too high.
+
+**Suggest metrics** fills a draft from your tables. **Ask AI** does the same in a conversation and calculates each proposal before you see it.
+
+### Formulas
+
+A formula is SQL that comes to one number. Every column stands inside a calculation such as `SUM` or `COUNT`, and columns are named `table.column`. `AGG(…)` uses a metric that is there already:
+
+```sql
+AGG(returns.returned) / NULLIF(AGG(order_lines.net_revenue), 0)
+```
+
+### Metrics and versions
+
+Metrics belong to a version of the Data Product. A new metric makes a **minor** version. A **changed calculation makes a major version**, because the same question gives another number: readers stay on the version they have until you switch the main version. A changed output port that would break a metric is reported before you publish it.
+
+---
+
+## Ask over REST
+
+```bash
+curl -s "https://<your-host>/api/<workspace>/data-products/shop_numbers/metrics/query" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"metrics": ["order_lines.net_revenue"],
+       "groupBy": [{"column": "customers.region"}]}'
+```
+
+The answer is a query run, as for SQL: poll `GET /<workspace>/query-runs/:id`, then read its result. **Copy call** in **Try it** writes the whole call for you.
+
+| Method & path | Purpose |
+| --- | --- |
+| `GET /data-products/:id/metrics` | Every metric, its tables, and whether you get a number |
+| `POST /data-products/:id/metrics/query` | Ask for metrics, grouped and filtered |
+| `GET`, `PUT`, `DELETE /data-products/:id/semantics/draft` | The draft: metrics, keys and links |
+| `POST /data-products/:id/semantics/check` | Check the draft |
+| `POST /data-products/:id/semantics/publish` | Publish the checked draft |
+
+---
+
+## Ask with an AI agent
+
+Agents connected over [MCP](/settings/mcp-server/) work with the rights of the person whose token they use. [Metrics for AI agents](/semantic-layer/ai-agents/) explains how to set them up and what they can never do.
+
+| Tool | What it does |
+| --- | --- |
+| `list_metrics` | Finds metrics by their meaning and says which of them you can use, and by what they can be grouped |
+| `query_metrics` | Calculates them. When a row rule applies, the answer says so |
+| `propose_metrics` | Puts proposals into the draft, if you may edit the Data Product. Each is calculated first, and only a person publishes |
+
+An agent is told to prefer a metric over SQL of its own, and never to work around one that is refused.
+
+---
+
+## What a metric does not do
+
+- It stays within one Data Product. To combine two, build a Data Product that reads both.
+- It never shows single rows. Use [SQL](/data-query/) for those.
+- It gives no number from masked values. The owner can publish an output port with totals for readers who may not see the values behind them.
+
+<Callout type="info">
+Metrics can leave and enter Classifyre as files in the open Apache Ossie format: see [Metrics and business objects as files](/semantic-layer/ossie-files-and-api/).
+</Callout>

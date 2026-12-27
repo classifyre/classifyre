@@ -7,8 +7,8 @@ describe('GlossaryController', () => {
     const twice = ['https://a.test', 'https://b.test'] as unknown as string;
     await expect(
       GlossaryController.prototype.export.call(
-        {} as GlossaryController,
-        {} as never,
+        {},
+        {},
         'skos',
         undefined,
         undefined,

@@ -108,6 +108,24 @@ type Target =
   | { scopeType: 'ASSET'; assetId: string; sourceId: string; name: string }
   | { scopeType: 'SOURCE'; sourceId: string; name: string };
 
+/** Whether any text in it names one of these columns, in any spelling. */
+export function namesAny(value: unknown, columns: readonly string[]): boolean {
+  if (!columns.length) return false;
+  const texts: string[] = [];
+  JSON.stringify(value, (key, inner: unknown) => {
+    texts.push(key);
+    if (typeof inner === 'string') texts.push(inner);
+    return inner;
+  });
+  const all = texts.join('\n');
+  return columns.some((name) =>
+    new RegExp(
+      `(?<![\\p{L}\\p{N}_])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`,
+      'iu',
+    ).test(all),
+  );
+}
+
 /**
  * Owners, stewards and custodians of sources and assets, and an asset's
  * description and lifecycle (docs/prd/GOV-governed-data-assets.md, G-1).
@@ -1251,6 +1269,8 @@ export class GovernanceService {
   async exportContract(
     assetId: string,
     server?: ContractInput['server'],
+    /** Columns that may not be named to whoever gets it. */
+    without: readonly string[] = [],
   ): Promise<{
     name: string;
     contract: Record<string, unknown>;
@@ -1300,6 +1320,7 @@ export class GovernanceService {
     const slug = this.cls.isActive()
       ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
       : null;
+    const hidden = new Set(without.map((name) => name.toLowerCase()));
     const contract = toContract({
       id: contractIdOf({ id: assetId, urn: asset.urn }),
       version: `1.${changes}.0`,
@@ -1324,40 +1345,52 @@ export class GovernanceService {
       table: table ?? asset.name,
       physicalName: asset.name,
       physicalType: physicalTypeOf(asset),
-      columns: columns.columns.map((column) => ({
-        name: column.name,
-        type: column.type,
-        businessName: column.businessName,
-        description: column.description,
-        classification: column.effectiveClassification,
-        criticalDataElement: column.criticalDataElement,
-        termKey: column.term?.key ?? null,
-        access: column.effectiveAccess.action,
-        maskKind: column.effectiveAccess.mask ?? null,
-        accessFromClassification: column.effectiveAccess.fromClassification,
-      })),
-      rules: quality.rules.map((rule) => ({
-        key: rule.key,
-        name: rule.name,
-        description: rule.description,
-        columnName: rule.columnName,
-        dimension: rule.dimension,
-        type: rule.type,
-        metric: rule.metric,
-        arguments: rule.arguments as Record<string, unknown>,
-        operator: rule.operator,
-        threshold: rule.threshold,
-        unit: rule.unit,
-        severity: rule.severity,
-        businessImpact: rule.businessImpact,
-        schedule: rule.schedule,
-        enabled: rule.enabled,
-      })),
+      columns: columns.columns
+        .filter(({ name }) => !hidden.has(name.toLowerCase()))
+        .map((column) => ({
+          name: column.name,
+          type: column.type,
+          businessName: column.businessName,
+          description: column.description,
+          classification: column.effectiveClassification,
+          criticalDataElement: column.criticalDataElement,
+          termKey: column.term?.key ?? null,
+          access: column.effectiveAccess.action,
+          maskKind: column.effectiveAccess.mask ?? null,
+          accessFromClassification: column.effectiveAccess.fromClassification,
+        })),
+      rules: quality.rules
+        .filter((rule) => !namesAny(rule, without))
+        .map((rule) => ({
+          key: rule.key,
+          name: rule.name,
+          description: rule.description,
+          columnName: rule.columnName,
+          dimension: rule.dimension,
+          type: rule.type,
+          metric: rule.metric,
+          arguments: rule.arguments as Record<string, unknown>,
+          operator: rule.operator,
+          threshold: rule.threshold,
+          unit: rule.unit,
+          severity: rule.severity,
+          businessImpact: rule.businessImpact,
+          schedule: rule.schedule,
+          enabled: rule.enabled,
+        })),
       qualityScore: quality.score,
       url: null,
       ...(server ? { server } : {}),
     });
     return { name: asset.name, contract };
+  }
+
+  /** Columns of an asset that are hidden from most, or kept for some groups. */
+  async restrictedColumns(assetId: string): Promise<string[]> {
+    const { columns } = await this.columns.state(assetId);
+    return columns.flatMap(({ name, effectiveAccess: { action } }) =>
+      action === 'hide' || action === 'restrict' ? [name] : [],
+    );
   }
 
   /** Id and current version of each asset's contract, as an export has them. */

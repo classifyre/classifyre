@@ -17,6 +17,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { SemanticChangeDto } from './product-semantics.dto';
 import { Type } from 'class-transformer';
 import {
   VISUAL_QUERY_RESULT_TYPES,
@@ -978,6 +979,12 @@ export class DataProductVersionDto {
   ports: DataProductVersionPortDto[];
 
   @ApiProperty({
+    type: [SemanticChangeDto],
+    description: 'What it changed about metrics, keys and links.',
+  })
+  metricChanges: SemanticChangeDto[];
+
+  @ApiProperty({
     description: 'Its SQL is known, so it can be made main or available again.',
   })
   canServe: boolean;
@@ -1031,6 +1038,16 @@ export class CertificationGateDto {
 }
 
 export class DataProductDto extends DataProductSummaryDto {
+  @ApiProperty({ description: 'Metrics in the main version.' })
+  metricCount: number;
+
+  @ApiProperty({
+    type: [SemanticChangeDto],
+    description:
+      'Changes to metrics, keys and links that readers do not have yet; empty for everybody who may not edit.',
+  })
+  unpublishedMetrics: SemanticChangeDto[];
+
   @ApiProperty()
   intendedAudience: string;
 
@@ -2005,6 +2022,38 @@ export class NextVersionPortDto {
   waitingFor: string[];
 }
 
+export class BrokenMetricDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  label: string;
+}
+
+export class BrokenLinkDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+}
+
+const DROP_BROKEN = {
+  enum: ['drop_broken'],
+  description:
+    'Removes the metrics and links this would break. Without it, such a version is refused (409 `METRICS_WOULD_BREAK`).',
+};
+
+export class RemoveOutputPortQueryDto {
+  @ApiPropertyOptional(DROP_BROKEN)
+  @IsOptional()
+  @IsIn(['drop_broken'])
+  metrics?: 'drop_broken';
+}
+
 export class NextVersionDto {
   @ApiProperty({ description: 'The number it gets unless you raise it.' })
   version: string;
@@ -2017,6 +2066,15 @@ export class NextVersionDto {
 
   @ApiProperty({ type: [NextVersionPortDto] })
   ports: NextVersionPortDto[];
+
+  @ApiProperty({
+    type: [BrokenMetricDto],
+    description: 'Metrics over a column that goes away or changes its type.',
+  })
+  brokenMetrics: BrokenMetricDto[];
+
+  @ApiProperty({ type: [BrokenLinkDto] })
+  brokenLinks: BrokenLinkDto[];
 }
 
 export class PublishOutputPortResultDto {
@@ -2080,6 +2138,11 @@ export class PublishDataProductVersionDto extends MakeMainVersionDto {
   @IsString()
   @MaxLength(2000)
   changeSummary?: string;
+
+  @ApiPropertyOptional(DROP_BROKEN)
+  @IsOptional()
+  @IsIn(['drop_broken'])
+  metrics?: 'drop_broken';
 }
 
 export class TransitionDataProductLifecycleDto {

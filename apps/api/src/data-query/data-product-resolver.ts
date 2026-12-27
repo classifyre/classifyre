@@ -15,6 +15,7 @@ import {
   withConsentedAssets,
   type DataPrincipal,
 } from './data-principal';
+import { DEFAULT_MASK, type ColumnMask, type MaskKind } from './column-masks';
 import { parseDatasetColumns, type DatasetColumn } from './dataset-floor';
 import {
   CLS_CONNECTION_SCOPE,
@@ -60,6 +61,8 @@ export interface ResolvedOutputPort {
    * longer joins, and a last-four value is short enough to be redacted whole.
    */
   premasked: PremaskedColumn[];
+  /** Where each output column comes from, as recorded when it was saved. */
+  described: DatasetColumn[];
 }
 
 /** The masks that change a value they have masked before. */
@@ -93,6 +96,50 @@ export function premaskedColumns(
       ),
     );
     return mask ? [{ column: column.name, mask }] : [];
+  });
+}
+
+/**
+ * Columns whose values were masked on their way into the port: a column they
+ * come from is one the owning group itself reads masked. One is enough: an
+ * amount less a masked discount is no longer the right amount. The reader's
+ * own masks do not say this when they are the same mask
+ * ({@link withoutRepeatedMasks}), or when the reader reads the port in clear.
+ * The metric check (docs/prd/semantic_layer/02 §3) has to know. An aggregate
+ * is left out: counting hashed values is right, and the owner's check shows
+ * what became of the others.
+ */
+export function arrivingMasks(
+  port: Pick<ResolvedOutputPort, 'inputs' | 'described'>,
+): ColumnMask[] {
+  const key = (assetId: string, column: string) =>
+    `${assetId}\u0000${column.toLowerCase()}`;
+  const maskOf = new Map<string, MaskKind>();
+  for (const { table, nested } of port.inputs) {
+    for (const mask of [
+      ...(nested ? arrivingMasks(nested) : []),
+      ...(table.masks ?? []),
+    ]) {
+      if (mask.action !== 'mask') continue;
+      const at = key(table.assetId, mask.column);
+      const before = maskOf.get(at);
+      // A hash of something already spoiled does not repair it.
+      if (!before || before === 'hash') {
+        maskOf.set(at, mask.mask ?? DEFAULT_MASK);
+      }
+    }
+  }
+  return port.described.flatMap(({ name, transform, upstreams }) => {
+    if (transform === 'AGGREGATED' || !upstreams.length) return [];
+    const masks = upstreams.map((up) => maskOf.get(key(up.assetId, up.column)));
+    const spoiled = masks.filter((mask) => mask !== undefined);
+    if (!spoiled.length) return [];
+    // Hashes mixed with clear values are no hashes: the same person could be
+    // in there twice, so not even counting them is safe.
+    const mask =
+      spoiled.find((one) => one !== 'hash') ??
+      (spoiled.length === masks.length ? 'hash' : 'redact');
+    return [{ column: name, action: 'mask' as const, mask }];
   });
 }
 
@@ -601,6 +648,7 @@ export class DataProductResolver {
         columns: columns.map((c) => c.name),
         inputs,
         premasked: premaskedColumns(columns, inputs),
+        described: columns,
       },
     };
   }

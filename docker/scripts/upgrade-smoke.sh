@@ -153,7 +153,8 @@ ok "back on the previous version with the data as it was"
 # ── The next PostgreSQL major version ─────────────────────────────────────────
 upgrade_dockerfile="${DOCKER_DIR}/postgres-upgrade/Dockerfile"
 current="$(postgres_major)"
-next="$(sed -nE 's/^FROM postgres:([0-9]+)\.[^ ]*$/\1/p' "${upgrade_dockerfile}")"
+next="$(sed -nE 's/^FROM postgres:([0-9]+)\..*/\1/p' "${upgrade_dockerfile}" | sort -n | tail -1)"
+[ -n "${next}" ] || fail "cannot read the PostgreSQL versions in ${upgrade_dockerfile}"
 if [ "${next}" = "${current}" ]; then
   printf '\n\033[32mUpgrade smoke test passed\033[0m: %s -> %s; %s has nothing newer than PostgreSQL %s\n' \
     "${FROM}" "${IMAGE}" "${upgrade_dockerfile}" "${current}"
@@ -162,6 +163,7 @@ fi
 
 step "A version of Classifyre with PostgreSQL ${next}"
 pgvector_next="$(sed -nE "s/^FROM (pgvector\/pgvector:[^ ]*-pg${next}-[^ ]*).*/\1/p" "${upgrade_dockerfile}")"
+[ -n "${pgvector_next}" ] || fail "cannot read the pgvector of PostgreSQL ${next} in ${upgrade_dockerfile}"
 cat > "${TMP_DIR}/Dockerfile" <<EOF
 FROM ${pgvector_next} AS pgvector
 FROM ${IMAGE}

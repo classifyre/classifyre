@@ -14,7 +14,6 @@ import {
   type LinkMethod,
   type LookupHit,
   type Term,
-  type SchemeRef,
   type TermKind,
   type TermStatus,
 } from "@/lib/semantic-api";
@@ -54,7 +53,7 @@ export function SchemeChip({
   scheme,
   className,
 }: {
-  scheme: Pick<SchemeRef, "name" | "color"> | null | undefined;
+  scheme: { name: string; color?: string | null } | null | undefined;
   className?: string;
 }) {
   if (!scheme) return null;

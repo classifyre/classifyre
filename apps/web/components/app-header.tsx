@@ -34,6 +34,7 @@ import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { crumbTrail, isIdSegment, isRecordSegment } from "@/lib/breadcrumbs";
+import { fetchMetricsDraft, semanticsOf } from "@/lib/product-metrics";
 import { stripLocalePrefix } from "@/lib/locale-detection";
 import { useEntityName } from "./document-title-updater";
 import { LANGUAGE_OPTIONS, LanguageSwitcher, useSwitchLanguage } from "./language-switcher";
@@ -62,6 +63,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     agents: t("nav.agents"),
     ai: t("settings.tabs.ai"),
     edit: t("breadcrumb.edit"),
+    metrics: t("dataProducts.tabs.metrics"),
     investigations: t("nav.investigations"),
     inquiries: t("investigations.page.tabInquiries"),
     cases: t("breadcrumb.cases"),
@@ -76,6 +78,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     if (previous === "providers") return t("breadcrumb.newProvider");
     if (previous === "inquiries") return t("investigations.page.newInquiry");
     if (previous === "cases") return t("cases.page.newCase");
+    if (previous === "metrics") return t("dataProducts.metrics.add");
     return t("breadcrumb.new");
   }
   if (labels[segment]) return labels[segment];
@@ -111,7 +114,7 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string, t
     // read again in the meantime, so nothing here is cancelled.
     segments.forEach((segment, index) => {
       const previous = segments[index - 1];
-      if (!previous || !isIdSegment(segment)) return;
+      if (!previous || !isRecordSegment(segments, index)) return;
       const key = `${previous}:${segment}`;
       if (asked.current.has(key)) return;
       asked.current.add(key);
@@ -125,6 +128,16 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string, t
           set(a.name || a.externalUrl);
         } else if (previous === "data-products") {
           set((await api.dataProducts.dataProductsControllerGet({ id: segment })).name);
+        } else if (previous === "metrics") {
+          // Its page exists only for editors, so the draft can be read.
+          const draft = semanticsOf(
+            await fetchMetricsDraft(segments[index - 2]!),
+          );
+          set(
+            draft.metrics.find(
+              (one) => one.id === segment || one.name === segment,
+            )?.label,
+          );
         } else if (previous === "workflows") {
           set((await api.workflows.workflowsControllerGet({ id: segment })).name);
         } else if (previous === "sources") {

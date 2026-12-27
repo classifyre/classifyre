@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Shapes, Tag, Type, type LucideIcon } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -19,6 +19,7 @@ import {
   SelectValue,
   Textarea,
 } from "@workspace/ui/components";
+import { ChoiceTiles } from "@/components/choice-tiles";
 import { useTranslation } from "@/hooks/use-translation";
 import { StewardPicker } from "@/components/governance/steward-picker";
 import type { TranslationKey } from "@/i18n";
@@ -27,11 +28,19 @@ import {
   saveTerm,
   semanticErrorMessage,
   type EntityType,
+  type ModelKind,
   type Scheme,
   type Term,
   type TermKind,
 } from "@/lib/semantic-api";
+import { BASE_TYPES, type GlossaryBaseType } from "@/lib/glossary-model";
 import { splitList } from "./glossary-ui";
+import {
+  useBaseTypeName,
+  useModel,
+  ValuePicker,
+  type PickedValue,
+} from "./model/model-words";
 
 const ENTITY_TYPES: EntityType[] = [
   "PERSON",
@@ -43,6 +52,14 @@ const ENTITY_TYPES: EntityType[] = [
 ];
 
 const NO_SCHEME = "__none__";
+const FROM_BROADER = "__broader__";
+/** A concept is a word, unless it is one of these two. */
+const MODEL_KINDS = ["WORD", "OBJECT", "VALUE"] as const;
+const MODEL_KIND_ICONS: Record<(typeof MODEL_KINDS)[number], LucideIcon> = {
+  WORD: Type,
+  OBJECT: Shapes,
+  VALUE: Tag,
+};
 
 type FormState = {
   kind: TermKind;
@@ -56,9 +73,19 @@ type FormState = {
   entityType: EntityType;
   steward: string;
   notes: string;
+  modelKind: ModelKind | null;
+  valueBase: GlossaryBaseType | null;
+  /** What tells one business object from another, when it has nothing yet. */
+  identityLabel: string;
+  identityValue: PickedValue | null;
 };
 
-function formOf(term: Term | null, kind: TermKind, schemeId?: string | null): FormState {
+function formOf(
+  term: Term | null,
+  kind: TermKind,
+  schemeId?: string | null,
+  modelKind: ModelKind | null = null,
+): FormState {
   return {
     kind: term?.kind ?? kind,
     term: term?.term ?? "",
@@ -68,9 +95,14 @@ function formOf(term: Term | null, kind: TermKind, schemeId?: string | null): Fo
     aliases: (term?.aliases ?? []).join(", "),
     codes: (term?.codes ?? []).join(", "),
     hiddenAliases: (term?.hiddenAliases ?? []).join(", "),
-    entityType: term?.entityType ?? (kind === "CONCEPT" ? "TERM" : "ORGANIZATION"),
+    entityType:
+      term?.entityType ?? (kind === "CONCEPT" ? "TERM" : "ORGANIZATION"),
     steward: term?.steward ?? "",
     notes: term?.notes ?? "",
+    modelKind: term ? (term.modelKind ?? null) : modelKind,
+    valueBase: term?.valueBase ?? null,
+    identityLabel: "",
+    identityValue: null,
   };
 }
 
@@ -85,6 +117,7 @@ export function TermEditorDialog({
   term,
   defaultKind = "CONCEPT",
   defaultSchemeId = null,
+  defaultModelKind = null,
   onSaved,
 }: {
   open: boolean;
@@ -93,11 +126,12 @@ export function TermEditorDialog({
   defaultKind?: TermKind;
   /** The scheme a new concept starts in (the map's frame it was added from). */
   defaultSchemeId?: string | null;
+  defaultModelKind?: ModelKind | null;
   onSaved: (term: Term) => void;
 }) {
   const { t } = useTranslation();
   const [form, setForm] = React.useState<FormState>(() =>
-    formOf(term, defaultKind, defaultSchemeId),
+    formOf(term, defaultKind, defaultSchemeId, defaultModelKind),
   );
   const [schemes, setSchemes] = React.useState<Scheme[]>([]);
   const [saving, setSaving] = React.useState(false);
@@ -105,12 +139,20 @@ export function TermEditorDialog({
 
   React.useEffect(() => {
     if (!open) return;
-    setForm(formOf(term, defaultKind, defaultSchemeId));
+    setForm(formOf(term, defaultKind, defaultSchemeId, defaultModelKind));
     setError(null);
     listSchemes()
       .then(setSchemes)
       .catch(() => setSchemes([]));
-  }, [open, term, defaultKind, defaultSchemeId]);
+  }, [open, term, defaultKind, defaultSchemeId, defaultModelKind]);
+
+  const typeName = useBaseTypeName();
+  // A business object that has its properties already gets more of them on its page.
+  const asksIdentity =
+    form.kind === "CONCEPT" &&
+    form.modelKind === "OBJECT" &&
+    term?.modelKind !== "OBJECT";
+  const model = useModel(open && asksIdentity);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((previous) => ({ ...previous, [key]: value }));
@@ -143,6 +185,27 @@ export function TermEditorDialog({
         entityType: form.entityType,
         steward: form.steward.trim() || null,
         notes: form.notes.trim() || null,
+        ...(form.kind === "CONCEPT"
+          ? {
+              modelKind: form.modelKind,
+              valueBase: form.modelKind === "VALUE" ? form.valueBase : null,
+            }
+          : {}),
+        ...(asksIdentity && form.identityValue
+          ? {
+              properties: [
+                {
+                  label:
+                    form.identityLabel.trim() ||
+                    (form.identityValue.term?.term ??
+                      t("glossary.editor.identityPlaceholder")),
+                  valueTerm: form.identityValue.term?.key ?? null,
+                  baseType: form.identityValue.baseType,
+                  identifies: true,
+                },
+              ],
+            }
+          : {}),
       });
       onSaved(saved);
       onOpenChange(false);
@@ -237,6 +300,89 @@ export function TermEditorDialog({
                 />
               </div>
               <div className="space-y-1.5">
+                <Label>{t("glossary.editor.modelKindLabel")}</Label>
+                <ChoiceTiles
+                  label={t("glossary.editor.modelKindLabel")}
+                  value={form.modelKind ?? "WORD"}
+                  onChange={(kind) =>
+                    set("modelKind", kind === "WORD" ? null : kind)
+                  }
+                  options={MODEL_KINDS.map((kind) => ({
+                    value: kind,
+                    label: t(`glossary.modelKinds.${kind}` as TranslationKey),
+                    hint: t(
+                      `glossary.editor.modelKindHelp.${kind}` as TranslationKey,
+                    ),
+                    icon: MODEL_KIND_ICONS[kind],
+                  }))}
+                  testId="term-model"
+                />
+              </div>
+              {form.modelKind === "VALUE" && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="term-value-base">
+                    {t("glossary.editor.valueBaseLabel")}
+                  </Label>
+                  <Select
+                    value={form.valueBase ?? FROM_BROADER}
+                    onValueChange={(value) =>
+                      set(
+                        "valueBase",
+                        value === FROM_BROADER
+                          ? null
+                          : (value as GlossaryBaseType),
+                      )
+                    }
+                  >
+                    <SelectTrigger
+                      id="term-value-base"
+                      className="w-full rounded-[4px] border-2 border-border"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={FROM_BROADER}>
+                        {t("glossary.editor.valueBaseBroader")}
+                      </SelectItem>
+                      {BASE_TYPES.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {typeName(type)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {asksIdentity && (
+                <fieldset
+                  className="space-y-1.5 rounded-[4px] border-2 border-border p-3"
+                  data-testid="term-identity"
+                >
+                  <legend className="px-1 text-sm font-medium">
+                    {t("glossary.editor.identityLabel")}
+                  </legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Input
+                      value={form.identityLabel}
+                      maxLength={120}
+                      onChange={(event) =>
+                        set("identityLabel", event.target.value)
+                      }
+                      placeholder={t("glossary.editor.identityPlaceholder")}
+                      aria-label={t("glossary.property.label")}
+                    />
+                    <ValuePicker
+                      value={form.identityValue}
+                      model={model}
+                      onChange={(value) => set("identityValue", value)}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t("glossary.editor.identityHelp")}
+                  </p>
+                </fieldset>
+              )}
+              <div className="space-y-1.5">
                 <Label>{t("glossary.editor.schemeLabel")}</Label>
                 <Select
                   value={form.schemeId}
@@ -263,7 +409,9 @@ export function TermEditorDialog({
               <Label>{t("glossary.form.entityTypeLabel")}</Label>
               <Select
                 value={form.entityType}
-                onValueChange={(value) => set("entityType", value as EntityType)}
+                onValueChange={(value) =>
+                  set("entityType", value as EntityType)
+                }
               >
                 <SelectTrigger className="w-full rounded-[4px] border-2 border-border">
                   <SelectValue />
@@ -280,7 +428,9 @@ export function TermEditorDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="term-aliases">{t("glossary.form.aliasesLabel")}</Label>
+            <Label htmlFor="term-aliases">
+              {t("glossary.form.aliasesLabel")}
+            </Label>
             <Input
               id="term-aliases"
               value={form.aliases}
@@ -302,7 +452,9 @@ export function TermEditorDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="term-codes">{t("glossary.editor.codesLabel")}</Label>
+              <Label htmlFor="term-codes">
+                {t("glossary.editor.codesLabel")}
+              </Label>
               <Input
                 id="term-codes"
                 value={form.codes}

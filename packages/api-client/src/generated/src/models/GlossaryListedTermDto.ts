@@ -20,6 +20,20 @@ import {
     GlossaryTermUsageDtoToJSON,
     GlossaryTermUsageDtoToJSONTyped,
 } from './GlossaryTermUsageDto';
+import type { GlossaryBaseType } from './GlossaryBaseType';
+import {
+    GlossaryBaseTypeFromJSON,
+    GlossaryBaseTypeFromJSONTyped,
+    GlossaryBaseTypeToJSON,
+    GlossaryBaseTypeToJSONTyped,
+} from './GlossaryBaseType';
+import type { GlossaryModelKind } from './GlossaryModelKind';
+import {
+    GlossaryModelKindFromJSON,
+    GlossaryModelKindFromJSONTyped,
+    GlossaryModelKindToJSON,
+    GlossaryModelKindToJSONTyped,
+} from './GlossaryModelKind';
 import type { GlossarySchemeRefDto } from './GlossarySchemeRefDto';
 import {
     GlossarySchemeRefDtoFromJSON,
@@ -64,6 +78,18 @@ export interface GlossaryListedTermDto {
      * @memberof GlossaryListedTermDto
      */
     kind: GlossaryListedTermDtoKindEnum;
+    /**
+     * A business object, a value type, or null: a word.
+     * @type {GlossaryModelKind}
+     * @memberof GlossaryListedTermDto
+     */
+    modelKind: GlossaryModelKind | null;
+    /**
+     * 
+     * @type {GlossaryBaseType}
+     * @memberof GlossaryListedTermDto
+     */
+    valueBase: GlossaryBaseType | null;
     /**
      * 
      * @type {string}
@@ -283,6 +309,8 @@ export function instanceOfGlossaryListedTermDto(value: object): value is Glossar
     if (!('previousKeys' in value) || value['previousKeys'] === undefined) return false;
     if (!('term' in value) || value['term'] === undefined) return false;
     if (!('kind' in value) || value['kind'] === undefined) return false;
+    if (!('modelKind' in value) || value['modelKind'] === undefined) return false;
+    if (!('valueBase' in value) || value['valueBase'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
     if (!('aliases' in value) || value['aliases'] === undefined) return false;
     if (!('codes' in value) || value['codes'] === undefined) return false;
@@ -314,6 +342,8 @@ export function GlossaryListedTermDtoFromJSONTyped(json: any, ignoreDiscriminato
         'previousKeys': json['previousKeys'],
         'term': json['term'],
         'kind': json['kind'],
+        'modelKind': GlossaryModelKindFromJSON(json['modelKind']),
+        'valueBase': GlossaryBaseTypeFromJSON(json['valueBase']),
         'status': json['status'],
         'aliases': json['aliases'],
         'codes': json['codes'],
@@ -362,6 +392,8 @@ export function GlossaryListedTermDtoToJSONTyped(value?: GlossaryListedTermDto |
         'previousKeys': value['previousKeys'],
         'term': value['term'],
         'kind': value['kind'],
+        'modelKind': GlossaryModelKindToJSON(value['modelKind']),
+        'valueBase': GlossaryBaseTypeToJSON(value['valueBase']),
         'status': value['status'],
         'aliases': value['aliases'],
         'codes': value['codes'],

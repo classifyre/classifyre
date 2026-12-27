@@ -11,6 +11,7 @@ Name | Type
 `makeMain` | boolean
 `bump` | string
 `changeSummary` | string
+`metrics` | string
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "makeMain": null,
   "bump": null,
   "changeSummary": null,
+  "metrics": null,
 } satisfies PublishDataProductVersionDto
 
 console.log(example)

@@ -14,6 +14,7 @@ import json
 import logging
 import sys
 import time
+import zlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -35,6 +36,8 @@ logger = logging.getLogger(__name__)
 RESULT_MARKER = "__CLASSIFYRE_QUERY_RESULT__"
 TOKEN_HEADER = "X-Query-Run-Token"
 META_HEADER = "X-Query-Run-Meta"
+#: A longer one is sent compressed.
+MAX_PLAIN_META = 4_096
 ARROW_STREAM = "application/vnd.apache.arrow.stream"
 
 
@@ -55,8 +58,11 @@ def _redactor(request_data: dict[str, Any]) -> Callable[[str], str]:
     return lambda text: without_signatures(redactor(text))
 
 
-def error_payload(code: str, message: str) -> dict[str, Any]:
-    return {"status": "error", "error": {"code": code, "message": message}}
+def error_payload(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    error: dict[str, Any] = {"code": code, "message": message}
+    if details:
+        error["details"] = details
+    return {"status": "error", "error": error}
 
 
 def _post(url: str, token: str | None, body: bytes, headers: dict[str, str]) -> None:
@@ -79,6 +85,20 @@ def _post(url: str, token: str | None, body: bytes, headers: dict[str, str]) -> 
     logger.error("Could not deliver the query result: %s", last)
 
 
+def _meta_header(payload: dict[str, Any]) -> str:
+    """What a result says about itself, as one header.
+
+    Servers refuse more than about 16 KB of headers, and the SQL of twenty
+    metrics alone is 27 KB in base64. A long one is compressed and marked
+    ``z:`` (``:`` never occurs in base64).
+    """
+    data = json.dumps(payload).encode("utf-8")
+    meta = base64.b64encode(data).decode("ascii")
+    if len(meta) <= MAX_PLAIN_META:
+        return meta
+    return "z:" + base64.b64encode(zlib.compress(data, 9)).decode("ascii")
+
+
 def report_result(
     request: QueryRequest | None,
     payload: dict[str, Any],
@@ -91,7 +111,7 @@ def report_result(
     not arrive; the query worker answers with the payload instead)."""
     if request is not None and request.callback_url:
         if arrow is not None:
-            meta = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+            meta = _meta_header(payload)
             _post(
                 request.callback_url,
                 request.callback_token,
@@ -158,7 +178,7 @@ def run_query(
     except TransferError as exc:
         return error_payload("no_result", str(exc)), None
     except QueryRefusedError as exc:
-        return error_payload(exc.code, redact(str(exc))), None
+        return error_payload(exc.code, redact(str(exc)), getattr(exc, "details", None)), None
     except QueryTimeoutError as exc:
         return error_payload("timeout", str(exc)), None
     except BindingError as exc:
@@ -184,6 +204,7 @@ def run_query(
             "timings": result.timings,
             "tables": result.tables,
             "describe": result.description,
+            **({"metric": result.metric} if result.metric else {}),
         }, None
     payload = {
         "status": "success",
@@ -199,6 +220,8 @@ def run_query(
     }
     if result.scans:
         payload["scans"] = result.scans
+    if result.metric:
+        payload["metric"] = result.metric
     # A delivered file is in place already: only what it is goes to the API.
     return payload, None if result.file is not None else result
 

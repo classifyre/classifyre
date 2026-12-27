@@ -76,6 +76,7 @@ export function ResultsGrid({
   defaultPageSize = PAGE_SIZE_OPTIONS[1],
   fill = false,
   descriptions,
+  format,
 }: {
   result: QueryRows;
   height?: number;
@@ -91,6 +92,8 @@ export function ResultsGrid({
   defaultPageSize?: number;
   /** What a column means, by name: shown with its type. */
   descriptions?: Readonly<Record<string, string>>;
+  /** How a cell is written, by its column; it still sorts by its value. */
+  format?: (value: unknown, column: number) => string;
 }) {
   const { t } = useTranslation();
   const showExport = useCan("data.export");
@@ -120,10 +123,11 @@ export function ResultsGrid({
     return result.rows.filter((row) =>
       row.some((value, index) => {
         if (column !== null && index !== column) return false;
-        return display(value).toLowerCase().includes(needle);
+        const text = format ? format(value, index) : display(value);
+        return text.toLowerCase().includes(needle);
       }),
     );
-  }, [result.rows, needle, column]);
+  }, [result.rows, needle, column, format]);
 
   const sorted = React.useMemo(() => {
     if (column === null) return filtered;
@@ -134,7 +138,9 @@ export function ResultsGrid({
       if (x === y) return 0;
       if (x === null || x === undefined) return 1;
       if (y === null || y === undefined) return -1;
-      if (typeof x === "number" && typeof y === "number") return x - y;
+      if (typeof x === "number" && typeof y === "number") {
+        return descending ? y - x : x - y;
+      }
       const order = display(x).localeCompare(display(y), undefined, {
         numeric: true,
       });
@@ -250,7 +256,10 @@ export function ResultsGrid({
                             )}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs font-mono text-xs">
+                        <TooltipContent
+                          side="top"
+                          className="max-w-xs font-mono text-xs"
+                        >
                           {col.type
                             ? `${col.name} · ${col.type}`
                             : t("dataQuery.results.sortHint", {
@@ -275,26 +284,31 @@ export function ResultsGrid({
             </TableHeader>
             <TableBody>
               {pageRows.map((row, rowIndex) => {
-                const absolute = (clampedPage - 1) * resolvedPageSize + rowIndex;
+                const absolute =
+                  (clampedPage - 1) * resolvedPageSize + rowIndex;
                 return (
                   <TableRow key={absolute}>
                     <TableCell className="w-12 text-right text-muted-foreground">
                       {absolute + 1}
                     </TableCell>
                     {row.map((value, colIndex) => {
-                      const text = display(value);
+                      const text = format
+                        ? format(value, colIndex)
+                        : display(value);
                       return (
                         <TableCell
                           key={colIndex}
                           className={cn(
                             "max-w-[28rem] truncate",
-                            value === null && "italic text-muted-foreground",
+                            value === null &&
+                              !format &&
+                              "italic text-muted-foreground",
                             typeof value === "number" &&
                               "text-right tabular-nums",
                           )}
                           title={text.length > 40 ? text : undefined}
                         >
-                          {value === null ? "null" : text}
+                          {value === null && !format ? "null" : text}
                         </TableCell>
                       );
                     })}

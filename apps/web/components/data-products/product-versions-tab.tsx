@@ -60,6 +60,7 @@ import {
 import { formatDate, formatRelative } from "@/lib/date";
 import { useNsPath } from "@/lib/ns-path";
 import { changedPorts, mainVersion } from "@/lib/product-versions";
+import { useChangeText } from "./metrics/metric-words";
 import {
   PreviousVersionChoice,
   VersionStateBadge,
@@ -94,6 +95,7 @@ export function ProductVersionsTab({
   const { t } = useTranslation();
   const href = useNsPath();
   const reads = useVersionReads();
+  const metricChange = useChangeText();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [previous, setPrevious] = useState<PreviousChoice>("retire");
   const [busy, setBusy] = useState(false);
@@ -251,11 +253,15 @@ export function ProductVersionsTab({
                     </div>
                   </TableCell>
                   <TableCell className="min-w-56 whitespace-normal">
-                    {version.changeSummary || (
-                      <span className="text-muted-foreground">
-                        {t("dataProducts.versions.noSummary")}
-                      </span>
-                    )}
+                    {version.changeSummary ||
+                      version.metricChanges
+                        .slice(0, 3)
+                        .map(metricChange)
+                        .join(" ") || (
+                        <span className="text-muted-foreground">
+                          {t("dataProducts.versions.noSummary")}
+                        </span>
+                      )}
                   </TableCell>
                   <TableCell className="text-xs">
                     <time
@@ -385,7 +391,10 @@ export function ProductVersionsTab({
         open={asking?.what === "main"}
         onOpenChange={(open) => !open && setAsking(null)}
       >
-        <DialogContent className="sm:max-w-xl" data-testid="dp-make-main-dialog">
+        <DialogContent
+          className="sm:max-w-xl"
+          data-testid="dp-make-main-dialog"
+        >
           <DialogHeader>
             <DialogTitle>
               {t("dataProducts.versions.makeMainTitle", {

@@ -83,6 +83,7 @@ const START_HERE: Array<{
       "Apply group-based row filters and column masks, connect Power BI and Excel, publish governed Data Products, and review the audit log.",
     links: [
       { text: "Governed Data Products", href: "/data-products/" },
+      { text: "Metrics & business objects", href: "/semantic-layer/" },
       { text: "SQL & column masking", href: "/data-query/" },
       { text: "Power BI, Excel & ODBC connections", href: "/sql-connections/" },
       { text: "Organizing groups & roles", href: "/access/organizing/" },
@@ -130,6 +131,12 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
     blurb:
       "Design-first storefront for Live query and External Data Products with owner approval, strict-floor masking, versioning, and ODPS/ODCS contracts.",
     href: "/data-products/",
+  },
+  {
+    name: "Semantic Layer",
+    blurb:
+      "Metrics and business objects defined once, for people, BI tools and AI agents, with Apache Ossie import and export.",
+    href: "/semantic-layer/",
   },
   {
     name: "SQL & Masking",

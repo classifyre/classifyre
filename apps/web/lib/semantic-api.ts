@@ -1,4 +1,9 @@
-import { getNamespacedApiBaseUrl, resilientFetch } from "@workspace/api-client";
+import {
+  getNamespacedApiBaseUrl,
+  resilientFetch,
+  type GlossaryBaseType,
+  type NewGlossaryPropertyDto,
+} from "@workspace/api-client";
 
 /**
  * The glossary's semantic layer (docs/prd/SL1–SL5): terms with kinds, keys and
@@ -99,6 +104,9 @@ export type RelationType =
   | "INSTANCE_OF"
   | "CUSTOM";
 
+/** What makes a concept more than a word (docs/prd/semantic_layer/03). */
+export type ModelKind = "OBJECT" | "VALUE";
+
 export interface SchemeRef {
   id: string;
   key: string;
@@ -113,6 +121,7 @@ export interface TermSummary {
   kind: TermKind;
   status: TermStatus;
   scheme: SchemeRef | null;
+  modelKind?: ModelKind | null;
 }
 
 /** Assets currently linked to a term, and the bindings that link them. */
@@ -128,6 +137,9 @@ export interface Term {
   term: string;
   kind: TermKind;
   status: TermStatus;
+  modelKind?: ModelKind | null;
+  /** The plain type of a value type. */
+  valueBase?: GlossaryBaseType | null;
   aliases: string[];
   codes: string[];
   hiddenAliases: string[];
@@ -219,6 +231,7 @@ export function listTerms(params: {
   schemeKey?: string;
   status?: TermStatus | TermStatus[];
   entityType?: EntityType;
+  modelKind?: ModelKind | "WORD";
   take?: number;
   skip?: number;
 }) {
@@ -268,6 +281,11 @@ export interface TermInput {
   steward?: string | null;
   notes?: string | null;
   createNew?: boolean;
+  /** Left out: unchanged; null: a word again. */
+  modelKind?: ModelKind | null;
+  valueBase?: GlossaryBaseType | null;
+  /** Added to a business object in the same step. */
+  properties?: NewGlossaryPropertyDto[];
 }
 
 export function saveTerm(input: TermInput) {
@@ -354,6 +372,15 @@ export function exportGlossaryUrl(format: "csv" | "skos", schemeId?: string) {
   return `${getNamespacedApiBaseUrl()}/glossary/export${queryString({ format, schemeId })}`;
 }
 
+/** The approved business objects of a scheme, or of all, as Ossie YAML. */
+export async function ossieOntology(schemeId?: string): Promise<string> {
+  return String(
+    await request<unknown>("GET", "/glossary/export", {
+      query: { format: "ossie", schemeId },
+    }),
+  );
+}
+
 export interface ImportReport {
   jobId: string | null;
   status: "DONE" | "DRY_RUN";
@@ -368,6 +395,10 @@ export interface ImportReport {
     schemesCreated: number;
     relationsCreated: number;
     relationsRefused: number;
+    propertiesCreated?: number;
+    propertiesUpdated?: number;
+    propertiesSkipped?: number;
+    propertiesRefused?: number;
   };
   items: Array<{
     row: number;
@@ -377,11 +408,19 @@ export interface ImportReport {
     reason?: string;
   }>;
   relations: Array<{ from: string; to: string; type: string; reason: string }>;
+  /** Of business objects, from Ossie files only. */
+  properties?: Array<{
+    term: string;
+    label: string;
+    action: string;
+    reason?: string;
+  }>;
+  notes?: string[];
   truncated: boolean;
 }
 
 export function importGlossary(input: {
-  format: "csv" | "skos";
+  format: "csv" | "skos" | "ossie";
   content: string;
   dryRun: boolean;
   conflict?: "skip" | "overwrite" | "merge-labels";
@@ -782,6 +821,7 @@ export type ProposalKind =
   | "TERM"
   | "ALIAS"
   | "RELATION"
+  | "PROPERTY"
   | "BINDING"
   | "LINK"
   | "TERM_REF"

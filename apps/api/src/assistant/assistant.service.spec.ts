@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import type { AssistantStreamEvent } from '@workspace/schemas/assistant';
 import { AiClientService } from '../ai';
+import { ProductSemanticsService } from '../data-products/product-semantics.service';
 import { WorkflowChatService } from '../workflows/workflow-chat.service';
 import { AssistantMcpService } from './assistant-mcp.service';
 import {
@@ -82,6 +83,7 @@ describe('AssistantService', () => {
   let completeJson: jest.Mock;
   let callTool: jest.Mock;
   let checkCode: jest.Mock;
+  let tryProposal: jest.Mock;
   let events: AssistantStreamEvent[];
 
   const draft = {
@@ -107,12 +109,14 @@ describe('AssistantService', () => {
     completeJson = jest.fn();
     callTool = jest.fn();
     checkCode = jest.fn();
+    tryProposal = jest.fn();
     events = [];
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AssistantService,
         { provide: AiClientService, useValue: { completeJson } },
         { provide: WorkflowChatService, useValue: { check: checkCode } },
+        { provide: ProductSemanticsService, useValue: { tryProposal } },
         {
           provide: AssistantMcpService,
           useValue: {
@@ -278,6 +282,108 @@ describe('AssistantService', () => {
 
       expect(response.actions).toEqual([]);
       expect(response.reply).toContain('there is no table "x"');
+    });
+  });
+
+  describe('on the Metrics tab', () => {
+    const metric = (column: string) => ({
+      name: 'net_revenue',
+      label: 'Net revenue',
+      description: 'Paid orders.',
+      table: 'orders',
+      aggregation: 'sum',
+      column,
+    });
+    const propose = (...columns: string[]) => ({
+      content: {
+        reply: 'This adds net revenue.',
+        uiActions: columns.map((column) => ({
+          type: 'set_product_metrics',
+          metrics: [metric(column)],
+          check: { status: 'passed', values: [] },
+        })),
+      },
+      raw: '{}',
+    });
+    const askMetrics = () =>
+      service.respond(
+        {
+          messages: [{ role: 'user', content: 'net revenue please' }],
+          context: {
+            ...draft,
+            surface: 'data-product-metrics',
+            entityId: 'dp-1',
+          },
+        },
+        { emit: (event) => events.push(event) },
+      );
+
+    it('shows only what was worked out, with its number', async () => {
+      completeJson
+        .mockResolvedValueOnce(propose('nett'))
+        .mockResolvedValueOnce(propose('net_amount'));
+      tryProposal
+        .mockResolvedValueOnce({ wrong: ['no nett'], open: [], values: [] })
+        .mockResolvedValueOnce({
+          wrong: [],
+          open: [],
+          values: [{ name: 'net_revenue', value: '12.50' }],
+        });
+
+      const response = await askMetrics();
+
+      expect(tryProposal).toHaveBeenNthCalledWith(1, 'dp-1', {
+        metrics: [metric('nett')],
+      });
+      expect(said()).toContain('no nett');
+      expect(response.actions).toEqual([
+        {
+          type: 'set_product_metrics',
+          metrics: [metric('net_amount')],
+          check: {
+            status: 'passed',
+            values: [{ name: 'net_revenue', value: '12.50' }],
+          },
+        },
+      ]);
+      expect(events.map((event) => event.type)).toEqual([
+        'step',
+        'step_done',
+        'step',
+        'step_done',
+      ]);
+    });
+
+    it('offers nothing that does not work, and says why', async () => {
+      completeJson.mockResolvedValue(propose('nett'));
+      tryProposal.mockResolvedValue({
+        wrong: ['no nett'],
+        open: [],
+        values: [],
+      });
+
+      const response = await askMetrics();
+
+      expect(response.actions).toEqual([]);
+      expect(response.reply).toContain('I could not make this work: no nett');
+      expect(tryProposal).toHaveBeenCalledTimes(1);
+    });
+
+    it('puts two proposals of one turn into one', async () => {
+      completeJson.mockResolvedValue(propose('a', 'b'));
+      tryProposal.mockResolvedValue({
+        wrong: [],
+        open: ['somebody has to check'],
+        values: [],
+      });
+
+      const { actions } = await askMetrics();
+
+      expect(actions).toHaveLength(1);
+      expect(actions[0]).toMatchObject({
+        metrics: [metric('a'), metric('b')],
+        check: { status: 'open', note: 'somebody has to check' },
+      });
     });
   });
 

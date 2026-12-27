@@ -1039,6 +1039,7 @@ lakehouse = [
     { name = "striprtf" },
 ]
 lineage = [
+    { name = "pyyaml" },
     { name = "sqlglot" },
 ]
 llm = [
@@ -1202,7 +1203,7 @@ detectors = [
     { name = "datasketch", specifier = ">=1.10.0" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "detect-secrets", specifier = ">=1.5.0" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "en-core-web-sm", url = "https://huggingface.co/classifyre/en_core_web_sm/resolve/36818c1a75b5bac93b4f0df26b76da8d1149ce8c/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "faster-whisper", specifier = ">=1.1.0" },
     { name = "filetype", specifier = ">=1.2.0" },
@@ -1241,7 +1242,7 @@ detectors = [
 ]
 dev = [
     { name = "datamodel-code-generator", specifier = ">=0.57.0" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "mypy", specifier = ">=1.13.0" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-asyncio", specifier = ">=0.24.0" },
@@ -1251,7 +1252,7 @@ dropbox = [{ name = "dropbox", specifier = ">=12.2.1,<13.0.0" }]
 file-processing = [
     { name = "chardet", specifier = ">=7.4.3" },
     { name = "defusedxml", specifier = ">=0.7.1" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "filetype", specifier = ">=1.2.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pdfplumber", specifier = ">=0.11.9" },
@@ -1278,7 +1279,7 @@ hugging-face = [{ name = "huggingface-hub", specifier = ">=2.4.0,<3.0.0" }]
 iceberg-rest = [
     { name = "chardet", specifier = ">=7.4.3" },
     { name = "defusedxml", specifier = ">=0.7.1" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "filetype", specifier = ">=1.2.0" },
     { name = "google-auth", specifier = ">=2.40,<3.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
@@ -1296,7 +1297,7 @@ kafka = [{ name = "confluent-kafka", specifier = ">=2.5.0" }]
 lakehouse = [
     { name = "chardet", specifier = ">=7.4.3" },
     { name = "defusedxml", specifier = ">=0.7.1" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "filetype", specifier = ">=1.2.0" },
     { name = "hudi", specifier = ">=0.5.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
@@ -1311,7 +1312,10 @@ lakehouse = [
     { name = "rarfile", specifier = ">=4.3" },
     { name = "striprtf", specifier = ">=0.0.32" },
 ]
-lineage = [{ name = "sqlglot", specifier = ">=25.0.0" }]
+lineage = [
+    { name = "pyyaml", specifier = ">=6.0.2" },
+    { name = "sqlglot", specifier = ">=30.34.0" },
+]
 llm = [
     { name = "litellm", specifier = ">=1.104.2" },
     { name = "pillow", specifier = ">=12.2.0" },
@@ -1329,7 +1333,7 @@ ocr = [
     { name = "chardet", specifier = ">=7.4.3" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "docling", specifier = ">=2.113.0" },
-    { name = "duckdb", specifier = ">=1.1.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
     { name = "filetype", specifier = ">=1.2.0" },
     { name = "opencv-python-headless", specifier = ">=5.0.0.93,<6.0.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },

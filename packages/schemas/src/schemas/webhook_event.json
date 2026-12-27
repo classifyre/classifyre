@@ -71,6 +71,7 @@
         "data_product.consent_requested",
         "data_product.consent_decided",
         "data_product.version_published",
+        "data_product.metrics_published",
         "data_product.certified",
         "data_product.retired",
         "data_product.output_port_added",

@@ -7,8 +7,10 @@ import {
 } from '@nestjs/common';
 import { Prisma, SemanticSuggestion } from '@prisma/client';
 import { PrismaService } from '../../prisma.service';
-import { GlossaryService } from '../../glossary/glossary.service';
+import { GlossaryService, MCP_ACTOR } from '../../glossary/glossary.service';
 import { GlossaryRelationsService } from '../../glossary/glossary-relations.service';
+import { GlossaryModelService } from '../../glossary/glossary-model.service';
+import { readsAs } from '../../glossary/glossary-model';
 import { recordGlossaryActivity } from '../../glossary/glossary-activity';
 import { glossaryEvents } from '../../glossary/glossary-events';
 import {
@@ -31,6 +33,8 @@ export const PROPOSAL_KINDS = [
   'TERM',
   'ALIAS',
   'RELATION',
+  // A property of a business object (docs/prd/semantic_layer/03).
+  'PROPERTY',
   'BINDING',
   'LINK',
   'TERM_REF',
@@ -39,6 +43,9 @@ export const PROPOSAL_KINDS = [
   'ENTITY_MENTION',
   'ENTITY_MERGE',
 ] as const;
+const DECIDED_BY_PERSON =
+  'A person decides about business objects, in the review queue of the glossary.';
+
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 export type ProposalDecision =
   'accept' | 'edit' | 'dismiss' | 'dismiss_forever' | 'skip';
@@ -74,7 +81,7 @@ type Actor = { name: string; isAgent?: boolean };
 
 /**
  * One review queue for every proposal (SL4, F10). It is a view, not a copy:
- * DRAFT terms, aliases, relations and bindings stay in their own tables,
+ * DRAFT terms, aliases, relations, properties and bindings stay in their own tables,
  * machine suggestions and agent link proposals live in `semantic_suggestions`,
  * and unknown term references are read from `edges`. Entity candidates and
  * identifier conflicts (G5) are PROPOSED rows of `entity_values`. One decision
@@ -87,6 +94,7 @@ export class GlossaryProposalsService {
     private readonly prisma: PrismaService,
     private readonly glossary: GlossaryService,
     private readonly relations: GlossaryRelationsService,
+    private readonly model: GlossaryModelService,
     private readonly bindings: BindingsService,
     private readonly suggestions: SemanticSuggestionsService,
     private readonly jobs: SemanticJobsScheduler,
@@ -164,6 +172,10 @@ export class GlossaryProposalsService {
           ...(params.termId ? { id: params.termId } : {}),
           ...(params.origin ? { origin: params.origin as never } : {}),
         },
+        include: {
+          // An object is approved together with what identifies it.
+          properties: { where: { identifies: true }, select: { label: true } },
+        },
         orderBy: { createdAt: 'desc' },
         take: budget,
       });
@@ -184,6 +196,8 @@ export class GlossaryProposalsService {
             aliases: term.aliases,
             codes: term.codes,
             definition: term.definition,
+            modelKind: term.modelKind,
+            identifiedBy: term.properties.map((property) => property.label),
           },
         });
       }
@@ -255,6 +269,49 @@ export class GlossaryProposalsService {
             type: relation.type,
             label: relation.label,
             to: this.termRef(relation.to),
+          },
+        });
+      }
+    }
+    if (want('PROPERTY')) {
+      const drafts = await this.prisma.glossaryProperty.findMany({
+        where: {
+          status: 'DRAFT',
+          ...(params.termId ? { objectTermId: params.termId } : {}),
+          ...(params.schemeId ? { object: { schemeId: params.schemeId } } : {}),
+          ...(params.origin ? { origin: params.origin as never } : {}),
+        },
+        include: {
+          object: { select: termSelect },
+          valueTerm: { select: termSelect },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: budget,
+      });
+      for (const property of drafts) {
+        items.push({
+          kind: 'PROPERTY',
+          id: `draft:${property.id}`,
+          source: 'draft',
+          title: readsAs(
+            property.reading,
+            property.object.term,
+            property.valueTerm?.term ?? property.label,
+          ),
+          rationale: property.description,
+          score: null,
+          generator: null,
+          origin: property.origin,
+          createdBy: property.createdBy,
+          createdAt: property.createdAt,
+          term: this.termRef(property.object),
+          payload: {
+            name: property.name,
+            label: property.label,
+            valueTerm: this.termRef(property.valueTerm),
+            baseType: property.baseType,
+            multiplicity: property.multiplicity,
+            identifies: property.identifies,
           },
         });
       }
@@ -515,6 +572,9 @@ export class GlossaryProposalsService {
       );
     }
     if (decision === 'skip') return { kind, id: input.id, decision };
+    if (actor.name === MCP_ACTOR && kind === 'PROPERTY') {
+      throw new ForbiddenException(DECIDED_BY_PERSON);
+    }
     const [prefix, ...rest] = input.id.split(':');
     const ref = rest.join(':');
     let result: unknown;
@@ -523,6 +583,11 @@ export class GlossaryProposalsService {
       result = await this.decideAlias(ref, decision, input.edit, actor);
     else if (kind === 'TERM_REF')
       result = await this.decideRef(ref, decision, input.edit, actor);
+    else if (kind === 'PROPERTY')
+      result =
+        decision === 'accept' || decision === 'edit'
+          ? await this.model.approve(ref, actor.name)
+          : await this.model.remove(null, ref, actor.name);
     else if (kind === 'ENTITY_MENTION' || kind === 'ENTITY_MERGE')
       result = await this.decideEntity(ref, decision, input.edit, actor);
     else if (prefix === 'draft') {
@@ -566,6 +631,12 @@ export class GlossaryProposalsService {
     decision: ProposalDecision,
     actor: Actor,
   ) {
+    if (
+      actor.name === MCP_ACTOR &&
+      (await this.glossary.resolve(termId))?.modelKind
+    ) {
+      throw new ForbiddenException(DECIDED_BY_PERSON);
+    }
     if (decision === 'accept' || decision === 'edit')
       return this.glossary.approve(termId, actor.name);
     // DRAFT ──reject──▶ deleted (deletion remembered).
@@ -582,6 +653,9 @@ export class GlossaryProposalsService {
       where: { id: termId },
     });
     if (!term) throw new NotFoundException(`Glossary term ${termId} not found`);
+    if (actor.name === MCP_ACTOR && term.modelKind) {
+      throw new ForbiddenException(DECIDED_BY_PERSON);
+    }
     if (decision === 'dismiss' || decision === 'dismiss_forever') {
       return this.prisma.glossaryTerm.update({
         where: { id: termId },

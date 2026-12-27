@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Archive, CircleCheck, Link2, PencilRuler } from "lucide-react";
 import {
+  Label,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
 import type { StatusTone } from "@workspace/ui/lib/status-tone";
@@ -16,11 +19,13 @@ import { ChoiceTiles } from "@/components/choice-tiles";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatRelative } from "@/lib/date";
 import type {
+  DataProductDto,
   DataProductVersionDto,
   DataProductVersionPortDto,
 } from "@/lib/data-products";
 import { useNsPath } from "@/lib/ns-path";
 import type { PortChange } from "@/lib/product-versions";
+import { ConsumersPanel } from "./consumers-panel";
 
 export type VersionStateKey = "draft" | "main" | "available" | "retired";
 
@@ -121,6 +126,101 @@ export function PreviousVersionChoice<T extends PreviousChoice | "beside">({
           : []),
       ]}
     />
+  );
+}
+
+/** What becomes of the version people read now, with who reads it. */
+export function PreviousVersionSection({
+  product,
+  current,
+  next,
+  breaking,
+  note,
+  value,
+  onChange,
+}: {
+  product: DataProductDto;
+  current: DataProductVersionDto;
+  next: string;
+  /** Readers would notice, so the people who read it are named. */
+  breaking: boolean;
+  note?: ReactNode;
+  value: PreviousChoice | "beside";
+  onChange: (value: PreviousChoice | "beside") => void;
+}) {
+  const { t } = useTranslation();
+  const reads = useVersionReads();
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold">
+        {t("dataProducts.versions.choice.title", { current: current.version })}
+      </h3>
+      <p className="text-xs text-muted-foreground">{reads(current)}</p>
+      {breaking && (
+        <>
+          {note}
+          <ConsumersPanel
+            productId={product.id}
+            enabled={product.canManage}
+            compact
+          />
+        </>
+      )}
+      <PreviousVersionChoice
+        value={value}
+        onChange={onChange}
+        current={current.version}
+        next={next}
+        withBeside
+      />
+    </section>
+  );
+}
+
+/** What the people who read the product are told about a version. */
+export function VersionSummaryField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor="dp-version-summary">
+        {t("dataProducts.versions.summaryLabel")}
+      </Label>
+      <Textarea
+        id="dp-version-summary"
+        rows={2}
+        maxLength={2000}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={t("dataProducts.versions.summaryPlaceholder")}
+      />
+    </div>
+  );
+}
+
+/** Something an editor may want to do next, in one line with its buttons. */
+export function NoteWithActions({
+  children,
+  actions,
+  testId,
+}: {
+  children: ReactNode;
+  actions: ReactNode;
+  testId: string;
+}) {
+  return (
+    <div
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border-2 border-border bg-muted/40 px-4 py-2.5 text-sm"
+      data-testid={testId}
+    >
+      <p className="min-w-0 flex-1 basis-64">{children}</p>
+      <div className="flex items-center gap-2">{actions}</div>
+    </div>
   );
 }
 

@@ -66,7 +66,7 @@ dev = [
     "pytest>=9.0.3",
     "pytest-asyncio>=0.24.0",
     # Real SQL engine for the lakehouse source tests (sampling over Parquet).
-    "duckdb>=1.1.0",
+    "duckdb>=2.0.0",
 ]
 privacy = [
     "presidio-analyzer>=2.2.362",
@@ -130,7 +130,10 @@ regex = [
 # never does, and it is loaded through require_module like every other optional
 # source dependency.
 lineage = [
-    "sqlglot>=25.0.0",
+    # 30.34 is what Apache Ossie's compiler asks for (src/query/semantic).
+    "sqlglot>=30.34.0",
+    # Only the compiler's document models import it; a query never reads YAML.
+    "pyyaml>=6.0.2",
 ]
 llm = [
     # 1.104.2 is the first release with litellm.decisions(), which the DECISION
@@ -178,7 +181,7 @@ file-processing = [
     "rarfile>=4.3",
     # Table layer: CSV/TSV, JSON lines, Avro, database files and the Delta and
     # Iceberg tables bucket sources find (utils/table_files, utils/lakehouse_tables).
-    "duckdb>=1.1.0",
+    "duckdb>=2.0.0",
 ]
 # Lakehouse table formats DuckDB does not read reliably: Lance (pylance applies
 # deletes and takes object_store storage options), Hudi (hudi-rs snapshot reads,
@@ -320,7 +323,13 @@ otel = [
 line-length = 100
 target-version = "py312"
 src = ["src"]
-exclude = ["scripts/", "src/models/generated_*.py"]
+# The Ossie copies are never edited here (scripts/update-ossie.sh).
+exclude = [
+    "scripts/",
+    "src/models/generated_*.py",
+    "src/query/semantic/_ossie/",
+    "tests/ossie_compliance/",
+]
 
 [tool.ruff.lint]
 select = [
@@ -474,6 +483,11 @@ module = [
     "src.models.generated_single_asset_scan_results",
     "scripts.*",
 ]
+ignore_errors = true
+
+# Copied from Apache Ossie, never edited here (scripts/update-ossie.sh).
+[[tool.mypy.overrides]]
+module = ["src.query.semantic._ossie.*"]
 ignore_errors = true
 
 [[tool.mypy.overrides]]

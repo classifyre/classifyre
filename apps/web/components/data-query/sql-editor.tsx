@@ -27,6 +27,12 @@ export interface SqlCompletionLabels {
   source: (source: string, count: number) => string;
 }
 
+/** A table somebody names by one word, as in the formula of a metric. */
+export interface NamedTable {
+  name: string;
+  columns: readonly { name: string; type: string }[];
+}
+
 /**
  * What each editor completes from, by its model: one SQL completion provider
  * serves every editor on the page (Monaco registers per language), and looks
@@ -35,7 +41,11 @@ export interface SqlCompletionLabels {
  */
 const completionContexts = new Map<
   string,
-  { catalog: QueryCatalog | null; labels: SqlCompletionLabels }
+  {
+    catalog: QueryCatalog | null;
+    tables?: readonly NamedTable[];
+    labels: SqlCompletionLabels;
+  }
 >();
 let providerRegistered = false;
 
@@ -101,6 +111,40 @@ function registerCompletions(monaco: Monaco): void {
       const context = completionContexts.get(model.uri.toString());
       if (!context) return { suggestions };
       const { labels } = context;
+      if (context.tables) {
+        const { tables } = context;
+        const Kind = monaco.languages.CompletionItemKind;
+        const table = pathMatch?.[1]?.toLowerCase();
+        return {
+          suggestions: table
+            ? tables
+                .filter((one) => one.name.toLowerCase() === table)
+                .flatMap((one) => one.columns)
+                .map((column) => ({
+                  label: column.name,
+                  kind: Kind.Field,
+                  detail: column.type,
+                  insertText: column.name,
+                  range,
+                }))
+            : tables.flatMap((one) => [
+                {
+                  label: one.name,
+                  kind: Kind.Struct,
+                  detail: labels.table(one.name, one.columns.length),
+                  insertText: one.name,
+                  range,
+                },
+                ...one.columns.map((column) => ({
+                  label: `${one.name}.${column.name}`,
+                  kind: Kind.Field,
+                  detail: column.type,
+                  insertText: `${one.name}.${column.name}`,
+                  range,
+                })),
+              ]),
+        };
+      }
       const sources = context.catalog?.sources ?? [];
       const Kind = monaco.languages.CompletionItemKind;
 
@@ -141,9 +185,7 @@ function registerCompletions(monaco: Monaco): void {
           if (source) {
             // `source.schema.`: the tables inside it.
             const tables = source.tables
-              .filter(
-                (t) => t.schema === schemaName && matches(t.table),
-              )
+              .filter((t) => t.schema === schemaName && matches(t.table))
               .sort((a, b) => a.table.localeCompare(b.table));
             for (const table of tables) {
               suggestions.push({
@@ -229,7 +271,10 @@ function columnsOfQueryTables(
   );
   const out: Array<{ name: string; table: string; type: string }> = [];
   const seen = new Set<string>();
-  const push = (table: { sqlName: string; columns: { name: string; type: string }[] }) => {
+  const push = (table: {
+    sqlName: string;
+    columns: { name: string; type: string }[];
+  }) => {
     for (const column of table.columns) {
       const key = `${table.sqlName}.${column.name}`;
       if (seen.has(key)) continue;
@@ -238,7 +283,8 @@ function columnsOfQueryTables(
     }
   };
   // FROM/JOIN clauses (with or without AS): `FROM src.sch.tbl [AS] alias`.
-  const clause = /(?:from|join)\s+([a-z0-9_]+\.[a-z0-9_]+\.[a-z0-9_]+)(?:\s+(?:as\s+)?([a-z0-9_]+))?/gi;
+  const clause =
+    /(?:from|join)\s+([a-z0-9_]+\.[a-z0-9_]+\.[a-z0-9_]+)(?:\s+(?:as\s+)?([a-z0-9_]+))?/gi;
   let foundAnyClause = false;
   for (let match = clause.exec(sql); match; match = clause.exec(sql)) {
     foundAnyClause = true;
@@ -272,6 +318,8 @@ export interface SqlEditorProps {
   onRun: () => void;
   onFormat?: () => void;
   catalog: QueryCatalog | null;
+  /** Complete `table.column` of these instead of the catalog. */
+  tables?: readonly NamedTable[];
   height?: number | string;
   /** Distinct per editor, so each keeps its own undo history. */
   path: string;
@@ -287,6 +335,7 @@ export function SqlEditor({
   onRun,
   onFormat,
   catalog,
+  tables,
   height = 220,
   path,
   readOnly = false,
@@ -305,7 +354,9 @@ export function SqlEditor({
   const modelKey = React.useRef<string | null>(null);
   // Edits asked for before Monaco finished loading (it loads lazily): the
   // textarea fallback shows `value` meanwhile, and these apply on mount.
-  const pending = React.useRef<Array<(e: editor.IStandaloneCodeEditor) => void>>([]);
+  const pending = React.useRef<
+    Array<(e: editor.IStandaloneCodeEditor) => void>
+  >([]);
 
   const labels = React.useMemo<SqlCompletionLabels>(
     () => ({
@@ -322,8 +373,8 @@ export function SqlEditor({
   // This editor's catalog and words, under its model's uri.
   React.useEffect(() => {
     const key = modelKey.current;
-    if (key) completionContexts.set(key, { catalog, labels });
-  }, [catalog, labels]);
+    if (key) completionContexts.set(key, { catalog, tables, labels });
+  }, [catalog, tables, labels]);
   React.useEffect(
     () => () => {
       if (modelKey.current) completionContexts.delete(modelKey.current);
@@ -333,6 +384,8 @@ export function SqlEditor({
 
   const catalogRef = React.useRef(catalog);
   catalogRef.current = catalog;
+  const tablesRef = React.useRef(tables);
+  tablesRef.current = tables;
   const labelsRef = React.useRef(labels);
   labelsRef.current = labels;
 
@@ -345,6 +398,7 @@ export function SqlEditor({
       if (key) {
         completionContexts.set(key, {
           catalog: catalogRef.current,
+          tables: tablesRef.current,
           labels: labelsRef.current,
         });
       }
@@ -479,10 +533,7 @@ function EditorShell({
 }: {
   value: string;
   onChange: (value: string) => void;
-  handleMount: (
-    instance: editor.IStandaloneCodeEditor,
-    monaco: Monaco,
-  ) => void;
+  handleMount: (instance: editor.IStandaloneCodeEditor, monaco: Monaco) => void;
   resolvedTheme: string | undefined;
   height: number | string;
   path: string;

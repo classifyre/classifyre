@@ -90,6 +90,13 @@ import {
     DataProductCertificationDtoToJSON,
     DataProductCertificationDtoToJSONTyped,
 } from './DataProductCertificationDto';
+import type { SemanticChangeDto } from './SemanticChangeDto';
+import {
+    SemanticChangeDtoFromJSON,
+    SemanticChangeDtoFromJSONTyped,
+    SemanticChangeDtoToJSON,
+    SemanticChangeDtoToJSONTyped,
+} from './SemanticChangeDto';
 import type { DataProductSlaMetadataDto } from './DataProductSlaMetadataDto';
 import {
     DataProductSlaMetadataDtoFromJSON,
@@ -270,6 +277,18 @@ export interface DataProductDto {
      */
     updatedAt: Date;
     /**
+     * Metrics in the main version.
+     * @type {number}
+     * @memberof DataProductDto
+     */
+    metricCount: number;
+    /**
+     * Changes to metrics, keys and links that readers do not have yet; empty for everybody who may not edit.
+     * @type {Array<SemanticChangeDto>}
+     * @memberof DataProductDto
+     */
+    unpublishedMetrics: Array<SemanticChangeDto>;
+    /**
      * 
      * @type {string}
      * @memberof DataProductDto
@@ -447,6 +466,8 @@ export function instanceOfDataProductDto(value: object): value is DataProductDto
     if (!('certification' in value) || value['certification'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
+    if (!('metricCount' in value) || value['metricCount'] === undefined) return false;
+    if (!('unpublishedMetrics' in value) || value['unpublishedMetrics'] === undefined) return false;
     if (!('intendedAudience' in value) || value['intendedAudience'] === undefined) return false;
     if (!('slaMetadata' in value) || value['slaMetadata'] === undefined) return false;
     if (!('context' in value) || value['context'] === undefined) return false;
@@ -501,6 +522,8 @@ export function DataProductDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'certification': DataProductCertificationDtoFromJSON(json['certification']),
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
+        'metricCount': json['metricCount'],
+        'unpublishedMetrics': ((json['unpublishedMetrics'] as Array<any>).map(SemanticChangeDtoFromJSON)),
         'intendedAudience': json['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoFromJSON(json['slaMetadata']),
         'context': DataProductContextDtoFromJSON(json['context']),
@@ -556,6 +579,8 @@ export function DataProductDtoToJSONTyped(value?: DataProductDto | null, ignoreD
         'certification': DataProductCertificationDtoToJSON(value['certification']),
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
+        'metricCount': value['metricCount'],
+        'unpublishedMetrics': ((value['unpublishedMetrics'] as Array<any>).map(SemanticChangeDtoToJSON)),
         'intendedAudience': value['intendedAudience'],
         'slaMetadata': DataProductSlaMetadataDtoToJSON(value['slaMetadata']),
         'context': DataProductContextDtoToJSON(value['context']),

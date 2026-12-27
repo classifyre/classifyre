@@ -54,7 +54,7 @@ import {
   type Classification,
 } from '../governance/governance-rules';
 import { GovernanceInsightsService } from '../governance/governance-insights.service';
-import { GovernanceService } from '../governance/governance.service';
+import { GovernanceService, namesAny } from '../governance/governance.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import { QualityService } from '../governance/quality.service';
 import {
@@ -89,7 +89,6 @@ import {
   WorkflowPortsService,
   type PortWorkflow,
 } from './workflow-ports.service';
-import { zipFiles } from '../standards/zip';
 import { publicAppUrl } from '../public-url';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
@@ -146,6 +145,15 @@ import {
   type VersionPort,
 } from './product-versions';
 import {
+  brokenBy,
+  compareSemantics,
+  parseSemantics,
+  withoutBroken,
+  type ProductSemantics,
+  type SemanticPort,
+  unpublishedSemantics,
+} from './product-semantics';
+import {
   DataProductDomainsService,
   TERM_LINKS,
   TERM_ROLE,
@@ -170,7 +178,6 @@ import {
   parseOdpsYaml,
   serializeOdpsYaml,
 } from './data-products-odps';
-import { portableYaml } from '../standards/bitol';
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
@@ -300,6 +307,10 @@ interface ReleaseInput {
   changeSummary?: string;
   previous?: 'retire' | 'keep';
   makeMain?: boolean;
+  /** Checked metrics: they are what changes, the ports stay. */
+  semantics?: ProductSemantics;
+  /** What to do with metrics over a column or port that goes away. */
+  metrics?: 'drop_broken';
 }
 
 /** A table readers got, and what it reads. */
@@ -469,7 +480,7 @@ export class DataProductsService implements OnModuleInit {
     return principal;
   }
 
-  private person(): ClsPerson {
+  person(): ClsPerson {
     const person = this.cls.isActive()
       ? this.cls.get<ClsPerson | undefined>(CLS_PERSON)
       : undefined;
@@ -487,7 +498,7 @@ export class DataProductsService implements OnModuleInit {
     );
   }
 
-  private optionalPerson(): ClsPerson | undefined {
+  optionalPerson(): ClsPerson | undefined {
     return this.cls.isActive()
       ? this.cls.get<ClsPerson | undefined>(CLS_PERSON)
       : undefined;
@@ -503,7 +514,7 @@ export class DataProductsService implements OnModuleInit {
     return (await this.policy.check(this.actors.current(), capability)).allow;
   }
 
-  private async names(refs: string[]): Promise<Map<string, string>> {
+  async names(refs: string[]): Promise<Map<string, string>> {
     const unique = [...new Set(refs.filter(Boolean))];
     if (!unique.length) return new Map();
     try {
@@ -752,6 +763,7 @@ export class DataProductsService implements OnModuleInit {
         },
         { description: { contains: q, mode: 'insensitive' } },
         { tags: { has: q.toLowerCase() } },
+        { id: { in: await this.withMetricNamed(q) } },
       ];
     }
 
@@ -1176,6 +1188,8 @@ export class DataProductsService implements OnModuleInit {
           ? { ref: publishedBy, name: names.get(publishedBy) ?? publishedBy }
           : null,
       })),
+      metricCount: parseSemantics(row.semantics).metrics.length,
+      unpublishedMetrics: canEdit ? this.unpublishedMetrics(row) : [],
       certificationGate,
       createdBy: row.createdBy
         ? {
@@ -1962,6 +1976,7 @@ export class DataProductsService implements OnModuleInit {
     input: ReleaseInput,
   ): Promise<string> {
     const { changes, removed, restore } = input;
+    const semantics = this.semanticsAfter(row, input);
     const source = await this.systemSource();
     const actorRef = this.actors.current().ref ?? person.actorRef;
     const versions = await this.prisma.dataProductVersion.findMany({
@@ -1970,8 +1985,12 @@ export class DataProductsService implements OnModuleInit {
     const main = versions.find((v) => v.version === row.currentVersion);
     const live = row.outputPorts.filter(isPort).filter(isLive);
     const changedIds = new Set(changes.map((change) => change.port?.id));
+    const metricsBump = input.semantics
+      ? compareSemantics(parseSemantics(row.semantics), input.semantics).bump
+      : null;
     const breaking =
       Boolean(removed) ||
+      metricsBump === 'major' ||
       changes.some(
         ({ port, prepared }) =>
           port &&
@@ -1988,7 +2007,11 @@ export class DataProductsService implements OnModuleInit {
       restore?.version ??
       nextVersion(
         versions.map((v) => v.version),
-        breaking ? 'major' : (input.bump ?? 'minor'),
+        breaking
+          ? 'major'
+          : input.semantics
+            ? higherBump(input.bump ?? 'patch', metricsBump ?? 'patch')
+            : (input.bump ?? 'minor'),
       );
 
     // First the answers, then the ports: a reader must never find one refused.
@@ -2145,6 +2168,7 @@ export class DataProductsService implements OnModuleInit {
                   .trim()
                   .slice(0, 2000),
                 portsSnapshot: snapshot,
+                semanticsSnapshot: jsonOf(semantics),
                 publishedBy: actorRef,
               },
             });
@@ -2162,7 +2186,9 @@ export class DataProductsService implements OnModuleInit {
             ...(row.lifecycleStatus === 'draft'
               ? { lifecycleStatus: 'active' }
               : {}),
-            ...(makeMain ? { currentVersion: version } : {}),
+            ...(makeMain
+              ? { currentVersion: version, semantics: jsonOf(semantics) }
+              : {}),
             updatedBy: actorRef,
           },
         });
@@ -2241,6 +2267,23 @@ export class DataProductsService implements OnModuleInit {
         },
       });
     }
+    if (input.semantics) {
+      void this.events?.record({
+        type: 'data_product.metrics_published',
+        actor: this.actors.current(),
+        channel: 'rest',
+        subject: { id: row.id, name: row.name },
+        data: {
+          dataProductId: row.id,
+          version,
+          main: makeMain,
+          metrics: input.semantics.metrics.map(({ name, label }) => ({
+            name,
+            label,
+          })),
+        },
+      });
+    }
     for (const change of withIds) {
       const before = change.port?.inputs ?? [];
       const added = change.prepared.inputIds.filter(
@@ -2256,6 +2299,67 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     return version;
+  }
+
+  /**
+   * The metrics that go with a release. Ports may not leave broken ones
+   * behind (docs/prd/semantic_layer/01 §5): it is refused, naming them,
+   * unless the owner lets them go. A version that comes back brings its own.
+   */
+  private semanticsAfter(row: ProductRow, input: ReleaseInput) {
+    if (input.semantics) return input.semantics;
+    const { restore } = input;
+    const current = parseSemantics(
+      restore ? restore.semanticsSnapshot : row.semantics,
+    );
+    const { before, after } = portsAround(row, input);
+    const broken = brokenBy(
+      current,
+      restore
+        ? parseVersionPorts(restore.portsSnapshot).map(semanticPortOf)
+        : before,
+      after,
+    );
+    if (
+      (broken.metrics.length || broken.links.length) &&
+      !restore &&
+      input.metrics !== 'drop_broken'
+    ) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'METRICS_WOULD_BREAK',
+        message: `This would break ${[
+          ...broken.metrics.map((metric) => metric.label || metric.name),
+          ...broken.links.map((link) => link.name || 'a link between tables'),
+        ].join(
+          ', ',
+        )}. Change them in Metrics and publish that first, or remove them with this version.`,
+        metrics: broken.metrics.map(({ id, name, label }) => ({
+          id,
+          name,
+          label,
+        })),
+        links: broken.links.map(({ id, name }) => ({ id, name })),
+      });
+    }
+    return withoutBroken(current, broken, after);
+  }
+
+  /** Publish checked metrics as a version (ProductSemanticsService asks). */
+  async releaseSemantics(
+    row: ProductRow,
+    person: ClsPerson,
+    input: Pick<
+      ReleaseInput,
+      'bump' | 'changeSummary' | 'previous' | 'makeMain'
+    > & { semantics: ProductSemantics },
+  ): Promise<string> {
+    this.assertReleasable(row);
+    return this.release(this.currentPrincipal(), row, person, {
+      ...input,
+      changes: [],
+    });
   }
 
   /** Live ports as they are, to be copied without asking anything again. */
@@ -2953,6 +3057,7 @@ export class DataProductsService implements OnModuleInit {
   async removeOutputPort(
     productId: string,
     portId: string,
+    metrics?: 'drop_broken',
   ): Promise<DataProductDto> {
     const row = await this.findProductOrThrow(productId);
     const port = row.outputPorts.find((op) => op.id === portId && isPort(op));
@@ -2971,6 +3076,7 @@ export class DataProductsService implements OnModuleInit {
       await this.release(this.currentPrincipal(), row, person, {
         changes: [],
         removed: port,
+        metrics,
         changeSummary: `Removed Output Port "${port.portName}".`,
       });
     } else {
@@ -4417,6 +4523,35 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Versioning & Lifecycle / Certification Gate ─────────────────────────
 
+  /** Data Products with a published metric whose name contains `text`. */
+  private async withMetricNamed(text: string): Promise<string[]> {
+    const like = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT p.id FROM data_products p
+      WHERE EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(COALESCE(p.semantics -> 'metrics', '[]')) m
+        WHERE m ->> 'label' ILIKE ${like} OR m ->> 'name' ILIKE ${like}
+      )`;
+    return rows.map((row) => row.id);
+  }
+
+  /** What an editor changed about the metrics and has not published. */
+  private unpublishedMetrics(
+    row: ProductRow & { versions: VersionRow[] },
+  ): DataProductDto['unpublishedMetrics'] {
+    const draft = row.semanticsDraft as { semantics?: unknown } | null;
+    if (!draft) return [];
+    return (
+      unpublishedSemantics(
+        parseSemantics(row.semantics),
+        parseSemantics(draft.semantics),
+        row.versions,
+        portNamesOf(row),
+      )?.changes ?? []
+    );
+  }
+
   /** Every version, newest first, with what it holds and who reads it. */
   private async versionViews(
     row: ProductRow & { versions: VersionRow[] },
@@ -4454,7 +4589,7 @@ export class DataProductsService implements OnModuleInit {
     const now = new Date();
     return [...row.versions]
       .sort((a, b) => compareVersions(b.version, a.version))
-      .map((version) => {
+      .map((version, index, all) => {
         const own = reads.filter((read) => read.key === version.id);
         const snapshot = parseVersionPorts(version.portsSnapshot);
         const copies = new Map(
@@ -4487,6 +4622,13 @@ export class DataProductsService implements OnModuleInit {
               })),
             };
           }),
+          metricChanges: compareSemantics(
+            parseSemantics(all[index + 1]?.semanticsSnapshot),
+            parseSemantics(version.semanticsSnapshot),
+            (id) =>
+              snapshot.find((port) => port.id === id)?.displayName ??
+              portNamesOf(row)(id),
+          ).changes,
           canServe:
             snapshot.length > 0 && snapshot.every((port) => port.sql !== null),
           mainSince: version.mainSince,
@@ -4507,7 +4649,7 @@ export class DataProductsService implements OnModuleInit {
       });
   }
 
-  private async editableProduct(productId: string) {
+  async editableProduct(productId: string) {
     const row = await this.findProductOrThrow(productId);
     const person = this.person();
     if (!(await this.mayEditProduct(row, person))) {
@@ -4559,6 +4701,7 @@ export class DataProductsService implements OnModuleInit {
       }),
     ]);
     const ports: NextVersionDto['ports'] = [];
+    const columnsAfter = new Map<string, DatasetColumn[]>();
     for (const { port, draft } of changed) {
       const live = isLive(port);
       try {
@@ -4572,6 +4715,7 @@ export class DataProductsService implements OnModuleInit {
           },
           port.id,
         );
+        columnsAfter.set(port.id, prepared.columns);
         ports.push({
           id: port.id,
           portName: port.portName,
@@ -4602,6 +4746,17 @@ export class DataProductsService implements OnModuleInit {
     }
     const breaking = ports.some((port) => port.changes?.breaking);
     const bump = breaking ? 'major' : 'minor';
+    const live = row.outputPorts.filter(isPort).filter(isLive);
+    const broken = brokenBy(
+      parseSemantics(row.semantics),
+      live.map(semanticPortOf),
+      live.map((port) =>
+        semanticPortOf({
+          ...port,
+          columns: columnsAfter.get(port.id) ?? port.columns,
+        }),
+      ),
+    );
     return {
       version: nextVersion(
         versions.map((v) => v.version),
@@ -4610,6 +4765,12 @@ export class DataProductsService implements OnModuleInit {
       bump,
       breaking,
       ports,
+      brokenMetrics: broken.metrics.map(({ id, name, label }) => ({
+        id,
+        name,
+        label,
+      })),
+      brokenLinks: broken.links.map(({ id, name }) => ({ id, name })),
     };
   }
 
@@ -4681,6 +4842,7 @@ export class DataProductsService implements OnModuleInit {
       changeSummary: body.changeSummary,
       previous: body.previous,
       makeMain: body.makeMain,
+      metrics: body.metrics,
     });
     return {
       published: true,
@@ -6004,10 +6166,20 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Bitol ODPS ↔ ODCS Export & Import ───────────────────────────────────
 
+  /**
+   * As `ProductExportService` asks for it: with what this person may not see
+   * left out. On its own it is the whole document.
+   */
   async exportOdps(
     productId: string,
     versionOverride?: string,
+    options: {
+      semanticModel?: string | null;
+      /** Columns not to name, by port. */
+      hidden?: ReadonlyMap<string, readonly string[]>;
+    } = {},
   ): Promise<OdpsExportDto> {
+    const hiddenOf = (portId: string) => options.hidden?.get(portId) ?? [];
     const product = await this.get(productId);
     const livePorts = product.outputPorts.filter(isLive);
     // A proposal has no live port yet: its draft inputs are what it is about.
@@ -6041,6 +6213,7 @@ export class DataProductsService implements OnModuleInit {
       owner: product.owner,
       stewards: product.stewards,
       url: this.productUrl(product.id),
+      semanticModel: options.semanticModel,
       inputPorts: [...inputs.values()].map((ip) => ({
         id: ip.id ?? ip.assetId,
         name: ip.sqlName,
@@ -6055,12 +6228,20 @@ export class DataProductsService implements OnModuleInit {
         contractId: refs.get(op.backingAssetId)?.id ?? op.backingAssetId,
         inputContracts: op.inputs.flatMap((ip) => refs.get(ip.assetId) ?? []),
         guidance: op.context,
-        sampleQueries: op.sampleQueries,
-        sqlDefinition: op.sqlDefinition ?? '',
+        sampleQueries: op.sampleQueries.filter(
+          (sample) => !namesAny(sample, hiddenOf(op.id)),
+        ),
+        // What a hidden column is made of has other names than the column.
+        sqlDefinition: hiddenOf(op.id).length ? null : (op.sqlDefinition ?? ''),
         external: op.external
           ? {
               targetTable: op.external.targetTable,
-              columns: op.external.columns,
+              columns: op.external.columns.filter(
+                (name) =>
+                  !hiddenOf(op.id).some(
+                    (hidden) => hidden.toLowerCase() === name.toLowerCase(),
+                  ),
+              ),
               transformationUrl: op.external.transformationUrl,
             }
           : null,
@@ -6073,35 +6254,7 @@ export class DataProductsService implements OnModuleInit {
     };
   }
 
-  /** The product and the contract of every published port, as one ZIP. */
-  async exportBundle(
-    productId: string,
-  ): Promise<{ fileName: string; content: Buffer }> {
-    const product = await this.get(productId);
-    const { yaml } = await this.exportOdps(productId);
-    const files = [{ name: 'product.odps.yaml', content: yaml }];
-    const host = process.env.SQL_GATEWAY_PUBLIC_HOST?.trim();
-    for (const port of product.outputPorts.filter(isLive)) {
-      const { contract } = await this.governance.exportContract(
-        port.backingAssetId,
-        host
-          ? {
-              host,
-              port: Number(process.env.SQL_GATEWAY_PUBLIC_PORT) || 5432,
-              database: this.workspaceSlug() ?? '',
-              schema: `products.${product.slug}`,
-            }
-          : undefined,
-      );
-      files.push({
-        name: `contracts/${port.portName}.odcs.yaml`,
-        content: portableYaml(contract, 0),
-      });
-    }
-    return { fileName: `${product.slug}.zip`, content: zipFiles(files) };
-  }
-
-  private workspaceSlug(): string | null {
+  workspaceSlug(): string | null {
     return this.cls.isActive()
       ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
       : null;
@@ -7053,7 +7206,7 @@ export class DataProductsService implements OnModuleInit {
     return out;
   }
 
-  private async findProductOrThrow(idOrSlug: string) {
+  async findProductOrThrow(idOrSlug: string) {
     const row = await this.prisma.dataProduct.findFirst({
       where: isUuid(idOrSlug) ? { id: idOrSlug } : { slug: idOrSlug },
       include: { outputPorts: true },
@@ -7062,7 +7215,7 @@ export class DataProductsService implements OnModuleInit {
     return row;
   }
 
-  private async mayEditProduct(
+  async mayEditProduct(
     product: {
       ownerUserRef: string;
       stewardUserRefs: string[];
@@ -8293,7 +8446,7 @@ export class DataProductsService implements OnModuleInit {
     };
   }
 
-  private recordAudit(
+  recordAudit(
     operation: string,
     productId: string,
     entityName: string,
@@ -8413,11 +8566,11 @@ export class DataProductsService implements OnModuleInit {
   }
 }
 
-type ProductRow = Prisma.DataProductGetPayload<{
+export type ProductRow = Prisma.DataProductGetPayload<{
   include: { outputPorts: true };
 }>;
-type PortRow = ProductRow['outputPorts'][number];
-type VersionRow = Prisma.DataProductVersionGetPayload<object>;
+export type PortRow = ProductRow['outputPorts'][number];
+export type VersionRow = Prisma.DataProductVersionGetPayload<object>;
 
 interface ConsentView {
   kind: string;
@@ -8442,14 +8595,68 @@ const NO_CONSENT: DataProductInputConsentDto = {
 };
 
 /** Published: there is a table readers query. */
-function isLive<T extends { backingAssetId: string | null }>(
+export function isLive<T extends { backingAssetId: string | null }>(
   port: T,
 ): port is T & { backingAssetId: string } {
   return port.backingAssetId !== null;
 }
 
+/** An output port, live or of a snapshot, as the metrics see it. */
+/** The names people see, also of ports that are gone from a version. */
+const portNamesOf = (row: Pick<ProductRow, 'outputPorts'>) => (id: string) =>
+  row.outputPorts.find((port) => port.id === id)?.displayName ?? '';
+
+export function semanticPortOf(port: {
+  id: string;
+  portName: string;
+  displayName: string;
+  columns: unknown;
+}): SemanticPort {
+  return {
+    id: port.id,
+    portName: port.portName,
+    displayName: port.displayName || port.portName,
+    columns: parseDatasetColumns(port.columns).map(({ name, type }) => ({
+      name,
+      type,
+    })),
+  };
+}
+
+/** The live ports before and after a release. */
+function portsAround(row: ProductRow, input: ReleaseInput) {
+  const live = row.outputPorts.filter(isPort).filter(isLive);
+  const before = live.map(semanticPortOf);
+  const changed = new Map(
+    input.changes.flatMap((change) =>
+      change.port ? [[change.port.id, change] as const] : [],
+    ),
+  );
+  const after = [
+    ...before.filter(
+      (port) => port.id !== input.removed?.id && !changed.has(port.id),
+    ),
+    ...[...changed].map(([id, change]) =>
+      semanticPortOf({
+        id,
+        portName: change.portName,
+        displayName: change.displayName,
+        columns: change.prepared.columns,
+      }),
+    ),
+  ];
+  return { before, after };
+}
+
+const BUMPS: readonly VersionBump[] = ['patch', 'minor', 'major'];
+const higherBump = (a: VersionBump, b: VersionBump): VersionBump =>
+  BUMPS[Math.max(BUMPS.indexOf(a), BUMPS.indexOf(b))];
+
+const jsonOf = (value: ProductSemantics) =>
+  value as unknown as Prisma.InputJsonValue;
+
 /** A port of the product, not the copy that serves one of its versions. */
-function isPort(port: { versionId?: string | null }): boolean {
+export function isPort(port: { versionId?: string | null }): boolean {
   return !port.versionId;
 }
 

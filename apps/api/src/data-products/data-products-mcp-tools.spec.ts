@@ -26,7 +26,6 @@ function register(
       | 'create'
       | 'addOutputPort'
       | 'requestAccess'
-      | 'exportOdps'
       | 'domainIdsFor'
     >
   >,
@@ -34,6 +33,7 @@ function register(
     kind: 'person',
     ref: 'user:1',
   } as unknown as Principal,
+  files?: { odps: jest.Mock },
 ) {
   const tools = new Map<string, RegisteredTool>();
   registerDataProductMcpTools(
@@ -48,6 +48,8 @@ function register(
     },
     service as DataProductsService | undefined,
     () => principal,
+    {},
+    files,
   );
   return { tools, principal };
 }
@@ -105,21 +107,22 @@ describe('data-products MCP tools', () => {
     const requestAccess = jest
       .fn()
       .mockResolvedValue({ id: 'req-1', status: 'PENDING' });
-    const exportOdps = jest
-      .fn()
-      .mockResolvedValue({ yaml: 'apiVersion: v1.0.0' });
+    const odps = jest.fn().mockResolvedValue({ yaml: 'apiVersion: v1.0.0' });
 
-    const { tools, principal } = register({
-      list,
-      get,
-      usesOf,
-      previewPort,
-      create,
-      addOutputPort,
-      requestAccess,
-      exportOdps,
-      domainIdsFor: jest.fn().mockResolvedValue(['dom-sales']),
-    });
+    const { tools, principal } = register(
+      {
+        list,
+        get,
+        usesOf,
+        previewPort,
+        create,
+        addOutputPort,
+        requestAccess,
+        domainIdsFor: jest.fn().mockResolvedValue(['dom-sales']),
+      },
+      undefined,
+      { odps },
+    );
 
     const listRes = await tools.get('list_data_products')!.run({
       domain: 'sales',
@@ -209,7 +212,7 @@ describe('data-products MCP tools', () => {
     });
 
     await tools.get('export_data_product_odps')!.run({ dataProductId: 'dp-2' });
-    expect(exportOdps).toHaveBeenCalledWith('dp-2');
+    expect(odps).toHaveBeenCalledWith('dp-2');
   });
 
   // An agent must not take a suspended certification for an active one.

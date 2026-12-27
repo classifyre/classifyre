@@ -194,6 +194,10 @@ jobs:
       - name: PostgreSQL and pgvector are the same versions in every image and the chart
         run: bash scripts/check-postgres-versions.sh
 
+      # Fetches github.com/apache/ossie at the commit the compiler is copied from.
+      - name: Exported Ossie files pass the official validator
+        run: bash scripts/check-ossie-exports.sh
+
       - name: Setup Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
@@ -356,7 +360,7 @@ jobs:
 
       - name: CLI unit tests
         working-directory: apps/cli
-        run: uv sync --frozen --group dev --group file-processing --group security --group postgresql && uv run --frozen --no-sync pytest
+        run: uv sync --frozen --group dev --group file-processing --group lineage --group security --group postgresql && uv run --frozen --no-sync pytest
 
   test-api:
     name: API unit & integration tests

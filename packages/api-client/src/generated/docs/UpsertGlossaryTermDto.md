@@ -6,6 +6,9 @@
 
 Name | Type
 ------------ | -------------
+`modelKind` | [GlossaryModelKind](GlossaryModelKind.md)
+`valueBase` | [GlossaryBaseType](GlossaryBaseType.md)
+`properties` | [Array&lt;NewGlossaryPropertyDto&gt;](NewGlossaryPropertyDto.md)
 `id` | string
 `term` | string
 `kind` | string
@@ -31,6 +34,9 @@ import type { UpsertGlossaryTermDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "modelKind": null,
+  "valueBase": null,
+  "properties": null,
   "id": null,
   "term": null,
   "kind": null,

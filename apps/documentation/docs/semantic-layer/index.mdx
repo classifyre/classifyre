@@ -1,0 +1,129 @@
+---
+title: "Semantic Layer: One Meaning for Your Data"
+sidebar_label: Overview
+description: What a semantic layer is, why the same question gets different numbers without one, and how Classifyre gives people, BI tools and AI agents the same governed metrics.
+keywords:
+  - semantic layer
+  - what is a semantic layer
+  - governed metrics
+  - metric definitions
+  - business objects
+  - semantic layer for AI agents
+  - Apache Ossie
+---
+
+import { Callout } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# Semantic layer: one meaning for your data
+
+A **semantic layer** is the place where an organization says once what its data means: which numbers count, how they are calculated, and which real things the tables are about. People, programs and AI agents then ask for *paid revenue by region* instead of guessing which columns to add up.
+
+In Classifyre it has two parts, **metrics** and **business objects**, and both can be exchanged with other tools as files in the open **Apache Ossie** format.
+
+![The Metrics tab of a Data Product: seven metrics with their meaning, table, unit and whether the reader gets the number](./images/metrics-list.webp)
+
+_The metrics of a Data Product. "For you" says before the first click whether you get the number with your access._
+
+---
+
+## Why we built it
+
+Ask three people for last month's net revenue and you often get three numbers. Nobody made a mistake in SQL. They answered different questions:
+
+| Who | What they calculated | What is different |
+| --- | --- | --- |
+| Finance | Paid order lines, after discounts | Counts what was paid |
+| Sales | All order lines | Counts open and cancelled orders too |
+| An AI agent | Orders joined to returns, then summed | Orders with two returns are counted twice |
+
+A table called `order_lines` cannot tell which one is right. Column names, types and even good descriptions do not say how a number is meant to be calculated. That knowledge sits in dashboards, in old queries and in people's heads.
+
+AI agents make it urgent. An agent writes SQL that looks right within seconds, for anybody who asks. Without a definition to use, it picks one, and it does not tell you that it did.
+
+So Classifyre lets the team that knows the number **define it once, next to the data**, and everybody else use it.
+
+---
+
+## The three pieces
+
+| Piece | Answers | Example | Where it lives |
+| --- | --- | --- | --- |
+| [**Metric**](/semantic-layer/metrics/) | How is this number calculated? | *Paid revenue* is the sum of `net_amount` of paid order lines, in EUR | On a Data Product, in the **Metrics** tab |
+| [**Business object**](/semantic-layer/business-objects/) | What is this data about? | A *Customer* has a number and a region. An *Order line* belongs to a customer | In the glossary, in the **Model** view |
+| [**Apache Ossie file**](/semantic-layer/apache-ossie/) | How does it get in and out? | Metrics from dbt come in, a definition goes into Git | Import and export, and a read-only API |
+
+Metrics are useful without business objects, and you can start with a single one. Business objects help when many tables speak about the same things, and when an AI agent has to find the right table by itself. They are what others call an [ontology](/semantic-layer/ontology/).
+
+```mermaid
+graph LR
+    S["Sources<br/>databases, files, apps"] --> P["Data Product<br/>published output ports"]
+    G["Glossary<br/>business objects"] -->|"this table holds customers"| P
+    P --> M["Metrics<br/>paid revenue, return rate"]
+    M --> A["People<br/>in the app"]
+    M --> R["Programs<br/>over REST"]
+    M --> I["AI agents<br/>over MCP"]
+    M <-->|files| O["dbt, Snowflake<br/>and other tools"]
+```
+
+---
+
+## Right for you, or a reason why not
+
+A usual semantic layer knows how to calculate. It does not know who may read what. Classifyre is a [governance platform](/how-it-works/) first, so a metric follows the same rules as every other read:
+
+- **Your access applies.** A metric reads published output ports with the masks and row rules of whoever asks, also when an AI agent asks for that person.
+- **A masked value never becomes a wrong number.** If a column is hashed or blanked for you, a sum or a rate over it would look fine and be false. Classifyre finds this before it calculates and tells you the reason instead.
+- **Partial numbers say so.** If a row rule limits you to one region, the answer says that it is about the rows you may read.
+- **It is on record.** Each question is a query like any other, with its SQL, and shows up in the read log.
+
+![A metric whose amount column is masked for the reader. The details say why there is no number, and what the reader can do](./images/metric-masked.webp)
+
+_No number, and the reason for it. The reader can ask for access, or the owner can publish a table with totals._
+
+---
+
+## Where to start
+
+| You want to | Read |
+| --- | --- |
+| Define a first metric, step by step | [Tutorial: your first metric](/semantic-layer/first-metric/) |
+| Understand the idea behind business objects | [What is an ontology?](/semantic-layer/ontology/) |
+| Know everything about metrics: formulas, keys, versions, REST | [Metrics](/semantic-layer/metrics/) |
+| Say what your tables are about | [Business objects](/semantic-layer/business-objects/) |
+| Let Claude, Cursor or your own agent use the numbers | [Metrics for AI agents](/semantic-layer/ai-agents/) |
+| Know what Apache Ossie is and why we chose it | [What is Apache Ossie?](/semantic-layer/apache-ossie/) |
+| Bring metrics from dbt, or export yours | [Ossie files and API](/semantic-layer/ossie-files-and-api/) |
+
+<Callout type="info">
+Do you only need a clean table for a dashboard? Then a [Data Product](/data-products/) is enough. Add metrics when the same number is asked for in more than one place.
+</Callout>
+
+---
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "What is the difference between a semantic layer and a data catalog?",
+      a: "A catalog lists the tables you have and who owns them. A semantic layer says what the numbers and things in them mean, precisely enough to calculate with. Classifyre has both: the catalog is under Assets, and metrics sit on Data Products built from it.",
+    },
+    {
+      q: "Is a metric the same as a view in the database?",
+      a: "No. A view fixes the columns it is grouped by. A metric is a calculation that can be asked for by month, by region or by any linked column, and each time rows are counted once.",
+    },
+    {
+      q: "Do I have to move my data?",
+      a: "No. Metrics are calculated from the output ports of a Data Product. Those read your sources where they are, or a table that a pipeline already built.",
+    },
+    {
+      q: "Do I have to replace the semantic layer of my BI tool?",
+      a: "No. You can keep measures in Power BI or a dbt project and bring the shared ones to Classifyre as files, or export yours. What you gain here is that masks, row rules and the read log apply to the number.",
+    },
+    {
+      q: "Is it part of the open-source version?",
+      a: "Yes. Classifyre is Apache-2.0 and metrics, business objects and the Ossie import and export are part of it.",
+    },
+  ]}
+/>

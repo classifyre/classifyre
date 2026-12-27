@@ -170,6 +170,20 @@ const sidebars: SidebarsConfig = {
       ],
     },
     {
+      type: "category",
+      label: "Semantic Layer",
+      link: { type: "doc", id: "semantic-layer/index" },
+      items: [
+        "semantic-layer/first-metric",
+        "semantic-layer/metrics",
+        "semantic-layer/ontology",
+        "semantic-layer/business-objects",
+        "semantic-layer/ai-agents",
+        "semantic-layer/apache-ossie",
+        "semantic-layer/ossie-files-and-api",
+      ],
+    },
+    {
       type: "doc",
       id: "workflows/index",
       label: "Workflows",

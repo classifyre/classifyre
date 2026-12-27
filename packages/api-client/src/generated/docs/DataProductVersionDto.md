@@ -11,6 +11,7 @@ Name | Type
 `state` | string
 `changeSummary` | string
 `ports` | [Array&lt;DataProductVersionPortDto&gt;](DataProductVersionPortDto.md)
+`metricChanges` | [Array&lt;SemanticChangeDto&gt;](SemanticChangeDto.md)
 `canServe` | boolean
 `mainSince` | Date
 `mainUntil` | Date
@@ -31,6 +32,7 @@ const example = {
   "state": null,
   "changeSummary": null,
   "ports": null,
+  "metricChanges": null,
   "canServe": null,
   "mainSince": null,
   "mainUntil": null,

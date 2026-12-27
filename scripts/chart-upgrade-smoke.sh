@@ -139,7 +139,7 @@ this_chart() { # this_chart [helm arguments...]
     "$@" >/dev/null
 }
 
-major_of() { sed -nE 's/^FROM postgres:([0-9]+)\..*/\1/p' "$1" | tail -1; }
+major_of() { sed -nE 's/^FROM postgres:([0-9]+)\..*/\1/p' "$1" | sort -n | tail -1; }
 current="$(major_of "${ROOT}/docker/postgres/Dockerfile")"
 # The newest PostgreSQL the upgrade image has.
 next="$(major_of "${ROOT}/docker/postgres-upgrade/Dockerfile")"
@@ -203,9 +203,10 @@ fi
 step "The database image with PostgreSQL ${next}"
 # What the release with the next major version will ship: the same Dockerfile
 # with the versions the upgrade image already has.
-next_tag="$(sed -nE 's/^FROM postgres:([^ ]+)$/\1/p' "${ROOT}/docker/postgres-upgrade/Dockerfile")"
+next_tag="$(sed -nE "s/^FROM postgres:(${next}\.[^ ]+).*/\1/p" "${ROOT}/docker/postgres-upgrade/Dockerfile")"
+[[ -n "${next_tag}" ]] || fail "cannot read the tag of PostgreSQL ${next} in docker/postgres-upgrade/Dockerfile"
 cp -R "${ROOT}/docker/postgres" "${TMP_DIR}/postgres"
-sed -E "s|^FROM postgres:.*|FROM postgres:${next_tag}|; s|(^FROM pgvector/pgvector:.*-pg)${current}|\\1${next}|; s|/postgresql/${current}/|/postgresql/${next}/|g" \
+sed -E "s|^FROM postgres:[^ ]+|FROM postgres:${next_tag}|; s|PG_MAJOR=${current}|PG_MAJOR=${next}|; s|(^FROM pgvector/pgvector:.*-pg)${current}|\\1${next}|; s|/postgresql/${current}/|/postgresql/${next}/|g" \
   "${ROOT}/docker/postgres/Dockerfile" > "${TMP_DIR}/postgres/Dockerfile"
 docker build -q -t "${NEXT_IMAGE}" "${TMP_DIR}/postgres" >/dev/null
 # `k3d image import` reports success also when it imported nothing.

@@ -57,7 +57,11 @@
       "lookup_glossary": "Sucht im Glossar",
       "check_sql": "Prüft das SQL",
       "other": "Arbeitet",
-      "test_run": "Code testen"
+      "test_run": "Code testen",
+      "list_metrics": "Listet Kennzahlen",
+      "query_metrics": "Berechnet Kennzahlen",
+      "get_business_objects": "Liest Geschäftsobjekte",
+      "check_metrics": "Berechnet die vorgeschlagenen Kennzahlen"
     },
     "dataProduct": {
       "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
@@ -128,6 +132,25 @@
       "more": "Weitere passende Tabellen finden",
       "promise": "Spalten und ihre Typen festlegen",
       "aboutTable": "Was enthält die Tabelle {{table}}, und wie könnte sie diesem Workflow helfen?"
+    },
+    "metrics": {
+      "placeholder": "Fragen Sie etwas zu diesen Kennzahlen…",
+      "empty": "Es gibt noch keine Kennzahlen. Sagen Sie, nach welchen Zahlen gefragt wird. Ich schreibe die Berechnungen und rechne sie durch, bevor Sie sie sehen.",
+      "greeting": "Ich sehe die Kennzahlen dieses Entwurfs, die Tabellen und ihre Schlüssel. Kennzahlen, die ich vorschlage, werden vorher berechnet.",
+      "problems": "Etwas verhindert noch, dass dieser Entwurf veröffentlicht werden kann.",
+      "applied": "Im Entwurf gespeichert. Lesende bekommen es, sobald Sie veröffentlichen.",
+      "checked": "Mit Ihrem Zugriff berechnet.",
+      "open": "Vor dem Veröffentlichen noch zu prüfen: {{note}}",
+      "ask": {
+        "suggest": "Kennzahlen für diese Tabellen vorschlagen",
+        "build": "Eine Kennzahl für mich schreiben",
+        "buildPrefill": "Ich brauche eine Zahl, die sagt, ",
+        "tables": "Was lässt sich mit diesen Tabellen messen?",
+        "fix": "Beheben, was das Veröffentlichen dieses Entwurfs verhindert",
+        "keys": "Fehlende Schlüssel und Verknüpfungen finden",
+        "missing": "Welche Kennzahlen fehlen? Füge sie hinzu",
+        "explain": "Was zählen diese Kennzahlen und was nicht?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Konzept",
       "ENTITY": "Entität"
     },
+    "modelKinds": {
+      "WORD": "Wort",
+      "OBJECT": "Geschäftsobjekt",
+      "VALUE": "Wertetyp"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Ganze Zahl",
+      "NUMBER": "Zahl",
+      "DECIMAL": "Dezimalzahl",
+      "BOOLEAN": "Ja oder nein",
+      "DATE": "Datum",
+      "DATETIME": "Datum und Uhrzeit"
+    },
+    "multiplicities": {
+      "ONE": "Eins",
+      "ONE_UNIQUE": "Eins, und keine zwei haben denselben Wert",
+      "MANY": "Mehrere"
+    },
     "statuses": {
       "APPROVED": "Genehmigt",
       "DRAFT": "Entwurf",
@@ -426,6 +468,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "Ein bis zwei Sätze: Was etwas zu diesem Konzept macht.",
       "schemeLabel": "Schema",
+      "modelKindLabel": "Was es ist",
+      "modelKindHelp": {
+        "WORD": "Ein Begriff mit einer Bedeutung",
+        "OBJECT": "Eine Art von Ding mit Eigenschaften (Kunde)",
+        "VALUE": "Was eine Eigenschaft enthält (Kundennummer)"
+      },
+      "valueBaseLabel": "Einfacher Typ",
+      "valueBaseBroader": "Wie der übergeordnete Wertetyp",
+      "identityLabel": "Was unterscheidet eines vom anderen?",
+      "identityPlaceholder": "Nummer",
+      "identityHelp": "Ein Geschäftsobjekt braucht das, bevor es genehmigt werden kann. Ohne diese Angabe wird ein neues als Entwurf gespeichert.",
       "noScheme": "Ohne Schema",
       "codesLabel": "Codes",
       "codesHelp": "Exakte Notationen, mit Groß-/Kleinschreibung (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Begriffe",
         "ALIAS": "Synonyme",
         "RELATION": "Beziehungen",
+        "PROPERTY": "Eigenschaften",
         "LINK": "Dokumente",
         "TERM_REF": "Unbekannte Verweise",
         "ENTITY_MENTION": "Entitätswerte",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "CSV exportieren",
-      "skos": "SKOS exportieren (JSON-LD)"
+      "skos": "SKOS exportieren (JSON-LD)",
+      "ossie": "Geschäftsobjekte exportieren (Ossie)",
+      "ossieTitle": "Geschäftsobjekte als Apache Ossie",
+      "ossieDesc": "Genehmigte Geschäftsobjekte und Wertetypen mit ihren genehmigten Eigenschaften. Vorschläge, andere Begriffe und Entitäten stehen nicht in der Datei.",
+      "ossieEmpty": "Hier gibt es noch kein genehmigtes Geschäftsobjekt und keinen genehmigten Wertetyp."
     },
     "import": {
       "title": "Importieren",
-      "description": "CSV oder SKOS. Führen Sie zuerst einen Probelauf durch, um die Änderungen zu sehen.",
+      "description": "Begriffe aus CSV oder SKOS oder Geschäftsobjekte aus Apache Ossie. Prüfen Sie zuerst: Sie sehen, was sich ändern würde, und nichts wird geschrieben.",
       "conflictSkip": "Vorhandene Schlüssel überspringen",
       "conflictMerge": "Labels zusammenführen",
       "conflictOverwrite": "Überschreiben",
       "asDraft": "Als Entwürfe importieren",
       "placeholder": "Dateiinhalt einfügen oder oben eine Datei wählen.",
-      "report": "Bericht",
-      "counts": "Anlegen {{create}} · aktualisieren {{update}} · überspringen {{skip}} · Konflikte {{conflict}} · abgelehnt {{refused}}",
-      "dryRun": "Probelauf",
       "run": "Importieren",
       "done": "Import abgeschlossen",
-      "failed": "Import fehlgeschlagen"
+      "failed": "Import fehlgeschlagen",
+      "format": "Format",
+      "ossie": "Geschäftsobjekte (Ossie)",
+      "ossieHint": "Geschäftsobjekte, Wertetypen und ihre Eigenschaften kommen immer als Entwurf an. Regeln in der Datei werden aufbewahrt und wieder exportiert, aber nie ausgeführt.",
+      "content": "Inhalt der Datei",
+      "terms": "Begriffe",
+      "relations": "Beziehungen",
+      "doneDraft": "Als Entwürfe importiert"
     },
     "term": {
       "notFound": "Begriff nicht gefunden",
@@ -604,6 +666,7 @@
       "reinstated": "Wiederhergestellt",
       "tabs": {
         "overview": "Übersicht",
+        "properties": "Eigenschaften",
         "evidence": "Beweismittel",
         "bindings": "Bindungen",
         "activity": "Aktivität",
@@ -622,6 +685,76 @@
       "showOnMap": "Auf der Karte zeigen",
       "connections": "Womit er verbunden ist",
       "stewardLabel": "Data Steward"
+    },
+    "property": {
+      "add": "Eigenschaft hinzufügen",
+      "edit": "Eigenschaft bearbeiten",
+      "saved": "Eigenschaft gespeichert",
+      "removed": "Eigenschaft entfernt",
+      "hint": "Was über „{{object}}“ bekannt ist.",
+      "label": "Eigenschaft",
+      "labelPlaceholder": "z. B. Region",
+      "holds": "Enthält",
+      "readsAs": "Liest sich als",
+      "has": "hat",
+      "howMany": "Wie viele",
+      "identifies": "Unterscheidet ein Objekt „{{object}}“ vom anderen",
+      "required": "Ist immer vorhanden",
+      "always": "Immer vorhanden",
+      "description": "Beschreibung",
+      "name": "Name in Dateien",
+      "nameHelp": "So nennen es Dateien und Agenten. Kleinbuchstaben, Ziffern und _.",
+      "identity": "Unterscheidet eines vom anderen",
+      "intro": "Was über „{{object}}“ bekannt ist. Der Schlüssel markiert, was eines vom anderen unterscheidet.",
+      "notIdentified": "Geben Sie an, was ein Objekt „{{object}}“ vom anderen unterscheidet, etwa eine Nummer. Ohne diese Angabe kann es nicht genehmigt werden.",
+      "none": "Noch keine Eigenschaften.",
+      "from": "Von",
+      "usedBy": "Verwendet von Eigenschaften",
+      "fromVerb": "In Eigenschaft umwandeln",
+      "removeTitle": "„{{property}}“ entfernen?",
+      "removeHint": "Tabellen, die dieses Objekt enthalten, geben dann nicht mehr an, in welcher Spalte die Eigenschaft steht. Ihre Daten ändern sich nicht.",
+      "columns": {
+        "property": "Eigenschaft",
+        "holds": "Enthält",
+        "readsAs": "Liest sich als",
+        "howMany": "Wie viele",
+        "status": "Status"
+      },
+      "rules": "Regeln aus einer Datei",
+      "rulesHint": "Sie kamen mit einer importierten Datei. Classifyre bewahrt sie auf und exportiert sie wieder, führt sie aber nicht aus."
+    },
+    "model": {
+      "add": "Geschäftsobjekt hinzufügen",
+      "search": "Geschäftsobjekt suchen…",
+      "count": "{{count}} Geschäftsobjekte",
+      "shape": "Anzeigen als",
+      "shapes": {
+        "drawing": "Zeichnung",
+        "list": "Liste"
+      },
+      "canvas": "Geschäftsobjekte und wie sie zusammengehören",
+      "isA": "ist ein",
+      "proposed": "Vorgeschlagen",
+      "moreProperties": "+{{count}} weitere",
+      "objects": "Geschäftsobjekte",
+      "valueTypes": "Wertetypen",
+      "plainTypes": "Einfache Typen",
+      "searchValue": "Typen und Objekte suchen…",
+      "chooseValue": "Inhalt auswählen",
+      "columns": {
+        "object": "Geschäftsobjekt",
+        "properties": "Eigenschaften",
+        "heldBy": "Enthalten in",
+        "status": "Status"
+      },
+      "heldByNone": "Noch keine Tabelle eines Datenprodukts enthält es.",
+      "empty": "Noch keine Geschäftsobjekte",
+      "emptyScheme": "Noch keine Geschäftsobjekte in diesem Schema",
+      "emptyHint": "Geschäftsobjekte sagen, wovon Ihre Daten handeln: Ein Kunde hat eine Nummer und gehört zu einer Region. Beginnen Sie mit einem Begriff, den Sie schon haben.",
+      "noMatchHint": "Suchen Sie nach einem anderen Namen oder einer anderen Eigenschaft, oder wählen Sie alle Schemata.",
+      "tooMany": "{{count}} Geschäftsobjekte sind zu viele für eine Zeichnung",
+      "tooManyHint": "Wählen Sie ein Schema oder suchen Sie nach einem Namen. Die Liste zeigt alle.",
+      "asList": "Als Liste anzeigen"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "Nach Bedeutung und nach den exakten Wörtern",
       "exact": "Exakt",
       "exactHint": "Nur die exakten Wörter"
-    }
+    },
+    "nothingFound": "Nichts gefunden"
   },
   "settings": {
     "title": "Einstellungen",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}} – Glossarbegriff",
           "descriptionWithEntity": "{{name}} – Definition, Synonyme, Codes und Beziehungen im Glossar, mit den Daten und Fällen, die sich darauf stützen."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – Eigenschaften",
+          "descriptionWithEntity": "{{name}} – was über dieses Geschäftsobjekt bekannt ist und welche Tabellen es enthalten."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – Erwähnungen & Kennungen",
           "descriptionWithEntity": "{{name}} – Kennungen, Attribute und jede Erwähnung dieser Entität in Ihren Daten."
@@ -6335,7 +6473,8 @@
     "minAssets": "Min. Assets",
     "layouts": {
       "taxonomy": "Taxonomie",
-      "network": "Netzwerk"
+      "network": "Netzwerk",
+      "model": "Modell"
     },
     "rebuild": "Neu aufbauen",
     "rebuildQueued": "Karte wird neu aufgebaut…",
@@ -6601,6 +6740,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Kennzahlen von einem Programm gelesen",
+        "list": "Liste der Kennzahlen von einem Programm gelesen"
+      },
       "governance": {
         "update": "Governance-Angaben bearbeitet",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Datenprodukte",
       "subtitle": "Daten, die sofort nutzbar sind: eine Adresse, ein Vertrag und Masken, die bestehen bleiben. Gebaut aus Ihren Tabellen oder anderen Datenprodukten.",
-      "searchPlaceholder": "Datenprodukte nach Name, Slug, Domäne oder Tag suchen…",
+      "searchPlaceholder": "Datenprodukte nach Name, Slug, Domäne, Tag oder Kennzahl suchen…",
       "gridView": "Kartenansicht",
       "tableView": "Tabellenansicht",
       "emptyTitle": "Noch keine Datenprodukte",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Übersicht",
       "ports": "Output-Ports",
+      "metrics": "Kennzahlen",
       "access": "Zugriff",
       "versions": "Versionen",
       "activity": "Aktivität"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Abfragen und Berichte, die ihn lesen, funktionieren danach nicht mehr. Das lässt sich nicht rückgängig machen.",
       "removeAction": "Port entfernen",
       "draftTab": "{{name}} (Entwurf)"
+    },
+    "metrics": {
+      "title": "Kennzahlen",
+      "seeAll": "Alle Kennzahlen ansehen",
+      "aTable": "Eine Tabelle",
+      "unnamed": "Neue Kennzahl",
+      "severalTables": "Mehrere Tabellen",
+      "add": "Kennzahl hinzufügen",
+      "edit": "Kennzahl bearbeiten",
+      "tryIt": "Ausprobieren",
+      "suggest": "Kennzahlen vorschlagen",
+      "tablesAndKeys": "Tabellen und Schlüssel",
+      "moreActions": "Weitere Aktionen für Kennzahlen",
+      "search": "Kennzahlen suchen",
+      "allTables": "Alle Tabellen",
+      "readyForMe": "Bereit für mich",
+      "clearFilters": "Filter zurücksetzen",
+      "columns": {
+        "metric": "Kennzahl",
+        "meaning": "Bedeutung",
+        "table": "Tabelle",
+        "unit": "Einheit",
+        "forYou": "Für Sie",
+        "forYouHint": "Ob Sie diese Zahl mit Ihrem Zugriff erhalten."
+      },
+      "empty": {
+        "editorTitle": "Noch keine Kennzahlen",
+        "editor": "Definieren Sie eine Zahl einmal, dann berechnen alle sie gleich.",
+        "reader": "Der Eigentümer hat keine Kennzahlen veröffentlicht.",
+        "noPort": "Kennzahlen werden aus Output-Ports berechnet. Veröffentlichen Sie zuerst einen.",
+        "openPorts": "Output-Ports öffnen",
+        "noMatchTitle": "Keine passende Kennzahl",
+        "noMatch": "Setzen Sie einen Filter zurück oder suchen Sie nach etwas anderem."
+      },
+      "readiness": {
+        "ready": "Bereit",
+        "readyFiltered": "Bereit, Ihre Zeilen",
+        "refused": "Nicht mit Ihrem Zugriff",
+        "noAccess": "Kein Zugriff",
+        "unavailable": "Nicht verfügbar",
+        "unpublished": "Nicht veröffentlicht"
+      },
+      "reason": {
+        "readyFiltered": "Für Sie gilt eine Zeilenregel: Die Zahl bezieht sich auf die Zeilen, die Sie lesen dürfen.",
+        "unavailable": "{{table}} kann gerade nicht gelesen werden.",
+        "noAccess": "Sie haben keinen Zugriff auf {{table}}.",
+        "keyMasked": "Der Schlüssel von {{table}} ist für Sie maskiert, deshalb lassen sich die Zeilen nicht sicher zählen.",
+        "hiddenColumn": "Sie verwendet eine Spalte, die Sie nicht lesen dürfen.",
+        "masked": "{{column}} in {{table}} ist für Sie maskiert. Eine Zahl aus maskierten Werten wäre falsch, deshalb gibt es keine.",
+        "wayOwner": "Bitten Sie den Eigentümer um Zugriff auf die Werte.",
+        "wayTotals": "Der Eigentümer kann auch eine Tabelle mit Summen veröffentlichen: Sie ist ohne die einzelnen Werte lesbar."
+      },
+      "change": {
+        "added": "Neu",
+        "changed": "Geändert",
+        "removed": "Entfernt"
+      },
+      "changes": {
+        "metric": {
+          "added": "Neue Kennzahl: {{name}}.",
+          "removed": "Entfernte Kennzahl: {{name}}.",
+          "renamed": "{{from}} heißt jetzt {{name}}.",
+          "calculation": "Die Berechnung von {{name}} wurde geändert.",
+          "unit": "Einheit oder Format von {{name}} wurde geändert.",
+          "text": "Die Beschreibung von {{name}} wurde geändert."
+        },
+        "link": {
+          "added": "Neue Verknüpfung: {{name}}.",
+          "removed": "Entfernte Verknüpfung: {{name}}.",
+          "renamed": "Die Verknüpfung {{from}} heißt jetzt {{name}}.",
+          "calculation": "Die Verknüpfung {{name}} wurde geändert.",
+          "unit": "Die Verknüpfung {{name}} wurde geändert.",
+          "text": "Die Verknüpfung {{name}} wurde geändert."
+        },
+        "key": {
+          "added": "Neuer Schlüssel: {{name}}.",
+          "removed": "Entfernter Schlüssel: {{name}}.",
+          "renamed": "Der Schlüssel von {{name}} wurde geändert.",
+          "calculation": "Der Schlüssel von {{name}} wurde geändert.",
+          "unit": "Der Schlüssel von {{name}} wurde geändert.",
+          "text": "Der Schlüssel von {{name}} wurde geändert."
+        },
+        "table": {
+          "added": "Neue Beschreibung der Tabelle {{name}}.",
+          "removed": "Entfernte Beschreibung der Tabelle {{name}}.",
+          "renamed": "Die Tabelle {{name}} ist anders beschrieben.",
+          "calculation": "Die Tabelle {{name}} ist anders beschrieben.",
+          "unit": "Die Tabelle {{name}} ist anders beschrieben.",
+          "text": "Die Tabelle {{name}} ist anders beschrieben."
+        },
+        "model": {
+          "text": "Angaben aus einer importierten Datei wurden geändert."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}}: Der Name besteht aus Kleinbuchstaben, Ziffern und _ und beginnt mit einem Buchstaben.",
+        "name_taken": "Eine andere Kennzahl hat schon den Namen von {{metric}}.",
+        "label_missing": "{{metric}} braucht ein Label.",
+        "description_missing": "{{metric}} braucht eine Bedeutung.",
+        "table_missing": "{{metric}} braucht eine Tabelle.",
+        "port_gone": {
+          "metric": "Die Tabelle von {{metric}} gibt es nicht mehr.",
+          "link": "Eine Verknüpfung führt zu einer Tabelle, die es nicht mehr gibt.",
+          "table": "Eine Tabelle gibt es nicht mehr."
+        },
+        "column_missing": "{{metric}} braucht eine Spalte.",
+        "column_gone": {
+          "metric": "{{metric}} verwendet {{column}}, das es in {{table}} nicht mehr gibt.",
+          "link": "Die Verknüpfung von {{from}} zu {{to}} verwendet {{column}}, das es nicht mehr gibt.",
+          "table": "Der Schlüssel von {{table}} nennt {{column}}, das es nicht mehr gibt."
+        },
+        "not_a_number": "{{metric}} rechnet mit {{column}}, das keine Zahlen enthält.",
+        "value_missing": "Eine Bedingung von {{metric}} braucht einen Wert für {{column}}.",
+        "formula_missing": "{{metric}} braucht eine Formel.",
+        "key_missing": "{{table}} braucht einen Schlüssel: die Spalten, die eine Zeile eindeutig machen.",
+        "link_incomplete": "Die Verknüpfung von {{from}} zu {{to}} braucht auf beiden Seiten eine Spalte.",
+        "link_not_key": "Die Verknüpfung von {{from}} zu {{to}} muss zum Schlüssel von {{table}} führen.",
+        "ambiguous": "Von {{table}} führen zwei Wege zur selben Tabelle. Entfernen Sie eine Verknüpfung.",
+        "too_many_tables": "Es sind zu viele Tabellen verknüpft.",
+        "object_unknown": "{{table}} enthält ein Geschäftsobjekt, das nicht genehmigt oder nicht mehr vorhanden ist: {{detail}}.",
+        "object_column_missing": "Geben Sie an, welche Spalte von {{table}} „{{detail}}“ ist: Sie unterscheidet eine Zeile von der anderen.",
+        "object_column_gone": "„{{detail}}“ von {{table}} steht in {{column}}, und diese Spalte gibt es nicht mehr.",
+        "key_not_unique": "Der Schlüssel von {{table}} ist nicht eindeutig: {{rows}} Zeilen, aber nur {{different}} verschiedene Werte.",
+        "key_empty": "Der Schlüssel von {{table}} ist in einigen Zeilen leer.",
+        "link_no_match": "Keine Zeile von {{from}} passt zu einer Zeile von {{to}}.",
+        "needs_clear": {
+          "metric": "Um {{metric}} zu prüfen, müssen Sie {{column}} unmaskiert lesen können.",
+          "link": "Um die Verknüpfung von {{from}} zu {{to}} zu prüfen, müssen Sie {{column}} unmaskiert lesen können.",
+          "table": "Um den Schlüssel von {{table}} zu prüfen, müssen Sie {{column}} unmaskiert lesen können."
+        },
+        "needs_all_rows": "In {{table}} gilt für Sie eine Zeilenregel. Prüfen muss jemand, der alle Zeilen liest.",
+        "not_readable": {
+          "metric": "{{table}} kann nicht gelesen werden, deshalb wurde {{metric}} nicht geprüft.",
+          "link": "{{from}} oder {{to}} kann nicht gelesen werden, deshalb wurde die Verknüpfung nicht geprüft.",
+          "table": "{{table}} kann nicht gelesen werden."
+        },
+        "calculation": {
+          "metric": "{{metric}} konnte nicht berechnet werden: {{detail}}",
+          "link": "Die Verknüpfung von {{from}} zu {{to}} konnte nicht geprüft werden: {{detail}}",
+          "table": "{{table}} konnte nicht geprüft werden: {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Berechnung",
+        "hidden": "Verwendet eine Spalte, die Sie nicht lesen dürfen.",
+        "name": "Name in Abfragen",
+        "term": "Glossarbegriff",
+        "groupBy": "Gruppieren möglich nach",
+        "noGroupBy": "Nichts: Die Zahl steht für sich allein.",
+        "changedIn": "Geändert in v{{version}} von {{name}}, {{when}}.",
+        "notFound": "Hier gibt es keine Kennzahl namens {{name}}.",
+        "remove": "Kennzahl entfernen",
+        "removeTitle": "{{name}} entfernen?",
+        "removeDesc": "Sie wird jetzt aus dem Entwurf entfernt. Lesende behalten sie, bis Sie veröffentlichen.",
+        "removedToast": "{{name}} wurde aus dem Entwurf entfernt.",
+        "show": "Details zu {{name}}",
+        "actions": "Aktionen für {{name}}"
+      },
+      "aggregation": {
+        "sum": "Summe",
+        "avg": "Mittelwert",
+        "min": "Kleinster Wert",
+        "max": "Größter Wert",
+        "count_rows": "Anzahl der Zeilen",
+        "count_distinct": "Anzahl verschiedener Werte"
+      },
+      "op": {
+        "in": "ist einer von",
+        "not_in": "ist keiner von",
+        "gt": "ist größer als",
+        "gte": "ist mindestens",
+        "lt": "ist kleiner als",
+        "lte": "ist höchstens",
+        "is_null": "ist leer",
+        "is_not_null": "ist nicht leer"
+      },
+      "calc": {
+        "of": "{{aggregation}} von {{column}} in {{table}}",
+        "rows": "Anzahl der Zeilen in {{table}}",
+        "where": "Nur wenn"
+      },
+      "format": {
+        "number": "Zahl",
+        "currency": "Währung",
+        "percent": "Prozent",
+        "duration": "Dauer",
+        "numberHint": "Wird mit der Einheit angezeigt.",
+        "currencyHint": "Die Einheit ist ein Währungscode, zum Beispiel EUR.",
+        "percentHint": "Ein Anteil: 0,124 wird als 12,4 % angezeigt.",
+        "durationHint": "Der Wert ist in Sekunden und wird als Stunden, Minuten und Sekunden angezeigt."
+      },
+      "editor": {
+        "addTitle": "Kennzahl hinzufügen",
+        "editTitle": "{{name}} bearbeiten",
+        "label": "Label",
+        "labelPlaceholder": "Nettoumsatz",
+        "name": "Name in Abfragen",
+        "nameHint": "Abfragen und KI-Agenten verwenden diesen Namen.",
+        "meaning": "Bedeutung",
+        "meaningPlaceholder": "Nettobetrag aller Bestellpositionen, vor Retouren",
+        "term": "Glossarbegriff",
+        "termHint": "Ist die Bedeutung leer, gilt die Definition des Begriffs.",
+        "calculation": "Berechnung",
+        "simple": "Einfach",
+        "simpleHint": "Eine Tabelle, eine Spalte und Bedingungen.",
+        "formula": "Formel",
+        "formulaHint": "SQL über mehrere verknüpfte Tabellen.",
+        "table": "Tabelle",
+        "aggregation": "Berechnen",
+        "column": "Spalte",
+        "chooseColumn": "Spalte auswählen",
+        "chooseTable": "Tabelle auswählen",
+        "conditions": "Nur wenn",
+        "addCondition": "Bedingung hinzufügen",
+        "removeCondition": "Bedingung entfernen",
+        "value": "Wert",
+        "valuesHint": "Mehrere Werte: mit Kommas trennen.",
+        "formulaLabel": "Formel",
+        "formulaNote": "Schreiben Sie Spalten als tabelle.spalte. Jede Spalte steht in einer Berechnung wie SUM oder COUNT.",
+        "insert": "{{column}} einfügen",
+        "unit": "Einheit",
+        "unitPlaceholder": "EUR",
+        "format": "Format",
+        "decimals": "Nachkommastellen",
+        "better": "Besser, wenn",
+        "higher": "Höher",
+        "lower": "Niedriger",
+        "neither": "Weder noch",
+        "key": "Schlüssel von {{table}}",
+        "keyHint": "Die Spalten, die eine Zeile eindeutig machen. Ohne Schlüssel könnten Zeilen doppelt gezählt werden.",
+        "check": "Prüfen",
+        "checkTitle": "Prüfung",
+        "checking": "Wird geprüft…",
+        "checkIntro": "Die Prüfung berechnet die Kennzahl einmal und sieht sich die Schlüssel an. Sie liest Daten.",
+        "notChecked": "Seit der letzten Änderung nicht geprüft.",
+        "calculated": "Berechnet: {{value}}",
+        "calculatedHidden": "Berechnet. Der Wert ist für Sie verborgen.",
+        "keyOk": "{{table}} hat einen geprüften Schlüssel: {{rows}} Zeilen",
+        "groupsWithout": "Wer Spalten maskiert liest, erhält keine Zahl: {{without}} von {{all}} Gruppen ({{names}})",
+        "groupsAll": "Jede Gruppe mit Zugriff erhält die Zahl.",
+        "save": "Entwurf speichern",
+        "savedToast": "Entwurf gespeichert. Lesende erhalten ihn, sobald Sie veröffentlichen.",
+        "leave": "Ohne Speichern verlassen?",
+        "leaveDesc": "Ihre Änderungen an dieser Kennzahl gehen verloren.",
+        "leaveAction": "Verlassen",
+        "display": "Darstellung",
+        "stepsLabel": "Schritte einer Kennzahl",
+        "pageDesc": "Eine Zahl aus {{product}}, die alle gleich berechnen. Lesende erhalten sie, sobald Sie sie veröffentlichen.",
+        "stepBasics": "Bezeichnung, Name und Bedeutung",
+        "stepBasicsDesc": "Menschen und KI-Agenten wählen eine Kennzahl nach ihrer Bezeichnung und ihrer Bedeutung aus.",
+        "stepCalculation": "Tabelle, Spalte, Bedingungen",
+        "stepDisplay": "Einheit und Format",
+        "stepCheck": "Die Zahl, und wer sie erhält",
+        "cannotEdit": "Sie können die Kennzahlen dieses Datenprodukts nicht ändern.",
+        "foreign": "Die importierte Datei enthält diese Berechnung für {{dialect}}. Schreiben Sie dasselbe unten in SQL."
+      },
+      "suggestions": {
+        "added": "Vorgeschlagene Kennzahlen: {{count}}. Sehen Sie sich jede an, bevor Sie veröffentlichen.",
+        "none": "Aus den Tabellen lässt sich nichts weiter vorschlagen."
+      },
+      "unpublished": {
+        "note": "Noch nicht veröffentlichte Kennzahlen: {{changes}}.",
+        "added": "neu: {{count}}",
+        "removed": "entfernt: {{count}}",
+        "calculation": "geänderte Berechnung: {{count}}",
+        "other": "andere Änderungen: {{count}}",
+        "discard": "Verwerfen",
+        "discardTitle": "Änderungen an den Kennzahlen verwerfen?",
+        "discardDesc": "Kennzahlen, Schlüssel und Verknüpfungen gehen auf den Stand der Lesenden zurück. Das lässt sich nicht rückgängig machen.",
+        "discardedToast": "Die Änderungen an den Kennzahlen wurden verworfen.",
+        "publish": "Kennzahlen veröffentlichen"
+      },
+      "publish": {
+        "title": "Kennzahlen veröffentlichen",
+        "desc": "Die Tabellen bleiben, wie sie sind. Nur Kennzahlen, Schlüssel und Verknüpfungen ändern sich.",
+        "whatChanges": "Was sich für Lesende ändert",
+        "becomes": "Es wird v{{version}}.",
+        "major": "Eine geänderte Berechnung erhöht die erste Stelle der Versionsnummer, denn dieselbe Frage ergibt eine andere Zahl.",
+        "stay": "Lesende bleiben bei v{{current}}, bis Sie umstellen.",
+        "checkFirst": "Die Kennzahlen werden vor dem Veröffentlichen geprüft.",
+        "problems": "Vor dem Veröffentlichen zu beheben",
+        "without": "Gruppen, die für einige Kennzahlen keine Zahl erhalten: {{names}}",
+        "confirm": "v{{version}} veröffentlichen",
+        "checkAndPublish": "Prüfen",
+        "nothing": "Seit der letzten Version hat sich nichts geändert."
+      },
+      "broken": {
+        "title": "Diese Kennzahlen funktionieren mit den geänderten Output-Ports nicht mehr und fallen aus der Version: {{names}}.",
+        "links": "Verknüpfungen, die aus der Version fallen: {{count}}.",
+        "accept": "Ohne sie veröffentlichen"
+      },
+      "versions": {
+        "title": "Kennzahlen"
+      },
+      "tablesView": {
+        "title": "Tabellen und Schlüssel",
+        "back": "Zurück zu den Kennzahlen",
+        "intro": "Kennzahlen zählen jede Zeile einmal. Dafür braucht jede Tabelle einen Schlüssel, und Tabellen sind über Verknüpfungen verbunden, die zu einem Schlüssel führen.",
+        "key": "Schlüssel",
+        "keyNone": "Noch kein Schlüssel",
+        "keyChecked": "{{rows}} Zeilen, eindeutig",
+        "keyUnchecked": "Noch nicht geprüft",
+        "time": "Datum für Zeitreihen",
+        "timeNone": "Keines",
+        "holds": "Enthält",
+        "holdsNone": "Kein Geschäftsobjekt",
+        "holdsHint": "Was eine Zeile dieser Tabelle ist, in den Worten des Glossars.",
+        "useHolds": "„{{object}}“ verwenden",
+        "noColumn": "Keine Spalte",
+        "link": "Verknüpfung",
+        "links": "Verknüpfungen",
+        "linksNone": "Keine Verknüpfungen. Kennzahlen bleiben innerhalb einer Tabelle.",
+        "addLink": "Verknüpfung hinzufügen",
+        "from": "Von",
+        "to": "Zu",
+        "fromColumn": "Spalte in {{table}}",
+        "toColumn": "Schlüssel von {{table}}",
+        "oneToOne": "Jede Zeile hat auf beiden Seiten höchstens einen Partner",
+        "matched": "{{matched}} von {{rows}} Zeilen haben einen Partner",
+        "removeLink": "Verknüpfung entfernen",
+        "suggested": "Vorgeschlagene Verknüpfungen",
+        "suggestedOne": "{{from}} zu {{to}}, über {{columns}}",
+        "use": "Verwenden",
+        "useKey": "{{columns}} als Schlüssel verwenden",
+        "canvas": "Zeichnung der Tabellen und ihrer Verknüpfungen",
+        "select": "Wählen Sie eine Tabelle aus, um ihren Schlüssel festzulegen.",
+        "unsaved": "Änderungen nicht gespeichert",
+        "save": "Entwurf speichern",
+        "check": "Prüfen",
+        "allGood": "Jeder Schlüssel ist eindeutig, und jede Verknüpfung passt."
+      },
+      "try": {
+        "show": "Zeigen",
+        "groupBy": "Gruppieren nach",
+        "only": "Nur",
+        "addMetric": "Kennzahl hinzufügen",
+        "addGroup": "Spalte zum Gruppieren hinzufügen",
+        "addFilter": "Bedingung hinzufügen",
+        "remove": "{{name}} entfernen",
+        "unreachable": "Nicht für {{metric}}: Keine Verknüpfung führt dorthin",
+        "notYours": "Nicht mit Ihrem Zugriff",
+        "calculate": "Berechnen",
+        "stop": "Stoppen",
+        "waiting": "Wartet auf den Start…",
+        "running": "Wird berechnet…",
+        "intro": "Wählen Sie aus, was Sie sehen möchten, und klicken Sie auf „Berechnen“. Dabei werden Daten gelesen, deshalb wird nichts von selbst berechnet.",
+        "noneReady": "Mit Ihrem Zugriff erhalten Sie keine Kennzahl dieses Datenprodukts.",
+        "rowFiltered": "Für die Zeilen, die Sie lesen dürfen. Für {{tables}} gilt eine Zeilenregel.",
+        "rowFilteredLinked": "Für {{tables}} gilt eine Zeilenregel. Zeilen, die Sie dort nicht sehen dürfen, zählen unter „Kein Wert“.",
+        "hashedGroups": "{{columns}} wird als Codes angezeigt, weil es für Sie maskiert ist.",
+        "chart": "Diagramm",
+        "table": "Tabelle",
+        "noRows": "Keine passenden Zeilen.",
+        "noValue": "Kein Wert",
+        "summary": "{{rows}} Zeilen · {{seconds}} s",
+        "openInQuery": "In „Daten abfragen“ öffnen",
+        "copyCall": "Aufruf kopieren",
+        "copyTitle": "Von anderswo abfragen",
+        "copyDesc": "Dieselbe Frage für ein Programm oder einen KI-Agenten. Alle erhalten die Zahlen, die ihr Zugriff erlaubt.",
+        "rest": "REST",
+        "agent": "Für einen KI-Agenten",
+        "agentText": "Verwende Classifyre. Berechne im Datenprodukt {{product}}: {{metrics}}{{by}}. Verwende die veröffentlichten Kennzahlen und schreibe keine eigene Berechnung.",
+        "agentBy": ", gruppiert nach {{columns}}",
+        "filterColumn": "Spalte",
+        "filterOp": "Bedingung",
+        "addThis": "Hinzufügen",
+        "requestAccess": "Zugriff anfragen",
+        "changeThis": "Ändern",
+        "startWith": "Beginnen mit:",
+        "shortcut": "Strg oder ⌘ und Eingabe",
+        "number": "Zahl",
+        "noChart": "Ein Diagramm braucht eine Spalte zum Gruppieren, höchstens vier Kennzahlen und eine gemeinsame Einheit."
+      },
+      "grain": {
+        "day": "nach Tag",
+        "week": "nach Woche",
+        "month": "nach Monat",
+        "quarter": "nach Quartal",
+        "year": "nach Jahr"
+      },
+      "import": {
+        "open": "Importieren",
+        "title": "Kennzahlen importieren",
+        "desc": "Kennzahlen, Schlüssel, Verknüpfungen und was die Tabellen enthalten, aus Apache-Ossie-Dateien. Alles kommt in den Entwurf: Lesende sehen nichts Neues, bis Sie veröffentlichen.",
+        "hint": "Wählen Sie die Datei mit den Kennzahlen. Nehmen Sie die Dateien mit der Zuordnung und den Geschäftsobjekten dazu, wenn Sie sie haben.",
+        "keep": "Behalten und Fehlendes ergänzen",
+        "replace": "Im Entwurf ersetzen",
+        "tables": "Tabellen in der Datei",
+        "tablesDesc": "Jede Tabelle der Datei gehört zu einem Output-Port dieses Datenprodukts. Ein Import fügt nie eine Tabelle oder eine Quelle hinzu.",
+        "chooseTable": "Tabelle auswählen",
+        "leaveOut": "Weglassen",
+        "tableOpen": "Wählen Sie für jede Zeile eine Tabelle oder lassen Sie sie weg.",
+        "done": "In den Entwurf importiert",
+        "failed": "Import fehlgeschlagen",
+        "what": {
+          "metric": "Kennzahlen",
+          "table": "Tabellen und Schlüssel",
+          "link": "Verknüpfungen",
+          "object": "Geschäftsobjekte"
+        },
+        "note": {
+          "table_left_out": "Die Tabelle wird weggelassen: {{detail}}",
+          "column_missing": "Spalten, die es in dieser Tabelle nicht gibt: {{detail}}",
+          "no_column": "Keine Spalte dieses Datenprodukts sagt, welches es ist.",
+          "other_dialect": "Für ein anderes System geschrieben: {{detail}}",
+          "metric_missing": "Sie verwendet eine Kennzahl, die nicht in der Datei ist: {{detail}}",
+          "renamed": "Der Name ist jetzt {{detail}}",
+          "calculated_fields": "Berechnete Felder stehen jetzt in den Kennzahlen, die sie verwenden: {{detail}}",
+          "term_unknown": "Kein genehmigter Begriff im Glossar: {{detail}}",
+          "object_unknown": "Das Glossar hat kein genehmigtes Geschäftsobjekt {{detail}}. Importieren und genehmigen Sie es zuerst dort.",
+          "property_unknown": "Das Geschäftsobjekt hat keine solche Eigenschaft: {{detail}}",
+          "several_tables": "Seine Spalten sind auf mehrere Tabellen verteilt.",
+          "same_table": "Sie verknüpft eine Tabelle mit sich selbst.",
+          "not_kept": "Nicht übernommen: {{detail}}",
+          "texts_stay": "Die Beschreibung der Tabelle bleibt am Output-Port, wie sie ist."
+        }
+      },
+      "allMetrics": "Alle Kennzahlen",
+      "count": "{{count}} Kennzahlen",
+      "views": {
+        "label": "Was von den Kennzahlen gezeigt wird",
+        "list": "Liste"
+      },
+      "watchKeys": {
+        "note": "Die Schlüssel von {{tables}} wurden einmal geprüft. Eine Qualitätsregel bemerkt, wenn sich später einer wiederholt. Summen wären dann zu hoch.",
+        "add": "Bei jedem Scan prüfen",
+        "ruleName": "Schlüssel ist eindeutig: {{columns}}",
+        "done": "Jeder Scan prüft jetzt, ob die Schlüssel eindeutig sind."
+      }
     },
     "portCard": {
       "parentLabel": "Datenprodukt-Output-Port",
@@ -8734,10 +9307,33 @@
       "importApply": "Datenprodukt importieren",
       "importedToast": "Datenprodukt „{{name}}“ importiert.",
       "button": "Standarddateien",
-      "exportTitle": "{{name}} als ODPS v1.1.0",
-      "bundle": "Produkt und Verträge (ZIP)",
+      "exportTitle": "Standarddateien von {{name}}",
+      "bundle": "Alle Dateien (ZIP)",
       "copy": "Kopieren",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "files": {
+        "label": "Dateien",
+        "product": "Datenprodukt",
+        "semantic_model": "Kennzahlen",
+        "ontology": "Geschäftsobjekte",
+        "mapping": "Zuordnung",
+        "semantic_modelDesc": "Tabellen, Verknüpfungen und Kennzahlen als semantisches Modell nach Apache Ossie, für BI-Werkzeuge und KI-Agenten. Ein anderes Werkzeug, das diese Kennzahlen berechnet, liest mit seinen eigenen Rechten: Masken und Zeilenfilter wandern nicht mit einer Datei mit.",
+        "ontologyDesc": "Die Geschäftsobjekte, die diese Tabellen enthalten, mit ihren Wertetypen und Eigenschaften, als Ontologie nach Apache Ossie.",
+        "mappingDesc": "Welche Spalte welche Eigenschaft enthält, als Zuordnung nach Apache Ossie. Sie gehört zu den Dateien Kennzahlen und Geschäftsobjekte.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (aktuell)",
+        "format01": "Ossie 0.1.1 (für dbt und Snowflake)",
+        "leftOut": "Weggelassen, weil Sie es nicht sehen dürfen oder es nicht genehmigt ist: {{what}}",
+        "otherDialect": "Kennzahlen, die nur DuckDB berechnen kann, sind weggelassen, weil dbt und Snowflake sie nicht ausführen können: {{count}}. Das aktuelle Format enthält sie."
+      },
+      "leftOut": {
+        "tables": "Tabellen",
+        "columns": "Spalten",
+        "links": "Verknüpfungen",
+        "metrics": "Kennzahlen",
+        "objects": "Geschäftsobjekte",
+        "properties": "Eigenschaften"
+      }
     },
     "publish": {
       "button": "Als Datenprodukt veröffentlichen",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow oder beim Hochladen von Dateien.",
     "unusedTables": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow.",
     "allowWorkflowsHint": "Wer diese Quelle abfragen darf, kann dann überall Ergebnisse aufbewahren, wo ihre Zugangsdaten schreiben dürfen. Wer Quellen verwaltet, darf das immer."
+  },
+  "fileImport": {
+    "choose": "Datei auswählen",
+    "chooseMany": "Dateien auswählen",
+    "none": "Keine Datei ausgewählt",
+    "check": "Prüfen",
+    "importDraft": "Als Entwurf importieren",
+    "existing": "Was schon da ist",
+    "more": "{{count}} weitere werden nicht gezeigt.",
+    "action": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "equal": "Gleich",
+      "kept": "Bleibt, wie es ist",
+      "rewrite": "Muss neu geschrieben werden",
+      "left_out": "Nicht übernommen"
+    },
+    "problems": {
+      "too_large": "Das ist zu viel für einen Import: höchstens 5 MB, 2.000 Geschäftsobjekte und Wertetypen oder 200 Kennzahlen in einem Datenprodukt.",
+      "not_yaml": "Diese Datei lässt sich nicht lesen. Sie muss einfaches YAML oder JSON sein, ohne Teile, die auf andere Teile verweisen (& und *), und ohne Tags (!).",
+      "not_ossie": "Das ist keine Ossie-Datei: Sie beschreibt keine Tabellen und keine Geschäftsobjekte in der Form, die Ossie verlangt.",
+      "old_version": "Diese Datei ist für eine ältere Version von Ossie geschrieben. Classifyre liest 0.3.0.dev0. Wie Sie eine Datei auf den neuen Stand bringen, steht unter „Migrating earlier document shapes“ in core-spec/spec.md auf github.com/apache/ossie.",
+      "other_version": "Classifyre kennt die Version von Ossie nicht, für die diese Datei geschrieben ist. Gelesen wird 0.3.0.dev0.",
+      "invalid": "Diese Datei hält die Regeln von Ossie 0.3.0.dev0 nicht ein:",
+      "other_kind": "Diese Datei beschreibt Tabellen und Kennzahlen. Importieren Sie sie im Tab „Kennzahlen“ eines Datenprodukts.",
+      "twice": "Zwei dieser Dateien sind von derselben Art. Importieren Sie sie nacheinander.",
+      "no_model": "Keine dieser Dateien beschreibt Tabellen und Kennzahlen. Geschäftsobjekte werden im Glossar importiert."
+    }
   }
 }

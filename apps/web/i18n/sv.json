@@ -57,7 +57,11 @@
       "lookup_glossary": "Slår upp i ordlistan",
       "check_sql": "Kontrollerar SQL-koden",
       "other": "Arbetar",
-      "test_run": "Testar koden"
+      "test_run": "Testar koden",
+      "list_metrics": "Listar nyckeltal",
+      "query_metrics": "Beräknar nyckeltal",
+      "get_business_objects": "Läser affärsobjekt",
+      "check_metrics": "Beräknar de föreslagna nyckeltalen"
     },
     "dataProduct": {
       "placeholder": "Fråga om den här ritytan…",
@@ -128,6 +132,25 @@
       "more": "Hitta fler tabeller som passar",
       "promise": "Fastställ kolumnerna och deras typer",
       "aboutTable": "Vad finns i tabellen {{table}}, och hur kan den hjälpa det här arbetsflödet?"
+    },
+    "metrics": {
+      "placeholder": "Fråga om de här nyckeltalen…",
+      "empty": "Det finns inga nyckeltal än. Säg vilka siffror folk frågar efter, så skriver jag beräkningarna och räknar igenom dem innan du ser dem.",
+      "greeting": "Jag ser nyckeltalen i det här utkastet, tabellerna och deras nycklar. Nyckeltal som jag föreslår beräknas innan du ser dem.",
+      "problems": "Något hindrar fortfarande att det här utkastet publiceras.",
+      "applied": "Sparat i utkastet. Läsarna får det när du publicerar.",
+      "checked": "Beräknat med din åtkomst.",
+      "open": "Återstår att kontrollera före publicering: {{note}}",
+      "ask": {
+        "suggest": "Föreslå nyckeltal för de här tabellerna",
+        "build": "Skriv ett nyckeltal åt mig",
+        "buildPrefill": "Jag behöver en siffra som säger ",
+        "tables": "Vad går att mäta med de här tabellerna?",
+        "fix": "Åtgärda det som hindrar att utkastet publiceras",
+        "keys": "Hitta nycklar och kopplingar som saknas",
+        "missing": "Vilka nyckeltal saknas? Lägg till dem",
+        "explain": "Vad räknar de här nyckeltalen, och vad räknar de inte?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Begrepp",
       "ENTITY": "Entitet"
     },
+    "modelKinds": {
+      "WORD": "Ord",
+      "OBJECT": "Affärsobjekt",
+      "VALUE": "Värdetyp"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Heltal",
+      "NUMBER": "Tal",
+      "DECIMAL": "Decimaltal",
+      "BOOLEAN": "Ja eller nej",
+      "DATE": "Datum",
+      "DATETIME": "Datum och tid"
+    },
+    "multiplicities": {
+      "ONE": "En",
+      "ONE_UNIQUE": "En, och aldrig samma för två",
+      "MANY": "Flera"
+    },
     "statuses": {
       "APPROVED": "Godkänd",
       "DRAFT": "Utkast",
@@ -426,6 +468,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "En eller två meningar: vad som gör att något hör till begreppet.",
       "schemeLabel": "Schema",
+      "modelKindLabel": "Vad det är",
+      "modelKindHelp": {
+        "WORD": "En term med en betydelse",
+        "OBJECT": "En sorts sak med egenskaper (Kund)",
+        "VALUE": "Vad en egenskap innehåller (Kundnummer)"
+      },
+      "valueBaseLabel": "Enkel typ",
+      "valueBaseBroader": "Samma som den bredare värdetypen",
+      "identityLabel": "Vad skiljer det ena från det andra?",
+      "identityPlaceholder": "Nummer",
+      "identityHelp": "Ett affärsobjekt behöver detta innan det kan godkännas. Utan det sparas ett nytt som utkast.",
       "noScheme": "Inget schema",
       "codesLabel": "Koder",
       "codesHelp": "Exakta beteckningar, skiftlägeskänsliga (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Termer",
         "ALIAS": "Alias",
         "RELATION": "Relationer",
+        "PROPERTY": "Egenskaper",
         "LINK": "Dokument",
         "TERM_REF": "Okända referenser",
         "ENTITY_MENTION": "Entitetsvärden",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "Exportera CSV",
-      "skos": "Exportera SKOS (JSON-LD)"
+      "skos": "Exportera SKOS (JSON-LD)",
+      "ossie": "Exportera affärsobjekt (Ossie)",
+      "ossieTitle": "Affärsobjekt som Apache Ossie",
+      "ossieDesc": "Godkända affärsobjekt och värdetyper med sina godkända egenskaper. Förslag, andra termer och entiteter finns inte i filen.",
+      "ossieEmpty": "Här finns ännu inget godkänt affärsobjekt och ingen godkänd värdetyp."
     },
     "import": {
       "title": "Importera",
-      "description": "CSV eller SKOS. Gör en testkörning först för att se vad som skulle ändras.",
+      "description": "Termer från CSV eller SKOS, eller affärsobjekt från Apache Ossie. Kontrollera först: du ser vad som skulle ändras och inget skrivs.",
       "conflictSkip": "Hoppa över befintliga nycklar",
       "conflictMerge": "Slå ihop etiketter",
       "conflictOverwrite": "Skriv över",
       "asDraft": "Importera som utkast",
       "placeholder": "Klistra in filens innehåll eller välj en fil ovan.",
-      "report": "Rapport",
-      "counts": "Skapa {{create}} · uppdatera {{update}} · hoppa över {{skip}} · konflikter {{conflict}} · nekade {{refused}}",
-      "dryRun": "Testkörning",
       "run": "Importera",
       "done": "Importen är klar",
-      "failed": "Importen misslyckades"
+      "failed": "Importen misslyckades",
+      "format": "Format",
+      "ossie": "Affärsobjekt (Ossie)",
+      "ossieHint": "Affärsobjekt, värdetyper och deras egenskaper kommer alltid in som utkast. Regler i filen sparas och exporteras igen, men körs aldrig.",
+      "content": "Filens innehåll",
+      "terms": "Termer",
+      "relations": "Relationer",
+      "doneDraft": "Importerat som utkast"
     },
     "term": {
       "notFound": "Termen hittades inte",
@@ -604,6 +666,7 @@
       "reinstated": "Återinförd",
       "tabs": {
         "overview": "Översikt",
+        "properties": "Egenskaper",
         "evidence": "Bevis",
         "bindings": "Kopplingar",
         "activity": "Aktivitet",
@@ -622,6 +685,76 @@
       "showOnMap": "Visa på kartan",
       "connections": "Här är den kopplad",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Lägg till egenskap",
+      "edit": "Redigera egenskap",
+      "saved": "Egenskapen har sparats",
+      "removed": "Egenskapen har tagits bort",
+      "hint": "Vad man vet om ”{{object}}”.",
+      "label": "Egenskap",
+      "labelPlaceholder": "t.ex. Region",
+      "holds": "Innehåller",
+      "readsAs": "Läses som",
+      "has": "har",
+      "howMany": "Hur många",
+      "identifies": "Skiljer ett objekt ”{{object}}” från ett annat",
+      "required": "Finns alltid",
+      "always": "Finns alltid",
+      "description": "Beskrivning",
+      "name": "Namn i filer",
+      "nameHelp": "Så kallas den i filer och av agenter. Små bokstäver, siffror och _.",
+      "identity": "Skiljer det ena från det andra",
+      "intro": "Vad man vet om ”{{object}}”. Nyckeln visar vad som skiljer det ena från det andra.",
+      "notIdentified": "Ange vad som skiljer ett objekt ”{{object}}” från ett annat, till exempel ett nummer. Utan det kan det inte godkännas.",
+      "none": "Inga egenskaper ännu.",
+      "from": "Från",
+      "usedBy": "Används av egenskaper",
+      "fromVerb": "Gör till egenskap",
+      "removeTitle": "Ta bort ”{{property}}”?",
+      "removeHint": "Tabeller som innehåller objektet anger inte längre vilken kolumn egenskapen finns i. Deras data ändras inte.",
+      "columns": {
+        "property": "Egenskap",
+        "holds": "Innehåller",
+        "readsAs": "Läses som",
+        "howMany": "Hur många",
+        "status": "Status"
+      },
+      "rules": "Regler från en fil",
+      "rulesHint": "De kom med en importerad fil. Classifyre sparar dem och exporterar dem igen, men kör dem inte."
+    },
+    "model": {
+      "add": "Lägg till affärsobjekt",
+      "search": "Hitta ett affärsobjekt…",
+      "count": "{{count}} affärsobjekt",
+      "shape": "Visa som",
+      "shapes": {
+        "drawing": "Ritning",
+        "list": "Lista"
+      },
+      "canvas": "Affärsobjekt och hur de hör ihop",
+      "isA": "är en",
+      "proposed": "Föreslagen",
+      "moreProperties": "+{{count}} till",
+      "objects": "Affärsobjekt",
+      "valueTypes": "Värdetyper",
+      "plainTypes": "Enkla typer",
+      "searchValue": "Sök typer och objekt…",
+      "chooseValue": "Välj vad den innehåller",
+      "columns": {
+        "object": "Affärsobjekt",
+        "properties": "Egenskaper",
+        "heldBy": "Finns i",
+        "status": "Status"
+      },
+      "heldByNone": "Ingen tabell i en dataprodukt innehåller det ännu.",
+      "empty": "Inga affärsobjekt ännu",
+      "emptyScheme": "Inga affärsobjekt i det här schemat ännu",
+      "emptyHint": "Affärsobjekt säger vad dina data handlar om: en Kund har ett nummer och hör till en region. Börja med en term du redan har.",
+      "noMatchHint": "Sök efter ett annat namn eller en annan egenskap, eller välj alla scheman.",
+      "tooMany": "{{count}} affärsobjekt är för många för en ritning",
+      "tooManyHint": "Välj ett schema eller sök efter ett namn. Listan visar alla.",
+      "asList": "Visa som lista"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "Efter betydelse och exakta ord",
       "exact": "Exakt",
       "exactHint": "Bara de exakta orden"
-    }
+    },
+    "nothingFound": "Inget hittades"
   },
   "settings": {
     "title": "Inställningar",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}} – term i ordlistan",
           "descriptionWithEntity": "{{name}} – definition, alias, koder och relationer i ordlistan, med data och ärenden som bygger på termen."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – egenskaper",
+          "descriptionWithEntity": "{{name}} – vad man vet om det här affärsobjektet och vilka tabeller som innehåller det."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – omnämnanden och identifierare",
           "descriptionWithEntity": "{{name}} – identifierare, attribut och alla omnämnanden av entiteten i dina data."
@@ -6335,7 +6473,8 @@
     "minAssets": "Minst antal tillgångar",
     "layouts": {
       "taxonomy": "Taxonomi",
-      "network": "Nätverk"
+      "network": "Nätverk",
+      "model": "Modell"
     },
     "rebuild": "Bygg om",
     "rebuildQueued": "Bygger om kartan…",
@@ -6601,6 +6740,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Nyckeltal lästa av ett program",
+        "list": "Lista över nyckeltal läst av ett program"
+      },
       "governance": {
         "update": "Governance-uppgifter ändrade",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Dataprodukter",
       "subtitle": "Data som är redo att användas: en adress, ett kontrakt och maskering som följer med. Byggda av dina tabeller eller av andra dataprodukter.",
-      "searchPlaceholder": "Sök dataprodukter på namn, slug, domän eller tagg…",
+      "searchPlaceholder": "Sök dataprodukter på namn, slug, domän, tagg eller nyckeltal…",
       "gridView": "Kortvy",
       "tableView": "Tabellvy",
       "emptyTitle": "Inga dataprodukter än",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Översikt",
       "ports": "Utdataportar",
+      "metrics": "Nyckeltal",
       "access": "Åtkomst",
       "versions": "Versioner",
       "activity": "Aktivitet"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Frågor och rapporter som läser den slutar fungera. Det går inte att ångra.",
       "removeAction": "Ta bort porten",
       "draftTab": "{{name}} (utkast)"
+    },
+    "metrics": {
+      "title": "Nyckeltal",
+      "seeAll": "Visa alla nyckeltal",
+      "aTable": "En tabell",
+      "unnamed": "Nytt nyckeltal",
+      "severalTables": "Flera tabeller",
+      "add": "Lägg till nyckeltal",
+      "edit": "Redigera nyckeltal",
+      "tryIt": "Prova",
+      "suggest": "Föreslå nyckeltal",
+      "tablesAndKeys": "Tabeller och nycklar",
+      "moreActions": "Fler åtgärder för nyckeltal",
+      "search": "Sök nyckeltal",
+      "allTables": "Alla tabeller",
+      "readyForMe": "Klara för mig",
+      "clearFilters": "Rensa filter",
+      "columns": {
+        "metric": "Nyckeltal",
+        "meaning": "Betydelse",
+        "table": "Tabell",
+        "unit": "Enhet",
+        "forYou": "För dig",
+        "forYouHint": "Om du får det här talet med din åtkomst."
+      },
+      "empty": {
+        "editorTitle": "Inga nyckeltal ännu",
+        "editor": "Definiera ett tal en gång, så beräknar alla det på samma sätt.",
+        "reader": "Ägaren har inte publicerat några nyckeltal.",
+        "noPort": "Nyckeltal beräknas från utdataportar. Publicera en först.",
+        "openPorts": "Öppna utdataportar",
+        "noMatchTitle": "Inget nyckeltal matchar",
+        "noMatch": "Rensa ett filter eller sök efter något annat."
+      },
+      "readiness": {
+        "ready": "Klart",
+        "readyFiltered": "Klart, dina rader",
+        "refused": "Inte med din åtkomst",
+        "noAccess": "Ingen åtkomst",
+        "unavailable": "Inte tillgängligt",
+        "unpublished": "Inte publicerat"
+      },
+      "reason": {
+        "readyFiltered": "En radregel gäller för dig: talet avser de rader du får läsa.",
+        "unavailable": "{{table}} går inte att läsa just nu.",
+        "noAccess": "Du har inte åtkomst till {{table}}.",
+        "keyMasked": "Nyckeln i {{table}} är maskerad för dig, så raderna går inte att räkna säkert.",
+        "hiddenColumn": "Det använder en kolumn som du inte får läsa.",
+        "masked": "{{column}} i {{table}} är maskerad för dig. Ett tal från maskerade värden skulle bli fel, så det finns inget.",
+        "wayOwner": "Be ägaren om åtkomst till värdena.",
+        "wayTotals": "Ägaren kan också publicera en tabell med summor: den går att läsa utan de enskilda värdena."
+      },
+      "change": {
+        "added": "Nytt",
+        "changed": "Ändrat",
+        "removed": "Borttaget"
+      },
+      "changes": {
+        "metric": {
+          "added": "Nytt nyckeltal: {{name}}.",
+          "removed": "Borttaget nyckeltal: {{name}}.",
+          "renamed": "{{from}} heter nu {{name}}.",
+          "calculation": "Beräkningen av {{name}} har ändrats.",
+          "unit": "Enheten eller formatet för {{name}} har ändrats.",
+          "text": "Beskrivningen av {{name}} har ändrats."
+        },
+        "link": {
+          "added": "Ny koppling: {{name}}.",
+          "removed": "Borttagen koppling: {{name}}.",
+          "renamed": "Kopplingen {{from}} heter nu {{name}}.",
+          "calculation": "Kopplingen {{name}} har ändrats.",
+          "unit": "Kopplingen {{name}} har ändrats.",
+          "text": "Kopplingen {{name}} har ändrats."
+        },
+        "key": {
+          "added": "Ny nyckel: {{name}}.",
+          "removed": "Borttagen nyckel: {{name}}.",
+          "renamed": "Nyckeln i {{name}} har ändrats.",
+          "calculation": "Nyckeln i {{name}} har ändrats.",
+          "unit": "Nyckeln i {{name}} har ändrats.",
+          "text": "Nyckeln i {{name}} har ändrats."
+        },
+        "table": {
+          "added": "Ny beskrivning av tabellen {{name}}.",
+          "removed": "Borttagen beskrivning av tabellen {{name}}.",
+          "renamed": "Tabellen {{name}} beskrivs på ett annat sätt.",
+          "calculation": "Tabellen {{name}} beskrivs på ett annat sätt.",
+          "unit": "Tabellen {{name}} beskrivs på ett annat sätt.",
+          "text": "Tabellen {{name}} beskrivs på ett annat sätt."
+        },
+        "model": {
+          "text": "Uppgifter från en importerad fil har ändrats."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}}: namnet består av små bokstäver, siffror och _ och börjar med en bokstav.",
+        "name_taken": "Ett annat nyckeltal har redan samma namn som {{metric}}.",
+        "label_missing": "{{metric}} behöver en etikett.",
+        "description_missing": "{{metric}} behöver en betydelse.",
+        "table_missing": "{{metric}} behöver en tabell.",
+        "port_gone": {
+          "metric": "Tabellen för {{metric}} finns inte längre.",
+          "link": "En koppling leder till en tabell som inte finns längre.",
+          "table": "En tabell finns inte längre."
+        },
+        "column_missing": "{{metric}} behöver en kolumn.",
+        "column_gone": {
+          "metric": "{{metric}} använder {{column}}, som inte längre finns i {{table}}.",
+          "link": "Kopplingen från {{from}} till {{to}} använder {{column}}, som inte finns längre.",
+          "table": "Nyckeln i {{table}} anger {{column}}, som inte finns längre."
+        },
+        "not_a_number": "{{metric}} räknar med {{column}}, som inte innehåller tal.",
+        "value_missing": "Ett villkor i {{metric}} behöver ett värde för {{column}}.",
+        "formula_missing": "{{metric}} behöver en formel.",
+        "key_missing": "{{table}} behöver en nyckel: kolumnerna som identifierar en rad.",
+        "link_incomplete": "Kopplingen från {{from}} till {{to}} behöver en kolumn på båda sidor.",
+        "link_not_key": "Kopplingen från {{from}} till {{to}} måste leda till nyckeln i {{table}}.",
+        "ambiguous": "Två vägar leder från {{table}} till samma tabell. Ta bort en koppling.",
+        "too_many_tables": "För många tabeller är kopplade.",
+        "object_unknown": "{{table}} innehåller ett affärsobjekt som inte är godkänt eller inte finns kvar: {{detail}}.",
+        "object_column_missing": "Ange vilken kolumn i {{table}} som är ”{{detail}}”: den skiljer en rad från en annan.",
+        "object_column_gone": "”{{detail}}” i {{table}} finns i {{column}}, som inte finns kvar.",
+        "key_not_unique": "Nyckeln i {{table}} är inte unik: {{rows}} rader, men bara {{different}} olika värden.",
+        "key_empty": "Nyckeln i {{table}} är tom i vissa rader.",
+        "link_no_match": "Ingen rad i {{from}} matchar en rad i {{to}}.",
+        "needs_clear": {
+          "metric": "Du behöver kunna läsa {{column}} omaskerad för att kontrollera {{metric}}.",
+          "link": "Du behöver kunna läsa {{column}} omaskerad för att kontrollera kopplingen från {{from}} till {{to}}.",
+          "table": "Du behöver kunna läsa {{column}} omaskerad för att kontrollera nyckeln i {{table}}."
+        },
+        "needs_all_rows": "En radregel gäller för dig i {{table}}. Någon som läser alla rader måste göra kontrollen.",
+        "not_readable": {
+          "metric": "{{table}} går inte att läsa, så {{metric}} kontrollerades inte.",
+          "link": "{{from}} eller {{to}} går inte att läsa, så kopplingen kontrollerades inte.",
+          "table": "{{table}} går inte att läsa."
+        },
+        "calculation": {
+          "metric": "Det gick inte att beräkna {{metric}}: {{detail}}",
+          "link": "Det gick inte att kontrollera kopplingen från {{from}} till {{to}}: {{detail}}",
+          "table": "Det gick inte att kontrollera {{table}}: {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Beräkning",
+        "hidden": "Använder en kolumn som du inte får läsa.",
+        "name": "Namn i frågor",
+        "term": "Term i ordlistan",
+        "groupBy": "Kan grupperas efter",
+        "noGroupBy": "Inget: talet står för sig självt.",
+        "changedIn": "Ändrat i v{{version}} av {{name}}, {{when}}.",
+        "notFound": "Det finns inget nyckeltal som heter {{name}} här.",
+        "remove": "Ta bort nyckeltal",
+        "removeTitle": "Ta bort {{name}}?",
+        "removeDesc": "Det tas bort från utkastet nu. Läsarna har kvar det tills du publicerar.",
+        "removedToast": "{{name}} har tagits bort från utkastet.",
+        "show": "Detaljer om {{name}}",
+        "actions": "Åtgärder för {{name}}"
+      },
+      "aggregation": {
+        "sum": "Summa",
+        "avg": "Medelvärde",
+        "min": "Minsta värde",
+        "max": "Största värde",
+        "count_rows": "Antal rader",
+        "count_distinct": "Antal olika värden"
+      },
+      "op": {
+        "in": "är ett av",
+        "not_in": "är inget av",
+        "gt": "är mer än",
+        "gte": "är minst",
+        "lt": "är mindre än",
+        "lte": "är högst",
+        "is_null": "är tomt",
+        "is_not_null": "är inte tomt"
+      },
+      "calc": {
+        "of": "{{aggregation}} av {{column}} i {{table}}",
+        "rows": "Antal rader i {{table}}",
+        "where": "Endast där"
+      },
+      "format": {
+        "number": "Tal",
+        "currency": "Valuta",
+        "percent": "Procent",
+        "duration": "Varaktighet",
+        "numberHint": "Visas med sin enhet.",
+        "currencyHint": "Enheten är en valutakod, till exempel EUR.",
+        "percentHint": "En andel: 0,124 visas som 12,4 %.",
+        "durationHint": "Värdet är i sekunder och visas som timmar, minuter och sekunder."
+      },
+      "editor": {
+        "addTitle": "Lägg till nyckeltal",
+        "editTitle": "Redigera {{name}}",
+        "label": "Etikett",
+        "labelPlaceholder": "Nettoomsättning",
+        "name": "Namn i frågor",
+        "nameHint": "Frågor och AI-agenter använder det här namnet.",
+        "meaning": "Betydelse",
+        "meaningPlaceholder": "Nettobelopp för alla orderrader, före returer",
+        "term": "Term i ordlistan",
+        "termHint": "Om betydelsen är tom används termens definition.",
+        "calculation": "Beräkning",
+        "simple": "Enkel",
+        "simpleHint": "En tabell, en kolumn och villkor.",
+        "formula": "Formel",
+        "formulaHint": "SQL som kan använda flera kopplade tabeller.",
+        "table": "Tabell",
+        "aggregation": "Beräkna",
+        "column": "Kolumn",
+        "chooseColumn": "Välj en kolumn",
+        "chooseTable": "Välj en tabell",
+        "conditions": "Endast där",
+        "addCondition": "Lägg till villkor",
+        "removeCondition": "Ta bort villkor",
+        "value": "Värde",
+        "valuesHint": "Flera värden: skilj dem åt med kommatecken.",
+        "formulaLabel": "Formel",
+        "formulaNote": "Skriv kolumner som tabell.kolumn. Varje kolumn står i en beräkning som SUM eller COUNT.",
+        "insert": "Infoga {{column}}",
+        "unit": "Enhet",
+        "unitPlaceholder": "EUR",
+        "format": "Format",
+        "decimals": "Decimaler",
+        "better": "Bättre när",
+        "higher": "Högre",
+        "lower": "Lägre",
+        "neither": "Inget av dem",
+        "key": "Nyckel i {{table}}",
+        "keyHint": "Kolumnerna som identifierar en rad. Utan nyckel kan rader räknas två gånger.",
+        "check": "Kontrollera",
+        "checkTitle": "Kontroll",
+        "checking": "Kontrollerar…",
+        "checkIntro": "Kontrollen beräknar nyckeltalet en gång och går igenom nycklarna. Den läser data.",
+        "notChecked": "Inte kontrollerat sedan den senaste ändringen.",
+        "calculated": "Beräknat: {{value}}",
+        "calculatedHidden": "Beräknat. Värdet är dolt för dig.",
+        "keyOk": "{{table}} har en kontrollerad nyckel: {{rows}} rader",
+        "groupsWithout": "Den som läser maskerade kolumner får inget tal: {{without}} av {{all}} grupper ({{names}})",
+        "groupsAll": "Alla grupper med åtkomst får talet.",
+        "save": "Spara utkast",
+        "savedToast": "Utkastet har sparats. Läsarna får det när du publicerar.",
+        "leave": "Lämna utan att spara?",
+        "leaveDesc": "Dina ändringar av det här nyckeltalet går förlorade.",
+        "leaveAction": "Lämna",
+        "display": "Visning",
+        "stepsLabel": "Steg för ett nyckeltal",
+        "pageDesc": "Ett tal i {{product}} som alla beräknar på samma sätt. Läsarna får det när du publicerar det.",
+        "stepBasics": "Etikett, namn och betydelse",
+        "stepBasicsDesc": "Människor och AI-agenter väljer ett nyckeltal efter dess etikett och betydelse.",
+        "stepCalculation": "Tabell, kolumn, villkor",
+        "stepDisplay": "Enhet och format",
+        "stepCheck": "Talet, och vem som får det",
+        "cannotEdit": "Du kan inte ändra nyckeltalen i den här dataprodukten.",
+        "foreign": "Den importerade filen har den här beräkningen för {{dialect}}. Skriv samma sak i SQL nedan."
+      },
+      "suggestions": {
+        "added": "Föreslagna nyckeltal: {{count}}. Titta på vart och ett innan du publicerar.",
+        "none": "Det finns inget mer att föreslå utifrån tabellerna."
+      },
+      "unpublished": {
+        "note": "Nyckeltal som inte är publicerade: {{changes}}.",
+        "added": "nya: {{count}}",
+        "removed": "borttagna: {{count}}",
+        "calculation": "ändrad beräkning: {{count}}",
+        "other": "andra ändringar: {{count}}",
+        "discard": "Ignorera ändringar",
+        "discardTitle": "Ignorera ändringarna av nyckeltalen?",
+        "discardDesc": "Nyckeltal, nycklar och kopplingar återgår till det som läsarna har. Det går inte att ångra.",
+        "discardedToast": "Ändringarna av nyckeltalen har ignorerats.",
+        "publish": "Publicera nyckeltal"
+      },
+      "publish": {
+        "title": "Publicera nyckeltal",
+        "desc": "Tabellerna är som förut. Bara nyckeltal, nycklar och kopplingar ändras.",
+        "whatChanges": "Det här ändras för läsarna",
+        "becomes": "Det blir v{{version}}.",
+        "major": "En ändrad beräkning ger en ny major-version, eftersom samma fråga ger ett annat tal.",
+        "stay": "Läsarna stannar på v{{current}} tills du byter.",
+        "checkFirst": "Nyckeltalen kontrolleras innan de publiceras.",
+        "problems": "Att åtgärda före publicering",
+        "without": "Grupper som inte får något tal för vissa nyckeltal: {{names}}",
+        "confirm": "Publicera v{{version}}",
+        "checkAndPublish": "Kontrollera",
+        "nothing": "Inget har ändrats sedan den senaste versionen."
+      },
+      "broken": {
+        "title": "De här nyckeltalen fungerar inte längre med de ändrade utdataportarna och lämnar versionen: {{names}}.",
+        "links": "Kopplingar som lämnar versionen: {{count}}.",
+        "accept": "Publicera utan dem"
+      },
+      "versions": {
+        "title": "Nyckeltal"
+      },
+      "tablesView": {
+        "title": "Tabeller och nycklar",
+        "back": "Tillbaka till nyckeltalen",
+        "intro": "Nyckeltal räknar varje rad en gång. Därför behöver varje tabell en nyckel, och tabeller binds samman av kopplingar som leder till en nyckel.",
+        "key": "Nyckel",
+        "keyNone": "Ingen nyckel ännu",
+        "keyChecked": "{{rows}} rader, unik",
+        "keyUnchecked": "Inte kontrollerad ännu",
+        "time": "Datum för tidsserier",
+        "timeNone": "Inget",
+        "holds": "Innehåller",
+        "holdsNone": "Inget affärsobjekt",
+        "holdsHint": "Vad en rad i tabellen är, med ordlistans ord.",
+        "useHolds": "Använd ”{{object}}”",
+        "noColumn": "Ingen kolumn",
+        "link": "Koppling",
+        "links": "Kopplingar",
+        "linksNone": "Inga kopplingar. Nyckeltalen håller sig inom en tabell.",
+        "addLink": "Lägg till koppling",
+        "from": "Från",
+        "to": "Till",
+        "fromColumn": "Kolumn i {{table}}",
+        "toColumn": "Nyckel i {{table}}",
+        "oneToOne": "Varje rad har högst en motsvarighet på båda sidor",
+        "matched": "{{matched}} av {{rows}} rader har en motsvarighet",
+        "removeLink": "Ta bort koppling",
+        "suggested": "Föreslagna kopplingar",
+        "suggestedOne": "{{from}} till {{to}}, via {{columns}}",
+        "use": "Använd",
+        "useKey": "Använd {{columns}} som nyckel",
+        "canvas": "Ritning av tabellerna och deras kopplingar",
+        "select": "Välj en tabell för att ange dess nyckel.",
+        "unsaved": "Ändringarna är inte sparade",
+        "save": "Spara utkast",
+        "check": "Kontrollera",
+        "allGood": "Varje nyckel är unik och varje koppling stämmer."
+      },
+      "try": {
+        "show": "Visa",
+        "groupBy": "Gruppera efter",
+        "only": "Endast",
+        "addMetric": "Lägg till ett nyckeltal",
+        "addGroup": "Lägg till en kolumn att gruppera efter",
+        "addFilter": "Lägg till ett villkor",
+        "remove": "Ta bort {{name}}",
+        "unreachable": "Inte för {{metric}}: ingen koppling leder dit",
+        "notYours": "Inte med din åtkomst",
+        "calculate": "Beräkna",
+        "stop": "Stoppa",
+        "waiting": "Väntar på att starta…",
+        "running": "Beräknar…",
+        "intro": "Välj vad du vill se och klicka på ”Beräkna”. Då läses data, så inget beräknas av sig självt.",
+        "noneReady": "Du får inget nyckeltal i den här dataprodukten med din åtkomst.",
+        "rowFiltered": "För de rader du får läsa. En radregel gäller för {{tables}}.",
+        "rowFilteredLinked": "En radregel gäller för {{tables}}. Rader som du inte får se där räknas under ”Inget värde”.",
+        "hashedGroups": "{{columns}} visas som koder, eftersom den är maskerad för dig.",
+        "chart": "Diagram",
+        "table": "Tabell",
+        "noRows": "Inga rader matchar.",
+        "noValue": "Inget värde",
+        "summary": "{{rows}} rader · {{seconds}} s",
+        "openInQuery": "Öppna i ”Kör frågor”",
+        "copyCall": "Kopiera anrop",
+        "copyTitle": "Ställ frågan någon annanstans ifrån",
+        "copyDesc": "Samma fråga för ett program eller en AI-agent. Alla får de tal som deras åtkomst tillåter.",
+        "rest": "REST",
+        "agent": "För en AI-agent",
+        "agentText": "Använd Classifyre. Beräkna {{metrics}}{{by}} i dataprodukten {{product}}. Använd de publicerade nyckeltalen, skriv ingen egen beräkning.",
+        "agentBy": ", grupperat efter {{columns}}",
+        "filterColumn": "Kolumn",
+        "filterOp": "Villkor",
+        "addThis": "Lägg till",
+        "requestAccess": "Begär åtkomst",
+        "changeThis": "Ändra",
+        "startWith": "Börja med:",
+        "shortcut": "Ctrl eller ⌘ och Retur",
+        "number": "Tal",
+        "noChart": "Ett diagram behöver en kolumn att gruppera efter, högst fyra nyckeltal och samma enhet för alla."
+      },
+      "grain": {
+        "day": "per dag",
+        "week": "per vecka",
+        "month": "per månad",
+        "quarter": "per kvartal",
+        "year": "per år"
+      },
+      "import": {
+        "open": "Importera",
+        "title": "Importera nyckeltal",
+        "desc": "Nyckeltal, nycklar, kopplingar och vad tabellerna innehåller, från Apache Ossie-filer. Allt hamnar i utkastet: läsarna ser inget nytt förrän du publicerar.",
+        "hint": "Välj filen med nyckeltalen. Lägg till filerna med mappningen och affärsobjekten om du har dem.",
+        "keep": "Behåll och lägg till det som saknas",
+        "replace": "Ersätt i utkastet",
+        "tables": "Tabeller i filen",
+        "tablesDesc": "Varje tabell i filen hör till en utdataport i den här dataprodukten. En import lägger aldrig till en tabell eller en källa.",
+        "chooseTable": "Välj en tabell",
+        "leaveOut": "Utelämna",
+        "tableOpen": "Välj en tabell för varje rad eller utelämna den.",
+        "done": "Importerat till utkastet",
+        "failed": "Importen misslyckades",
+        "what": {
+          "metric": "Nyckeltal",
+          "table": "Tabeller och nycklar",
+          "link": "Kopplingar",
+          "object": "Affärsobjekt"
+        },
+        "note": {
+          "table_left_out": "Tabellen utelämnas: {{detail}}",
+          "column_missing": "Kolumner som inte finns i den här tabellen: {{detail}}",
+          "no_column": "Ingen kolumn i den här dataprodukten säger vilket det är.",
+          "other_dialect": "Skrivet för ett annat system: {{detail}}",
+          "metric_missing": "Det använder ett nyckeltal som inte finns i filen: {{detail}}",
+          "renamed": "Namnet är nu {{detail}}",
+          "calculated_fields": "Beräknade fält skrivs in i de nyckeltal som använder dem: {{detail}}",
+          "term_unknown": "Ingen godkänd term i ordlistan: {{detail}}",
+          "object_unknown": "Ordlistan har inget godkänt affärsobjekt {{detail}}. Importera och godkänn det där först.",
+          "property_unknown": "Affärsobjektet har ingen sådan egenskap: {{detail}}",
+          "several_tables": "Dess kolumner finns i flera tabeller.",
+          "same_table": "Den kopplar en tabell till sig själv.",
+          "not_kept": "Togs inte med: {{detail}}",
+          "texts_stay": "Tabellens beskrivning på utdataporten förblir som den är."
+        }
+      },
+      "allMetrics": "Alla nyckeltal",
+      "count": "{{count}} nyckeltal",
+      "views": {
+        "label": "Vad som visas av nyckeltalen",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Nycklarna i {{tables}} kontrollerades en gång. En kvalitetsregel märker om någon upprepas senare, vilket skulle göra summorna för höga.",
+        "add": "Kontrollera vid varje skanning",
+        "ruleName": "Nyckeln är unik: {{columns}}",
+        "done": "Varje skanning kontrollerar nu att nycklarna är unika."
+      }
     },
     "portCard": {
       "parentLabel": "Dataproduktens utdataport",
@@ -8734,10 +9307,33 @@
       "importApply": "Importera dataprodukt",
       "importedToast": "Dataprodukten ”{{name}}” har importerats.",
       "button": "Standardfiler",
-      "exportTitle": "{{name}} som ODPS v1.1.0",
-      "bundle": "Produkt och kontrakt (ZIP)",
+      "exportTitle": "Standardfiler för {{name}}",
+      "bundle": "Alla filer (ZIP)",
       "copy": "Kopiera",
-      "copied": "Kopierat"
+      "copied": "Kopierat",
+      "files": {
+        "label": "Filer",
+        "product": "Dataprodukt",
+        "semantic_model": "Nyckeltal",
+        "ontology": "Affärsobjekt",
+        "mapping": "Mappning",
+        "semantic_modelDesc": "Tabeller, kopplingar och nyckeltal som en semantisk modell enligt Apache Ossie, för BI-verktyg och AI-agenter. Ett annat verktyg som beräknar nyckeltalen läser med sina egna rättigheter: maskering och radfilter följer inte med en fil.",
+        "ontologyDesc": "Affärsobjekten som tabellerna innehåller, med värdetyper och egenskaper, som en ontologi enligt Apache Ossie.",
+        "mappingDesc": "Vilken kolumn som innehåller vilken egenskap, som en mappning enligt Apache Ossie. Den hör ihop med filerna Nyckeltal och Affärsobjekt.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (aktuell)",
+        "format01": "Ossie 0.1.1 (för dbt och Snowflake)",
+        "leftOut": "Utelämnat, eftersom du inte får se det eller det inte är godkänt: {{what}}",
+        "otherDialect": "Nyckeltal som bara DuckDB kan beräkna är utelämnade, eftersom dbt och Snowflake inte kan köra dem: {{count}}. Det aktuella formatet har dem."
+      },
+      "leftOut": {
+        "tables": "Tabeller",
+        "columns": "Kolumner",
+        "links": "Kopplingar",
+        "metrics": "Nyckeltal",
+        "objects": "Affärsobjekt",
+        "properties": "Egenskaper"
+      }
     },
     "publish": {
       "button": "Publicera som dataprodukt",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde, eller där du laddar upp filer.",
     "unusedTables": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde.",
     "allowWorkflowsHint": "De som får ställa frågor mot den här källan kan då spara resultat i allt som dess inloggning får skriva till. De som hanterar källor kan alltid göra det."
+  },
+  "fileImport": {
+    "choose": "Välj fil",
+    "chooseMany": "Välj filer",
+    "none": "Ingen fil vald",
+    "check": "Kontrollera",
+    "importDraft": "Importera som utkast",
+    "existing": "Det som redan finns",
+    "more": "{{count}} till visas inte.",
+    "action": {
+      "new": "Ny",
+      "changed": "Ändrad",
+      "equal": "Likadan",
+      "kept": "Förblir som det är",
+      "rewrite": "Måste skrivas om",
+      "left_out": "Togs inte med"
+    },
+    "problems": {
+      "too_large": "Det här är för mycket för en import: högst 5 MB, 2 000 affärsobjekt och värdetyper, eller 200 nyckeltal i en dataprodukt.",
+      "not_yaml": "Filen kan inte läsas. Den måste vara enkel YAML eller JSON, utan delar som hänvisar till andra delar (& och *) och utan taggar (!).",
+      "not_ossie": "Det här är ingen Ossie-fil: den beskriver inga tabeller och inga affärsobjekt i den form som Ossie kräver.",
+      "old_version": "Filen är skriven för en äldre version av Ossie. Classifyre läser 0.3.0.dev0. Hur du uppdaterar en fil beskrivs under ”Migrating earlier document shapes” i core-spec/spec.md på github.com/apache/ossie.",
+      "other_version": "Classifyre känner inte till den version av Ossie som filen är skriven för. Det läser 0.3.0.dev0.",
+      "invalid": "Filen följer inte reglerna för Ossie 0.3.0.dev0:",
+      "other_kind": "Filen beskriver tabeller och nyckeltal. Importera den på fliken Nyckeltal i en dataprodukt.",
+      "twice": "Två av filerna är av samma slag. Importera dem en i taget.",
+      "no_model": "Ingen av filerna beskriver tabeller och nyckeltal. Affärsobjekt importeras i ordlistan."
+    }
   }
 }

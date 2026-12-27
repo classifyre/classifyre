@@ -186,6 +186,9 @@ interface CachedUnmatched {
   assetIds: Set<string>;
 }
 
+/** Why a table someone sees cannot be queried by them: only a grant is missing. */
+export const LOCKED_REASON =
+  'You need the Data reader role on this table or its source to query it.';
 const UNMASKABLE_REASON =
   'Personal data or secrets in this table cannot be matched to a column, so they cannot be masked. Scan the source again, dismiss its findings if they are wrong, or ask to read it in clear.';
 
@@ -1008,7 +1011,7 @@ export class QueryCatalogService {
             : closed
               ? STRICTER_REASON
               : undefined
-          : 'You need the Data reader role on this table or its source to query it.'
+          : LOCKED_REASON
         : table.reason;
       // Through a SQL connection only what can be queried is listed.
       if (connection && (unmaskable || closed)) continue;

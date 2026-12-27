@@ -1,0 +1,1 @@
+Data Products now have metrics: define a number such as net revenue once, and everybody calculates it the same way, by month, region or any other column. Try it asks for one or several metrics side by side without SQL, and the address of the page holds the question, so you can share it. Whoever may not read the values behind a metric gets the reason instead of a wrong number.

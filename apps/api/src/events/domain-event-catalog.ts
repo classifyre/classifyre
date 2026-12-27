@@ -576,6 +576,19 @@ export const DOMAIN_EVENTS = [
     example: { version: '1.1.0', changeSummary: 'Added customers Output Port' },
   },
   {
+    type: 'data_product.metrics_published',
+    category: 'access',
+    viewCapability: 'data_product.view',
+    subjectType: 'data_product',
+    description:
+      'Metrics of a Data Product were published. `main` is false while the version is served next to the main one.',
+    example: {
+      version: '1.2.0',
+      main: true,
+      metrics: [{ name: 'net_revenue', label: 'Net revenue' }],
+    },
+  },
+  {
     type: 'data_product.certified',
     category: 'access',
     viewCapability: 'data_product.view',

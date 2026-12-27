@@ -178,7 +178,10 @@ const config: Config = {
                 ) {
                   return { ...item, priority: 0.9, changefreq: "daily" };
                 }
-                if (pathname.startsWith(`${baseUrl}how-it-works/`)) {
+                if (
+                  pathname.startsWith(`${baseUrl}how-it-works/`) ||
+                  pathname.startsWith(`${baseUrl}semantic-layer/`)
+                ) {
                   return { ...item, priority: 0.85 };
                 }
                 return item;

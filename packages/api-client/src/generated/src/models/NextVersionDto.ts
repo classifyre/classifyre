@@ -13,6 +13,20 @@
  */
 
 import { mapValues } from '../runtime';
+import type { BrokenMetricDto } from './BrokenMetricDto';
+import {
+    BrokenMetricDtoFromJSON,
+    BrokenMetricDtoFromJSONTyped,
+    BrokenMetricDtoToJSON,
+    BrokenMetricDtoToJSONTyped,
+} from './BrokenMetricDto';
+import type { BrokenLinkDto } from './BrokenLinkDto';
+import {
+    BrokenLinkDtoFromJSON,
+    BrokenLinkDtoFromJSONTyped,
+    BrokenLinkDtoToJSON,
+    BrokenLinkDtoToJSONTyped,
+} from './BrokenLinkDto';
 import type { NextVersionPortDto } from './NextVersionPortDto';
 import {
     NextVersionPortDtoFromJSON,
@@ -51,6 +65,18 @@ export interface NextVersionDto {
      * @memberof NextVersionDto
      */
     ports: Array<NextVersionPortDto>;
+    /**
+     * Metrics over a column that goes away or changes its type.
+     * @type {Array<BrokenMetricDto>}
+     * @memberof NextVersionDto
+     */
+    brokenMetrics: Array<BrokenMetricDto>;
+    /**
+     * 
+     * @type {Array<BrokenLinkDto>}
+     * @memberof NextVersionDto
+     */
+    brokenLinks: Array<BrokenLinkDto>;
 }
 
 
@@ -72,6 +98,8 @@ export function instanceOfNextVersionDto(value: object): value is NextVersionDto
     if (!('bump' in value) || value['bump'] === undefined) return false;
     if (!('breaking' in value) || value['breaking'] === undefined) return false;
     if (!('ports' in value) || value['ports'] === undefined) return false;
+    if (!('brokenMetrics' in value) || value['brokenMetrics'] === undefined) return false;
+    if (!('brokenLinks' in value) || value['brokenLinks'] === undefined) return false;
     return true;
 }
 
@@ -89,6 +117,8 @@ export function NextVersionDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'bump': json['bump'],
         'breaking': json['breaking'],
         'ports': ((json['ports'] as Array<any>).map(NextVersionPortDtoFromJSON)),
+        'brokenMetrics': ((json['brokenMetrics'] as Array<any>).map(BrokenMetricDtoFromJSON)),
+        'brokenLinks': ((json['brokenLinks'] as Array<any>).map(BrokenLinkDtoFromJSON)),
     };
 }
 
@@ -107,6 +137,8 @@ export function NextVersionDtoToJSONTyped(value?: NextVersionDto | null, ignoreD
         'bump': value['bump'],
         'breaking': value['breaking'],
         'ports': ((value['ports'] as Array<any>).map(NextVersionPortDtoToJSON)),
+        'brokenMetrics': ((value['brokenMetrics'] as Array<any>).map(BrokenMetricDtoToJSON)),
+        'brokenLinks': ((value['brokenLinks'] as Array<any>).map(BrokenLinkDtoToJSON)),
     };
 }
 

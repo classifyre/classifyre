@@ -40,17 +40,20 @@ describe('DataProductsController', () => {
       decideAccessRequest: jest.fn().mockResolvedValue({ id: 'dp-1' }),
       blockInput: jest.fn().mockResolvedValue([]),
       unblockInput: jest.fn().mockResolvedValue([]),
-      exportOdps: jest.fn().mockResolvedValue({ yaml: 'apiVersion: v1.0.0' }),
+    };
+    const files = {
+      odps: jest.fn().mockResolvedValue({ yaml: 'apiVersion: v1.0.0' }),
     };
     const controller = new DataProductsController(
       service as unknown as DataProductsService,
       {} as never,
+      files as never,
     );
-    return { controller, service };
+    return { controller, service, files };
   }
 
   it('delegates storefront, lookup, preview, and ODPS endpoints', async () => {
-    const { controller, service } = setup();
+    const { controller, service, files } = setup();
 
     await controller.list(
       'sales',
@@ -98,7 +101,7 @@ describe('DataProductsController', () => {
     });
 
     await controller.exportOdps('dp-1');
-    expect(service.exportOdps).toHaveBeenCalledWith('dp-1');
+    expect(files.odps).toHaveBeenCalledWith('dp-1');
   });
 
   it('delegates CRUD, output ports, versions, lifecycle, grants, requests, and blocks', async () => {
@@ -142,8 +145,14 @@ describe('DataProductsController', () => {
       displayName: 'Orders v2',
     });
 
-    await controller.removeOutputPort('dp-1', 'port-1');
-    expect(service.removeOutputPort).toHaveBeenCalledWith('dp-1', 'port-1');
+    await controller.removeOutputPort('dp-1', 'port-1', {
+      metrics: 'drop_broken',
+    });
+    expect(service.removeOutputPort).toHaveBeenCalledWith(
+      'dp-1',
+      'port-1',
+      'drop_broken',
+    );
 
     await controller.publishVersion('dp-1', { bump: 'minor' });
     expect(service.publishVersion).toHaveBeenCalledWith(principal, 'dp-1', {

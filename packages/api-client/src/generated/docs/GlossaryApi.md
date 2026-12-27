@@ -12,10 +12,10 @@ All URIs are relative to *http://localhost*
 | [**glossaryControllerCreateScheme**](GlossaryApi.md#glossarycontrollercreatescheme) | **POST** /glossary/schemes | Create a scheme |
 | [**glossaryControllerDeleteScheme**](GlossaryApi.md#glossarycontrollerdeletescheme) | **DELETE** /glossary/schemes/{id} | Delete an empty scheme |
 | [**glossaryControllerDeprecate**](GlossaryApi.md#glossarycontrollerdeprecate) | **POST** /glossary/{id}/deprecate | APPROVED → DEPRECATED, optionally with a successor |
-| [**glossaryControllerExport**](GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV or SKOS JSON-LD |
+| [**glossaryControllerExport**](GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology |
 | [**glossaryControllerGetScheme**](GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} |  |
 | [**glossaryControllerGetTerm**](GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list |
-| [**glossaryControllerImport**](GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals. |
+| [**glossaryControllerImport**](GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals. |
 | [**glossaryControllerImportJob**](GlossaryApi.md#glossarycontrollerimportjob) | **GET** /glossary/import/{jobId} | An import report |
 | [**glossaryControllerList**](GlossaryApi.md#glossarycontrollerlist) | **GET** /glossary | List glossary terms |
 | [**glossaryControllerListRelations**](GlossaryApi.md#glossarycontrollerlistrelations) | **GET** /glossary/relations | List relations |
@@ -28,6 +28,11 @@ All URIs are relative to *http://localhost*
 | [**glossaryControllerUnapprove**](GlossaryApi.md#glossarycontrollerunapprove) | **POST** /glossary/{id}/unapprove | APPROVED → DRAFT |
 | [**glossaryControllerUpdateScheme**](GlossaryApi.md#glossarycontrollerupdatescheme) | **PATCH** /glossary/schemes/{id} | Edit a scheme |
 | [**glossaryControllerUpsert**](GlossaryApi.md#glossarycontrollerupsert) | **POST** /glossary | Create or update a glossary term (operator) |
+| [**glossaryModelControllerCreate**](GlossaryApi.md#glossarymodelcontrollercreate) | **POST** /glossary/terms/{idOrKey}/properties | Add a property to a business object |
+| [**glossaryModelControllerOverview**](GlossaryApi.md#glossarymodelcontrolleroverview) | **GET** /glossary/model | Business objects with their properties, and value types |
+| [**glossaryModelControllerProperties**](GlossaryApi.md#glossarymodelcontrollerproperties) | **GET** /glossary/terms/{idOrKey}/properties | Properties of a business object, with the inherited ones marked |
+| [**glossaryModelControllerRemove**](GlossaryApi.md#glossarymodelcontrollerremove) | **DELETE** /glossary/terms/{idOrKey}/properties/{propertyId} | Remove a property |
+| [**glossaryModelControllerUpdate**](GlossaryApi.md#glossarymodelcontrollerupdate) | **PATCH** /glossary/terms/{idOrKey}/properties/{propertyId} | Change a property |
 | [**glossarySemanticControllerCounts**](GlossaryApi.md#glossarysemanticcontrollercounts) | **GET** /glossary/proposals/counts | Pending proposals by kind, for the badge |
 | [**glossarySemanticControllerDecide**](GlossaryApi.md#glossarysemanticcontrollerdecide) | **POST** /glossary/proposals/decide | Accept, edit and accept, dismiss, dismiss forever or skip one proposal |
 | [**glossarySemanticControllerDecideBulk**](GlossaryApi.md#glossarysemanticcontrollerdecidebulk) | **POST** /glossary/proposals/decide-bulk | Bulk accept or dismiss a group of document (LINK) suggestions |
@@ -573,7 +578,7 @@ No authorization required
 
 > glossaryControllerExport(schemeId, kinds, baseUrl)
 
-Export as CSV or SKOS JSON-LD
+Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
 
 ### Example
 
@@ -774,7 +779,7 @@ No authorization required
 
 > glossaryControllerImport(glossaryImportDto)
 
-Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
 
 ### Example
 
@@ -902,7 +907,7 @@ No authorization required
 
 ## glossaryControllerList
 
-> GlossaryListResponseDto glossaryControllerList(query, entityType, kind, schemeId, schemeKey, status, steward, take, skip)
+> GlossaryListResponseDto glossaryControllerList(query, entityType, kind, modelKind, schemeId, schemeKey, status, steward, take, skip)
 
 List glossary terms
 
@@ -926,6 +931,8 @@ async function example() {
     entityType: entityType_example,
     // 'CONCEPT' | 'ENTITY' (optional)
     kind: kind_example,
+    // 'OBJECT' | 'VALUE' | 'WORD' | Business objects, value types, or concepts that are neither (`WORD`). (optional)
+    modelKind: modelKind_example,
     // string | Scheme id, or \"none\" for terms without a scheme. (optional)
     schemeId: schemeId_example,
     // string (optional)
@@ -960,6 +967,7 @@ example().catch(console.error);
 | **query** | `string` | Free-text filter over term, key, aliases, codes, definition and notes. | [Optional] [Defaults to `undefined`] |
 | **entityType** | `PERSON`, `ORGANIZATION`, `LOCATION`, `REFERENCE`, `TERM`, `OTHER` |  | [Optional] [Defaults to `undefined`] [Enum: PERSON, ORGANIZATION, LOCATION, REFERENCE, TERM, OTHER] |
 | **kind** | `CONCEPT`, `ENTITY` |  | [Optional] [Defaults to `undefined`] [Enum: CONCEPT, ENTITY] |
+| **modelKind** | `OBJECT`, `VALUE`, `WORD` | Business objects, value types, or concepts that are neither (&#x60;WORD&#x60;). | [Optional] [Defaults to `undefined`] [Enum: OBJECT, VALUE, WORD] |
 | **schemeId** | `string` | Scheme id, or \&quot;none\&quot; for terms without a scheme. | [Optional] [Defaults to `undefined`] |
 | **schemeKey** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **status** | `string` | Comma-separated statuses (DRAFT, APPROVED, DEPRECATED). | [Optional] [Defaults to `undefined`] |
@@ -1648,6 +1656,343 @@ example().catch(console.error);
 ### Return type
 
 [**UpsertGlossaryTermResponseDto**](UpsertGlossaryTermResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## glossaryModelControllerCreate
+
+> GlossaryPropertyDto glossaryModelControllerCreate(idOrKey, createGlossaryPropertyDto)
+
+Add a property to a business object
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GlossaryApi,
+} from '@workspace/api-client';
+import type { GlossaryModelControllerCreateRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new GlossaryApi();
+
+  const body = {
+    // string
+    idOrKey: idOrKey_example,
+    // CreateGlossaryPropertyDto
+    createGlossaryPropertyDto: ...,
+  } satisfies GlossaryModelControllerCreateRequest;
+
+  try {
+    const data = await api.glossaryModelControllerCreate(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **idOrKey** | `string` |  | [Defaults to `undefined`] |
+| **createGlossaryPropertyDto** | [CreateGlossaryPropertyDto](CreateGlossaryPropertyDto.md) |  | |
+
+### Return type
+
+[**GlossaryPropertyDto**](GlossaryPropertyDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## glossaryModelControllerOverview
+
+> GlossaryModelDto glossaryModelControllerOverview(scheme)
+
+Business objects with their properties, and value types
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GlossaryApi,
+} from '@workspace/api-client';
+import type { GlossaryModelControllerOverviewRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new GlossaryApi();
+
+  const body = {
+    // string | Id or key of a scheme; all without. (optional)
+    scheme: scheme_example,
+  } satisfies GlossaryModelControllerOverviewRequest;
+
+  try {
+    const data = await api.glossaryModelControllerOverview(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **scheme** | `string` | Id or key of a scheme; all without. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**GlossaryModelDto**](GlossaryModelDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## glossaryModelControllerProperties
+
+> TermPropertiesDto glossaryModelControllerProperties(idOrKey)
+
+Properties of a business object, with the inherited ones marked
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GlossaryApi,
+} from '@workspace/api-client';
+import type { GlossaryModelControllerPropertiesRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new GlossaryApi();
+
+  const body = {
+    // string
+    idOrKey: idOrKey_example,
+  } satisfies GlossaryModelControllerPropertiesRequest;
+
+  try {
+    const data = await api.glossaryModelControllerProperties(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **idOrKey** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**TermPropertiesDto**](TermPropertiesDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## glossaryModelControllerRemove
+
+> DeleteGlossaryTermResponseDto glossaryModelControllerRemove(idOrKey, propertyId)
+
+Remove a property
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GlossaryApi,
+} from '@workspace/api-client';
+import type { GlossaryModelControllerRemoveRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new GlossaryApi();
+
+  const body = {
+    // string
+    idOrKey: idOrKey_example,
+    // string
+    propertyId: propertyId_example,
+  } satisfies GlossaryModelControllerRemoveRequest;
+
+  try {
+    const data = await api.glossaryModelControllerRemove(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **idOrKey** | `string` |  | [Defaults to `undefined`] |
+| **propertyId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**DeleteGlossaryTermResponseDto**](DeleteGlossaryTermResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## glossaryModelControllerUpdate
+
+> GlossaryPropertyDto glossaryModelControllerUpdate(idOrKey, propertyId, updateGlossaryPropertyDto)
+
+Change a property
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GlossaryApi,
+} from '@workspace/api-client';
+import type { GlossaryModelControllerUpdateRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new GlossaryApi();
+
+  const body = {
+    // string
+    idOrKey: idOrKey_example,
+    // string
+    propertyId: propertyId_example,
+    // UpdateGlossaryPropertyDto
+    updateGlossaryPropertyDto: ...,
+  } satisfies GlossaryModelControllerUpdateRequest;
+
+  try {
+    const data = await api.glossaryModelControllerUpdate(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **idOrKey** | `string` |  | [Defaults to `undefined`] |
+| **propertyId** | `string` |  | [Defaults to `undefined`] |
+| **updateGlossaryPropertyDto** | [UpdateGlossaryPropertyDto](UpdateGlossaryPropertyDto.md) |  | |
+
+### Return type
+
+[**GlossaryPropertyDto**](GlossaryPropertyDto.md)
 
 ### Authorization
 

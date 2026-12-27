@@ -31,6 +31,12 @@ export interface QueryRunErrorDto {
      * @memberof QueryRunErrorDto
      */
     message: string;
+    /**
+     * For a refused question about metrics: the `metric`, `column` or `table` it is about, as far as you may see it.
+     * @type {{ [key: string]: any; }}
+     * @memberof QueryRunErrorDto
+     */
+    details?: { [key: string]: any; };
 }
 
 /**
@@ -54,6 +60,7 @@ export function QueryRunErrorDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         
         'code': json['code'],
         'message': json['message'],
+        'details': json['details'] == null ? undefined : json['details'],
     };
 }
 
@@ -70,6 +77,7 @@ export function QueryRunErrorDtoToJSONTyped(value?: QueryRunErrorDto | null, ign
         
         'code': value['code'],
         'message': value['message'],
+        'details': value['details'],
     };
 }
 

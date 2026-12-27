@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { GlossaryService } from '../glossary/glossary.service';
+import { GlossaryModelService } from '../glossary/glossary-model.service';
 import { GlossaryRelationsService } from '../glossary/glossary-relations.service';
 import { GlossaryImportExportService } from '../glossary/glossary-import-export.service';
 import { BindingsService } from './bindings/bindings.service';
@@ -104,10 +105,12 @@ describeDb('semantic layer (integration)', () => {
     meaning = new MeaningService(db, bindings, relations, scheduler);
     vocabulary = new VocabularyService(db);
     suggestions = new SemanticSuggestionsService(db, vocabulary);
+    const models = new GlossaryModelService(db, glossary, relations);
     proposals = new GlossaryProposalsService(
       db,
       glossary,
       relations,
+      models,
       bindings,
       suggestions,
       scheduler,
@@ -117,6 +120,7 @@ describeDb('semantic layer (integration)', () => {
       db,
       queue as never,
       cls as never,
+      models,
     );
     packs = new GlossaryPacksService(db, transfer, bindings);
     layer = new SemanticBoardLayerService(db, meaning);

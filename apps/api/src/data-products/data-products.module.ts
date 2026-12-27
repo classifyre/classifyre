@@ -13,11 +13,25 @@ import { EmbeddingModule } from '../embedding/embedding.module';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { DataProductsService } from './data-products.service';
 import { DataProductsWorker } from './data-products.worker';
+import {
+  HeldObjectsController,
+  ProductSemanticsController,
+} from './product-semantics.controller';
+import { ProductSemanticsService } from './product-semantics.service';
+import { ProductExportService } from './product-export.service';
+import { OssieApiController } from './ossie-api.controller';
+import { OssieApiService } from './ossie-api.service';
+import { ProductImportService } from './product-import.service';
 import { WorkflowPortsService } from './workflow-ports.service';
 
 @Module({
   imports: [DataQueryModule, GovernanceModule, GlossaryModule, EmbeddingModule],
-  controllers: [DataProductsController],
+  controllers: [
+    HeldObjectsController,
+    DataProductsController,
+    ProductSemanticsController,
+    OssieApiController,
+  ],
   providers: [
     PrismaService,
     DataProductConsentsService,
@@ -26,12 +40,22 @@ import { WorkflowPortsService } from './workflow-ports.service';
     DataProductsWorker,
     WorkflowPortsService,
     InputSuggestionsService,
+    ProductSemanticsService,
+    ProductExportService,
+    ProductImportService,
+    OssieApiService,
     // Leaf services, re-provided as EmbeddingModule does: importing AppModule
     // here would be a cycle.
     AiClientService,
     AiProviderConfigService,
     MaskedConfigCryptoService,
   ],
-  exports: [DataProductsService, DataProductsWorker, InputSuggestionsService],
+  exports: [
+    DataProductsService,
+    DataProductsWorker,
+    InputSuggestionsService,
+    ProductSemanticsService,
+    ProductExportService,
+  ],
 })
 export class DataProductsModule {}

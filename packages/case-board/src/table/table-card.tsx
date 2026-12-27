@@ -9,6 +9,8 @@ import { colHandleId, SCHEMA_TABLE_WIDTH } from "./geometry";
 /** One column as a table card draws it. */
 export interface TableCardColumn {
   name: string;
+  /** Shown instead of the name, which stays as the hover text. */
+  label?: string;
   /** The type the scan recorded; "" or absent when the format has none. */
   type?: string | null;
   isPrimaryKey?: boolean | null;
@@ -295,7 +297,7 @@ function TableCardInner<C extends TableCardColumn>(props: TableCardProps<C>) {
                     )}
                     title={col.name}
                   >
-                    {col.name}
+                    {col.label ?? col.name}
                   </span>
                   {columnBadges?.(col)}
                   {typeDisplay && (

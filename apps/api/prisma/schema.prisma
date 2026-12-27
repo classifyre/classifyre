@@ -159,6 +159,10 @@ model QueryRun {
   /// `[{ table, anyOf: [[{ column, op, values }]] }]`: the row filters of the
   /// tables the SQL names, as they were when it ran (DQ §5.10).
   rowFilters        Json?          @map("row_filters")
+  /// For a question about metrics (docs/prd/semantic_layer/02 §5):
+  /// `{ dataProductId, version, question, columns, notes }`. `sql` holds the
+  /// question as a comment until the worker has compiled it.
+  metricQuery       Json?          @map("metric_query") @db.JsonB
   startedAt         DateTime?      @map("started_at")
   finishedAt        DateTime?      @map("finished_at")
   createdAt         DateTime       @default(now()) @map("created_at")
@@ -290,15 +294,15 @@ model AssistantChat {
 /// The SQL limits of this workspace (grants decide who may query; R8).
 /// One row (`id = 'default'`).
 model DataQuerySettings {
-  id             String   @id @default("default")
-  maxRows        Int      @default(10000) @map("max_rows")
-  timeoutSeconds Int      @default(120) @map("timeout_seconds")
+  id              String   @id @default("default")
+  maxRows         Int      @default(10000) @map("max_rows")
+  timeoutSeconds  Int      @default(120) @map("timeout_seconds")
   /// Rows an export (Excel, CSV, Parquet) may hold; Excel stops at 1,048,575.
-  exportMaxRows  Int      @default(1000000) @map("export_max_rows")
+  exportMaxRows   Int      @default(1000000) @map("export_max_rows")
   /// Rows one read of a workflow may deliver; null: as many as an export.
-  workflowMaxRows Int?    @map("workflow_max_rows")
-  updatedBy      String?  @map("updated_by")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  workflowMaxRows Int?     @map("workflow_max_rows")
+  updatedBy       String?  @map("updated_by")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@map("data_query_settings")
 }
@@ -376,42 +380,42 @@ model WorkflowVersion {
 }
 
 model WorkflowRun {
-  id           String            @id @default(uuid())
-  workflowId   String            @map("workflow_id")
-  kind         WorkflowRunKind   @default(RUN)
-  status       WorkflowRunStatus @default(PENDING)
-  revision     Int
+  id              String            @id @default(uuid())
+  workflowId      String            @map("workflow_id")
+  kind            WorkflowRunKind   @default(RUN)
+  status          WorkflowRunStatus @default(PENDING)
+  revision        Int
   /// The code, inputs, outputs, packages and variables as they ran; no secrets.
-  snapshot     Json
-  targetCellId String?           @map("target_cell_id")
+  snapshot        Json
+  targetCellId    String?           @map("target_cell_id")
   /// Whose rights it ran with (`user:<sub>`).
-  runAs        String            @map("run_as")
-  triggeredBy  String?           @map("triggered_by")
+  runAs           String            @map("run_as")
+  triggeredBy     String?           @map("triggered_by")
   /// sha256 of the token the job reads and stages with; cleared when it ends.
-  tokenHash    String?           @map("token_hash")
+  tokenHash       String?           @map("token_hash")
   /// `[{ queryRunId, rules: [{ assetId, columns, masks, rows }] }]`: what it
   /// read and the rules then in force, so a stricter rule closes the result.
-  reads        Json              @default("[]")
+  reads           Json              @default("[]")
   /// `[{ name, key, bytes, rowCount, columns, classes? }]`: staged results.
-  outputs      Json              @default("[]")
+  outputs         Json              @default("[]")
   /// Cell outputs, as a notebook execution returns them.
-  result       Json?
-  error        Json?
+  result          Json?
+  error           Json?
   /// The scan that checked the staged results.
-  runnerId     String?           @map("runner_id")
-  jobName      String?           @map("job_name")
-  jobNamespace String?           @map("job_namespace")
-  startedAt    DateTime?         @map("started_at")
-  finishedAt   DateTime?         @map("finished_at")
-  publishedAt  DateTime?         @map("published_at")
+  runnerId        String?           @map("runner_id")
+  jobName         String?           @map("job_name")
+  jobNamespace    String?           @map("job_namespace")
+  startedAt       DateTime?         @map("started_at")
+  finishedAt      DateTime?         @map("finished_at")
+  publishedAt     DateTime?         @map("published_at")
   /// When its copies of masked rows were deleted for good: after the last
   /// link for an upload stopped working.
-  copiesDeletedAt DateTime?      @map("copies_deleted_at")
+  copiesDeletedAt DateTime?         @map("copies_deleted_at")
   /// When its result files were deleted, as a version nobody reads any more.
-  filesDeletedAt  DateTime?      @map("files_deleted_at")
+  filesDeletedAt  DateTime?         @map("files_deleted_at")
   /// Where its files are, while it has any.
-  storagePlaceId  String?        @map("storage_place_id")
-  createdAt    DateTime          @default(now()) @map("created_at")
+  storagePlaceId  String?           @map("storage_place_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
 
   workflow     Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
   storagePlace StoragePlace? @relation(fields: [storagePlaceId], references: [id], onDelete: Restrict)
@@ -765,50 +769,56 @@ model DataAccessRequest {
 /// consumption package owned by a team, declaring Input Ports and exposing
 /// 1..N Output Ports under `products.<slug>.<port_name>`.
 model DataProduct {
-  id                   String    @id @default(uuid())
+  id                    String    @id @default(uuid())
   /// SQL-safe identifier: `products.<slug>.<port_name>`.
-  slug                 String    @unique
-  name                 String
-  description          String    @default("") @db.Text
-  intendedAudience     String    @default("") @map("intended_audience") @db.Text
-  slaMetadata          Json      @default("{}") @map("sla_metadata") @db.JsonB
-  ownerUserRef         String    @map("owner_user_ref")
-  stewardUserRefs      String[]  @default([]) @map("steward_user_refs")
+  slug                  String    @unique
+  name                  String
+  description           String    @default("") @db.Text
+  intendedAudience      String    @default("") @map("intended_audience") @db.Text
+  slaMetadata           Json      @default("{}") @map("sla_metadata") @db.JsonB
+  ownerUserRef          String    @map("owner_user_ref")
+  stewardUserRefs       String[]  @default([]) @map("steward_user_refs")
   /// The team that builds it; null while it is only proposed.
-  owningGroupId        String?   @map("owning_group_id")
+  owningGroupId         String?   @map("owning_group_id")
   /// `proposed` | `draft` | `active` | `deprecated` | `retired`
-  lifecycleStatus      String    @default("draft") @map("lifecycle_status")
+  lifecycleStatus       String    @default("draft") @map("lifecycle_status")
   /// `none` | `promoted` | `certified`
-  badge                String    @default("none")
-  promotedAt           DateTime? @map("promoted_at")
-  promotedBy           String?   @map("promoted_by")
-  certifiedAt          DateTime? @map("certified_at")
-  certifiedBy          String?   @map("certified_by")
-  currentVersion       String    @default("1.0.0") @map("current_version")
+  badge                 String    @default("none")
+  promotedAt            DateTime? @map("promoted_at")
+  promotedBy            String?   @map("promoted_by")
+  certifiedAt           DateTime? @map("certified_at")
+  certifiedBy           String?   @map("certified_by")
+  currentVersion        String    @default("1.0.0") @map("current_version")
   /// Computed rollup: `healthy` | `degraded` | `blocked` | `unavailable` | `retired`
-  healthStatus         String    @default("healthy") @map("health_status")
-  healthSummary        Json      @default("{}") @map("health_summary") @db.JsonB
-  sqlGatewayOpen       Boolean   @default(false) @map("sql_gateway_open")
-  tags                 String[]  @default([])
+  healthStatus          String    @default("healthy") @map("health_status")
+  healthSummary         Json      @default("{}") @map("health_summary") @db.JsonB
+  sqlGatewayOpen        Boolean   @default(false) @map("sql_gateway_open")
+  tags                  String[]  @default([])
   /// Guidance for people and AI agents (ODPS `context`).
-  context              Json      @default("{}") @db.JsonB
+  context               Json      @default("{}") @db.JsonB
   /// Deprecated products: when they retire, and what to use instead.
-  sunsetAt             DateTime? @map("sunset_at")
-  replacementProductId String?   @map("replacement_product_id")
-  deprecationNote      String?   @map("deprecation_note") @db.Text
-  sunsetRemindedAt     DateTime? @map("sunset_reminded_at")
+  sunsetAt              DateTime? @map("sunset_at")
+  replacementProductId  String?   @map("replacement_product_id")
+  deprecationNote       String?   @map("deprecation_note") @db.Text
+  sunsetRemindedAt      DateTime? @map("sunset_reminded_at")
   /// How its ports are built: `live_sql` (Classifyre runs the SQL on every
   /// read), `external` (each port reads one table that a pipeline outside
   /// Classifyre builds) or `workflow` (one table a workflow builds). Set when
   /// it is created; ports never mix them.
-  buildKind            String    @default("live_sql") @map("build_kind")
+  buildKind             String    @default("live_sql") @map("build_kind")
+  /// Metrics, keys and links as readers get them (`ProductSemantics`).
+  semantics             Json      @default("{}") @db.JsonB
+  /// Unpublished work on them, and its last check (`SemanticsDraft`).
+  semanticsDraft        Json?     @map("semantics_draft") @db.JsonB
+  /// Rises with every draft save: a stale save is refused.
+  semanticsDraftVersion Int       @default(0) @map("semantics_draft_version")
   /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
-  certificationState   String?   @map("certification_state")
-  certificationReason  String?   @map("certification_reason") @db.Text
-  createdBy            String?   @map("created_by")
-  createdAt            DateTime  @default(now()) @map("created_at")
-  updatedBy            String?   @map("updated_by")
-  updatedAt            DateTime  @updatedAt @map("updated_at")
+  certificationState    String?   @map("certification_state")
+  certificationReason   String?   @map("certification_reason") @db.Text
+  createdBy             String?   @map("created_by")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedBy             String?   @map("updated_by")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
 
   outputPorts    DataProductOutputPort[]
   inputPorts     DataProductInputPort[]
@@ -1009,21 +1019,23 @@ model DataProductInputConsent {
 }
 
 model DataProductVersion {
-  id            String    @id @default(uuid())
-  dataProductId String    @map("data_product_id")
-  version       String
+  id                String    @id @default(uuid())
+  dataProductId     String    @map("data_product_id")
+  version           String
   /// `served` | `retired`. The main version is the product's `currentVersion`.
-  status        String    @default("served")
+  status            String    @default("served")
   /// Since when, and until when, the ports themselves served this version the
   /// last time; both null for one that only had its own address.
-  mainSince     DateTime? @map("main_since")
-  mainUntil     DateTime? @map("main_until")
-  changeSummary String    @default("") @map("change_summary") @db.Text
+  mainSince         DateTime? @map("main_since")
+  mainUntil         DateTime? @map("main_until")
+  changeSummary     String    @default("") @map("change_summary") @db.Text
   /// Every port as it was, SQL included (`VersionPort[]`, product-versions.ts).
-  portsSnapshot Json      @map("ports_snapshot") @db.JsonB
-  odpsManifest  Json      @default("{}") @map("odps_manifest") @db.JsonB
-  publishedBy   String?   @map("published_by")
-  publishedAt   DateTime  @default(now()) @map("published_at")
+  portsSnapshot     Json      @map("ports_snapshot") @db.JsonB
+  /// The metrics as they were (`ProductSemantics`).
+  semanticsSnapshot Json      @default("{}") @map("semantics_snapshot") @db.JsonB
+  odpsManifest      Json      @default("{}") @map("odps_manifest") @db.JsonB
+  publishedBy       String?   @map("published_by")
+  publishedAt       DateTime  @default(now()) @map("published_at")
 
   dataProduct DataProduct             @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   /// The copies that keep it readable at its own address.
@@ -3588,6 +3600,30 @@ enum GlossaryRelationType {
   CUSTOM
 }
 
+// What a concept can be beside a word (docs/prd/semantic_layer/03 §1).
+enum GlossaryModelKind {
+  // A kind of thing with properties: Customer, Order line.
+  OBJECT
+  // What a property holds: Customer number, Region.
+  VALUE
+}
+
+enum GlossaryBaseType {
+  TEXT
+  INTEGER
+  NUMBER
+  DECIMAL
+  BOOLEAN
+  DATE
+  DATETIME
+}
+
+enum GlossaryMultiplicity {
+  ONE
+  ONE_UNIQUE
+  MANY
+}
+
 model GlossaryTerm {
   id                String                    @id @default(uuid())
   // Canonical name. Unique per scheme for CONCEPTs only, case-insensitively,
@@ -3634,6 +3670,14 @@ model GlossaryTerm {
   sourceIri     String?          @map("source_iri")
   packKey       String?          @map("pack_key")
 
+  // ── Business objects (docs/prd/semantic_layer/03). Concepts only. ──
+  // Partial index (raw SQL): glossary_terms_model_kind_idx, WHERE NOT NULL.
+  modelKind   GlossaryModelKind? @map("model_kind")
+  // The plain type of a VALUE; null when its broader value type has it.
+  valueBase   GlossaryBaseType?  @map("value_base")
+  // Parts of an imported file: kept, shown and exported again, never run (B7).
+  modelExtras Json?              @map("model_extras") @db.JsonB
+
   // ── Entities (G5). Only ENTITY-kind terms use these. ──
   // URN of the record that *is* this entity (a register entry, a customer
   // master row). A source that declares an entity upserts it by this URN.
@@ -3658,6 +3702,8 @@ model GlossaryTerm {
   replaces      GlossaryTerm[]       @relation("GlossaryTermReplacedBy")
   relationsFrom GlossaryRelation[]   @relation("GlossaryRelationFrom")
   relationsTo   GlossaryRelation[]   @relation("GlossaryRelationTo")
+  properties    GlossaryProperty[]   @relation("GlossaryPropertyObject")
+  heldBy        GlossaryProperty[]   @relation("GlossaryPropertyValue")
   bindings      GlossaryBinding[]
   assetTerms    AssetTerm[]
   suggestions   SemanticSuggestion[]
@@ -3808,6 +3854,40 @@ model GlossaryRelation {
   @@index([toTermId, type])
   @@index([status])
   @@map("glossary_relations")
+}
+
+// What is known about a business object (docs/prd/semantic_layer/03 §2). Holds
+// a term or a plain type, exactly one of them (a check constraint). `name` is
+// unique per object ignoring case: glossary_properties_object_name_key (raw SQL).
+model GlossaryProperty {
+  id           String               @id @default(uuid())
+  objectTermId String               @map("object_term_id")
+  name         String
+  label        String
+  description  String?              @db.Text
+  valueTermId  String?              @map("value_term_id")
+  baseType     GlossaryBaseType?    @map("base_type")
+  // "{object} belongs to {value}"; null reads as "{object} has {value}".
+  reading      String?
+  multiplicity GlossaryMultiplicity @default(ONE)
+  identifies   Boolean              @default(false)
+  required     Boolean              @default(false)
+  status       GlossaryStatus       @default(DRAFT)
+  origin       GlossaryOrigin       @default(OPERATOR)
+  approvedBy   String?              @map("approved_by")
+  approvedAt   DateTime?            @map("approved_at")
+  createdBy    String?              @map("created_by")
+  sourceIri    String?              @map("source_iri")
+  extras       Json?                @db.JsonB
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  object    GlossaryTerm  @relation("GlossaryPropertyObject", fields: [objectTermId], references: [id], onDelete: Cascade)
+  valueTerm GlossaryTerm? @relation("GlossaryPropertyValue", fields: [valueTermId], references: [id], onDelete: NoAction)
+
+  @@index([valueTermId])
+  @@index([status])
+  @@map("glossary_properties")
 }
 
 // Every change to a term, scheme, relation or binding (SL1 R11). Small,

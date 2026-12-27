@@ -6,10 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CalendarClock,
-  Check,
-  Copy,
-  Download,
-  FileArchive,
   FileCode2,
   KeyRound,
   Pencil,
@@ -21,22 +17,8 @@ import { toast } from "sonner";
 import {
   Alert,
   AlertDescription,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Skeleton,
   Tabs,
   TabsContent,
@@ -71,16 +53,14 @@ import {
 } from "@/lib/data-product-paths";
 import {
   apiErrorMessage,
-  downloadDataProductBundle,
-  exportDataProductOdps,
   removeOutputPort,
   useDataProduct,
-  type DataProductDto,
   type DataProductOutputPortDto,
 } from "@/lib/data-products";
 import { inputsOfPort } from "@/lib/product-canvas-layout";
 import { changedPorts } from "@/lib/product-versions";
 import { CertificationCard } from "./certification-card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import {
   DataProductBadgePill,
   DataProductBuildKindBadge,
@@ -88,6 +68,9 @@ import {
   DataProductLifecycleBadge,
 } from "./data-product-badges";
 import { ClaimProductButton } from "./claim-product-dialog";
+import { MetricsCard } from "./metrics/metrics-card";
+import { MetricsTab } from "./metrics/metrics-tab";
+import { UnpublishedMetrics } from "./metrics/unpublished-metrics";
 import { MoveProductButton } from "./move-product-dialog";
 import { LifecycleDialog } from "./lifecycle-dialog";
 import { OutputPortInputsCard } from "./output-port-cards";
@@ -97,8 +80,10 @@ import { ProductAccessTab } from "./product-access-tab";
 import { ProductActivityTab } from "./product-activity-tab";
 import { ProductCanvas } from "./product-canvas";
 import { ProductVersionsTab } from "./product-versions-tab";
+import { StandardFilesDialog } from "./standard-files-dialog";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
+import { NoteWithActions } from "./version-parts";
 import { ProductWorkflows } from "./workflow-port";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 import { FollowButton } from "@/components/notifications/follow-button";
@@ -455,38 +440,41 @@ export function DataProductDetail({ id }: { id: string }) {
         )}
 
       {unpublished.length > 0 && page.tab !== "versions" && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border-2 border-border bg-muted/40 px-4 py-2.5 text-sm"
-          data-testid="dp-unpublished"
+        <NoteWithActions
+          testId="dp-unpublished"
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => go({ tab: "versions", version: DRAFT_VERSION })}
+              >
+                {t("dataProducts.versions.seeChanges")}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => setVersionOpen(true)}
+                data-testid="dp-unpublished-publish"
+              >
+                {t("dataProducts.versions.publishButton")}
+              </Button>
+            </>
+          }
         >
-          <p className="min-w-0">
-            {t(
-              served
-                ? "dataProducts.versions.unpublishedNote"
-                : "dataProducts.versions.readyNote",
-              {
-                ports: unpublished.map((one) => one.portName).join(", "),
-                version: product.currentVersion,
-              },
-            )}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => go({ tab: "versions", version: DRAFT_VERSION })}
-            >
-              {t("dataProducts.versions.seeChanges")}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => setVersionOpen(true)}
-              data-testid="dp-unpublished-publish"
-            >
-              {t("dataProducts.versions.publishButton")}
-            </Button>
-          </div>
-        </div>
+          {t(
+            served
+              ? "dataProducts.versions.unpublishedNote"
+              : "dataProducts.versions.readyNote",
+            {
+              ports: unpublished.map((one) => one.portName).join(", "),
+              version: product.currentVersion,
+            },
+          )}
+        </NoteWithActions>
+      )}
+
+      {product.unpublishedMetrics.length > 0 && (
+        <UnpublishedMetrics product={product} onChanged={reload} />
       )}
 
       <Tabs
@@ -499,6 +487,9 @@ export function DataProductDetail({ id }: { id: string }) {
           </TabsTrigger>
           <TabsTrigger value="ports" data-testid="dp-tab-ports">
             {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
+          </TabsTrigger>
+          <TabsTrigger value="metrics" data-testid="dp-tab-metrics">
+            {t("dataProducts.tabs.metrics")} ({product.metricCount})
           </TabsTrigger>
           {signedIn && (
             <TabsTrigger value="access" data-testid="dp-tab-access">
@@ -530,6 +521,14 @@ export function DataProductDetail({ id }: { id: string }) {
             <ProductCanvas product={product} onOpenPort={openPort} />
           )}
           <ProductWorkflows ports={product.outputPorts} />
+          {product.metricCount > 0 && (
+            <MetricsCard
+              product={product}
+              onOpen={(metric) =>
+                go({ tab: "metrics", metric, metricsView: "list" })
+              }
+            />
+          )}
 
           <div className="grid gap-4 lg:grid-cols-3">
             <PanelCard
@@ -725,6 +724,25 @@ export function DataProductDetail({ id }: { id: string }) {
           )}
         </TabsContent>
 
+        <TabsContent value="metrics" className="mt-4">
+          <MetricsTab
+            product={product}
+            openMetric={page.metric}
+            onOpenMetric={(metric) => go({ metric })}
+            view={page.metricsView}
+            onOpenView={(metricsView) => go({ metricsView, metric: null })}
+            ask={page.ask}
+            onAsk={(ask) => go({ metricsView: "try", ask, metric: null })}
+            onOpenPorts={() => go({ tab: "ports" })}
+            onRequestAccess={
+              signedIn && !product.canQuery
+                ? () => setRequestOpen(true)
+                : undefined
+            }
+            onChanged={reload}
+          />
+        </TabsContent>
+
         {signedIn && (
           <TabsContent value="access" className="mt-4">
             <ProductAccessTab
@@ -781,7 +799,7 @@ export function DataProductDetail({ id }: { id: string }) {
         testId="dp-remove-port-confirm"
       />
 
-      <OdpsExportDialog
+      <StandardFilesDialog
         product={product}
         open={odpsOpen}
         onOpenChange={setOdpsOpen}
@@ -794,137 +812,5 @@ export function DataProductDetail({ id }: { id: string }) {
         onPublished={setData}
       />
     </div>
-  );
-}
-
-/** Asks before something other people would notice. */
-function ConfirmDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  action,
-  onConfirm,
-  testId,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  action: string;
-  onConfirm: () => void;
-  testId: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} data-testid={testId}>
-            {action}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
-function OdpsExportDialog({
-  product,
-  open,
-  onOpenChange,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const [yaml, setYaml] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setLoading(true);
-    exportDataProductOdps(product.id)
-      .then((res) => setYaml(res.yaml))
-      .catch(async (err) => toast.error(await apiErrorMessage(err)))
-      .finally(() => setLoading(false));
-  }, [open, product.id]);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(yaml);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
-  const handleDownload = () => {
-    const blob = new Blob([yaml], { type: "application/x-yaml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${product.slug}.odps.yaml`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-3xl"
-        data-testid="dp-odps-export-dialog"
-      >
-        <DialogHeader>
-          <DialogTitle>
-            {t("dataProducts.odps.exportTitle", { name: product.name })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.odps.exportDesc")}
-          </DialogDescription>
-        </DialogHeader>
-        {loading ? (
-          <Skeleton className="h-64 w-full" />
-        ) : (
-          <pre className="max-h-[min(420px,50dvh)] min-w-0 overflow-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
-            {yaml}
-          </pre>
-        )}
-        <DialogFooter className="sm:flex-wrap">
-          <Button
-            variant="outline"
-            onClick={() => void handleCopy()}
-            disabled={!yaml}
-          >
-            {copied ? (
-              <Check className="mr-1.5 size-4" />
-            ) : (
-              <Copy className="mr-1.5 size-4" />
-            )}
-            {t(copied ? "dataProducts.odps.copied" : "dataProducts.odps.copy")}
-          </Button>
-          <Button variant="outline" onClick={handleDownload} disabled={!yaml}>
-            <Download className="mr-1.5 size-4" />
-            {product.slug}.odps.yaml
-          </Button>
-          <Button
-            onClick={() =>
-              void downloadDataProductBundle(product).catch(async (err) =>
-                toast.error(await apiErrorMessage(err)),
-              )
-            }
-            disabled={!yaml}
-            data-testid="dp-download-bundle"
-          >
-            <FileArchive className="mr-1.5 size-4" />
-            {t("dataProducts.odps.bundle")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

@@ -1,7 +1,7 @@
 ---
 title: "Open Standards: ODPS & ODCS"
 sidebar_label: Open Standards (ODPS & ODCS)
-description: Export and dry-run import Bitol ODPS v1.1.0 Data Product manifests and linked ODCS v3.2.0 Output Port contracts, validate against official JSON Schemas, and automate via REST API and all 13 MCP tools.
+description: Export and dry-run import Bitol ODPS v1.1.0 Data Product manifests and linked ODCS v3.2.0 Output Port contracts, validate against official JSON Schemas, and automate via REST API and MCP tools.
 keywords:
   - ODPS v1.1.0
   - ODCS v3.2.0
@@ -24,6 +24,8 @@ Classifyre exports and validates every **Data Product** using two **Linux Founda
 
 - **ODPS v1.1.0 (`product.odps.yaml`):** Describes the Data Product itself—identity, domains, lifecycle and deprecation state, owner/stewards, support channel, Input Ports, Output Ports, AI context instructions and constraints, management ports, and Classifyre extensions.
 - **ODCS v3.2.0 (`contracts/<port>.odcs.yaml`):** Describes each published Output Port's technical contract—PostgreSQL SQL Gateway connection server, `physicalType` (`view` for Live query, `table` for External), column schema, classifications, mask policies, quality rules, and SLAs. Each `outputPorts[]` entry in ODPS links to its ODCS contract via `contractId`.
+
+The metrics of a Data Product travel in a third open format: see [Metrics and business objects as files](/semantic-layer/ossie-files-and-api/).
 
 Every export is checked against the official Bitol JSON Schemas (`odps-v1.1.0.schema.json` and `odcs-v3.2.0.schema.json`).
 
@@ -207,9 +209,9 @@ All workspace routes live under `/<workspace>/data-products`:
 
 ---
 
-## Complete MCP tool reference (13 tools)
+## Complete MCP tool reference (15 tools)
 
-Every AI assistant connected with your personal [MCP bearer token](/settings/mcp-server/) inherits **your exact roles, Reader group permissions, strict-floor masks, and agent consent guardrails**. Classifyre exposes **13** tools in the `Data Products` MCP group:
+Every AI assistant connected with your personal [MCP bearer token](/settings/mcp-server/) inherits **your exact roles, Reader group permissions, strict-floor masks, and agent consent guardrails**. Classifyre exposes **15** tools in the `Data Products` MCP group:
 
 | Tool | Mode | What it does |
 | --- | --- | --- |
@@ -220,9 +222,11 @@ Every AI assistant connected with your personal [MCP bearer token](/settings/mcp
 | `suggest_data_product_inputs` | Read | Find matching catalog tables and Data Products by words, semantic meaning, foreign keys, lineage, and shared keys |
 | `preview_data_product_port` | Read | Dry-run a Live query or External port without saving to inspect inputs, consent needs, and inherited masks |
 | `export_data_product_odps` | Read | Export the canonical Bitol **ODPS v1.1.0** YAML manifest |
+| `list_metrics` | Read | Find [metrics](/semantic-layer/metrics/) by meaning, with their unit and whether the caller gets a number |
 | `list_data_product_consent_requests` | Read | List pending consent requests (including `new_columns` and `owning_group_changed`) for tables you own or steward |
 | `create_data_product` | Write | Create (or omit `owningGroupId` to propose) a Data Product with an optional first Output Port |
 | `update_data_product` | Write | Update name, domains, glossary terms, description, intended audience, AI instructions, limits, and tags |
 | `add_data_product_output_port` | Write | Add a Live query or External Output Port to an existing Data Product |
+| `propose_metrics` | Write | Put metrics, keys and links into the draft; a person publishes them |
 | `request_data_product_access` | Write | Submit a group access request for read-only **Data reader** access on a Data Product |
 | `decide_data_product_consent` | Write | Approve (with optional `expiresAt` ≤ 2 years) or reject (reason required) a consent request; enforces all 6 hard guardrails when called by an Automated Agent |

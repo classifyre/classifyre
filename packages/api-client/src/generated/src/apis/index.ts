@@ -32,6 +32,7 @@ export { MaintenanceApi } from './MaintenanceApi';
 export { NamespacesApi } from './NamespacesApi';
 export { NotebooksApi } from './NotebooksApi';
 export { NotificationsApi } from './NotificationsApi';
+export { OssieApi } from './OssieApi';
 export { PlatformApi } from './PlatformApi';
 export { RunnersApi } from './RunnersApi';
 export { SQLConnectionsApi } from './SQLConnectionsApi';

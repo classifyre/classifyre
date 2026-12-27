@@ -31,6 +31,7 @@ import { PrismaClientManager } from './prisma/prisma-client-manager';
 import { InternalApiKeyService } from './internal-api-key.service';
 import compress from '@fastify/compress';
 import { constants as zlibConstants } from 'node:zlib';
+import { OSSIE_MEDIA_TYPE } from './standards/ossie';
 import { resolveHeapGuard, rssGuardBytes } from './utils/heap-guard';
 
 // No API-side ceiling on request bodies. The CLI posts whole assets in a single
@@ -93,6 +94,17 @@ async function bootstrap() {
     .addContentTypeParser(
       ['application/vnd.apache.arrow.stream', 'application/octet-stream'],
       { parseAs: 'buffer' },
+      (_request, body, done) => done(null, body),
+    );
+
+  // The media type of the Ossie REST API; its controller answers for a body
+  // that is no JSON, in the form that API asks for.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(
+      OSSIE_MEDIA_TYPE,
+      { parseAs: 'string' },
       (_request, body, done) => done(null, body),
     );
 

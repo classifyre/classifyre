@@ -1,4 +1,5 @@
 import {
+  metricPath,
   pathForPortAsset,
   portNamed,
   portPath,
@@ -21,7 +22,9 @@ describe("data product paths", () => {
   });
 
   it("keeps the view of the asset page where the product has it", () => {
-    expect(portPath(product, main)).toBe("/data-products/dp-1?tab=ports&port=main");
+    expect(portPath(product, main)).toBe(
+      "/data-products/dp-1?tab=ports&port=main",
+    );
     expect(pathForPortAsset(product, main, "governance")).toBe(
       "/data-products/dp-1?tab=ports&port=main&view=governance",
     );
@@ -42,12 +45,18 @@ describe("data product paths", () => {
       port: null,
       view: "overview",
       version: null,
+      metric: null,
+      metricsView: "list",
+      ask: null,
     });
     const state = {
       tab: "ports",
       port: "main",
       view: "definition",
       version: null,
+      metric: null,
+      metricsView: "list",
+      ask: null,
     } as const;
     const query = writeProductPage("keep=1", state);
     expect(query).toBe("keep=1&tab=ports&port=main&view=definition");
@@ -61,6 +70,24 @@ describe("data product paths", () => {
     ).toBe("keep=1&tab=versions&version=1.0.0");
     expect(versionPath(product, "1.0.0")).toBe(
       "/data-products/dp-1?tab=versions&version=1.0.0",
+    );
+  });
+
+  it("links to the metrics, one of them, and their tables", () => {
+    expect(metricPath(product)).toBe("/data-products/dp-1?tab=metrics");
+    const query = metricPath(product, "net_revenue").split("?")[1]!;
+    const state = readProductPage(query);
+    expect(state).toMatchObject({ tab: "metrics", metric: "net_revenue" });
+    expect(writeProductPage(query, state)).toBe(query);
+    const tables = { ...state, metric: null, metricsView: "tables" as const };
+    expect(writeProductPage(query, tables)).toBe("tab=metrics&view=tables");
+    expect(readProductPage("tab=metrics&view=tables").metricsView).toBe(
+      "tables",
+    );
+    // A port's view is not the metrics' view.
+    expect(readProductPage("tab=ports&view=tables").metricsView).toBe("list");
+    expect(writeProductPage(query, { ...tables, tab: "overview" })).toBe(
+      "tab=overview",
     );
   });
 

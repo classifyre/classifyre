@@ -80,6 +80,7 @@ describe('MCP tool capabilities', () => {
       'decide_data_product_consent',
       'deny_access_request',
       'mark_notification_read',
+      'propose_metrics',
       'request_data_product_access',
       'set_asset_owner',
       'update_asset_governance',

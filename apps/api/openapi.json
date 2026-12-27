@@ -15036,6 +15036,20 @@
             }
           },
           {
+            "name": "modelKind",
+            "required": false,
+            "in": "query",
+            "description": "Business objects, value types, or concepts that are neither (`WORD`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OBJECT",
+                "VALUE",
+                "WORD"
+              ]
+            }
+          },
+          {
             "name": "schemeId",
             "required": false,
             "in": "query",
@@ -15780,7 +15794,7 @@
             "description": ""
           }
         },
-        "summary": "Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.",
+        "summary": "Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.",
         "tags": [
           "glossary"
         ]
@@ -15844,7 +15858,7 @@
             "description": ""
           }
         },
-        "summary": "Export as CSV or SKOS JSON-LD",
+        "summary": "Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology",
         "tags": [
           "glossary"
         ]
@@ -15876,6 +15890,194 @@
           }
         },
         "summary": "Delete a glossary term (deletion is remembered)",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/model": {
+      "get": {
+        "operationId": "GlossaryModelController_overview",
+        "parameters": [
+          {
+            "name": "scheme",
+            "required": false,
+            "in": "query",
+            "description": "Id or key of a scheme; all without.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryModelDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Business objects with their properties, and value types",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/terms/{idOrKey}/properties": {
+      "get": {
+        "operationId": "GlossaryModelController_properties",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermPropertiesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Properties of a business object, with the inherited ones marked",
+        "tags": [
+          "glossary"
+        ]
+      },
+      "post": {
+        "operationId": "GlossaryModelController_create",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGlossaryPropertyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryPropertyDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a property to a business object",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/terms/{idOrKey}/properties/{propertyId}": {
+      "patch": {
+        "operationId": "GlossaryModelController_update",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGlossaryPropertyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryPropertyDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change a property",
+        "tags": [
+          "glossary"
+        ]
+      },
+      "delete": {
+        "operationId": "GlossaryModelController_remove",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteGlossaryTermResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a property",
         "tags": [
           "glossary"
         ]
@@ -18353,6 +18555,41 @@
         ]
       }
     },
+    "/data-products/held-objects": {
+      "get": {
+        "operationId": "HeldObjectsController_list",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "description": "Key of a business object; all of them without.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeldObjectDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which tables of Data Products hold which business object",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
     "/data-products": {
       "get": {
         "operationId": "DataProductsController_list",
@@ -19004,6 +19241,18 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "metrics",
+            "required": false,
+            "in": "query",
+            "description": "Removes the metrics and links this would break. Without it, such a version is refused (409 `METRICS_WOULD_BREAK`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "drop_broken"
+              ]
             }
           }
         ],
@@ -19834,9 +20083,605 @@
             }
           }
         },
-        "summary": "Download the ODPS document and the ODCS contract of every published port as a ZIP",
+        "summary": "Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP",
         "tags": [
           "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/ossie": {
+      "get": {
+        "operationId": "ProductSemanticsController_ossie",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "A version that is still served; the main one if left out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "0.1 is for tools that read nothing newer, and has the semantic model only.",
+            "schema": {
+              "default": "0.3",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OssieFormat"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieExportDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The metrics and business objects as Apache Ossie documents, without what you may not see",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/metrics": {
+      "get": {
+        "operationId": "ProductSemanticsController_metrics",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "A version that is still served; the main one if left out.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMetricsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The published metrics, what they can be split by, and which you can use",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/metrics/query": {
+      "post": {
+        "operationId": "ProductSemanticsController_query",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetricQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryRunDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask for metrics. Answers with a query run: poll it, then fetch its result",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/draft": {
+      "get": {
+        "operationId": "ProductSemanticsController_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The draft of the metrics, and its last check",
+        "tags": [
+          "data-products"
+        ]
+      },
+      "put": {
+        "operationId": "ProductSemanticsController_saveDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSemanticsDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save the draft of the metrics; readers keep what they have",
+        "tags": [
+          "data-products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductSemanticsController_discardDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftVersion",
+            "required": true,
+            "in": "query",
+            "description": "The draft you saw; another one gives 409.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Discard the draft of the metrics",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/proposal": {
+      "post": {
+        "operationId": "ProductSemanticsController_applyProposal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyMetricsProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put proposed metrics, keys and links into the draft",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/import": {
+      "post": {
+        "operationId": "ProductSemanticsController_importOssie",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OssieImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieImportReportDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read metrics, keys and links from Apache Ossie files: a report, and with `apply` the draft. Nothing is published, and no table or source is added.",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/check": {
+      "post": {
+        "operationId": "ProductSemanticsController_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SemanticsDraftVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check the draft with your rights: keys, links and one value per metric. Read the draft until `check.status` is no longer `running`",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/publish": {
+      "post": {
+        "operationId": "ProductSemanticsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishSemanticsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish the checked draft as a version",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/suggestions": {
+      "get": {
+        "operationId": "ProductSemanticsController_suggestions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsSuggestionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Keys, links and first metrics the catalog suggests",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/ossie/config": {
+      "get": {
+        "operationId": "OssieApiController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieServerConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What this Ossie API supports (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/models": {
+      "get": {
+        "operationId": "OssieApiController_list",
+        "parameters": [
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page_token",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name_contains",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieModelListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One model per Data Product with metrics you may see (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/models/{name}": {
+      "get": {
+        "operationId": "OssieApiController_model",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The model, without what you may not see.",
+            "content": {
+              "application/vnd.ossie+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The published metrics of a Data Product as an Ossie model (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/validate": {
+      "post": {
+        "operationId": "OssieApiController_validate",
+        "parameters": [
+          {
+            "name": "content-type",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The document, as JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieValidationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What is wrong with an Ossie model; nothing is stored (beta)",
+        "tags": [
+          "ossie"
         ]
       }
     },
@@ -43146,11 +43991,56 @@
           },
           "message": {
             "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "For a refused question about metrics: the `metric`, `column` or `table` it is about, as far as you may see it."
           }
         },
         "required": [
           "code",
           "message"
+        ]
+      },
+      "MetricRunDto": {
+        "type": "object",
+        "properties": {
+          "dataProductId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version of the Data Product it asked."
+          },
+          "question": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "What was asked: metrics, groupBy, filters, orderBy, limit."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "What each column of the answer is: `name`, `kind` (group or metric), `of` and, for a date, `grain`."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "What a reader has to know, by `code`: `row_filtered` (only the rows you may read were counted), `hashed_groups`."
+          }
+        },
+        "required": [
+          "dataProductId",
+          "version",
+          "question",
+          "columns",
+          "notes"
         ]
       },
       "QueryRunDto": {
@@ -43238,6 +44128,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/QueryRunErrorDto"
+              }
+            ]
+          },
+          "metricQuery": {
+            "nullable": true,
+            "description": "Set for a question about metrics. `sql` is a comment until the worker has written the SQL that ran.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricRunDto"
               }
             ]
           },
@@ -45489,6 +46389,26 @@
           "canAssignRoles"
         ]
       },
+      "GlossaryModelKind": {
+        "type": "string",
+        "enum": [
+          "OBJECT",
+          "VALUE"
+        ],
+        "description": "A business object, a value type, or null: a word."
+      },
+      "GlossaryBaseType": {
+        "type": "string",
+        "enum": [
+          "TEXT",
+          "INTEGER",
+          "NUMBER",
+          "DECIMAL",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME"
+        ]
+      },
       "GlossarySchemeRefDto": {
         "type": "object",
         "properties": {
@@ -45553,6 +46473,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -45710,6 +46647,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -45767,6 +46706,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -45943,6 +46899,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -45959,9 +46917,93 @@
           "deprecated"
         ]
       },
+      "GlossaryMultiplicity": {
+        "type": "string",
+        "enum": [
+          "ONE",
+          "ONE_UNIQUE",
+          "MANY"
+        ]
+      },
+      "NewGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
       "UpsertGlossaryTermDto": {
         "type": "object",
         "properties": {
+          "modelKind": {
+            "nullable": true,
+            "description": "Concepts only: `OBJECT` (a kind of thing with properties) or `VALUE` (what a property holds). null makes it a word again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "description": "The plain type of a value type; null when its broader value type has one.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "properties": {
+            "description": "Properties to add to a business object together with it. One that `identifies` is needed for approval.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewGlossaryPropertyDto"
+            }
+          },
           "id": {
             "type": "string",
             "description": "Existing row ID when editing or renaming"
@@ -46079,6 +47121,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46237,6 +47296,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -46274,6 +47335,15 @@
               "CONCEPT",
               "ENTITY"
             ]
+          },
+          "modelKind": {
+            "type": "string",
+            "enum": [
+              "OBJECT",
+              "VALUE",
+              "WORD"
+            ],
+            "description": "Business objects, value types, or concepts that are neither (`WORD`)."
           },
           "schemeId": {
             "type": "string"
@@ -46387,6 +47457,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46541,6 +47628,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -46690,8 +47779,10 @@
             "type": "string",
             "enum": [
               "csv",
-              "skos"
-            ]
+              "skos",
+              "ossie"
+            ],
+            "description": "`ossie`: business objects, always as drafts."
           },
           "content": {
             "type": "string",
@@ -46741,6 +47832,504 @@
           "deleted",
           "id"
         ]
+      },
+      "ModelTermRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme"
+        ]
+      },
+      "GlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "What files and agents call it: `ordered_by`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "nullable": true,
+            "description": "The business object or value type it holds; null when it holds a plain type.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelTermRefDto"
+              }
+            ]
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "description": "`{object} belongs to {value}`; null reads \"has\"."
+          },
+          "readsAs": {
+            "type": "string",
+            "example": "Customer belongs to Region"
+          },
+          "multiplicity": {
+            "description": "How many values one object has.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean",
+            "description": "It tells one object from another."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ],
+            "description": "`DRAFT` is a proposal that waits in the review queue."
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "OPERATOR",
+              "AGENT",
+              "PACK",
+              "IMPORT",
+              "SUGGESTION",
+              "CONNECTOR"
+            ]
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "nullable": true,
+            "description": "The object it belongs to, when that is another one: a broader object it is inherited from, or in `usedBy` the object that has it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelTermRefDto"
+              }
+            ]
+          },
+          "rules": {
+            "description": "Rules an imported file gives, as they are written there. They are kept and exported again, never run.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "description",
+          "valueTerm",
+          "baseType",
+          "reading",
+          "readsAs",
+          "multiplicity",
+          "identifies",
+          "required",
+          "status",
+          "origin",
+          "createdBy",
+          "from",
+          "rules"
+        ]
+      },
+      "ModelObjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "OPERATOR",
+              "AGENT",
+              "PACK",
+              "IMPORT",
+              "SUGGESTION",
+              "CONNECTOR"
+            ]
+          },
+          "identified": {
+            "type": "boolean"
+          },
+          "broader": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelTermRefDto"
+            }
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme",
+          "definition",
+          "origin",
+          "identified",
+          "broader",
+          "properties"
+        ]
+      },
+      "ModelValueTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "nullable": true
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme",
+          "definition",
+          "baseType"
+        ]
+      },
+      "GlossaryModelDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Business objects there are; `objects` has at most 1,000."
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelObjectDto"
+            }
+          },
+          "valueTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelValueTypeDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "objects",
+          "valueTypes"
+        ]
+      },
+      "TermPropertiesDto": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "$ref": "#/components/schemas/ModelTermRefDto"
+          },
+          "identified": {
+            "type": "boolean",
+            "description": "An approved property says what makes one of them that one. Needed for approval."
+          },
+          "baseType": {
+            "nullable": true,
+            "description": "Of a value type: its own plain type or that of a broader one.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "rules": {
+            "description": "Rules an imported file gives, as they are written there. They are kept and exported again, never run.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "description": "Its own first, then what it inherits (`from`).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          },
+          "usedBy": {
+            "description": "Properties of business objects that hold this term.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "term",
+          "identified",
+          "baseType",
+          "rules",
+          "properties",
+          "usedBy"
+        ]
+      },
+      "CreateGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "DRAFT"
+            ],
+            "default": "APPROVED",
+            "description": "`DRAFT` puts it into the review queue as a proposal."
+          },
+          "relationId": {
+            "type": "string",
+            "description": "An own verb from this object to another one that becomes the property; the relation is removed."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "UpdateGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
       },
       "DataConnectionScopeItemDto": {
         "type": "object",
@@ -47640,6 +49229,103 @@
             "description": "Why, for the requester."
           }
         }
+      },
+      "HeldPropertyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "column"
+        ]
+      },
+      "HeldInProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "HeldInTableDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "sqlName"
+        ]
+      },
+      "HeldObjectDto": {
+        "type": "object",
+        "properties": {
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "Customer"
+          },
+          "properties": {
+            "description": "Its properties and the columns they are in, as you see them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldPropertyDto"
+            }
+          },
+          "product": {
+            "$ref": "#/components/schemas/HeldInProductDto"
+          },
+          "table": {
+            "$ref": "#/components/schemas/HeldInTableDto"
+          }
+        },
+        "required": [
+          "termKey",
+          "term",
+          "properties",
+          "product",
+          "table"
+        ]
       },
       "DataProductGlossaryTermDto": {
         "type": "object",
@@ -48768,6 +50454,43 @@
           "proposals"
         ]
       },
+      "SemanticChangeDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "link",
+              "key",
+              "table",
+              "model"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "renamed",
+              "calculation",
+              "unit",
+              "text"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "change",
+          "name"
+        ]
+      },
       "DataProductSlaMetadataDto": {
         "type": "object",
         "properties": {
@@ -49552,6 +51275,13 @@
               "$ref": "#/components/schemas/DataProductVersionPortDto"
             }
           },
+          "metricChanges": {
+            "description": "What it changed about metrics, keys and links.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticChangeDto"
+            }
+          },
           "canServe": {
             "type": "boolean",
             "description": "Its SQL is known, so it can be made main or available again."
@@ -49596,6 +51326,7 @@
           "state",
           "changeSummary",
           "ports",
+          "metricChanges",
           "canServe",
           "mainSince",
           "mainUntil",
@@ -49776,6 +51507,17 @@
             "type": "string",
             "format": "date-time"
           },
+          "metricCount": {
+            "type": "number",
+            "description": "Metrics in the main version."
+          },
+          "unpublishedMetrics": {
+            "description": "Changes to metrics, keys and links that readers do not have yet; empty for everybody who may not edit.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticChangeDto"
+            }
+          },
           "intendedAudience": {
             "type": "string"
           },
@@ -49883,6 +51625,8 @@
           "certification",
           "createdAt",
           "updatedAt",
+          "metricCount",
+          "unpublishedMetrics",
           "intendedAudience",
           "slaMetadata",
           "context",
@@ -50795,6 +52539,13 @@
           },
           "changeSummary": {
             "type": "string"
+          },
+          "metrics": {
+            "type": "string",
+            "enum": [
+              "drop_broken"
+            ],
+            "description": "Removes the metrics and links this would break. Without it, such a version is refused (409 `METRICS_WOULD_BREAK`)."
           }
         }
       },
@@ -50844,6 +52595,40 @@
           "waitingFor"
         ]
       },
+      "BrokenMetricDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label"
+        ]
+      },
+      "BrokenLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "NextVersionDto": {
         "type": "object",
         "properties": {
@@ -50867,13 +52652,28 @@
             "items": {
               "$ref": "#/components/schemas/NextVersionPortDto"
             }
+          },
+          "brokenMetrics": {
+            "description": "Metrics over a column that goes away or changes its type.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrokenMetricDto"
+            }
+          },
+          "brokenLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrokenLinkDto"
+            }
           }
         },
         "required": [
           "version",
           "bump",
           "breaking",
-          "ports"
+          "ports",
+          "brokenMetrics",
+          "brokenLinks"
         ]
       },
       "MakeMainVersionDto": {
@@ -51166,6 +52966,1589 @@
         "required": [
           "yaml",
           "manifest"
+        ]
+      },
+      "OssieFormat": {
+        "type": "string",
+        "enum": [
+          "0.3",
+          "0.1"
+        ]
+      },
+      "OssieFileKind": {
+        "type": "string",
+        "enum": [
+          "semantic_model",
+          "ontology",
+          "mapping"
+        ]
+      },
+      "OssieFileDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OssieFileKind"
+              }
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Where it lies in the ZIP of the product."
+          },
+          "yaml": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "yaml"
+        ]
+      },
+      "OssieLeftOutDto": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "number"
+          },
+          "columns": {
+            "type": "number"
+          },
+          "links": {
+            "type": "number"
+          },
+          "metrics": {
+            "type": "number"
+          },
+          "objects": {
+            "type": "number"
+          },
+          "properties": {
+            "type": "number"
+          },
+          "dialects": {
+            "type": "number",
+            "description": "Metrics that only DuckDB can calculate, or that build on one. Only Ossie 0.1.1 has no room for them."
+          }
+        },
+        "required": [
+          "tables",
+          "columns",
+          "links",
+          "metrics",
+          "objects",
+          "properties",
+          "dialects"
+        ]
+      },
+      "OssieExportDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The version of the product in the files."
+          },
+          "files": {
+            "description": "Empty when the product has no metrics you may see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieFileDto"
+            }
+          },
+          "leftOut": {
+            "$ref": "#/components/schemas/OssieLeftOutDto"
+          }
+        },
+        "required": [
+          "version",
+          "files",
+          "leftOut"
+        ]
+      },
+      "MetricTableColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDate": {
+            "type": "boolean",
+            "description": "It can be grouped by day, week, month …"
+          },
+          "mask": {
+            "type": "string",
+            "nullable": true,
+            "description": "The mask you see it with; null in clear."
+          },
+          "canGroup": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "label",
+          "description",
+          "isDate",
+          "mask",
+          "canGroup"
+        ]
+      },
+      "HoldsDto": {
+        "type": "object",
+        "properties": {
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "Customer"
+          },
+          "properties": {
+            "description": "Its properties and the columns they are in, as you see them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "termKey",
+          "term",
+          "properties"
+        ]
+      },
+      "MetricTableDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "What a question calls it."
+          },
+          "label": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "no_access",
+              "unavailable"
+            ]
+          },
+          "rowFiltered": {
+            "type": "boolean",
+            "description": "You read only some of its rows."
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "columns": {
+            "description": "The columns you may see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricTableColumnDto"
+            }
+          },
+          "holds": {
+            "nullable": true,
+            "description": "The business object its rows are.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HoldsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "sqlName",
+          "assetId",
+          "access",
+          "rowFiltered",
+          "key",
+          "timeColumn",
+          "columns",
+          "holds"
+        ]
+      },
+      "MetricLinkCardinality": {
+        "type": "string",
+        "enum": [
+          "many_to_one",
+          "one_to_one"
+        ]
+      },
+      "MetricLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "fromColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cardinality": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricLinkCardinality"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "from",
+          "to",
+          "fromColumns",
+          "toColumns",
+          "cardinality"
+        ]
+      },
+      "MetricFormat": {
+        "type": "string",
+        "enum": [
+          "number",
+          "currency",
+          "percent",
+          "duration"
+        ]
+      },
+      "MetricBetterWhen": {
+        "type": "string",
+        "enum": [
+          "higher",
+          "lower",
+          "neither"
+        ]
+      },
+      "MetricReadinessState": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "ready_filtered",
+          "refused",
+          "no_access",
+          "unavailable"
+        ],
+        "description": "`ready`; `ready_filtered`: for the rows you may read; `refused`: a mask or hidden column would make the number wrong; `no_access`; `unavailable` right now."
+      },
+      "MetricReadinessDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "description": "`ready`; `ready_filtered`: for the rows you may read; `refused`: a mask or hidden column would make the number wrong; `no_access`; `unavailable` right now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricReadinessState"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Why it is refused: `metric_masked`, `metric_key_masked`, `metric_hidden_column`, `metric_no_access`."
+          },
+          "portId": {
+            "type": "string",
+            "description": "The table it is about."
+          },
+          "column": {
+            "type": "string",
+            "description": "The masked column it is about. A hidden one is never named."
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "ProductMetricDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "description": "What a question calls it: `order_lines.net_revenue`, or `return_rate` for one over several tables."
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its table; null when it combines several."
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "format": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricFormat"
+              }
+            ]
+          },
+          "decimals": {
+            "type": "number"
+          },
+          "betterWhen": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricBetterWhen"
+              }
+            ]
+          },
+          "termId": {
+            "type": "string",
+            "nullable": true
+          },
+          "calculation": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "How it is worked out; null unless you may see every column in it."
+          },
+          "sql": {
+            "type": "string",
+            "nullable": true
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/MetricReadinessDto"
+          },
+          "splitBy": {
+            "description": "Tables it can be split and filtered by.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "name",
+          "label",
+          "description",
+          "table",
+          "unit",
+          "format",
+          "decimals",
+          "betterWhen",
+          "termId",
+          "calculation",
+          "sql",
+          "readiness",
+          "splitBy"
+        ]
+      },
+      "ProductMetricsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Empty before the first version."
+          },
+          "isMain": {
+            "type": "boolean"
+          },
+          "mayEdit": {
+            "type": "boolean",
+            "description": "You may draft and publish metrics here."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricTableDto"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricLinkDto"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductMetricDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "isMain",
+          "mayEdit",
+          "tables",
+          "links",
+          "metrics"
+        ]
+      },
+      "MetricGrain": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "quarter",
+          "year"
+        ]
+      },
+      "MetricGroupDto": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "example": "customers.region"
+          },
+          "grain": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricGrain"
+              }
+            ]
+          }
+        },
+        "required": [
+          "column"
+        ]
+      },
+      "MetricFilterOp": {
+        "type": "string",
+        "enum": [
+          "in",
+          "not_in",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "is_null",
+          "is_not_null"
+        ]
+      },
+      "MetricFilterDto": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "example": "customers.region"
+          },
+          "op": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricFilterOp"
+              }
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "column",
+          "op"
+        ]
+      },
+      "MetricOrderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A metric or column of the question."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "asc"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "MetricQueryDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "A version that is still served; the main one if left out."
+          },
+          "metrics": {
+            "example": [
+              "order_lines.net_revenue",
+              "return_rate"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricGroupDto"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricFilterDto"
+            }
+          },
+          "orderBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricOrderDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1
+          },
+          "format": {
+            "type": "string",
+            "description": "Export as a file (`csv`, `xlsx`, `parquet`) instead of rows."
+          }
+        },
+        "required": [
+          "metrics"
+        ]
+      },
+      "SemanticColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "SemanticPortDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticColumnDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "sqlName",
+          "columns"
+        ]
+      },
+      "SemanticProblemCode": {
+        "type": "string",
+        "enum": [
+          "name_invalid",
+          "name_taken",
+          "label_missing",
+          "description_missing",
+          "table_missing",
+          "port_gone",
+          "column_missing",
+          "column_gone",
+          "not_a_number",
+          "value_missing",
+          "formula_missing",
+          "key_missing",
+          "link_incomplete",
+          "link_not_key",
+          "ambiguous",
+          "too_many_tables",
+          "object_unknown",
+          "object_column_missing",
+          "object_column_gone",
+          "key_not_unique",
+          "key_empty",
+          "link_no_match",
+          "needs_clear",
+          "needs_all_rows",
+          "not_readable",
+          "calculation"
+        ]
+      },
+      "SemanticProblemDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SemanticProblemCode"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metricId": {
+            "type": "string"
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "portId": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Counts, or what the compiler said about a formula."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "SemanticsNextDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "bump": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "patch"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticChangeDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "bump",
+          "changes"
+        ]
+      },
+      "CheckedTableDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "number"
+          },
+          "hashSafe": {
+            "type": "boolean",
+            "description": "The key stays unique when hashed. If not, readers with a hashed key get no number."
+          }
+        },
+        "required": [
+          "id",
+          "rows",
+          "hashSafe"
+        ]
+      },
+      "CheckedLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "number",
+            "description": "Rows that name one of the other table."
+          },
+          "matched": {
+            "type": "number",
+            "description": "Rows that find it."
+          },
+          "hashSafe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "rows",
+          "matched",
+          "hashSafe"
+        ]
+      },
+      "CheckedMetricDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "nullable": true,
+            "description": "Over all rows, for whoever ran the check."
+          },
+          "valueHidden": {
+            "type": "boolean",
+            "description": "Someone else checked: the value is theirs."
+          }
+        },
+        "required": [
+          "id",
+          "sql",
+          "value",
+          "valueHidden"
+        ]
+      },
+      "CheckedGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "without": {
+            "description": "Ids of the metrics it gets no number for.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "without"
+        ]
+      },
+      "SemanticsCheckDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "passed",
+              "failed"
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "description": "It looked at this draft and these tables."
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticProblemDto"
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedTableDto"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedLinkDto"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedMetricDto"
+            }
+          },
+          "groups": {
+            "description": "The groups that read the product, and what a mask or hidden column keeps from them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedGroupDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "current",
+          "startedAt",
+          "finishedAt",
+          "problems",
+          "tables",
+          "links",
+          "metrics",
+          "groups"
+        ]
+      },
+      "SemanticsDraftDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "Send it back when saving."
+          },
+          "hasDraft": {
+            "type": "boolean",
+            "description": "False: this is what readers have."
+          },
+          "semantics": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "`tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticPortDto"
+            }
+          },
+          "problems": {
+            "description": "What keeps it from being published, without a query.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticProblemDto"
+            }
+          },
+          "next": {
+            "nullable": true,
+            "description": "What publishing would give; null when nothing changed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SemanticsNextDto"
+              }
+            ]
+          },
+          "check": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SemanticsCheckDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "draftVersion",
+          "hasDraft",
+          "semantics",
+          "tables",
+          "problems",
+          "next",
+          "check"
+        ]
+      },
+      "SaveSemanticsDraftDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "semantics": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "`tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
+          }
+        },
+        "required": [
+          "draftVersion",
+          "semantics"
+        ]
+      },
+      "ApplyMetricsProposalDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "proposal": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Metrics, keys and links by the names of tables and columns, as the chat and the MCP tool `propose_metrics` write them."
+          }
+        },
+        "required": [
+          "draftVersion",
+          "proposal"
+        ]
+      },
+      "ImportedFileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "YAML or JSON."
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ]
+      },
+      "OssieImportDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "files": {
+            "description": "The semantic model, and if there are any its mapping and ontology; at most 5 MB together. Nothing they name is fetched.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedFileDto"
+            }
+          },
+          "apply": {
+            "type": "boolean",
+            "default": false,
+            "description": "False: only the report. True: write it into the draft."
+          },
+          "existing": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "replace"
+            ],
+            "default": "keep",
+            "description": "What happens to what is there already."
+          },
+          "tables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Output port id by the name of a table in the file; null leaves the table out. The others are matched by address, then by name."
+          }
+        },
+        "required": [
+          "draftVersion",
+          "files"
+        ]
+      },
+      "ImportedTableDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the file calls it."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the file says it is."
+          },
+          "portId": {
+            "type": "string",
+            "nullable": true
+          },
+          "matchedBy": {
+            "type": "string",
+            "enum": [
+              "address",
+              "name",
+              "choice"
+            ],
+            "nullable": true,
+            "description": "Null: no table matches, and none was chosen."
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "portId",
+          "matchedBy"
+        ]
+      },
+      "ImportNoteDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "table_left_out",
+              "column_missing",
+              "other_dialect",
+              "metric_missing",
+              "renamed",
+              "calculated_fields",
+              "term_unknown",
+              "object_unknown",
+              "property_unknown",
+              "several_tables",
+              "same_table",
+              "not_kept",
+              "texts_stay"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ]
+      },
+      "ImportItemDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "table",
+              "link",
+              "metric",
+              "object"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "changed",
+              "equal",
+              "kept",
+              "rewrite",
+              "left_out"
+            ],
+            "description": "`kept`: what is there stays. `rewrite`: taken over without its calculation, which is written for another system."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportNoteDto"
+            }
+          }
+        },
+        "required": [
+          "what",
+          "name",
+          "table",
+          "action",
+          "notes"
+        ]
+      },
+      "OssieImportReportDto": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "description": "False: nothing was written."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedTableDto"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportItemDto"
+            }
+          },
+          "draft": {
+            "nullable": true,
+            "description": "The new draft, when it was written.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SemanticsDraftDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "applied",
+          "tables",
+          "items",
+          "draft"
+        ]
+      },
+      "SemanticsDraftVersionDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          }
+        },
+        "required": [
+          "draftVersion"
+        ]
+      },
+      "PublishSemanticsDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "bump": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "patch"
+            ],
+            "description": "To raise the number further than the changes ask for; never lowers it."
+          },
+          "makeMain": {
+            "type": "boolean",
+            "description": "A major version is served next to the main one unless this is true."
+          },
+          "previous": {
+            "type": "string",
+            "enum": [
+              "retire",
+              "keep"
+            ],
+            "default": "retire"
+          },
+          "changeSummary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draftVersion"
+        ]
+      },
+      "SuggestedKeyDto": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "table",
+          "columns"
+        ]
+      },
+      "SuggestedHoldsDto": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Column by property id."
+          }
+        },
+        "required": [
+          "table",
+          "termKey",
+          "term",
+          "properties"
+        ]
+      },
+      "SuggestedLinkDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "fromColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "fromColumns",
+          "toColumns"
+        ]
+      },
+      "SuggestedMetricDto": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "count_rows",
+              "sum"
+            ]
+          },
+          "column": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "table",
+          "name",
+          "label",
+          "aggregation",
+          "column"
+        ]
+      },
+      "SemanticsSuggestionsDto": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedKeyDto"
+            }
+          },
+          "holds": {
+            "description": "Business objects the tables seem to hold.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedHoldsDto"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedLinkDto"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedMetricDto"
+            }
+          }
+        },
+        "required": [
+          "keys",
+          "holds",
+          "links",
+          "metrics"
+        ]
+      },
+      "OssieServerConfigDto": {
+        "type": "object",
+        "properties": {
+          "api_versions": {
+            "example": [
+              "v1"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spec_versions": {
+            "example": [
+              "0.3.0.dev0"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media_types": {
+            "example": [
+              "application/vnd.ossie+json"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "features": {
+            "example": [
+              "models",
+              "validate"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "api_versions",
+          "spec_versions",
+          "media_types",
+          "features"
+        ]
+      },
+      "OssieModelLeftOutDto": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "number"
+          },
+          "columns": {
+            "type": "number"
+          },
+          "links": {
+            "type": "number"
+          },
+          "metrics": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tables",
+          "columns",
+          "links",
+          "metrics"
+        ]
+      },
+      "OssieModelSummaryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The short name of the Data Product."
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of Ossie, not of the Data Product."
+          },
+          "entity_version": {
+            "type": "string",
+            "description": "Changes whenever what you may read of the model changes."
+          },
+          "left_out": {
+            "description": "Only in Classifyre: how much is left out because you may not see it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OssieModelLeftOutDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "entity_version",
+          "left_out"
+        ]
+      },
+      "OssieModelListDto": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieModelSummaryDto"
+            }
+          },
+          "next_page_token": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "models",
+          "next_page_token"
+        ]
+      },
+      "OssieDiagnosticDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "JSON Pointer into the document."
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "OssieValidationDto": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "description": "False when there are errors."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieDiagnosticDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieDiagnosticDto"
+            }
+          }
+        },
+        "required": [
+          "valid",
+          "errors",
+          "warnings"
         ]
       },
       "RunnerLimitDto": {

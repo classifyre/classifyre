@@ -57,7 +57,11 @@
       "lookup_glossary": "Recherche dans le glossaire",
       "check_sql": "Vérification du SQL",
       "other": "Traitement en cours",
-      "test_run": "Test du code"
+      "test_run": "Test du code",
+      "list_metrics": "Liste des indicateurs",
+      "query_metrics": "Calcul des indicateurs",
+      "get_business_objects": "Lecture des objets métier",
+      "check_metrics": "Calcul des indicateurs proposés"
     },
     "dataProduct": {
       "placeholder": "Poser une question sur ce canevas…",
@@ -128,6 +132,25 @@
       "more": "Trouver d’autres tables adaptées",
       "promise": "Définir les colonnes et leurs types",
       "aboutTable": "Que contient la table {{table}} et comment pourrait-elle aider ce workflow ?"
+    },
+    "metrics": {
+      "placeholder": "Posez une question sur ces indicateurs…",
+      "empty": "Il n’y a pas encore d’indicateurs. Dites quels chiffres on vous demande : j’écris les calculs et je les vérifie avant de vous les montrer.",
+      "greeting": "Je vois les indicateurs de ce brouillon, les tables et leurs clés. Les indicateurs que je propose sont calculés avant de vous être montrés.",
+      "problems": "Quelque chose empêche encore la publication de ce brouillon.",
+      "applied": "Enregistré dans le brouillon. Les lecteurs l’auront dès que vous publierez.",
+      "checked": "Calculé avec votre accès.",
+      "open": "Reste à vérifier avant la publication : {{note}}",
+      "ask": {
+        "suggest": "Proposer des indicateurs pour ces tables",
+        "build": "Écrire un indicateur pour moi",
+        "buildPrefill": "J’ai besoin d’un chiffre qui indique ",
+        "tables": "Que peut-on mesurer avec ces tables ?",
+        "fix": "Corriger ce qui empêche la publication de ce brouillon",
+        "keys": "Trouver les clés et les liaisons manquantes",
+        "missing": "Quels indicateurs manquent ? Ajoutez-les",
+        "explain": "Que comptent ces indicateurs, et que ne comptent-ils pas ?"
+      }
     }
   },
   "workspaces": {
@@ -386,6 +409,25 @@
       "CONCEPT": "Concept",
       "ENTITY": "Entité"
     },
+    "modelKinds": {
+      "WORD": "Mot",
+      "OBJECT": "Objet métier",
+      "VALUE": "Type de valeur"
+    },
+    "baseTypes": {
+      "TEXT": "Texte",
+      "INTEGER": "Nombre entier",
+      "NUMBER": "Nombre",
+      "DECIMAL": "Nombre décimal",
+      "BOOLEAN": "Oui ou non",
+      "DATE": "Date",
+      "DATETIME": "Date et heure"
+    },
+    "multiplicities": {
+      "ONE": "Un",
+      "ONE_UNIQUE": "Un, jamais partagé par deux",
+      "MANY": "Plusieurs"
+    },
     "statuses": {
       "APPROVED": "Approuvé",
       "DRAFT": "Brouillon",
@@ -426,6 +468,17 @@
       "definitionLabel": "Définition",
       "definitionPlaceholder": "Une ou deux phrases : ce qui caractérise ce concept.",
       "schemeLabel": "Schéma",
+      "modelKindLabel": "Ce que c’est",
+      "modelKindHelp": {
+        "WORD": "Un terme qui a un sens",
+        "OBJECT": "Une sorte de chose avec des propriétés (Client)",
+        "VALUE": "Ce que contient une propriété (Numéro de client)"
+      },
+      "valueBaseLabel": "Type simple",
+      "valueBaseBroader": "Le même que son type de valeur plus large",
+      "identityLabel": "Qu’est-ce qui distingue l’un de l’autre ?",
+      "identityPlaceholder": "Numéro",
+      "identityHelp": "Un objet métier en a besoin pour pouvoir être approuvé. Sans cela, un nouvel objet est enregistré comme brouillon.",
       "noScheme": "Sans schéma",
       "codesLabel": "Codes",
       "codesHelp": "Notations exactes, sensibles à la casse (GES, AT_SVNR).",
@@ -535,6 +588,7 @@
         "TERM": "Termes",
         "ALIAS": "Synonymes",
         "RELATION": "Relations",
+        "PROPERTY": "Propriétés",
         "LINK": "Documents",
         "TERM_REF": "Références inconnues",
         "ENTITY_MENTION": "Valeurs d’entités",
@@ -575,22 +629,30 @@
     },
     "export": {
       "csv": "Exporter en CSV",
-      "skos": "Exporter en SKOS (JSON-LD)"
+      "skos": "Exporter en SKOS (JSON-LD)",
+      "ossie": "Exporter les objets métier (Ossie)",
+      "ossieTitle": "Objets métier au format Apache Ossie",
+      "ossieDesc": "Les objets métier et types de valeur approuvés, avec leurs propriétés approuvées. Les propositions, les autres termes et les entités ne figurent pas dans le fichier.",
+      "ossieEmpty": "Il n’y a pas encore d’objet métier ni de type de valeur approuvé ici."
     },
     "import": {
       "title": "Importer",
-      "description": "CSV ou SKOS. Lancez d’abord une simulation pour voir ce qui changerait.",
+      "description": "Des termes en CSV ou SKOS, ou des objets métier en Apache Ossie. Vérifiez d’abord : vous voyez ce qui changerait et rien n’est écrit.",
       "conflictSkip": "Ignorer les clés existantes",
       "conflictMerge": "Fusionner les libellés",
       "conflictOverwrite": "Écraser",
       "asDraft": "Importer comme brouillons",
       "placeholder": "Collez le contenu du fichier ou choisissez un fichier ci-dessus.",
-      "report": "Rapport",
-      "counts": "À créer : {{create}} · à mettre à jour : {{update}} · ignorés : {{skip}} · conflits : {{conflict}} · refusés : {{refused}}",
-      "dryRun": "Simulation",
       "run": "Importer",
       "done": "Import terminé",
-      "failed": "Échec de l’import"
+      "failed": "Échec de l’import",
+      "format": "Format",
+      "ossie": "Objets métier (Ossie)",
+      "ossieHint": "Les objets métier, les types de valeur et leurs propriétés arrivent toujours comme brouillons. Les règles du fichier sont conservées et réexportées, mais jamais exécutées.",
+      "content": "Contenu du fichier",
+      "terms": "Termes",
+      "relations": "Relations",
+      "doneDraft": "Importé comme brouillons"
     },
     "term": {
       "notFound": "Terme introuvable",
@@ -604,6 +666,7 @@
       "reinstated": "Rétabli",
       "tabs": {
         "overview": "Vue d’ensemble",
+        "properties": "Propriétés",
         "evidence": "Preuves",
         "bindings": "Rattachements",
         "activity": "Activité",
@@ -622,6 +685,76 @@
       "showOnMap": "Afficher sur la carte",
       "connections": "Ses liens",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Ajouter une propriété",
+      "edit": "Modifier la propriété",
+      "saved": "Propriété enregistrée",
+      "removed": "Propriété supprimée",
+      "hint": "Ce que l’on sait de « {{object}} ».",
+      "label": "Propriété",
+      "labelPlaceholder": "p. ex. Région",
+      "holds": "Contient",
+      "readsAs": "Se lit",
+      "has": "a",
+      "howMany": "Combien",
+      "identifies": "Distingue un objet « {{object}} » d’un autre",
+      "required": "Toujours présente",
+      "always": "Toujours présente",
+      "description": "Description",
+      "name": "Nom dans les fichiers",
+      "nameHelp": "Le nom qu’utilisent les fichiers et les agents. Lettres minuscules, chiffres et _.",
+      "identity": "Distingue l’un de l’autre",
+      "intro": "Ce que l’on sait de « {{object}} ». La clé signale ce qui distingue l’un de l’autre.",
+      "notIdentified": "Indiquez ce qui distingue un objet « {{object}} » d’un autre, par exemple un numéro. Sans cela, il ne peut pas être approuvé.",
+      "none": "Aucune propriété pour l’instant.",
+      "from": "De",
+      "usedBy": "Utilisé par des propriétés",
+      "fromVerb": "En faire une propriété",
+      "removeTitle": "Supprimer « {{property}} » ?",
+      "removeHint": "Les tables qui contiennent cet objet n’indiqueront plus dans quelle colonne elle se trouve. Leurs données ne changent pas.",
+      "columns": {
+        "property": "Propriété",
+        "holds": "Contient",
+        "readsAs": "Se lit",
+        "howMany": "Combien",
+        "status": "Statut"
+      },
+      "rules": "Règles d’un fichier",
+      "rulesHint": "Elles sont arrivées avec un fichier importé. Classifyre les conserve et les réexporte, mais ne les exécute pas."
+    },
+    "model": {
+      "add": "Ajouter un objet métier",
+      "search": "Trouver un objet métier…",
+      "count": "{{count}} objets métier",
+      "shape": "Afficher comme",
+      "shapes": {
+        "drawing": "Dessin",
+        "list": "Liste"
+      },
+      "canvas": "Les objets métier et leurs liens",
+      "isA": "est un",
+      "proposed": "Proposée",
+      "moreProperties": "+{{count}} autres",
+      "objects": "Objets métier",
+      "valueTypes": "Types de valeur",
+      "plainTypes": "Types simples",
+      "searchValue": "Rechercher des types et des objets…",
+      "chooseValue": "Choisissez ce qu’elle contient",
+      "columns": {
+        "object": "Objet métier",
+        "properties": "Propriétés",
+        "heldBy": "Contenu dans",
+        "status": "Statut"
+      },
+      "heldByNone": "Aucune table d’un produit de données ne le contient pour l’instant.",
+      "empty": "Aucun objet métier pour l’instant",
+      "emptyScheme": "Aucun objet métier dans ce schéma pour l’instant",
+      "emptyHint": "Les objets métier disent de quoi parlent vos données : un Client a un numéro et appartient à une région. Commencez par un terme que vous avez déjà.",
+      "noMatchHint": "Cherchez un autre nom ou une autre propriété, ou choisissez tous les schémas.",
+      "tooMany": "{{count}} objets métier, c’est trop pour un seul dessin",
+      "tooManyHint": "Choisissez un schéma ou cherchez un nom. La liste les montre tous.",
+      "asList": "Afficher comme liste"
     },
     "relations": {
       "out": {
@@ -810,7 +943,8 @@
       "semanticHint": "Par le sens et par les mots exacts",
       "exact": "Exacte",
       "exactHint": "Les mots exacts uniquement"
-    }
+    },
+    "nothingFound": "Aucun résultat"
   },
   "settings": {
     "title": "Paramètres",
@@ -6205,6 +6339,10 @@
           "titleWithEntity": "{{name}} – Terme du glossaire",
           "descriptionWithEntity": "{{name}} : définition, synonymes, codes et relations dans le glossaire, avec les données et les dossiers qui s’appuient dessus."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – Propriétés",
+          "descriptionWithEntity": "{{name}} : ce que l’on sait de cet objet métier et les tables qui le contiennent."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – Mentions et identifiants",
           "descriptionWithEntity": "{{name}} : identifiants, attributs et toutes les mentions de cette entité dans vos données."
@@ -6335,7 +6473,8 @@
     "minAssets": "Objets min.",
     "layouts": {
       "taxonomy": "Taxonomie",
-      "network": "Réseau"
+      "network": "Réseau",
+      "model": "Modèle"
     },
     "rebuild": "Reconstruire",
     "rebuildQueued": "Reconstruction de la carte…",
@@ -6601,6 +6740,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Indicateurs lus par un programme",
+        "list": "Liste des indicateurs lue par un programme"
+      },
       "governance": {
         "update": "Informations de gouvernance modifiées",
         "status": {
@@ -8382,7 +8525,7 @@
     "storefront": {
       "title": "Produits de données",
       "subtitle": "Des données prêtes à l’emploi : une adresse, un contrat et des masques qui restent en place. Construites à partir de vos tables ou d’autres produits de données.",
-      "searchPlaceholder": "Rechercher par nom, slug, domaine ou tag…",
+      "searchPlaceholder": "Rechercher par nom, slug, domaine, tag ou indicateur…",
       "gridView": "Affichage en cartes",
       "tableView": "Affichage en tableau",
       "emptyTitle": "Aucun produit de données pour l’instant",
@@ -8469,6 +8612,7 @@
     "tabs": {
       "overview": "Vue d’ensemble",
       "ports": "Ports de sortie",
+      "metrics": "Indicateurs",
       "access": "Accès",
       "versions": "Versions",
       "activity": "Activité"
@@ -8497,6 +8641,435 @@
       "confirmRemoveDesc": "Les requêtes et rapports qui le lisent cesseront de fonctionner. Cette action est irréversible.",
       "removeAction": "Retirer le port",
       "draftTab": "{{name}} (brouillon)"
+    },
+    "metrics": {
+      "title": "Indicateurs",
+      "seeAll": "Voir tous les indicateurs",
+      "aTable": "Une table",
+      "unnamed": "Nouvel indicateur",
+      "severalTables": "Plusieurs tables",
+      "add": "Ajouter un indicateur",
+      "edit": "Modifier l’indicateur",
+      "tryIt": "Essayer",
+      "suggest": "Suggérer des indicateurs",
+      "tablesAndKeys": "Tables et clés",
+      "moreActions": "Autres actions pour les indicateurs",
+      "search": "Rechercher des indicateurs",
+      "allTables": "Toutes les tables",
+      "readyForMe": "Prêts pour moi",
+      "clearFilters": "Effacer les filtres",
+      "columns": {
+        "metric": "Indicateur",
+        "meaning": "Sens",
+        "table": "Table",
+        "unit": "Unité",
+        "forYou": "Pour vous",
+        "forYouHint": "Si vous obtenez ce chiffre avec votre accès."
+      },
+      "empty": {
+        "editorTitle": "Aucun indicateur pour l’instant",
+        "editor": "Définissez un chiffre une fois, et tout le monde le calcule de la même façon.",
+        "reader": "Le propriétaire n’a pas publié d’indicateurs.",
+        "noPort": "Les indicateurs sont calculés à partir des ports de sortie. Publiez-en d’abord un.",
+        "openPorts": "Ouvrir les ports de sortie",
+        "noMatchTitle": "Aucun indicateur ne correspond",
+        "noMatch": "Retirez un filtre ou cherchez autre chose."
+      },
+      "readiness": {
+        "ready": "Prêt",
+        "readyFiltered": "Prêt, vos lignes",
+        "refused": "Pas avec votre accès",
+        "noAccess": "Aucun accès",
+        "unavailable": "Non disponible",
+        "unpublished": "Non publié"
+      },
+      "reason": {
+        "readyFiltered": "Une règle de lignes s’applique à vous : le chiffre porte sur les lignes que vous pouvez lire.",
+        "unavailable": "{{table}} ne peut pas être lue pour le moment.",
+        "noAccess": "Vous n’avez pas accès à {{table}}.",
+        "keyMasked": "La clé de {{table}} est masquée pour vous : ses lignes ne peuvent pas être comptées de façon sûre.",
+        "hiddenColumn": "Il utilise une colonne que vous ne pouvez pas lire.",
+        "masked": "{{column}} dans {{table}} est masquée pour vous. Un chiffre issu de valeurs masquées serait faux, il n’y en a donc pas.",
+        "wayOwner": "Demandez au propriétaire l’accès aux valeurs.",
+        "wayTotals": "Le propriétaire peut aussi publier une table de totaux : elle se lit sans les valeurs individuelles."
+      },
+      "change": {
+        "added": "Nouveau",
+        "changed": "Modifié",
+        "removed": "Retiré"
+      },
+      "changes": {
+        "metric": {
+          "added": "Nouvel indicateur : {{name}}.",
+          "removed": "Indicateur retiré : {{name}}.",
+          "renamed": "{{from}} s’appelle maintenant {{name}}.",
+          "calculation": "Le calcul de {{name}} a changé.",
+          "unit": "L’unité ou le format de {{name}} a changé.",
+          "text": "La description de {{name}} a changé."
+        },
+        "link": {
+          "added": "Nouvelle liaison : {{name}}.",
+          "removed": "Liaison retirée : {{name}}.",
+          "renamed": "La liaison {{from}} s’appelle maintenant {{name}}.",
+          "calculation": "La liaison {{name}} a changé.",
+          "unit": "La liaison {{name}} a changé.",
+          "text": "La liaison {{name}} a changé."
+        },
+        "key": {
+          "added": "Nouvelle clé : {{name}}.",
+          "removed": "Clé retirée : {{name}}.",
+          "renamed": "La clé de {{name}} a changé.",
+          "calculation": "La clé de {{name}} a changé.",
+          "unit": "La clé de {{name}} a changé.",
+          "text": "La clé de {{name}} a changé."
+        },
+        "table": {
+          "added": "Nouvelle description de la table {{name}}.",
+          "removed": "Description retirée de la table {{name}}.",
+          "renamed": "La table {{name}} est décrite autrement.",
+          "calculation": "La table {{name}} est décrite autrement.",
+          "unit": "La table {{name}} est décrite autrement.",
+          "text": "La table {{name}} est décrite autrement."
+        },
+        "model": {
+          "text": "Des informations d’un fichier importé ont changé."
+        }
+      },
+      "problems": {
+        "name_invalid": "{{metric}} : le nom contient des minuscules, des chiffres et _, et commence par une lettre.",
+        "name_taken": "Un autre indicateur porte déjà le nom de {{metric}}.",
+        "label_missing": "Il manque une étiquette à {{metric}}.",
+        "description_missing": "Il manque un sens à {{metric}}.",
+        "table_missing": "Il manque une table à {{metric}}.",
+        "port_gone": {
+          "metric": "La table de {{metric}} n’existe plus.",
+          "link": "Une liaison mène à une table qui n’existe plus.",
+          "table": "Une table n’existe plus."
+        },
+        "column_missing": "Il manque une colonne à {{metric}}.",
+        "column_gone": {
+          "metric": "{{metric}} utilise {{column}}, qui n’est plus dans {{table}}.",
+          "link": "La liaison de {{from}} vers {{to}} utilise {{column}}, qui n’existe plus.",
+          "table": "La clé de {{table}} cite {{column}}, qui n’existe plus."
+        },
+        "not_a_number": "{{metric}} calcule avec {{column}}, qui ne contient pas de nombres.",
+        "value_missing": "Une condition de {{metric}} a besoin d’une valeur pour {{column}}.",
+        "formula_missing": "Il manque une formule à {{metric}}.",
+        "key_missing": "Il manque une clé à {{table}} : les colonnes qui identifient une ligne.",
+        "link_incomplete": "La liaison de {{from}} vers {{to}} a besoin d’une colonne des deux côtés.",
+        "link_not_key": "La liaison de {{from}} vers {{to}} doit mener à la clé de {{table}}.",
+        "ambiguous": "Deux chemins mènent de {{table}} à la même table. Retirez une liaison.",
+        "too_many_tables": "Trop de tables sont reliées.",
+        "object_unknown": "{{table}} contient un objet métier qui n’est pas approuvé ou qui n’existe plus : {{detail}}.",
+        "object_column_missing": "Indiquez quelle colonne de {{table}} correspond à « {{detail}} » : elle distingue une ligne d’une autre.",
+        "object_column_gone": "« {{detail}} » de {{table}} se trouve dans {{column}}, qui n’existe plus.",
+        "key_not_unique": "La clé de {{table}} n’est pas unique : {{rows}} lignes, mais seulement {{different}} valeurs différentes.",
+        "key_empty": "La clé de {{table}} est vide dans certaines lignes.",
+        "link_no_match": "Aucune ligne de {{from}} ne correspond à une ligne de {{to}}.",
+        "needs_clear": {
+          "metric": "Pour vérifier {{metric}}, vous devez pouvoir lire {{column}} non masquée.",
+          "link": "Pour vérifier la liaison de {{from}} vers {{to}}, vous devez pouvoir lire {{column}} non masquée.",
+          "table": "Pour vérifier la clé de {{table}}, vous devez pouvoir lire {{column}} non masquée."
+        },
+        "needs_all_rows": "Une règle de lignes s’applique à vous dans {{table}}. La vérification revient à une personne qui lit toutes les lignes.",
+        "not_readable": {
+          "metric": "{{table}} ne peut pas être lue, {{metric}} n’a donc pas été vérifié.",
+          "link": "{{from}} ou {{to}} ne peut pas être lue, la liaison n’a donc pas été vérifiée.",
+          "table": "{{table}} ne peut pas être lue."
+        },
+        "calculation": {
+          "metric": "Impossible de calculer {{metric}} : {{detail}}",
+          "link": "Impossible de vérifier la liaison de {{from}} vers {{to}} : {{detail}}",
+          "table": "Impossible de vérifier {{table}} : {{detail}}"
+        }
+      },
+      "detail": {
+        "calculation": "Calcul",
+        "hidden": "Utilise une colonne que vous ne pouvez pas lire.",
+        "name": "Nom dans les requêtes",
+        "term": "Terme du glossaire",
+        "groupBy": "Regroupement possible par",
+        "noGroupBy": "Rien : le chiffre se suffit à lui-même.",
+        "changedIn": "Modifié dans la v{{version}} par {{name}}, {{when}}.",
+        "notFound": "Il n’y a pas d’indicateur nommé {{name}} ici.",
+        "remove": "Retirer l’indicateur",
+        "removeTitle": "Retirer {{name}} ?",
+        "removeDesc": "Il quitte le brouillon dès maintenant. Les lecteurs le gardent jusqu’à votre publication.",
+        "removedToast": "{{name}} a été retiré du brouillon.",
+        "show": "Détails de {{name}}",
+        "actions": "Actions pour {{name}}"
+      },
+      "aggregation": {
+        "sum": "Somme",
+        "avg": "Moyenne",
+        "min": "Plus petite valeur",
+        "max": "Plus grande valeur",
+        "count_rows": "Nombre de lignes",
+        "count_distinct": "Nombre de valeurs différentes"
+      },
+      "op": {
+        "in": "est l’une de",
+        "not_in": "n’est aucune de",
+        "gt": "est supérieur à",
+        "gte": "est au moins",
+        "lt": "est inférieur à",
+        "lte": "est au plus",
+        "is_null": "est vide",
+        "is_not_null": "n’est pas vide"
+      },
+      "calc": {
+        "of": "{{aggregation}} de {{column}} dans {{table}}",
+        "rows": "Nombre de lignes dans {{table}}",
+        "where": "Seulement si"
+      },
+      "format": {
+        "number": "Nombre",
+        "currency": "Devise",
+        "percent": "Pourcentage",
+        "duration": "Durée",
+        "numberHint": "Affiché avec son unité.",
+        "currencyHint": "L’unité est un code de devise, comme EUR.",
+        "percentHint": "Une part : 0,124 s’affiche 12,4 %.",
+        "durationHint": "La valeur est en secondes et s’affiche en heures, minutes et secondes."
+      },
+      "editor": {
+        "addTitle": "Ajouter un indicateur",
+        "editTitle": "Modifier {{name}}",
+        "label": "Étiquette",
+        "labelPlaceholder": "Chiffre d’affaires net",
+        "name": "Nom dans les requêtes",
+        "nameHint": "Les requêtes et les agents IA l’appellent par ce nom.",
+        "meaning": "Sens",
+        "meaningPlaceholder": "Montant net de toutes les lignes de commande, avant retours",
+        "term": "Terme du glossaire",
+        "termHint": "Si le sens est vide, la définition du terme est utilisée.",
+        "calculation": "Calcul",
+        "simple": "Simple",
+        "simpleHint": "Une table, une colonne et des conditions.",
+        "formula": "Formule",
+        "formulaHint": "Du SQL qui peut utiliser plusieurs tables reliées.",
+        "table": "Table",
+        "aggregation": "Calculer",
+        "column": "Colonne",
+        "chooseColumn": "Choisir une colonne",
+        "chooseTable": "Choisir une table",
+        "conditions": "Seulement si",
+        "addCondition": "Ajouter une condition",
+        "removeCondition": "Retirer la condition",
+        "value": "Valeur",
+        "valuesHint": "Plusieurs valeurs : séparez-les par des virgules.",
+        "formulaLabel": "Formule",
+        "formulaNote": "Écrivez les colonnes sous la forme table.colonne. Chaque colonne se trouve dans un calcul comme SUM ou COUNT.",
+        "insert": "Insérer {{column}}",
+        "unit": "Unité",
+        "unitPlaceholder": "EUR",
+        "format": "Format",
+        "decimals": "Décimales",
+        "better": "Mieux quand",
+        "higher": "Plus haut",
+        "lower": "Plus bas",
+        "neither": "Ni l’un ni l’autre",
+        "key": "Clé de {{table}}",
+        "keyHint": "Les colonnes qui identifient une ligne. Sans clé, des lignes pourraient être comptées deux fois.",
+        "check": "Vérifier",
+        "checkTitle": "Vérification",
+        "checking": "Vérification…",
+        "checkIntro": "La vérification calcule l’indicateur une fois et examine les clés. Elle lit des données.",
+        "notChecked": "Non vérifié depuis la dernière modification.",
+        "calculated": "Calculé : {{value}}",
+        "calculatedHidden": "Calculé. Sa valeur vous est cachée.",
+        "keyOk": "{{table}} a une clé vérifiée : {{rows}} lignes",
+        "groupsWithout": "Les personnes qui lisent des colonnes masquées n’obtiennent pas de chiffre : {{without}} groupes sur {{all}} ({{names}})",
+        "groupsAll": "Chaque groupe ayant accès obtient le chiffre.",
+        "save": "Enregistrer le brouillon",
+        "savedToast": "Brouillon enregistré. Les lecteurs le reçoivent dès que vous le publiez.",
+        "leave": "Quitter sans enregistrer ?",
+        "leaveDesc": "Vos modifications de cet indicateur seront perdues.",
+        "leaveAction": "Quitter",
+        "display": "Affichage",
+        "stepsLabel": "Étapes d’un indicateur",
+        "pageDesc": "Un nombre de {{product}} que tout le monde calcule de la même façon. Les lecteurs l’obtiennent dès que vous le publiez.",
+        "stepBasics": "Étiquette, nom et sens",
+        "stepBasicsDesc": "Les personnes et les agents IA choisissent un indicateur d’après son étiquette et son sens.",
+        "stepCalculation": "Table, colonne, conditions",
+        "stepDisplay": "Unité et format",
+        "stepCheck": "Le nombre, et qui l’obtient",
+        "cannotEdit": "Vous ne pouvez pas modifier les indicateurs de ce produit de données.",
+        "foreign": "Le fichier importé contient ce calcul pour {{dialect}}. Écrivez la même chose en SQL ci-dessous."
+      },
+      "suggestions": {
+        "added": "Indicateurs suggérés : {{count}}. Regardez chacun d’eux avant de publier.",
+        "none": "Rien d’autre à suggérer à partir des tables."
+      },
+      "unpublished": {
+        "note": "Indicateurs pas encore publiés : {{changes}}.",
+        "added": "nouveaux : {{count}}",
+        "removed": "retirés : {{count}}",
+        "calculation": "calcul modifié : {{count}}",
+        "other": "autres modifications : {{count}}",
+        "discard": "Annuler les modifications",
+        "discardTitle": "Annuler les modifications des indicateurs ?",
+        "discardDesc": "Les indicateurs, les clés et les liaisons reviennent à ce qu’ont les lecteurs. Cette action est irréversible.",
+        "discardedToast": "Les modifications des indicateurs ont été annulées.",
+        "publish": "Publier les indicateurs"
+      },
+      "publish": {
+        "title": "Publier les indicateurs",
+        "desc": "Les tables restent telles quelles. Seuls les indicateurs, les clés et les liaisons changent.",
+        "whatChanges": "Ce qui change pour les lecteurs",
+        "becomes": "Cela devient la v{{version}}.",
+        "major": "Un calcul modifié donne une version majeure, car la même question donne un autre chiffre.",
+        "stay": "Les lecteurs restent sur la v{{current}} jusqu’à ce que vous changiez de version.",
+        "checkFirst": "Les indicateurs sont vérifiés avant leur publication.",
+        "problems": "À corriger avant de publier",
+        "without": "Groupes qui n’obtiennent pas de chiffre pour certains indicateurs : {{names}}",
+        "confirm": "Publier la v{{version}}",
+        "checkAndPublish": "Vérifier",
+        "nothing": "Rien n’a changé depuis la dernière version."
+      },
+      "broken": {
+        "title": "Ces indicateurs ne fonctionnent plus avec les ports de sortie modifiés et quittent la version : {{names}}.",
+        "links": "Liaisons qui quittent la version : {{count}}.",
+        "accept": "Publier sans eux"
+      },
+      "versions": {
+        "title": "Indicateurs"
+      },
+      "tablesView": {
+        "title": "Tables et clés",
+        "back": "Retour aux indicateurs",
+        "intro": "Les indicateurs comptent chaque ligne une fois. Pour cela, chaque table a besoin d’une clé, et les tables sont jointes par des liaisons qui mènent à une clé.",
+        "key": "Clé",
+        "keyNone": "Pas encore de clé",
+        "keyChecked": "{{rows}} lignes, unique",
+        "keyUnchecked": "Pas encore vérifié",
+        "time": "Date pour les séries temporelles",
+        "timeNone": "Aucune",
+        "holds": "Contient",
+        "holdsNone": "Aucun objet métier",
+        "holdsHint": "Ce qu’est une ligne de cette table, avec les mots du glossaire.",
+        "useHolds": "Utiliser « {{object}} »",
+        "noColumn": "Aucune colonne",
+        "link": "Liaison",
+        "links": "Liaisons",
+        "linksNone": "Aucune liaison. Les indicateurs restent dans une seule table.",
+        "addLink": "Ajouter une liaison",
+        "from": "De",
+        "to": "Vers",
+        "fromColumn": "Colonne de {{table}}",
+        "toColumn": "Clé de {{table}}",
+        "oneToOne": "Chaque ligne a au plus une correspondance des deux côtés",
+        "matched": "{{matched}} lignes sur {{rows}} ont une correspondance",
+        "removeLink": "Retirer la liaison",
+        "suggested": "Liaisons suggérées",
+        "suggestedOne": "{{from}} vers {{to}}, par {{columns}}",
+        "use": "Utiliser",
+        "useKey": "Utiliser {{columns}} comme clé",
+        "canvas": "Dessin des tables et de leurs liaisons",
+        "select": "Choisissez une table pour définir sa clé.",
+        "unsaved": "Modifications non enregistrées",
+        "save": "Enregistrer le brouillon",
+        "check": "Vérifier",
+        "allGood": "Chaque clé est unique et chaque liaison correspond."
+      },
+      "try": {
+        "show": "Afficher",
+        "groupBy": "Regrouper par",
+        "only": "Seulement",
+        "addMetric": "Ajouter un indicateur",
+        "addGroup": "Ajouter une colonne de regroupement",
+        "addFilter": "Ajouter une condition",
+        "remove": "Retirer {{name}}",
+        "unreachable": "Pas pour {{metric}} : aucune liaison n’y mène",
+        "notYours": "Pas avec votre accès",
+        "calculate": "Calculer",
+        "stop": "Arrêter",
+        "waiting": "En attente de démarrage…",
+        "running": "Calcul en cours…",
+        "intro": "Choisissez ce que vous voulez voir, puis cliquez sur « Calculer ». Cela lit des données, donc rien n’est calculé tout seul.",
+        "noneReady": "Avec votre accès, vous n’obtenez aucun indicateur de ce produit de données.",
+        "rowFiltered": "Pour les lignes que vous pouvez lire. Une règle de lignes s’applique à {{tables}}.",
+        "rowFilteredLinked": "Une règle de lignes s’applique à {{tables}}. Les lignes que vous ne pouvez pas y voir sont comptées sous « Aucune valeur ».",
+        "hashedGroups": "{{columns}} s’affiche sous forme de codes, car cette colonne est masquée pour vous.",
+        "chart": "Graphique",
+        "table": "Table",
+        "noRows": "Aucune ligne ne correspond.",
+        "noValue": "Aucune valeur",
+        "summary": "{{rows}} lignes · {{seconds}} s",
+        "openInQuery": "Ouvrir dans « Interroger les données »",
+        "copyCall": "Copier l’appel",
+        "copyTitle": "Poser la question d’ailleurs",
+        "copyDesc": "La même question pour un programme ou un agent IA. Chaque personne obtient les chiffres que son accès permet.",
+        "rest": "REST",
+        "agent": "Pour un agent IA",
+        "agentText": "Utilisez Classifyre. Dans le produit de données {{product}}, calculez {{metrics}}{{by}}. Utilisez les indicateurs publiés, n’écrivez pas votre propre calcul.",
+        "agentBy": ", regroupé par {{columns}}",
+        "filterColumn": "Colonne",
+        "filterOp": "Condition",
+        "addThis": "Ajouter",
+        "requestAccess": "Demander l’accès",
+        "changeThis": "Modifier",
+        "startWith": "Commencer par :",
+        "shortcut": "Ctrl ou ⌘ et Entrée",
+        "number": "Nombre",
+        "noChart": "Un graphique demande une colonne de regroupement, quatre indicateurs au plus et une même unité pour tous."
+      },
+      "grain": {
+        "day": "par jour",
+        "week": "par semaine",
+        "month": "par mois",
+        "quarter": "par trimestre",
+        "year": "par année"
+      },
+      "import": {
+        "open": "Importer",
+        "title": "Importer des indicateurs",
+        "desc": "Des indicateurs, des clés, des liaisons et ce que contiennent les tables, depuis des fichiers Apache Ossie. Tout va dans le brouillon : les lecteurs ne voient rien de nouveau tant que vous ne publiez pas.",
+        "hint": "Choisissez le fichier avec les indicateurs. Ajoutez les fichiers avec la correspondance et les objets métier si vous les avez.",
+        "keep": "Garder et ajouter ce qui manque",
+        "replace": "Remplacer dans le brouillon",
+        "tables": "Tables du fichier",
+        "tablesDesc": "Chaque table du fichier appartient à un port de sortie de ce produit de données. Un import n’ajoute jamais de table ni de source.",
+        "chooseTable": "Choisir une table",
+        "leaveOut": "Laisser de côté",
+        "tableOpen": "Choisissez une table pour chaque ligne, ou laissez-la de côté.",
+        "done": "Importé dans le brouillon",
+        "failed": "Échec de l’import",
+        "what": {
+          "metric": "Indicateurs",
+          "table": "Tables et clés",
+          "link": "Liaisons",
+          "object": "Objets métier"
+        },
+        "note": {
+          "table_left_out": "La table est laissée de côté : {{detail}}",
+          "column_missing": "Colonnes absentes de cette table : {{detail}}",
+          "no_column": "Aucune colonne de ce produit de données ne dit lequel c’est.",
+          "other_dialect": "Écrit pour un autre système : {{detail}}",
+          "metric_missing": "Il utilise un indicateur qui n’est pas dans le fichier : {{detail}}",
+          "renamed": "Le nom est maintenant {{detail}}",
+          "calculated_fields": "Les champs calculés sont écrits dans les indicateurs qui les utilisent : {{detail}}",
+          "term_unknown": "Aucun terme approuvé dans le glossaire : {{detail}}",
+          "object_unknown": "Le glossaire n’a pas d’objet métier approuvé {{detail}}. Importez-le et approuvez-le d’abord là-bas.",
+          "property_unknown": "L’objet métier n’a pas cette propriété : {{detail}}",
+          "several_tables": "Ses colonnes sont dans plusieurs tables.",
+          "same_table": "Elle relie une table à elle-même.",
+          "not_kept": "Non repris : {{detail}}",
+          "texts_stay": "La description de la table reste telle quelle sur le port de sortie."
+        }
+      },
+      "allMetrics": "Tous les indicateurs",
+      "count": "{{count}} indicateurs",
+      "views": {
+        "label": "Ce qu’il faut afficher des indicateurs",
+        "list": "Liste"
+      },
+      "watchKeys": {
+        "note": "Les clés de {{tables}} ont été vérifiées une fois. Une règle de qualité signale si l’une d’elles se répète plus tard, ce qui donnerait des sommes trop élevées.",
+        "add": "Vérifier à chaque scan",
+        "ruleName": "La clé est unique : {{columns}}",
+        "done": "Chaque scan vérifie désormais que les clés sont uniques."
+      }
     },
     "portCard": {
       "parentLabel": "Port de sortie du produit de données",
@@ -8734,10 +9307,33 @@
       "importApply": "Importer le produit de données",
       "importedToast": "Produit de données « {{name}} » importé.",
       "button": "Fichiers standard",
-      "exportTitle": "{{name}} au format ODPS v1.1.0",
-      "bundle": "Produit et contrats (ZIP)",
+      "exportTitle": "Fichiers standard de {{name}}",
+      "bundle": "Tous les fichiers (ZIP)",
       "copy": "Copier",
-      "copied": "Copié"
+      "copied": "Copié",
+      "files": {
+        "label": "Fichiers",
+        "product": "Produit de données",
+        "semantic_model": "Indicateurs",
+        "ontology": "Objets métier",
+        "mapping": "Correspondance",
+        "semantic_modelDesc": "Tables, liaisons et indicateurs sous forme de modèle sémantique Apache Ossie, pour les outils BI et les agents IA. Un autre outil qui calcule ces indicateurs lit avec ses propres droits : les masques et les filtres de lignes ne voyagent pas avec un fichier.",
+        "ontologyDesc": "Les objets métier que contiennent ces tables, avec leurs types de valeur et leurs propriétés, sous forme d’ontologie Apache Ossie.",
+        "mappingDesc": "Quelle colonne contient quelle propriété, sous forme de correspondance Apache Ossie. Ce fichier va avec les fichiers Indicateurs et Objets métier.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (actuel)",
+        "format01": "Ossie 0.1.1 (pour dbt et Snowflake)",
+        "leftOut": "Omis, car vous ne pouvez pas le voir ou ce n’est pas approuvé : {{what}}",
+        "otherDialect": "Les indicateurs que seul DuckDB peut calculer sont omis, car dbt et Snowflake ne peuvent pas les exécuter : {{count}}. Le format actuel les contient."
+      },
+      "leftOut": {
+        "tables": "Tables",
+        "columns": "Colonnes",
+        "links": "Liaisons",
+        "metrics": "Indicateurs",
+        "objects": "Objets métier",
+        "properties": "Propriétés"
+      }
     },
     "publish": {
       "button": "Publier comme produit de données",
@@ -9684,5 +10280,33 @@
     "unusedFiles": "Rien pour l’instant. Choisissez cette source sous « Conserver les résultats dans » dans un workflow, ou là où vous importez des fichiers.",
     "unusedTables": "Rien pour l’instant. Choisissez cette source sous « Conserver les résultats dans » dans un workflow.",
     "allowWorkflowsHint": "Les personnes autorisées à exécuter des requêtes sur cette source peuvent alors conserver leurs résultats partout où sa connexion peut écrire. Les personnes qui gèrent les sources le peuvent toujours."
+  },
+  "fileImport": {
+    "choose": "Choisir un fichier",
+    "chooseMany": "Choisir des fichiers",
+    "none": "Aucun fichier choisi",
+    "check": "Vérifier",
+    "importDraft": "Importer comme brouillon",
+    "existing": "Ce qui existe déjà",
+    "more": "{{count}} de plus ne sont pas affichés.",
+    "action": {
+      "new": "Nouveau",
+      "changed": "Modifié",
+      "equal": "Identique",
+      "kept": "Reste tel quel",
+      "rewrite": "À réécrire",
+      "left_out": "Non repris"
+    },
+    "problems": {
+      "too_large": "C’est trop pour un seul import : au plus 5 Mo, 2 000 objets métier et types de valeur, ou 200 indicateurs dans un produit de données.",
+      "not_yaml": "Ce fichier ne peut pas être lu. Il doit être en YAML ou JSON simple, sans parties qui renvoient à d’autres (& et *) et sans balises (!).",
+      "not_ossie": "Ce n’est pas un fichier Ossie : il ne décrit ni tables ni objets métier dans la forme demandée par Ossie.",
+      "old_version": "Ce fichier est écrit pour une version plus ancienne d’Ossie. Classifyre lit 0.3.0.dev0. La mise à jour d’un fichier est décrite sous « Migrating earlier document shapes » dans core-spec/spec.md sur github.com/apache/ossie.",
+      "other_version": "Classifyre ne connaît pas la version d’Ossie pour laquelle ce fichier est écrit. Il lit 0.3.0.dev0.",
+      "invalid": "Ce fichier ne suit pas les règles d’Ossie 0.3.0.dev0 :",
+      "other_kind": "Ce fichier décrit des tables et des indicateurs. Importez-le dans l’onglet Indicateurs d’un produit de données.",
+      "twice": "Deux de ces fichiers sont du même type. Importez-les l’un après l’autre.",
+      "no_model": "Aucun de ces fichiers ne décrit des tables et des indicateurs. Les objets métier s’importent dans le glossaire."
+    }
   }
 }

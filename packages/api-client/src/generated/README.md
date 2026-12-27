@@ -208,7 +208,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerCreateDomain**](docs/DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name
 *DataProductsApi* | [**dataProductsControllerDecideAccessRequest**](docs/DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request
 *DataProductsApi* | [**dataProductsControllerDecideConsent**](docs/DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table
-*DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP
+*DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP
 *DataProductsApi* | [**dataProductsControllerExportOdps**](docs/DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
 *DataProductsApi* | [**dataProductsControllerExternalTarget**](docs/DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
 *DataProductsApi* | [**dataProductsControllerGet**](docs/DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports
@@ -236,6 +236,18 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerUpdate**](docs/DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle
 *DataProductsApi* | [**dataProductsControllerUpdateOutputPort**](docs/DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata
 *DataProductsApi* | [**dataProductsControllerUses**](docs/DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls)
+*DataProductsApi* | [**heldObjectsControllerList**](docs/DataProductsApi.md#heldobjectscontrollerlist) | **GET** /data-products/held-objects | Which tables of Data Products hold which business object
+*DataProductsApi* | [**productSemanticsControllerApplyProposal**](docs/DataProductsApi.md#productsemanticscontrollerapplyproposal) | **POST** /data-products/{id}/semantics/proposal | Put proposed metrics, keys and links into the draft
+*DataProductsApi* | [**productSemanticsControllerCheck**](docs/DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60;
+*DataProductsApi* | [**productSemanticsControllerDiscardDraft**](docs/DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics
+*DataProductsApi* | [**productSemanticsControllerDraft**](docs/DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check
+*DataProductsApi* | [**productSemanticsControllerImportOssie**](docs/DataProductsApi.md#productsemanticscontrollerimportossie) | **POST** /data-products/{id}/semantics/import | Read metrics, keys and links from Apache Ossie files: a report, and with &#x60;apply&#x60; the draft. Nothing is published, and no table or source is added.
+*DataProductsApi* | [**productSemanticsControllerMetrics**](docs/DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use
+*DataProductsApi* | [**productSemanticsControllerOssie**](docs/DataProductsApi.md#productsemanticscontrollerossie) | **GET** /data-products/{id}/ossie | The metrics and business objects as Apache Ossie documents, without what you may not see
+*DataProductsApi* | [**productSemanticsControllerPublish**](docs/DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version
+*DataProductsApi* | [**productSemanticsControllerQuery**](docs/DataProductsApi.md#productsemanticscontrollerquery) | **POST** /data-products/{id}/metrics/query | Ask for metrics. Answers with a query run: poll it, then fetch its result
+*DataProductsApi* | [**productSemanticsControllerSaveDraft**](docs/DataProductsApi.md#productsemanticscontrollersavedraft) | **PUT** /data-products/{id}/semantics/draft | Save the draft of the metrics; readers keep what they have
+*DataProductsApi* | [**productSemanticsControllerSuggestions**](docs/DataProductsApi.md#productsemanticscontrollersuggestions) | **GET** /data-products/{id}/semantics/suggestions | Keys, links and first metrics the catalog suggests
 *DataQueryApi* | [**dataQueryControllerCancel**](docs/DataQueryApi.md#dataquerycontrollercancel) | **POST** /query-runs/{id}/cancel | Stop one of your queries
 *DataQueryApi* | [**dataQueryControllerCreate**](docs/DataQueryApi.md#dataquerycontrollercreate) | **POST** /query-runs | Run one SELECT; poll the run for its status
 *DataQueryApi* | [**dataQueryControllerCreateSaved**](docs/DataQueryApi.md#dataquerycontrollercreatesaved) | **POST** /saved-queries | Save SQL under a name
@@ -309,10 +321,10 @@ All URIs are relative to *http://localhost*
 *GlossaryApi* | [**glossaryControllerCreateScheme**](docs/GlossaryApi.md#glossarycontrollercreatescheme) | **POST** /glossary/schemes | Create a scheme
 *GlossaryApi* | [**glossaryControllerDeleteScheme**](docs/GlossaryApi.md#glossarycontrollerdeletescheme) | **DELETE** /glossary/schemes/{id} | Delete an empty scheme
 *GlossaryApi* | [**glossaryControllerDeprecate**](docs/GlossaryApi.md#glossarycontrollerdeprecate) | **POST** /glossary/{id}/deprecate | APPROVED → DEPRECATED, optionally with a successor
-*GlossaryApi* | [**glossaryControllerExport**](docs/GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV or SKOS JSON-LD
+*GlossaryApi* | [**glossaryControllerExport**](docs/GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
 *GlossaryApi* | [**glossaryControllerGetScheme**](docs/GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} | 
 *GlossaryApi* | [**glossaryControllerGetTerm**](docs/GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list
-*GlossaryApi* | [**glossaryControllerImport**](docs/GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+*GlossaryApi* | [**glossaryControllerImport**](docs/GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
 *GlossaryApi* | [**glossaryControllerImportJob**](docs/GlossaryApi.md#glossarycontrollerimportjob) | **GET** /glossary/import/{jobId} | An import report
 *GlossaryApi* | [**glossaryControllerList**](docs/GlossaryApi.md#glossarycontrollerlist) | **GET** /glossary | List glossary terms
 *GlossaryApi* | [**glossaryControllerListRelations**](docs/GlossaryApi.md#glossarycontrollerlistrelations) | **GET** /glossary/relations | List relations
@@ -325,6 +337,11 @@ All URIs are relative to *http://localhost*
 *GlossaryApi* | [**glossaryControllerUnapprove**](docs/GlossaryApi.md#glossarycontrollerunapprove) | **POST** /glossary/{id}/unapprove | APPROVED → DRAFT
 *GlossaryApi* | [**glossaryControllerUpdateScheme**](docs/GlossaryApi.md#glossarycontrollerupdatescheme) | **PATCH** /glossary/schemes/{id} | Edit a scheme
 *GlossaryApi* | [**glossaryControllerUpsert**](docs/GlossaryApi.md#glossarycontrollerupsert) | **POST** /glossary | Create or update a glossary term (operator)
+*GlossaryApi* | [**glossaryModelControllerCreate**](docs/GlossaryApi.md#glossarymodelcontrollercreate) | **POST** /glossary/terms/{idOrKey}/properties | Add a property to a business object
+*GlossaryApi* | [**glossaryModelControllerOverview**](docs/GlossaryApi.md#glossarymodelcontrolleroverview) | **GET** /glossary/model | Business objects with their properties, and value types
+*GlossaryApi* | [**glossaryModelControllerProperties**](docs/GlossaryApi.md#glossarymodelcontrollerproperties) | **GET** /glossary/terms/{idOrKey}/properties | Properties of a business object, with the inherited ones marked
+*GlossaryApi* | [**glossaryModelControllerRemove**](docs/GlossaryApi.md#glossarymodelcontrollerremove) | **DELETE** /glossary/terms/{idOrKey}/properties/{propertyId} | Remove a property
+*GlossaryApi* | [**glossaryModelControllerUpdate**](docs/GlossaryApi.md#glossarymodelcontrollerupdate) | **PATCH** /glossary/terms/{idOrKey}/properties/{propertyId} | Change a property
 *GlossaryApi* | [**glossarySemanticControllerCounts**](docs/GlossaryApi.md#glossarysemanticcontrollercounts) | **GET** /glossary/proposals/counts | Pending proposals by kind, for the badge
 *GlossaryApi* | [**glossarySemanticControllerDecide**](docs/GlossaryApi.md#glossarysemanticcontrollerdecide) | **POST** /glossary/proposals/decide | Accept, edit and accept, dismiss, dismiss forever or skip one proposal
 *GlossaryApi* | [**glossarySemanticControllerDecideBulk**](docs/GlossaryApi.md#glossarysemanticcontrollerdecidebulk) | **POST** /glossary/proposals/decide-bulk | Bulk accept or dismiss a group of document (LINK) suggestions
@@ -438,6 +455,10 @@ All URIs are relative to *http://localhost*
 *NotificationsApi* | [**notificationsControllerSetFollow**](docs/NotificationsApi.md#notificationscontrollersetfollow) | **PUT** /notifications/follows/{type}/{id} | Follow or mute something
 *NotificationsApi* | [**notificationsControllerSetImportant**](docs/NotificationsApi.md#notificationscontrollersetimportant) | **PATCH** /notifications/{id}/important | Set notification importance
 *NotificationsApi* | [**notificationsControllerSetPreference**](docs/NotificationsApi.md#notificationscontrollersetpreference) | **PUT** /notifications/preferences/{kind} | Switch a kind of notification on or off for you
+*OssieApi* | [**ossieApiControllerConfig**](docs/OssieApi.md#ossieapicontrollerconfig) | **GET** /ossie/config | What this Ossie API supports (beta)
+*OssieApi* | [**ossieApiControllerList**](docs/OssieApi.md#ossieapicontrollerlist) | **GET** /ossie/v1/models | One model per Data Product with metrics you may see (beta)
+*OssieApi* | [**ossieApiControllerModel**](docs/OssieApi.md#ossieapicontrollermodel) | **GET** /ossie/v1/models/{name} | The published metrics of a Data Product as an Ossie model (beta)
+*OssieApi* | [**ossieApiControllerValidate**](docs/OssieApi.md#ossieapicontrollervalidate) | **POST** /ossie/v1/validate | What is wrong with an Ossie model; nothing is stored (beta)
 *PlatformApi* | [**platformControllerMe**](docs/PlatformApi.md#platformcontrollerme) | **GET** /platform/me | Whether the caller is an operator (403 when not)
 *PlatformApi* | [**platformControllerRemove**](docs/PlatformApi.md#platformcontrollerremove) | **DELETE** /platform/tenants/{tenantId} | Remove a tenant whose organization was deleted
 *PlatformApi* | [**platformControllerResume**](docs/PlatformApi.md#platformcontrollerresume) | **POST** /platform/tenants/{tenantId}/resume | Resume a suspended tenant
@@ -641,6 +662,7 @@ All URIs are relative to *http://localhost*
 - [AppliedBoardOpDto](docs/AppliedBoardOpDto.md)
 - [ApplyBoardOpsDto](docs/ApplyBoardOpsDto.md)
 - [ApplyBoardOpsResponseDto](docs/ApplyBoardOpsResponseDto.md)
+- [ApplyMetricsProposalDto](docs/ApplyMetricsProposalDto.md)
 - [ApproveAccessRequestDto](docs/ApproveAccessRequestDto.md)
 - [AssetChunkDto](docs/AssetChunkDto.md)
 - [AssetColumnDto](docs/AssetColumnDto.md)
@@ -703,6 +725,8 @@ All URIs are relative to *http://localhost*
 - [BoardTraceSide](docs/BoardTraceSide.md)
 - [BoilerplateClusterDto](docs/BoilerplateClusterDto.md)
 - [BreakingSchemaChangeDto](docs/BreakingSchemaChangeDto.md)
+- [BrokenLinkDto](docs/BrokenLinkDto.md)
+- [BrokenMetricDto](docs/BrokenMetricDto.md)
 - [BulkDeleteRunnersDto](docs/BulkDeleteRunnersDto.md)
 - [BulkDeleteRunnersResponseDto](docs/BulkDeleteRunnersResponseDto.md)
 - [BulkIngestAssetsDto](docs/BulkIngestAssetsDto.md)
@@ -766,6 +790,11 @@ All URIs are relative to *http://localhost*
 - [CaseworkSummaryDto](docs/CaseworkSummaryDto.md)
 - [CertificationGateCheckDto](docs/CertificationGateCheckDto.md)
 - [CertificationGateDto](docs/CertificationGateDto.md)
+- [CheckedGroupDto](docs/CheckedGroupDto.md)
+- [CheckedLinkDto](docs/CheckedLinkDto.md)
+- [CheckedMetricDto](docs/CheckedMetricDto.md)
+- [CheckedMetricDtoValue](docs/CheckedMetricDtoValue.md)
+- [CheckedTableDto](docs/CheckedTableDto.md)
 - [ClaimDataProductDto](docs/ClaimDataProductDto.md)
 - [ClearCaseEscalationsDto](docs/ClearCaseEscalationsDto.md)
 - [ClearCaseEscalationsResponseDto](docs/ClearCaseEscalationsResponseDto.md)
@@ -804,6 +833,7 @@ All URIs are relative to *http://localhost*
 - [CreateDetectorNotebookExecutionDto](docs/CreateDetectorNotebookExecutionDto.md)
 - [CreateExternalRunnerDto](docs/CreateExternalRunnerDto.md)
 - [CreateFindingDto](docs/CreateFindingDto.md)
+- [CreateGlossaryPropertyDto](docs/CreateGlossaryPropertyDto.md)
 - [CreateGlossaryRelationDto](docs/CreateGlossaryRelationDto.md)
 - [CreateGrantDto](docs/CreateGrantDto.md)
 - [CreateInquiryDto](docs/CreateInquiryDto.md)
@@ -976,10 +1006,15 @@ All URIs are relative to *http://localhost*
 - [FollowLevel](docs/FollowLevel.md)
 - [FollowableType](docs/FollowableType.md)
 - [GenerateCaseLeadsResponseDto](docs/GenerateCaseLeadsResponseDto.md)
+- [GlossaryBaseType](docs/GlossaryBaseType.md)
 - [GlossaryImportDto](docs/GlossaryImportDto.md)
 - [GlossaryListResponseDto](docs/GlossaryListResponseDto.md)
 - [GlossaryListedTermDto](docs/GlossaryListedTermDto.md)
 - [GlossaryLookupHitDto](docs/GlossaryLookupHitDto.md)
+- [GlossaryModelDto](docs/GlossaryModelDto.md)
+- [GlossaryModelKind](docs/GlossaryModelKind.md)
+- [GlossaryMultiplicity](docs/GlossaryMultiplicity.md)
+- [GlossaryPropertyDto](docs/GlossaryPropertyDto.md)
 - [GlossarySchemeDto](docs/GlossarySchemeDto.md)
 - [GlossarySchemeRefDto](docs/GlossarySchemeRefDto.md)
 - [GlossaryTermDto](docs/GlossaryTermDto.md)
@@ -998,10 +1033,19 @@ All URIs are relative to *http://localhost*
 - [GraphNodeDto](docs/GraphNodeDto.md)
 - [GraphResponseDto](docs/GraphResponseDto.md)
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
+- [HeldInProductDto](docs/HeldInProductDto.md)
+- [HeldInTableDto](docs/HeldInTableDto.md)
+- [HeldObjectDto](docs/HeldObjectDto.md)
+- [HeldPropertyDto](docs/HeldPropertyDto.md)
+- [HoldsDto](docs/HoldsDto.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
+- [ImportItemDto](docs/ImportItemDto.md)
+- [ImportNoteDto](docs/ImportNoteDto.md)
 - [ImportOdpsDto](docs/ImportOdpsDto.md)
 - [ImportOdpsResultDto](docs/ImportOdpsResultDto.md)
+- [ImportedFileDto](docs/ImportedFileDto.md)
+- [ImportedTableDto](docs/ImportedTableDto.md)
 - [IngestEdgeDto](docs/IngestEdgeDto.md)
 - [InheritedColumnDto](docs/InheritedColumnDto.md)
 - [InheritedColumnSourceDto](docs/InheritedColumnSourceDto.md)
@@ -1039,7 +1083,26 @@ All URIs are relative to *http://localhost*
 - [MeActorDto](docs/MeActorDto.md)
 - [MeResponseDto](docs/MeResponseDto.md)
 - [MeaningTermRefDto](docs/MeaningTermRefDto.md)
+- [MetricBetterWhen](docs/MetricBetterWhen.md)
+- [MetricFilterDto](docs/MetricFilterDto.md)
+- [MetricFilterOp](docs/MetricFilterOp.md)
+- [MetricFormat](docs/MetricFormat.md)
+- [MetricGrain](docs/MetricGrain.md)
+- [MetricGroupDto](docs/MetricGroupDto.md)
+- [MetricLinkCardinality](docs/MetricLinkCardinality.md)
+- [MetricLinkDto](docs/MetricLinkDto.md)
+- [MetricOrderDto](docs/MetricOrderDto.md)
+- [MetricQueryDto](docs/MetricQueryDto.md)
+- [MetricReadinessDto](docs/MetricReadinessDto.md)
+- [MetricReadinessState](docs/MetricReadinessState.md)
+- [MetricRunDto](docs/MetricRunDto.md)
+- [MetricTableColumnDto](docs/MetricTableColumnDto.md)
+- [MetricTableDto](docs/MetricTableDto.md)
+- [ModelObjectDto](docs/ModelObjectDto.md)
+- [ModelTermRefDto](docs/ModelTermRefDto.md)
+- [ModelValueTypeDto](docs/ModelValueTypeDto.md)
 - [MoveAssetColumnDto](docs/MoveAssetColumnDto.md)
+- [NewGlossaryPropertyDto](docs/NewGlossaryPropertyDto.md)
 - [NextVersionDto](docs/NextVersionDto.md)
 - [NextVersionPortDto](docs/NextVersionPortDto.md)
 - [NotebookCellDto](docs/NotebookCellDto.md)
@@ -1059,6 +1122,19 @@ All URIs are relative to *http://localhost*
 - [NotificationsControllerDeleteNotification200Response](docs/NotificationsControllerDeleteNotification200Response.md)
 - [NotificationsControllerMarkAllRead200Response](docs/NotificationsControllerMarkAllRead200Response.md)
 - [OdpsExportDto](docs/OdpsExportDto.md)
+- [OssieDiagnosticDto](docs/OssieDiagnosticDto.md)
+- [OssieExportDto](docs/OssieExportDto.md)
+- [OssieFileDto](docs/OssieFileDto.md)
+- [OssieFileKind](docs/OssieFileKind.md)
+- [OssieFormat](docs/OssieFormat.md)
+- [OssieImportDto](docs/OssieImportDto.md)
+- [OssieImportReportDto](docs/OssieImportReportDto.md)
+- [OssieLeftOutDto](docs/OssieLeftOutDto.md)
+- [OssieModelLeftOutDto](docs/OssieModelLeftOutDto.md)
+- [OssieModelListDto](docs/OssieModelListDto.md)
+- [OssieModelSummaryDto](docs/OssieModelSummaryDto.md)
+- [OssieServerConfigDto](docs/OssieServerConfigDto.md)
+- [OssieValidationDto](docs/OssieValidationDto.md)
 - [OutputPortDraftDto](docs/OutputPortDraftDto.md)
 - [OutputPortPreviewDto](docs/OutputPortPreviewDto.md)
 - [OutputPortSampleQueryDto](docs/OutputPortSampleQueryDto.md)
@@ -1074,9 +1150,12 @@ All URIs are relative to *http://localhost*
 - [PreviewInquiryDto](docs/PreviewInquiryDto.md)
 - [PreviewOutputPortDto](docs/PreviewOutputPortDto.md)
 - [PreviewResponseDto](docs/PreviewResponseDto.md)
+- [ProductMetricDto](docs/ProductMetricDto.md)
+- [ProductMetricsDto](docs/ProductMetricsDto.md)
 - [ProposeCaseLeadDto](docs/ProposeCaseLeadDto.md)
 - [PublishDataProductVersionDto](docs/PublishDataProductVersionDto.md)
 - [PublishOutputPortResultDto](docs/PublishOutputPortResultDto.md)
+- [PublishSemanticsDto](docs/PublishSemanticsDto.md)
 - [PullFromInquiryDto](docs/PullFromInquiryDto.md)
 - [PullFromInquiryResponseDto](docs/PullFromInquiryResponseDto.md)
 - [PurgeQueuedJobsResponseDto](docs/PurgeQueuedJobsResponseDto.md)
@@ -1178,6 +1257,7 @@ All URIs are relative to *http://localhost*
 - [SaveQualityRuleDto](docs/SaveQualityRuleDto.md)
 - [SaveQualityRuleDtoThreshold](docs/SaveQualityRuleDtoThreshold.md)
 - [SaveSavedQueryDto](docs/SaveSavedQueryDto.md)
+- [SaveSemanticsDraftDto](docs/SaveSemanticsDraftDto.md)
 - [SaveTrainingExamplesDto](docs/SaveTrainingExamplesDto.md)
 - [SavedOutputPortDraftDto](docs/SavedOutputPortDraftDto.md)
 - [SavedQueryDto](docs/SavedQueryDto.md)
@@ -1229,7 +1309,17 @@ All URIs are relative to *http://localhost*
 - [SearchSourcesRequestDto](docs/SearchSourcesRequestDto.md)
 - [SearchSourcesResponseDto](docs/SearchSourcesResponseDto.md)
 - [SearchSourcesTotalsDto](docs/SearchSourcesTotalsDto.md)
+- [SemanticChangeDto](docs/SemanticChangeDto.md)
+- [SemanticColumnDto](docs/SemanticColumnDto.md)
 - [SemanticFindingsSearchDto](docs/SemanticFindingsSearchDto.md)
+- [SemanticPortDto](docs/SemanticPortDto.md)
+- [SemanticProblemCode](docs/SemanticProblemCode.md)
+- [SemanticProblemDto](docs/SemanticProblemDto.md)
+- [SemanticsCheckDto](docs/SemanticsCheckDto.md)
+- [SemanticsDraftDto](docs/SemanticsDraftDto.md)
+- [SemanticsDraftVersionDto](docs/SemanticsDraftVersionDto.md)
+- [SemanticsNextDto](docs/SemanticsNextDto.md)
+- [SemanticsSuggestionsDto](docs/SemanticsSuggestionsDto.md)
 - [SendTenantWebhookTestDto](docs/SendTenantWebhookTestDto.md)
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
@@ -1262,6 +1352,10 @@ All URIs are relative to *http://localhost*
 - [StorageSourceDto](docs/StorageSourceDto.md)
 - [StorageUserDto](docs/StorageUserDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
+- [SuggestedHoldsDto](docs/SuggestedHoldsDto.md)
+- [SuggestedKeyDto](docs/SuggestedKeyDto.md)
+- [SuggestedLinkDto](docs/SuggestedLinkDto.md)
+- [SuggestedMetricDto](docs/SuggestedMetricDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
 - [TenantEventDto](docs/TenantEventDto.md)
@@ -1291,6 +1385,7 @@ All URIs are relative to *http://localhost*
 - [TenantWebhookSecretDto](docs/TenantWebhookSecretDto.md)
 - [TenantWebhookWorkspaceDto](docs/TenantWebhookWorkspaceDto.md)
 - [TenantWebhookWorkspaceOptionDto](docs/TenantWebhookWorkspaceOptionDto.md)
+- [TermPropertiesDto](docs/TermPropertiesDto.md)
 - [TestAgentDto](docs/TestAgentDto.md)
 - [TestAgentResultDto](docs/TestAgentResultDto.md)
 - [TestAgentToolCallDto](docs/TestAgentToolCallDto.md)
@@ -1329,6 +1424,7 @@ All URIs are relative to *http://localhost*
 - [UpdateEmbeddingSettingsResponseDto](docs/UpdateEmbeddingSettingsResponseDto.md)
 - [UpdateEvidenceNoteDto](docs/UpdateEvidenceNoteDto.md)
 - [UpdateFindingDto](docs/UpdateFindingDto.md)
+- [UpdateGlossaryPropertyDto](docs/UpdateGlossaryPropertyDto.md)
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)

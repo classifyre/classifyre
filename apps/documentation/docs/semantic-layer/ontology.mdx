@@ -1,0 +1,124 @@
+---
+title: What Is an Ontology? Explained for Data Teams
+sidebar_label: What is an ontology?
+description: An ontology says which things your data is about, what is known about each and how they belong together. A plain explanation with examples, and how it differs from a glossary, taxonomy or data model.
+keywords:
+  - what is an ontology
+  - ontology in data management
+  - ontology vs taxonomy
+  - ontology vs glossary
+  - ontology vs data model
+  - ontology for AI agents
+  - enterprise ontology
+---
+
+import { Callout } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# What is an ontology?
+
+An **ontology** describes which kinds of things exist in a field, what is known about each of them, and how they belong together, in a form that people and programs can both read. In a company, those things are customers, orders, products and contracts.
+
+The word comes from philosophy and sounds heavier than it is. This is a small ontology:
+
+- A **Customer** is identified by a *customer number*.
+- A Customer has one *region* and one *segment*.
+- An **Order line** is identified by an *order line number*.
+- An Order line belongs to one **Customer**.
+- A **Business customer** is a Customer.
+
+Five sentences. Yet they answer questions no table answers by itself: what one row stands for, what tells two customers apart, and that revenue *by region* means the region of the customer.
+
+![Business objects drawn as boxes with their properties, and lines that say how they belong together](./images/model-view.webp)
+
+_The same kind of statements in Classifyre, drawn as a model. The key marks what tells one from another._
+
+---
+
+## Ontology, glossary, taxonomy, data model: what is the difference?
+
+They build on each other. Each one says a little more.
+
+| | What it says | Example |
+| --- | --- | --- |
+| **Glossary** | What a word means | *Customer: a person or company that has ordered at least once* |
+| **Taxonomy** | Which kinds are kinds of others | *A business customer is a customer* |
+| **Ontology** | What is known about each thing, and how things belong together | *An order line belongs to one customer, and a customer is identified by a number* |
+| **Data model** | How one system stores it | *Table `crm.cust` with `cust_no VARCHAR(12)`* |
+| **Knowledge graph** | The actual things, connected | *Order line 4711 belongs to ACME* |
+
+The important border runs between the ontology and the data model. A data model belongs to one system, and you probably have a dozen of them for *customer* alone. The ontology is there once. It says that `crm.cust`, `shop.customers` and `sap.KNA1` are all about the same kind of thing.
+
+---
+
+## Why it matters now
+
+**AI agents need it.** A language model knows what customers usually are. It does not know what a customer is *at your company*, which of forty tables holds them, or which column identifies one. When it can look that up, it stops guessing at joins.
+
+**Teams need it.** "Active customer" starts long meetings because every department has a different definition in mind. Written down as a term with an owner and a review, it is discussed once.
+
+**Governance needs it.** A rule such as *the region of a customer may be shown, the name may not* is about a customer, not about a table. If you know which tables hold customers, you know where the rule matters.
+
+---
+
+## How it looks in Classifyre
+
+We use everyday words, and keep the model small on purpose:
+
+| In an ontology | In Classifyre | Example |
+| --- | --- | --- |
+| Concept, class, entity type | [**Business object**](/semantic-layer/business-objects/) | *Customer* |
+| Value type, datatype | **Value type** | *Customer number* |
+| Relationship, property | **Property** | *Order line belongs to Customer* |
+| Identifier | A property that **tells one from another** | *Customer has Customer number* |
+| Subclass | A **narrower** term | *Business customer* is narrower than *Customer* |
+| Mapping | What a table **holds** | `customers` holds *Customer*, `region` is its *Region* |
+
+A business object is a glossary term that says more about itself. So it has a definition, a steward, a review queue and a history, as every term does. You do not maintain a second vocabulary beside the one you have.
+
+What we left out matters as well. Classifyre does not run logical rules to infer new facts, and it is not a triple store with SPARQL. Rules that arrive in a file are kept, shown and exported again, but not executed. The value comes from agreeing on the first few sentences and connecting them to real tables, and that is where we put the effort.
+
+<Callout type="warning">
+A **business object** is a *kind* of thing: Customer. An **entity** in the glossary is *one particular* thing: ACME Holding GmbH. The first is part of the ontology. The second is found in your documents and [linked to its mentions](/how-it-works/glossary/#entities-from-mentions-to-things).
+</Callout>
+
+---
+
+## How to start without a big project
+
+1. **Take one question that people argue about**, such as net revenue by region. Do not start with "the enterprise".
+2. **Write down the two or three things it is about.** Here: customer and order line.
+3. **For each one, say what tells one from another.** If nobody can answer that, you have found the real problem.
+4. **Add only the properties the question needs.** Region, segment, date. Ten more can follow later.
+5. **Connect them to tables**, so that an agent finds the data and not only the definition.
+
+[Business objects in Classifyre](/semantic-layer/business-objects/) shows each of these steps.
+
+---
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "What is an ontology in simple words?",
+      a: "It is an agreed description of the things your data is about: which kinds there are, what is known about each kind, and how they belong together. For example: an order belongs to one customer, and a customer is identified by a number.",
+    },
+    {
+      q: "Is an ontology the same as a semantic layer?",
+      a: "No. An ontology describes the things. A semantic layer also says how numbers are calculated from tables. In Classifyre the ontology is made of business objects, and metrics are calculated on Data Products. Both together form the semantic layer.",
+    },
+    {
+      q: "Do I need an ontology before I can define metrics?",
+      a: "No. A metric needs a table with a key and a calculation. Business objects can be added when several tables speak about the same thing, or when AI agents have to find the right table.",
+    },
+    {
+      q: "Do I need OWL, RDF or SPARQL?",
+      a: "No. You fill in forms or let the AI assistant propose objects. Files are exchanged in the Apache Ossie format, which is YAML.",
+    },
+    {
+      q: "Who should own it?",
+      a: "The people who know the business, term by term. In Classifyre each term can have a steward, everybody who may edit the glossary can propose, and only approved terms count.",
+    },
+  ]}
+/>

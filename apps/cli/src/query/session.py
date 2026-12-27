@@ -3,6 +3,8 @@
 Order of work, all inside one deadline so a slow ``ATTACH`` counts against the
 time the person asked for (the proof of concept's review, finding F02):
 
+0. for a question about metrics, check the masks and compile the SQL
+   (:mod:`.semantic.compile`);
 1. validate the SQL against the request's tables (:mod:`.gate`);
 2. attach only the sources the SQL reads, and create a view
    ``"<source>"."<schema>"."<table>"`` over each table it names;
@@ -213,6 +215,9 @@ class QueryRequest:
     #: Deliver the rows as a Parquet file, to the place this answers (a
     #: workflow's read, WF §5a), instead of in the result itself.
     upload_url: str | None = None
+    #: A question about a Data Product's metrics instead of SQL
+    #: (docs/prd/semantic_layer/02): the session compiles ``sql`` from it.
+    metric_query: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> QueryRequest:
@@ -248,6 +253,9 @@ class QueryRequest:
                 if data.get("delivery") == "file" and data.get("uploadUrl")
                 else None
             ),
+            metric_query=(
+                data["metricQuery"] if isinstance(data.get("metricQuery"), dict) else None
+            ),
         )
 
 
@@ -270,6 +278,9 @@ class QueryResult:
     scans: list[dict[str, Any]] = field(default_factory=list)
     #: The rows on disk, while the session is open (``upload_url``).
     file: Path | None = None
+    #: For a question about metrics: the SQL that ran, what its columns are
+    #: and what the reader has to know (docs/prd/semantic_layer/02 §5).
+    metric: dict[str, Any] | None = None
 
 
 @dataclass
@@ -994,8 +1005,28 @@ class QuerySession:
         )
 
     def run(self) -> QueryResult:
-        if self.request.describe:
-            return self.describe()
+        metric = self._compile_metrics()
+        result = self.describe() if self.request.describe else self._run_sql()
+        result.metric = metric
+        return result
+
+    def _compile_metrics(self) -> dict[str, Any] | None:
+        """A question about metrics becomes ``request.sql``. From there on it
+        is SQL like any other: the gate, masks and row filters decide."""
+        if self.request.metric_query is None:
+            return None
+        from ..detectors.dependencies import require_module
+
+        # Only the compiler needs PyYAML (its document models import it).
+        require_module("yaml", "Metrics", ["lineage"])
+        from .semantic.compile import compile_question
+
+        compiled = compile_question(self.request.metric_query, self.request.tables)
+        self.request.sql = compiled.sql
+        self.request.dialect = "duckdb"
+        return compiled.to_payload()
+
+    def _run_sql(self) -> QueryResult:
         started = time.monotonic()
         validated = validate(
             self.request.sql,

@@ -139,6 +139,17 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
     writeTools: ['create_data_product', 'add_data_product_output_port'],
   },
   {
+    id: 'data_product_metrics',
+    title: 'Metrics',
+    description:
+      'Look up and ask the metrics of Data Products, or propose metrics, keys and links for products you own or steward. Proposals wait in the draft: only a person publishes them.',
+    readCapability: 'data_product.view',
+    // Writing is checked per product: only its owner, stewards and team may.
+    writeCapability: 'data_product.view',
+    readTools: ['list_metrics', 'query_metrics', 'get_data_product'],
+    writeTools: ['propose_metrics'],
+  },
+  {
     id: 'data_product_consents',
     title: 'Data Product consent',
     description:
@@ -156,7 +167,12 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
       'List tables you are allowed to query and run read-only SQL checks (always masked and row-filtered for you).',
     readCapability: 'data.query',
     writeCapability: 'data.query',
-    readTools: ['list_queryable_tables', 'query_data'],
+    readTools: [
+      'list_queryable_tables',
+      'query_data',
+      'list_metrics',
+      'query_metrics',
+    ],
     writeTools: [],
   },
   {
@@ -189,8 +205,9 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
       'list_glossary_terms',
       'get_glossary_term',
       'list_glossary_schemes',
+      'get_business_objects',
     ],
-    writeTools: [],
+    writeTools: ['propose_business_object'],
   },
 ];
 
@@ -310,6 +327,25 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
       '2. Search before creating: call list_data_products (and get_data_product on close matches) to check if an existing Certified or Promoted Data Product already covers the same source tables and business need.',
       '3. If one does, call flag_for_human_review naming its Output Port sqlName (`products.<slug>.<port>`), how it covers the proposal, and whether the proposer can already read it or should request access.',
       '4. If none fits, inspect every input with get_asset_governance and list_asset_finding_summaries, then call flag_for_human_review with a concise minimization checklist: columns safe to publish, columns that stay masked, columns to leave out, owners whose approval is needed, and whether the data belongs in an Output Port of an existing Data Product.',
+    ].join('\n'),
+  },
+  {
+    id: 'metric-suggester',
+    name: 'Metric Suggester',
+    category: 'GOVERNANCE',
+    summary:
+      'Looks at a Data Product you own or steward that has no metrics yet, and puts a few useful ones into its draft for you to check and publish.',
+    description:
+      'Suggests metrics, keys and links for Data Products without any. Writes drafts only: nothing reaches readers until a person publishes it.',
+    eventTypes: ['data_product.created', 'data_product.output_port_added'],
+    defaultScopeType: 'GOVERNED',
+    defaultToolGroups: ['data_product_metrics:write', 'data_query:read'],
+    instructions: [
+      'When a Data Product is created or gets a table:',
+      '1. Call list_metrics with its dataProductId. If it has metrics already, published or in the draft, stop: the owner has started. If it shows no tables, stop too: nothing is published yet.',
+      '2. Call get_data_product to read what the product is for and who reads it. If you do not know what a value means, look with query_data (an aggregate, never single rows).',
+      '3. Propose three to six metrics people would ask for with propose_metrics, together with the keys and links they need. Start from suggestedKeys and suggestedLinks. Prefer simple calculations, and say in each description what counts and what does not. Correct what comes back as wrong, at most three times.',
+      '4. Call flag_for_human_review with LOW urgency: name the metrics that wait in the draft and every assumption you made about what a column or a value means. Never say that they are published.',
     ].join('\n'),
   },
   {

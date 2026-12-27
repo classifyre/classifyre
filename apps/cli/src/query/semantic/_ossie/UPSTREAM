@@ -1,0 +1,11 @@
+repository: https://github.com/apache/ossie
+commit: f04ba81e3ba6ada74d7f19208af8709bedb10252
+date: 2026-12-26
+sha256 (as copied, import paths rewritten):
+  c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
+  ac1e319e1ad84f447e3b2771715ed3d59960ed66db14c91b00f20afe3cf3db37  NOTICE
+  fa698cee732cc427250490ee2409cec029760b09fdfeb2cfa35332463528af1c  __init__.py
+  1dc9fedc67ff2a37e5c23a2ab549ae526832c6b5c563f24808b3859b40b3391a  _loading.py
+  96d3f5f39bfa2e6ba5b287399b531102c342598cd12d6db7d92e890ce61412a6  expander.py
+  8a4f1ed0bd096be66934ef758e4397debe124d11bc1bb9b31df91eefbd068f51  lowering.py
+  ec8a5e0fb27ada559cedd92dae1c8b1085d1b32b0ab73eb9b8aba6c42a2e3efa  models.py

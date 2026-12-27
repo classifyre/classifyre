@@ -21,6 +21,7 @@ describe('pageChangesOf', () => {
       result: null,
       save: null,
       workflow: null,
+      metrics: null,
     });
   });
 

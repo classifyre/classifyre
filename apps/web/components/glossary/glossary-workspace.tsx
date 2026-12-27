@@ -17,24 +17,16 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
 } from "@workspace/ui/components";
 import { useDocumentView } from "@/components/document-title-updater";
 import { useTranslation } from "@/hooks/use-translation";
@@ -43,17 +35,16 @@ import { MEANING_URL_KEYS, MeaningMap } from "@/components/glossary/meaning-map/
 import { glossaryTabOf, type GlossaryTab } from "@/lib/glossary-tabs";
 import {
   exportGlossaryUrl,
-  importGlossary,
   installPack,
   listPacks,
   proposalCounts,
   semanticErrorMessage,
-  type ImportReport,
   type Term,
   type TermKind,
 } from "@/lib/semantic-api";
 import { EntityLabelsCard } from "./entity-sections";
-import { MICRO_LABEL } from "./glossary-ui";
+import { GlossaryImportDialog } from "./glossary-import-dialog";
+import { OssieExportDialog } from "./ossie-export-dialog";
 import { ProposalsPanel } from "./proposals-panel";
 import { SchemesPanel } from "./schemes-panel";
 import { TermEditorDialog } from "./term-editor-dialog";
@@ -219,177 +210,6 @@ function PacksDialog({
   );
 }
 
-function ImportDialog({
-  open,
-  onOpenChange,
-  onImported,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onImported: () => void;
-}) {
-  const { t } = useTranslation();
-  const [format, setFormat] = React.useState<"csv" | "skos">("csv");
-  const [content, setContent] = React.useState("");
-  const [asDraft, setAsDraft] = React.useState(false);
-  const [conflict, setConflict] = React.useState<
-    "skip" | "overwrite" | "merge-labels"
-  >("skip");
-  const [report, setReport] = React.useState<ImportReport | null>(null);
-  const [busy, setBusy] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!open) return;
-    setContent("");
-    setReport(null);
-  }, [open]);
-
-  async function run(dryRun: boolean) {
-    setBusy(true);
-    try {
-      const result = await importGlossary({
-        format,
-        content,
-        dryRun,
-        conflict,
-        asDraft,
-      });
-      setReport(result);
-      if (!dryRun) {
-        toast.success(t("glossary.import.done"));
-        onImported();
-        onOpenChange(false);
-      }
-    } catch (error) {
-      toast.error(semanticErrorMessage(error, t("glossary.import.failed")));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function readFile(file: File) {
-    setContent(await file.text());
-    if (file.name.endsWith(".json") || file.name.endsWith(".jsonld"))
-      setFormat("skos");
-    if (file.name.endsWith(".csv")) setFormat("csv");
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("glossary.import.title")}</DialogTitle>
-          <DialogDescription>
-            {t("glossary.import.description")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <Select
-              value={format}
-              onValueChange={(value) => setFormat(value as "csv" | "skos")}
-            >
-              <SelectTrigger className="h-9 w-[160px] rounded-[4px] border-2 border-border">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="csv">CSV</SelectItem>
-                <SelectItem value="skos">SKOS (JSON-LD)</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={conflict}
-              onValueChange={(value) =>
-                setConflict(value as "skip" | "overwrite" | "merge-labels")
-              }
-            >
-              <SelectTrigger className="h-9 w-[220px] rounded-[4px] border-2 border-border">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="skip">
-                  {t("glossary.import.conflictSkip")}
-                </SelectItem>
-                <SelectItem value="merge-labels">
-                  {t("glossary.import.conflictMerge")}
-                </SelectItem>
-                <SelectItem value="overwrite">
-                  {t("glossary.import.conflictOverwrite")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <label className="flex items-center gap-2 text-xs">
-              <Switch checked={asDraft} onCheckedChange={setAsDraft} />
-              {t("glossary.import.asDraft")}
-            </label>
-          </div>
-          <input
-            type="file"
-            accept=".csv,.json,.jsonld"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void readFile(file);
-            }}
-            className="text-xs"
-          />
-          <Textarea
-            value={content}
-            rows={8}
-            onChange={(event) => setContent(event.target.value)}
-            placeholder={t("glossary.import.placeholder")}
-            className="font-mono text-xs"
-          />
-          {report && (
-            <div className="rounded-[4px] bg-muted/50 px-3 py-2 text-xs">
-              <div className={MICRO_LABEL}>{t("glossary.import.report")}</div>
-              <p>
-                {t("glossary.import.counts", {
-                  create: String(report.counts.create),
-                  update: String(report.counts.update),
-                  skip: String(report.counts.skip),
-                  conflict: String(report.counts.conflict),
-                  refused: String(report.counts.refused),
-                })}
-              </p>
-              {report.items
-                .filter((item) => item.reason)
-                .slice(0, 8)
-                .map((item) => (
-                  <p
-                    key={`${item.row}-${item.key}`}
-                    className="text-muted-foreground"
-                  >
-                    {item.term}: {item.reason}
-                  </p>
-                ))}
-            </div>
-          )}
-        </div>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            variant="outline"
-            disabled={busy || !content.trim()}
-            onClick={() => run(true)}
-          >
-            {t("glossary.import.dryRun")}
-          </Button>
-          <Button disabled={busy || !content.trim()} onClick={() => run(false)}>
-            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {t("glossary.import.run")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /**
  * The glossary (SL1–SL4): concepts and entities, schemes, the vocabulary the
  * data actually produces, and the review queue — one workspace.
@@ -421,6 +241,7 @@ export function GlossaryWorkspace({
   const [editing, setEditing] = React.useState<Term | null>(null);
   const [editorOpen, setEditorOpen] = React.useState(false);
   const [packsOpen, setPacksOpen] = React.useState(false);
+  const [ossieOpen, setOssieOpen] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
   const [pending, setPending] = React.useState(0);
 
@@ -501,6 +322,9 @@ export function GlossaryWorkspace({
                 <a href={exportGlossaryUrl("skos")} download>
                   {t("glossary.export.skos")}
                 </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setOssieOpen(true)}>
+                {t("glossary.export.ossie")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setImportOpen(true)}>
                 <Upload className="h-3.5 w-3.5" />
@@ -607,7 +431,8 @@ export function GlossaryWorkspace({
         onOpenChange={setPacksOpen}
         onInstalled={bump}
       />
-      <ImportDialog
+      <OssieExportDialog open={ossieOpen} onOpenChange={setOssieOpen} />
+      <GlossaryImportDialog
         open={importOpen}
         onOpenChange={setImportOpen}
         onImported={bump}

@@ -48,6 +48,13 @@ import {
     QueryRunMaskDtoToJSON,
     QueryRunMaskDtoToJSONTyped,
 } from './QueryRunMaskDto';
+import type { MetricRunDto } from './MetricRunDto';
+import {
+    MetricRunDtoFromJSON,
+    MetricRunDtoFromJSONTyped,
+    MetricRunDtoToJSON,
+    MetricRunDtoToJSONTyped,
+} from './MetricRunDto';
 
 /**
  * 
@@ -140,6 +147,12 @@ export interface QueryRunDto {
      */
     error?: QueryRunErrorDto | null;
     /**
+     * Set for a question about metrics. `sql` is a comment until the worker has written the SQL that ran.
+     * @type {MetricRunDto}
+     * @memberof QueryRunDto
+     */
+    metricQuery?: MetricRunDto | null;
+    /**
      * 
      * @type {number}
      * @memberof QueryRunDto
@@ -226,6 +239,7 @@ export function QueryRunDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'timings': json['timings'] == null ? undefined : json['timings'],
         'scans': ((json['scans'] as Array<any>).map(QueryRunScanDtoFromJSON)),
         'error': json['error'] == null ? undefined : QueryRunErrorDtoFromJSON(json['error']),
+        'metricQuery': json['metricQuery'] == null ? undefined : MetricRunDtoFromJSON(json['metricQuery']),
         'resultBytes': json['resultBytes'] == null ? undefined : json['resultBytes'],
         'resultFormat': json['resultFormat'] == null ? undefined : json['resultFormat'],
         'createdAt': (new Date(json['createdAt'])),
@@ -259,6 +273,7 @@ export function QueryRunDtoToJSONTyped(value?: QueryRunDto | null, ignoreDiscrim
         'timings': value['timings'],
         'scans': ((value['scans'] as Array<any>).map(QueryRunScanDtoToJSON)),
         'error': QueryRunErrorDtoToJSON(value['error']),
+        'metricQuery': MetricRunDtoToJSON(value['metricQuery']),
         'resultBytes': value['resultBytes'],
         'resultFormat': value['resultFormat'],
         'createdAt': value['createdAt'].toISOString(),

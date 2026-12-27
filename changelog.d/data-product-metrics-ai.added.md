@@ -1,0 +1,1 @@
+AI agents now use the metrics of a Data Product: asked for net revenue by region, an agent can take the agreed calculation instead of writing its own query. Ask AI on the Metrics tab suggests metrics, calculates them before you see them, and changes the draft only when you apply them.

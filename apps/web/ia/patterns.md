@@ -63,6 +63,19 @@ Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schem
 - One canvas has one result. Several results are several tabs above it.
 - **Ask AI** stands in the bar of the canvas. It finds tables, links them and sets the columns, always as a proposal with Apply. A page has one chat in view: beside a canvas it is the one of the canvas.
 - What people wrote themselves is never overwritten, neither by the canvas nor by the chat.
+- On a tab without a canvas (Metrics) **Ask AI** stands in the toolbar of the list and floats over the page. On the page of one item (a metric) it stands in the header and fills the form. It is the same conversation in both places.
+- The chat works out what it proposes before anybody sees it, shows the result with the proposal, and writes to the draft only. Only people who may edit are offered it.
+- Tables that are finished are drawn without a catalog and without a result: "Tables and keys" of a Data Product (`data-products/metrics/tables-canvas.tsx`) uses the same table boxes and lines, and the details stand beside them. On a phone only the details are shown.
+- The **Model** view of the glossary (`glossary/model/`) draws business objects with the same boxes: a property is a row, and the line to another object carries its verb ("is ordered by"). **List** says the same in sentences and is what a phone opens. Everything that can be drawn can also be done from the term page, without a mouse. More than 200 boxes are not drawn; the view asks for a scheme.
+
+## A number somebody may not get
+
+Whoever may not read a value gets no number made from it, and never a wrong one.
+
+- The list says it before anybody clicks, in the words of "for you" (`metrics/metric-words.tsx`). Nothing is left out of the list without a word.
+- The reason names the column and the table, but only those the person may know about, and says what to do next.
+- What cannot be chosen stays in the list and says why: "no link leads there", "not with your access".
+- A number about some rows only says so beside the number.
 
 ## Keep files in
 
@@ -73,12 +86,23 @@ Whatever keeps files (results of a workflow, uploaded files) asks for storage th
 - A place counts once it was tested, writing included. The main button of the form runs the test if nobody did.
 - No S3 source yet: say why one is needed and open "Add an S3 source" in a new tab, so that nothing typed is lost.
 
+## Importing a file
+
+Every import asks and answers the same way: `files/file-import-dialog.tsx` with `lib/file-import.ts`.
+
+- Two steps. **Check** says what would happen and writes nothing; **import** does it. Whatever arrives is a draft where the object has one, and the button says so: "Import as draft".
+- The report says for each part: new, changed, the same, stays as it is, has to be rewritten or not taken over, with the reason. What needs somebody comes first.
+- What the file cannot say is asked for in the report, such as which table is meant. An import never adds a source or a table by itself.
+- What is there already stays unless somebody chooses otherwise.
+- A file that cannot be read says why and what to do about it, with the name of the file. A file that belongs elsewhere says where.
+
 ## Actions and buttons
 
 - In an editor the tabs and the save, test and run buttons stay at the top while the page scrolls (`workflow-page.tsx`).
 - One main button per page, top right. A label is a verb and an object: "Run scan".
 - Hide what someone may never do (`Can`, `useCan`). Disable what is only impossible right now, and say why.
 - Text to paste elsewhere is a `CopyBlock` (`copy-block.tsx`): its label above, the copy button beside it, never below. A secret is shown in full while it can be copied.
+- A file to take along is shown first: `files/file-preview.tsx`, with copy and download in the footer of the dialog. What the reader may not see is counted there, never named.
 - Something that deletes is a destructive button behind an `AlertDialog` that names what is lost.
 
 ## Being told

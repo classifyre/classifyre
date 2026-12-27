@@ -1,0 +1,101 @@
+---
+title: "Tutorial: Define Your First Metric"
+sidebar_label: "Tutorial: your first metric"
+description: Define paid revenue on a Data Product in Classifyre, check it, publish it, and ask for it by month and region. A step-by-step tutorial with screenshots, without writing SQL.
+keywords:
+  - define a metric
+  - semantic layer tutorial
+  - revenue metric example
+  - metric without SQL
+  - governed metrics tutorial
+---
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Tutorial: define your first metric
+
+At the end of this page, everybody with access to your Data Product can ask for **paid revenue by month and region** and gets the same calculation. You click it together, without SQL.
+
+**You need**
+
+- a [Data Product](/data-products/creating-and-proposing/) with at least one **published** output port that has a number in it, such as an amount;
+- to be in its owning team, or its steward.
+
+We use a Data Product *Shop numbers* with two ports: `order_lines`, with one row per line of an order, and `customers`, with one row per customer.
+
+---
+
+## 1. Say what one row is
+
+Open the Data Product, go to **Metrics**, open **⋯** and choose **Tables and keys**.
+
+Every table needs a **key**: the columns that identify one row. For `order_lines` that is `order_line_id`, for `customers` it is `customer_id`. Classifyre suggests keys it knows from the source.
+
+Then **link** the tables: `order_lines.customer_id` leads to the key of `customers`. The link is what makes *by region* possible later, because the region is a column of the customer.
+
+![Tables and keys: four tables as boxes, links from order lines, returns and visits to customers, and the form of one table](./images/tables-and-keys.webp)
+
+_Links always lead to a key. That way one order line has one customer, and no line is counted twice._
+
+Choose **Save draft**. Nothing changes for readers yet.
+
+---
+
+## 2. Describe the number
+
+Back in the list, click **Add metric**. The page has four steps.
+
+![The page for a new metric with the steps Basics, Calculation, Display and Check](./images/metric-editor.webp)
+
+**Basics.** The *label*, here *Paid revenue*, is what people read, and the *name in queries* follows from it. Take a minute for the **meaning**. People and AI agents choose a metric by it, so say what counts and what does not:
+
+> Net amount of paid order lines only, before returns.
+
+**Calculation.** Stay with **Simple**: table *Order lines*, calculate *Sum*, column `net_amount`. Under **Only where**, add the condition *status is paid*.
+
+**Display.** Unit `EUR`, format *Currency*. *Better when: Higher* tells readers and agents which direction is good.
+
+---
+
+## 3. Check it
+
+Click **Check**. Classifyre saves the draft, calculates the metric once, counts whether the keys are really unique, and lists the groups that would get no number because a column is masked for them.
+
+![The Check step shows the calculated value, the checked key, and which groups get the number](./images/metric-check.webp)
+
+Look at the value. Is it about what you expected? If it is far too high, a key is often the reason. If the check finds a problem, it names the table and the column.
+
+Then choose **Save draft**.
+
+---
+
+## 4. Publish
+
+Above the list you now see *Metrics not published yet*. Click **Publish metrics**. The dialog lists what changes for readers and which version it becomes. A new metric is a **minor** version, so nobody has to do anything.
+
+---
+
+## 5. Ask for it
+
+Click **Try it** in the row of the metric. If the table has a date, you get the number by month at once.
+
+![Paid revenue by month as a line chart, with the question above it](./images/try-it.webp)
+
+Now add a column under **Group by**: *Region*, from the linked table *Customers*. Click **Calculate**. That is the whole question, and it never needed a join.
+
+- Grouped by two columns, the answer is a **table**. With one, it is a **chart**. **SQL** shows what was run.
+- The address of the page holds the question. Send it to a colleague, and they see it with *their* access.
+- **Copy call** gives you the question for a program or for an [AI agent](/semantic-layer/ai-agents/).
+
+<Callout type="info">
+Classifyre can do much of this for you. **Suggest metrics** (in **⋯**) proposes keys, links and metrics from what it knows about your tables, and **Ask AI** does the same in a conversation. Both only fill the draft.
+</Callout>
+
+---
+
+## What next
+
+- Two numbers in one, such as a return rate: [formulas](/semantic-layer/metrics/#formulas)
+- Somebody gets no number: [what "For you" says](/semantic-layer/metrics/#use-a-metric)
+- Say that a table holds *customers*: [business objects](/semantic-layer/business-objects/)
+- Metrics that already exist in dbt: [import them](/semantic-layer/ossie-files-and-api/#metrics-from-dbt)

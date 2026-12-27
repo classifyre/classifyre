@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
   Skeleton,
   Table,
   TableBody,
@@ -23,10 +22,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
-import { ConsumersPanel } from "./consumers-panel";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
@@ -38,8 +35,8 @@ import {
 } from "@/lib/data-products";
 import { mainVersion } from "@/lib/product-versions";
 import {
-  PreviousVersionChoice,
-  useVersionReads,
+  PreviousVersionSection,
+  VersionSummaryField,
   type PreviousChoice,
 } from "./version-parts";
 
@@ -63,8 +60,11 @@ function PortChanges({ port }: { port: NextVersionPortDto }) {
     );
   }
   if (port.isNew) return <span>{t("dataProducts.versions.newPort")}</span>;
-  const { removedColumns, typeChangedColumns, addedColumns } =
-    port.changes ?? { removedColumns: [], typeChangedColumns: [], addedColumns: [] };
+  const { removedColumns, typeChangedColumns, addedColumns } = port.changes ?? {
+    removedColumns: [],
+    typeChangedColumns: [],
+    addedColumns: [],
+  };
   const lines = [
     removedColumns.length > 0 &&
       t("dataProducts.versions.removedColumns", {
@@ -109,7 +109,6 @@ export function PublishVersionDialog({
   onPublished: (updated: DataProductDto, published: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const reads = useVersionReads();
   const [next, setNext] = useState<NextVersionDto | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [choice, setChoice] = useState<PreviousChoice | "beside">("retire");
@@ -118,6 +117,7 @@ export function PublishVersionDialog({
   const [summary, setSummary] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dropBroken, setDropBroken] = useState(false);
 
   const wanted = portIds?.join();
   useEffect(() => {
@@ -128,6 +128,7 @@ export function PublishVersionDialog({
     setChoice("retire");
     setTouched(false);
     setSummary("");
+    setDropBroken(false);
     fetchNextVersion(product.id)
       .then((result) => {
         if (!alive) return;
@@ -166,6 +167,12 @@ export function PublishVersionDialog({
       ? next.version
       : null;
 
+  // Metrics that a changed port breaks cannot come along. Leaving them out is
+  // the owner's decision, so it is asked for by name.
+  const brokenMetrics = next?.brokenMetrics ?? [];
+  const brokenLinks = next?.brokenLinks ?? [];
+  const breaks = breaking && brokenMetrics.length + brokenLinks.length > 0;
+
   const publish = async () => {
     setSaving(true);
     setError(null);
@@ -173,6 +180,7 @@ export function PublishVersionDialog({
       const result = await publishDataProductVersion(product.id, {
         portIds: picked,
         changeSummary: summary.trim() || undefined,
+        ...(breaks && dropBroken ? { metrics: "drop_broken" as const } : {}),
         ...(current
           ? {
               makeMain: choice !== "beside",
@@ -222,7 +230,9 @@ export function PublishVersionDialog({
         </DialogHeader>
 
         <div className="space-y-5">
-          {!next && !error && <Skeleton className="h-40 w-full rounded-[4px]" />}
+          {!next && !error && (
+            <Skeleton className="h-40 w-full rounded-[4px]" />
+          )}
           {next && next.ports.length === 0 && (
             <p className="text-sm text-muted-foreground">
               {t("dataProducts.versions.nothingChanged")}
@@ -276,57 +286,61 @@ export function PublishVersionDialog({
                 </TableBody>
               </Table>
 
-              {current && (
-                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold">
-                    {t("dataProducts.versions.choice.title", {
-                      current: current.version,
-                    })}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {reads(current)}
-                  </p>
-                  {breaking && (
-                    <>
-                      <p
-                        className="text-xs text-[var(--cb-amber)]"
-                        data-testid="dp-breaking-beside-note"
-                      >
-                        {t("dataProducts.versions.breakingBeside")}
-                      </p>
-                      <ConsumersPanel
-                        productId={product.id}
-                        enabled={open && product.canManage}
-                        compact
-                      />
-                    </>
+              {breaks && (
+                <section
+                  className="space-y-2 rounded-[4px] border-2 border-border p-3 text-sm"
+                  data-testid="dp-broken-metrics"
+                >
+                  {brokenMetrics.length > 0 && (
+                    <p>
+                      {t("dataProducts.metrics.broken.title", {
+                        names: brokenMetrics
+                          .map((metric) => metric.label)
+                          .join(", "),
+                      })}
+                    </p>
                   )}
-                  <PreviousVersionChoice
-                    value={choice}
-                    onChange={(next) => {
-                      setTouched(true);
-                      setChoice(next);
-                    }}
-                    current={current.version}
-                    next={number ?? t("dataProducts.versions.theNext")}
-                    withBeside
-                  />
+                  {brokenLinks.length > 0 && (
+                    <p>
+                      {t("dataProducts.metrics.broken.links", {
+                        count: brokenLinks.length,
+                      })}
+                    </p>
+                  )}
+                  <label className="flex items-center gap-2 font-medium">
+                    <Checkbox
+                      checked={dropBroken}
+                      onCheckedChange={(on) => setDropBroken(on === true)}
+                      data-testid="dp-drop-broken"
+                    />
+                    {t("dataProducts.metrics.broken.accept")}
+                  </label>
                 </section>
               )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="dp-version-summary">
-                  {t("dataProducts.versions.summaryLabel")}
-                </Label>
-                <Textarea
-                  id="dp-version-summary"
-                  rows={2}
-                  maxLength={2000}
-                  value={summary}
-                  onChange={(event) => setSummary(event.target.value)}
-                  placeholder={t("dataProducts.versions.summaryPlaceholder")}
+              {current && (
+                <PreviousVersionSection
+                  product={product}
+                  current={current}
+                  next={number ?? t("dataProducts.versions.theNext")}
+                  breaking={breaking}
+                  note={
+                    <p
+                      className="text-xs text-[var(--cb-amber)]"
+                      data-testid="dp-breaking-beside-note"
+                    >
+                      {t("dataProducts.versions.breakingBeside")}
+                    </p>
+                  }
+                  value={choice}
+                  onChange={(next) => {
+                    setTouched(true);
+                    setChoice(next);
+                  }}
                 />
-              </div>
+              )}
+
+              <VersionSummaryField value={summary} onChange={setSummary} />
             </>
           )}
           {error && (
@@ -341,7 +355,7 @@ export function PublishVersionDialog({
             {t("common.cancel")}
           </Button>
           <Button
-            disabled={saving || ports.length === 0}
+            disabled={saving || ports.length === 0 || (breaks && !dropBroken)}
             onClick={() => void publish()}
             data-testid="dp-publish-version-confirm"
           >

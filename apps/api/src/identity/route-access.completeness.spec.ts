@@ -138,6 +138,9 @@ describe('route access completeness', () => {
       'DataProductsController.get',
       'DataProductsController.list',
       'DataProductsController.options',
+      // Says no more than the metrics of each product, which they may read.
+      'HeldObjectsController.list',
+      'ProductSemanticsController.metrics',
     ]);
     expect(opened.every((route) => route.method === 'GET')).toBe(true);
   });

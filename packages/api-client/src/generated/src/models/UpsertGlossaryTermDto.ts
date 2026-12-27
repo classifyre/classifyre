@@ -13,12 +13,52 @@
  */
 
 import { mapValues } from '../runtime';
+import type { GlossaryBaseType } from './GlossaryBaseType';
+import {
+    GlossaryBaseTypeFromJSON,
+    GlossaryBaseTypeFromJSONTyped,
+    GlossaryBaseTypeToJSON,
+    GlossaryBaseTypeToJSONTyped,
+} from './GlossaryBaseType';
+import type { GlossaryModelKind } from './GlossaryModelKind';
+import {
+    GlossaryModelKindFromJSON,
+    GlossaryModelKindFromJSONTyped,
+    GlossaryModelKindToJSON,
+    GlossaryModelKindToJSONTyped,
+} from './GlossaryModelKind';
+import type { NewGlossaryPropertyDto } from './NewGlossaryPropertyDto';
+import {
+    NewGlossaryPropertyDtoFromJSON,
+    NewGlossaryPropertyDtoFromJSONTyped,
+    NewGlossaryPropertyDtoToJSON,
+    NewGlossaryPropertyDtoToJSONTyped,
+} from './NewGlossaryPropertyDto';
+
 /**
  * 
  * @export
  * @interface UpsertGlossaryTermDto
  */
 export interface UpsertGlossaryTermDto {
+    /**
+     * Concepts only: `OBJECT` (a kind of thing with properties) or `VALUE` (what a property holds). null makes it a word again.
+     * @type {GlossaryModelKind}
+     * @memberof UpsertGlossaryTermDto
+     */
+    modelKind?: GlossaryModelKind | null;
+    /**
+     * The plain type of a value type; null when its broader value type has one.
+     * @type {GlossaryBaseType}
+     * @memberof UpsertGlossaryTermDto
+     */
+    valueBase?: GlossaryBaseType | null;
+    /**
+     * Properties to add to a business object together with it. One that `identifies` is needed for approval.
+     * @type {Array<NewGlossaryPropertyDto>}
+     * @memberof UpsertGlossaryTermDto
+     */
+    properties?: Array<NewGlossaryPropertyDto>;
     /**
      * Existing row ID when editing or renaming
      * @type {string}
@@ -175,6 +215,9 @@ export function UpsertGlossaryTermDtoFromJSONTyped(json: any, ignoreDiscriminato
     }
     return {
         
+        'modelKind': json['modelKind'] == null ? undefined : GlossaryModelKindFromJSON(json['modelKind']),
+        'valueBase': json['valueBase'] == null ? undefined : GlossaryBaseTypeFromJSON(json['valueBase']),
+        'properties': json['properties'] == null ? undefined : ((json['properties'] as Array<any>).map(NewGlossaryPropertyDtoFromJSON)),
         'id': json['id'] == null ? undefined : json['id'],
         'term': json['term'],
         'kind': json['kind'] == null ? undefined : json['kind'],
@@ -206,6 +249,9 @@ export function UpsertGlossaryTermDtoToJSONTyped(value?: UpsertGlossaryTermDto |
 
     return {
         
+        'modelKind': GlossaryModelKindToJSON(value['modelKind']),
+        'valueBase': GlossaryBaseTypeToJSON(value['valueBase']),
+        'properties': value['properties'] == null ? undefined : ((value['properties'] as Array<any>).map(NewGlossaryPropertyDtoToJSON)),
         'id': value['id'],
         'term': value['term'],
         'kind': value['kind'],

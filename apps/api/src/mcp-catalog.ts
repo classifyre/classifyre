@@ -117,9 +117,11 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   {
     id: 'data',
     title: 'Data',
-    description: 'Query the tables you may read with SQL.',
-    toolNames: ['list_queryable_tables', 'query_data'],
+    description:
+      'Query the tables you may read with SQL, and ask the metrics of Data Products.',
+    toolNames: ['list_queryable_tables', 'query_data', 'query_metrics'],
     operations: [
+      'Ask for a metric, grouped and filtered, without writing SQL',
       'List the tables you can query, with what is masked or filtered for you',
       'Run one SELECT and read up to 500 rows',
     ],
@@ -129,8 +131,13 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     title: 'Data Products',
     description:
       'Discover, inspect, preview, create, extend, request access to, and export Bitol ODPS v1.1.0 documents for governed Data Products.',
-    toolNames: [...DATA_PRODUCT_MCP_TOOL_NAMES],
+    toolNames: [
+      ...DATA_PRODUCT_MCP_TOOL_NAMES,
+      'list_metrics',
+      'propose_metrics',
+    ],
     operations: [
+      'Find metrics by meaning, and propose new ones for a person to publish',
       'Browse and search Certified Data Products in the storefront (Search-Before-Create)',
       'Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup',
       'Preview and publish live query or governed table Output Ports under products.<slug>.<port>',
@@ -384,6 +391,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     toolNames: [...SEMANTIC_MCP_TOOL_NAMES],
     operations: [
       'List and look up concepts and entities, schemes and relations',
+      'Read business objects, their properties and the tables that hold them; propose new ones',
       'Curate terms, schemes and relations; import and export CSV or SKOS',
       'Bind detector outputs and metadata fields to meaning; install packs',
       'Read what a finding, asset or concept means, and link by hand',

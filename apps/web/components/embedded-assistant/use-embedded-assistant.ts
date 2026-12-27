@@ -609,12 +609,14 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
       };
       if (!change) return base;
       const described = describeChange(change.actions);
+      const own = surface.describeProposal?.(change.actions) ?? null;
       const { workflow } = described;
       const code = workflow?.cells ? notebookText(workflow.cells) : null;
       const proposed = described.sql ?? code;
       const current = described.sql ? surface.currentSql : surface.currentCode;
       const check = workflow?.check;
       const fields = [
+        ...(own?.fields ?? []),
         ...(workflow?.inputs
           ? [
               {
@@ -701,7 +703,9 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
                         ),
                 },
               }
-            : {}),
+            : own?.check
+              ? { check: own.check }
+              : {}),
           outcome: change.outcome,
           canUndo: index === undo && change.before !== null,
           canRedo: index === redo,

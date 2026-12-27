@@ -81,7 +81,15 @@ export function modelContent(message: AssistantTranscriptMessage): string {
         : `[${check.status === "failed" ? "Its test run failed" : "It was not tested"}: ${check.note ?? ""}]`,
     );
   }
+  const { metrics } = pageChangesOf(change.actions);
+  if (metrics?.check?.status === "open") {
+    lines.push(`[Still to be checked: ${metrics.check.note ?? ""}]`);
+  }
   if (change.status !== "applied") {
+    if (metrics) {
+      const { type: _type, check: _check, ...proposed } = metrics;
+      lines.push(`The proposed metrics were: ${JSON.stringify(proposed)}`);
+    }
     // The page does not show it, so the model has to be told what it was.
     const { sql, fields, workflow } = describeChange(change.actions);
     if (workflow) {

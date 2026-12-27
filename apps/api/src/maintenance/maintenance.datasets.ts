@@ -142,6 +142,7 @@ export const PROTECTED_DATASETS: readonly ProtectedDataset[] = [
       'glossary_terms',
       'glossary_schemes',
       'glossary_relations',
+      'glossary_properties',
       'glossary_bindings',
       'glossary_references',
       'glossary_activities',

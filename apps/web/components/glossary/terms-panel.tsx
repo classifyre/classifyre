@@ -51,6 +51,7 @@ import {
   listTerms,
   semanticErrorMessage,
   type EntityType,
+  type ModelKind,
   type Scheme,
   type Term,
   type TermKind,
@@ -63,6 +64,7 @@ import {
   TermStatusBadge,
   TermUsageCell,
 } from "./glossary-ui";
+import { ModelKindBadge } from "./model/model-words";
 
 const ALL = "ALL";
 const NO_SCHEME = "__none__";
@@ -104,6 +106,9 @@ export function TermsPanel({
   const [entityType, setEntityType] = React.useState<EntityType | typeof ALL>(
     ALL,
   );
+  const [modelKind, setModelKind] = React.useState<
+    ModelKind | "WORD" | typeof ALL
+  >(ALL);
   const [page, setPage] = React.useState(0);
   const [schemes, setSchemes] = React.useState<Scheme[]>([]);
   const [data, setData] = React.useState<{ terms: Term[]; total: number } | null>(
@@ -123,7 +128,7 @@ export function TermsPanel({
   React.useEffect(() => {
     setPage(0);
     setSelected(new Set());
-  }, [search, status, schemeKey, entityType, kind]);
+  }, [search, status, schemeKey, entityType, modelKind, kind]);
 
   React.useEffect(() => {
     if (kind !== "CONCEPT") return;
@@ -143,6 +148,8 @@ export function TermsPanel({
       schemeKey: kind === "CONCEPT" && schemeKey !== ALL ? schemeKey : undefined,
       entityType:
         kind === "ENTITY" && entityType !== ALL ? entityType : undefined,
+      modelKind:
+        kind === "CONCEPT" && modelKind !== ALL ? modelKind : undefined,
       take: PAGE_SIZE,
       skip: page * PAGE_SIZE,
     })
@@ -160,7 +167,17 @@ export function TermsPanel({
     return () => {
       active = false;
     };
-  }, [kind, search, status, schemeKey, entityType, page, refreshKey, t]);
+  }, [
+    kind,
+    search,
+    status,
+    schemeKey,
+    entityType,
+    modelKind,
+    page,
+    refreshKey,
+    t,
+  ]);
 
   const terms = data?.terms ?? [];
   const total = data?.total ?? 0;
@@ -228,6 +245,28 @@ export function TermsPanel({
             ))}
           </SelectContent>
         </Select>
+        {kind === "CONCEPT" && (
+          <Select
+            value={modelKind}
+            onValueChange={(value) => setModelKind(value as typeof modelKind)}
+          >
+            <SelectTrigger
+              className="h-9 w-[180px] rounded-[4px] border-2 border-border"
+              aria-label={t("glossary.columns.type")}
+              data-testid="terms-model-kind"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("glossary.allTypes")}</SelectItem>
+              {(["OBJECT", "VALUE", "WORD"] as const).map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(`glossary.modelKinds.${value}` as TranslationKey)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {kind === "CONCEPT" ? (
           <Select value={schemeKey} onValueChange={setSchemeKey}>
             <SelectTrigger className="h-9 w-[200px] rounded-[4px] border-2 border-border">
@@ -428,9 +467,12 @@ export function TermsPanel({
                       />
                     </TableCell>
                     <TableCell className="max-w-[280px] py-3">
-                      <TermLink termKey={term.key} className="block truncate text-sm">
-                        {term.term}
-                      </TermLink>
+                      <div className="flex items-center gap-2">
+                        <TermLink termKey={term.key} className="truncate text-sm">
+                          {term.term}
+                        </TermLink>
+                        <ModelKindBadge kind={term.modelKind} />
+                      </div>
                       <div className="truncate font-mono text-[11px] text-muted-foreground">
                         {term.key}
                       </div>

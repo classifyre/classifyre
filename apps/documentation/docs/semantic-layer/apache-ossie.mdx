@@ -1,0 +1,143 @@
+---
+title: What Is Apache Ossie, and Why Classifyre Uses It
+sidebar_label: What is Apache Ossie?
+description: "Apache Ossie (incubating), formerly Open Semantic Interchange, is an open file format for metrics and ontologies. What is in an Ossie file, with an example, and why Classifyre builds on it."
+keywords:
+  - Apache Ossie
+  - Open Semantic Interchange
+  - OSI semantic model
+  - semantic model standard
+  - semantic layer interoperability
+  - metrics as code
+  - ontology YAML
+---
+
+import { Callout } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# What is Apache Ossie?
+
+**Apache Ossie** (incubating) is an open format for writing down what data means: tables, their keys and links, metrics, and the business concepts above them. The files are YAML or JSON, and any tool may read and write them. The project was started as **Open Semantic Interchange (OSI)** and is now developed at the Apache Software Foundation.
+
+You can compare it with what CSV did for tables, or OpenAPI for web services. The definitions stop belonging to one product.
+
+---
+
+## The problem it solves
+
+Every BI tool, warehouse and catalog has its own place for metrics. If *net revenue* is defined in dbt, again in a dashboard and again in a warehouse view, three teams maintain it, and sooner or later the three disagree. Moving to another tool means writing everything again.
+
+With a shared format, the definition is written once and travels.
+
+---
+
+## What an Ossie file looks like
+
+This is one table with one metric, as Classifyre writes it (shortened):
+
+```yaml title="orders.semantic_model.yaml"
+version: 0.3.0.dev0
+name: orders
+datasets:
+  - name: order_lines
+    source:
+      kind: table
+      identifier: [products, orders, order_lines]
+    primary_key: [order_line_id]
+    description: One row per order line.
+    fields:
+      - name: net_amount
+        expression: { sql: net_amount }
+        datatype: Decimal
+        description: An amount in euros without value added tax.
+    metrics:
+      - name: net_revenue
+        display_name: Net revenue
+        description: Net amount of all order lines, before returns.
+        expression: { sql: SUM(net_amount) }
+        datatype: Decimal
+```
+
+A second file holds the [ontology](/semantic-layer/ontology/), again in words a person can review:
+
+```yaml title="commerce.ontology.yaml"
+version: 0.3.0.dev0
+name: commerce
+concepts:
+  - name: Customer
+    description: A person or company that has ordered at least once.
+    type: EntityType
+    identify_by: [number]
+    relationships:
+      - name: region
+        roles: [{ concept: Region }]
+        multiplicity: ManyToOne
+        verbalizes: ["{Customer} belongs to {Region}"]
+```
+
+A third one, the **mapping**, says which column holds which property. So the meaning, the calculation and the place in the data stay apart, and each can change without the others.
+
+---
+
+## Why Classifyre builds on it
+
+We could have invented a format. There were three reasons not to.
+
+1. **Your definitions stay yours.** Classifyre runs on your infrastructure, under an open-source license, and your metrics can leave it at any time in a format we do not control. A governance platform that locks in your definitions would be a contradiction.
+2. **It covers both halves.** Many formats describe metrics. Ossie also has a specification for the ontology and for the mapping between the two, which is exactly the shape of metrics, business objects and *this table holds*.
+3. **It says how to calculate, not only how to write it down.** The project describes how a metric is grouped and joined so that rows are not counted twice, and ships a compiler for it. Classifyre uses that compiler inside its query engine. Your masks and row rules are applied before it, by Classifyre.
+
+It also fits the other open standards here: [ODPS and ODCS](/data-products/odps-and-contracts/) describe a Data Product and its contracts, and Ossie describes what its numbers mean.
+
+---
+
+## What Ossie does not do
+
+The format has no word for *who may see this*. There are no masks, no row rules and no access rights in it. That is on purpose, because those belong to the system that serves the data.
+
+It means that **an exported file is a definition, not a permission**. A tool that calculates the metric itself reads the data with its own rights. If the number must follow the masks and rules in Classifyre, ask Classifyre for it: in the app, [over REST](/semantic-layer/metrics/#ask-over-rest) or [with an AI agent](/semantic-layer/ai-agents/).
+
+<Callout type="warning">
+**Ossie is still a draft.** Classifyre reads and writes version **0.3.0.dev0**, and can export the older **0.1.1** for tools that only know that one. Fields may change before there is a stable release. Your definitions are stored in Classifyre's own database, so a change of the format never changes them.
+</Callout>
+
+---
+
+## What you can do with it today
+
+| You want to | How |
+| --- | --- |
+| Keep metric definitions in Git and review them like code | Data Product → **Standard files** → download, or fetch them over the API |
+| Bring metrics from a dbt project | Convert the project with the project's own converter, then [import](/semantic-layer/ossie-files-and-api/#metrics-from-dbt) |
+| Hand metrics to a tool that reads the older format | Choose **Ossie 0.1.1 (for dbt and Snowflake)** when you export |
+| Move business objects between two workspaces | Glossary → **Import / export** |
+| Let a program read the current definitions | The [read-only Ossie API](/semantic-layer/ossie-files-and-api/#read-metrics-over-the-ossie-api-beta) |
+
+---
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "Is Apache Ossie the same as OSI?",
+      a: "Yes. Open Semantic Interchange (OSI) was the earlier name. The project is now Apache Ossie and is in incubation at the Apache Software Foundation.",
+    },
+    {
+      q: "How is Ossie different from ODPS and ODCS?",
+      a: "ODPS describes a data product: its owner, ports and terms of use. ODCS describes the contract of a table: columns, quality and service levels. Ossie describes metrics and business concepts. Classifyre exports all three.",
+    },
+    {
+      q: "How is Ossie different from the dbt Semantic Layer?",
+      a: "The dbt Semantic Layer is a product that calculates metrics defined in a dbt project. Ossie is a file format that several tools can read and write. The Ossie project has a converter for dbt.",
+    },
+    {
+      q: "Does Classifyre change a file when it imports it?",
+      a: "Classifyre checks the file first and shows what is new, changed, the same or not taken over. Everything it takes over becomes a draft that a person reviews and publishes.",
+    },
+    {
+      q: "Is Classifyre part of the Apache Ossie project?",
+      a: "No. Classifyre is an independent open-source project that uses the Ossie format and its compiler. Apache Ossie is a project of the Apache Software Foundation.",
+    },
+  ]}
+/>

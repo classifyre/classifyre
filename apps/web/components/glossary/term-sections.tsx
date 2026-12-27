@@ -33,6 +33,10 @@ import {
 } from "@workspace/ui/components";
 import { Eye, FileSearch, FolderSearch, Link2 } from "lucide-react";
 import { useNsPath } from "@/lib/ns-path";
+import {
+  PropertyDialog,
+  type PropertyDraft,
+} from "@/components/glossary/model/property-dialog";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import {
@@ -691,6 +695,14 @@ export function TermRelations({
     }
   }
 
+  // An own verb between two business objects says what a table can hold.
+  const [property, setProperty] = React.useState<PropertyDraft | null>(null);
+  const canBeProperty = (relation: TermDetail["relations"][number]) =>
+    relation.type === "CUSTOM" &&
+    relation.direction === "out" &&
+    term.modelKind === "OBJECT" &&
+    relation.term.modelKind === "OBJECT";
+
   async function remove(id: string) {
     try {
       await removeRelation(id);
@@ -718,6 +730,24 @@ export function TermRelations({
                 <TermLink termKey={relation.term.key}>{relation.term.term}</TermLink>
                 {relation.status !== "APPROVED" && <TermStatusBadge status={relation.status} />}
               </span>
+              {canBeProperty(relation) && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-auto h-7"
+                  onClick={() =>
+                    setProperty({
+                      object: term,
+                      value: relation.term,
+                      verb: relation.label,
+                      relationId: relation.id,
+                    })
+                  }
+                  data-testid="relation-to-property"
+                >
+                  {t("glossary.property.fromVerb")}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -731,6 +761,11 @@ export function TermRelations({
           ))}
         </ul>
       )}
+      <PropertyDialog
+        draft={property}
+        onClose={() => setProperty(null)}
+        onSaved={onChanged}
+      />
       <div className="space-y-2 rounded-[4px] border-2 border-dashed border-border p-3">
         <div className={MICRO_LABEL}>{t("glossary.relations.add")}</div>
         <div className="flex flex-wrap items-center gap-2">
