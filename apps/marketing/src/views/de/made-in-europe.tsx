@@ -89,7 +89,7 @@ const openSourceFacts: readonly {
     label: "Vollständiger Kern",
     value: "Alle Funktionen enthalten",
     detail:
-      "SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, geteilte Datenprodukte, Audit-Log, Docker-Image sowie Kubernetes- & OpenShift-Helm-Chart.",
+      "SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-Abfragen & externe Datenprodukte, Bitol ODPS v1.1 & ODCS v3.2, MCP-Server, Audit-Log, Docker-Image sowie Kubernetes- & OpenShift-Helm-Chart.",
   },
   {
     label: "Transparenz",

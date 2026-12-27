@@ -1,3 +1,4 @@
+import { getSite } from "@site/src/content/site";
 import * as React from "react";
 
 import {
@@ -10,7 +11,7 @@ import {
 import { getGetCopy } from "@site/src/content/get";
 import { commands } from "@site/src/lib/deploy-commands";
 import type { Locale } from "@site/src/lib/locale";
-import { withLocalePrefix } from "@site/src/lib/locale";
+import { pagePath, withLocalePrefix } from "@site/src/lib/locale";
 import {
   JsonLdScripts,
   generateBreadcrumbSchema,
@@ -47,7 +48,7 @@ export function GetPage({ locale }: { locale: Locale }) {
     return logoOf(holder, ink);
   };
   const siteUrl = siteOrigin();
-  const path = locale === "de" ? "/de/get/" : "/get/";
+  const path = pagePath(locale, "/get/");
   const production = kubernetes.ways[1];
 
   return (
@@ -55,9 +56,9 @@ export function GetPage({ locale }: { locale: Locale }) {
       <JsonLdScripts
         schemas={[
           generateBreadcrumbSchema(siteUrl, [
-            { name: "Classifyre", path: locale === "de" ? "/de/" : "/" },
+            { name: "Classifyre", path: pagePath(locale, "/") },
             {
-              name: locale === "de" ? "Installation" : "Deploy",
+              name: getSite(locale).crumbs.get,
               path,
             },
           ]),

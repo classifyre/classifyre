@@ -1,0 +1,21 @@
+{
+  "title": "Aviso legal",
+  "lede": "Quién está detrás de los sitios web de Classifyre. Información conforme al § 25, apartado 5, de la Ley de Medios de Austria (MedienG).",
+  "rows": {
+    "0": {
+      "0": "Titular del medio",
+      "1": "Michael Bender"
+    },
+    "1": {
+      "0": "Actividad",
+      "1": "Desarrollo y mantenimiento de software de código abierto para el gobierno del dato"
+    },
+    "2": {
+      "0": "País",
+      "1": "Austria"
+    }
+  },
+  "contact": "Contacto",
+  "license": "Classifyre se distribuye con licencia Apache-2.0.",
+  "privacy": "Política de privacidad"
+}

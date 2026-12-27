@@ -1,13 +1,14 @@
 import type { LoadContext, Plugin } from "@docusaurus/types";
+import { siteLocale } from "../lib/locale";
 import topicSlugs from "../lib/topic-slugs.json";
 
 /**
- * Registers the 8 evergreen topic & comparison pages using each locale's
+ * Registers the evergreen topic & comparison pages using each locale's
  * exact localized URL slug (e.g., `/data-access-governance/` in EN vs.
  * `/de/berechtigungskonzept-umsetzen/` in DE) with zero cross-locale duplication.
  */
 export default function localizedTopicsPlugin(context: LoadContext): Plugin {
-  const locale = context.i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(context.i18n.currentLocale);
   const baseUrl = context.siteConfig.baseUrl;
 
   return {

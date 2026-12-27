@@ -1,0 +1,309 @@
+---
+slug: /nova-manufacturing-one-bad-friday
+title: "Un mal viernes en una fábrica de bombas: cuatro ideas para salvarlo y la única que resistió la evidencia"
+description: "Una entrega se retrasa dos semanas y de ella dependen tres pedidos. Cuatro ideas para salvarlos pasan al tablero del caso como hipótesis y solo una sobrevive. El expediente de Nova Manufacturing: un fabricante de bombas inventado en un espacio de trabajo real."
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - investigaciones
+  - industria
+  - cadena-de-suministro
+  - glosario
+image: /blog/assets/images/nova-manufacturing-one-bad-friday.jpg
+keywords:
+  - análisis de datos en la industria
+  - interrupción de la cadena de suministro
+  - dependencia de proveedores
+  - mantenimiento predictivo
+  - trazabilidad de calidad
+  - calidad de datos
+  - glosario de negocio
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Una entrega se retrasa dos semanas y de ella dependen tres pedidos. Cuatro ideas para salvarlos pasan al tablero del caso como hipótesis y solo una sobrevive. El expediente de Nova Manufacturing: un fabricante de bombas inventado en un espacio de trabajo real."
+  tags: ["industria", "cadena de suministro", "mantenimiento", "trazabilidad"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/nova-manufacturing-one-bad-friday.jpg"
+  eyebrow="Notas de campo"
+  title="Un mal viernes en una fábrica de bombas: cuatro ideas para salvarlo y la única que resistió la evidencia"
+  description="Una entrega se retrasa dos semanas y de ella dependen tres pedidos. Cuatro ideas para salvarlos pasan al tablero del caso como hipótesis. Una sobrevive, y aun así es solo una oferta."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un mal viernes en una fábrica de bombas: cuatro ideas para salvarlo y la única que resistió la evidencia"
+  description="Una entrega se retrasa dos semanas y de ella dependen tres pedidos. Cuatro ideas para salvarlos pasan al tablero del caso como hipótesis y solo una sobrevive. El expediente de Nova Manufacturing: un fabricante de bombas inventado en un espacio de trabajo real."
+  path="/es/blog/cases/nova-manufacturing-one-bad-friday"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notas de campo"
+  about={[
+    "Interrupción de la cadena de suministro",
+    "Dependencia de proveedores",
+    "Mantenimiento predictivo",
+    "Trazabilidad de calidad",
+    "Calidad de datos en la industria",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de clasificación de datos",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Nova Manufacturing"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Un mal viernes en una fábrica de bombas: cuatro ideas para salvarlo y la única que resistió la evidencia"
+  path="/es/blog/cases/nova-manufacturing-one-bad-friday/"
+  tags={["investigaciones", "industria", "cadena-de-suministro", "glosario"]}
+  backHref="/es/blog/cases"
+  backLabel="Todos los casos"
+  locale="es"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kBYIJEZS-bE"
+  title="Un mal viernes en una fábrica de bombas: cuatro ideas para salvarlo y la única que resistió la evidencia"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Viernes, diez de la mañana, Múnich. A los nueve minutos de empezar la reunión
+de planificación, alguien lo suelta: *las carcasas se han ido al dieciocho.*
+
+Quinientas carcasas de bomba de Elbe Precision Castings, previstas para el 4 de
+octubre, llegarán con dos semanas de retraso. Tres pedidos de clientes las
+necesitan entre el 5 y el 7. Juntos valen **870 000 €**.
+
+Todos en la sala tienen una idea. *En Hamburgo hay existencias.* *Alguien ha
+encontrado un lote barato de mil.* *Para algo contratamos a un segundo
+proveedor.*
+
+> **La respuesta corta:** ninguna de las tres se sostiene. Cada una falla por un
+> motivo que está en una mesa distinta: un hueco en un camión, una revisión de
+> ingeniería, una fundición que comparten dos proveedores. A las once y media
+> llega una cuarta idea en una nota interna. Cubre todos los pedidos, y aun así
+> es solo una oferta.
+
+<Alert>
+  <AlertTitle>Nova Manufacturing no existe</AlertTitle>
+  <AlertDescription>
+    La empresa es inventada, igual que sus proveedores, sus clientes y todos los
+    pedidos, precios, mediciones y fechas que aparecen a continuación. Cualquier
+    parecido con una empresa real es casualidad. El espacio de trabajo sí es
+    real: sus fuentes, controles, hallazgos y casos son los que ves al abrirlo.
+    Las cifras de este artículo se tomaron el 10 de octubre de 2026.
+  </AlertDescription>
+</Alert>
+
+## La misma historia, en vídeo
+
+*One bad Friday* cuenta este caso en cinco minutos.
+
+![Portada del vídeo One bad Friday: la mesa de la reunión de planificación, una nota que mueve una entrega del 4 al 18 de octubre, tres pedidos de clientes y el título encima](/blog/assets/images/one-bad-friday-supply-chain-case-film.webp)
+
+Las imágenes de este artículo son fotogramas del vídeo. El papel sobre una mesa
+negra es el vídeo que explica; la ventana oscura de navegador es el propio
+espacio de trabajo. Las fotografías se generaron para el vídeo y no muestran
+ningún lugar ni producto real.
+
+## La respuesta ya estaba en el edificio
+
+En un viernes así, a nadie le faltan datos. Los pedidos están en el ERP. Las
+existencias, en el sistema del almacén. Los huecos en los camiones los tiene el
+transportista. Y el motivo por el que se movió la entrega está en una nota que
+alguien escribió a las 07:15.
+
+Lo que falta es un sitio donde se junten las cuatro cosas. Por eso el espacio de
+trabajo conecta **siete mesas**:
+
+| Fuente | Qué contiene |
+|---|---|
+| **Datos maestros de la empresa** | Proveedores, fundiciones, clientes, plantas, máquinas, piezas, bombas |
+| **Suministro y pedidos** | Pedidos, la orden de compra y su nueva fecha, existencias, huecos en camiones, ofertas, la nota de operaciones |
+| **Compras y costes** | Cotizaciones de acero, ofertas de resina, la hoja de la estación de acabado, notas de aprovisionamiento |
+| **Máquinas y mantenimiento** | Noventa días de mediciones por hora de 16 máquinas, historial de mantenimiento, cambios de turno |
+| **Calidad y trazabilidad** | 400 inspecciones de carcasas, 2000 inspecciones finales, envíos, lotes terminados |
+| **Control de inventario** | Existencias, lotes, reservas y traslados en tres plantas |
+| **Integración de datos** | Extractos de SAP, MES, almacén, eventos de pedidos y dispositivos de calidad, y los tickets que los explican |
+
+En total son **196 registros**. Los leen ocho detectores. Seis son *controles*,
+uno por mesa: reglas sencillas que dicen en una frase qué va mal y enseñan las
+cuentas. Este es uno, traducido palabra por palabra:
+
+> La PO101 de Elbe Precision Castings (500 carcasas) llega ahora el 18 de
+> octubre, 14 días después del 4 de octubre prometido: demasiado tarde
+> para los 3 pedidos que la necesitan.
+
+El séptimo detector encuentra en las notas internas las frases que cambian lo
+que está permitido. El octavo encuentra nombres y códigos, para que un proveedor
+sea el mismo proveedor esté donde esté escrito. Los dos vuelven más adelante.
+
+## Cuatro ideas, cada una con su examen
+
+Cada idea para salvar los pedidos entra en el tablero del caso como
+**hipótesis**, junto con el examen que tiene que superar. Para la primera: *si es
+cierta, las existencias que pueden llegar a Múnich antes del 4 de octubre son al
+menos 380 carcasas.*
+
+### 1. «En Hamburgo hay existencias»
+
+Las hay. Hamburgo muestra 260 carcasas. Pero 160 cubren reservas y existencias
+de seguridad, así que quedan 100 libres. Y en el único camión que llega a tiempo
+caben 80.
+
+Eso salva un pedido. **570 000 €** siguen en el aire. El control lo dice con sus
+propias palabras: *«Hamburgo tiene 100 carcasas libres, pero en el único camión
+que llega antes del 4 de octubre caben 80: 20 carcasas que existen no pueden
+llegar a Múnich a tiempo».* **Refutada.**
+
+### 2. «Hay un lote barato de mil»
+
+A un cuarto pedido, de bombas sanitarias, también le faltan carcasas, y Adria
+Value Metals ofrece 1000 a 145 € la unidad. Son de la revisión C, con homologación
+industrial. Esa bomba lleva la revisión D, con homologación sanitaria.
+
+![Una oferta de 1000 carcasas a 145 euros, revisión C, junto a una nota interna con una frase marcada, según la cual compras no puede eximir de este requisito, y los dos hallazgos que la citan](/blog/assets/images/cheap-housing-lot-wrong-revision-memo-sentence.webp)
+
+Si se puede hacer una excepción no lo dice ninguna tabla. Está en la nota de
+operaciones, y el detector de notas encontró la frase y la citó al lado del
+precio: *«La revisión C tiene una junta con otra interfaz; compras no puede
+eximir de este requisito».* **Refutada.**
+
+### 3. «Tenemos dos proveedores»
+
+Esta es la que tranquiliza. Las próximas cien carcasas están contratadas con dos
+proveedores, Elbe y Morava, y la hoja de compras tiene dos marcas de verificación.
+
+![Dos fichas de proveedor, Elbe y Morava, unidas con hilo verde lima a la foto de una fundición con el sello de parada del 2 al 16 de octubre y, debajo, el hallazgo de una dependencia común en origen](/blog/assets/images/two-suppliers-one-foundry-shared-dependency.webp)
+
+Un nivel más arriba, los dos encargan sus carcasas a la misma fundición, y esa
+fundición está parada del 2 al 16 de octubre. Las 100 carcasas contratadas caen
+dentro de la parada. Dos nombres, una fundición. **Refutada**, y la más peligrosa
+de las tres, porque la hoja de compras parecía en orden.
+
+### 4. La nota de las once y media
+
+A las 11:30 llega una nota de compras. Un cuarto proveedor ofrece 200 carcasas
+terminadas, de otra fundición y autorizadas por ingeniería justo para estas
+bombas.
+
+![Una nota de compras con una oferta de rescate y, debajo, una barra: 100 carcasas en Múnich, 80 de Hamburgo y 200 del lote nuevo, 380 de 380, con los tres pedidos marcados como cubiertos](/blog/assets/images/recovery-offer-380-of-380-housings-covered.webp)
+
+100 en Múnich, 80 de Hamburgo, 200 del lote nuevo: 380 de 380. Todos los pedidos
+están cubiertos. El tablero pasa esta hipótesis a **respaldada, al 75 %**, y
+explica por qué no más: es una oferta, no existencias; caduca esa misma tarde, y
+la propia nota dice que no se ha aprobado ninguna compra ni traslado.
+
+![El tablero del caso en Classifyre, visto desde lejos: tres marcos de hipótesis refutadas y un cuarto respaldado al 75 por ciento, con la situación de suministro de las diez y la actualización del mediodía, ambas en el tablero](/blog/assets/images/classifyre-case-board-three-refuted-one-supported.webp)
+
+Las diez de la mañana siguen ahí. Lo que se sabía entonces y lo que se sabía al
+mediodía son dos registros en el mismo tablero. La evidencia más reciente cambió
+el veredicto, no la historia. (Las etiquetas a los lados del tablero son notas
+del vídeo; todo lo que hay dentro de la ventana es el espacio de trabajo.)
+
+## Un proveedor, cuatro mesas
+
+Y ahora, lo que ningún sistema muestra por separado. Toma un nombre de aquel
+viernes: Elbe Precision Castings. Va con retraso en la orden de compra. Comparte
+fundición con su rival. Fundió el lote de carcasas que hay detrás de una queja de
+calidad. Y es el proveedor actual en una cotización de acero.
+
+![La página de la entidad Elbe Precision Castings en Classifyre: 21 menciones en 13 registros de cuatro fuentes, su código de proveedor y su nombre como identificadores, y la lista de todos los registros que la mencionan](/blog/assets/images/classifyre-entity-page-one-supplier-four-sources.webp)
+
+Cuatro mesas, trece registros, una página. Una nota dice «S001», una hoja dice
+«Elbe Precision Castings», y ambas acaban en la misma entidad, porque para el
+espacio de trabajo un proveedor es una cosa, no una cadena de texto.
+
+## La máquina que no era la fuga
+
+Esa queja de calidad: hay bombas instaladas en clientes que pierden líquido. Y hay
+una sospechosa evidente, la máquina M001. Su vibración ha pasado de 2,0 a 8,0 mm/s
+en una semana, en su propio modo de funcionamiento. Esa parte es verdad, y una
+inspección al día siguiente encuentra el rodamiento dañado.
+
+![Una tabla de carcasas que no pasan la inspección, por lote y máquina: el lote bueno falla un 2 y un 3 por ciento, y el sospechoso un 20 y un 18 por ciento, en una máquina que se desvía y en otra estable](/blog/assets/images/defects-follow-the-batch-not-the-machine.webp)
+
+Pero las inspecciones dicen otra cosa. Un lote bueno falla en esa máquina un 2 %.
+El lote sospechoso falla un 18 % en una máquina perfectamente estable. Los defectos
+siguen al material. Había que cambiar el rodamiento, pero la fuga no venía de ahí.
+
+M001 es el mismo registro en los dos casos: la máquina que falla en el de
+mantenimiento y la coartada en el de calidad. Sin ese vínculo, se habría culpado
+al rodamiento de unas fugas que no causó. Con él, la afirmación se queda en lo
+que es: una asociación lo bastante fuerte para actuar, no una causa demostrada.
+Todavía no hay informe de laboratorio, y el caso lo dice.
+
+## Otras tres cifras del mismo viernes
+
+![Tres hojas: una cotización de acero un 9 por ciento más barata que cuesta 4188 euros más, una máquina a 190 grados que son 87,8 grados Celsius y una falta de 380 juegos de juntas que en realidad es una existencia de 420](/blog/assets/images/steel-discount-fahrenheit-alarm-gasket-boxes.webp)
+
+- **El acero con un 9 % de descuento** cuesta **4188 € más** por cada 10 000
+  kilos aprovechables. El precio es por kilo comprado; con el rendimiento del 86 %
+  del proveedor barato hay que comprar muchos más.
+- **Una máquina a 190 grados.** Fahrenheit: el sensor se había cambiado el 30 de
+  septiembre y la etiqueta no. Son 87,8 °C, por debajo de la alarma de 95 °C.
+- **Faltan 380 juegos de juntas.** El recuento de SAP era del día anterior. En el
+  almacén había 35 cajas de doce: 420, y hacen falta 400. No hay nada que comprar.
+
+Cada uno es un hallazgo de un caso distinto y sale de un control distinto. En el
+espacio de trabajo hay más del mismo tipo: una ganga de resina que caducaría en el
+almacén, una «crisis» de piezas rechazadas que era un cambio en la mezcla de productos y una
+aprobación reintentada que no reservó nada dos veces.
+
+## El recuento
+
+Seis casos. **Veinticinco hipótesis. Veinte refutadas.**
+
+Y doce preguntas permanentes siguen en marcha. Una de ellas: *¿dónde dependen
+dos proveedores de la misma fuente?* Se pregunta por el significado, con el
+concepto del glosario «dependencia común oculta», y no por palabras clave, así que
+el próximo escaneo que encuentre una te la pone delante. Antes del viernes.
+
+## Lo que no hace
+
+No decide. Y no deja que una cifra pase por más de lo que es:
+
+- Los ingresos en riesgo son exposición, no pérdidas.
+- Una oferta no son existencias.
+- Las unidades expuestas no son unidades defectuosas.
+- Un periodo corto después de una reparación no demuestra que la máquina sea fiable.
+
+Esas advertencias están escritas en los hallazgos y citadas de las notas
+internas: *«Todavía no se ha aprobado ninguna compra ni traslado».* Esa tarde,
+alguien tiene que tomar la decisión.
+
+## Ábrelo
+
+El espacio de trabajo, con todas las fuentes, controles, conceptos, preguntas
+permanentes y casos anteriores, está disponible a petición: escribe a
+**[contact@classifyre.com](mailto:contact@classifyre.com)** y te daremos acceso.
+
+Tres cosas que puedes probar una vez dentro:
+
+1. Abre el **caso de suministro** y haz clic en una hipótesis. Su evidencia se
+   ilumina y lo demás se atenúa.
+2. Abre la entidad **Elbe Precision Castings** y mira dónde se la menciona.
+3. Abre el **caso de calidad** y busca M001 en el tablero. Es la misma máquina
+   que viste en mantenimiento.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/nova-manufacturing-one-bad-friday"
+  heading="Más casos"
+  locale="es"
+/>

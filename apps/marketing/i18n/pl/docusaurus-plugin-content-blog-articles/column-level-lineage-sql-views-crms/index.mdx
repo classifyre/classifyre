@@ -1,0 +1,188 @@
+---
+slug: /column-level-lineage-sql-views-crms
+title: "Lineage na poziomie kolumn nie kończy się na widokach SQL: łańcuchy funkcji, kolumny filtrujące i formuły w CRM"
+description: Dlaczego grafy na poziomie tabel i klucze obce psują analizę wpływu, jak działają łańcuchy funkcji i kolumny filtrujące w widokach SQL i jak lineage sięga do systemów CRM.
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - lineage-kolumn
+  - lineage
+  - sql
+  - salesforce
+  - data-governance
+image: /blog/assets/images/column-level-lineage-sql-views-crms.webp
+keywords:
+  - lineage na poziomie kolumn open source
+  - Salesforce raporty lineage kolumn
+  - lineage kolumn w widokach SQL
+  - klucz obcy a data lineage
+  - DataHub sqlglot lineage kolumn
+  - OpenMetadata sqllineage
+  - HubSpot calculated property lineage
+  - Dynamics 365 FetchXML lineage
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Dlaczego grafy na poziomie tabel i klucze obce psują analizę wpływu, dlaczego łańcuchy funkcji SQL i kolumny filtrujące trzeba rozdzielić i jak lineage kolumn sięga do Salesforce, HubSpot i Dynamics 365."
+  twitterTitle: "Lineage na poziomie kolumn: łańcuchy funkcji SQL, filtry i systemy CRM"
+  twitterDescription: "Łańcuchy wartości (CASE -> SUM -> ROUND) osobno, kolumny filtrujące wiersze osobno, klucze obce poza ścieżką i lineage formuł w CRM."
+  tags: ["lineage kolumn", "data lineage", "widoki SQL", "Salesforce", "data governance"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  eyebrow="Poradnik"
+  title="Lineage na poziomie kolumn nie kończy się na widokach SQL: łańcuchy funkcji, kolumny filtrujące i formuły w CRM"
+  description="Z grafu na poziomie tabel dowiesz się, że dwa widoki czytają tabelę orders. Nie dowiesz się, czy usunięcie customers.email zepsuje dashboard ani która formuła w CRM skopiowała wrażliwe pole."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Lineage na poziomie kolumn nie kończy się na widokach SQL: łańcuchy funkcji, kolumny filtrujące i formuły w CRM"
+  description="Dlaczego grafy na poziomie tabel i klucze obce psują analizę wpływu, jak działają łańcuchy funkcji i kolumny filtrujące w widokach SQL i jak lineage na poziomie kolumn sięga do Salesforce, HubSpot, Microsoft Dynamics 365 i Attio."
+  path="/pl/blog/articles/column-level-lineage-sql-views-crms"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  about={[
+    "Data lineage na poziomie kolumn",
+    "Analiza wpływu zmian w widokach SQL",
+    "Lineage kolumn w raportach Salesforce",
+    "Klasy relacji w data lineage",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Lineage na poziomie kolumn nie kończy się na widokach SQL: łańcuchy funkcji, kolumny filtrujące i formuły w CRM"
+  path="/pl/blog/articles/column-level-lineage-sql-views-crms/"
+  tags={["lineage-kolumn", "lineage", "sql", "salesforce", "data-governance"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+Grafy lineage na poziomie tabel robią wrażenie na prezentacji, a zawodzą przy prawdziwej migracji schematu albo incydencie z danymi osobowymi. Wiedza, że `top_customers` zależy od `orders` i `customers`, nie odpowiada na dwa pytania, które inżynierowie i inspektorzy ochrony danych naprawdę zadają: *czy coś jeszcze czyta `customers.email`?* oraz *z której kolumny upstream nazwiska klientów trafiły do tego widoku raportowego i czy po drodze coś z nimi zrobiono?*
+
+Co gorsza, wiele grafów lineage wrzuca klucze obce, powiązania z dashboardami i rzeczywiste pochodzenie danych do jednego worka z krawędziami jednego typu, a analiza wpływu zamienia się w nieczytelną plątaninę. Poniżej porównujemy, jak radzą sobie dziś silniki lineage SQL open source, dlaczego łańcuchy wartości trzeba oddzielić od kolumn filtrujących i kluczy obcych i jak lineage na poziomie kolumn wychodzi poza hurtownie SQL, do systemów CRM.
+
+## Jak silniki lineage SQL open source analizują dziś widoki
+
+Repozytoria [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) i [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`) z grudnia 2026 pokazują dwie różne strategie:
+
+- **DataHub** opiera się na jednym parserze, zmodyfikowanym `sqlglot` 30.22, w parze ze `SchemaResolver` (korzysta z pobranych schematów) i `SqlParsingAggregator`. Taka architektura daje mocny lineage na poziomie kolumn w widokach SQL, logach zapytań hurtowni, modelach dbt i SQL osadzonym w narzędziach BI.
+- **OpenMetadata** używa własnego forka `collate-sqllineage` (kolejno próbuje SqlGlot, SqlFluff i SqlParse), a nazwy tabel i definicje widoków rozwiązuje przez swój indeks Elasticsearch/OpenSearch w osobnym pipelinie lineage. To znaczy, że najpierw musi się skończyć pobieranie metadanych, a indeks wyszukiwania musi działać poprawnie, żeby lineage w ogóle powstał.
+
+Oba podejścia skupiają się na SQL hurtowni i logach zapytań. Żadne nie oddziela w grafie wyraźnie łańcuchów funkcji od kolumn, które tylko filtrują, i żadne nie śledzi na poziomie kolumn formuł i pól raportów w operacyjnych systemach CRM.
+
+## Łańcuchy wartości, kolumny filtrujące i szum silnika
+
+Załóżmy, że widok raportowy opiera się na widoku pośrednim nad tabelami `orders` i `customers`:
+
+```sql
+CREATE VIEW customer_income AS
+SELECT
+  c.id,
+  LOWER(c.name) AS customer,
+  SUM(CASE WHEN o.amount > 0 THEN o.amount ELSE 0 END) AS income
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2026-01-01'
+GROUP BY c.id, c.name;
+
+CREATE VIEW top_customers AS
+SELECT customer, ROUND(income, 2) AS income
+FROM customer_income;
+```
+
+Gdy śledzisz `top_customers.income` do samego początku, liczą się trzy osobne fakty. Jeśli je pomieszasz, analiza wpływu traci sens:
+
+1. **Łańcuch funkcji, które przekształcają wartość:** `orders.amount` przechodzi przez `CASE → SUM` i daje `customer_income.income`, a potem przez `ROUND` i daje `top_customers.income`. Z kolei `customers.name` przechodzi przez `LOWER` do `customer`, więc dane osobowe nadal tam są, choć zmieniła się wielkość liter. Szum silnika, na przykład rzutowania stałych w PostgreSQL (`'web'::text`, `NULL::numeric`) i same warunki rozgałęzień (`amount > 0`), nie zmienia wartości i nie należy do łańcucha.
+2. **Kolumny, od których zależy tylko to, które wiersze się pojawią:** `orders.created_at` (w `WHERE`), `o.customer_id` i `c.id` (w `JOIN`) oraz klucze `GROUP BY` nigdy nie wnoszą wartości do `income`, ale po ich usunięciu widok przestaje działać. Osobna lista kolumn filtrujących pozwala odróżnić wrażliwość wartości od ryzyka zepsucia zapytania.
+3. **Kiedy nie wolno zgadywać:** widok z `SELECT *` albo kolumna bez prefiksu w złączeniu (`SELECT amount FROM orders JOIN refunds`) są naprawdę niejednoznaczne. Lepiej zostawić połączenie na poziomie tabeli niż dodać fałszywą krawędź między kolumnami. Dzięki temu nikt nie usunie kolumny na podstawie zmyślonej ścieżki.
+
+![Schemat wielostopniowego lineage kolumn: orders.amount przechodzi przez CASE i SUM do customer_income.income i przez ROUND do top_customers.income, a customers.name przez LOWER do order_summary.customer. Osobno pokazane są kolumny filtrujące z WHERE/JOIN/GROUP BY i krawędzie REFERENCE kluczy obcych, które niczego nie przenoszą.](/blog/assets/images/column-lineage-transformation-chain.png)
+
+## Dlaczego klucze obce nie należą do ścieżki lineage
+
+Graf lineage najszybciej zepsujesz, traktując klucz obcy jak przepływ danych. Klucz obcy `orders.customer_id → customers.id` nie przenosi żadnych danych, to tylko wskaźnik w schemacie. Jeśli podczas analizy wycieku graf przechodzi po kluczach obcych, jedna wrażliwa kolumna w `customers` pozornie „płynie” do każdej tabeli w bazie.
+
+W [modelu relacji Classifyre](https://docs.classifyre.com/sources/lineage/) każda zapisana krawędź ma jedną z pięciu ściśle rozdzielonych klas: `FLOW`, `CONTAINMENT`, `IDENTITY`, `REFERENCE` lub `USAGE`. Graf lineage tworzy tylko `FLOW`. Klucze obce i pola odnośników w CRM pozostają w klasie `REFERENCE`, która nigdy nie przenosi ani wpływu zmian, ani wrażliwości.
+
+![Schemat pięciu klas relacji: FLOW, wyróżniona limonkowym kolorem, jako jedyna tworzy ścieżki lineage; CONTAINMENT zwija części w całość; IDENTITY scala duplikaty; REFERENCE, na czerwono, to klucze obce i odnośniki, które niczego nie przenoszą; USAGE to tylko waga aktywności.](/blog/assets/images/column-lineage-five-relationship-classes.png)
+
+## Lineage na poziomie kolumn w widokach SQL, Unity Catalog i systemach CRM
+
+[Lineage kolumn w Classifyre](https://docs.classifyre.com/sources/lineage/column-level/) prowadzi przez widoki SQL z CTE (`WITH`), podzapytaniami, gałęziami `UNION` i widokami opartymi na innych widokach (w panelu kolumny do pięciu kroków wstecz) w PostgreSQL, SQL Server, Oracle, Hive, Snowflake i Dremio. W Databricks czyta natywny lineage kolumn z Unity Catalog (oznaczony *katalog · 95%*, typ *zmapowane*, bo katalog podaje kolumny, ale nie funkcje między nimi). Łańcuchy widoków odczytane z SQL mają pewność *analiza SQL · 80%* i przycisk, który pokazuje dokładne wyrażenie SQL.
+
+Dla inspektorów ochrony danych i zespołów revenue operations równie ważne jest to, co dzieje się poza hurtownią. Dane klientów stale przepływają przez [systemy CRM](https://www.classifyre.com/pl/kontrola-dostepu-do-danych-crm/), w których lineage kolumn rzadko istnieje:
+
+- **[Salesforce](https://www.classifyre.com/pl/maskowanie-danych-salesforce/):** śledzi drogę SObjects → raporty Analytics → dashboardy, z podziałem na kolumny bezpośrednie i filtrujące, a także lineage formuł między obiektami i pól podsumowujących (roll-up summary). Pola lookup i master-detail pozostają krawędziami `REFERENCE`, które niczego nie przenoszą.
+- **HubSpot:** mapuje obiekty CRM → listy i segmenty oraz lineage właściwości obliczanych i sumujących (roll-up) na poziomie kolumn. Powiązania między obiektami zapisuje jako odniesienia.
+- **Microsoft Dynamics 365:** analizuje zapisane widoki FetchXML z tabel Dataverse (także z powiązanymi encjami) i wyprowadza z nich kolumny bezpośrednie i filtrujące oraz pola obliczane i zestawienia (rollup).
+- **Attio:** mapuje obiekty nadrzędne → listy (`record_id → parent_record_id`), a odniesienia między rekordami trzyma poza lineage.
+
+Gdy własny pipeline przenosi dane między dwoma systemami, których katalogi nic o sobie nie wiedzą, dzięki [wzbogacaniu źródła](https://docs.classifyre.com/sources/augmentation/) zadeklarujesz jawne krawędzie `FLOW` (razem z krokami przekształceń) w Pythonie, bezpośrednio w skanie.
+
+## Porównanie lineage na poziomie kolumn (grudzień 2026)
+
+| Kryterium | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Parser SQL** | Zmodyfikowany `sqlglot` 30.22 + `SchemaResolver` + `SqlParsingAggregator` | Fork `collate-sqllineage` (kolejno SqlGlot → SqlFluff → SqlParse) | Parser SQL widoków: CTE, podzapytania, `UNION`, widoki na widokach (5 kroków) |
+| **Od czego zależy wynik** | Pobrane schematy + logi zapytań hurtowni / dbt / SQL z BI | Tabele i SQL widoków rozwiązywane przez indeks wyszukiwania OpenMetadata | Zapisywany dla każdego widoku + natywny lineage kolumn z Unity Catalog (pewność 95%) |
+| **Wartości a filtry** | Krawędzie kolumn z logów zapytań, widoków i dbt | Krawędzie tabel i kolumn z widoków i historii zapytań | Dokładny łańcuch funkcji (`CASE → SUM → ROUND`) + osobna lista kolumn filtrujących |
+| **Lineage kolumn w CRM** | Konektor metadanych Salesforce (bez grafu kolumn dla formuł i raportów) | Konektor metadanych Salesforce | Salesforce: SObjects → raporty → dashboardy + formuły i podsumowania; HubSpot, Dynamics FetchXML, Attio |
+| **Czystość grafu i ograniczenia** | Szerokie pokrycie logów zapytań w hurtowniach i BI | Wymaga sprawnego indeksu wyszukiwania; lineage działa jako osobny pipeline | 5 ścisłych klas (klucz obcy = `REFERENCE`); pomija `SELECT *` i niejednoznaczne złączenia zamiast zgadywać |
+
+<Alert>
+  <AlertTitle>Uczciwie o ograniczeniach</AlertTitle>
+  <AlertDescription>
+    Żeby lineage widoków się połączył, skan źródła musi obejmować widoki (opcja <em>Include views</em>) i ich tabele bazowe. Widoki z <code>SELECT *</code> i kolumny bez prefiksu w złączeniach wielu tabel celowo zostają na poziomie tabeli, bez zgadywania. Wystarczy dodać jawny prefiks tabeli, na przykład <code>o.amount</code>, i łańcuch kolumn się pojawi. Jeśli potrzebujesz lineage z logów zapytań hurtowni dla setek doraźnych zadań ETL lub uruchomień dbt, <code>SqlParsingAggregator</code> w DataHub nadal daje szerszy graf samych metadanych.
+  </AlertDescription>
+</Alert>
+
+## Najczęstsze pytania
+
+### Dlaczego klucze obce nie powinny być krawędziami w data lineage?
+Klucz obcy to więz integralności, a nie kopia ani przekształcenie wartości. Gdy traktuje się go jak lineage, wrażliwość i analiza wpływu rozlewają się na niepowiązane tabele. Classifyre zapisuje klucze obce w klasie `REFERENCE`, która nigdy nie przechodzi dalej w ścieżkach lineage.
+
+### Czy Classifyre obsługuje lineage na poziomie kolumn dla raportów i formuł Salesforce?
+Tak. Classifyre śledzi drogę SObjects → raporty Analytics → dashboardy, z podziałem na kolumny bezpośrednie i filtrujące, a także lineage formuł między obiektami i pól podsumowujących (roll-up summary). Pola lookup i master-detail pozostają odniesieniami, które niczego nie przenoszą.
+
+## Prześledź jeden prawdziwy stos widoków i jeden raport z CRM przed następną migracją
+
+Gdy już widać, które kolumny niosą wartości, a które tylko filtrują wiersze, nasuwa się kolejne pytanie: jakie wrażliwe pola trafiają do twoich widoków raportowych i dashboardów w Salesforce lub HubSpot. Classifyre jest w 100% na licencji Apache-2.0, działa na twojej infrastrukturze i już przy pierwszym skanie odczytuje łańcuchy widoków SQL i lineage kolumn z CRM.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Przydziel Dockerowi co najmniej 4 GB pamięci, otwórz `localhost:3000`, zaloguj się jako `classifyre` / `classifyre` i podłącz jedną bazę PostgreSQL z włączonymi widokami (albo sandbox Salesforce). Potem otwórz kartę **Połączenia** (Connections) dowolnego widoku i kliknij kolumnę, żeby zobaczyć jej łańcuch przekształceń i dokładny SQL. Kroki opisuje [przewodnik po wdrożeniu w Dockerze](https://docs.classifyre.com/deployment/docker/), a dla zespołu platformy jest [chart Helm dla Kubernetes i OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

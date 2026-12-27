@@ -13,16 +13,17 @@ import {
 import { useInstanceSettings } from "./instance-settings-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { localeSwitchHref } from "@/lib/app-path";
-import type { ResolvedLanguage } from "@/lib/locale-detection";
-import type { TranslationKey } from "@/i18n";
+import { loadTranslations } from "@/i18n";
+import {
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  type ResolvedLanguage,
+} from "@/lib/locale-detection";
 
-export const LANGUAGE_OPTIONS: {
-  value: ResolvedLanguage;
-  labelKey: TranslationKey;
-}[] = [
-  { value: "ENGLISH", labelKey: "settings.languages.ENGLISH" },
-  { value: "GERMAN", labelKey: "settings.languages.GERMAN" },
-];
+export const LANGUAGE_OPTIONS = LANGUAGES.map((value) => ({
+  value,
+  label: LANGUAGE_NAMES[value],
+}));
 
 /** The current language and the navigation that switches it (shared with the header's mobile menu). */
 export function useSwitchLanguage() {
@@ -37,6 +38,8 @@ export function useSwitchLanguage() {
    * has no rewrites) and any unprefixed entry URL read.
    */
   const switchLanguage = (language: ResolvedLanguage) => {
+    // Fetched while the navigation runs, so the new page has its texts.
+    void loadTranslations(language);
     setLanguageOverride(language);
 
     // Query and hash come from `window` rather than `useSearchParams()`: this
@@ -78,7 +81,7 @@ export function LanguageSwitcher() {
         >
           {LANGUAGE_OPTIONS.map((opt) => (
             <DropdownMenuRadioItem key={opt.value} value={opt.value}>
-              {t(opt.labelKey)}
+              {opt.label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -20,12 +20,12 @@
 
 import type { Metadata } from "next";
 
-import { translateFor } from "@/i18n";
+import { translateFor } from "@/i18n/server";
 import {
   DEFAULT_LOCALE,
+  joinLocale,
   LOCALES,
   localeOpenGraph,
-  localePathPrefix,
   type Locale,
 } from "@/lib/locale-detection";
 import { isSitemapEnabled, resolveBaseUrl } from "@/lib/sitemap-config";
@@ -88,9 +88,9 @@ function canonicalPath(locale: Locale, location: PageLocation): string {
     ? `/${encodeURIComponent(location.namespaceSlug)}`
     : "";
   const rest = location.path && location.path !== "/" ? location.path : "";
-  const path = `${localePathPrefix(locale)}${namespace}${rest}`;
+  const path = joinLocale(locale, `${namespace}${rest}`).replace(/\/$/, "");
   const query = location.query ? `?${location.query}` : "";
-  return path === "" ? `/${query}` : `${path}/${query}`;
+  return `${path}/${query}`;
 }
 
 /** `alternates`, absolute when the origin is known and omitted when it is not. */

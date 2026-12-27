@@ -1,0 +1,1 @@
+New workspaces can no longer be named `es`, `it`, `fr`, `sv` or `pl`, because those addresses now open the app in that language. An existing workspace with such a name keeps working at `/en/<name>/`; please update old bookmarks to it.

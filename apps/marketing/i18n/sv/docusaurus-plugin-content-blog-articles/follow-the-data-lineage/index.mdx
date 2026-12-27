@@ -1,0 +1,361 @@
+---
+slug: /follow-the-data-lineage
+title: "Följ data: vad lineage är och hur du läser den"
+description: "Data lineage förklarat med vanliga ord. Varför de flesta lineage-grafer är oläsliga, vad ett flöde är, hur lineage på kolumnnivå fungerar, hur mycket man kan lita på en pil, hur lineage går mellan system, och en verklig kolumn följd från ett datalager tillbaka in i en databas."
+date: 2026-10-30T00:00:00.000Z
+tags:
+  - data-lineage
+  - kolumn-lineage
+  - data-governance
+  - dataskydd
+  - utredningar
+  - förklaring
+image: /blog/assets/images/follow-the-data-lineage-thumbnail.jpg
+keywords:
+  - vad är data lineage
+  - lineage på kolumnnivå
+  - tabell-lineage eller kolumn-lineage
+  - påverkansanalys
+  - data uppströms och nedströms
+  - främmande nyckel eller lineage
+  - why provenance where provenance
+  - lineage mellan system
+  - lineage för foreign catalog
+  - spåra känsliga data
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Var ett värde kom ifrån och vad som går sönder om du ändrar det. Fem sorters kopplingar, kolumn-lineage med vanliga ord och en verklig kolumn följd genom flera system."
+  twitterDescription: "Varför lineage-grafer blir garnnystan, vad kolumn-lineage tillför och hur du skiljer en pil du kan lita på från en du inte kan lita på."
+  tags: ["data lineage", "kolumn-lineage", "data governance", "dataskydd"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/follow-the-data-lineage.jpg"
+  eyebrow="Förklaring"
+  title="Följ data: vad lineage är och hur du läser den"
+  description="Var ett värde kom ifrån, vad som går sönder om du ändrar det och hur du skiljer en pil du kan lita på från en du inte kan lita på."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Följ data: vad lineage är och hur du läser den"
+  description="Data lineage förklarat med vanliga ord. Varför de flesta lineage-grafer är oläsliga, vad ett flöde är, hur lineage på kolumnnivå fungerar, hur mycket man kan lita på en pil, hur lineage går mellan system, och en verklig kolumn följd från ett datalager tillbaka in i en databas."
+  path="/sv/blog/articles/follow-the-data-lineage"
+  datePublished="2026-10-30T00:00:00.000Z"
+  dateModified="2026-10-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={[
+    "Data lineage",
+    "Lineage på kolumnnivå",
+    "Påverkansanalys",
+    "Datas ursprung",
+    "Dataskydd",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Följ data: vad lineage är och hur du läser den"
+  path="/sv/blog/articles/follow-the-data-lineage/"
+  tags={["data-lineage", "kolumn-lineage", "dataskydd", "förklaring"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/Z_mOCAxN4qg"
+  title="Följ data: vad lineage är och hur du läser den"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+En partner hör av sig en tisdag. I filen som du skickar varje vecka står dina
+kunders bankkontonummer.
+
+Du behöver två svar i dag. Var kom den kolumnen ifrån? Och vad går sönder om du
+tar bort den? Ingen i rummet vet. Filen kommer från en tabell, som kommer från en
+vy, som kommer från en databas tre team bort.
+
+De två frågorna har ett gemensamt namn: lineage.
+
+![Partnerns meddelande och veckans export på ett svart bord, kolumnen iban markerad i limegrönt och två stämplar: where from och what breaks](/blog/assets/images/lineage-two-questions.webp)
+
+<Alert>
+  <AlertTitle>Vad som är påhittat och vad som är på riktigt</AlertTitle>
+  <AlertDescription>
+    Personerna, bankuppgifterna och siffrorna är påhittade. Databaserna,
+    skanningarna och lineage är på riktigt: tre system i drift i en publik
+    testarbetsyta, den 30 oktober 2026. Skärmbilderna kommer från den arbetsytan,
+    utom pilen som väntar, som togs på en testkopia innan den hade kopplats.
+    Diagrammen är våra egna, från en kort film som gjordes till inlägget.
+  </AlertDescription>
+</Alert>
+
+## Uppströms och nedströms
+
+Lineage är en förteckning över var värden kom ifrån. Tänk på en flod: uppströms är
+där vattnet kom ifrån, nedströms är allt det når.
+
+En bra graf håller sig till en regel. Pilarna pekar åt det håll som data rör sig,
+så uppströms ligger till vänster och nedströms till höger. Går du uppströms får du
+veta var något kom ifrån. Går du nedströms får du veta vad som går sönder om det
+ändras.
+
+## Varför lineage-grafer blir garnnystan
+
+För att allt plattas ut till en enda sorts koppling. En bilaga, en främmande
+nyckel, en dubblettfil och en tabell som är byggd av en annan tabell är fyra olika
+saker, och bara en av dem svarar på frågan *vad går sönder?*
+
+![Ett trassel av luftledningar bredvid fyra kort: en bilaga, en främmande nyckel, en dubblettfil och en tabell byggd av en tabell, det enda i limegrönt](/blog/assets/images/lineage-one-kind-of-link.webp)
+
+Ställ därför en och samma fråga till varje koppling: flyttades några värden?
+
+| Klass | Betyder | Exempel | Är det ett steg på vägen? |
+|---|---|---|---|
+| **Lineage** (flöde) | Värdena i det ena kom från det andra | En vy över sina tabeller | Ja. Det här är lineage-grafen |
+| **Innehåller** | Det ena är en del av det andra | Ett diagram i en dashboard | Nej. Det fäller ihop bilden |
+| **Samma som** | En och samma sak, sedd två gånger | En fil i två bucketar | Nej. Det slår ihop två noder |
+| **Refererar till** | Det ena pekar på det andra | En främmande nyckel | Nej. En ledtråd som inte för något vidare |
+| **Används av** | Någon har rört det | Vem som öppnade en fil | Nej. En vikt, inte en väg |
+
+Det är den främmande nyckeln som brukar förvåna. Den är en bra ledtråd till var det
+kan finnas lineage, men inga data har flyttats, så den är aldrig ett steg. Allt som
+ett system är osäkert på hör hemma på samma ställe: en koppling som inte för något
+vidare. Det är så en graf förblir läsbar. [De fem klasserna](https://docs.classifyre.com/sources/lineage/#not-every-connection-is-lineage)
+finns i dokumentationen, med vad var och en betyder när man går igenom grafen.
+
+![Fem kort på ett bord under frågan did values move: bara lineage är limegrönt](/blog/assets/images/lineage-five-classes.webp)
+
+## Vilken sorts flytt
+
+Inom flödet talar sorten om vad du kan vänta dig i andra änden.
+
+- **Kopia av.** Samma värden, flyttade. Är källan känslig är kopian det också.
+- **Vy av.** En sparad fråga. Den innehåller inget eget, så en ändring under den
+  slår igenom direkt.
+- **Härledd.** Riktig logik däremellan. Värdena kan ha överlevt eller inte, så du
+  måste titta närmare.
+- **Skriven av.** Ett jobb har producerat det här.
+- **Exporterad till, skickad till.** Det har lämnat systemet. Där upphör en
+  dataskyddsfråga att vara intern.
+
+![Sex sorters flytt längs en och samma pil, med en streckad linje före exported to och sent to: bortom linjen är det inte internt](/blog/assets/images/lineage-kinds-of-move.webp)
+
+## Lineage på kolumnnivå
+
+Lineage på tabellnivå säger att en vy är byggd av två tabeller. Det stämmer, men det
+räcker inte för att agera. Innan du tar bort en kolumn måste du veta om *just den*
+kolumnen matar något.
+
+Kolumn-lineage noterar för varje kolumn i resultatet vad den fick sina värden från
+och varje funktion på vägen. Den går att läsa som en mening: `customer` är `name`,
+genom `LOWER`. `income` är `amount`, genom ett `CASE` och sedan genom en `SUM`.
+
+Det är funktionerna som är det användbara, för de talar om ifall det känsliga
+överlevde resan. Ett namn med små bokstäver är fortfarande ett namn. En summa över
+många rader innehåller inte längre en enskild persons belopp, om det inte bara är en
+person i gruppen. Därför säger varje koppling en av tre saker: kopierad som den är,
+omvandlad eller aggregerad.
+
+![Samma diagram med de tre orden bredvid, copied as it is, transformed och aggregated, och en stämpel: did the sensitive thing survive?](/blog/assets/images/column-lineage-did-it-survive.webp)
+
+## Var, och varför
+
+Här hjälper en äldre idé. År 2001 delade databasforskare upp frågan om var data kommer
+ifrån i två.
+
+- **Var** (where) är platsen som ett värde kopierades från.
+- **Varför** (why) är de data som gjorde att raden över huvud taget dök upp.
+
+![En gammal liggare, årtalet 2001 och två kort: where, platsen som värdet kopierades från, och why, de data som gjorde att raden dök upp över huvud taget](/blog/assets/images/lineage-where-and-why.webp)
+
+Ta ett filter. Ett `WHERE country <> 'CH'` matar ingen kolumn i resultatet, och ändå
+avgör det vilka som kommer med. Det gör en join-nyckel också. Ritade man dem som pilar
+in i kolumnerna skulle varje kolumn se ut att bero på allt. Därför hålls de för sig, i
+en separat lista: kolumner som påverkade vilka rader som kom med.
+
+När du spårar ett värde kan du hoppa över den listan. När du tar bort en kolumn kan du
+det inte: försvinner filterkolumnen går vyn sönder.
+
+![Diagrammet med en ruta runt country, som inte har någon pil, ett ark med kolumnerna som påverkade vilka rader som kom med och två stämplar: tracing a value, skip it och dropping a column, read it](/blog/assets/images/lineage-columns-that-shaped-the-rows.webp)
+
+## Hur ett verktyg vet
+
+De flesta databaser talar om vilka tabeller en vy bygger på, inte vilka kolumner. Därför
+läser ett verktyg vyns egen SQL och följer varje kolumn i resultatet bakåt: in i CTE:er
+(common table expressions), ner i varje gren av en `UNION` och genom vyer på vyer.
+
+En del plattformar rapporterar kolumner från sin egen katalog. De anger kolumnerna men
+inte funktionerna mellan dem, så de två källorna är bra på olika saker.
+
+![Två kort: SQL anger kolumnerna och funktionerna, katalogen anger kolumnerna och säger inget om funktionerna](/blog/assets/images/lineage-sql-and-catalog.webp)
+
+Och ibland är det ärliga svaret ingenting. `SELECT *` anger inga kolumner. En kolumn utan
+tabellnamn i en join kan höra till vilken av tabellerna som helst. Ett svar som saknas får
+dig att gå och titta efter. Ett tvärsäkert felaktigt svar tar du med dig till produktion.
+
+![Två frågor: SELECT med stjärna, med stämpeln no columns named, och ett amount utan tabellnamn i en join, med stämpeln which table? Under dem: no answer beats a wrong one](/blog/assets/images/lineage-no-answer-beats-a-wrong-one.webp)
+
+I [Column-Level Lineage](https://docs.classifyre.com/sources/lineage/column-level/)
+finns alla fall, även hur du läser panelen rad för rad.
+
+## Hur mycket du kan lita på en pil
+
+Alla pilar är inte lika säkra, så var och en bör ange hur den blev känd.
+
+![Fem sätt som en pil kan bli känd på, från observerad vid körning till manuell, och SQL-frågan bredvid](/blog/assets/images/lineage-how-was-it-known.webp)
+
+När en pil kommer från SQL ska SQL-frågan sparas intill, så att du kan läsa hur värdet
+räknades fram i stället för att lita på en etikett.
+
+## Mellan system
+
+Den mest värdefulla lineage går över en gräns: två system, två skanningar, ibland med
+månader emellan. Knepet är ett namn. Inte ett ID från skanningen, utan det som plattformen
+själv kallar objektet: värd, databas, schema, tabell. Två skannrar som aldrig har mötts
+skriver samma sträng.
+
+![Två ark, ett från mars och ett från oktober, med samma adress till en tabell och lappar för värd, databas, schema och tabell](/blog/assets/images/lineage-same-name.webp)
+
+En skanning kan alltså peka på en tabell som ingen har skannat än. Pilen behålls, och den
+slutar i en nod med bara en kontur: ett namn utan något i. Det är en upptäckt i sig, för
+det visar vart dina data tar vägen utan att du har uppsikt.
+
+![En streckad nod med namnet customers, ännu inte skannad, med en pil till en tabell i datalagret och en stämpel: where your data goes that you are not watching](/blog/assets/images/lineage-arrow-waits.webp)
+
+Anslut det systemet senare, så känner de två halvorna igen varandra. Lineage kompletterar
+sig själv, bakåt i tiden. Så här ser det ut på riktigt, i ett test som vi körde innan vi
+lade till ett schema i skanningen, och direkt efteråt:
+
+![Ritytan före: vendor_feed i Postgres som en streckad nod, där det inte finns något att öppna, och en pil med etiketten derived till supplier_costs](/blog/assets/images/classifyre-lineage-waiting.webp)
+
+![Ritytan efter att schemat hade skannats: samma pil, nu från den riktiga tillgången lab_ext.vendor_feed](/blog/assets/images/classifyre-lineage-bound.webp)
+
+I namnet ingår värd och port, så båda skannrarna måste nå databasen på samma sätt. Vi höll
+själva på att snubbla på det: en anslutning använde en pooler på port 6543 och den andra
+port 5432, så de skulle ha gett samma tabell två namn och pilen hade aldrig kopplats ihop.
+Det löste sig när vi pekade båda mot samma port.
+
+## Ett andra jobb: dubbletter
+
+Två tabeller ser nästan likadana ut. Frågan är inte hur lika de är, utan varför.
+
+![Tre rader med två tabeller i varje: en väg binder ihop dem, gemensamt ursprung uppströms, låg prioritet; ingen väg, larmet; en sida okänd, bedöm värdena](/blog/assets/images/lineage-duplicates-verdicts.webp)
+
+Innehåll och lineage är två olika sorters bevis, och det är därför det säger dig något när
+du lägger ihop dem. [Hur lineage förklarar en dubblett](https://docs.classifyre.com/sources/lineage/#lineage-as-evidence-for-duplicates)
+står i dokumentationen.
+
+## En verklig kolumn
+
+Tillbaka till filen. Det här är en [testarbetsyta](https://showcase.classifyre.com/all-sources-test/sources/)
+med tre riktiga system: [Postgres](https://showcase.classifyre.com/all-sources-test/sources/6fb22b2a-6c2a-4964-b6d3-36138c448666/),
+[MySQL](https://showcase.classifyre.com/all-sources-test/sources/cc0accc8-3f10-43c1-94b2-582633add046/)
+och ett [datalager i Databricks](https://showcase.classifyre.com/all-sources-test/sources/97b0b309-28f7-41d4-8687-71de2dd4d2fe/).
+Allt nedan är öppet: du kan klicka dig igenom det själv.
+
+[Exporten](https://showcase.classifyre.com/all-sources-test/assets/1df5dabc-468c-488c-8fce-9e22a38ab48a/?tab=connections) innehåller fem bankkontonummer, och vart och ett av dem dyker
+upp i tio tabeller, i två system.
+
+Tio misstänkta. Den mest uppenbara är en kontaktlista i CRM-systemet. En sökning på värdet
+kan inte avgöra saken, för värdet är detsamma i alla tio. Det kan lineage.
+
+Gå uppströms. Exporten läser en avräkning, avräkningen läser en staging-tabell, och
+sedan lämnar vägen datalagret. Datalagret läser databasen genom en
+[foreign catalog](https://docs.classifyre.com/sources/databricks/#lineage) och rapporterar
+läsningen, och två skanningar som aldrig har mötts skrev samma namn.
+
+![Ritytan för lineage, följd uppströms från exporten: ett datalager till höger, Postgres i mitten, MySQL till vänster, varje nod märkt med sin källa](/blog/assets/images/classifyre-lineage-three-systems.webp)
+
+Välj en enda kolumn. IBAN-numret kommer från [`customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections), i tre
+steg, och inte från [CRM-listan](https://showcase.classifyre.com/all-sources-test/assets/94993165-a6e0-4872-ae5a-17af1ca6547a/?tab=connections). Den teorin är avfärdad.
+
+![Panelen för kolumn-lineage för iban: tre rader, bakåt genom partner_statement och staged.customers till postgres.lab_core.customers](/blog/assets/images/classifyre-column-three-steps.webp)
+
+`value_band` går längre: fem steg, över gränsen, genom två Postgres-vyer, ner till antal
+gånger pris. Läs raderna. Inne i datalagret står det *catalog, 95%, mapped*: det känner
+till kopplingen men inte logiken. Inne i Postgres står det *SQL parsed, 80%*, med
+funktionerna.
+
+![Panelen för kolumn-lineage för value_band: fem rader, tre med catalog 95% mapped, två med SQL parsed 80% och SUM, CAST och multiplikationen](/blog/assets/images/classifyre-column-five-steps.webp)
+
+Gå nu nedströms från [staging-tabellen](https://showcase.classifyre.com/all-sources-test/assets/ebd69191-1f6b-4bc9-924e-ab0e2ce7f28d/?tab=connections). En avräkning, en export,
+inget mer. Åtgärden är en kolumn i en enda `SELECT`.
+
+![Ritytan följd nedströms från staged.customers: en avräkning, en export, inget mer](/blog/assets/images/classifyre-lineage-downstream.webp)
+
+En pil är det ingen som har rapporterat. Ett nattligt jobb kopierar kundansvariga från
+[MySQL](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) till [Postgres](https://showcase.classifyre.com/all-sources-test/assets/8bed4d9b-c39a-486b-b0fd-faa723d75884/?tab=connections), och ingen av databaserna känner till det.
+Därför är den [ritad för hand](https://docs.classifyre.com/how-it-works/explore/), i
+bärnstensgult, så att ingen tror att det är något som en plattform har sagt.
+
+![Samma rityta på närmare håll: en bärnstensgul pil från lab_hr.employees i MySQL till account_managers i Postgres, med etiketten nightly copy](/blog/assets/images/classifyre-hand-drawn-link.webp)
+
+En väg, tre sorters bevis. [Ärendet](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) bevarar slutsatserna: CRM-teorin
+motbevisad, `customers` med stöd i bevisen, åtgärdens omfattning klarlagd.
+
+![Ärendets tavla: CRM-hypotesen motbevisad i rött, hypotesen om customers och åtgärdens omfattning med stöd i grönt, den bärnstensgula kopplingen längs nederkanten](/blog/assets/images/classifyre-lineage-case-board.webp)
+
+## Det här talar den inte om
+
+- **Bara det som en plattform säger.** Lagrade procedurer, triggers och externa jobb
+  lämnar ingen pil om inte någon deklarerar den.
+- **Hur data kan flöda, inte att en viss rad gjorde det.** En pil är ett påstående om
+  struktur.
+- **Namnen måste stämma överens.** Når du samma databas via två värdnamn möts halvorna
+  aldrig.
+
+En pil som saknas betyder att ingen har rapporterat den. Det betyder inte att inget har
+flyttats.
+
+![Tre stämplar: procedurer, triggers och externa jobb; hur det kan flöda, inte vilken rad som gjorde det; två värdnamn, två tabeller. Under dem: no arrow is not no movement](/blog/assets/images/lineage-what-it-will-not-say.webp)
+
+Om du vet hur data flyttas och inget system säger det kan en
+[egen konnektor](https://docs.classifyre.com/sources/custom-connectors/) deklarera det,
+även på kolumnnivå.
+
+Ställ de två frågorna om en kolumn, inte om en tabell, och kontrollera hur man vet att varje
+pil finns där.
+
+## Öppna det själv
+
+Allt i ärendet finns live i arbetsytan
+[all-sources-test](https://showcase.classifyre.com/all-sources-test/sources/).
+
+| Börja här | Det här ska du titta på |
+|---|---|
+| [`partner_export`](https://showcase.classifyre.com/all-sources-test/assets/1df5dabc-468c-488c-8fce-9e22a38ab48a/?tab=connections) | Fliken Kopplingar (Connections), View, Upstream, ∞: hela vägen. Välj `value_band` i kolumnpanelen |
+| [`lab_core.customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections) | Gå nedströms: allt som läser den, i båda systemen |
+| [`lab_hr.employees`](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) | Den handritade pilen ut ur MySQL |
+| [`supplier_costs`](https://showcase.classifyre.com/all-sources-test/assets/43c1a59c-44c7-4d04-86a7-c135fab634f4/?tab=connections) | Pilen som väntade på ett schema och kopplade sig själv |
+| [Ärendet](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | Hypoteserna, slutsatserna och bevisen |
+
+Hela guiden finns i dokumentationen: [Lineage &
+Relationships](https://docs.classifyre.com/sources/lineage/), [Column-Level
+Lineage](https://docs.classifyre.com/sources/lineage/column-level/) och sidorna om källorna
+[Databricks](https://docs.classifyre.com/sources/databricks/),
+[PostgreSQL](https://docs.classifyre.com/sources/postgresql/) och
+[MySQL](https://docs.classifyre.com/sources/mysql/). Ärenden beskrivs i
+[Links on the board](https://docs.classifyre.com/investigations/cases/links/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/follow-the-data-lineage"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

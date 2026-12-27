@@ -1,0 +1,223 @@
+---
+slug: /approve-by-exception
+title: "Demandes d’accès aux données : automatiser la routine, laisser les données en clair à une personne"
+description: "Comment la gouvernance par exception traite les demandes courantes d’accès masqué avec des agents encadrés et des règles claires, et réserve à une décision humaine celles qui portent sur des comptes bancaires en clair."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - demandes-accès
+  - gouvernance-par-exception
+  - agents
+  - qualité-des-données
+  - gouvernance
+  - démo-en-ligne
+image: /blog/assets/showcase/covers/approve-by-exception-fr.webp
+keywords:
+  - workflow demande d’accès aux données
+  - gouvernance des données par exception
+  - accès aux données limité dans le temps
+  - revue automatisée des demandes d’accès
+  - surveillance de la qualité des données
+  - agents de gouvernance des données auto-hébergés
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Qui peut lire quelles données, pendant combien de temps, et qui en décide ?"
+showcaseAudience: "Gouvernance des données, DPO"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Agents IA
+showcaseAngle: "N’approuvez plus deux fois la même demande. Ne tranchez que celles qui comptent."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-fr.webp"
+  eyebrow="Démo en ligne · IA et automatisation"
+  title="Demandes d’accès aux données : automatiser la routine, laisser les données en clair à une personne"
+  description="Des règles et des agents encadrés approuvent les demandes courantes d’accès masqué, avec une date de fin ; celles qui portent sur des comptes bancaires en clair attendent un propriétaire humain. En parallèle, des contrôles de qualité automatiques repèrent les imports défectueux."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Demandes d’accès aux données : automatiser la routine, laisser les données en clair à une personne"
+  description="Comment la gouvernance par exception traite les demandes courantes d’accès masqué avec des agents encadrés et des règles claires, et réserve à une décision humaine celles qui portent sur des comptes bancaires en clair."
+  path="/fr/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Démo en ligne"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Gouvernance des accès aux données",
+    "Approbation par exception",
+    "Agents de gouvernance encadrés",
+    "Règles de qualité des données",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de gouvernance des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Demandes d’accès aux données : automatiser la routine, laisser les données en clair à une personne"
+  path="/fr/blog/cases/approve-by-exception/"
+  tags={["demandes-accès", "gouvernance-par-exception", "agents", "qualité-des-données"]}
+  backHref="/fr/blog/cases/"
+  backLabel="Tous les espaces de travail de démo"
+  locale="fr"
+/>
+
+<WorkspaceDossier
+  locale="fr"
+  slug="approve-by-exception"
+  angle="N’approuvez plus deux fois la même demande. Ne tranchez que celles qui comptent."
+  question="Qui peut lire quelles données, pendant combien de temps, et qui en décide ?"
+  speaksTo="Gouvernance des données, DPO"
+  systems={["Base opérationnelle (PostgreSQL)", "Lac de données analytique (S3)", "Landing zone (S3)", "Agents de gouvernance"]}
+  people={[
+    "Helena Brandt (gouvernance des données)",
+    "Miriam Adler (protection des données)",
+    "Markus Ebner (contrôle de gestion)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (déploiement de l’IA)",
+    "Nina Vogel et Oliver Grant (ventes)",
+  ]}
+  proves="La gouvernance par exception à l’œuvre : des règles et des agents encadrés règlent les demandes courantes d’accès masqué, avec une date de fin et un motif écrit ; celles qui portent sur des valeurs sensibles en clair attendent une personne."
+  quickLinks={[
+    { label: "Demandes d’accès et de données", path: "/approve-by-exception/cases" },
+    { label: "Jeux de données certifiés et qualité", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Détections et import défectueux", path: "/approve-by-exception/findings" },
+    { label: "Sources connectées", path: "/approve-by-exception/sources" },
+    { label: "Glossaire de la gouvernance", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## Le contexte
+
+Dans la plupart des organisations, la gouvernance des accès meurt d’une overdose de tickets. L’analyste qui demande les commandes du mois, masquées, attend dans la même file que la personne qui veut des comptes bancaires en clair. À force de cliquer cinquante fois par semaine sur « Approuver » pour des tickets identiques et sans risque, on finit par valider les demandes risquées les yeux fermés.
+
+Pendant ce temps, les données en amont se tiennent rarement tranquilles. Dans cette configuration typique (une base opérationnelle PostgreSQL, un lac de données analytique sur S3 et une landing zone S3), trois incidents ordinaires surviennent la même semaine :
+
+1. Un import écrit **cinq commandes en double** et perd le `customer_id` de **quatorze autres**.
+2. Un fichier d’inscriptions arrive dans la landing zone avec des **adresses e-mail en clair**.
+3. Le flux d’un partenaire renomme une colonne sans prévenir.
+
+Cet espace de travail montre comment une équipe de gouvernance traite à la fois la demande courante et les vraies exceptions sans se noyer dans les approbations manuelles. Comme dans tous nos espaces de travail de démo, les serveurs et les données sont réels, tandis que l’organisation et les personnes ont été créées pour l’occasion ; les visiteurs le consultent en pause et en lecture seule.
+
+## Ce que vous pouvez ouvrir dès maintenant
+
+Ouvrez [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception), sans compte, et examinez :
+
+- **Quatre agents de gouvernance encadrés, avec leurs instructions exactes :** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` et `Finding Spike Triage`. Chacun agit dans le mandat étroit que lui donne son propriétaire et laisse une trace que l’on peut consulter.
+- **Deux demandes d’accès côte à côte :** l’une porte sur des **commandes masquées**, approuvée automatiquement par l’agent, avec son raisonnement par écrit et une date de fin ; l’autre sur des **paiements avec numéros de compte complets**, en attente d’une décision humaine.
+- **Trois demandes de données et leurs jeux de données partagés certifiés** (remplacés depuis par les [produits de données](/fr/data-products/) et les propositions de produits de données, voir [Créer et proposer des produits de données](https://docs.classifyre.com/data-products/creating-and-proposing/)) : chiffre d’affaires UE par mois (`certified_eu_customer_revenue_v2`), paiements avec comptes bancaires et commandes par canal. On y voit quand un jeu de données certifié existant peut resservir au lieu d’être reconstruit.
+- **Des contrôles de qualité en échec et un dossier ouvert :** des règles qui repèrent les commandes en double et les clients manquants, et le dossier **« Sign-up file of 10 December holds e-mails in clear »**.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Tableau des dossiers et des demandes de données dans l’espace de travail Data Access Requests : demandes d’accès, demandes de données et dossier ouvert sur les e-mails en clair d’un fichier d’inscriptions"
+  caption="Demandes, enquêtes et décisions des agents tiennent dans une seule file auditable : les lectures masquées courantes sont réglées automatiquement, avec un motif et une date de fin ; les comptes bancaires en clair attendent une personne."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Sous le capot : jeux de données certifiés et contrôles de qualité en échec
+
+Quand le contrôle de gestion demande le chiffre d’affaires UE par mois, il n’a pas à interroger les tables brutes de commandes si un jeu de données certifié existe déjà. Et quand un import défectueux touche `recent_orders`, l’échec doit apparaître comme une règle enfreinte, pas comme un total faux passé inaperçu dans la présentation du lundi au comité de direction.
+
+Voici la requête de contrôle qui révèle aussitôt l’import défectueux dans `shared.finance.recent_orders` :
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+À côté de ce contrôle, le jeu de données certifié du chiffre d’affaires impose des règles explicites :
+
+- **Le segment est connu :** `nullValues` sur `segment` doit être égal à `0`.
+- **Le chiffre d’affaires est positif :** `SELECT count(*) FROM {object} WHERE revenue_eur <= 0` doit donner `0`.
+- **Seulement des canaux connus :** le nombre de valeurs de canal non valides doit être de `0`.
+- **Commandes uniques et complètes :** le nombre de `order_id` en double et celui de `customer_id` vides font tous deux échouer le contrôle dès l’arrivée de l’import défectueux.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Vue Explorer les objets (Discover Assets) dans l’espace de travail Data Access Requests : objets gouvernés, jeux de données partagés certifiés et état des règles de qualité"
+  caption="Les jeux de données partagés et certifiés côtoient les tables sources brutes, avec l’état de leurs règles de qualité : on voit ce qui peut resservir avant d’ouvrir un nouveau ticket aux data engineers."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Pourquoi la gouvernance par exception reste sûre"
+  title="Les agents règlent la routine, les personnes gardent les clés des données en clair"
+  pose="explain"
+  poseAlt="Mr. Fyre explique les limites de la gouvernance par exception"
+>
+
+Chaque demande d’accès comporte un motif métier et une date de fin explicite. Les agents ont des droits strictement limités : ils peuvent régler les demandes peu risquées portant sur des jeux de données masqués et conformes aux règles, comparer les nouvelles demandes de données aux jeux de données certifiés existants, et ouvrir des dossiers en cas de pic de détections ou de problèmes de qualité. Jamais ils n’accordent en silence un accès en clair à des colonnes financières restreintes.
+
+</WorkspaceCallout>
+
+## Les limites, en toute franchise
+
+- **Les propriétaires et les data stewards voient toujours les valeurs en clair, et c’est voulu.** N’en concluez pas que toute lecture en clair est limitée dans le temps : le propriétaire désigné d’une table ou d’une source et ses data stewards voient les valeurs d’origine, pour entretenir la qualité des données et résoudre les incidents.
+- **Un départ enregistré dans l’annuaire n’a pas d’effet instantané, sauf si le compte est désactivé dans le serveur d’identité.** Quand une personne est retirée de l’annuaire externe de l’entreprise, ses connexions SQL s’arrêtent dans le délai de rafraîchissement configuré (par défaut, jusqu’à 30 jours après la dernière connexion) ; la désactiver dans le serveur d’identité révoque l’accès en moins d’une minute.
+- **Les agents autonomes ne lisent pas de lignes de tables par eux-mêmes.** Seul le token d’une personne connectée permet de lire des lignes via le moteur de requêtes ; les agents d’Autopilot, en arrière-plan, travaillent sur les métadonnées, les règles et l’état des demandes.
+
+## À lire aussi
+
+- [Guide : la gouvernance des données par exception](/fr/gouvernance-des-donnees-automatisee/)
+- [Documentation : agents automatisés et garde-fous (en anglais)](https://docs.classifyre.com/agents/)
+- [Une gouvernance souveraine des accès aux données](/fr/gouvernance-acces-donnees/)
+
+<WorkspaceFaq
+  locale="fr"
+  items={[
+    {
+      question: "Un agent automatisé peut-il approuver l’accès à des comptes bancaires ou à des données personnelles en clair ?",
+      answer: "Non. Dans cette gouvernance par exception, les instructions et les droits des agents ne permettent l’approbation automatique que pour les demandes courantes portant sur des jeux de données masqués et conformes aux règles. Toute demande de données sensibles en clair, comme des numéros de compte complets, reste en attente d’un propriétaire humain."
+    },
+    {
+      question: "Chaque autorisation d’accès approuvée expire-t-elle automatiquement ?",
+      answer: "Oui. Chaque demande d’accès comporte un motif écrit et une date de fin, ce qui évite que des droits permanents ne s’accumulent d’une équipe à l’autre."
+    },
+    {
+      question: "Comment Data Request Triage évite-t-il les jeux de données en double ?",
+      answer: "Avant que les data engineers ne construisent une nouvelle vue SQL, l’agent compare la demande métier aux jeux de données partagés déjà certifiés (comme le chiffre d’affaires mensuel UE) et signale ceux qui répondent déjà à la question."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="fr"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="Autres espaces de travail de démo"
+  locale="fr"
+/>

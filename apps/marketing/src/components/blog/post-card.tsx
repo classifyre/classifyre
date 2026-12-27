@@ -10,7 +10,7 @@ import type { BlogPostSummary } from "@site/src/lib/posts";
 export function formatPostDate(date: string, locale: Locale = "en"): string {
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return date;
-  return new Intl.DateTimeFormat(locale === "de" ? "de" : "en", {
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",

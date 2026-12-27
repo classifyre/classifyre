@@ -1,3 +1,5 @@
+import { getSite } from "@site/src/content/site";
+import { siteLocale } from "@site/src/lib/locale";
 import * as React from "react";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
@@ -20,8 +22,7 @@ import type { BlogPostSummary } from "@site/src/lib/posts";
 export default function BlogListPage(props: Props) {
   const { metadata, items } = props;
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
-  const de = locale === "de";
+  const locale = siteLocale(i18n.currentLocale);
 
   const isCases = metadata.permalink.includes("/blog/cases");
   const section: "articles" | "cases" = isCases ? "cases" : "articles";
@@ -78,12 +79,8 @@ export default function BlogListPage(props: Props) {
   });
 
   if (isCases) {
-    const pageTitle = de
-      ? "Live-Showcase & Fallakten – 12 Governance-Workspaces"
-      : "Live Showcase & Case Files – 12 Governance Workspaces";
-    const pageDescription = de
-      ? "Zwölf live prüfbare Data-Governance-Workspaces auf showcase.classifyre.com (Salesforce, Konzernreporting, Partner-Sharing, KI & MCP, DSGVO, NIS2, Lakehouses, 40+ Dateiformate, Datenprodukte) sowie frühere Fallakten auf Anfrage."
-      : "Twelve live, read-only data governance workspaces on showcase.classifyre.com (Salesforce, group reporting, partner sharing, AI & MCP, GDPR, NIS2, lakehouses, 40+ file types, data products), plus archived case files on request.";
+    const { title: pageTitle, description: pageDescription } =
+      getSite(locale).pages.cases;
 
     return (
       <>

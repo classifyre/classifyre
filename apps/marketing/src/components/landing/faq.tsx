@@ -1,3 +1,4 @@
+import { getSite } from "@site/src/content/site";
 import { Plus } from "lucide-react";
 
 import { getLandingCopy } from "@site/src/content/landing";
@@ -31,9 +32,7 @@ export function FaqList({
       <div className="fq">
         <div>
           <BandHead id={id} title={title} lede={lede || undefined} />
-          <TextLink href={docs.root}>
-            {locale === "de" ? "Mehr in der Dokumentation" : "More in the docs"}
-          </TextLink>
+          <TextLink href={docs.root}>{getSite(locale).faqMore}</TextLink>
         </div>
         <div>
           {items.map((item) => (

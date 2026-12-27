@@ -1,0 +1,220 @@
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Contrats",
+      "1": "en péril"
+    },
+    "days": "90 JOURS"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Oui. Oui.",
+      "1": "À voir."
+    },
+    "orders": "Commandes",
+    "deliveries": "Livraisons",
+    "accounts": "Comptes bancaires",
+    "until": "jusqu’au 31 mars",
+    "ask": "une personne décide"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Trois",
+      "1": "pays,",
+      "2": "un total"
+    },
+    "countries": {
+      "0": "Autriche",
+      "1": "Allemagne",
+      "2": "Royaume-Uni"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Du direct,",
+      "1": "pas des",
+      "2": "fichiers"
+    },
+    "columns": {
+      "0": "Envoi",
+      "1": "Client",
+      "2": "Ville"
+    },
+    "notice": "Vos lignes seulement, jusqu’au 31 mars",
+    "ended": "Accès terminé"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Ce que l’IA",
+      "1": "peut lire"
+    },
+    "rows": {
+      "0": {
+        "0": "Ticket"
+      },
+      "1": {
+        "0": "Cliente",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "E-mail",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "FR76 3000 6000"
+      },
+      "4": {
+        "0": "Problème",
+        "1": "Colis perdu"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Une",
+      "1": "prise",
+      "2": "pour tous"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "Jusqu’où",
+      "1": "est allée",
+      "2": "la fuite ?"
+    },
+    "files": {
+      "0": "Clients",
+      "1": "Offre",
+      "2": "Copie 2",
+      "3": "Notes",
+      "4": "Plan",
+      "5": "Export",
+      "6": "Photos",
+      "7": "Anciens",
+      "8": "Budget",
+      "9": "Menu cantine",
+      "10": "Logo",
+      "11": "Réunion"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "Rapports RH.",
+      "1": "Sans noms."
+    },
+    "teams": {
+      "0": "Magasins",
+      "1": "IT",
+      "2": "Bureau",
+      "3": "Ventes"
+    },
+    "salary": "Salaire"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "Qui tombe",
+      "1": "ensuite ?"
+    },
+    "checked": "Vérifié"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Tous les",
+      "1": "formats,",
+      "2": "une règle"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 types de fichiers.",
+      "1": "Un seul scan."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Des données",
+      "1": "étiquetées"
+    },
+    "product": "Commandes",
+    "sides": {
+      "0": {
+        "title": "Contrat",
+        "rows": {
+          "0": {
+            "key": "Propriétaire",
+            "value": "Ventes"
+          },
+          "1": {
+            "key": "Version",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Fraîcheur",
+            "value": "chaque jour"
+          },
+          "3": {
+            "key": "État",
+            "value": "bon"
+          }
+        }
+      },
+      "1": {
+        "title": "Contenu",
+        "rows": {
+          "0": {
+            "key": "client",
+            "value": "haché"
+          },
+          "1": {
+            "key": "e-mail",
+            "value": "masqué"
+          },
+          "2": {
+            "key": "montant",
+            "value": "en clair"
+          }
+        }
+      },
+      "2": {
+        "title": "Accès",
+        "rows": {
+          "0": {
+            "key": "Finance",
+            "value": "fin juin"
+          },
+          "1": {
+            "key": "Support",
+            "value": "R.-U. seul"
+          },
+          "2": {
+            "key": "IA",
+            "value": "masqué"
+          }
+        }
+      },
+      "3": {
+        "title": "Entrées",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "oui"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "oui"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "oui"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "oui"
+          }
+        }
+      }
+    },
+    "checked": "Vérifié"
+  }
+}

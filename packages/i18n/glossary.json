@@ -1,0 +1,3996 @@
+{
+  "terms": [
+    {
+      "term": "finding",
+      "match": "\\bfindings?\\b",
+      "note": "One thing a detector found in the data (an email address, a password). The central object of the product.",
+      "say": {
+        "de": "Befund",
+        "es": "hallazgo",
+        "it": "rilevamento",
+        "fr": "détection",
+        "sv": "träff",
+        "pl": "wykrycie"
+      },
+      "accept": {
+        "de": [
+          "befund"
+        ],
+        "es": [
+          "hallazgo"
+        ],
+        "it": [
+          "rilevament"
+        ],
+        "fr": [
+          "détection"
+        ],
+        "sv": [
+          "träff"
+        ],
+        "pl": [
+          "wykry"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bFund(?!ament|ort|stell|iert|us)\\w*",
+          "\\b[Ff]indings?\\b"
+        ],
+        "es": [
+          "\\b[Ff]indings?\\b",
+          "[Dd]escubrimiento"
+        ],
+        "it": [
+          "\\b[Ff]indings?\\b",
+          "[Rr]itrovament",
+          "[Ss]copert[ae]\\b"
+        ],
+        "fr": [
+          "\\b[Ff]indings?\\b",
+          "[Tt]rouvaille",
+          "[Dd]écouvertes?\\b"
+        ],
+        "sv": [
+          "\\b[Ff]indings?\\b",
+          "\\b[Ff]ynd"
+        ],
+        "pl": [
+          "[Zz]nalezisk",
+          "\\b[Ff]indings?\\b",
+          "[Uu]stale(nie|nia|ń)\\b"
+        ]
+      }
+    },
+    {
+      "term": "data product",
+      "match": "\\bdata products?\\b",
+      "note": "A published, versioned set of tables with an owner and a contract.",
+      "say": {
+        "de": "Datenprodukt",
+        "es": "producto de datos",
+        "it": "data product",
+        "fr": "produit de données",
+        "sv": "dataprodukt",
+        "pl": "produkt danych"
+      },
+      "accept": {
+        "de": [
+          "datenprodukt"
+        ],
+        "es": [
+          "productos? de datos"
+        ],
+        "it": [
+          "data product"
+        ],
+        "fr": [
+          "produits? de données"
+        ],
+        "sv": [
+          "dataprodukt"
+        ],
+        "pl": [
+          "produkt\\p{L}* danych"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Data[ -][Pp]roduct"
+        ],
+        "es": [
+          "[Dd]ata [Pp]roduct"
+        ],
+        "it": [
+          "[Pp]rodott[oi] (di )?dati"
+        ],
+        "fr": [
+          "[Dd]ata [Pp]roduct",
+          "[Pp]roduits? data"
+        ],
+        "sv": [
+          "[Dd]ata [Pp]roduct"
+        ],
+        "pl": [
+          "\\b[Dd]ata [Pp]roducts?\\b"
+        ]
+      }
+    },
+    {
+      "term": "lineage",
+      "match": "\\blineage\\b",
+      "note": "Where data comes from and where it goes.",
+      "say": {
+        "de": "Lineage",
+        "es": "linaje",
+        "it": "lineage",
+        "fr": "lineage",
+        "sv": "lineage",
+        "pl": "lineage"
+      },
+      "ban": {
+        "de": [
+          "[Hh]erkunft",
+          "[Aa]bstammung"
+        ],
+        "es": [
+          "[Ll]ineage"
+        ],
+        "it": [
+          "[Ll]ignaggio",
+          "[Dd]iscendenza"
+        ],
+        "fr": [
+          "[Ll]ignage",
+          "[Ll]ignée"
+        ],
+        "sv": [
+          "[Hh]ärstamning",
+          "[Hh]ärkomst",
+          "[Ss]läkt"
+        ],
+        "pl": [
+          "[Rr]odow[oó]d"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "lineage"
+        ]
+      }
+    },
+    {
+      "term": "owner",
+      "match": "\\bowners?\\b",
+      "note": "The person answerable for a source, table or data product.",
+      "say": {
+        "de": "Eigentümer",
+        "es": "propietario",
+        "it": "owner",
+        "fr": "propriétaire",
+        "sv": "ägare",
+        "pl": "właściciel"
+      },
+      "accept": {
+        "de": [
+          "eigentüm"
+        ],
+        "es": [
+          "propietari"
+        ],
+        "it": [
+          "owner"
+        ],
+        "fr": [
+          "propriétaire"
+        ],
+        "sv": [
+          "ägar"
+        ],
+        "pl": [
+          "właściciel"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bOwners?\\b",
+          "Besitzer",
+          "Inhaber"
+        ],
+        "es": [
+          "\\b[Oo]wners?\\b",
+          "[Dd]ueñ"
+        ],
+        "it": [
+          "[Pp]roprietari"
+        ],
+        "fr": [
+          "\\b[Oo]wners?\\b"
+        ],
+        "sv": [
+          "\\b[Oo]wners?\\b"
+        ],
+        "pl": [
+          "\\b[Oo]wner"
+        ]
+      }
+    },
+    {
+      "term": "steward",
+      "match": "\\bstewards?\\b(?! or)",
+      "note": "Looks after the data day to day, beside the owner. \"Data Steward\" where it stands alone, \"Steward\" beside an owner.",
+      "say": {
+        "de": "Data Steward",
+        "es": "data steward",
+        "it": "data steward",
+        "fr": "data steward",
+        "sv": "data steward",
+        "pl": "data steward"
+      },
+      "accept": {
+        "de": [
+          "steward"
+        ],
+        "es": [
+          "steward"
+        ],
+        "it": [
+          "steward"
+        ],
+        "fr": [
+          "steward"
+        ],
+        "sv": [
+          "steward"
+        ],
+        "pl": [
+          "steward"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Aa]dministrador",
+          "[Cc]ustodio"
+        ],
+        "it": [
+          "[Cc]ustode"
+        ],
+        "fr": [
+          "[Ii]ntendant",
+          "[Gg]estionnaire des données"
+        ],
+        "sv": [
+          "[Ff]örvaltare"
+        ],
+        "pl": [
+          "[Oo]piekun danych"
+        ]
+      }
+    },
+    {
+      "term": "workspace",
+      "match": "(?<!google )\\bworkspaces?\\b",
+      "note": "One isolated area with its own sources, scans and access rules.",
+      "say": {
+        "de": "Arbeitsbereich",
+        "es": "espacio de trabajo",
+        "it": "workspace",
+        "fr": "espace de travail",
+        "sv": "arbetsyta",
+        "pl": "obszar roboczy"
+      },
+      "accept": {
+        "de": [
+          "arbeitsbereich"
+        ],
+        "es": [
+          "espacios? de trabajo"
+        ],
+        "it": [
+          "workspace"
+        ],
+        "fr": [
+          "espaces? de travail"
+        ],
+        "sv": [
+          "arbetsyt"
+        ],
+        "pl": [
+          "obsza\\p{L}+ robocz"
+        ]
+      },
+      "ban": {
+        "de": [
+          "(?<!Google )\\bWorkspaces?\\b"
+        ],
+        "es": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b",
+          "[Áá]reas? de trabajo"
+        ],
+        "it": [
+          "[Aa]re[ae] di lavoro",
+          "[Ss]pazi[o]? di lavoro"
+        ],
+        "fr": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b"
+        ],
+        "sv": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b"
+        ],
+        "pl": [
+          "\\b[Ww]orkspace",
+          "[Pp]rzestrze[ńn]\\w* robocz"
+        ]
+      }
+    },
+    {
+      "term": "watch",
+      "match": "\\binquir(y|ies)\\b|\\bwatch(es)?\\b",
+      "note": "A saved question that keeps looking for new matching findings after every scan. English used to say \"inquiry\"; the code still does.",
+      "say": {
+        "de": "Beobachtung",
+        "es": "seguimiento",
+        "it": "monitoraggio",
+        "fr": "veille",
+        "sv": "bevakning",
+        "pl": "obserwacja"
+      },
+      "accept": {
+        "de": [
+          "beobacht"
+        ],
+        "es": [
+          "segui|sigue"
+        ],
+        "it": [
+          "monitor"
+        ],
+        "fr": [
+          "veille|surveill|suiv"
+        ],
+        "sv": [
+          "bevak"
+        ],
+        "pl": [
+          "obserw"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Anfrage-?[Bb]eobacht",
+          "\\bWatch(es)?\\b",
+          "Überwachung"
+        ],
+        "es": [
+          "\\b[Ww]atch",
+          "[Ii]ndagaci"
+        ],
+        "it": [
+          "\\b[Ww]atch",
+          "[Oo]sservazion"
+        ],
+        "fr": [
+          "\\b[Ww]atch",
+          "[Oo]bservation"
+        ],
+        "sv": [
+          "\\b[Ww]atch",
+          "[Ff]örfrågning"
+        ],
+        "pl": [
+          "[Zz]apytani\\w+ obserwacyjn",
+          "[Dd]ochodzeni"
+        ]
+      }
+    },
+    {
+      "term": "case",
+      "match": "(?<!use[ -])(?<!in )(?<!test )(?<!any )(?<!support )\\bcases?\\b(?![- ]?sensitiv)(?! insensitiv)(?! stud)",
+      "note": "An investigation file that collects evidence. Not \"in this case\".",
+      "say": {
+        "de": "Fall",
+        "es": "caso",
+        "it": "caso",
+        "fr": "dossier",
+        "sv": "ärende",
+        "pl": "sprawa"
+      },
+      "accept": {
+        "de": [
+          "fall|fäll"
+        ],
+        "es": [
+          "casos?"
+        ],
+        "it": [
+          "cas[oi]"
+        ],
+        "fr": [
+          "dossier"
+        ],
+        "sv": [
+          "ärende"
+        ],
+        "pl": [
+          "spraw"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Pp]rzypadek (badania|roboczy)"
+        ]
+      }
+    },
+    {
+      "term": "lead",
+      "match": "\\b(open |new )?(?<!who )(?<!classifyre )leads\\b|\\bthis lead\\b|\\bnew lead\\b",
+      "note": "A new finding that may belong to a case and waits for a decision. \"Open leads\" = leads that are still open.",
+      "say": {
+        "de": "Hinweis",
+        "es": "pista",
+        "it": "pista",
+        "fr": "piste",
+        "sv": "spår",
+        "pl": "trop"
+      },
+      "ban": {
+        "de": [
+          "Hinweise öffnen",
+          "\\bLeads?\\b"
+        ],
+        "es": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "it": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "fr": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "sv": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "pl": [
+          "\\b[Ll]ead(y|ów|a|s)?\\b"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "trop"
+        ],
+        "it": [
+          "pist"
+        ],
+        "es": [
+          "pista"
+        ]
+      }
+    },
+    {
+      "term": "evidence",
+      "match": "\\bevidence\\b",
+      "note": "What supports or weakens a hypothesis or a case. German: \"Beweismittel\" (apps/web/ia/vocabulary.md); the verb \"belegen\" is fine.",
+      "say": {
+        "de": "Beweismittel",
+        "es": "evidencia",
+        "it": "evidenza",
+        "fr": "preuve",
+        "sv": "bevis",
+        "pl": "dowód"
+      },
+      "accept": {
+        "de": [
+          "beweis|beleg(en|t)\\b"
+        ],
+        "es": [
+          "evidencia"
+        ],
+        "it": [
+          "evidenz"
+        ],
+        "fr": [
+          "preuve"
+        ],
+        "sv": [
+          "bevis"
+        ],
+        "pl": [
+          "dow[oó]d|dowod"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Evidenz",
+          "\\bBeleg(e|en|s)?\\b",
+          "Nachweis"
+        ],
+        "es": [
+          "\\b[Pp]rueba"
+        ],
+        "fr": [
+          "[Éé]vidence"
+        ],
+        "sv": [
+          "[Ee]videns"
+        ],
+        "pl": [
+          "[Ee]widencj"
+        ]
+      }
+    },
+    {
+      "term": "investigation",
+      "match": "\\binvestigations?\\b",
+      "note": "Looking into something that was found. No police language.",
+      "say": {
+        "de": "Untersuchung",
+        "es": "investigación",
+        "it": "indagine",
+        "fr": "enquête",
+        "sv": "utredning",
+        "pl": "analiza"
+      },
+      "accept": {
+        "de": [
+          "untersuch"
+        ],
+        "es": [
+          "investigaci"
+        ],
+        "it": [
+          "indagin"
+        ],
+        "fr": [
+          "enquête"
+        ],
+        "sv": [
+          "utredning"
+        ],
+        "pl": [
+          "anali"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Ermittlung"
+        ],
+        "it": [
+          "[Ii]nvestigazion"
+        ],
+        "fr": [
+          "[Ii]nvestigation"
+        ],
+        "sv": [
+          "[Uu]ndersökning"
+        ],
+        "pl": [
+          "[Śś]ledztw",
+          "[Dd]ochodzeni"
+        ]
+      }
+    },
+    {
+      "term": "scan",
+      "match": "\\bscans?\\b",
+      "note": "One pass over a source that looks for findings.",
+      "say": {
+        "de": "Scan",
+        "es": "escaneo",
+        "it": "scansione",
+        "fr": "scan",
+        "sv": "skanning",
+        "pl": "skan"
+      },
+      "accept": {
+        "de": [
+          "scan"
+        ],
+        "es": [
+          "escane"
+        ],
+        "it": [
+          "scansion"
+        ],
+        "fr": [
+          "scan"
+        ],
+        "sv": [
+          "skann"
+        ],
+        "pl": [
+          "skan"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Ss]cans?\\b"
+        ],
+        "it": [
+          "\\b[Ss]cans?\\b"
+        ],
+        "fr": [
+          "[Bb]alayage",
+          "[Nn]umérisation"
+        ],
+        "sv": [
+          "\\b[Ss]can(s|ning|nar)?\\b",
+          "[Aa]vsökning"
+        ],
+        "pl": [
+          "\\b[Ss]cans?\\b"
+        ]
+      }
+    },
+    {
+      "term": "source",
+      "match": "(?<!open[ -])(?<!closed[ -])\\bsources?\\b(?! code)",
+      "note": "A connected system: a database, a wiki, a bucket.",
+      "say": {
+        "de": "Quelle",
+        "es": "fuente",
+        "it": "sorgente",
+        "fr": "source",
+        "sv": "källa",
+        "pl": "źródło"
+      },
+      "accept": {
+        "de": [
+          "quell"
+        ],
+        "es": [
+          "fuente"
+        ],
+        "it": [
+          "sorgent"
+        ],
+        "fr": [
+          "source"
+        ],
+        "sv": [
+          "käll"
+        ],
+        "pl": [
+          "źród"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Oo]rígenes de datos"
+        ],
+        "it": [
+          "\\b[Ff]ont[ei]\\b"
+        ]
+      }
+    },
+    {
+      "term": "asset",
+      "match": "\\bassets?\\b",
+      "note": "One item found in a source: a table, a file, a page, a ticket.",
+      "say": {
+        "de": "Asset",
+        "es": "activo",
+        "it": "asset",
+        "fr": "objet",
+        "sv": "tillgång",
+        "pl": "zasób"
+      },
+      "accept": {
+        "de": [
+          "asset"
+        ],
+        "es": [
+          "activo"
+        ],
+        "it": [
+          "asset"
+        ],
+        "fr": [
+          "objets?"
+        ],
+        "sv": [
+          "tillgång"
+        ],
+        "pl": [
+          "zas[oó]b"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Aa]ssets?\\b",
+          "[Rr]ecurso"
+        ],
+        "it": [
+          "[Rr]isors",
+          "[Aa]ttivit"
+        ],
+        "fr": [
+          "\\b[Aa]ssets?\\b",
+          "[Rr]essource",
+          "\\b[Aa]ctifs? (de données|gouverné)"
+        ],
+        "sv": [
+          "\\b[Aa]ssets?\\b"
+        ],
+        "pl": [
+          "\\b[Aa]ssets?\\b",
+          "[Aa]ktyw(a|ów|o)\\b"
+        ]
+      }
+    },
+    {
+      "term": "detector",
+      "match": "\\bdetectors?\\b",
+      "note": "A rule or model that looks for one kind of data.",
+      "say": {
+        "de": "Detektor",
+        "es": "detector",
+        "it": "rilevatore",
+        "fr": "détecteur",
+        "sv": "detektor",
+        "pl": "detektor"
+      },
+      "accept": {
+        "de": [
+          "detektor"
+        ],
+        "es": [
+          "detector"
+        ],
+        "it": [
+          "rilevator"
+        ],
+        "fr": [
+          "détecteur"
+        ],
+        "sv": [
+          "detektor"
+        ],
+        "pl": [
+          "detektor"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bDetectors?\\b",
+          "Erkennungsregel"
+        ],
+        "it": [
+          "\\b[Dd]etectors?\\b"
+        ],
+        "fr": [
+          "\\b[Dd]etectors?\\b"
+        ],
+        "sv": [
+          "\\b[Dd]etectors?\\b"
+        ]
+      }
+    },
+    {
+      "term": "priority",
+      "match": "\\bpriorit(y|ies)\\b",
+      "note": "How much a finding or a case matters. English used to say \"severity\"; the code still does.",
+      "say": {
+        "de": "Priorität",
+        "es": "prioridad",
+        "it": "priorità",
+        "fr": "priorité",
+        "sv": "prioritet",
+        "pl": "priorytet"
+      },
+      "accept": {
+        "de": [
+          "priorit"
+        ],
+        "es": [
+          "priori"
+        ],
+        "it": [
+          "priorit"
+        ],
+        "fr": [
+          "priorit"
+        ],
+        "sv": [
+          "priorit"
+        ],
+        "pl": [
+          "prioryte"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Ss]chweregrad"
+        ],
+        "es": [
+          "[Ss]everidad",
+          "[Gg]ravedad"
+        ],
+        "it": [
+          "[Ss]everità",
+          "[Gg]ravità"
+        ],
+        "fr": [
+          "[Ss]évérité",
+          "[Gg]ravité"
+        ],
+        "sv": [
+          "[Ss]varighet",
+          "[Aa]llvarlighet"
+        ],
+        "pl": [
+          "[Ii]stotnoś",
+          "[Ww]ażnoś[ćc]i? wykry",
+          "[Ss]urowoś"
+        ]
+      }
+    },
+    {
+      "term": "confidence",
+      "match": "\\bconfidence\\b",
+      "note": "How sure a detector or model is (a score).",
+      "say": {
+        "de": "Konfidenz",
+        "es": "confianza",
+        "it": "confidenza",
+        "fr": "confiance",
+        "sv": "konfidens",
+        "pl": "pewność"
+      },
+      "ban": {
+        "de": [
+          "Vertrauen"
+        ],
+        "fr": [
+          "[Cc]onfidence"
+        ],
+        "sv": [
+          "[Ff]örtroende"
+        ],
+        "pl": [
+          "[Uu]fnoś",
+          "[Zz]aufani"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "pewno"
+        ]
+      }
+    },
+    {
+      "term": "glossary",
+      "match": "\\bglossar(y|ies)\\b",
+      "note": "The business glossary: agreed meanings of words.",
+      "say": {
+        "de": "Glossar",
+        "es": "glosario",
+        "it": "glossario",
+        "fr": "glossaire",
+        "sv": "ordlista",
+        "pl": "glosariusz"
+      },
+      "accept": {
+        "de": [
+          "glossar"
+        ],
+        "es": [
+          "glosario"
+        ],
+        "it": [
+          "glossari"
+        ],
+        "fr": [
+          "glossaire"
+        ],
+        "sv": [
+          "ordlist"
+        ],
+        "pl": [
+          "glosariusz"
+        ]
+      },
+      "ban": {
+        "sv": [
+          "[Gg]lossar"
+        ],
+        "pl": [
+          "[Ss]łownicz"
+        ]
+      }
+    },
+    {
+      "term": "glossary term",
+      "match": "\\bglossary terms?\\b",
+      "note": "",
+      "say": {
+        "de": "Glossarbegriff",
+        "es": "término del glosario",
+        "it": "termine del glossario",
+        "fr": "terme du glossaire",
+        "sv": "term i ordlistan",
+        "pl": "termin z glosariusza"
+      },
+      "accept": {
+        "de": [
+          "begriff"
+        ],
+        "es": [
+          "términos?"
+        ],
+        "it": [
+          "termin[ei]"
+        ],
+        "fr": [
+          "termes?"
+        ],
+        "sv": [
+          "term|begrepp"
+        ],
+        "pl": [
+          "(termin|pojęci)\\p{L}*"
+        ]
+      }
+    },
+    {
+      "term": "concept",
+      "match": "\\bconcepts?\\b",
+      "note": "One meaning in the glossary (SKOS concept).",
+      "say": {
+        "de": "Konzept",
+        "es": "concepto",
+        "it": "concetto",
+        "fr": "concept",
+        "sv": "begrepp",
+        "pl": "pojęcie"
+      },
+      "accept": {
+        "de": [
+          "konzept|begriff"
+        ],
+        "es": [
+          "concepto"
+        ],
+        "it": [
+          "concett"
+        ],
+        "fr": [
+          "concept"
+        ],
+        "sv": [
+          "begrepp"
+        ],
+        "pl": [
+          "poję"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Kk]oncept"
+        ]
+      }
+    },
+    {
+      "term": "scheme",
+      "match": "\\bschemes?\\b",
+      "note": "One named collection of concepts in the glossary (SKOS). Not a database schema: name the glossary where both could be meant.",
+      "say": {
+        "de": "Glossar-Schema",
+        "es": "esquema del glosario",
+        "it": "schema del glossario",
+        "fr": "schéma du glossaire",
+        "sv": "schema i ordlistan",
+        "pl": "schemat glosariusza"
+      },
+      "accept": {
+        "de": [
+          "schema"
+        ],
+        "es": [
+          "esquema"
+        ],
+        "it": [
+          "schema"
+        ],
+        "fr": [
+          "schéma"
+        ],
+        "sv": [
+          "schema"
+        ],
+        "pl": [
+          "schemat|słownik"
+        ]
+      },
+      "soft": true
+    },
+    {
+      "term": "entity",
+      "match": "\\bentit(y|ies)\\b",
+      "note": "A real thing, such as one person or company, that several findings point to.",
+      "say": {
+        "de": "Entität",
+        "es": "entidad",
+        "it": "entità",
+        "fr": "entité",
+        "sv": "entitet",
+        "pl": "encja"
+      },
+      "ban": {
+        "de": [
+          "\\bEntity\\b"
+        ],
+        "es": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "it": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "fr": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "sv": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "pl": [
+          "[Jj]ednostk\\w+ nazwan",
+          "[Bb]yt(y|ów|u)?\\b"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "encj"
+        ]
+      }
+    },
+    {
+      "term": "tenant",
+      "match": "\\btenants?\\b",
+      "note": "One customer organisation on a shared installation.",
+      "say": {
+        "de": "Mandant",
+        "es": "tenant",
+        "it": "tenant",
+        "fr": "tenant",
+        "sv": "tenant",
+        "pl": "tenant"
+      },
+      "accept": {
+        "de": [
+          "mandant"
+        ],
+        "es": [
+          "tenant"
+        ],
+        "it": [
+          "tenant"
+        ],
+        "fr": [
+          "tenant"
+        ],
+        "sv": [
+          "tenant"
+        ],
+        "pl": [
+          "tenan"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bTenants?\\b",
+          "Mieter"
+        ],
+        "es": [
+          "[Ii]nquilin"
+        ],
+        "it": [
+          "[Ii]nquilin"
+        ],
+        "fr": [
+          "[Ll]ocataire"
+        ],
+        "sv": [
+          "[Hh]yresgäst",
+          "[Kk]lientorganisation"
+        ],
+        "pl": [
+          "[Dd]zierżaw",
+          "[Nn]ajemc"
+        ]
+      }
+    },
+    {
+      "term": "grant",
+      "match": "\\bgrants?\\b",
+      "note": "A right given to a group.",
+      "say": {
+        "de": "Berechtigung",
+        "es": "permiso",
+        "it": "autorizzazione",
+        "fr": "autorisation",
+        "sv": "behörighet",
+        "pl": "uprawnienie"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "uprawni|dostęp"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Gg]rant"
+        ]
+      }
+    },
+    {
+      "term": "access request",
+      "match": "\\baccess requests?\\b",
+      "note": "Someone asks to be allowed to read data.",
+      "say": {
+        "de": "Zugriffsanfrage",
+        "es": "solicitud de acceso",
+        "it": "richiesta di accesso",
+        "fr": "demande d’accès",
+        "sv": "åtkomstbegäran",
+        "pl": "wniosek o dostęp"
+      },
+      "accept": {
+        "de": [
+          "zugriffsanfrage"
+        ],
+        "es": [
+          "solicitud(es)? de acceso"
+        ],
+        "it": [
+          "richiest[ae] (di |d.)access"
+        ],
+        "fr": [
+          "demandes? d.accès"
+        ],
+        "sv": [
+          "åtkomstbegär"
+        ],
+        "pl": [
+          "wnios\\p{L}+ o dostęp"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Żż]ądani\\w+ dostępu",
+          "[Pp]roś\\w+ o dostęp"
+        ]
+      }
+    },
+    {
+      "term": "approve",
+      "match": "\\bapprov(e|es|ed|al|als|ing)\\b",
+      "note": "To say yes to a request.",
+      "say": {
+        "de": "genehmigen",
+        "es": "aprobar",
+        "it": "approvare",
+        "fr": "approuver",
+        "sv": "godkänna",
+        "pl": "zatwierdzać"
+      },
+      "accept": {
+        "de": [
+          "genehmig"
+        ],
+        "es": [
+          "aprob|aprueb"
+        ],
+        "it": [
+          "approv"
+        ],
+        "fr": [
+          "approuv|approb"
+        ],
+        "sv": [
+          "godkän"
+        ],
+        "pl": [
+          "zatwierd"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Zz]ustimm(?!ung)",
+          "[Zz]ugestimmt"
+        ],
+        "pl": [
+          "[Aa]probat"
+        ]
+      }
+    },
+    {
+      "term": "mask",
+      "match": "\\b(un)?mask(s|ed|ing)?\\b",
+      "note": "Hiding a value inside the query result.",
+      "say": {
+        "de": "maskieren",
+        "es": "enmascarar",
+        "it": "mascherare",
+        "fr": "masquer",
+        "sv": "maskera",
+        "pl": "maskować"
+      },
+      "accept": {
+        "de": [
+          "mask"
+        ],
+        "es": [
+          "enmascar|máscara"
+        ],
+        "it": [
+          "mascher"
+        ],
+        "fr": [
+          "masqu"
+        ],
+        "sv": [
+          "mask"
+        ],
+        "pl": [
+          "mask"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Oo]cultar"
+        ],
+        "it": [
+          "[Oo]scur"
+        ]
+      }
+    },
+    {
+      "term": "in clear",
+      "match": "\\bin (the )?clear\\b|\\bclear ?text\\b",
+      "note": "Readable, not masked.",
+      "say": {
+        "de": "im Klartext",
+        "es": "sin enmascarar",
+        "it": "in chiaro",
+        "fr": "en clair",
+        "sv": "i klartext",
+        "pl": "w postaci jawnej"
+      },
+      "accept": {
+        "de": [
+          "klartext"
+        ],
+        "es": [
+          "sin enmascarar|en claro"
+        ],
+        "it": [
+          "in chiaro"
+        ],
+        "fr": [
+          "en clair"
+        ],
+        "sv": [
+          "klartext"
+        ],
+        "pl": [
+          "jawn"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Cc]zyst\\w+ tek[sś]"
+        ]
+      }
+    },
+    {
+      "term": "secret",
+      "match": "\\bsecrets?\\b",
+      "note": "A password, key or token.",
+      "say": {
+        "de": "Secret",
+        "es": "secreto",
+        "it": "secret",
+        "fr": "secret",
+        "sv": "hemlighet",
+        "pl": "sekret"
+      },
+      "accept": {
+        "de": [
+          "secret"
+        ],
+        "es": [
+          "secreto"
+        ],
+        "it": [
+          "secret"
+        ],
+        "fr": [
+          "secret"
+        ],
+        "sv": [
+          "hemlig"
+        ],
+        "pl": [
+          "sekret"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Geheimnis"
+        ],
+        "it": [
+          "[Ss]egret"
+        ],
+        "es": [
+          "\\b[Ss]ecrets?\\b"
+        ],
+        "sv": [
+          "\\b[Ss]ecrets?\\b"
+        ],
+        "pl": [
+          "[Tt]ajemnic"
+        ]
+      }
+    },
+    {
+      "term": "token",
+      "match": "\\btokens?\\b",
+      "note": "Access token, or a unit of text for a language model.",
+      "say": {
+        "de": "Token",
+        "es": "token",
+        "it": "token",
+        "fr": "token",
+        "sv": "token",
+        "pl": "token"
+      },
+      "ban": {
+        "es": [
+          "[Ff]ichas?\\b",
+          "[Tt]estigo"
+        ],
+        "it": [
+          "[Gg]etton"
+        ],
+        "fr": [
+          "[Jj]eton"
+        ],
+        "sv": [
+          "[Pp]olett"
+        ],
+        "pl": [
+          "[Żż]eton"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "token"
+        ]
+      }
+    },
+    {
+      "term": "query",
+      "match": "\\bquer(y|ies)\\b(?! prompt)",
+      "note": "An SQL query, or asking the data something.",
+      "say": {
+        "de": "Abfrage",
+        "es": "consulta",
+        "it": "query",
+        "fr": "requête",
+        "sv": "fråga",
+        "pl": "zapytanie"
+      },
+      "accept": {
+        "de": [
+          "abfrag"
+        ],
+        "es": [
+          "consult"
+        ],
+        "it": [
+          "query|interrog"
+        ],
+        "fr": [
+          "requêt|interrog"
+        ],
+        "sv": [
+          "fråg"
+        ],
+        "pl": [
+          "zapyta"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bQuer(y|ies)\\b"
+        ],
+        "es": [
+          "\\b[Qq]uer(y|ies)\\b"
+        ],
+        "fr": [
+          "\\b[Qq]uer(y|ies)\\b"
+        ],
+        "pl": [
+          "\\b[Qq]uer(y|ies)\\b",
+          "[Kk]werend"
+        ]
+      }
+    },
+    {
+      "term": "dashboard",
+      "match": "\\bdashboards?\\b",
+      "note": "",
+      "say": {
+        "de": "Dashboard",
+        "es": "panel",
+        "it": "dashboard",
+        "fr": "tableau de bord",
+        "sv": "översikt",
+        "pl": "dashboard"
+      },
+      "accept": {
+        "de": [
+          "dashboard"
+        ],
+        "es": [
+          "panel"
+        ],
+        "it": [
+          "dashboard"
+        ],
+        "fr": [
+          "tableaux? de bord"
+        ],
+        "sv": [
+          "översikt|dashboard"
+        ],
+        "pl": [
+          "dashboard"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Cc]uadros? de mando"
+        ],
+        "it": [
+          "[Cc]ruscott"
+        ],
+        "sv": [
+          "[Ii]nstrument(panel|bräd)"
+        ],
+        "pl": [
+          "[Pp]ulpit nawigacyjny"
+        ]
+      }
+    },
+    {
+      "term": "notebook",
+      "match": "\\bnotebooks?\\b",
+      "note": "A code notebook.",
+      "say": {
+        "de": "Notebook",
+        "es": "notebook",
+        "it": "notebook",
+        "fr": "notebook",
+        "sv": "notebook",
+        "pl": "notebook"
+      },
+      "ban": {
+        "de": [
+          "Notizbuch"
+        ],
+        "es": [
+          "[Cc]uaderno"
+        ],
+        "it": [
+          "[Tt]accuin"
+        ],
+        "fr": [
+          "[Cc]arnet",
+          "[Bb]loc-notes"
+        ],
+        "sv": [
+          "[Aa]nteckningsb"
+        ],
+        "pl": [
+          "\\b[Nn]otes(y|ie|ów)?\\b",
+          "[Nn]otatnik"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "notebook"
+        ]
+      }
+    },
+    {
+      "term": "canvas",
+      "match": "\\bcanvas(es)?\\b",
+      "note": "The free drawing area with tables or findings on it.",
+      "say": {
+        "de": "Arbeitsfläche",
+        "es": "lienzo",
+        "it": "canvas",
+        "fr": "canevas",
+        "sv": "rityta",
+        "pl": "kanwa"
+      },
+      "accept": {
+        "de": [
+          "fläche"
+        ],
+        "es": [
+          "lienzo"
+        ],
+        "it": [
+          "canvas"
+        ],
+        "fr": [
+          "canevas"
+        ],
+        "sv": [
+          "rityt"
+        ],
+        "pl": [
+          "kanw"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bCanvas",
+          "Leinwand"
+        ],
+        "es": [
+          "\\b[Cc]anvas"
+        ],
+        "it": [
+          "\\b[Tt]ela\\b"
+        ],
+        "fr": [
+          "\\b[Cc]anvas",
+          "\\b[Tt]oile"
+        ],
+        "sv": [
+          "\\b[Cc]anvas",
+          "[Dd]uk(en)?\\b"
+        ],
+        "pl": [
+          "\\b[Pp]łótn"
+        ]
+      }
+    },
+    {
+      "term": "board",
+      "match": "\\b(?<!on )boards?\\b",
+      "note": "The board of a case where evidence is pinned and linked.",
+      "say": {
+        "de": "Board",
+        "es": "tablero",
+        "it": "lavagna",
+        "fr": "tableau",
+        "sv": "tavla",
+        "pl": "tablica"
+      },
+      "accept": {
+        "de": [
+          "board"
+        ],
+        "es": [
+          "tablero"
+        ],
+        "it": [
+          "lavagn"
+        ],
+        "fr": [
+          "tableau"
+        ],
+        "sv": [
+          "tavl"
+        ],
+        "pl": [
+          "tablic"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Pinnwand",
+          "\\bTafel"
+        ],
+        "es": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "it": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "fr": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "sv": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "pl": [
+          "\\b[Bb]oard"
+        ]
+      }
+    },
+    {
+      "term": "duplicate",
+      "match": "\\bduplicates?\\b",
+      "note": "Two records or files that are the same or nearly the same.",
+      "say": {
+        "de": "Duplikat",
+        "es": "duplicado",
+        "it": "duplicato",
+        "fr": "doublon",
+        "sv": "dubblett",
+        "pl": "duplikat"
+      },
+      "accept": {
+        "de": [
+          "duplikat|doppelt|dupliz"
+        ],
+        "es": [
+          "duplica"
+        ],
+        "it": [
+          "duplic"
+        ],
+        "fr": [
+          "doublon|double|dupli"
+        ],
+        "sv": [
+          "dubblett|duplicer"
+        ],
+        "pl": [
+          "duplik|zdublow|powiel"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Dublette"
+        ]
+      }
+    },
+    {
+      "term": "match",
+      "match": "\\bmatch(es|ed|ing)?\\b",
+      "note": "Something that fits a pattern or a filter. Swedish: \"träff\" is taken by finding.",
+      "say": {
+        "de": "Treffer",
+        "es": "coincidencia",
+        "it": "corrispondenza",
+        "fr": "correspondance",
+        "sv": "matchning",
+        "pl": "dopasowanie"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "dopasow|pasuj|zgodn|trafie"
+        ]
+      }
+    },
+    {
+      "term": "cluster",
+      "match": "\\bclusters?\\b",
+      "note": "",
+      "say": {
+        "de": "Cluster",
+        "es": "clúster",
+        "it": "cluster",
+        "fr": "cluster",
+        "sv": "kluster",
+        "pl": "klaster"
+      },
+      "accept": {
+        "de": [
+          "cluster"
+        ],
+        "es": [
+          "clúster"
+        ],
+        "it": [
+          "cluster"
+        ],
+        "fr": [
+          "cluster"
+        ],
+        "sv": [
+          "kluster"
+        ],
+        "pl": [
+          "klast"
+        ]
+      },
+      "ban": {
+        "fr": [
+          "[Gg]rappe"
+        ],
+        "pl": [
+          "\\b[Cc]luster"
+        ]
+      }
+    },
+    {
+      "term": "governance",
+      "match": "\\bgovernance\\b",
+      "note": "Rules, ownership and control over data.",
+      "say": {
+        "de": "Governance",
+        "es": "gobierno del dato",
+        "it": "governance",
+        "fr": "gouvernance",
+        "sv": "governance",
+        "pl": "data governance"
+      },
+      "accept": {
+        "de": [
+          "governance"
+        ],
+        "es": [
+          "gobierno"
+        ],
+        "it": [
+          "governance"
+        ],
+        "fr": [
+          "gouvernance"
+        ],
+        "sv": [
+          "governance"
+        ],
+        "pl": [
+          "governance"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Gg]overnance\\b",
+          "[Gg]obernanza"
+        ],
+        "fr": [
+          "\\b[Gg]overnance\\b"
+        ],
+        "it": [
+          "[Gg]overnanza"
+        ],
+        "sv": [
+          "[Dd]atastyrning"
+        ],
+        "pl": [
+          "[Łł]ad(u|em)? danych",
+          "[Zz]arządzani\\w+ danymi"
+        ]
+      }
+    },
+    {
+      "term": "governed",
+      "match": "\\bgoverned\\b",
+      "note": "Under rules and logged. An asset is governed when it has an owner.",
+      "say": {
+        "de": "geregelt",
+        "es": "gobernado",
+        "it": "governato",
+        "fr": "gouverné",
+        "sv": "styrd",
+        "pl": "kontrolowany"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "kontrol|governance|regu|nadz"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Rr]ządzon"
+        ]
+      }
+    },
+    {
+      "term": "data contract",
+      "match": "\\bdata contracts?\\b",
+      "note": "",
+      "say": {
+        "de": "Datenvertrag",
+        "es": "contrato de datos",
+        "it": "data contract",
+        "fr": "contrat de données",
+        "sv": "datakontrakt",
+        "pl": "kontrakt danych"
+      },
+      "accept": {
+        "de": [
+          "datenvertr"
+        ],
+        "es": [
+          "contratos? de datos"
+        ],
+        "it": [
+          "data contract"
+        ],
+        "fr": [
+          "contrats? de données"
+        ],
+        "sv": [
+          "datakontrakt"
+        ],
+        "pl": [
+          "kontrak"
+        ]
+      },
+      "ban": {
+        "it": [
+          "[Cc]ontratt[oi] (di |sui )?dati"
+        ],
+        "pl": [
+          "[Uu]mow\\w+ danych"
+        ]
+      }
+    },
+    {
+      "term": "output port",
+      "match": "\\boutput ports?\\b",
+      "note": "An address where a data product can be read (ODPS term).",
+      "say": {
+        "de": "Output-Port",
+        "es": "puerto de salida",
+        "it": "output port",
+        "fr": "port de sortie",
+        "sv": "utdataport",
+        "pl": "port wyjściowy"
+      },
+      "accept": {
+        "de": [
+          "output-port"
+        ],
+        "es": [
+          "puertos? de salida"
+        ],
+        "it": [
+          "output port"
+        ],
+        "fr": [
+          "ports? de sortie"
+        ],
+        "sv": [
+          "utdataport"
+        ],
+        "pl": [
+          "por\\p{L}+ wyjściow"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Ausgabeport",
+          "Ausgangsport"
+        ],
+        "it": [
+          "[Pp]ort[ae] di (uscita|output)"
+        ]
+      }
+    },
+    {
+      "term": "certified",
+      "match": "\\bcertified\\b",
+      "note": "A badge: checked and recommended.",
+      "say": {
+        "de": "zertifiziert",
+        "es": "certificado",
+        "it": "certificato",
+        "fr": "certifié",
+        "sv": "certifierad",
+        "pl": "certyfikowany"
+      },
+      "accept": {
+        "de": [
+          "zertifi"
+        ],
+        "es": [
+          "certifica"
+        ],
+        "it": [
+          "certificat"
+        ],
+        "fr": [
+          "certifi"
+        ],
+        "sv": [
+          "certifie"
+        ],
+        "pl": [
+          "certyfik"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Pp]oświadczon"
+        ]
+      }
+    },
+    {
+      "term": "draft",
+      "match": "\\bdrafts?\\b",
+      "note": "",
+      "say": {
+        "de": "Entwurf",
+        "es": "borrador",
+        "it": "bozza",
+        "fr": "brouillon",
+        "sv": "utkast",
+        "pl": "wersja robocza"
+      },
+      "accept": {
+        "de": [
+          "entw[uü]rf"
+        ],
+        "es": [
+          "borrador"
+        ],
+        "it": [
+          "bozz"
+        ],
+        "fr": [
+          "brouillon"
+        ],
+        "sv": [
+          "utkast"
+        ],
+        "pl": [
+          "wersj\\p{L}+ robocz|robocz"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "\\b[Dd]raft"
+        ]
+      }
+    },
+    {
+      "term": "deprecated",
+      "match": "\\bdeprecated\\b",
+      "note": "Still there, but should no longer be used.",
+      "say": {
+        "de": "veraltet",
+        "es": "obsoleto",
+        "it": "obsoleto",
+        "fr": "obsolète",
+        "sv": "utfasad",
+        "pl": "wycofywany"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "wycof"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Pp]rzestarzał"
+        ]
+      }
+    },
+    {
+      "term": "dataset",
+      "match": "\\bdatasets?\\b",
+      "note": "German: \"Datensatz\" means one record, not a dataset.",
+      "say": {
+        "de": "Dataset",
+        "es": "dataset",
+        "it": "dataset",
+        "fr": "jeu de données",
+        "sv": "dataset",
+        "pl": "zbiór danych"
+      },
+      "accept": {
+        "de": [
+          "dataset"
+        ],
+        "es": [
+          "datasets?"
+        ],
+        "it": [
+          "dataset"
+        ],
+        "fr": [
+          "jeux? de données"
+        ],
+        "sv": [
+          "dataset"
+        ],
+        "pl": [
+          "zbi[oó]r\\p{L}* danych|zbior\\p{L}* danych"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Datens[aä]tz"
+        ],
+        "sv": [
+          "[Dd]atamängd"
+        ],
+        "es": [
+          "[Cc]onjuntos? de datos"
+        ],
+        "pl": [
+          "\\b[Dd]ataset",
+          "[Zz]estaw\\w* danych"
+        ]
+      }
+    },
+    {
+      "term": "embedding",
+      "match": "\\bembeddings?\\b",
+      "note": "A vector of a text or image.",
+      "say": {
+        "de": "Embedding",
+        "es": "embedding",
+        "it": "embedding",
+        "fr": "embedding",
+        "sv": "embedding",
+        "pl": "embedding"
+      },
+      "ban": {
+        "de": [
+          "Einbettung"
+        ],
+        "es": [
+          "[Ii]ncrustaci"
+        ],
+        "it": [
+          "[Ii]ncorporament"
+        ],
+        "fr": [
+          "[Pp]longement",
+          "[Ii]ntégrations?\\b"
+        ],
+        "sv": [
+          "[Ii]nbäddning"
+        ],
+        "pl": [
+          "[Oo]sadzeni"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "embedding"
+        ]
+      }
+    },
+    {
+      "term": "prompt",
+      "match": "\\bprompts?\\b",
+      "note": "Text given to a language model.",
+      "say": {
+        "de": "Prompt",
+        "es": "prompt",
+        "it": "prompt",
+        "fr": "prompt",
+        "sv": "prompt",
+        "pl": "prompt"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "prompt"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Mm]onit\\b"
+        ]
+      }
+    },
+    {
+      "term": "provider",
+      "match": "\\bproviders?\\b",
+      "note": "A company or server that offers AI models.",
+      "say": {
+        "de": "Anbieter",
+        "es": "proveedor",
+        "it": "provider",
+        "fr": "fournisseur",
+        "sv": "leverantör",
+        "pl": "dostawca"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "dostaw"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "\\b[Pp]rovider"
+        ]
+      }
+    },
+    {
+      "term": "settings",
+      "match": "\\bsettings\\b",
+      "note": "",
+      "say": {
+        "de": "Einstellungen",
+        "es": "configuración",
+        "it": "impostazioni",
+        "fr": "paramètres",
+        "sv": "inställningar",
+        "pl": "ustawienia"
+      },
+      "accept": {
+        "de": [
+          "einstellung"
+        ],
+        "es": [
+          "configuraci|ajuste"
+        ],
+        "it": [
+          "impostazion"
+        ],
+        "fr": [
+          "paramètre"
+        ],
+        "sv": [
+          "inställning"
+        ],
+        "pl": [
+          "ustawie"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Aa]justes"
+        ]
+      }
+    },
+    {
+      "term": "sign in",
+      "match": "\\bsign(ed|ing)?[- ]in\\b",
+      "note": "",
+      "say": {
+        "de": "anmelden",
+        "es": "iniciar sesión",
+        "it": "accedere",
+        "fr": "se connecter",
+        "sv": "logga in",
+        "pl": "zalogować się"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "logow|zaloguj"
+        ]
+      }
+    },
+    {
+      "term": "rule",
+      "match": "\\brules?\\b",
+      "note": "",
+      "say": {
+        "de": "Regel",
+        "es": "regla",
+        "it": "regola",
+        "fr": "règle",
+        "sv": "regel",
+        "pl": "reguła"
+      },
+      "accept": {
+        "de": [
+          "regel"
+        ],
+        "es": [
+          "regla"
+        ],
+        "it": [
+          "regol"
+        ],
+        "fr": [
+          "règle"
+        ],
+        "sv": [
+          "regel|regler"
+        ],
+        "pl": [
+          "reguł|zasad"
+        ]
+      }
+    },
+    {
+      "term": "hypothesis",
+      "match": "\\bhypothes[ei]s\\b",
+      "note": "",
+      "say": {
+        "de": "Hypothese",
+        "es": "hipótesis",
+        "it": "ipotesi",
+        "fr": "hypothèse",
+        "sv": "hypotes",
+        "pl": "hipoteza"
+      },
+      "accept": {
+        "pl": [
+          "hipote"
+        ]
+      }
+    },
+    {
+      "term": "false positive",
+      "match": "\\bfalse[- ]positives?\\b",
+      "note": "",
+      "say": {
+        "de": "Fehlalarm",
+        "es": "falso positivo",
+        "it": "falso positivo",
+        "fr": "faux positif",
+        "sv": "falsk positiv",
+        "pl": "fałszywy alarm"
+      },
+      "accept": {
+        "de": [
+          "fehlalarm"
+        ],
+        "es": [
+          "falsos? positivos?"
+        ],
+        "it": [
+          "fals[oi] positiv[oi]"
+        ],
+        "fr": [
+          "faux positifs?"
+        ],
+        "sv": [
+          "falsk(a|t)? positiv"
+        ],
+        "pl": [
+          "fałszyw\\p{L}+ alarm"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Ff]alsch[- ]?[Pp]ositiv",
+          "[Ff]alse[- ][Pp]ositive"
+        ],
+        "pl": [
+          "fałszywie (pozytywn|dodatn)"
+        ]
+      }
+    },
+    {
+      "term": "timeline",
+      "match": "\\btimeline\\b",
+      "note": "What happened, in order.",
+      "say": {
+        "de": "Zeitleiste",
+        "es": "cronología",
+        "it": "cronologia",
+        "fr": "chronologie",
+        "sv": "tidslinje",
+        "pl": "oś czasu"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "(oś|osi) czasu|przebieg"
+        ]
+      }
+    },
+    {
+      "term": "personal data",
+      "match": "\\bpersonal data\\b|\\bPII\\b",
+      "note": "French law texts say \"données à caractère personnel\"; elsewhere \"données personnelles\".",
+      "say": {
+        "de": "personenbezogene Daten",
+        "es": "datos personales",
+        "it": "dati personali",
+        "fr": "données personnelles",
+        "sv": "personuppgifter",
+        "pl": "dane osobowe"
+      },
+      "soft": true,
+      "ban": {
+        "sv": [
+          "[Pp]ersonliga uppgifter",
+          "[Pp]ersondata"
+        ],
+        "pl": [
+          "\\bPII\\b",
+          "[Dd]ane personalne"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "dan\\p{L}+ osobow"
+        ]
+      }
+    },
+    {
+      "term": "GDPR",
+      "match": "\\bGDPR\\b",
+      "note": "",
+      "say": {
+        "de": "DSGVO",
+        "es": "RGPD",
+        "it": "GDPR",
+        "fr": "RGPD",
+        "sv": "GDPR",
+        "pl": "RODO"
+      },
+      "ban": {
+        "de": [
+          "\\bGDPR\\b"
+        ],
+        "es": [
+          "\\bGDPR\\b"
+        ],
+        "fr": [
+          "\\bGDPR\\b"
+        ],
+        "pl": [
+          "\\bGDPR\\b"
+        ]
+      },
+      "accept": {
+        "pl": [
+          "RODO"
+        ]
+      }
+    },
+    {
+      "term": "run",
+      "match": "\\bruns?\\b",
+      "note": "As a noun: one execution of a scan or an agent. As a verb: start it.",
+      "say": {
+        "de": "Lauf",
+        "es": "ejecución",
+        "it": "esecuzione",
+        "fr": "exécution",
+        "sv": "körning",
+        "pl": "uruchomienie"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "uruchom|przebieg|wykon|działa"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "\\b[Rr]uns?\\b"
+        ]
+      }
+    },
+    {
+      "term": "workflow",
+      "match": "\\bworkflows?\\b",
+      "note": "Someone's own Python that reads governed tables and builds new ones.",
+      "say": {
+        "de": "Workflow",
+        "es": "flujo de trabajo",
+        "it": "workflow",
+        "fr": "workflow",
+        "sv": "arbetsflöde",
+        "pl": "workflow"
+      },
+      "soft": true
+    },
+    {
+      "term": "version",
+      "match": "\\bversions?\\b",
+      "note": "One saved state of a workflow or a Data Product that can be put back.",
+      "say": {
+        "de": "Version",
+        "es": "versión",
+        "it": "versione",
+        "fr": "version",
+        "sv": "version",
+        "pl": "wersja"
+      },
+      "soft": true,
+      "accept": {
+        "de": [
+          "version"
+        ],
+        "es": [
+          "versi"
+        ],
+        "it": [
+          "version"
+        ],
+        "fr": [
+          "version"
+        ],
+        "sv": [
+          "version"
+        ],
+        "pl": [
+          "wersj"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Rr]evision(?!s)"
+        ],
+        "es": [
+          "[Rr]evisi[oó]n (guardad|anterior)"
+        ],
+        "pl": [
+          "[Rr]ewizj"
+        ]
+      }
+    },
+    {
+      "term": "automated agent",
+      "match": "\\bautomated agents?\\b",
+      "note": "An AI worker in the settings that reacts to events. Not the AI tool a person connects (\"agent\").",
+      "say": {
+        "de": "automatisierter Agent",
+        "es": "agente automatizado",
+        "it": "agente automatizzato",
+        "fr": "agent automatisé",
+        "sv": "automatiserad agent",
+        "pl": "zautomatyzowany agent"
+      },
+      "accept": {
+        "de": [
+          "automatisierte\\p{L}* agent"
+        ],
+        "es": [
+          "agentes? automatizado"
+        ],
+        "it": [
+          "agent[ei] automatizzat"
+        ],
+        "fr": [
+          "agents? automatisé"
+        ],
+        "sv": [
+          "automatiserad\\p{L}* agent"
+        ],
+        "pl": [
+          "zautomatyzowan\\p{L}+ agen"
+        ]
+      }
+    },
+    {
+      "term": "AI chat",
+      "match": "\\bAI chat\\b",
+      "note": "The assistant beside a page.",
+      "say": {
+        "de": "KI-Chat",
+        "es": "chat de IA",
+        "it": "chat AI",
+        "fr": "chat IA",
+        "sv": "AI-chatt",
+        "pl": "czat AI"
+      }
+    },
+    {
+      "term": "reader",
+      "match": "\\breaders?\\b",
+      "note": "Whoever reads data: a person, a BI tool, an agent.",
+      "say": {
+        "de": "Lesende",
+        "es": "lector",
+        "it": "lettore",
+        "fr": "lecteur",
+        "sv": "läsare",
+        "pl": "odbiorca"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "odbior|czyta|odczyt"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Cc]zytelni"
+        ]
+      }
+    },
+    {
+      "term": "schedule",
+      "match": "\\bschedules?\\b",
+      "note": "When something runs. Swedish: \"schema\" alone would read as a database schema.",
+      "say": {
+        "de": "Zeitplan",
+        "es": "programación",
+        "it": "pianificazione",
+        "fr": "planification",
+        "sv": "tidsschema",
+        "pl": "harmonogram"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "harmonogram|zaplan"
+        ]
+      }
+    },
+    {
+      "term": "sampling",
+      "match": "\\bsampl(e|es|ing)\\b",
+      "note": "Reading only part of a table.",
+      "say": {
+        "de": "Stichprobe",
+        "es": "muestra",
+        "it": "campione",
+        "fr": "échantillon",
+        "sv": "urval",
+        "pl": "próbka"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "prób"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "\\b[Ss]ampl"
+        ]
+      }
+    },
+    {
+      "term": "self-hosted",
+      "match": "\\bself-?hosted\\b",
+      "note": "Runs on the customer’s own machines.",
+      "say": {
+        "de": "selbst betrieben",
+        "es": "en tus propios servidores",
+        "it": "self-hosted",
+        "fr": "auto-hébergé",
+        "sv": "på egna servrar",
+        "pl": "self-hosted"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "self-hosted|własn"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Ss]amodzielnie hostowan"
+        ]
+      }
+    },
+    {
+      "term": "sovereign",
+      "match": "\\bsovereign\\b",
+      "note": "Marketing: data stays under the customer’s control.",
+      "say": {
+        "de": "souverän",
+        "es": "soberano",
+        "it": "sovrano",
+        "fr": "souverain",
+        "sv": "suverän",
+        "pl": "suwerenny"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "suweren"
+        ]
+      }
+    },
+    {
+      "term": "endpoint",
+      "match": "\\bendpoints?\\b",
+      "note": "",
+      "say": {
+        "de": "Endpunkt",
+        "es": "endpoint",
+        "it": "endpoint",
+        "fr": "endpoint",
+        "sv": "endpoint",
+        "pl": "endpoint"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "endpoint|adres"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Pp]unkt\\w* końcow"
+        ]
+      }
+    },
+    {
+      "term": "triage",
+      "match": "\\btriage\\b",
+      "note": "Deciding what to do with each finding.",
+      "say": {
+        "de": "Triage",
+        "es": "triaje",
+        "it": "triage",
+        "fr": "tri",
+        "sv": "triage",
+        "pl": "triage"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "triage|ocen"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Ss]egregacj"
+        ]
+      }
+    },
+    {
+      "term": "service account",
+      "match": "\\bservice accounts?\\b",
+      "note": "",
+      "say": {
+        "de": "Dienstkonto",
+        "es": "cuenta de servicio",
+        "it": "account di servizio",
+        "fr": "compte de service",
+        "sv": "tjänstkonto",
+        "pl": "konto serwisowe"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "kon\\p{L}+ serwisow"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Kk]ont\\w+ usługi"
+        ]
+      }
+    },
+    {
+      "term": "open source",
+      "match": "\\bopen[- ]source\\b",
+      "note": "",
+      "say": {
+        "de": "Open Source",
+        "es": "código abierto",
+        "it": "open source",
+        "fr": "open source",
+        "sv": "öppen källkod",
+        "pl": "open source"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "open[- ]source"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Oo]twart\\w+ źród"
+        ]
+      }
+    },
+    {
+      "term": "custom detector",
+      "match": "\\bcustom detectors?\\b",
+      "note": "A detector someone built themselves, unlike the built-in ones.",
+      "say": {
+        "de": "Custom-Detektor",
+        "es": "detector personalizado",
+        "it": "rilevatore personalizzato",
+        "fr": "détecteur personnalisé",
+        "sv": "egen detektor",
+        "pl": "własny detektor"
+      },
+      "ban": {
+        "de": [
+          "[Ee]igene\\w* Detektor",
+          "[Bb]enutzerdefiniert"
+        ],
+        "pl": [
+          "[Nn]iestandardow\\w+ detektor"
+        ]
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "własn\\p{L}+ detektor"
+        ]
+      }
+    },
+    {
+      "term": "connector",
+      "match": "\\bconnectors?\\b",
+      "note": "The code that reads one kind of source.",
+      "say": {
+        "de": "Konnektor",
+        "es": "conector",
+        "it": "connettore",
+        "fr": "connecteur",
+        "sv": "konnektor",
+        "pl": "konektor"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "konektor"
+        ]
+      },
+      "ban": {
+        "pl": [
+          "[Łł]ącznik"
+        ]
+      }
+    },
+    {
+      "term": "score",
+      "match": "\\bscores?\\b",
+      "note": "A number for how good or how similar something is.",
+      "say": {
+        "de": "Score",
+        "es": "puntuación",
+        "it": "punteggio",
+        "fr": "score",
+        "sv": "poäng",
+        "pl": "ocena"
+      },
+      "ban": {
+        "de": [
+          "Punktzahl"
+        ]
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "ocen|wynik|punkt"
+        ]
+      }
+    },
+    {
+      "term": "dry run",
+      "match": "\\bdry[- ]run\\b",
+      "note": "Tries something without changing anything.",
+      "say": {
+        "de": "Probelauf",
+        "es": "simulación",
+        "it": "simulazione",
+        "fr": "simulation",
+        "sv": "testkörning",
+        "pl": "uruchomienie próbne"
+      },
+      "ban": {
+        "de": [
+          "Testlauf"
+        ],
+        "pl": [
+          "[Ss]uch\\w+ (bieg|uruch|przebieg)"
+        ]
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "prób"
+        ]
+      }
+    },
+    {
+      "term": "resolved",
+      "match": "\\bresolved\\b",
+      "note": "Of a finding: the problem is gone. Of a comment: dealt with.",
+      "say": {
+        "de": "behoben (Befund), erledigt (Kommentar)",
+        "es": "resuelto",
+        "it": "risolto",
+        "fr": "résolu",
+        "sv": "löst",
+        "pl": "rozwiązany"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "rozwiąz"
+        ]
+      }
+    },
+    {
+      "term": "open a case",
+      "match": "\\bopen (a|this as a|new) case\\b",
+      "note": "Creates a new case; it does not show an existing one.",
+      "say": {
+        "de": "Fall eröffnen",
+        "es": "abrir un caso",
+        "it": "aprire un caso",
+        "fr": "ouvrir un dossier",
+        "sv": "öppna ett ärende",
+        "pl": "założyć sprawę"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "założ|załóż|zakłada"
+        ]
+      }
+    },
+    {
+      "term": "upstream / downstream",
+      "match": "\\b(up|down)stream\\b",
+      "note": "In lineage: where data comes from, and what is built from it.",
+      "say": {
+        "de": "vorgelagert / nachgelagert",
+        "es": "de origen / derivado",
+        "it": "a monte / a valle",
+        "fr": "en amont / en aval",
+        "sv": "uppströms / nedströms",
+        "pl": "upstream / downstream"
+      },
+      "soft": true,
+      "accept": {
+        "pl": [
+          "(up|down)stream|źródłow|zależn"
+        ]
+      }
+    }
+  ],
+  "keep": [
+    "Classifyre",
+    "Harness AI",
+    "Autopilot",
+    "MCP",
+    "SQL",
+    "API",
+    "ODBC",
+    "JDBC",
+    "URL",
+    "JSON",
+    "YAML",
+    "CSV",
+    "Parquet",
+    "Markdown",
+    "Regex",
+    "YARA",
+    "PII",
+    "GDPR",
+    "NIS2",
+    "ODPS",
+    "ODCS",
+    "Bitol",
+    "dbt",
+    "Iceberg",
+    "DuckDB",
+    "DuckLake",
+    "Docker",
+    "Kubernetes",
+    "Helm",
+    "GitHub",
+    "Apache",
+    "Amazon Athena",
+    "Amazon Redshift",
+    "Apache Hive",
+    "Apache Kafka",
+    "Attio",
+    "Azure Blob Storage",
+    "Google BigQuery",
+    "Google Cloud Storage",
+    "Google Gemini API",
+    "Google Workspace",
+    "Gemini",
+    "Google",
+    "Claude",
+    "Anthropic",
+    "ChatGPT",
+    "Copilot",
+    "OpenAI Decisions",
+    "OpenAI",
+    "OpenRouter",
+    "Perplexity",
+    "Cloudflare Clef",
+    "TypeSafe Jev",
+    "Hugging Face",
+    "HuggingFace Transformers",
+    "Confluence",
+    "Databricks",
+    "Delta Sharing",
+    "Discord",
+    "Dremio",
+    "Dropbox",
+    "Elasticsearch",
+    "Excel",
+    "Tableau",
+    "Power BI",
+    "Microsoft Dynamics 365",
+    "Microsoft SQL Server",
+    "Microsoft Teams",
+    "Microsoft Purview",
+    "Microsoft 365",
+    "HubSpot",
+    "Iceberg REST Catalog",
+    "Jira Service Management",
+    "Jira",
+    "Meilisearch",
+    "MongoDB",
+    "MySQL",
+    "Neo4j",
+    "OpenSearch",
+    "Oracle",
+    "PostgreSQL",
+    "Salesforce",
+    "Slack",
+    "Snowflake",
+    "Telegram",
+    "Trino",
+    "Starburst",
+    "DataHub",
+    "OpenMetadata",
+    "Unity Catalog",
+    "Immuta",
+    "Metabase",
+    "Keycloak",
+    "Webhook",
+    "Webhooks",
+    "Token",
+    "Tokens",
+    "Prompt",
+    "Embedding",
+    "Embeddings",
+    "Slug",
+    "Commit",
+    "English",
+    "Deutsch",
+    "Español",
+    "Italiano",
+    "Français",
+    "Svenska",
+    "ACME Holding GmbH",
+    "stdio",
+    "xlsx",
+    "Open Data Product Standard",
+    "Anna Müller",
+    "Jonas Berg",
+    "Maria Costa",
+    "Lena Vogt",
+    "Lena",
+    "Tom",
+    "Anna",
+    "Max",
+    "Lukas Weber",
+    "Nina Keller",
+    "Michael Bender",
+    "IBAN",
+    "SQL Server",
+    "BigQuery",
+    "Azure Blob",
+    "Google Cloud",
+    "Dynamics",
+    "Dynamics 365",
+    "Git",
+    "Collibra",
+    "Atlan",
+    "Alation",
+    "Entropy Data",
+    "Witboost",
+    "Fabric OneLake",
+    "Fabric",
+    "Linux Foundation AI & Data",
+    "Linux Foundation",
+    "DPDS",
+    "OpenSharing",
+    "Kafka",
+    "Airflow",
+    "RDBMS",
+    "CRM",
+    "CRMs",
+    "HR",
+    "IT",
+    "BI",
+    "ID",
+    "EML",
+    "Spark",
+    "OpenShift",
+    "EKS",
+    "GKE",
+    "AKS",
+    "k3s",
+    "k3d",
+    "kind",
+    "psql",
+    "Entra ID",
+    "Active Directory",
+    "Okta",
+    "OIDC",
+    "SAML",
+    "Delta",
+    "SELECT",
+    "WHERE",
+    "JOIN",
+    "GROUP BY",
+    "INNER",
+    "CASE",
+    "SUM",
+    "ROUND",
+    "K8s",
+    "AWS",
+    "MAIN",
+    "Collate Community License",
+    "UK",
+    "DE",
+    "Fin",
+    "OMJob",
+    "Lakehouse Federation",
+    "ChatGPT Codex",
+    "Codex",
+    "Copilot Studio",
+    "GitHub Copilot",
+    "Claude Code"
+  ],
+  "names": [
+    "Purview Data Governance",
+    "PURVIEW DATA GOVERNANCE",
+    "Open Data Product Standard",
+    "Open Data Contract Standard",
+    "Data Product Consent Reviewer",
+    "Failed Scan Auto-Fixer",
+    "FAILED SCAN AUTO-FIXER",
+    "Finding Spike Triage",
+    "Data Product Proposal Triage"
+  ],
+  "identical": {
+    "de": [
+      "123456789:AA…",
+      "125 (DataHub) / 106 (OM)",
+      "= 'paid'",
+      "Admins",
+      "Agent",
+      "Asset",
+      "ASSETS",
+      "Assets",
+      "AT61 1904 1234",
+      "AT61 1904 3002",
+      "Auf Deutsch lesen",
+      "Augmentation",
+      "auto",
+      "Band",
+      "Blog",
+      "Board",
+      "Body",
+      "Branch",
+      "BUCKET",
+      "Budget",
+      "Changelog",
+      "check",
+      "CLASS",
+      "classifyre / classifyre",
+      "Closed SaaS",
+      "Cluster",
+      "Code",
+      "Codes",
+      "Compliance",
+      "Cookies",
+      "Core OSS + SaaS",
+      "country",
+      "Custodian",
+      "Dashboard",
+      "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+      "Dataset",
+      "Datasets",
+      "DB_HOST=10.0.0.12\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\npassword=winter-2026\nowner=ops@example.com",
+      "DB_HOST=10.0.0.12\nowner=ops@example.com\npassword=winter-2026\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+      "Definition",
+      "Detail",
+      "Details",
+      "Dimension",
+      "docker run classifyre",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "DUP",
+      "email",
+      "Export",
+      "FAILED SCAN AUTO-FIXER · scan.failed",
+      "Filter",
+      "Format",
+      "gitlab-ci / build.log",
+      "Governance",
+      "Graph",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "Host",
+      "Hotspots",
+      "human in the loop data governance",
+      "iban",
+      "id",
+      "In",
+      "in",
+      "Info",
+      "Inputs",
+      "Joins",
+      "Label",
+      "Labels",
+      "LAKE",
+      "Lakehouses",
+      "Limit",
+      "Lineage",
+      "Live",
+      "live",
+      "localhost:3000",
+      "Logo",
+      "Logs",
+      "Lukas Weber · /bi-analysts",
+      "mail-gateway / EML",
+      "main",
+      "Maximum",
+      "Microsoft 365 Security & DLP",
+      "Microsoft Purview Data Governance / Fabric",
+      "Microsoft Purview Data Governance → Fabric",
+      "min",
+      "Minimum",
+      "Name",
+      "name",
+      "Namespace",
+      "Neutral",
+      "Nina Keller · /finance",
+      "Notebook",
+      "Notebooks",
+      "November 2027",
+      "Open Source",
+      "open source governance agent",
+      "optional",
+      "Outputs",
+      "Pause",
+      "Person",
+      "Pipeline",
+      "Plan",
+      "Pooling",
+      "Port",
+      "Ports",
+      "PostgreSQL · CRM · Lakehouse",
+      "Problem",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "Queue",
+      "Read in English",
+      "Region",
+      "region",
+      "Release",
+      "Repository",
+      "restricted",
+      "restricted-v2",
+      "Revision",
+      "Route",
+      "route",
+      "Routes",
+      "Routine",
+      "Sampling",
+      "Sandbox",
+      "Scan",
+      "Scanner",
+      "Scans",
+      "Schema",
+      "Score",
+      "Scores",
+      "Secret",
+      "secret",
+      "Secrets",
+      "Signal",
+      "Spam",
+      "Standard",
+      "Start",
+      "Status",
+      "status",
+      "Steward",
+      "Stewards",
+      "Support",
+      "System",
+      "Tag",
+      "Tags",
+      "Test",
+      "Text",
+      "Thread",
+      "Threads",
+      "Ticket",
+      "Tickets",
+      "Training",
+      "Transport",
+      "Upgrades",
+      "Version",
+      "via",
+      "Via Lakehouse Federation",
+      "Volumes",
+      "vs",
+      "Web",
+      "WIKI",
+      "winter-2026",
+      "Worker",
+      "xoxb",
+      "Workflow",
+      "Workflows",
+      "Variable",
+      "Header"
+    ],
+    "es": [
+      "1 detector",
+      "123456789:AA…",
+      "760 bytes",
+      "= 'paid'",
+      "AT61 1904 1234",
+      "AT61 1904 3002",
+      "Austria",
+      "auto",
+      "Blog",
+      "Color",
+      "Cookies",
+      "Corpus",
+      "country",
+      "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+      "Dataset",
+      "delta-io/delta-sharing (commit e65eb45)",
+      "Detector",
+      "docker run classifyre",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "email",
+      "Endpoint",
+      "Error",
+      "General",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "Host",
+      "iban",
+      "id",
+      "Joins",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "Logo",
+      "Lukas Weber · /bi-analysts",
+      "main",
+      "Manual",
+      "manual",
+      "min",
+      "name",
+      "Neutral",
+      "Nina Keller · /finance",
+      "NL91 ABNA 0417 1643 00",
+      "No",
+      "no",
+      "Notebook",
+      "Notebooks",
+      "OpenSharing-IO/OpenSharing (commit f8287e3)",
+      "Pipeline",
+      "Plan",
+      "Pooling",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "region",
+      "restricted-v2",
+      "Roles",
+      "Routes",
+      "Sandbox",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+      "Similar",
+      "Spam",
+      "SQL, notebooks",
+      "Tenant",
+      "Tenant: {{name}}",
+      "Tenants",
+      "Ticket",
+      "Tickets",
+      "Total",
+      "total",
+      "Variables",
+      "Visual",
+      "xoxb",
+      "Variable"
+    ],
+    "it": [
+      "1 workspace",
+      "100% Apache-2.0 · LF / Bitol ODPS v1.1",
+      "123456789:AA…",
+      "125 (DataHub) / 106 (OM)",
+      "= 'paid'",
+      "Account",
+      "AI",
+      "AI, MCP",
+      "Asset",
+      "asset",
+      "AT61 1904 1234",
+      "AT61 1904 3002",
+      "Audit trail",
+      "Austria",
+      "auto",
+      "Badge",
+      "Blog",
+      "Body",
+      "Branch",
+      "Budget",
+      "Caleb · account executive",
+      "Changelog",
+      "Checklist",
+      "Classifyre vs Delta Sharing",
+      "Classifyre vs Immuta",
+      "Classifyre vs Microsoft Purview",
+      "Classifyre vs Unity Catalog",
+      "Cluster",
+      "Compliance",
+      "Cookies",
+      "Core OSS + SaaS",
+      "Corpus",
+      "country",
+      "Custodian",
+      "custodian",
+      "Dashboard",
+      "Data contract",
+      "Data product",
+      "Database",
+      "DataHub vs OpenMetadata",
+      "DataHub vs OpenMetadata vs Classifyre",
+      "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+      "Dataset",
+      "DB_HOST=10.0.0.12\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\npassword=winter-2026\nowner=ops@example.com",
+      "delta-io/delta-sharing (commit e65eb45)",
+      "docker run classifyre",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "Email",
+      "email",
+      "Endpoint",
+      "Export",
+      "FAILED SCAN AUTO-FIXER · scan.failed",
+      "formula",
+      "Formula…",
+      "Governance",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "Home",
+      "Host",
+      "iban",
+      "id",
+      "in",
+      "In Classifyre",
+      "In Salesforce",
+      "in {{asset}}",
+      "in {{name}}",
+      "Info",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "Lineage",
+      "live",
+      "Live SQL",
+      "Log",
+      "Logo",
+      "Lukas Weber · /bi-analysts",
+      "main",
+      "Microsoft Purview Data Governance / Fabric",
+      "Microsoft Purview Data Governance → Fabric",
+      "min",
+      "name",
+      "Namespace",
+      "Nina Keller · /finance",
+      "NL91 ABNA 0417 1643 00",
+      "No",
+      "no",
+      "Nora · revenue operations",
+      "Notebook",
+      "Object storage",
+      "OpenSharing 0.1.1 audit",
+      "OpenSharing-IO/OpenSharing (commit f8287e3)",
+      "Output port",
+      "Owner",
+      "owner",
+      "Password",
+      "Pattern",
+      "Pattern (regex)",
+      "payload {{version}}",
+      "Pipeline",
+      "Pooling",
+      "Provider",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "Query",
+      "region",
+      "Report",
+      "Repository",
+      "restricted-v2",
+      "Route",
+      "Sandbox",
+      "Scanner",
+      "Schema",
+      "Secret",
+      "secret",
+      "Self-hosted (System One)",
+      "Server:   sql.example.com:5432\nDatabase: finance",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+      "Spam",
+      "SQL, notebooks",
+      "Standard",
+      "Tag",
+      "Tenant",
+      "Tenant: {{name}}",
+      "Test",
+      "test",
+      "Ticket",
+      "vs Delta Sharing",
+      "vs Immuta",
+      "vs Microsoft Purview",
+      "vs Unity Catalog",
+      "winter-2026",
+      "Worker",
+      "Workspace",
+      "xoxb",
+      "Workflow",
+      "Input",
+      "Output"
+    ],
+    "fr": [
+      "1 minute",
+      "1 table",
+      "123456789:AA…",
+      "= 'paid'",
+      "Action",
+      "Actions",
+      "Active",
+      "active",
+      "Agent",
+      "Agents",
+      "Articles",
+      "auto",
+      "Badge",
+      "Blog",
+      "Budget",
+      "Certification",
+      "Classification",
+      "Clients",
+      "Cluster",
+      "Code",
+      "Codes",
+      "Concept",
+      "Concepts",
+      "Conclusion",
+      "Condition",
+      "Contact",
+      "contact",
+      "Cookies",
+      "Copies",
+      "Corpus",
+      "Date",
+      "Description",
+      "Destination",
+      "Dimension",
+      "Dimensions",
+      "Discussion",
+      "Discussions",
+      "docker run classifyre",
+      "Documentation",
+      "Documents",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "email",
+      "Endpoint",
+      "Export",
+      "Exports",
+      "Extraction",
+      "Finance",
+      "Format",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "id",
+      "Importance",
+      "Info",
+      "Infrastructure",
+      "Instructions",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "Licence",
+      "Lineage",
+      "Logo",
+      "machine",
+      "main",
+      "Maximum",
+      "Mention",
+      "mention",
+      "Mentions",
+      "mentions",
+      "Message",
+      "message",
+      "min",
+      "Minimum",
+      "Mode",
+      "Namespace",
+      "Note",
+      "Notebook",
+      "Notebooks",
+      "Notes",
+      "Notifications",
+      "Options",
+      "page {{page}}",
+      "Pages",
+      "payload {{version}}",
+      "Photos",
+      "Pipeline",
+      "Plan",
+      "Pooling",
+      "Port",
+      "Ports",
+      "Production",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "Public",
+      "Question",
+      "Question {{number}}",
+      "Questions",
+      "region",
+      "Relation",
+      "Relations",
+      "restricted-v2",
+      "Route",
+      "Routes",
+      "Routine",
+      "Scan",
+      "Scan + SQL",
+      "Scans",
+      "score {{score}}",
+      "Secret",
+      "secret",
+      "Secrets",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+      "Signal",
+      "Source",
+      "SOURCES",
+      "Sources",
+      "sources",
+      "Spam",
+      "SQL, notebooks",
+      "Standard",
+      "Strict",
+      "Support",
+      "Table",
+      "table",
+      "Table {{alias}}",
+      "Tables",
+      "Tag",
+      "Tags",
+      "temperature",
+      "Tenant",
+      "Tenants",
+      "Test",
+      "test",
+      "Ticket",
+      "Tickets",
+      "Total",
+      "Type",
+      "type",
+      "Validation",
+      "Variables",
+      "Verdict",
+      "Version",
+      "Versions",
+      "Via",
+      "via {{token}}",
+      "Violet",
+      "vision",
+      "Volumes",
+      "Worker",
+      "Workers",
+      "xoxb",
+      "{{count}} / page",
+      "{{count}} clusters",
+      "{{count}} concepts",
+      "{{count}} exports",
+      "{{count}} sources",
+      "{{count}} tables",
+      "{{source}} · {{count}} tables",
+      "Workflow",
+      "Workflows",
+      "Variable"
+    ],
+    "sv": [
+      "123456789:AA…",
+      "= 'paid'",
+      "Agent",
+      "Agent: {{action}}",
+      "AI",
+      "AI, MCP",
+      "AT61 1904 1234",
+      "AT61 1904 3002",
+      "auto",
+      "Blog",
+      "Body",
+      "Budget",
+      "Cookies",
+      "country",
+      "crm.customers · Governance",
+      "Data",
+      "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+      "Dataset",
+      "Definition",
+      "Dimension",
+      "docker run classifyre",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "Endpoint",
+      "Export",
+      "FAILED SCAN AUTO-FIXER · scan.failed",
+      "Filter",
+      "Filter · {{count}}",
+      "Format",
+      "format,",
+      "Governance",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "id",
+      "Lakehouses",
+      "Layout",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "LFS SHA-256",
+      "Lineage",
+      "Live SQL",
+      "Lukas Weber · /bi-analysts",
+      "main",
+      "Metadata",
+      "Microsoft Purview Data Governance / Fabric",
+      "Microsoft Purview Data Governance → Fabric",
+      "min",
+      "name",
+      "Nina Keller · /finance",
+      "NL91 ABNA 0417 1643 00",
+      "Notebook",
+      "Notebooks",
+      "operator",
+      "Period",
+      "Person",
+      "Pipeline",
+      "Plan",
+      "Pooling",
+      "Port",
+      "power bi via odbc",
+      "Problem",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "Region",
+      "region",
+      "Relation",
+      "Repository",
+      "restricted-v2",
+      "Revision",
+      "Revision {{revision}}",
+      "Routes",
+      "Schema",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+      "Signal",
+      "Spam",
+      "SQL, notebooks",
+      "Status",
+      "status",
+      "Steward",
+      "Support",
+      "System",
+      "Tenant",
+      "Tenant: {{name}}",
+      "Term",
+      "Test",
+      "test",
+      "Text",
+      "text",
+      "Version",
+      "Via",
+      "via {{token}}",
+      "vision",
+      "Workers",
+      "xoxb",
+      "Cell",
+      "Cell {{index}}: {{title}}"
+    ],
+    "pl": [
+      "123456789:AA…",
+      "auto",
+      "Blog",
+      "Cookies",
+      "Dashboard",
+      "Data governance",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "Lineage",
+      "main",
+      "min",
+      "Notebook",
+      "Pipeline",
+      "Prompt",
+      "Spam",
+      "SQL, notebooks",
+      "Token",
+      "xoxb",
+      "Status",
+      "Model",
+      "Test",
+      "test",
+      "Import",
+      "AI",
+      "Format",
+      "Tag",
+      "System",
+      "Agent",
+      "Endpoint",
+      "Governance",
+      "Host",
+      "Port",
+      "Workflow",
+      "Live SQL",
+      "Agent: {{action}}",
+      "Upstream",
+      "Downstream",
+      "Info",
+      "Pooling",
+      "Sandbox",
+      "Tenant",
+      "Tenant: {{name}}",
+      "Worker",
+      "Classifyre Journal RSS",
+      "Classifyre Journal",
+      "email",
+      "status",
+      "operator",
+      "Menu",
+      "FAQ",
+      "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;",
+      "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\"",
+      "NL91 ABNA 0417 1643 00",
+      "Folder",
+      "Alert",
+      "100% Apache-2.0 · LF / Bitol ODPS v1.1",
+      "docker run classifyre",
+      "Namespace",
+      "restricted-v2",
+      "Route",
+      "AT61 1904 1234",
+      "Log",
+      "Microsoft Purview Data Governance / Fabric",
+      "Microsoft Purview Data Governance → Fabric",
+      "125 (DataHub) / 106 (OM)",
+      "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+      "delta-io/delta-sharing (commit e65eb45)",
+      "OpenSharing-IO/OpenSharing (commit f8287e3)",
+      "Lukas Weber · /bi-analysts",
+      "id",
+      "country",
+      "name",
+      "Nina Keller · /finance",
+      "FAILED SCAN AUTO-FIXER · scan.failed",
+      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+      "Region",
+      "= 'paid'",
+      "region",
+      "Austria",
+      "AT61 1904 3002",
+      "Problem",
+      "Plan",
+      "Logo",
+      "format,"
+    ]
+  },
+  "never": {
+    "de": [
+      {
+        "find": "\\b([Dd]u|[Dd]ein(e[mnrs]?)?|[Dd]ir|[Dd]ich)\\b",
+        "say": "address people as \"Sie\""
+      },
+      {
+        "find": "—",
+        "say": "use a comma, a colon or \"–\""
+      },
+      {
+        "find": "Schweregrad\\p{L}*",
+        "say": "Priorität"
+      }
+    ],
+    "es": [
+      {
+        "find": "\\b[Uu]sted(es)?\\b",
+        "say": "address people as \"tú\""
+      },
+      {
+        "find": "\\b[Gg]ravedad(es)?\\b",
+        "say": "prioridad"
+      }
+    ],
+    "it": [
+      {
+        "find": "(?<![.!?:] |^)\\b(Lei|Suo|Sua|Suoi|Sue|La preghiamo)\\b",
+        "say": "address people as \"tu\""
+      },
+      {
+        "find": "\\b[Gg]ravità\\b",
+        "say": "priorità"
+      }
+    ],
+    "fr": [
+      {
+        "find": "\\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\\b",
+        "say": "address people as \"vous\""
+      },
+      {
+        "find": "\\b([Gg]ravité|[Ss]évérité)s?\\b",
+        "say": "priorité"
+      }
+    ],
+    "sv": [
+      {
+        "find": "(?<![.!?:] |^)\\b(Ni|Er|Era|Ert)\\b",
+        "say": "address people as \"du\""
+      },
+      {
+        "find": "—",
+        "say": "use a comma, a colon or \"–\""
+      },
+      {
+        "find": "[Aa]llvarlighetsgrad\\p{L}*",
+        "say": "prioritet"
+      }
+    ],
+    "pl": [
+      {
+        "find": "\\b(Pan(a|u|em|i|ią)?|Państw(o|a|u|em))\\b",
+        "say": "address people as \"ty\""
+      },
+      {
+        "find": "\\b[A-Za-zżźćńółęąśŻŹĆĄŚĘŁÓŃ]+(łeś|łaś)\\b",
+        "say": "avoid forms that need a gender"
+      },
+      {
+        "find": "—",
+        "say": "use a comma, a colon or \"–\""
+      }
+    ]
+  },
+  "exceptions": {
+    "de": {
+      "webhooks.destinations.setup.slack_bot": "A Slack workspace is Slack's own word.",
+      "investigations.newCase.assigneePlaceholder": "\"leads this case\" is the verb, not a lead.",
+      "governance.classification.secret": "A classification level (Geheim), not a credential.",
+      "dataProducts.odps.exportDesc": "Open Data Product Standard is a name.",
+      "findingTags.9": "\"sanctioned entity\" is a company here.",
+      "site.menu.access": "The page's German name is the phrase people search for.",
+      "home.layer.features.1.link": "The page's German name is the phrase people search for.",
+      "topics.topics.data-access-governance.name": "The page's German name is the phrase people search for.",
+      "topics.topics.data-access-governance.faq.0.q": "The page's German name is the phrase people search for.",
+      "site.menu.salesforce": "The page's German name is the phrase people search for.",
+      "home.cases.items.0.link": "The page's German name is the phrase people search for.",
+      "topics.topics.salesforce-data-governance.name": "The page's German name is the phrase people search for.",
+      "site.menu.crm": "The page's German name is the phrase people search for.",
+      "home.cases.items.1.link": "The page's German name is the phrase people search for.",
+      "topics.topics.crm-data-governance.name": "The page's German name is the phrase people search for.",
+      "site.menu.automated": "The page's German name is the phrase people search for.",
+      "topics.topics.automated-data-governance.name": "The page's German name is the phrase people search for.",
+      "topics.topics.automated-data-governance.keywords.1": "The page's German name is the phrase people search for.",
+      "data-products.standards.lede": "Open Data Product Standard is a name.",
+      "topics.topics.automated-data-governance.detail.paragraphs.0": "Agent templates have English names in the product.",
+      "topics.topics.automated-data-governance.faq.2.a": "Agent templates have English names in the product.",
+      "demos.agentsDemo.reuse.ruleStrip": "Agent templates have English names in the product.",
+      "topics.topics.immuta-alternative.comparison.scorecard.items.0.them.label": "\"Closed source\" is a licence, not a data source.",
+      "topics.topics.datahub-openmetadata-comparison.comparison.tradeoffs.usPros.heading": "\"leads\" is the verb, not a lead.",
+      "imprint.rows.0.0": "\"Medieninhaber\" is the legal term.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "workflows.agent.prompt.wish": "Written to the AI agent, not to a person.",
+      "workflows.agent.prompt.how": "Written to the AI agent, not to a person.",
+      "notebook.conflictBody": "Names the revision a conflict was found in.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
+    },
+    "es": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "landing.faq.items.2.a": "Microsoft Purview Data Governance is a name.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "demos.agentsDemo.access.risky.request": "Name of a role.",
+      "imprint.rows.0.0": "Legal term for the media owner.",
+      "detectors.decision.findingDefault": "Names \"that of the question\" without repeating the word.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
+    },
+    "it": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "findingTags.9": "\"sanctioned entity\" is a company here.",
+      "landing.faq.items.4.a": "\"oscurate\" is the mask, not a bad word for hidden.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "dataQuery.tabs.ariaLabel": "\"Query workspace\" is a part of the page, not a Classifyre workspace.",
+      "demos.agentsDemo.access.risky.request": "Name of a role.",
+      "accessRequests.roles.data-reader-unmasked": "Name of a role.",
+      "imprint.rows.0.0": "Legal term for the media owner.",
+      "posters.sourcesLabel": "References, not data sources.",
+      "topics.chrome.sourcesLabel": "References, not data sources.",
+      "posters.same.note": "\"Secret\" is an adjective here.",
+      "topics.topics.automated-data-governance.points.3.body": "Names the Activity tab.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
+    },
+    "fr": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "home.chain.tables.1.name": "Support cases are \"tickets\", not cases in the app.",
+      "home.cases.items.0.name": "Support cases are \"tickets\", not cases in the app.",
+      "site.menu.automated": "\"Gouvernance par exception\", after \"management par exception\".",
+      "landing.faq.items.11.linkLabel": "\"Gouvernance par exception\", after \"management par exception\".",
+      "site.pages.home.keywords.1": "What people type into a search engine.",
+      "landing.faq.items.2.a": "Microsoft Purview Data Governance is a name.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "dataQuery.tabs.ariaLabel": "\"Query workspace\" is a part of the page, not a Classifyre workspace.",
+      "posters.scrub.label": "Support cases are \"tickets\", not cases in the app.",
+      "posters.scrub.field": "Support cases are \"tickets\", not cases in the app.",
+      "data-products.meta.keywords.0": "What people type into a search engine.",
+      "topics.topics.automated-data-governance.name": "\"Gouvernance par exception\", after \"management par exception\".",
+      "topics.topics.microsoft-purview-alternative.points.0.title": "Name of Microsoft's product.",
+      "topics.topics.microsoft-purview-alternative.comparison.tradeoffs.themPros.items.0": "Name of Microsoft's product.",
+      "topics.topics.microsoft-purview-alternative.comparison.rows.1.them": "Name of Microsoft's product.",
+      "gantry.microsoft-purview-alternative.tools.1.say": "Name of Microsoft's product.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
+    },
+    "sv": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "nav.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "blog.caseFile": "A published case study (\"praktikfall\"), not a case in the app.",
+      "blog.openCaseFile": "A published case study (\"praktikfall\"), not a case in the app.",
+      "share.shareThis": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.menu.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.menu.access": "\"Behörighetsstyrning\" is the established term people search for.",
+      "home.layer.features.1.link": "\"Behörighetsstyrning\" is the established term people search for.",
+      "findingTags.9": "\"sanctioned entity\" is a company here.",
+      "site.menu.automated": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "home.layer.features.3.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "home.agents.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "landing.faq.items.1.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "landing.faq.items.11.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "demos.agentsDemo.access.risky.request": "Name of a role.",
+      "topics.topics.automated-data-governance.name": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "topics.topics.automated-data-governance.keywords.1": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "site.feeds.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.blog.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.blog.casesSidebar": "A published case study (\"praktikfall\"), not a case in the app.",
+      "landing.incident.ctaSecondary": "A published case study (\"praktikfall\"), not a case in the app.",
+      "blog-pages.cases.askSubject": "A published case study (\"praktikfall\"), not a case in the app.",
+      "topics.topics.data-access-governance.name": "\"Behörighetsstyrning\" is the established term people search for.",
+      "topics.topics.data-access-governance.metaTitle": "\"Behörighetsstyrning\" is the established term people search for.",
+      "topics.topics.data-access-governance.mascotAlt": "\"Behörighetsstyrning\" is the established term people search for.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
+    },
+    "pl": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "errors.validation.assetsArray": "\"assets\" is the name of the field.",
+      "dataQuery.tabs.ariaLabel": "\"Query workspace\" is a part of the page, not a Classifyre workspace.",
+      "demos.agentsDemo.access.risky.request": "Name of a role.",
+      "site.pages.home.keywords.5": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "site.menu.access": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "site.menu.automated": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
+      "home.layer.features.1.link": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "home.layer.features.3.link": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
+      "landing.faq.items.11.linkLabel": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "posters.masks.kinds.0.clear": "The verb is \"odpytywać\".",
+      "posters.scrub.label": "A support case of the customer (\"zgłoszenie\"), not a case in the app.",
+      "posters.scrub.field": "A support case of the customer (\"zgłoszenie\"), not a case in the app.",
+      "data-products.comparison.rows.1.cells.2.label": "The noun \"maska\".",
+      "get.openshift.snippets.1.say": "Names a tag, a panel or a command as it is written there.",
+      "sources.capabilities.items.3.hrefLabel": "The verb is \"odpytywać\".",
+      "topics.topics.data-access-governance.name": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.data-access-governance.metaTitle": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.data-access-governance.keywords.2": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.data-access-governance.mascotAlt": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.data-access-governance.points.3.linkLabel": "The verb is \"odpytywać\".",
+      "topics.topics.data-access-governance.faq.0.q": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.automated-data-governance.name": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
+      "topics.topics.immuta-alternative.keywords.4": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.immuta-alternative.comparison.scorecard.items.3.us.label": "The noun \"maska\".",
+      "topics.topics.immuta-alternative.comparison.scorecard.items.6.us.label": "Shortened to \"produkty\" next to the full term.",
+      "topics.topics.unity-catalog-alternative.points.0.title": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "topics.topics.datahub-openmetadata-comparison.comparison.liveTest.rows.4.cells.1": "Names a tag, a panel or a command as it is written there.",
+      "topics.topics.datahub-openmetadata-comparison.comparison.liveTest.rows.6.cells.2": "The verb is \"odpytywać\".",
+      "topics.topics.datahub-openmetadata-comparison.comparison.liveTest.figures.3.alt": "Names a tag, a panel or a command as it is written there.",
+      "topics.topics.datahub-openmetadata-comparison.comparison.liveTest.figures.4.alt": "Names a tag, a panel or a command as it is written there.",
+      "findingTags.9": "A company or person on a list, not an entity in the glossary."
+    }
+  },
+  "replaced": [
+    {
+      "find": "\\b[Ii]nquir(y|ies)\\b|\\bINQUIR(Y|IES)\\b",
+      "say": "watch"
+    },
+    {
+      "find": "[Ss]everit(y|ies)|SEVERITY",
+      "say": "priority"
+    },
+    {
+      "find": "Discover [Aa]ssets",
+      "say": "Assets"
+    }
+  ],
+  "replacedExceptions": {
+    "findings.metadata.banditSeverity": "Bandit's own field.",
+    "detectors.code.testsExpectedHint": "A key in the JSON of a test.",
+    "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard.",
+    "cases/from-9601-clinton-email-files-to-eight-open-cases": "Quotes the agent's own notes."
+  }
+}

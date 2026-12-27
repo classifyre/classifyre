@@ -1,0 +1,398 @@
+---
+slug: /tables-made-of-files-lakehouse
+title: "Tabeller gjorda av filer: vad ett lakehouse är och när du behöver ett"
+description: "Vad ett data lakehouse är, med vanliga ord. Filformat, tabellformat som Iceberg och Delta, kataloger och motorer, när det lönar sig och varför borttaget inte är raderat."
+date: 2026-11-03T00:00:00.000Z
+tags:
+  - lakehouse
+  - iceberg
+  - delta-lake
+  - data-engineering
+  - dataskydd
+  - förklaring
+image: /blog/assets/images/tables-made-of-files-lakehouse-thumbnail.jpg
+keywords:
+  - vad är ett data lakehouse
+  - lakehouse vs data warehouse
+  - skillnad mellan lakehouse och datasjö
+  - tabellformat eller filformat
+  - apache iceberg förklarat
+  - delta lake vs iceberg vs hudi
+  - parquet vs orc vs avro
+  - iceberg rest-katalog
+  - ducklake
+  - lance-format
+  - lakehouse gdpr radering
+  - data lakehouse förklarat
+  - apache hudi
+  - apache paimon
+  - copy-on-write vs merge-on-read
+  - problem med små filer
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Filformat, tabellformat, katalog, motor. Vad varje del gör, varför den finns, när du alls vill ha ett lakehouse och varför borttaget inte är raderat."
+  twitterDescription: "Varför inte bara Postgres eller bara S3, vad Iceberg och Parquet är var för sig, när ett lakehouse lönar sig och vad det kostar."
+  tags: ["lakehouse", "iceberg", "delta lake", "data engineering", "parquet"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  eyebrow="Förklaring"
+  title="Tabeller gjorda av filer: vad ett lakehouse är och när du behöver ett"
+  description="Filformat, tabellformat, katalog och motor: vad varje del gör, varför den finns, när du alls vill ha ett lakehouse och vad det kostar."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Tabeller gjorda av filer: vad ett lakehouse är och när du behöver ett"
+  description="Lakehouse förklarat med vanliga ord. Varför det inte räcker med en databas eller en bucket, vad filformat, tabellformat, kataloger och motorer gör, var Iceberg, Delta, Hudi, Paimon, DuckLake och Lance kommer ifrån, när du behöver ett lakehouse och vad det kostar."
+  path="/sv/blog/articles/tables-made-of-files-lakehouse"
+  datePublished="2026-11-03T00:00:00.000Z"
+  dateModified="2026-11-03T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  video={{
+    name: "Lakehouse explained: file formats, table formats, catalogs and engines",
+    description:
+      "En kund ber en butik att radera hennes uppgifter. Tabellen säger att hon är borta, men hennes rad finns kvar i bucketen. Det glappet är vad ett lakehouse handlar om: filformat, tabellformat, kataloger och motorer, del för del, och när du alls vill ha ett. På engelska.",
+    youtubeId: "uTsg2ERe2ms",
+    uploadDate: "2026-11-03T12:18:26-08:00",
+    duration: "PT8M12S",
+  }}
+  about={[
+    "Data lakehouse",
+    "Öppna tabellformat",
+    "Apache Iceberg",
+    "Delta Lake",
+    "Apache Parquet",
+    "Datakataloger",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Tabeller gjorda av filer: vad ett lakehouse är och när du behöver ett"
+  path="/sv/blog/articles/tables-made-of-files-lakehouse/"
+  tags={["lakehouse", "iceberg", "delta-lake", "förklaring"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/uTsg2ERe2ms"
+  title="Lakehouse förklarat: filformat, tabellformat, kataloger och motorer"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+En kund skriver till en liten webbutik: radera mina uppgifter, tack. Någon
+tar bort hennes rad, och kundtabellen svarar. Elva kunder. Hon är borta.
+
+Öppna nu bucketen där tabellen ligger och läs datafilerna. Tre filer,
+tjugoen rader. Hon finns kvar i en av dem, och nio andra kunder finns där
+två gånger.
+
+Ingen har gjort fel, och båda svaren stämmer. Det ena handlar om filer, det
+andra om en tabell. Glappet mellan dem är vad ett lakehouse handlar om.
+
+![En begäran om radering, en DELETE-sats och kundtabellen stämplad 11 rows; sedan bucketens tre Parquet-filer, 21 rader, med den raderade kunden kvar i en av dem](/blog/assets/images/lakehouse-files-and-table.webp)
+
+<Alert>
+  <AlertTitle>Vad som är påhittat och vad som är på riktigt</AlertTitle>
+  <AlertDescription>
+    Butiken, kunderna och deras adresser är påhittade. Filerna, Iceberg- och
+    Delta-tabellerna och skanningen är riktiga: skrivna till en
+    S3-kompatibel bucket i ett lokalt testlabb och lästa den 3 november 2026.
+    Bilderna är våra egna, från filmen ovan. Där en bild är en illustration
+    och inte en mätning står det så.
+  </AlertDescription>
+</Alert>
+
+## Varför inte bara Postgres?
+
+För en applikation: ta Postgres. En databas har data och motorn som läser dem
+i samma låda, och den är mycket bra på en kund, en order, en rad i taget.
+
+Analys ställer frågan åt andra hållet: en kolumn, över en miljard rader. En
+radbaserad databas lagrar värdena i en rad tillsammans på disken. För att
+summera en enda kolumn läser den alltså varje rad i sin helhet. När data växer
+ur lådan får du köpa en större låda. Och bara den databasen kan läsa sina egna
+filer, så alla andra verktyg, en notebook, ett BI-verktyg, ett träningsjobb,
+måste gå genom den eller få en kopia.
+
+![En databas som en enda låda med både data och motor; en ordertabell lagrad rad för rad, där varje rad läses för att summera en kolumn](/blog/assets/images/lakehouse-why-not-postgres.webp)
+
+## Varför inte bara en bucket?
+
+Lägg då data i objektlagring i stället. En bucket är billig, den blir aldrig
+full och alla verktyg kan läsa en fil i den. Det är en datasjö.
+
+Men en bucket känner bara till filer. Fråga den efter kundtabellen, så kan den
+inte säga vilka filer det är. Två jobb skriver samtidigt och det ena skriver
+över det andra. Den som läser mitt under en skrivning ser bara hälften. Ska du
+ta bort en kund eller byta namn på en kolumn får du skriva om filerna för hand.
+Det finns ett namn för var det brukar sluta: dataträsket.
+
+![En bucket med lösa filer och fyra problem: två som skriver, en som läser mitt i en skrivning, att ta bort en kund, att byta namn på en kolumn](/blog/assets/images/lakehouse-why-not-a-bucket.webp)
+
+Den vanliga lösningen var en andra kopia, som varje natt lästes in i ett
+datalager för SQL. Två kopior att betala för, en översikt som låg en dag efter,
+ett format som bara datalagret kunde läsa, och maskininlärning som fortfarande
+läste ur datasjön. Samma siffra kom alltså från två ställen, och de stämde inte
+alltid överens.
+
+## Vad är ett data lakehouse?
+
+Ett data lakehouse har en enda kopia av data: öppna filer i billig lagring. Till
+det kommer lite bokföring som får en mapp med filer att bete sig som en
+databastabell. Namnet kommer från en forskningsartikel från 2021, men delarna är
+äldre. De är fyra, ovanpå själva lagringen:
+
+| Del | Vad den gör | Exempel |
+|---|---|---|
+| **Filformat** | Ordnar byten inuti en fil | Parquet, ORC, Avro, Lance, CSV, JSON |
+| **Tabellformat** | Säger vilka filer som utgör tabellen just nu | Iceberg, Delta Lake, Hudi, Paimon, DuckLake, Lance |
+| **Katalog** | Säger var en tabell finns, under vilket namn, och vem som får använda den | Hive Metastore, Polaris, Unity Catalog, Glue, Nessie, Gravitino |
+| **Motor** | Läser och räknar | Spark, Trino, Flink, DuckDB, datalagren i molnet |
+
+![De fyra delarna som pappersremsor staplade ovanpå lagringen: motor, katalog, tabellformat, filformat](/blog/assets/images/lakehouse-four-parts.webp)
+
+## Filformat: så ligger byten
+
+**CSV och JSON** är text, en rad efter en annan: enkelt för människor, stort och
+långsamt för maskiner. Varje värde är en textsträng tills något tolkar det.
+
+**Parquet** (2013) lagrar varje kolumn för sig, komprimerad, och skriver ner det
+minsta och det största värdet i varje block av rader. En fråga om summan för
+oktober läser en kolumn och hoppar över alla block vars datum ligger utanför
+oktober. Därför kan en fråga mot en stor Parquet-tabell klara sig med att läsa
+en liten del av den.
+
+![Parquet som kolumner uppdelade i block, varje block med sitt minsta och största värde; frågan om oktober markerar ett block i en kolumn](/blog/assets/images/lakehouse-parquet-blocks.webp)
+
+**ORC** gör samma sak och kommer från Hive-världen. **Avro** lagrar hela rader
+tillsammans med deras schema, vilket passar meddelanden och strömmar (Iceberg
+skriver sina egna fillistor i Avro). **Lance** är också kolumnbaserat men snabbt
+på att hämta enskilda rader och vektorer, och det är precis vad maskininlärning
+behöver.
+
+| Filformat | Uppbyggnad | Bra till |
+|---|---|---|
+| CSV, JSON | Text, rad för rad | Utbyte med människor och andra system |
+| Parquet | Kolumner, komprimerat, min/max per block | Analys: få kolumner över många rader |
+| ORC | Kolumner, komprimerat, index | Samma sak, i Hive-världen |
+| Avro | Rader, schemat i filen | Meddelanden, strömmar, metadata |
+| Lance | Kolumner, snabb direktåtkomst | Embeddings, träningsdata, sökning |
+
+Ändå är en Parquet-fil bara en fil. Tiotusen av dem är ingen tabell.
+
+## Tabellformat: liggaren
+
+Det är tabellformatets uppgift: att bredvid filerna föra en liggare över vilka
+filer som utgör tabellen just nu.
+
+Ingenting ändras på plats. En skrivning lägger till nya filer och sedan en ny
+version av liggaren. Den som läser följer liggaren och ser alltså tabellen före
+skrivningen eller efter den, aldrig halvfärdig. Eftersom gamla versioner finns
+kvar kan du läsa tabellen som den såg ut i tisdags. Ett namnbyte är en rad i
+liggaren, ingen omskrivning. En borttagning skriver antingen om den enda fil där
+raden finns (*copy-on-write*) eller lämnar en kort notering om att raden är borta
+(*merge-on-read*: delete-filer, deletion vectors).
+
+![Kundtabellens egna fem versioner av liggaren: skapad, fil A tillagd, email omdöpt till contact_email, fil B tillagd, nr 4 borttagen genom att fil A stryks och fil C läggs till](/blog/assets/images/lakehouse-ledger.webp)
+
+### Vår tabell, läst två gånger
+
+Här är butikens kundtabell i sin bucket: tre datafiler, fem versioner av
+liggaren (`metadata.json`) och Avro-listorna som binder ihop dem.
+
+```text
+s3://lake/shop/customers/
+  data/
+    00000-0-4871a10d-….parquet    10 rader, kolumnen "email"
+    00000-0-93e15aee-….parquet     2 rader, kolumnen "contact_email"
+    00000-0-2a35b1a0-….parquet     9 rader, utan kund 4
+  metadata/
+    00000-….metadata.json … 00004-….metadata.json
+    snap-….avro (3)   ….avro-manifest (4)
+```
+
+Läs datamappen som vanliga Parquet-filer, så får du **21 rader**, två namn på en
+och samma kolumn och kunden som bad om att bli glömd. Läs den som en tabell, så
+får du **11 rader**, en kolumn som heter `contact_email` och inte ett spår av
+henne. Filerna har aldrig ändrats. Liggaren har gått vidare till en fil där hon
+inte finns med.
+
+![Två ark sida vid sida: läst som vanliga filer, 21 rader, email och contact_email, nr 4 finns med; läst som tabell, 11 rader, contact_email, inget spår av nr 4](/blog/assets/images/lakehouse-read-twice.webp)
+
+Det här är det mest praktiska att veta om ett lakehouse: **ett verktyg som läser
+filerna i stället för tabellen ger fel svar.** Det räknar med borttagna rader,
+räknar vissa rader två gånger och redovisar kolumner under namn som tabellen inte
+längre använder.
+
+## Här kommer tabellformaten ifrån
+
+Tabellformaten kom från team som alla hade kört fast på samma ställe.
+
+| Format | Ursprung | Så förs liggaren | Byggt för | I bucketen |
+|---|---|---|---|---|
+| **Hive-tabeller** | Facebook, 2008 | En tabell är en mapp, en partition en mapp i den | SQL över filer | `customers/country=NL/…` |
+| **Apache Iceberg** | Netflix, 2017 | Ett träd av metadata ovanpå datafilerna | Korrekthet i stor skala, många motorer | `metadata/*.metadata.json` |
+| **Delta Lake** | Databricks, öppen källkod sedan 2019 | En numrerad logg över commits | Spark-pipelines | `_delta_log/00…01.json` |
+| **Apache Hudi** | Uber, 2016 | En tidslinje över commits | Upserts, att bara läsa det som har ändrats | `.hoodie/` |
+| **Apache Paimon** | Flinks table store | Ögonblicksbilder ovanpå ett LSM-träd | Strömmande ändringar som slås ihop när de kommer in | `snapshot/`, `schema/` |
+| **DuckLake** | DuckDB Labs, 2025 | Tabeller i en vanlig SQL-databas | Enkla miljöer, snabba små commits | katalogdatabasen |
+| **Lance** | Lance-projektet | Egna versionerade filer | Maskininlärning, vektorer | `_versions/*.manifest` |
+
+Regeln i Hive var enkel, och den höll inte i stor skala: det gick långsamt att
+lista miljontals filer, och ingen ändring var allt eller inget. Iceberg byggdes på
+Netflix för att lösa just det, och har i dag det bredaste stödet bland motorerna.
+Delta Lake växte upp med Spark. Hudi byggdes på Uber för data som ändras hela
+dagen. Paimon tar idén med strömmar längre. DuckLake för liggaren i en databas som
+du redan vet hur man driver. Lance versionerar sina egna dataset.
+
+![Registerkort för Hive, Iceberg och Delta Lake, vart och ett med det som formatet lämnar i en bucket](/blog/assets/images/lakehouse-table-formats.webp)
+
+## Kataloger: vilken liggare som gäller
+
+En tabell har många versioner av sin liggare. Något måste säga vilken som gäller
+och vad tabellen heter. Katalogen kopplar ett namn, `shop.customers`, till den
+aktuella liggaren och flyttar pekaren i ett enda steg när en skrivning blir klar.
+Det är den flytten som gör en commit till allt eller inget. Det är också här som
+åtkomst delas ut.
+
+![En låda i ett kortregister, fem versioner av liggaren och en katalogpost vars pekare flyttas från 00003 till 00004 i ett steg](/blog/assets/images/lakehouse-catalog-pointer.webp)
+
+Hives metastore var först med detta. I dag talar de flesta kataloger också ett
+öppet protokoll, **Iceberg REST**: bland andra Apache Polaris, Unity Catalog, AWS
+Glue, Amazon S3 Tables, Project Nessie, Apache Gravitino, Lakekeeper och BigLakes
+metastore. En motor kan alltså arbeta med många kataloger.
+
+Välj din med omsorg. Formaten är öppna nu. Inlåsningen har flyttat till katalogen:
+där finns namnen, behörigheterna och historiken.
+
+## Motorer: en kopia, många läsare
+
+Motorn är det som läser och räknar: Spark, Trino, Flink, DuckDB och datalagren i
+molnet, som numera också läser öppna tabeller. Det är hela poängen med upplägget.
+En kopia av data, och varje team tar med den motor som passar uppgiften:
+översikter i en, träning i en annan, och ingen kopierar.
+
+## När vill du ha ett?
+
+En tumregel:
+
+- **Får data plats på en server och används av en enda applikation?** Ta en
+  databas. Postgres räcker i åratal.
+- **Svarar ett datalager på allt, till en kostnad du accepterar?** Stanna där.
+- **Välj ett lakehouse** när data växer ur en enda maskin, när flera motorer eller
+  team behöver samma tabeller, när rapporter och modeller måste stämma överens,
+  eller när du själv vill äga formatet som dina data lagras i.
+
+Välj sedan tabellformat efter vem som skriver:
+
+| Vem som skriver | Format |
+|---|---|
+| Många motorer | Iceberg |
+| En plattform byggd kring Spark | Delta Lake |
+| En jämn ström av ändringar | Hudi eller Paimon |
+| Embeddings och träningsdata | Lance |
+| Ett litet team som redan driver en databas | DuckLake |
+
+![En tumregel på papper: en databas, stanna kvar eller ett lakehouse, och formatet valt efter vem som skriver](/blog/assets/images/lakehouse-rule-of-thumb.webp)
+
+## Vad det kostar
+
+- **Små filer.** Varje skrivning lämnar filer och versioner efter sig. Ett
+  strömmande jobb som gör en commit var trettionde sekund gör 2 880 commits om
+  dagen, och läsningen blir allt långsammare tills någon slår ihop filerna
+  (compaction).
+- **Gamla versioner samlas på hög** tills någon låter dem löpa ut. Tidsresor är
+  inte gratis.
+- **Motorerna släpar efter.** Nya funktioner (deletion vectors, nya typer) når
+  motorerna olika snabbt, så en kan skriva sådant som en annan inte kan läsa än.
+- **Fyra delar, fyra uppsättningar inställningar.** Lagring, format, katalog och
+  motor ska alla uppgraderas och övervakas.
+- **Inte för en applikations levande data.** Att läsa och skriva enskilda rader
+  hör hemma i en databas.
+
+Och så den som spelar roll för dataskyddet: **borttaget är inte raderat.** Vår kund
+ligger kvar i lagringen tills versionerna som pekar på hennes gamla fil har löpt ut
+och filen är borta. Enligt GDPR måste du svara på en begäran om radering inom en
+månad (artikel 12.3), så lägg in det i ett tidsschema:
+
+1. Ta bort raden. Då är tabellen klar.
+2. Låt de gamla versionerna som fortfarande pekar på den gamla filen löpa ut.
+3. Ta bort filerna som inget längre pekar på (med deletion vectors: rensa dem
+   också).
+4. Hitta kopiorna som gjordes innan: exporter, säkerhetskopior, repliker.
+
+![Den gamla Parquet-filen med den raderade kunden markerad, stämplad delete is not erase, och de fyra stegen tills hon är borta ur lagringen](/blog/assets/images/lakehouse-delete-is-not-erase.webp)
+
+Den dolda kostnaden är att veta vad som finns i det. Tabeller sprids över buckets,
+kataloger och motorer, och snart kan ingen säga var personuppgifterna finns.
+
+## Läsa ett lakehouse i Classifyre
+
+Det är den frågan [Classifyre](https://docs.classifyre.com/sources/lakehouse/)
+besvarar, och det läser ett lakehouse på samma sätt som en motor gör: genom
+tabellen, inte genom filerna.
+
+Peka på en bucket (S3-kompatibel, Azure, Google Cloud Storage eller en monterad
+mapp), så känner Classifyre igen tabeller i Delta, Iceberg, Hudi, Paimon och Lance
+på hur de är uppbyggda och läser var och en som en enda tabell. Eller gå via en
+Iceberg REST-katalog eller en motor som Trino, Athena, BigQuery eller Redshift.
+
+![Källorna i testarbetsytan, bland dem en bucket, en Iceberg REST-katalog och Trino](/blog/assets/images/classifyre-lakehouse-sources.webp)
+
+![Butikens bucket i Classifyre: customers, orders och product_vectors.lance som tabeller, CSV- och Parquet-exporterna som filer](/blog/assets/images/classifyre-lakehouse-assets.webp)
+
+Varje tabell blir en tillgång: dess format och version, ögonblicksbilden (snapshot)
+som lästes, kolumnerna och det som detektorerna hittade i de aktuella raderna.
+
+![Kundtabellens egenskaper: 11 rader, snapshot-id, tabellformat iceberg, tabellversion 00004, formatversion 2 och de fem kolumnerna med contact_email](/blog/assets/images/classifyre-lakehouse-table-facts.webp)
+
+I butikens bucket läste Classifyre elva kunder och hittade deras elva
+e-postadresser. Inte hennes som hade bett om att bli raderad. Men på ett ställe till
+dök hon upp: i en CSV-export från tiden före borttagningen, en vanlig fil i samma
+bucket och en kopia som ingen liggare känner till.
+
+![En exakt sökning på den raderade kundens adress: en träff, i newsletter_signups.csv](/blog/assets/images/classifyre-lakehouse-export.webp)
+
+Bilderna är skärmbilder av appen när den kör i vårt lokala testlabb.
+
+## Filer, tabell, katalog, motor
+
+Filerna innehåller byten. Tabellformatet säger vilka byte som räknas. Katalogen
+säger var tabellen finns. Motorn gör jobbet.
+
+Välj ett lakehouse när många verktyg behöver samma data, i en storlek som inte får
+plats i en enda låda. Och kom ihåg: borttaget är inte raderat förrän de gamla
+filerna är borta.
+
+Vilka format som läses på vilken lagring, och genom vilka kataloger och motorer, står
+i dokumentationen: [Lakehouse Tables](https://docs.classifyre.com/sources/lakehouse/),
+[Iceberg REST Catalog](https://docs.classifyre.com/sources/iceberg-rest/),
+[DuckLake](https://docs.classifyre.com/sources/ducklake/) och
+[Trino](https://docs.classifyre.com/sources/trino/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/tables-made-of-files-lakehouse"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

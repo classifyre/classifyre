@@ -1,0 +1,313 @@
+---
+slug: /two-hundred-contracts-one-pass
+title: "Peka på orden: zero-shot-extraktion på 200 riktiga avtal"
+description: "Vad named entity recognition och zero-shot-extraktion är, hur GLiNER2 fungerar och vad modellen hittade och missade i 200 riktiga avtal som den läste på en CPU."
+date: 2026-10-27T00:00:00.000Z
+tags:
+  - avtal
+  - extraktion
+  - due-diligence
+  - ordlista
+  - utredningar
+image: /blog/assets/images/two-hundred-contracts-one-pass.jpg
+keywords:
+  - zero-shot named entity recognition
+  - zero-shot NER
+  - vad är named entity recognition
+  - GLiNER2
+  - GLiNER2.5
+  - extrahera data ur avtal
+  - hitta tillämplig lag i avtal
+  - hitta uppsägningstid i avtal
+  - avtalsgranskning due diligence
+  - extraktionsmodell eller beslutsmodell
+  - CUAD avtalsdataset
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Named entities, zero-shot och GLiNER2 förklarade och sedan prövade på 200 riktiga avtal: lagarna de nämner, vad modellen fick om bakfoten om England och ärendena som den matade."
+  tags: ["named entity recognition", "zero-shot", "contracts", "due diligence"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/two-hundred-contracts-one-pass.jpg"
+  eyebrow="Fältanteckningar"
+  title="Peka på orden: zero-shot-extraktion på 200 riktiga avtal"
+  description="Vad named entity recognition och zero-shot betyder, hur en liten modell hittar uppgifter som den aldrig har tränats på och vad den hittade och missade i 200 riktiga avtal."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Peka på orden: zero-shot-extraktion på 200 riktiga avtal"
+  description="Vad named entity recognition och zero-shot-extraktion är, hur GLiNER2 fungerar och vad modellen hittade och missade i 200 riktiga affärsavtal som den läste på en CPU, jämfört med svaren som jurister har skrivit."
+  path="/sv/blog/cases/two-hundred-contracts-one-pass"
+  datePublished="2026-10-27T00:00:00.000Z"
+  dateModified="2026-10-28T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Fältanteckningar"
+  about={[
+    "Named entity recognition",
+    "Zero-shot-extraktion av information",
+    "Extraktion av data ur avtal",
+    "Due diligence",
+    "Tillämplig lag",
+    "Uppsägningstider",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+    {
+      "@type": "Dataset",
+      name: "Contract Understanding Atticus Dataset (CUAD)",
+      license: "https://creativecommons.org/licenses/by/4.0/",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Contract Data Room"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Peka på orden: zero-shot-extraktion på 200 riktiga avtal"
+  path="/sv/blog/cases/two-hundred-contracts-one-pass/"
+  tags={["avtal", "extraktion", "due-diligence", "ordlista", "utredningar"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/NY-vrC80hIc"
+  title="Named entity recognition, zero-shot och GLiNER2 förklarade"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Ett företag ska säljas. Köparens jurister öppnar datarummet och hittar 200 avtal. De ställer samma frågor till vart och ett:
+
+- Vem har skrivit under?
+- När, och till när gäller det?
+- Hur lång är uppsägningstiden?
+- Vilket lands lag gäller?
+
+Varje svar står någonstans i avtalet. *”This Agreement shall be governed by the laws of the State of Delaware”* (avtalet lyder under lagen i delstaten Delaware) står på sidan fjorton. Att hitta det tvåhundra gånger är veckor av noggrann och enformig läsning.
+
+För det behövs ingen modell som skriver. Det behövs en som **pekar**.
+
+<Alert>
+  <AlertTitle>Vad som är verkligt och inte</AlertTitle>
+  <AlertDescription>
+    De 200 avtalen är verkliga: affärsavtal som bolag noterade i USA har
+    lämnat in till den amerikanska finansinspektionen (Securities and Exchange
+    Commission, SEC), publicerade av The Atticus Project som Contract
+    Understanding Atticus Dataset (CUAD, CC BY 4.0). CUAD publicerar också
+    svaren som jurister har skrivit för varje avtal. Vi använder dem bara för
+    att kontrollera modellen. Försäljningen och köparen är vår egen
+    inramning, och det är de två exempelmeningarna märkta ”illustration”
+    också. Alla siffror räknades i arbetsytan den 28 oktober 2026. Bilderna
+    är stillbilder ur filmen: de limegröna rutorna, etiketterna och
+    anteckningarna i dem är våra, inte produktens.
+  </AlertDescription>
+</Alert>
+
+## Vad named entity recognition är
+
+**Named entity recognition** (NER, på svenska ibland namnigenkänning) är en av de äldsta uppgifterna inom språkteknologi: hitta namnen i en text och säg vad vart och ett är för något. En person, ett företag, en plats, ett datum.
+
+![En påhittad mening, ”Mara Feld of Larkmoor Homes signed the lease in Leeds on 3 March 2026”, med en ruta runt varje namn och etiketterna person, företag, plats och datum](/blog/assets/images/contract-data-room-ner-sentence.webp)
+
+Det klassiska sättet är att träna en modell på tusentals meningar som människor har märkt upp för hand. Den lär sig de etiketterna, och bara dem. Vill du ha *tillämplig lag* eller *uppsägningstid* får du märka upp några tusen meningar till och träna om. Därför var NER länge detsamma som en fast uppsättning på fyra eller fem etiketter.
+
+## Vad zero-shot betyder
+
+**Zero-shot** vänder på det. Zero står för noll exempel: etiketten lärs inte in i förväg, du skriver den när du frågar. En zero-shot-modell för extraktion läser din etikett som text, på samma sätt som den läser dokumentet. Den jämför etiketten med varje följd av ord och behåller de följder som ligger tillräckligt nära.
+
+![En etikett, notice_period, med sin beskrivning på en rad, jämförd med fyra ordföljder ur en avtalsklausul. ”ninety (90) days' prior written notice” får 0,97 och de andra under 0,05 (en illustration)](/blog/assets/images/contract-data-room-zero-shot.webp)
+
+Då är *uppsägningstid* inte längre ett träningsprojekt. Det är en rad som du skriver: *”Notice needed to end the contract, e.g. 'ninety (90) days'”*.
+
+## GLiNER2 och GLiNER2.5
+
+GLiNER2 är en av de här modellerna. Den publicerades 2025 med öppna vikter (Apache 2.0) och har ungefär 205 miljoner parametrar. Det är litet nog för en vanlig CPU, medan chattmodeller har miljarder.
+
+Den är en **encoder**: den läser texten och skriver aldrig ett ord. Allt den lämnar tillbaka är antingen en bit av ditt dokument, med position, eller en av dina egna etiketter. Den gör flera saker i ett enda svep: namn, en klassificering och en strukturerad post, allt utifrån ett schema.
+
+![Det här lämnar en extraktionsmodell tillbaka: ingen skriven mening, utan en bit av dokumentet med teckenpositioner och en av dina egna etiketter](/blog/assets/images/contract-data-room-what-comes-back.webp)
+
+Därför använder så många team den:
+
+- **Kostnad.** Du betalar inget per sida.
+- **Hastighet.** Den poängsätter alla etiketter samtidigt, så femtio etiketter tar knappt längre tid än fem (artikeln om modellen mätte 130 ms för 5 etiketter och 208 ms för 50, på en CPU).
+- **Integritet.** Avtal, journalanteckningar och personalakter lämnar aldrig huset.
+- **Tillräckligt bra.** I artikelns zero-shot-test, att hitta namn inom fem områden, fick den 59,0 i F1. Det är mindre än en poäng från en stor chattmodells 59,9.
+
+Den används för att ta bort personuppgifter, plocka ut fält ur dokument, skicka förfrågningar rätt och bygga kunskapsgrafer.
+
+**GLiNER2.5** kom i augusti 2026. Den äldre modellen prövade varje kort ordföljd som ett möjligt svar. Den nya förutsäger var ett svar börjar och var det slutar. Svaret kan därför ha vilken längd som helst, och modellen läser ungefär 4 000 ord åt gången. Den finns i tre storlekar, från 74 till 287 miljoner parametrar, och den största läser många språk.
+
+![Samma ord lästa på två sätt: varje kort ordföljd prövad som kandidat, och ett svar markerat med var det börjar och var det slutar](/blog/assets/images/contract-data-room-start-and-end.webp)
+
+## En regel att komma ihåg
+
+Det en extraktionsmodell inte gör är att tänka. Den bedömer inte, och den räknar inte.
+
+![Fyra kort: Point, när det står i texten. Decide, en bedömning med fasta alternativ. Write, när något måste räknas ut. Pattern, när det har en fast form](/blog/assets/images/contract-data-room-rule-of-thumb.webp)
+
+- **Det står i texten:** en modell som pekar (extraktion). Parter, datum, uppsägningstider, lagar.
+- **En bedömning med fasta alternativ:** en modell som beslutar. *Förlängs avtalet automatiskt?* Om sådana modeller har vi skrivit i [En enda blick](/sv/blog/articles/decision-models-system-one-explained/).
+- **Något som måste räknas ut:** en modell som skriver. Datumet då avtalet senast måste sägas upp.
+- **En fast form:** ett mönster. Ett order- eller kontonummer.
+
+## Datarummet
+
+För att se hur långt det räcker att peka byggde vi ett datarum som vem som helst kan öppna.
+
+![Testunderlaget: 510 affärsavtal som bolag noterade i USA har lämnat in till SEC, med juristers svar för 41 sorters klausuler](/blog/assets/images/contract-data-room-cuad.webp)
+
+Avtalen kommer från CUAD, en offentlig samling som är gjord för just det här testet: 510 affärsavtal som bolag noterade i USA har lämnat in till SEC, med juristers svar för 41 sorters klausuler. En källa läser 200 av dem, i ren text, direkt ur den offentliga kopian på Hugging Face. Inget konto, ingen token, ingen kopia däremellan.
+
+Arbetsytan har en källa, en detektor, tre scheman i ordlistan, tre bevakningar och två ärenden, allt byggt med den vanliga produkten.
+
+![Arbetsytan Contract Data Room: en källa, SEC contract filings (CUAD), läst från Hugging Face och klar på 75 minuter](/blog/assets/images/contract-data-room-source.webp)
+
+**En detektor, ett svep.** Den namnger sju uppgifter och ställer en fråga. Varje uppgift är en kort etikett och en beskrivning på en rad:
+
+| Uppgift | Beskrivning som modellen läser |
+| --- | --- |
+| `party` | Ett företag eller en person som undertecknar avtalet |
+| `agreement_date` | Datumet då avtalet ingås |
+| `effective_date` | Datumet då avtalet börjar gälla |
+| `term` | Hur länge avtalet löper eller när det upphör |
+| `renewal` | Formulering som förlänger avtalet |
+| `notice_period` | Tid som krävs för att säga upp avtalet eller stoppa en förlängning |
+| `governing_law` | Delstat eller land vars lag gäller för avtalet |
+
+Frågan är *vilken sorts avtal är det här*: licens, distribution, tjänster, leverans, marknadsföring, partnerskap eller överlåtelse av immateriella rättigheter. Detektorn kör den nyare GLiNER2.5 i storleken base, inne i skanningen och på skanningens egen CPU.
+
+![Detektorn i redigeraren: varje uppgift är en etikett med en beskrivning på en rad och ett exempel](/blog/assets/images/contract-data-room-detector.webp)
+
+**En ordlista.** Tre scheman säger vad resultaten betyder: en taxonomi över avtalstyper, avtalsvillkoren och en lista över jurisdiktioner, med amerikanska delstater under *United States* och allt annat under *Outside the United States*. Värdena för tillämplig lag slås upp där, så *”the laws of the State of New York”*, *”New York law”* och *”State of New York”* blir alla **New York**.
+
+## Ett svep, en engelsk klausul
+
+Ett svep över ett avtal ger tillbaka orden och var de står. Här är det ett tjänsteavtal: *”This Agreement is governed by the laws of England and Wales.”* Ordlistan placerar England och Wales under *Outside the United States*. Ingen har skrivit en regel för England.
+
+![Vad värdet betyder: Governing law, England and Wales via uppslaget bland jurisdiktionerna och Outside the United States, som följer av England and Wales](/blog/assets/images/contract-data-room-england-meaning.webp)
+
+Allt som ett enda svep plockade ut ur ett avtal, etikett för etikett, med en konfidens för varje värde:
+
+![Allt som ett svep plockade ut ur ett avtal, etikett för etikett, med en konfidens för varje värde](/blog/assets/images/contract-data-room-one-pass.webp)
+
+## Där lagarna samlas
+
+I de tvåhundra avtalen samlas lagarna där man väntar sig det: Delaware i 75 avtal, New York i 49, Kalifornien i 34, sedan Nevada, Florida och Texas.
+
+Men **51 avtal nämner en lag utanför USA**: England och Wales i 16, Kina i 13, Israel i 7, sedan Hongkong, Schweiz, Japan, Nederländerna, Tyskland och Singapore. 26 av dem nämner ingen amerikansk lag alls.
+
+![Avtal per lag enligt ordlistans indelning: Delaware 75, New York 49, Kalifornien 34, och utanför USA England och Wales 16, Kina 13, Israel 7, Hongkong 5](/blog/assets/images/contract-data-room-laws.webp)
+
+Avtalstyperna är nästan jämnt fördelade: 39 om tjänster, 38 om leveranser, 36 licenser, 17 om marknadsföring, 13 partnerskap, 8 om distribution och 2 om överlåtelse av immateriella rättigheter. Ordlistans karta visar alla de här begreppen, och varje jurisdiktion, på en sida:
+
+![Betydelsekartan: avtalsvillkoren, avtalstyperna och varje jurisdiktion som hittats, med amerikanska delstater under United States och resten under Outside the United States](/blog/assets/images/contract-data-room-meaning-map.webp)
+
+**Vilka som skriver under mer än en gång.** 26 företag nämns som part i två eller fler avtal: Cardlytics i fyra, A.M. Best och American International Group i tre. Vart och ett blev en entitet, så varje avtal som ett företag har skrivit under ligger ett klick bort.
+
+![Entiteterna: företag som har undertecknat två eller fler av avtalen, vart och ett med sina omnämnanden och avtalen där det förekommer](/blog/assets/images/contract-data-room-entities.webp)
+
+## England, tre gånger
+
+Men titta närmare på England.
+
+En chefs anställningsavtal ger betald semester *”in addition to the usual public or bank holidays in England”* (utöver de vanliga helgdagarna i England). Modellen angav **England** som tillämplig lag, med 99 % säkerhet.
+
+![En semesterklausul: ”the usual public or bank holidays in England”, med England angivet som tillämplig lag, 99 %](/blog/assets/images/contract-data-room-holiday-clause.webp)
+
+Ett andra avtal nämner England och Wales bara som platsen där ett företag är registrerat: *”a company incorporated under the laws of England and Wales”*. 99 % igen.
+
+![En klausul om bolagsbildning, ”a company incorporated under the laws of England and Wales”, angiven som tillämplig lag, 99 %](/blog/assets/images/contract-data-room-incorporated.webp)
+
+Och den riktiga klausulen om tillämplig lag, i tjänsteavtalet ovan, fick **65 %**, lägst av sex värden på sin rad. Först kom *FCA*, en tillsynsmyndighet, med 100 %.
+
+![Raden för tillämplig lag i ett avtal: FCA, en tillsynsmyndighet, med 100 %, och den riktiga klausulen, ”the laws of England and Wales”, med 65 %](/blog/assets/images/contract-data-room-real-clause.webp)
+
+Modellen ser orden *”the laws of England”*. Den kan inte avgöra vilken klausul de står i. Höga poäng betyder att orden ser ut som en tillämplig lag, inte att klausulen är det. I hela arbetsytan följer 88 av de 1 064 värdena för tillämplig lag, i 48 avtal, direkt efter *incorporated*, *organized* eller *formed* under the laws of. Det är lagen som ett företag bildades enligt, inte den som gäller för avtalet.
+
+## Så nära juristerna kom den
+
+Till CUAD hör svaren som jurister har skrivit för varje avtal. En uppgift räknas som hittad när ett av de extraherade värdena innehåller juristernas svar, eller tvärtom. Datum jämförs som datum.
+
+| Fråga | Hittade | Av | Andel |
+| --- | --- | --- | --- |
+| Vem har skrivit under (minst en part) | 190 | 193 | 98 % |
+| Vilken lag gäller | 155 | 164 | 95 % |
+| När undertecknades det | 124 | 158 | 78 % |
+| Vilken sorts avtal (när det framgår av titeln) | 98 | 144 | 68 % |
+| Förlängs det, och hur | 4 | 65 | 6 % |
+
+*Av* är antalet avtal där juristerna har skrivit ett svar.
+
+![Jämfört med juristernas svar: 190 av 193, 155 av 164, 124 av 158 och förlängning 4 av 65, och en fråga om change of control som besvarades med ja vid 0,82 till 0,99 där juristerna inte fann någon klausul](/blog/assets/images/contract-data-room-scores.webp)
+
+Klausuler om förlängning skrivs på för många sätt (*”shall continue from year to year”*, *”unless either party gives notice”*) för att en kort beskrivning ska räcka. Och på frågan om ett avtal har en klausul om ägarförändring (change of control) svarade modellen ja för nästan alla: den gav 0,82 till 0,99 till avtal som enligt juristerna inte har någon. Det är en bedömning, inget jobb för en modell som pekar.
+
+## Bevakningen och de två ärendena
+
+Därför går träffarna till människor, genom bevakningar och ärenden.
+
+**En bevakning följer en betydelse, inte en stavning.** *Governed by law outside the United States* (lyder under lag utanför USA) fångar varje avtal som ordlistan placerar där, även nya, oavsett vilka ord avtalet använder.
+
+![Bevakningen ”Governed by law outside the United States”, som matar ärendet med samma namn](/blog/assets/images/contract-data-room-watch-drives-case.webp)
+
+**Ärende ett: avtal som lyder under lag utanför USA.** Bevakningen matar ett ärende för juristerna i affären: 26 avtal som bara nämner en utländsk lag. Vart och ett behöver en jurist som kan den lagen innan någon förlitar sig på en tolkning av avtalet. Den preliminära slutsatsen är att anlita lokala jurister per jurisdiktion, och börja med de lagar som förekommer mer än en gång. Ett nytt avtal enligt engelsk eller kinesisk lag kommer in i ärendet av sig självt.
+
+![Ärendet: 26 av 200 avtal nämner bara en tillämplig lag utanför USA, prioritet medel, ansvarig deal counsel, pågår](/blog/assets/images/contract-data-room-foreign-law-case.webp)
+
+**Ärende två: uppsägningstider.** 145 avtal anger en uppsägningstid, från tio dagar till tjugofyra månader. Ärendet prövade en idé på de värdena: *de flesta avtal kräver minst två månaders uppsägningstid*. Det gör 100 av de 145, och medianen är 90 dagar, så idén håller. Modellen lämnar över *”twenty-four months”*. Att räkna baklänges till ett datum i kalendern är ärendets jobb.
+
+![Ärendetavlan: hypotesen ”Most contracts need two months' notice or more” får stöd, 100 av 145](/blog/assets/images/contract-data-room-notice-hypothesis.webp)
+
+Det är i ärendena som misstaget med England spelar roll. Ett avtal som har hamnat under *Outside the United States* på grund av en semesterklausul är ett avtal som en jurist öppnar, läser och tar bort ur ärendet. Modellen markerar. Ordlistan säger vad det betyder. Människor beslutar.
+
+## Det som gjorde skillnad
+
+**En rad beskrivning per uppgift, med ett exempel.** Beskrivningen är modellens enda instruktion. *”State or country whose laws govern the agreement, e.g. 'the State of New York'”* fungerar. En längre beskrivning som också räknade upp vad värdet *inte* är gav sämre resultat.
+
+**Rätt modell för språket.** Den flerspråkiga versionen var hälften så snabb på de här engelska avtalen och gav många fler felaktiga värden för tillämplig lag. Välj den för tysk eller fransk text, inte som standard.
+
+**Fråga efter dokumentets typ utifrån inledningen.** När frågan gällde hela avtalet vann den etikett som fick högst poäng i något enskilt avsnitt: ett underhållsavtal med ett långt avsnitt om immateriella rättigheter blev en *överlåtelse av immateriella rättigheter*. På 23 avtal stämde avtalstypen med avtalets egen titel 7 gånger när hela texten bedömdes, och 15 gånger när inledningen fick avgöra.
+
+**Regler efter modellen.** En valideringsregel säger hur ett värde måste se ut: en tillämplig lag har inga siffror och är ingen *Act*, en löptid nämner år, månader eller dagar, och ett datum innehåller en siffra. Vid den första fullständiga skanningen tog reglerna bort 485 av 1 485 värden för tillämplig lag och hälften av värdena för löptid, och inte ett enda värde som stämde med juristernas svar. De fångar inte *England* i en semesterklausul: det ser ut precis som en tillämplig lag.
+
+## Där den inte räcker till
+
+- **Den bedömer inte.** *Finns det en klausul som gör X?* är en fråga för en beslutsmodell eller en modell som har finjusterats för uppgiften.
+- **Den känner inte till klausulen.** Den hittar *”the laws of England”* var orden än står: i en klausul om tillämplig lag, om bolagsbildning eller om semester.
+- **Den räknar inte.** Den ger *”ninety (90) days prior written notice”*, inte datumet då uppsägningen senast måste göras.
+- **Den anger roller som parter.** *Licensor*, *the Company* och *Provider* kommer med bland de riktiga företagsnamnen.
+- **Den kostar CPU-tid.** Ungefär 8 sekunder per 1 000 ord för varje worker på skanningens CPU i vår miljö. Tvåhundra avtal tog 75 minuter. Du betalar inget per sida, och inget lämnar huset.
+
+## När du ska använda vad
+
+- **Svaret står i texten och du vill ha det ordagrant:** en extraktionsmodell. Parter, datum, belopp, uppsägningstider, produktnamn, personuppgifter utan fast format.
+- **Svaret är en bedömning med fasta alternativ:** en beslutsmodell. Är det brådskande, vilket team, har avtalet en klausul om ägarförändring?
+- **Svaret måste räknas ut:** en chattmodell. Räkna dagarna till tidsfristen, sammanfatta klausulen.
+- **Värdet har en fast form:** ett mönster. IBAN, ordernummer, kortnummer.
+
+Contract Data Room, med träffarna, ordlistan, bevakningarna och båda ärendena, är tillgängligt på begäran: skriv till [contact@classifyre.com](mailto:contact@classifyre.com). Detektorn finns beskriven i [guiden till extraktion med GLiNER2](https://docs.classifyre.com/detectors/custom-detectors/gliner2/).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/two-hundred-contracts-one-pass"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

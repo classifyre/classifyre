@@ -1,0 +1,223 @@
+---
+slug: /approve-by-exception
+title: "Solicitudes de acceso a datos: automatiza la rutina y deja los datos sin enmascarar en manos de una persona"
+description: "Cómo el gobierno del dato con aprobación por excepción resuelve las solicitudes rutinarias de datos enmascarados con agentes acotados y reglas claras, y reserva las de cuentas bancarias sin enmascarar para el visto bueno de una persona."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - solicitudes-de-acceso
+  - aprobación-por-excepción
+  - agentes
+  - calidad-de-datos
+  - gobierno-del-dato
+  - demo-en-vivo
+image: /blog/assets/showcase/covers/approve-by-exception-es.webp
+keywords:
+  - flujo de solicitudes de acceso a datos
+  - aprobación por excepción gobierno del dato
+  - acceso temporal a datos
+  - revisión automática de solicitudes de acceso
+  - control de calidad de datos automatizado
+  - agentes de gobierno del dato en servidores propios
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "¿Quién puede leer qué datos, durante cuánto tiempo y quién lo decide?"
+showcaseAudience: "Gobierno del dato, oficina de privacidad"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Agentes de IA
+showcaseAngle: "Deja de aprobar dos veces la misma solicitud. Decide solo las que importan."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-es.webp"
+  eyebrow="Demo en vivo · IA y automatización"
+  title="Solicitudes de acceso a datos: automatiza la rutina y deja los datos sin enmascarar en manos de una persona"
+  description="Reglas y agentes acotados aprueban con fecha de fin las solicitudes rutinarias de datos enmascarados, mientras que las de cuentas bancarias completas esperan a un propietario humano. Además, controles de calidad automáticos detectan las importaciones defectuosas."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Solicitudes de acceso a datos: automatiza la rutina y deja los datos sin enmascarar en manos de una persona"
+  description="Cómo el gobierno del dato con aprobación por excepción resuelve las solicitudes rutinarias de datos enmascarados con agentes acotados y reglas claras, y reserva las de cuentas bancarias sin enmascarar para el visto bueno de una persona."
+  path="/es/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo en vivo"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Gobierno del acceso a los datos",
+    "Aprobación por excepción",
+    "Agentes de gobierno del dato acotados",
+    "Reglas de calidad de datos",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de gobierno del dato",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Solicitudes de acceso a datos: automatiza la rutina y deja los datos sin enmascarar en manos de una persona"
+  path="/es/blog/cases/approve-by-exception/"
+  tags={["solicitudes-de-acceso", "aprobación-por-excepción", "agentes", "calidad-de-datos"]}
+  backHref="/es/blog/cases/"
+  backLabel="Todos los espacios de trabajo de la demo"
+  locale="es"
+/>
+
+<WorkspaceDossier
+  locale="es"
+  slug="approve-by-exception"
+  angle="Deja de aprobar dos veces la misma solicitud. Decide solo las que importan."
+  question="¿Quién puede leer qué datos, durante cuánto tiempo y quién lo decide?"
+  speaksTo="Gobierno del dato, oficina de privacidad"
+  systems={["Operaciones (PostgreSQL)", "Data lake analítico (S3)", "Zona de aterrizaje (S3)", "Agentes de gobierno del dato"]}
+  people={[
+    "Helena Brandt (Gobierno del dato)",
+    "Miriam Adler (Oficina de privacidad)",
+    "Markus Ebner (Control de gestión)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (Adopción de IA)",
+    "Nina Vogel y Oliver Grant (Ventas)",
+  ]}
+  proves="La aprobación por excepción en marcha: reglas y agentes acotados resuelven las solicitudes rutinarias de datos enmascarados, con fecha de fin y motivo por escrito, y las que piden valores sensibles sin enmascarar esperan a que las revise una persona."
+  quickLinks={[
+    { label: "Solicitudes de acceso y de datos", path: "/approve-by-exception/cases" },
+    { label: "Datasets certificados y calidad", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Hallazgos e importación defectuosa", path: "/approve-by-exception/findings" },
+    { label: "Fuentes conectadas", path: "/approve-by-exception/sources" },
+    { label: "Glosario de gobierno del dato", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## El punto de partida
+
+En la mayoría de las organizaciones, el gobierno del acceso a los datos muere de puro cansancio. El analista que pide los pedidos del mes enmascarados espera en la misma cola que quien pide cuentas bancarias sin enmascarar. Y quien pulsa «aprobar» cincuenta veces por semana en tickets idénticos y sin apenas riesgo acaba aprobando sin mirar también los peligrosos.
+
+Mientras tanto, los datos de origen rara vez se portan bien. En este escenario típico, con una base de datos PostgreSQL de operaciones, un data lake analítico en S3 y una zona de aterrizaje también en S3, la misma semana ocurren tres incidentes de lo más normales:
+
+1. Una importación escribe **cinco pedidos dos veces** y pierde el `customer_id` de **otros catorce**.
+2. A la zona de aterrizaje llega un archivo de altas con **direcciones de correo sin enmascarar**.
+3. Los datos que envía un socio cambian el nombre de una columna sin avisar.
+
+Este espacio de trabajo muestra cómo un equipo de gobierno del dato atiende tanto la demanda rutinaria como las excepciones de verdad sin ahogarse en aprobaciones manuales. Como en toda la demo, los servidores y los datos son reales, y la organización y las personas se han creado para la ocasión; quien la visita la encuentra en pausa y en solo lectura.
+
+## Qué puedes abrir ahora mismo
+
+Abre [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception), sin necesidad de cuenta, y échale un vistazo a esto:
+
+- **Cuatro agentes acotados, con sus instrucciones exactas:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` y `Finding Spike Triage`. Cada uno actúa dentro del mandato limitado que le da su propietario y deja un rastro que se puede revisar.
+- **Dos solicitudes de acceso, una junto a otra:** la de **pedidos enmascarados**, que el agente ha aprobado solo, con su motivo por escrito y una fecha de fin, y la de **pagos con el número de cuenta completo**, retenida hasta que decida una persona.
+- **Tres solicitudes de datos y sus datasets compartidos certificados** (hoy sustituidos por los [productos de datos](/es/data-products/) y sus propuestas; consulta [cómo crear y proponer productos de datos](https://docs.classifyre.com/data-products/creating-and-proposing/)): ingresos de la UE por mes (`certified_eu_customer_revenue_v2`), pagos con cuentas bancarias y pedidos por canal. Se ve cuándo basta con reutilizar un dataset certificado en lugar de volver a crearlo.
+- **Controles de calidad que fallan y un caso de investigación abierto:** las comprobaciones que detectan los pedidos duplicados y los clientes que faltan, y el caso **«Sign-up file of 10 December holds e-mails in clear»** (el archivo de altas del 10 de diciembre contiene correos sin enmascarar).
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Tablero de casos y solicitudes de datos del espacio de trabajo Data Access Requests, con solicitudes de acceso, solicitudes de datos y la investigación abierta sobre los correos sin enmascarar de un archivo de altas"
+  caption="Solicitudes, investigaciones y decisiones de los agentes comparten una sola cola auditable: las lecturas enmascaradas de rutina se aprueban solas, con motivo y fecha de fin; las cuentas bancarias sin enmascarar esperan a una persona."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Por dentro: datasets certificados y controles de calidad que saltan
+
+Cuando Control de gestión pide los ingresos de la UE por mes, no debería consultar las tablas de pedidos originales si ya existe un dataset certificado. Y cuando una importación defectuosa llega a `recent_orders`, el fallo debe aparecer como el incumplimiento de una regla, no como un total erróneo que nadie advierte en la presentación del lunes para la dirección.
+
+Este es el SQL del control de calidad que deja en evidencia al momento la importación defectuosa en `shared.finance.recent_orders`:
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+Además de ese control, el dataset certificado de ingresos hace cumplir reglas explícitas:
+
+- **El segmento se conoce:** `nullValues` en `segment` debe ser `0`.
+- **Los ingresos son positivos:** `SELECT count(*) FROM {object} WHERE revenue_eur <= 0` debe dar `0`.
+- **Solo canales conocidos:** el número de canales no válidos debe ser `0`.
+- **Pedidos únicos y completos:** el recuento de `order_id` duplicados y el de `customer_id` nulos fallan en cuanto llega la importación defectuosa.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Vista Explorar activos del espacio de trabajo Data Access Requests, con activos gobernados, datasets compartidos certificados y el estado de las reglas de calidad"
+  caption="Los datasets compartidos certificados aparecen junto a las tablas de origen, con el estado de sus reglas de calidad a la vista: queda claro qué se puede reutilizar antes de abrir otro ticket a ingeniería."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Por qué la aprobación por excepción es segura"
+  title="Los agentes deciden la rutina; las personas guardan la llave de los datos sin enmascarar"
+  pose="explain"
+  poseAlt="Mr. Fyre explica los límites de la aprobación por excepción"
+>
+
+Cada solicitud de acceso lleva un motivo de negocio y una fecha de fin explícita. Los agentes trabajan con permisos muy limitados: pueden aprobar solicitudes de poco riesgo sobre datasets enmascarados que cumplen la política, comparar las solicitudes de datos que entran con los datasets certificados que ya existen y abrir casos cuando falla la calidad o se disparan los hallazgos. Lo que nunca hacen es conceder a escondidas acceso sin enmascarar a columnas financieras restringidas.
+
+</WorkspaceCallout>
+
+## Límites que conviene conocer
+
+- **Los propietarios y los data stewards siguen viendo los valores originales, y es a propósito.** No des por hecho que toda lectura sin enmascarar tiene fecha de fin: el propietario designado de una tabla o fuente y sus data stewards ven los valores originales para poder cuidar la calidad de los datos y resolver incidentes.
+- **Dar de baja a alguien en el directorio no surte efecto al instante, salvo que lo desactives en el servidor de identidad.** Si quitas a una persona de un directorio corporativo externo, sus conexiones SQL se cortan dentro del plazo de renovación configurado (por defecto, hasta 30 días después de su último inicio de sesión); si la desactivas en el servidor de identidad, pierde el acceso en menos de un minuto.
+- **Los agentes autónomos no leen filas de tablas por su cuenta.** Solo el token de una persona con sesión iniciada lee filas a través del motor de consultas; los agentes de Autopilot que trabajan en segundo plano manejan metadatos, reglas y el estado de las solicitudes.
+
+## Para seguir leyendo
+
+- [Guía del gobierno del dato con aprobación por excepción](/es/gobierno-del-dato-automatizado/)
+- [Documentación: agentes automatizados y sus límites de seguridad](https://docs.classifyre.com/agents/)
+- [Gobierno soberano del acceso a los datos](/es/gobernanza-del-acceso-a-datos/)
+
+<WorkspaceFaq
+  locale="es"
+  items={[
+    {
+      question: "¿Puede un agente automatizado aprobar el acceso a cuentas bancarias o datos personales sin enmascarar?",
+      answer: "No. En este modelo de aprobación por excepción, las instrucciones y los permisos del agente solo le dejan aprobar por sí mismo solicitudes rutinarias sobre datasets enmascarados que cumplen las reglas. Cualquier solicitud de datos sensibles sin enmascarar, como números de cuenta completos, queda pendiente de un propietario humano."
+    },
+    {
+      question: "¿Caducan automáticamente todos los accesos aprobados?",
+      answer: "Sí. Cada solicitud de acceso incluye un motivo por escrito y una fecha de caducidad, así que los equipos no van acumulando permisos para siempre."
+    },
+    {
+      question: "¿Cómo evita Data Request Triage los datasets duplicados?",
+      answer: "Antes de que ingeniería de datos cree otra vista SQL, el agente compara cada solicitud de negocio con los datasets compartidos certificados que ya existen (como los ingresos mensuales de la UE) y avisa si alguno ya responde a la pregunta."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="es"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="Más espacios de trabajo de la demo en vivo"
+  locale="es"
+/>

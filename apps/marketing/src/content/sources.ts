@@ -1,6 +1,11 @@
-import type { Locale } from "@site/src/lib/locale";
+import { localized } from "@site/src/content/localized";
 
-import de from "./sources-de";
+import de from "@site/src/content/texts/de/sources.json";
+import es from "@site/src/content/texts/es/sources.json";
+import it from "@site/src/content/texts/it/sources.json";
+import fr from "@site/src/content/texts/fr/sources.json";
+import sv from "@site/src/content/texts/sv/sources.json";
+import pl from "@site/src/content/texts/pl/sources.json";
 import { docs } from "@site/src/lib/site";
 
 /**
@@ -83,7 +88,7 @@ export type SourcesCopy = {
 
 /* ── English ────────────────────────────────────────────────────────── */
 
-const en: SourcesCopy = {
+export const en: SourcesCopy = {
   hero: {
     mark: "Supported sources",
     titleA: "Govern the systems",
@@ -156,13 +161,13 @@ const en: SourcesCopy = {
 
 /* ── Assembled copy ─────────────────────────────────────────────────── */
 
-export const sourcesCopy: Record<Locale, SourcesCopy> = {
-  en,
+export const getSourcesCopy = localized<SourcesCopy>(en, {
   de,
-};
-
-export function getSourcesCopy(locale: Locale): SourcesCopy {
-  return sourcesCopy[locale] ?? en;
-}
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});
 
 export { en as englishSourcesCopy };

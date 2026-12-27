@@ -1,0 +1,226 @@
+---
+slug: /search-by-meaning
+title: "Wyszukiwanie według znaczenia: czym jest wektor, gdzie kończy się wyszukiwanie tekstu i jak uczy się ono patrzeć"
+description: Krótko o wektorach. Czym jest embedding, jak wyszukiwanie według znaczenia działa na zwykłym procesorze, gdzie się kończy (obrazy, inne języki, dźwięki, których nie ma w żadnej transkrypcji) i co zmienia model, który odczytuje obrazy i dźwięk. Sprawdzone na dysku współdzielonym wymyślonej firmy.
+date: 2026-10-22T00:00:00.000Z
+tags:
+  - embeddingi
+  - wektory
+  - wyszukiwanie-semantyczne
+  - multimodalne
+  - audio
+  - jak-to-działa
+image: /blog/assets/images/search-by-meaning.jpg
+keywords:
+  - wektory co to jest
+  - co to jest embedding
+  - wyszukiwanie według znaczenia
+  - wyszukiwanie semantyczne na CPU
+  - wyszukiwanie obrazów bez OCR
+  - wyszukiwanie w nagraniach audio bez transkrypcji
+  - embeddingi multimodalne
+  - wyszukiwanie wielojęzyczne
+  - wyszukiwanie hybrydowe
+  - podobieństwo kosinusowe
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Wektory prostymi słowami, wyszukiwanie tekstu na procesorze i jego luki oraz to, co zmienia model, który odczytuje obrazy i dźwięk."
+  twitterDescription: "Wektory prostymi słowami, granice wyszukiwania tekstu oraz zdjęcie i wiadomość głosowa znalezione po tym, co na nich widać i słychać."
+  tags: ["embeddingi", "wektory", "wyszukiwanie semantyczne", "multimodalne"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/search-by-meaning.jpg"
+  eyebrow="Jak to działa"
+  title="Wyszukiwanie według znaczenia: czym jest wektor, gdzie kończy się wyszukiwanie tekstu i jak uczy się ono patrzeć"
+  description="Czym jest wektor, jak wyszukiwanie tekstu według znaczenia działa na zwykłym procesorze, gdzie się kończy i jak model uczy się patrzeć i słuchać."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Wyszukiwanie według znaczenia: czym jest wektor, gdzie kończy się wyszukiwanie tekstu i jak uczy się ono patrzeć"
+  description="Krótko o wektorach. Czym jest embedding, jak wyszukiwanie według znaczenia działa na zwykłym procesorze, gdzie się kończy (obrazy, inne języki, dźwięki, których nie ma w żadnej transkrypcji) i co zmienia model, który odczytuje obrazy i dźwięk. Sprawdzone na dysku współdzielonym wymyślonej firmy."
+  path="/pl/blog/articles/search-by-meaning"
+  datePublished="2026-10-22T00:00:00.000Z"
+  dateModified="2026-10-22T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  about={[
+    "Embeddingi wektorowe",
+    "Wyszukiwanie semantyczne",
+    "Embeddingi multimodalne",
+    "Wyszukiwanie wielojęzyczne",
+    "Wyszukiwanie hybrydowe",
+    "Embeddingi audio",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Wyszukiwanie według znaczenia: czym jest wektor, gdzie kończy się wyszukiwanie tekstu i jak uczy się ono patrzeć"
+  path="/pl/blog/articles/search-by-meaning/"
+  tags={["embeddingi", "wektory", "wyszukiwanie-semantyczne", "multimodalne", "jak-to-działa"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/25SHwzepPKE"
+  title="Wyszukiwanie według znaczenia: jak wyszukiwarka znajduje notatkę głosową i zdjęcie, a nie tylko słowa"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Poniedziałek. Pęka rura, woda zalewa sypialnię, a do wieczora zlecenie zostawia ślad na dysku współdzielonym: raport, notatkę głosową, zdjęcia i skan dowodu dostawy.
+
+Trzy tygodnie później ktoś prosi o jedno: pokaż mi wszystko o suficie w sypialni. Wyszukiwanie słów znajduje raport, bo w raporcie te słowa są. Na zdjęciu sufitu nie ma ani jednego słowa.
+
+![Czarny stół, a na nim dysk twardy, raport z oględzin z pieczątką FOUND, magnetofon, skan dowodu dostawy i zdjęcie sufitu z zaciekiem z etykietą: no words in it](/blog/assets/images/photo-with-no-words-search-misses.webp)
+
+Ten artykuł jest o tym, co zamyka tę lukę: o wektorach. Czym są, jak wyszukiwanie według znaczenia działa na zwykłym procesorze, gdzie się kończy i jak model uczy się patrzeć na zdjęcie i słuchać nagrania.
+
+<Alert>
+  <AlertTitle>Co jest wymyślone, a co prawdziwe</AlertTitle>
+  <AlertDescription>
+    Firma Hollowmere Restoration, jej pracownicy, zlecenia i pliki na jej dysku są wymyślone. Modele i wszystkie przytoczone tu wyniki są prawdziwe: to odpowiedzi samego obszaru roboczego z 22 października 2026, z jednej maszyny. Ilustracje pochodzą z krótkiego filmu, który powstał razem z tym artykułem. Zdjęcia na nich są wygenerowane i nie przedstawiają żadnej prawdziwej osoby, miejsca ani produktu.
+  </AlertDescription>
+</Alert>
+
+## Czym jest wektor
+
+Wektor to lista liczb, która oddaje znaczenie czegoś. Model czyta zdanie i zapisuje te liczby.
+
+Weźmy tylko dwie liczby, a każde zdanie stanie się punktem na mapie. Zdania o tym samym znaczeniu leżą blisko siebie, nawet jeśli nie mają ani jednego wspólnego słowa: „a burst pipe” (pęknięta rura) i niemieckie *Rohrbruch* dostają prawie te same dwie liczby, a „holiday rota” (grafik urlopów) zupełnie inne.
+
+![Trzy zdania na papierowych paskach, każde z dwiema liczbami: a burst pipe −0,79 i 0,61; Rohrbruch −0,80 i 0,60; holiday rota 0,40 i 0,92](/blog/assets/images/vector-two-numbers-alike.webp)
+
+Żeby coś znaleźć, umieszczasz pytanie na tej samej mapie i patrzysz, co leży najbliżej. Bliskość mierzy się jako kąt między dwiema strzałkami wychodzącymi ze środka: im mniejszy kąt, tym bliższe znaczenie. To jest podobieństwo kosinusowe i właśnie je porównuje Classifyre.
+
+![Mapa na papierze w kratkę ze strzałkami wychodzącymi ze środka: mały limonkowy kąt między pytaniem a „water through the ceiling”, szeroki przerywany do „holiday rota”](/blog/assets/images/vector-map-angle-between-arrows.webp)
+
+Prawdziwe modele używają setek lub tysięcy liczb zamiast dwóch, ale zasada jest ta sama.
+
+## Wyszukiwanie tekstu na procesorze
+
+Najprostsza konfiguracja działa na każdym komputerze i tak właśnie Classifyre pracuje od razu po instalacji:
+
+1. Każdy plik jest odczytywany jako tekst: pliki Word, arkusze i e-maile wprost, obrazy przez program, który szuka liter (OCR), a nagrania przez transkrypcję.
+2. Tekst jest dzielony na fragmenty do 1200 znaków, a każdy kolejny zachodzi na poprzedni na 200 znaków.
+3. Mały wbudowany model zamienia każdy fragment w 384 liczby, na procesorze maszyny, na której działa Classifyre. Nic jej nie opuszcza.
+
+To działa szybko. Na tym dysku model przetworzył 716 fragmentów tekstu w 12 sekund, a jedno pytanie zajmowało od 3 do 4 tysięcznych sekundy.
+
+![Trzy fragmenty raportu trafiają do układu z etykietą a small model i wychodzą jako rzędy liczb; 716 fragmentów tekstu w 12 sekund, jedno pytanie w 3 do 4 ms](/blog/assets/images/text-search-passages-384-numbers.webp)
+
+Na pytanie „water coming through the bedroom ceiling” (woda leci przez sufit w sypialni) pierwsze są notatka głosowa nagrana na miejscu i raport z oględzin: w obu są te słowa. Dla tekstu to dobry początek.
+
+## Gdzie to się kończy
+
+### Zdjęcie
+
+Obraz staje się tekstem tylko przez program, który szuka liter, a zaciek na suficie żadnych liter nie ma. Na mapę nic nie trafia, więc żadne pytanie nigdy go nie znajdzie. Na tym dysku na trzech z pięciu zdjęć nie ma żadnego napisu: to sufit, pleśń w rogu za szafą i rura pod zlewem.
+
+![Zdjęcie sufitu, lupa z etykietą a reader looks for letters, pusta kartka z etykietą no letters i mała mapa z raportem, notatką i dowodem dostawy, ale bez zdjęcia, z pieczątką NOT ON THE MAP](/blog/assets/images/gap-photo-not-on-the-map.webp)
+
+### Język
+
+Mały model uczył się angielskiego. Na pytanie po niemiecku, „Schimmel im Schlafzimmer hinter dem Schrank” (pleśń w sypialni za szafą), na pierwszym miejscu podał niemiecką notatkę. Na drugim znalazło się zdanie z przykładowych tekstów na dysku o dwojgu ludziach śpiących na kanapie: *Ein Mann und eine Frau schlafen auf dem Sofa.* Ze słowem *Schlafzimmer* łączą je litery, a nie znaczenie. Angielskiego raportu z oględzin, który opisuje dokładnie tę pleśń, nie było w pierwszej dwunastce.
+
+![Kartka z niemieckim pytaniem i wynikami: 1. niemiecka notatka, 2. zaznaczony d-030.txt o kanapie; poniżej angielski raport o tej samej pleśni, poza pierwszą dwunastką, z pieczątką MISSED](/blog/assets/images/gap-german-question-sofa-sentence.webp)
+
+## Jak model uczy się patrzeć
+
+Pierwszą lukę zamyka model, który odczytuje obrazy. Tnie obraz na małe kwadraty, czyta je tak, jak model tekstowy czyta słowa, i zapisuje taką samą listę liczb, na tej samej mapie co tekst. Zdjęcie sufitu z zaciekiem ląduje obok zdania „woda przeszła przez sufit”.
+
+![Zdjęcie sufitu z nałożoną limonkową siatką, rzędy kwadratów z etykietą read like words, krótki wektor i mapa, na której zdjęcie ląduje obok „water through the ceiling”](/blog/assets/images/picture-cut-into-squares-same-map.webp)
+
+Uczy się tego na obrazach połączonych z podpisami: każdy obraz jest przyciągany do własnego podpisu i odpychany od wszystkich innych.
+
+![Trzy zdjęcia połączone limonkowymi nitkami z własnymi podpisami i przerywanymi liniami z pozostałymi: a stained, sagging ceiling; black mould in a corner; a leaking pipe under a sink](/blog/assets/images/pictures-pulled-to-their-captions.webp)
+
+Większy model tego rodzaju zamyka też drugą lukę. Uczył się wielu języków, więc niemieckie pytanie ląduje obok angielskiej odpowiedzi. Gdy pytanie o pleśń po niemiecku padło tylko według znaczenia, pierwsze dwa zwrócone teksty były angielskimi plikami o tej samej szafie: odczyty pomiarów („wall behind wardrobe 27.4”) i film z obchodu („this is the corner behind the wardrobe, where the mould is”). Zdania o kanapie nie było w pierwszej czterdziestce.
+
+## Dźwięk, gdy nie chodzi o słowa
+
+Z dźwiękiem jest tak samo. Nagranie zamienia się w obraz jego brzmienia, dzieli na kawałki trwające ułamek sekundy, a każdy kawałek jest czytany jak słowo. W Classifyre embeddingi nagrań powstają z klipów po dziesięć sekund, żeby dźwięk w tle czyjegoś głosu miał klip, a więc i wektor, prawie dla siebie.
+
+Ma to znaczenie, gdy nie chodzi o słowa. O drugiej w nocy sąsiadka zostawia wiadomość na telefonie w biurze: *Hello. It's flat one at 14 Alder Row. Sorry it's so late. It's started again. Just listen.* (Dzwonię z mieszkania numer jeden przy Alder Row 14. Przepraszam, że tak późno. Znowu się zaczęło. Posłuchajcie tylko.) Potem przez piętnaście sekund słychać, jak w jej przedpokoju leje się woda, a na koniec: *Somebody come round in the morning, please.* (Niech ktoś rano przyjdzie).
+
+W transkrypcji są jej słowa i nic więcej. Na zapytanie „water running” (lejąca się woda) wyszukiwanie tekstu nie pokazało jej wiadomości w pierwszej dwunastce. Woda jest tylko w dźwięku.
+
+![Jej wiadomość głosowa jako fala dźwiękowa z transkrypcją pod mową i napisem „no words” pod piętnastoma sekundami wody, zaznaczonymi na limonkowo; poniżej samo wyszukiwanie tekstu „water running”, bez jej wiadomości w pierwszej dwunastce, z pieczątką MISSED](/blog/assets/images/voicemail-water-only-in-the-sound.webp)
+
+Była też druga wiadomość, od dozorcy budynku: *Can you hear that?* (Słychać to?) na tle czujnika dymu. Ta się nie wyróżniła. Dla modelu alarm na klatce schodowej brzmi podobnie do płaczu dziecka i piania koguta, a jedno i drugie było wśród przykładowych dźwięków na dysku, więc wiadomość dozorcy wypadła daleko na liście. Charakterystyczne dźwięki da się znaleźć. Dźwięki podobne do innych w tym samym zbiorze trafiają na listę między nie.
+
+## W Classifyre
+
+To ustawienie, a nie projekt. W **Harness AI → Embedding**:
+
+1. **Model.** Po instalacji to *Inferencja lokalna* (Local inference): wbudowany model na procesorze. Do obrazów i dźwięku wybierz *Zdalny dostawca* (Remote provider) i zapisanego dostawcę AI, którego model je przyjmuje. Karta poniżej podaje, co jeszcze obsługuje model (obrazy, dźwięk).
+2. **Co otrzymuje embeddingi.** Tekst zawsze. Włącz **Obrazy** (Pictures), a także **Dźwięk** (Sound), jeśli embeddingi nagrań mają powstawać również z samego dźwięku.
+3. **Skan.** Następny skan źródła odczyta każdy obraz i każde nagranie jeszcze raz i umieści je na mapie obok tekstu.
+
+Po zmianie modelu wszystkie embeddingi powstają od nowa, a powrót do modelu, który czyta tylko tekst, usuwa to, co zapisano dla obrazów i dźwięku. Pełny opis jest w dokumentacji: [Ustawienia → Embeddingi](https://docs.classifyre.com/settings/embeddings/).
+
+![Ustawienia embeddingów obszaru roboczego z włączonymi opcjami Pictures i Sound i zaznaczonym zdaniem „the next scan reads them again”](/blog/assets/images/classifyre-embedding-pictures-switch.webp)
+
+Po skanie ten dysk miał 802 wektory, w tym 77 dla obrazów i klipów dźwiękowych. Te same pytania przed zmianą i po niej:
+
+| Pytanie | Wbudowany model tekstowy, pierwsze wyniki | Model, który odczytuje obrazy i dźwięk, pierwsze wyniki |
+| --- | --- | --- |
+| water coming through the bedroom ceiling | notatka głosowa, raport | **zdjęcie sufitu**, notatka głosowa, raport |
+| black mould in the corner of a room | raport z oględzin | **zdjęcie rogu pokoju** |
+| a leaking pipe under a kitchen sink | notatka o wycieku z bojlera | **zdjęcie rury** |
+| Schimmel im Schlafzimmer hinter dem Schrank | niemiecka notatka, potem kanapa | **zdjęcie rogu pokoju**, niemiecka notatka, raport |
+| Wasserschaden an der Decke im Schlafzimmer | niemiecka notatka | **zdjęcie sufitu**, niemiecki raport |
+| water running | dwa zdania z tymi słowami, wiadomość sąsiadki poza pierwszą dwunastką | te same dwa zdania, potem **wiadomość sąsiadki** (pierwsza, gdy liczy się tylko znaczenie) |
+
+Na żadnym z trzech zdjęć nie ma ani jednego słowa, a w wiadomości sąsiadki nie pada żadne ze słów, po których została znaleziona.
+
+![Lista zasobów po pytaniu o sufit w sypialni: na pierwszym miejscu zdjęcie sufitu, oznaczone the photograph, first, no words in it](/blog/assets/images/classifyre-search-ceiling-photo-first.webp)
+
+![Lista zasobów po niemieckim pytaniu o pleśń: najpierw zdjęcie rogu za szafą, potem niemiecka notatka i raport](/blog/assets/images/classifyre-search-german-corner-photo-first.webp)
+
+![Lista zasobów po pytaniu „water running”: najpierw dwa przykładowe zdania z tymi słowami, oznaczone sentences with the words, potem wiadomość głosowa, oznaczona no words matched, found by its sound](/blog/assets/images/classifyre-search-water-voicemail-by-its-sound.webp)
+
+To zrzuty ekranu z działającego obszaru roboczego. Limonkowe ramki i etykiety dodaliśmy sami, podobnie jak czarne pola na dwóch wierszach z nazwą modelu dostawcy: ważne jest to, co taki model robi, a nie który to model.
+
+## Czego wektor nie zrobi
+
+- **Mówi, że dwie rzeczy są podobne, ale nie dlaczego.** Zdjęcie blisko twojego pytania to trop, a nie odpowiedź.
+- **Jest nieprecyzyjny przy konkretach**, takich jak numer zlecenia czy nazwisko. Na zapytanie „HR-2242” tylko według znaczenia dysk zwrócił trzy niezwiązane obrazy i wiadomość głosową, a dopiero po nich notatkę do zlecenia HR-2242. Z nazwiskiem było tak samo. Dlatego pole wyszukiwania w Classifyre układa wyniki jednocześnie według znaczenia, słów we fragmentach i nazw plików, a potem scala te trzy listy.
+
+| „HR-2242” | Pierwszy wynik | Miejsce notatki do zlecenia |
+| --- | --- | --- |
+| Tylko znaczenie | niezwiązany obraz | 5. |
+| Pole wyszukiwania (znaczenie i słowa) | notatka do zlecenia | 1. |
+
+![Kartka z zapytaniem HR-2242 i dwa arkusze wyników: tylko według znaczenia najpierw obrazy i wiadomość głosowa, a notatka do zlecenia piąta; w polu wyszukiwania notatka do zlecenia pierwsza](/blog/assets/images/vector-vague-about-job-number.webp)
+
+- **Zdalny model widzi to, z czego tworzy embeddingi.** Gdy korzystasz z modelu dostawcy, trafiają do niego teksty, a po włączeniu także obrazy i nagrania. Przy wbudowanym modelu wszystko zostaje na maszynie.
+
+## Prosta zasada
+
+Zacznij od tekstu, na własnym procesorze. Dodaj model, który odczytuje obrazy i dźwięk, gdy właśnie w nich są twoje odpowiedzi. A pierwsze wyniki sprawdź na własne oczy, na pytaniach, na które znasz odpowiedź.
+
+Jak to skonfigurować: [docs.classifyre.com/settings/embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/search-by-meaning"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

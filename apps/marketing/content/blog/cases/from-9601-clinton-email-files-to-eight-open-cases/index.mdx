@@ -78,7 +78,7 @@ social:
 
 
 
-Early on Day One, Classifyre opened its first inquiry into the
+Early on Day One, Classifyre set up its first watch on the
 Clinton email corpus. It was not about classification markings, diplomatic
 cables, or legal privilege. It was about email addresses.
 
@@ -91,16 +91,16 @@ hypotheses, and added the first names and aliases to a working glossary.
 That was the beginning of our first investigation of real public data with
 Classifyre. Over the next three days, the same AI harness wrote and tested
 detectors, retired ideas that produced nothing, separated release stamps from
-substantive markings, opened seven standing inquiries, and assembled eight
+substantive markings, set up seven standing watches, and assembled eight
 cases for review.
 
-The resulting workspace, with the detectors, inquiries, cases, hypotheses,
+The resulting workspace, with the detectors, watches, cases, hypotheses,
 discussion threads, and timelines described below, is available on request:
 write to [contact@classifyre.com](mailto:contact@classifyre.com).
 
 > **The short answer:** Classifyre autonomously scanned 9,601 public Hillary
 > Clinton email files, tested 20 detector ideas, kept 14, retired six, built
-> seven monitoring inquiries, and opened eight evidence-backed cases. The AI
+> seven monitoring watches, and opened eight evidence-backed cases. The AI
 > did the investigative organisation itself; people still verify terminology
 > and decide what the evidence ultimately means.
 
@@ -109,7 +109,7 @@ corpus, and a detector match is not proof of wrongdoing. The open cases are
 questions with evidence attached, not conclusions with question marks added
 afterward.
 
-![Classifyre namespace overview for the Hillary Clinton email investigation, showing the hillary-clinton-emails case with 9,601 ingested email assets, seven active inquiries, and eight open cases](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+![Classifyre namespace overview for the Hillary Clinton email investigation, showing the hillary-clinton-emails case with 9,601 ingested email assets, seven active watches, and eight open cases](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
 
 
 
@@ -179,7 +179,7 @@ agents with different jobs and different mutation rights:
 
 | Agent | Its job in this investigation |
 | --- | --- |
-| Inquiry | Find coherent, watchable groups of findings and create saved monitors. |
+| Watch | Find coherent, watchable groups of findings and create saved monitors. |
 | Case | Turn monitored findings into cases, attach evidence, and maintain hypotheses and notes. |
 | Config | Adjust source and correlation settings when noise or missing coverage became visible. |
 | Detector author | Propose one missing class at a time, test it, create it, wire it to the source, and check the real scan result. |
@@ -200,7 +200,7 @@ AI harness activity log:
 | Run type | Runs |
 | --- | ---: |
 | Duplicate and fingerprint maintenance | 476 |
-| Inquiry review | 65 |
+| Watch review | 65 |
 | Source and correlation configuration | 61 |
 | Case work | 51 |
 | Escalation review | 45 |
@@ -213,7 +213,7 @@ detector lessons, entity maps, and decision precedents such as “do not open a
 blanket inquiry over noisy PERSON findings” and “do not alert this case again
 unless its severity rises.”
 
-The investigation work itself is attributable in the API: the seven inquiries
+The investigation work itself is attributable in the API: the seven watches
 and eight cases were created by `ai-autopilot`, detector creation and source
 changes appear as agent decisions, and case evidence has the same audit trail.
 Humans were not removed from responsibility. The glossary entries were
@@ -231,25 +231,25 @@ That distinction is visible in the sequence of events:
 
 | When | What the AI did |
 | --- | --- |
-| Day One, morning | Created the first inquiry after identifying email addresses as the cleanest useful signal in noisy PII output. |
+| Day One, morning | Created the first watch after identifying email addresses as the cleanest useful signal in noisy PII output. |
 | Day One, morning | Opened the personal-versus-official email case, selected evidence, and drafted two hypotheses. |
 | Day One, late morning | Began the first custom-detector probe, recovered from two invalid tool inputs, passed positive and counter-example tests, and sent the detector to the source. |
-| Day One, afternoon into evening | Added handling, network, cable, and legal-privilege inquiries as their detector results became reviewable. |
-| Day Two, just after midnight | Opened the high-severity Top Secret case, then noticed that the related inquiry did not actually include `regex:top_secret`. |
-| Day Two, early hours | Widened the existing handling inquiry instead of creating a duplicate monitor. |
+| Day One, afternoon into evening | Added handling, network, cable, and legal-privilege watches as their detector results became reviewable. |
+| Day Two, just after midnight | Opened the high-priority Top Secret case, then noticed that the related watch did not actually include `regex:top_secret`. |
+| Day Two, early hours | Widened the existing handling watch instead of creating a duplicate monitor. |
 | Day Two, early hours | Revisited the Top Secret case after a re-sweep, explained two new findings, attached them, and recorded that 427 other high-ranked items were PII noise. |
-| Day Two into Three | Opened the FOIA and Foundation cases, linked new evidence, and identified FOIA release controls as a coherent group that still lacked an inquiry. |
+| Day Two into Three | Opened the FOIA and Foundation cases, linked new evidence, and identified FOIA release controls as a coherent group that still lacked a watch. |
 | Day Four | Rechecked open themes at full-corpus coverage and retained unresolved hypotheses rather than forcing closure. |
 
 This is what the automation brought in practice: persistence. A detector author
-could create a new signal; the inquiry agent could notice it; the case agent
+could create a new signal; the watch agent could notice it; the case agent
 could attach selected evidence and state a hypothesis; and a later run could
 challenge, expand, or reject the earlier work. Every step left a timeline entry
 that an investigator can inspect.
 
-The whole run was cheap. Every agent: detector author, inquiry agent, case
+The whole run was cheap. Every agent: detector author, watch agent, case
 agent, ran on DeepSeek V4 Flash, and the four-day investigation across
-9,601 assets, 20 detectors, seven inquiries, and eight cases cost **$4.91**
+9,601 assets, 20 detectors, seven watches, and eight cases cost **$4.91**
 in total model spend. The harness usage graph
 breaks it down run by run.
 
@@ -259,9 +259,9 @@ breaks it down run by run.
 
 ## The first useful question was not the dramatic one
 
-The inquiry agent’s first saved monitor watched email addresses. Its rationale
+The watch agent’s first saved monitor watched email addresses. Its rationale
 was plain: these were readable, high-confidence values with cross-document
-recurrence, and no inquiry covered them.
+recurrence, and no watch covered them.
 
 The case agent then opened **Personal email accounts in official State
 Department correspondence**. Today it is the only case marked `IN_PROGRESS`;
@@ -402,14 +402,14 @@ as one “classification code” would destroy the structure needed for the FOIA
 case.
 
 
-## Seven inquiries: what the system keeps watching
+## Seven watches: what the system keeps watching
 
-An inquiry is a saved monitor, not a case. It answers: “Which new findings
-belong to this question?” The seven active inquiries currently contain the
+A watch is a saved monitor, not a case. It answers: “Which new findings
+belong to this question?” The seven active watches currently contain the
 following match rows, and are listed in the workspace's
-inquiries tab:
+watches tab:
 
-| Inquiry | Current matches | What it watches |
+| Watch | Current matches | What it watches |
 | --- | ---: | --- |
 | State Department correspondents’ email addresses | 16,517 | Built-in EMAIL_ADDRESS findings in the source |
 | Classified handling marks | 1,540 | Handling, Top Secret, and classification-reason detectors, excluding the ubiquitous UNCLASSIFIED stamp |
@@ -421,18 +421,18 @@ inquiries tab:
 
 The monitor sizes should not be compared as if they were vote totals. One
 email can contain several addresses. A release code can recur in repeated
-material. A four-match inquiry can be more important than one with thousands.
-The inquiry is useful because it preserves a narrow rule and supplies new
+material. A four-match watch can be more important than one with thousands.
+The watch is useful because it preserves a narrow rule and supplies new
 material to the linked case.
 
-The inquiry agent also changed its mind when necessary. The Top Secret case
+The watch agent also changed its mind when necessary. The Top Secret case
 initially exposed a monitoring gap: its `regex:top_secret` findings were not in
-the handling inquiry’s finding-type filter. A later update widened the existing
-inquiry rather than create another monitor for the same classification theme.
-The current inquiry also includes classification reason codes.
+the handling watch’s finding-type filter. A later update widened the existing
+watch rather than create another monitor for the same classification theme.
+The current watch also includes classification reason codes.
 
-This is a useful difference between search and an inquiry. A search gives an
-answer for one moment. These inquiries preserve the source, detector keys,
+This is a useful difference between search and a watch. A search gives an
+answer for one moment. These watches preserve the source, detector keys,
 finding types, and exclusions that define each question. When the source scan
 advanced, the agent did not have to rediscover the question; it checked the new
 matches against the same rule. All seven were created by `ai-autopilot`, and
@@ -441,12 +441,12 @@ each is linked to the case or cases that explain why the monitor exists.
 
 ## Eight cases: the questions left open
 
-Cases are narrower and more demanding than inquiries. They hold selected
+Cases are narrower and more demanding than watches. They hold selected
 evidence, attached findings, hypotheses, notes, and links back to their
 monitors. The harness opened all eight current cases, which are listed in
 the workspace's case list.
 
-| Case | Status | Severity | Evidence assets / attached findings |
+| Case | Status | Priority | Evidence assets / attached findings |
 | --- | --- | --- | ---: |
 | Personal email accounts in official State Department correspondence | In progress | High | 17 / 19 |
 | Classified handling marks | Open | Medium | 8 / 9 |
@@ -463,7 +463,7 @@ The case list is not just eight titles generated from detector names. At this
 snapshot, the case files contain 16 AI-created threads, 41 thread entries, and
 158 timeline events. Hypothesis threads preserve the claim being tested and
 its current status. Discussion threads hold re-sweep notes, monitoring gaps,
-noise decisions, and follow-up work. Timelines show when evidence, inquiry
+noise decisions, and follow-up work. Timelines show when evidence, watch
 links, notes, and supporting relationships changed.
 
 | Case | Hypotheses at this snapshot | Threads / entries | Timeline events |
@@ -495,7 +495,7 @@ second hypothesis remains proposed: the markings may be residual stamps on
 forwarded or quoted material rather than classifications applied to the email
 itself.
 
-The separate **Top Secret handling marks** case is `HIGH` severity because its
+The separate **Top Secret handling marks** case is `HIGH` priority because its
 attached findings are `CRITICAL`. One `Top Secret` finding had an importance
 score of 0.97 and readable context. Several others belonged to a duplicate
 group, which may mean the same stamp was repeated across assets. The case’s
@@ -549,20 +549,20 @@ answer that asset-level overlap question.
 The harness also found a larger, still underused structure: document controls
 such as `Doc No. C057xxxxx`, FOIA case numbers, and `RELEASE IN FULL` or
 `RELEASE IN PART`. The dedicated release-control detector now has 27,655
-finding rows, but none of the seven active inquiries watches that detector
+finding rows, but none of the seven active watches watches that detector
 directly. The memory store flags it as the largest coherent unwatched group.
 Pairing document control numbers with B1/B5/B6 codes could turn a loose set of
 redaction markers into a document-by-document release map.
 
 That is both a surprising result and an honest gap. The system found the
 indexing material, but the current investigation has not yet converted it into
-a standing inquiry and completed overlap analysis.
+a standing watch and completed overlap analysis.
 
 ![FOIA exemption redaction codes B1, B5, and B6 attached as evidence in the Clinton email corpus, alongside the foia_release_control_numbers detector and a Doc No. release-control finding](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
 
 ### Foundation references
 
-The Foundation inquiry contains 24 current matches. The case has two selected
+The Foundation watch contains 24 current matches. The case has two selected
 evidence assets and two attached findings: `WJC FOUNDATION` and
 `Clinton Global initiative`. Its supported hypothesis is deliberately modest:
 Foundation and CGI references appear across official correspondence in the
@@ -597,7 +597,7 @@ The value was not that the model could search email text. A person with regular
 expressions can do that. The useful contribution was turning thousands of files
 and hundreds of thousands of raw findings into maintained investigative state:
 
-- **It made a review queue.** Seven inquiries keep the important questions
+- **It made a review queue.** Seven watches keep the important questions
   current, while eight cases separate evidence that needs judgment from the
   much larger pool of matches.
 - **It kept competing explanations alive.** “The mark exists” and “the mark may
@@ -610,11 +610,11 @@ and hundreds of thousands of raw findings into maintained investigative state:
   errors, and boilerplate exclusions were recorded, so the next cycle did not
   repeatedly make the same proposal.
 - **It found operational gaps.** The agent noticed that Top Secret findings
-  were missing from an apparently relevant inquiry and repaired the filter. It
+  were missing from an apparently relevant watch and repaired the filter. It
   later identified FOIA document controls as a large coherent group that no
-  inquiry was watching.
+  watch was following.
 - **It produced an audit trail.** Case timelines show evidence additions,
-  hypothesis links, inquiry changes, and agent notes. A reviewer can reconstruct
+  hypothesis links, watch changes, and agent notes. A reviewer can reconstruct
   the path to a claim instead of trusting a polished final paragraph.
 
 That is the marketing claim this example can honestly support: Classifyre did
@@ -647,7 +647,7 @@ The article would be misleading without this list.
 The investigation now has a concrete queue rather than a vague promise to
 “analyse the emails.”
 
-First, create or extend an inquiry for FOIA release control numbers, then join
+First, create or extend a watch for FOIA release control numbers, then join
 document numbers to the exemption-code case. Second, perform the asset-level
 overlap checks already named in the FOIA hypotheses: B1 against classified
 marking cases, B5 against the privilege case. Third, review the repeated Top
@@ -667,9 +667,9 @@ files.
 
 ## Questions about this AI investigation
 
-### Did AI create the Clinton email inquiries and cases on its own?
+### Did AI create the Clinton email watches and cases on its own?
 
-Yes. The namespace API attributes all seven inquiries, all eight cases, and all
+Yes. The namespace API attributes all seven watches, all eight cases, and all
 16 case threads to `ai-autopilot`. The agents chose uncovered themes, created
 or refined detectors, attached evidence, drafted hypotheses, and revisited the
 work after later scans. Operators verified glossary entries and retain
@@ -683,16 +683,16 @@ FOIA exemption codes, email-address relationships, and extensive FOIA release
 metadata. These are detector results and investigative leads, not findings of
 wrongdoing.
 
-### Why use inquiries and cases instead of an AI summary?
+### Why use watches and cases instead of an AI summary?
 
-An inquiry is a durable rule that watches for new matching evidence. A case
+A watch is a durable rule that watches for new matching evidence. A case
 selects relevant evidence, states testable hypotheses, keeps discussion
 threads, and records every change on a timeline. That structure can be checked,
 updated, or challenged after the model run ends.
 
 ### Where can I inspect the investigation?
 
-The workspace, with its detectors, inquiries, cases, hypotheses, threads, and
+The workspace, with its detectors, watches, cases, hypotheses, threads, and
 timelines, is available on request: write to
 [contact@classifyre.com](mailto:contact@classifyre.com).
 

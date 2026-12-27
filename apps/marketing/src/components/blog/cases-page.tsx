@@ -101,7 +101,7 @@ export function CasesPage({
             label={words.topics}
             items={[
               { id: ALL, name: words.all },
-              ...SHOWCASE_CATEGORIES.map(({ id }) => ({
+              ...SHOWCASE_CATEGORIES.map((id) => ({
                 id: id as string,
                 name: getCategoryLabel(id, locale),
               })),

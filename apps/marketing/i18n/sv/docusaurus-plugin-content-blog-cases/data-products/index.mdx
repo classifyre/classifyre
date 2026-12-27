@@ -1,0 +1,267 @@
+---
+slug: /data-products
+title: "Dataprodukter hos en detaljhandlare: ägare, versioner och godkännanden på en SQL-adress"
+description: "Så tillhandahåller en friluftskedja 20 dataprodukter över PostgreSQL, Iceberg, objektlagring och dbt-marts: ägarnas godkännande med slutdatum, inkompatibla versioner sida vid sida, produkter som stängs när något går sönder, Metabase via SQL och AI-agenter via MCP."
+date: 2026-12-21T10:00:00.000Z
+tags:
+  - dataprodukter
+  - dbt
+  - odps
+  - metabase
+  - mcp
+  - livedemo
+image: /blog/assets/showcase/covers/data-products-sv.webp
+keywords:
+  - dataprodukter exempel
+  - versionshantering av dataprodukter
+  - dataägarens godkännande dataprodukt
+  - dbt dataprodukter data governance
+  - ODPS ODCS export import
+  - Metabase dataprodukter SQL
+  - MCP dataprodukter AI-agent
+authors:
+  - classifyre
+showcaseSlug: data-products
+showcaseLive: true
+showcaseOrder: 12
+showcaseCategories:
+  - Data Products
+showcaseQuestion: "Vad behöver en dataprodukt innan ett team kan lita på den?"
+showcaseAudience: "Dataplattformsteam, analytics engineers, dataägare, BI"
+showcaseSystems:
+  - PostgreSQL
+  - Iceberg
+  - Parquet
+  - dbt
+showcaseAngle: "En adress per dataprodukt, med ägare, version och kontrakt."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/data-products-sv.webp"
+  eyebrow="Livedemo · Dataprodukter"
+  title="Dataprodukter hos en detaljhandlare: ägare, versioner och godkännanden på en SQL-adress"
+  description="Tjugo dataprodukter över en butiksdatabas, en supportdesk, betalningar i Iceberg, webbhändelser i objektlagring och dbt-marts. Var och en har en ägare, en version, godkännande från dem vars data den använder och en hälsostatus som stänger den när något går sönder."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Dataprodukter hos en detaljhandlare: ägare, versioner och godkännanden på en SQL-adress"
+  description="Så tillhandahåller en friluftskedja 20 dataprodukter över PostgreSQL, Iceberg, objektlagring och dbt-marts: ägarnas godkännande med slutdatum, inkompatibla versioner sida vid sida, produkter som stängs när något går sönder, Metabase via SQL och AI-agenter via MCP."
+  path="/sv/blog/cases/data-products"
+  datePublished="2026-12-21T10:00:00.000Z"
+  dateModified="2026-12-21T10:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/data-products"
+  liveCaseName="Data Products"
+  about={[
+    "Dataprodukter",
+    "Versionshantering av dataprodukter",
+    "Dataägarens godkännande",
+    "dbt-marts som dataprodukter",
+    "Open Data Product Standard (ODPS)",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Metabase",
+      url: "https://www.metabase.com/",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "dbt",
+      url: "https://www.getdbt.com/",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/data-products"
+  caseName="Data Products"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Dataprodukter hos en detaljhandlare: ägare, versioner och godkännanden på en SQL-adress"
+  path="/sv/blog/cases/data-products/"
+  tags={["dataprodukter", "dbt", "odps", "metabase", "mcp"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="data-products"
+  angle="En adress per dataprodukt, med ägare, version och kontrakt."
+  question="Vad behöver en dataprodukt innan ett team kan lita på den?"
+  speaksTo="Dataplattformsteam, analytics engineers, dataägare, BI"
+  systems={[
+    "Webbutik (PostgreSQL) med staging och marts i dbt",
+    "Supportdesk (PostgreSQL)",
+    "Betalningar och varuförsörjning (Iceberg)",
+    "Webbsessioner och annonskostnader (Parquet och CSV på S3)",
+  ]}
+  people={[
+    "Felix Auer (handelsanalys)",
+    "Clara Hofer (Revenue Operations, Customer 360)",
+    "Jakob Lindner (dataplattformen, kör dbt)",
+    "Karin Schubert (ägare till butiksdata)",
+    "Miriam Adler (dataskydd)",
+    "Markus Ebner (koncerncontrolling)",
+    "Ana Petrović (BI, Metabase)",
+    "Vera Holzer (ledningsstaben)",
+  ]}
+  proves="En dataprodukt är mer än en vy. Den har en ägare, godkännande från alla vars data den använder, versioner som inte förstör andras översikter, en certifiering som blir vilande när kontrollerna inte uppfylls och en SQL-adress för BI-verktyg och AI-agenter, alltid med källans maskeringar på."
+  quickLinks={[
+    { label: "Alla 20 dataprodukter", path: "/data-products/data-products" },
+    { label: "Anslutna källor", path: "/data-products/sources" },
+    { label: "Kör frågor", path: "/data-products/query" },
+    { label: "Ordlista för dataprodukter", path: "/data-products/glossary" },
+  ]}
+/>
+
+## Utgångsläget
+
+En detaljhandlare med nio butiker i fyra länder och en webbutik har de system man kan vänta sig: en orderdatabas, en supportdesk, betalningar i ett lakehouse, webbhändelser i objektlagring och ett dbt-projekt som varje natt bygger ekonomiteamets marts. Alla behöver siffror därifrån. Analytikerna kopierar SQL ur varandras översikter, styrelsens underlag sätts ihop för hand, och när dbt döper om en kolumn visar tre rapporter nollor innan någon märker det.
+
+De flesta team kommer fram till svaret ”dataprodukter”: en namngiven tabell med en ägare och ett löfte. Det svåra är allt runt omkring namnet. Vem gick med på att Revenue Operations får bygga på webbutikens kundtabell? Vad händer med en översikt i Metabase när en produkt tar bort en kolumn? Vem märker att en certifierad siffra bygger på en kontroll som inte uppfylls? Och vad får en AI-assistent läsa?
+
+I den här typiska miljön svarar **Bergfeld Outdoor** på frågorna med tjugo dataprodukter, från en produktkatalog med en enda tabell till ett KPI-underlag för styrelsen som bygger på produkter i tre led. Systemen, dbt-projektet, Metabase och AI-agenterna är riktiga. Företaget och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/data-products](https://showcase.classifyre.com/data-products), utan att logga in. För att se vem som har begärt åtkomst och för att ställa frågor krävs ett konto. Produkterna går från enkla till komplexa:
+
+- **En tabell, en port.** *Product Catalog*, *Store Directory* och *Daily Store Sales* kommer från teamet som driver butikssystemet, så inget godkännande behövs. Daily Store Sales är certifierad, och porten visar bara de brittiska raderna för försäljning Storbritannien.
+- **Godkännanden.** *Customer 360* byggs av Revenue Operations på butikens kunder och ordrar. Ägarens agent, Consent Reviewer, godkände den i 180 dagar med en kommentar. Dataskyddsteamet sade nej till en kontaktlista för nyhetsbrev som byggde på samma tabell, och skälet finns sparat.
+- **Byggda på annat håll.** dbt-marts publiceras som externa produkter. Lineage avgör hur långt de går att lita på. *Daily Revenue (dbt)* är en materialiserad vy vars kolumner går att spåra, så den är certifierad. *Store Scorecard* är en vanlig tabell med okänd lineage, så den kan rekommenderas men aldrig certifieras.
+- **Versioner.** Customer 360 är på v1.1.0. I v2.0.0 är namn och telefonnummer borta, och den körs parallellt på sin egen fasta adress. v1.0.0 är avvecklad. *Regional Revenue* gick över till EUR i den inkompatibla versionen 2.0.0, och certifieringen gick tillbaka till granskning.
+- **Hälsa.** *Inventory Health* är certifierad, tills lagrets saldokontroll inte uppfylls. Då får produkten statusen Nedsatt (Degraded) och certifieringen blir vilande, med orsaken angiven på sidan. Betalningarnas ägare spärrade *Refund Monitor* under en incident.
+- **Livscykel.** *Weekly Sales (legacy)* är utfasad med ett slutdatum och en ersättare, *Black Friday 2026* är avvecklad och *Loyalty Segments* har flyttats till ett annat team.
+- **Förslag, åtkomst och standarder.** En analytiker utan åtkomst till tabellerna föreslog *Churn Risk Signals* genom att rita upp den, och ett annat team tog sig an *Returns by Reason*. Kundtjänst begärde åtkomst till Customer 360 och fick den i 180 dagar, medan logistikpartnern fick nej. *Supplier On-Time Delivery* importerades från en ODPS-fil i Git.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/data-products-storefront.webp"
+  alt="Listan över dataprodukter i Bergfelds arbetsyta: Customer 360, Daily Revenue (dbt), Regional Revenue och Daily Store Sales med läsningar, hälsa och certifieringsmärken"
+  caption="Tjugo dataprodukter med läsningar under 30 dagar, hälsa, certifiering och var de byggs. Fyra behöver uppmärksamhet: två är nedsatta, en är spärrad och en är inte tillgänglig."
+  livePath="/data-products/data-products"
+/>
+
+## Under huven: en adress, versioner sida vid sida
+
+Varje produkt läses på `products.<slug>.<port>`, från frågesidan, ett BI-verktyg, psql eller en AI-agent. Så här ser det ut i Anas anslutning från Metabase, begränsad till sex produkter, via PostgreSQL-protokollet:
+
+```sql
+SELECT customer_id, full_name, email, phone, segment, net_revenue
+FROM products.customer_360.main
+LIMIT 3;
+
+ customer_id | full_name |      email       | phone |    segment    | net_revenue
+-------------+-----------+------------------+-------+---------------+-------------
+ CU-100156   | ****      | e2b74a0910e26c76 | ****  | Gift buyer    |      850.30
+ CU-100055   | ****      | 84da72bd16d8bb69 | ****  | Weekend hiker |     3827.50
+ CU-100517   | ****      | d0d53f46937ae609 | ****  | Outdoor pro   |     5312.75
+```
+
+Maskeringarna är butikstabellens egna: en produkt kan aldrig visa en kolumn mer öppet än tabellen den läser. Kundens födelsedatum är spärrat i den tabellen, så ingen produkt kan hämta det eller filtrera på det. Bara tabellens ägare och data steward ser kolumnen, överstruken, när de bygger på tabellen.
+
+En fast version har sin egen adress. En översikt som läser `products.customer_360.main_v2_0_0` fortsätter att fungera medan huvudversionen ändras. Fliken Versioner (Versions) visar vilka som skulle drabbas innan en inkompatibel ändring görs: Executive KPI Pack, som bygger på produkten, Anas anslutning från Metabase och läsningarna via MCP.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/data-products-versions.webp"
+  alt="Fliken Versioner för Customer 360: v2.0.0 är tillgänglig, v1.1.0 är huvudversion och v1.0.0 är avvecklad, med läsningar per version och en lista över vem som använder den: produkter, SQL-anslutningar och MCP-läsare"
+  caption="Tre versioner av Customer 360 och vilka som läser dem: produkten som bygger på den, en anslutning från Metabase och en AI-assistent. En inkompatibel version körs parallellt med huvudversionen på sin egen adress."
+  livePath="/data-products/data-products"
+/>
+
+## Användning: Metabase och en AI-agent
+
+**Metabase** ansluter till produkterna som till vilken PostgreSQL-databas som helst, med en personlig anslutning som upphör efter 90 dagar. Både frågebyggaren och egen SQL fungerar mot produktadresserna: intäkter per land ur Daily Store Sales, kundsegment ur Customer 360, v2 bredvid den fasta v1 av Regional Revenue och en join av två portar i Marketing Attribution. En rå tabell, eller en produkt som anslutningen inte omfattar, finns helt enkelt inte.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/data-products-metabase.webp"
+  alt="Översikten Bergfeld – Data Products i Metabase med nettointäkter per land, ordrar per månad, kundsegment och regionala intäkter, allt läst ur dataprodukter i Classifyre"
+  caption="Ett BI-verktyg med öppen källkod på styrda dataprodukter. Varje diagram läser en produktadress, och produktens maskeringar, versioner och godkännanden gäller."
+/>
+
+**En AI-agent** får samma verktyg för dataprodukter via MCP, med en persons rättigheter. En modell med öppna vikter fick frågan vilken produkt som passar för en veckoöversikt per kategori. Den kontrollerade själv produkten och svarade att *Weekly Category Sales (dbt)* inte är tillgänglig eftersom dbt har döpt om `units_sold`, och föreslog Daily Store Sales i stället. När den ombads ta fram intäkter per kundsegment nekades den åtkomst till KPI-underlaget som bara är till för styrelsen, sade det rakt ut och använde Customer 360.
+
+<WorkspaceCallout
+  eyebrow="Stängt när något är fel"
+  title="En trasig produkt slutar svara i stället för att svara fel"
+  pose="crossed"
+  poseAlt="Mr. Fyre står på sig om en produkt som har slutat svara"
+>
+
+När nästa dbt-release döpte om en kolumn upptäckte nattens skanning det, och *Weekly Category Sales* fick statusen Inte tillgänglig (Unavailable). En läsning ger ett fel som namnger kolumnen som saknas, inte en tabell full av null-värden. När lagrets saldokontroll inte uppfylldes gick Inventory Health fortfarande att läsa men förlorade sin certifiering, och alla läsare ser varför.
+
+</WorkspaceCallout>
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/data-products-health.webp"
+  alt="Produktsidan för Inventory Health: aktiv, certifierad men vilande, nedsatt, med orsaken att regeln No negative stock inte uppfylls för supply_chain.dp_supply.stock_levels"
+  caption="Inventory Health efter att saldokontrollen inte uppfylldes: nedsatt, med vilande certifiering och regeln uppströms som orsakade det."
+  livePath="/data-products/data-products"
+/>
+
+## Var gränserna går
+
+- **Classifyre kör inte dina pipelines.** dbt, Spark eller Databricks bygger tabellerna. Classifyre delar dem, kontrollerar dem efter varje skanning och stänger en port vars tabell inte längre stämmer med kontraktet.
+- **Lineage avgör certifieringen.** dbt-modeller som byggs som vyer eller materialiserade vyer får lineage på kolumnnivå i PostgreSQL. En modell som byggs som vanlig tabell har okänd lineage och kan rekommenderas men inte certifieras.
+- **SQL live har gränser.** Läsningarna går mot källorna under arbetsytans gränser för frågor (som standard 10 000 rader, 32 MB och 120 sekunder per fråga). Det är inget sätt att exportera stora mängder data.
+- **Agenter föreslår, människor äger.** Agenterna för godkännande och triage använder en modell som du ställer in i arbetsytan. Deras beslut sparas med en kommentar, och en ägare kan ändra dem.
+
+## Läs mer
+
+- [Dataprodukter i Classifyre](/sv/data-products/)
+- [Dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)
+- [Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen](/sv/blog/cases/zero-copy-data-sharing/)
+- [MCP-åtkomst för varje team](/sv/blog/cases/mcp-for-every-team/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Vad är skillnaden mellan en dataprodukt och en vy?",
+      answer: "En vy är SQL. En dataprodukt har dessutom en ägare, godkännande från ägarna till alla tabeller den läser, versioner med egna adresser, en hälsostatus som stänger den när något den bygger på går sönder, en certifiering som blir vilande när kontrollerna inte uppfylls och en logg över vem som läser den via SQL, BI-verktyg och MCP."
+    },
+    {
+      question: "Kan dbt-modeller bli dataprodukter?",
+      answer: "Ja. Välj tabellen som dbt bygger och de kolumner som läsarna ska få. Classifyre kontrollerar den efter varje skanning och stänger porten när dbt ändrar den. Modeller som byggs som vyer eller materialiserade vyer i PostgreSQL får lineage på kolumnnivå, så att maskeringarna följer med data och produkten kan certifieras."
+    },
+    {
+      question: "Vilka BI-verktyg kan läsa dataprodukter?",
+      answer: "Alla verktyg som talar PostgreSQL: Metabase, Power BI, Excel, Tableau, psql. Var och en får en personlig, tidsbegränsad anslutning som kan begränsas till några få produkter. I den här arbetsytan fungerar både frågebyggaren och egen SQL i Metabase mot produktadresserna."
+    },
+    {
+      question: "Kan jag flytta en produktdefinition mellan installationer eller till Git?",
+      answer: "Ja. Varje produkt exporteras som en fil enligt Open Data Product Standard (ODPS v1.1.0) med ett kontrakt enligt Open Data Contract Standard (ODCS v3.2.0) per port, kontrollerat mot de officiella schemana. En ODPS-fil går också att importera, med en testkörning först."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="data-products"
+  workspaceTitle="Data Products"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/data-products/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

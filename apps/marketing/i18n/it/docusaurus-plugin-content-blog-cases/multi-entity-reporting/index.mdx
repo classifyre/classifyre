@@ -1,0 +1,247 @@
+---
+slug: /multi-entity-reporting
+title: "Reporting dei ricavi di gruppo: un solo dato consolidato da cinque sistemi in tre paesi"
+description: "Come il controllo di gestione di gruppo costruisce un unico report consolidato di ricavi e margini su due database PostgreSQL, file Parquet, Iceberg e un’API REST, senza spostare i dati, mentre il controller di ogni paese vede solo la propria società."
+date: 2026-12-16T10:50:00.000Z
+tags:
+  - multi-societa
+  - sql-federato
+  - row-level-security
+  - finanza
+  - connettore-python
+  - demo-live
+image: /blog/assets/showcase/covers/multi-entity-reporting-it.webp
+keywords:
+  - reporting ricavi di gruppo SQL federato
+  - reporting consolidato multi-società
+  - row-level security per paese SQL
+  - join PostgreSQL Parquet Iceberg API REST
+  - connettore Python personalizzato ERP
+  - controllo di gestione di gruppo CFO
+authors:
+  - classifyre
+showcaseSlug: multi-entity-reporting
+showcaseLive: true
+showcaseOrder: 3
+showcaseCategories:
+  - Reporting & Sharing
+  - DACH & EU Compliance
+showcaseQuestion: "Un solo dato sui ricavi da cinque sistemi in tre paesi"
+showcaseAudience: "CFO, controllo di gestione di gruppo"
+showcaseSystems:
+  - 2× PostgreSQL
+  - Parquet
+  - Iceberg
+  - API REST
+showcaseAngle: "Un solo dato di gruppo. Ogni controller vede il proprio paese."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/multi-entity-reporting-it.webp"
+  eyebrow="Demo live · Reporting e condivisione"
+  title="Reporting dei ricavi di gruppo: un solo dato consolidato da cinque sistemi in tre paesi"
+  description="SQL federato su un ERP austriaco, un portale tedesco, un archivio Parquet britannico, un registro fedeltà in Iceberg e l’API REST di una filiale, con filtri di riga per società: il controller di ogni paese vede solo il proprio."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Reporting dei ricavi di gruppo: un solo dato consolidato da cinque sistemi in tre paesi"
+  description="Come il controllo di gestione di gruppo costruisce un unico report consolidato di ricavi e margini su due database PostgreSQL, file Parquet, Iceberg e un’API REST, senza spostare i dati, mentre il controller di ogni paese vede solo la propria società."
+  path="/it/blog/cases/multi-entity-reporting"
+  datePublished="2026-12-16T10:50:00.000Z"
+  dateModified="2026-12-16T10:50:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/multi-entity-reporting"
+  liveCaseName="Group Revenue Reporting"
+  about={[
+    "Reporting finanziario multi-società",
+    "SQL federato",
+    "Sicurezza a livello di riga per paese",
+    "Connettori Python personalizzati",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/multi-entity-reporting"
+  caseName="Group Revenue Reporting"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Reporting dei ricavi di gruppo: un solo dato consolidato da cinque sistemi in tre paesi"
+  path="/it/blog/cases/multi-entity-reporting/"
+  tags={["multi-societa", "sql-federato", "row-level-security", "finanza"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="multi-entity-reporting"
+  angle="Un solo dato di gruppo. Ogni controller vede il proprio paese."
+  question="Un solo dato sui ricavi da cinque sistemi in tre paesi"
+  speaksTo="CFO, controllo di gestione di gruppo"
+  systems={["ERP Austria (PostgreSQL)", "Portale Germania (PostgreSQL)", "Vecchio CRM Regno Unito (Parquet su S3)", "Programma fedeltà di gruppo (Iceberg)", "Registro della filiale di Graz (API REST in Python)"]}
+  people={[
+    "Markus Ebner (Controllo di gestione di gruppo)",
+    "Paul Steiner (Controllo di gestione Austria)",
+    "Katharina Lang (Controllo di gestione Germania)",
+    "Emily Hart (Controllo di gestione Regno Unito)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="SQL federato su database, file, un formato di tabella aperto e un’API REST, senza copiare dati; filtri di riga per gruppo su otto tabelle; connettori Python personalizzati per i sistemi locali senza un driver standard."
+  quickLinks={[
+    { label: "Cinque sorgenti collegate", path: "/multi-entity-reporting/sources" },
+    { label: "Dataset consolidati e per paese", path: "/multi-entity-reporting/assets?tab=governed" },
+    { label: "Glossario del reporting di gruppo", path: "/multi-entity-reporting/glossary" },
+    { label: "Richieste di dati e casi", path: "/multi-entity-reporting/cases" },
+  ]}
+/>
+
+## Il punto di partenza
+
+Le acquisizioni lasciano sempre la stessa scia di sistemi. In questo scenario tipico, un gruppo europeo lavora in Austria, Germania e Regno Unito su **cinque archivi di dati separati**:
+
+1. **ERP austriaco** (`PostgreSQL`): gli ordini principali e i dati dei clienti austriaci.
+2. **Portale clienti tedesco** (`PostgreSQL`): le fatture della controllata e gli account tedeschi.
+3. **Vecchio CRM britannico** (file `Parquet` su S3): lo storico dei contratti firmati, esportato da un CRM ormai dismesso.
+4. **Programma fedeltà di gruppo** (`Apache Iceberg`): l’attività dei clienti in tutti i paesi.
+5. **Registro della filiale di Graz** (`REST API` tramite connettore Python personalizzato): un registro contabile locale, senza alcun driver SQL.
+
+A fine mese il controllo di gestione di gruppo ha bisogno di un solo dato consolidato su ricavi e margini, senza aspettare sei mesi che finisca una migrazione a un data warehouse. Nel frattempo i confini tra le società contano ancora: in Austria Paul Steiner deve vedere solo l’Austria, Katharina Lang solo la Germania, Emily Hart solo il Regno Unito, mentre Markus Ebner, al controllo di gestione di gruppo, vede tutte e tre le società insieme.
+
+In questo workspace tutte e cinque le sorgenti sono live; le società e le persone ricalcano una struttura comune nei gruppi multinazionali e non corrispondono a nessuno. Chi la visita trova la demo in pausa e in sola lettura.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/multi-entity-reporting](https://showcase.classifyre.com/multi-entity-reporting), senza accedere, e dai un’occhiata a:
+
+- **Tutte e cinque le sorgenti in un solo catalogo**, compreso il piccolo connettore Python che trasforma il registro JSON della filiale di Graz in una tabella SQL governata e interrogabile.
+- **Filtri di riga su otto tabelle:** la stessa query su `shared.group.regional_controller_margin_view` restituisce solo l’Austria a Paul, solo la Germania a Katharina, solo il Regno Unito a Emily e tutte e tre le società a Markus.
+- **Due dataset condivisi certificati** (oggi sostituiti dai [data product](/it/data-products/); vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)): `Group consolidated revenue by entity` e `Regional controller margin view`, ognuno protetto da regole di qualità (tutte e 3 le società presenti, nessuna riga con ricavi negativi, margini nell’intervallo `0–60%`).
+- **Riconciliazione dei clienti tra paesi:** un join live su `vat_id` tra l’ERP austriaco e il portale tedesco fa emergere le aziende registrate in entrambi i paesi con grafie leggermente diverse.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-sources.webp"
+  alt="Pagina Sorgenti (Sources) nel workspace Group Revenue Reporting, con Austria ERP (PostgreSQL), Germany portal (PostgreSQL), UK legacy CRM (Parquet su S3), Group loyalty (Iceberg) e Graz branch ledger (connettore Python)"
+  caption="Cinque sistemi eterogenei (due database PostgreSQL, file Parquet su S3, un catalogo Iceberg e un connettore Python su misura per un’API REST) governati in un solo workspace, senza doverne prima migrare nessuno."
+  livePath="/multi-entity-reporting/sources"
+/>
+
+## Dietro le quinte: SQL federato e filtri di riga per società
+
+Invece di mantenere quattro viste locali separate, con il rischio di quattro formule del margine leggermente diverse, il team definisce **una sola** query SQL consolidata, che unisce i sistemi sul posto:
+
+```sql
+WITH bookings AS (
+  SELECT entity_code AS entity, 'ERP (PostgreSQL)' AS system,
+         order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
+  FROM austria_erp.erp_orders
+  UNION ALL
+  SELECT entity, 'Branch ledger (API)', posted, net, cost
+  FROM graz_branch_ledger.bookings
+  UNION ALL
+  SELECT entity_code, 'Portal (PostgreSQL)', invoice_date, net_amount_eur, cost_eur
+  FROM germany_portal.subsidiary_invoices
+  UNION ALL
+  SELECT entity_code, 'Legacy CRM (Parquet)', signed_on, net_amount_eur, cost_eur
+  FROM uk_legacy_crm.legacy_contracts
+)
+SELECT
+  entity,
+  date_trunc('quarter', booked_on) AS quarter,
+  CAST(sum(revenue) AS DECIMAL(14, 2)) AS revenue_eur,
+  CAST(sum(revenue - cost) / nullif(sum(revenue), 0) * 100 AS DECIMAL(5, 2)) AS margin_percent
+FROM bookings
+GROUP BY 1, 2;
+```
+
+I filtri di riga sono legati ai gruppi della directory (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) sulle tabelle di partenza. Per questo **la stessa identica vista SQL** tiene separati i paesi ovunque: nell’editor SQL del browser, in Excel e in Power BI.
+
+Per trovare i doppioni tra un paese e l’altro basta un join federato:
+
+```sql
+SELECT
+  c.company_name AS erp_name,
+  a.account_name AS portal_name,
+  c.email = a.contact_email AS same_email
+FROM austria_erp.erp_customers c
+JOIN germany_portal.portal_accounts a ON a.vat_id = c.vat_id;
+```
+
+Anche quando gli analisti che non sono data steward vedono `email` e `contact_email` come hash deterministici, `c.email = a.contact_email` dà comunque il risultato corretto, perché la pseudonimizzazione deterministica conserva l’uguaglianza.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-assets.webp"
+  alt="Vista degli asset governati nel workspace Group Revenue Reporting, con i dataset certificati Group consolidated revenue by entity e Regional controller margin view"
+  caption="Un solo dataset condiviso al posto dei fogli di calcolo da unire paese per paese: i filtri di riga isolano da soli ogni società e i controlli di qualità verificano che ci siano tutte e tre."
+  livePath="/multi-entity-reporting/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Perché interessa ai CFO"
+  title="Una sola formula, nessuna pipeline di copia, confini netti tra le società"
+  pose="point"
+  poseAlt="Mr. Fyre indica l’architettura del reporting consolidato di gruppo"
+>
+
+Quando ogni controller locale ha il suo foglio di calcolo, ogni chiusura diventa una discussione su quale numero sia giusto. Qui tutti i paesi leggono la stessa identica definizione SQL certificata, mentre i filtri di riga per gruppo tengono rigorosamente separato ciò che ogni società può vedere. E anche un vecchio registro raggiungibile solo via REST entra nel report, senza aspettare la migrazione completa dell’ERP.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **L’SQL governato serve per le letture live del reporting, non per le pipeline ETL batch.** Di default una query legge fino a 1.000.000 di righe da una tabella live e restituisce fino a 10.000 righe / 32 MB entro 120 secondi (valori che un amministratore può cambiare).
+- **Agli analisti vanno revocati gli accessi diretti alle sorgenti.** I filtri di riga valgono per ogni query che passa da Classifyre; se il controller di un paese ha ancora una password condivisa per entrare direttamente in `germany_portal`, la governance viene aggirata.
+- **Power BI rende al meglio in modalità Import.** Se colleghi Power BI all’endpoint TLS di Classifyre compatibile con PostgreSQL, tutti i filtri di riga e tutte le maschere restano attivi; consigliamo la modalità Import invece di DirectQuery.
+
+## Per approfondire
+
+- [Data access governance sovrana](/it/data-access-governance/)
+- [Classifyre e Immuta: le architetture a confronto](/it/alternativa-a-immuta/)
+- [Connettori Python personalizzati per ERP locali e API REST](/it/blog/articles/custom-python-connectors-source-augmentation/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Quante sorgenti si possono mettere in join in una sola query SQL governata?",
+      answer: "In una sola query SQL Classifyre permette di mettere in join qualsiasi tabella che la persona può leggere, fino a otto sorgenti: PostgreSQL, file Parquet su S3, cataloghi Iceberg e connettori Python personalizzati compresi."
+    },
+    {
+      question: "Come fa un’API REST senza driver SQL a entrare nel reporting consolidato?",
+      answer: "Un piccolo connettore Python legge l’endpoint (qui il feed JSON con il registro della filiale di Graz) e lo espone come tabella tipizzata nel catalogo del workspace. Una volta registrata, la tabella ha la stessa classificazione, le stesse maschere di colonna, gli stessi filtri di riga e gli stessi join SQL di PostgreSQL o Iceberg."
+    },
+    {
+      question: "Gli hash deterministici impediscono di abbinare i clienti tra una società e l’altra?",
+      answer: "No. La pseudonimizzazione con hash deterministico trasforma valori identici nello stesso token: join e confronti di uguaglianza sugli indirizzi email tra l’ERP austriaco e il portale tedesco funzionano ancora, senza rivelare gli indirizzi personali in chiaro."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="multi-entity-reporting"
+  workspaceTitle="Group Revenue Reporting"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/multi-entity-reporting/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

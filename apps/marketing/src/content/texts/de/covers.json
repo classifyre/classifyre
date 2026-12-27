@@ -1,0 +1,220 @@
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Verträge",
+      "1": "auf der Kippe"
+    },
+    "days": "90 TAGE"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Ja. Ja.",
+      "1": "Erst fragen."
+    },
+    "orders": "Bestellungen",
+    "deliveries": "Lieferungen",
+    "accounts": "Bankkonten",
+    "until": "bis 31. März",
+    "ask": "ein Mensch entscheidet"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Drei",
+      "1": "Länder,",
+      "2": "1 Summe"
+    },
+    "countries": {
+      "0": "Österreich",
+      "1": "Deutschland",
+      "2": "UK"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Live",
+      "1": "statt",
+      "2": "Datei"
+    },
+    "columns": {
+      "0": "Sendung",
+      "1": "Kunde",
+      "2": "Stadt"
+    },
+    "notice": "Nur Ihre Zeilen, bis 31. März",
+    "ended": "Zugriff beendet"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Was KI",
+      "1": "lesen darf"
+    },
+    "rows": {
+      "0": {
+        "0": "Ticket"
+      },
+      "1": {
+        "0": "Kundin",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "E-Mail",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "AT61 1904 3002"
+      },
+      "4": {
+        "0": "Problem",
+        "1": "Paket fehlt"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Ein",
+      "1": "Anschluss",
+      "2": "für alle"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "Wo",
+      "1": "ist es",
+      "2": "überall?"
+    },
+    "files": {
+      "0": "Kunden",
+      "1": "Angebot",
+      "2": "Kopie 2",
+      "3": "Notizen",
+      "4": "Plan",
+      "5": "Export",
+      "6": "Bilder",
+      "7": "Kunden alt",
+      "8": "Budget",
+      "9": "Menü",
+      "10": "Logo",
+      "11": "Protokoll"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "HR-Bericht",
+      "1": "ohne Namen"
+    },
+    "teams": {
+      "0": "Lager",
+      "1": "IT",
+      "2": "Büro",
+      "3": "Verkauf"
+    },
+    "salary": "Gehalt"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "Wer kippt",
+      "1": "als Erstes?"
+    },
+    "checked": "Geprüft"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Jedes",
+      "1": "Format,",
+      "2": "1 Regel"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 Dateitypen.",
+      "1": "Ein Scan."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Daten mit",
+      "1": "Etikett"
+    },
+    "product": "Bestellungen",
+    "sides": {
+      "0": {
+        "title": "Vertrag",
+        "rows": {
+          "0": {
+            "key": "Eigentümer",
+            "value": "Vertrieb"
+          },
+          "1": {
+            "key": "Version",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Aktuell",
+            "value": "täglich"
+          },
+          "3": {
+            "key": "Zustand",
+            "value": "gut"
+          }
+        }
+      },
+      "1": {
+        "title": "Inhalt",
+        "rows": {
+          "0": {
+            "key": "kunde",
+            "value": "Hash"
+          },
+          "1": {
+            "key": "email",
+            "value": "maskiert"
+          },
+          "2": {
+            "key": "summe",
+            "value": "offen"
+          }
+        }
+      },
+      "2": {
+        "title": "Zugriff",
+        "rows": {
+          "0": {
+            "key": "Finanzen",
+            "value": "bis Juni"
+          },
+          "1": {
+            "key": "Support",
+            "value": "nur DE"
+          },
+          "2": {
+            "key": "KI",
+            "value": "maskiert"
+          }
+        }
+      },
+      "3": {
+        "title": "Wege",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "ja"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "ja"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "ja"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "ja"
+          }
+        }
+      }
+    },
+    "checked": "Geprüft"
+  }
+}

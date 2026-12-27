@@ -1,0 +1,241 @@
+---
+slug: /dach-supplier-insolvency-nis2
+title: "Ryzyko dostawców i NIS2: zobowiązania z ERP, ostrzeżenia z rejestru spółek i umowy w jednym zapytaniu"
+description: "Zobacz, jak dyrektor finansowy, zakupy i osoby odpowiedzialne za NIS2 łączą otwarte zobowiązania z ERP, wpisy z austriackiego i niemieckiego rejestru spółek oraz podpisane umowy z dostawcami w jedną listę największych ryzyk i audyt bezpieczeństwa łańcucha dostaw."
+date: 2026-12-16T10:20:00.000Z
+tags:
+  - nis2
+  - ryzyko-dostawców
+  - firmenbuch
+  - konektor-python
+  - własne-detektory
+  - dach
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/dach-supplier-insolvency-nis2-pl.webp
+keywords:
+  - ryzyko dostawców NIS2
+  - łączenie zobowiązań ERP z rejestrem spółek i umowami
+  - Firmenbuch monitorowanie niewypłacalności SQL
+  - NIS2 bezpieczeństwo łańcucha dostaw aneks do umowy
+  - wykrywanie oszustwa na zmianę konta dostawcy
+  - zaangażowanie u dostawców lista dla dyrektora finansowego
+authors:
+  - classifyre
+showcaseSlug: dach-supplier-insolvency-nis2
+showcaseLive: true
+showcaseOrder: 9
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Którzy dostawcy mogą upaść i ile naszych pieniędzy u nich leży?"
+showcaseAudience: "Dyrektor finansowy, zakupy, osoby odpowiedzialne za NIS2"
+showcaseSystems:
+  - ERP (PostgreSQL)
+  - Rejestr spółek
+  - Umowy
+showcaseAngle: "Dowiedz się, który dostawca może upaść, zanim przepadnie twoja zaliczka."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-supplier-insolvency-nis2-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · Zgodność: UE i kraje DACH"
+  title="Ryzyko dostawców i NIS2: zobowiązania z ERP, ostrzeżenia z rejestru spółek i umowy w jednym zapytaniu"
+  description="Połącz zaliczki z ERP, ostrzeżenia z rejestru spółek pobierane konektorem Python i podpisane umowy z dostawcami. W jednym obszarze roboczym wychwycisz ryzyko niewypłacalności, próby oszustwa na zmianę konta i brakujące aneksy bezpieczeństwa NIS2."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Ryzyko dostawców i NIS2: zobowiązania z ERP, ostrzeżenia z rejestru spółek i umowy w jednym zapytaniu"
+  description="Zobacz, jak dyrektor finansowy, zakupy i osoby odpowiedzialne za NIS2 łączą otwarte zobowiązania z ERP, wpisy z austriackiego i niemieckiego rejestru spółek oraz podpisane umowy z dostawcami w jedną listę największych ryzyk i audyt bezpieczeństwa łańcucha dostaw."
+  path="/pl/blog/cases/dach-supplier-insolvency-nis2"
+  datePublished="2026-12-16T10:20:00.000Z"
+  dateModified="2026-12-16T10:20:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  liveCaseName="Supplier Risk & NIS2"
+  about={[
+    "Monitorowanie ryzyka niewypłacalności dostawców",
+    "Nadzór nad łańcuchem dostaw według NIS2",
+    "Integracja z austriackim i niemieckim rejestrem spółek",
+    "Własne detektory biznesowe",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  caseName="Supplier Risk & NIS2"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Ryzyko dostawców i NIS2: zobowiązania z ERP, ostrzeżenia z rejestru spółek i umowy w jednym zapytaniu"
+  path="/pl/blog/cases/dach-supplier-insolvency-nis2/"
+  tags={["nis2", "ryzyko-dostawców", "firmenbuch", "własne-detektory", "dach"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="dach-supplier-insolvency-nis2"
+  angle="Dowiedz się, który dostawca może upaść, zanim przepadnie twoja zaliczka."
+  question="Którzy dostawcy mogą upaść i ile naszych pieniędzy u nich leży?"
+  speaksTo="Dyrektor finansowy, zakupy, osoby odpowiedzialne za NIS2 (Austria i Niemcy)"
+  systems={["Zobowiązania z ERP (PostgreSQL)", "Dane z rejestru spółek (konektor Python)", "Umowy z dostawcami (S3)"]}
+  people={[
+    "Sofia Marino (zakupy)",
+    "Markus Ebner (controlling)",
+    "Jakob Lindner (zespół platformy)",
+  ]}
+  proves="Odpowiedzi na ważne pytania o ryzyko biznesowe dzięki połączeniu tabel ERP z treścią umów z dostawcami i wpisami z zewnętrznego rejestru spółek. Napędzają je własne detektory, napisane w języku ryzyka twojej organizacji."
+  quickLinks={[
+    { label: "Lista dla dyrektora finansowego i sprawy NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Własne detektory ryzyka i oszustw", path: "/dach-supplier-insolvency-nis2/detectors" },
+    { label: "Zbiór danych dla dyrektora finansowego", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
+    { label: "Podłączone źródła", path: "/dach-supplier-insolvency-nis2/sources" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+Dostawca rzadko upada w zupełnej ciszy. Na kilka tygodni przed wstrzymaniem dostaw sygnały ostrzegawcze pojawiają się w trzech całkiem osobnych miejscach:
+
+1. **Publiczne wpisy w rejestrze spółek** (*Firmenbuch* / *Handelsregister*): spóźnione sprawozdania roczne, nagłe zmiany w zarządzie albo informacje o restrukturyzacji.
+2. **Baza zobowiązań w twoim ERP:** otwarte zamówienia i zaliczki na niezrealizowane dostawy, które po cichu rosną u tego dostawcy.
+3. **Podpisane umowy i korespondencja z dostawcami:** brak **aneksów bezpieczeństwa NIS2** u krytycznych dostawców albo nagła wiadomość z prośbą, by następny przelew wysłać na inne konto. To jeden z najdroższych schematów oszustw fakturowych w Europie.
+
+Te trzy fakty są w bazie ERP, w danych z zewnętrznego rejestru i w folderze z plikami PDF. Dlatego dyrektorzy finansowi i działy zakupów zwykle odkrywają związek dopiero wtedy, gdy zaliczka wyszła już z banku.
+
+Ten obszar roboczy odwzorowuje taką typową konfigurację z Austrii i Niemiec. Baza ERP, konektor rejestru w Pythonie i magazyn umów działają na żywo. Firmy i osoby powstały na potrzeby wersji pokazowej, która jest wstrzymana i tylko do odczytu.
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2) bez zakładania konta i obejrzyj:
+
+- **Trzy połączone źródła:** `ERP payables` (PostgreSQL), **dane z rejestru spółek** pobierane małym własnym konektorem Python oraz `Supplier contracts` (S3).
+- **Cztery własne detektory biznesowe:**
+  1. `Insolvency signals` (oznaki niewypłacalności we wpisach z rejestru spółek)
+  2. `Requests to change bank details` (prośby o zmianę konta, sygnał oszustwa w korespondencji i umowach z dostawcami)
+  3. `NIS2 security addendum` (oznacza krytyczne umowy bez wymaganych klauzul)
+  4. `Approval codes` (oznacza wewnętrzne kody zatwierdzeń z ERP jako wrażliwe, żeby były maskowane dla zwykłych odbiorców)
+- **Trzy zapisane obserwacje (stałe pytania)**, w tym **„Did a supplier ask us to pay to another account?”** (czy dostawca prosił o zapłatę na inne konto?).
+- **Certyfikowany współdzielony zbiór danych `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`; dziś jego miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)) z regułą jakości, która potwierdza, że zaangażowanie u każdego dostawcy na liście przekracza próg 50 000 €.
+- **Dwie sprawy z właścicielem:** **„CFO watchlist: suppliers with warning signs and open payments”** (dostawcy z sygnałami ostrzegawczymi i otwartymi płatnościami) oraz **„NIS2 supply chain: critical suppliers without a security addendum”** (krytyczni dostawcy bez aneksu bezpieczeństwa).
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
+  alt="Widok spraw w obszarze roboczym Supplier Risk & NIS2: sprawa CFO watchlist o dostawcach z sygnałami ostrzegawczymi i otwartymi płatnościami obok sprawy NIS2 o krytycznych dostawcach bez aneksu bezpieczeństwa"
+  caption="Zaangażowanie finansowe z tabel i luki w zgodności z dokumentów spotykają się w dwóch sprawach z właścicielem: jednej dla dyrektora finansowego i controllingu, drugiej dla osób odpowiedzialnych za łańcuch dostaw według NIS2."
+  livePath="/dach-supplier-insolvency-nis2/cases"
+/>
+
+## Jak to działa: zaangażowanie z ERP połączone w SQL z ostrzeżeniami z rejestru spółek
+
+Zamiast co kwartał ręcznie porównywać pliki PDF z Firmenbuch z listą dostawców w ERP, jedno kontrolowane zapytanie SQL łączy na żywo otwarte zamówienia, zaliczki na niezrealizowane dostawy i wpisy z rejestru spółek po `firmenbuchnummer`:
+
+```sql
+SELECT
+  s.supplier_id,
+  s.supplier_name,
+  s.firmenbuchnummer,
+  po.open_orders,
+  po.open_amount_eur,
+  coalesce(ap.advance_eur, 0)                      AS undelivered_advance_eur,
+  po.open_amount_eur + coalesce(ap.advance_eur, 0) AS exposure_eur,
+  f.warnings
+FROM erp_payables.suppliers s
+JOIN (
+  SELECT supplier_id, count(*) AS open_orders, sum(open_amount_eur) AS open_amount_eur
+  FROM erp_payables.open_purchase_orders
+  GROUP BY 1
+) po ON po.supplier_id = s.supplier_id
+LEFT JOIN (
+  SELECT supplier_id, sum(amount_eur) AS advance_eur
+  FROM erp_payables.advance_payments
+  WHERE NOT delivered
+  GROUP BY 1
+) ap ON ap.supplier_id = s.supplier_id
+JOIN company_register.companies r
+  ON r.fnr = s.firmenbuchnummer
+JOIN (
+  SELECT fnr, string_agg(DISTINCT kind, ', ' ORDER BY kind) AS warnings
+  FROM company_register.filings
+  GROUP BY 1
+) f ON f.fnr = r.fnr
+ORDER BY exposure_eur DESC;
+```
+
+Jednocześnie własne detektory skanują ERP i umowy z dostawcami. Wrażliwe wewnętrzne wartości `approval_code` i kolumny `iban` dostawców pozostają chronione, a sygnały oszustw i brakujące aneksy NIS2 trafiają prosto do zapisanych obserwacji i spraw.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
+  alt="Strona własnych detektorów w obszarze roboczym Supplier Risk & NIS2: oznaki niewypłacalności, prośby o zmianę konta bankowego, aneksy bezpieczeństwa NIS2 i wewnętrzne kody zatwierdzeń"
+  caption="Własne detektory zamieniają specjalistyczne kontrole ryzyka (informacje o niewypłacalności, schematy oszustw na zmianę konta, klauzule NIS2) w powtarzalne skany, obok standardowej klasyfikacji danych osobowych."
+  livePath="/dach-supplier-insolvency-nis2/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="Z myślą o krajach DACH i UE"
+  title="Data governance to nie tylko blokowanie. Odpowiada na pytania zarządu o ryzyko"
+  pose="tirol-tip"
+  poseAlt="Mr. Fyre uchyla alpejskiego kapelusza: ryzyko dostawców w krajach DACH i NIS2"
+>
+
+Połączenie zobowiązań z ERP z publicznymi ostrzeżeniami z rejestru i skanami umów w jednym narzędziu self-hosted od razu daje dyrektorowi finansowemu kwotę zaangażowania, a osobom odpowiedzialnym za NIS2 sprawdzalny spis dostawców. Poufne umowy nie trafiają przy tym do zewnętrznego SaaS do oceny ryzyka.
+
+</WorkspaceCallout>
+
+## Uczciwie o ograniczeniach
+
+- **Wspiera nadzór nad łańcuchem dostaw według NIS2, ale nie zastępuje audytu prawnego.** Lista krytycznych umów bez aneksu bezpieczeństwa daje osobie odpowiedzialnej za NIS2 konkretne dowody. To, czy zapisy umowy wystarczają prawnie, nadal musi ocenić prawnik.
+- **Dane z rejestru zależą od źródła, które podłączysz.** Classifyre daje mechanizm własnych konektorów w Pythonie, którym pobierzesz publiczne lub licencjonowane dane rejestrowe (na przykład z API austriackiego Firmenbuch lub niemieckiego Handelsregister) wewnątrz własnej sieci.
+
+## Czytaj dalej
+
+- [Notatka z archiwum: austriacki rejestr spółek pod obserwacją (Firmenbuch)](/pl/blog/cases/austrian-firmenbuch-counterparty-due-diligence/)
+- [Własne konektory w Pythonie do lokalnych ERP i zewnętrznych danych](/pl/blog/articles/custom-python-connectors-source-augmentation/)
+- [Tworzone w Europie, uruchamiane na twoich serwerach](/pl/made-in-europe/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Jak Classifyre łączy się z krajowym rejestrem spółek, takim jak austriacki Firmenbuch?",
+      answer: "Przez lekki konektor w Pythonie, który pobiera dane z rejestru i udostępnia spółki oraz wpisy jako tabele z typami w obszarze roboczym. Po zarejestrowaniu te tabele łączą się w SQL bezpośrednio z tabelami ERP w PostgreSQL."
+    },
+    {
+      question: "Czy własne detektory mogą oznaczać jako wrażliwe pola wewnętrzne, które nie są danymi osobowymi, na przykład kody zatwierdzeń?",
+      answer: "Tak. Własny detektor może mieć osobny poziom wrażliwości, więc identyfikatory specyficzne dla firmy, takie jak kody zatwierdzania płatności w ERP, są maskowane lub zastrzeżone tak samo jak dane osobowe."
+    },
+    {
+      question: "Jak obszar roboczy wychwytuje oszustwa fakturowe z prośbą o zmianę konta?",
+      answer: "Własny detektor szuka w przychodzących dokumentach i umowach dostawców sformułowań o zmianie danych bankowych. Wyniki trafiają do stałej obserwacji („Did a supplier ask us to pay to another account?”), którą zakupy i finanse mogą od razu przejrzeć."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="dach-supplier-insolvency-nis2"
+  workspaceTitle="Supplier Risk & NIS2"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/dach-supplier-insolvency-nis2/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

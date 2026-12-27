@@ -1,7 +1,14 @@
-import type { Locale } from "@site/src/lib/locale";
+import { pagePath, type Locale } from "@site/src/lib/locale";
 import topicSlugs from "@site/src/lib/topic-slugs.json";
 
-import { deChrome, deTopics } from "./de";
+import { localized } from "@site/src/content/localized";
+import { getSite } from "@site/src/content/site";
+import de from "@site/src/content/texts/de/topics.json";
+import es from "@site/src/content/texts/es/topics.json";
+import it from "@site/src/content/texts/it/topics.json";
+import fr from "@site/src/content/texts/fr/topics.json";
+import sv from "@site/src/content/texts/sv/topics.json";
+import pl from "@site/src/content/texts/pl/topics.json";
 import { enChrome, enTopics } from "./en";
 import type { TopicChrome, TopicCopy, TopicId } from "./types";
 
@@ -19,19 +26,26 @@ export const COMPARE_TOPIC_IDS: readonly TopicId[] = [
 
 const COMPARE_SET = new Set<string>(COMPARE_TOPIC_IDS);
 
+export const english = { chrome: enChrome, topics: enTopics };
+
+const getTopics = localized<{
+  chrome: TopicChrome;
+  topics: Record<TopicId, TopicCopy>;
+}>(english, { de, es, it, fr, sv, pl });
+
 export function getTopic(locale: Locale, id: TopicId): TopicCopy {
-  return (locale === "de" ? deTopics : enTopics)[id];
+  return getTopics(locale).topics[id];
 }
 
 export function getTopicChrome(locale: Locale): TopicChrome {
-  return locale === "de" ? deChrome : enChrome;
+  return getTopics(locale).chrome;
 }
 
 /** The page's path in a locale, with the trailing slash the export uses. */
 export function topicPath(locale: Locale, id: TopicId): string {
   const entry = topicSlugs.find((slug) => slug.id === id);
   if (!entry) throw new Error(`Unknown topic ${id}`);
-  return locale === "de" ? `/de/${entry.de}/` : `/${entry.en}/`;
+  return pagePath(locale, `/${entry.en}/`);
 }
 
 /**
@@ -67,31 +81,9 @@ export function governanceTopicLinks(
 export function compareTopicLinks(
   locale: Locale,
 ): { label: string; href: string }[] {
-  const labels: Record<string, { en: string; de: string }> = {
-    "microsoft-purview-alternative": {
-      en: "vs Microsoft Purview",
-      de: "vs. Microsoft Purview",
-    },
-    "datahub-openmetadata-comparison": {
-      en: "vs DataHub & OpenMetadata",
-      de: "vs. DataHub & OpenMetadata",
-    },
-    "delta-sharing-alternative": {
-      en: "vs Delta Sharing",
-      de: "vs. Delta Sharing",
-    },
-    "immuta-alternative": {
-      en: "vs Immuta",
-      de: "vs. Immuta",
-    },
-    "unity-catalog-alternative": {
-      en: "vs Unity Catalog",
-      de: "vs. Unity Catalog",
-    },
-  };
-
+  const labels: Partial<Record<string, string>> = getSite(locale).versus;
   return COMPARE_TOPIC_IDS.map((id) => ({
-    label: labels[id]?.[locale] ?? getTopic(locale, id).name,
+    label: labels[id] ?? getTopic(locale, id).name,
     href: topicPath(locale, id),
   }));
 }

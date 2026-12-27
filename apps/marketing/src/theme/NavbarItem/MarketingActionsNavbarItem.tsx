@@ -1,3 +1,4 @@
+import { siteLocale } from "@site/src/lib/locale";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { Button } from "@workspace/ui/components/button";
@@ -15,7 +16,7 @@ export default function MarketingActionsNavbarItem({
   mobile?: boolean;
 }) {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
 
   if (mobile) {
     return (

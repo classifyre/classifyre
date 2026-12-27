@@ -1,0 +1,221 @@
+---
+slug: /zero-copy-data-sharing
+title: "Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail"
+description: "Comment un distributeur partage en direct ses données de livraison et de chiffre d’affaires avec un partenaire logistique nordique et une auditrice externe, sur Delta, Iceberg et PostgreSQL : aucune copie de fichier, uniquement les lignes du partenaire, des noms masqués et des autorisations qui expirent."
+date: 2026-12-16T10:45:00.000Z
+tags:
+  - partage-de-données
+  - delta-lake
+  - iceberg
+  - partenaires
+  - audit-externe
+  - démo-en-ligne
+image: /blog/assets/showcase/covers/zero-copy-data-sharing-fr.webp
+keywords:
+  - partage de données zéro copie partenaires
+  - partage de données en direct auditeur externe
+  - remplacer envoi CSV par e-mail partenaires
+  - partage Delta Iceberg PostgreSQL
+  - filtre de lignes partage de données partenaire
+  - alternative Delta Sharing auto-hébergée
+authors:
+  - classifyre
+showcaseSlug: zero-copy-data-sharing
+showcaseLive: true
+showcaseOrder: 4
+showcaseCategories:
+  - Reporting & Sharing
+showcaseQuestion: "Comment donner à un partenaire des données en direct plutôt que des fichiers ?"
+showcaseAudience: "Responsables partenariats, finance, audit"
+showcaseSystems:
+  - Delta
+  - Iceberg
+  - PostgreSQL
+showcaseAngle: "N’envoyez plus de CSV par e-mail à vos partenaires."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/zero-copy-data-sharing-fr.webp"
+  eyebrow="Démo en ligne · Reporting et partage"
+  title="Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail"
+  description="Donnez à un partenaire logistique et à une auditrice externe un accès SQL en direct aux seules lignes qui les concernent, sur Delta, Iceberg et PostgreSQL, avec des noms de clients pseudonymisés et un accès qui s’arrête à la date prévue par l’autorisation."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail"
+  description="Comment un distributeur partage en direct ses données de livraison et de chiffre d’affaires avec un partenaire logistique nordique et une auditrice externe, sur Delta, Iceberg et PostgreSQL : aucune copie de fichier, uniquement les lignes du partenaire, des noms masqués et des autorisations qui expirent."
+  path="/fr/blog/cases/zero-copy-data-sharing"
+  datePublished="2026-12-16T10:45:00.000Z"
+  dateModified="2026-12-16T10:45:00.000Z"
+  authorName="Classifyre"
+  articleSection="Démo en ligne"
+  liveCaseUrl="https://showcase.classifyre.com/zero-copy-data-sharing"
+  liveCaseName="Data Sharing with Partners"
+  about={[
+    "Partage de données sans copie",
+    "Accès aux données pour l’audit externe",
+    "Gouvernance de Delta Lake et d’Iceberg",
+    "Masquage des colonnes avec protection minimale",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de gouvernance des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/zero-copy-data-sharing"
+  caseName="Data Sharing with Partners"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail"
+  path="/fr/blog/cases/zero-copy-data-sharing/"
+  tags={["partage-de-données", "delta-lake", "iceberg", "partenaires", "audit-externe"]}
+  backHref="/fr/blog/cases/"
+  backLabel="Tous les espaces de travail de démo"
+  locale="fr"
+/>
+
+<WorkspaceDossier
+  locale="fr"
+  slug="zero-copy-data-sharing"
+  angle="N’envoyez plus de CSV par e-mail à vos partenaires."
+  question="Comment donner à un partenaire des données en direct plutôt que des fichiers ?"
+  speaksTo="Responsables partenariats, finance, audit"
+  systems={["Lakehouse des ventes (Delta sur S3)", "Réclamations (Iceberg)", "Fidélité (PostgreSQL)"]}
+  people={[
+    "Isabel Moreno (relations partenaires)",
+    "Erik Solberg (NordicFreight, partenaire logistique)",
+    "Ruth Keller (audit externe)",
+    "Markus Ebner (contrôle de gestion)",
+    "David Okafor (service client)",
+  ]}
+  proves="Un partage sans copie sur Delta, Iceberg et PostgreSQL à la fois : les personnes externes interrogent les mêmes tables que l’entreprise, à travers des filtres de lignes stricts et le masquage des colonnes, et leur accès s’arrête quand l’autorisation expire."
+  quickLinks={[
+    { label: "Jeux de données en direct (partenaire et audit)", path: "/zero-copy-data-sharing/assets?tab=governed" },
+    { label: "Demande de modification du partenaire", path: "/zero-copy-data-sharing/cases" },
+    { label: "Sources connectées", path: "/zero-copy-data-sharing/sources" },
+    { label: "Glossaire du partage", path: "/zero-copy-data-sharing/glossary" },
+  ]}
+/>
+
+## Le contexte
+
+Dans la distribution, tous les lundis matin se ressemblent : quelqu’un exporte en CSV les livraisons de la semaine passée, les filtre par transporteur dans Excel, oublie de retirer deux colonnes d’adresses e-mail de clients et envoie le fichier à un partenaire logistique. Deux mois plus tard, les auditeurs externes demandent un extrait du chiffre d’affaires et des retours pour tout l’exercice : un fichier de plus quitte la maison.
+
+Une fois un CSV envoyé par e-mail, impossible de lui donner une date de fin, de savoir qui l’a interrogé ou de corriger une erreur de formule sans envoyer `shipments_final_v3.csv`.
+
+Dans cette configuration typique, les livraisons se trouvent dans un **lakehouse Delta**, les réclamations de livraison dans **Apache Iceberg** et les niveaux de fidélité dans **PostgreSQL**. Plutôt que d’exporter des fichiers, le distributeur donne à **NordicFreight** (partenaire logistique) et à **Ruth Keller** (auditrice externe) un accès SQL gouverné, en direct. Chacun n’accède qu’à ses propres lignes, les identifiants personnels sont pseudonymisés et chaque table lue en SQL est consignée au journal. Les systèmes sont bien réels ; les entreprises et les personnes ont été créées pour cette démo, qui est en pause et en lecture seule pour les visiteurs.
+
+## Ce que vous pouvez ouvrir dès maintenant
+
+Ouvrez [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing), sans vous connecter, et examinez :
+
+- **Le jeu de données partagé `Partner logistics shipments (live)`** (remplacé depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)) : il joint sur place les livraisons Delta, les commandes à expédier, les niveaux de fidélité PostgreSQL et les réclamations Iceberg. Erik Solberg n’y voit que **les lignes de NordicFreight**, avec les noms et les e-mails des destinataires masqués.
+- **Le jeu de données partagé `External auditor revenue extract` :** il joint commandes, livraisons et retours pour Ruth Keller, avec un périmètre d’audit net et une autorisation qui expire.
+- **La demande de modification du partenaire :** **« Add delivery delay for our logistics partner »** montre comment un partenaire demande un indicateur opérationnel de plus (`delay_days`), et comment le propriétaire des données l’ajoute au jeu de données partagé sans jamais lever les masques sur les noms ou les e-mails des clients.
+- **Le glossaire du partage :** on y trouve notamment la définition de **Strict floor**, la protection minimale : pourquoi aucun jeu de données partagé ne peut montrer une colonne plus ouvertement que ne le permettent les tables sources.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-assets.webp"
+  alt="Vue des objets gouvernés dans l’espace de travail Data Sharing with Partners, avec Partner logistics shipments (live) et External auditor revenue extract à côté des tables Delta, Iceberg et PostgreSQL"
+  caption="Des jeux de données partagés en direct sur Delta, Iceberg et PostgreSQL : partenaires et auditeurs interrogent les tables opérationnelles à travers des filtres de lignes et des masques de colonnes, au lieu de recevoir des exports périmés."
+  livePath="/zero-copy-data-sharing/assets?tab=governed"
+/>
+
+## Sous le capot : une protection minimale garantie sur trois moteurs
+
+Voici la jointure derrière **Partner logistics shipments (live)**. Elle lit Delta, PostgreSQL et Iceberg dans une seule requête, sans copier de lignes dans un bucket de partage intermédiaire :
+
+```sql
+SELECT
+  s.shipment_id,
+  s.carrier,
+  s.recipient_name,
+  s.recipient_email,
+  s.delay_days,
+  o.order_id,
+  t.loyalty_tier,
+  c.claim_status
+FROM sales_lakehouse.shipments s
+JOIN sales_lakehouse.fulfillment_orders o
+  ON o.order_id = s.order_id
+JOIN loyalty.tier_status t
+  ON t.member_id = o.member_id
+LEFT JOIN support_claims.delivery_claims c
+  ON c.shipment_id = s.shipment_id;
+```
+
+`s.recipient_name` et `s.recipient_email` figurent bel et bien dans le `SELECT`. Avec un partage classique fondé sur des vues, une seule modification étourdie suffit pour livrer des noms de clients à un prestataire externe. Dans Classifyre, les masques posés sur la source fixent une **protection minimale** (strict floor) : même si un jeu de données partagé sélectionne `recipient_name` et `recipient_email`, toute personne externe reçoit les valeurs masquées imposées sur `sales_lakehouse.shipments`. David Okafor, au service client, continue de lire `delivery_claims` et `shipments` en clair, parce que son rôle interne l’amène à résoudre les tickets des clients.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-cases.webp"
+  alt="Vue des dossiers et des demandes dans l’espace de travail Data Sharing with Partners, avec la demande du partenaire « Add delivery delay for our logistics partner » et la réponse du propriétaire"
+  caption="NordicFreight demande les retards de livraison : la demande est suivie, examinée par l’équipe des relations partenaires et satisfaite dans le jeu de données partagé existant, sans démasquer de données personnelles."
+  livePath="/zero-copy-data-sharing/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Pourquoi le partage sans copie vaut mieux qu’un export CSV"
+  title="L’accès s’arrête avec l’autorisation, et chaque table lue en SQL est consignée"
+  pose="crossed"
+  poseAlt="Mr. Fyre, bras croisés, inflexible sur la protection minimale"
+>
+
+Une mission d’audit se termine vendredi. Avec des exports par e-mail, des copies de vos tables de chiffre d’affaires restent des années sur le portable d’un auditeur. Avec un jeu de données partagé et gouverné, l’accès expire de lui-même à la date de fin de l’autorisation, aucune copie intermédiaire n’est créée et chaque table lue en SQL est enregistrée avec le nom de la personne qui a lancé la requête.
+
+</WorkspaceCallout>
+
+## Les limites, en toute franchise
+
+- **Ce n’est pas un protocole de transfert de fichiers en masse.** Le moteur SQL gouverné de Classifyre plafonne les résultats (par défaut 10 000 lignes ou 32 Mo par requête et 120 secondes d’exécution, réglables par les admins). Si un partenaire a vraiment besoin de plusieurs gigaoctets de Parquet brut, combinez les deux ou comparez avec Delta Sharing : notre comparatif est plus bas.
+- **Révoquez les clés d’accès directes au stockage.** Les partenaires externes ne doivent se connecter que par l’endpoint SQL/BI gouverné de Classifyre ou par son interface, jamais avec les identifiants bruts d’un bucket S3.
+- **Le journal des lectures SQL couvre les lectures SQL.** Chaque table lue en SQL est enregistrée avec la personne qui a lancé la requête ; les autres lectures ne sont pas consignées.
+
+## À lire aussi
+
+- [Classifyre ou Delta Sharing, ou les deux](/fr/alternative-delta-sharing/)
+- [Classifyre et Unity Catalog comparés](/fr/alternative-unity-catalog/)
+- [Des tables faites de fichiers : gouverner les lakehouses ouverts](/fr/blog/articles/tables-made-of-files-lakehouse/)
+
+<WorkspaceFaq
+  locale="fr"
+  items={[
+    {
+      question: "Quelle est la différence avec Delta Sharing ?",
+      answer: "Delta Sharing délivre des fichiers Parquet bruts issus de tables Delta. Classifyre sert du SQL gouverné, en direct, sur Delta, Iceberg et PostgreSQL ensemble : les filtres de lignes et la pseudonymisation automatique des colonnes s’appliquent avant que les lignes ne quittent le worker de requêtes, sans copie filtrée à part pour chaque partenaire."
+    },
+    {
+      question: "En modifiant un jeu de données destiné à un partenaire, peut-on démasquer des noms de clients par accident ?",
+      answer: "Non. Les masques des tables sources fixent une protection minimale. Un jeu de données partagé peut être aussi restrictif que ses tables sources, ou plus, jamais moins."
+    },
+    {
+      question: "Comment un auditeur externe se connecte-t-il depuis Excel ou un outil BI ?",
+      answer: "Par une connexion TLS personnelle, compatible PostgreSQL et à durée limitée, créée dans Classifyre. L’auditeur ne voit que les tables et les lignes qui lui sont ouvertes, et la connexion cesse de fonctionner quand l’autorisation d’audit expire."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="fr"
+  slug="zero-copy-data-sharing"
+  workspaceTitle="Data Sharing with Partners"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/zero-copy-data-sharing/"
+  limit={2}
+  heading="Autres espaces de travail de démo"
+  locale="fr"
+/>

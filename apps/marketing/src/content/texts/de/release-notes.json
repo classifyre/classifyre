@@ -1,0 +1,18 @@
+{
+  "eyebrow": "Changelog",
+  "titleLead": "Release",
+  "titleMark": "Notes",
+  "lede": "Alle sichtbaren Änderungen jeder Classifyre-Version, neueste zuerst.",
+  "intro": "Diese Hinweise werden bei jedem Release direkt aus dem Changelog im Classifyre-Repository erzeugt.",
+  "latest": "Aktuelles Release",
+  "languageNote": "Die einzelnen Release-Einträge stammen direkt aus dem englischsprachigen Repository-Changelog und werden im Original angezeigt.",
+  "githubReleases": "Alle Releases auf GitHub",
+  "types": {
+    "Added": "Neu",
+    "Changed": "Geändert",
+    "Deprecated": "Veraltet",
+    "Removed": "Entfernt",
+    "Fixed": "Behoben",
+    "Security": "Sicherheit"
+  }
+}

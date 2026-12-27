@@ -1,0 +1,687 @@
+---
+slug: /from-9601-clinton-email-files-to-eight-open-cases
+title: "Så utredde en AI 9 601 av Hillary Clintons mejl"
+description: "Se hur Classifyre på egen hand utredde 9 601 filer med Hillary Clintons mejl, testade 20 detektorer och öppnade åtta ärenden med bevis."
+date: 2026-08-11T00:00:00.000Z
+tags:
+  - utredningar
+  - detektordesign
+  - öppna-data
+  - ai-agenter
+image: /blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg
+keywords:
+  - Hillary Clintons mejl
+  - utredning av Clintons e-post
+  - utredning med AI
+  - autonoma AI-agenter
+  - FOIA koder för överstrykningar
+  - dataklassificering
+  - egna detektorer
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Se hur Classifyre på egen hand utredde 9 601 filer med Hillary Clintons mejl, testade 20 detektorer och öppnade åtta ärenden med bevis."
+  tags: ["utredning med AI", "dataklassificering", "egna detektorer", "FOIA"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg"
+  eyebrow="Fältanteckningar"
+  title="Så utredde en AI 9 601 av Hillary Clintons mejl"
+  description="Se hur Classifyre på egen hand utredde 9 601 filer med Hillary Clintons mejl, testade 20 detektorer och öppnade åtta ärenden med bevis."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Så utredde en AI 9 601 av Hillary Clintons mejl"
+  description="Se hur Classifyre på egen hand utredde 9 601 filer med Hillary Clintons mejl, testade 20 detektorer och öppnade åtta ärenden med bevis."
+  path="/sv/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  datePublished="2026-08-11T00:00:00.000Z"
+  dateModified="2026-08-11T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Fältanteckningar"
+  about={[
+    "Autonom utredning med AI",
+    "Hillary Clintons e-postarkiv",
+    "Dataklassificering",
+    "Analys av överstrykningar enligt FOIA",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Hillary Clinton Emails - WikiLeaks",
+      url: "https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Hillary Clinton email investigation"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Så utredde en AI 9 601 av Hillary Clintons mejl"
+  path="/sv/blog/cases/from-9601-clinton-email-files-to-eight-open-cases/"
+  tags={["utredningar", "detektordesign", "öppna-data", "ai-agenter"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+
+
+Tidigt på dag ett skapade Classifyre sin första bevakning av Clintons e-postarkiv.
+Den handlade inte om sekretessmarkeringar, diplomattelegram eller
+advokatsekretess. Den handlade om e-postadresser.
+
+Systemet hade hittat ett enkelt mönster i den första delen av skanningen:
+officiella adresser på `state.gov` och privata adresser på `clintonemail.com`
+återkom i samma korrespondens. Åtta minuter senare öppnade det ett ärende för att
+fråga vad överlappningen betydde. Det lade till bevis, föreslog två hypoteser som
+gick att pröva och förde in de första namnen och aliasen i en ordlista att arbeta
+med.
+
+Så började vår första utredning av verkliga, offentliga data med Classifyre. Under
+de följande tre dagarna skrev och testade samma AI detektorer, lade ner idéer som
+inte gav något, skilde stämplar från utlämnandet från markeringar med betydelse i
+sak, skapade sju stående bevakningar och ställde samman åtta ärenden för granskning.
+
+Arbetsytan som blev resultatet, med de detektorer, bevakningar, ärenden, hypoteser,
+diskussionstrådar och tidslinjer som beskrivs nedan, är tillgänglig på begäran: skriv
+till [contact@classifyre.com](mailto:contact@classifyre.com).
+
+> **Kort svar:** Classifyre skannade på egen hand 9 601 offentliga filer med Hillary
+> Clintons mejl, testade 20 idéer till detektorer, behöll 14, lade ner sex, byggde
+> sju bevakningar och öppnade åtta ärenden med bevis. AI:n skötte själva
+> organiserandet av utredningen. Människor kontrollerar fortfarande terminologin och
+> avgör vad bevisen till slut betyder.
+
+Det här är en redogörelse för hur det gick till. Den är ingen dom över personerna i
+materialet, och en matchning från en detektor är inget bevis på att någon har gjort
+fel. De öppna ärendena är frågor med bevis till, inte slutsatser med ett frågetecken
+tillagt i efterhand.
+
+![Översikten i Classifyre för utredningen av Hillary Clintons mejl: arbetsytan hillary-clinton-emails med 9 601 inlästa mejl som tillgångar, sju aktiva bevakningar och åtta öppna ärenden](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+
+
+
+## En enda källa, med avsikt
+
+Vi anslöt en källa:
+[from-our-page/hillary-clinton-emails-wikileaks](https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks),
+ett offentligt textdataset på Hugging Face. Vi lade inte till tidningsartiklar,
+rapporter från kongressen, biografier eller en andra kopia av arkivet. Vid den
+ögonblicksbild som artikeln bygger på hade Classifyre läst in 9 601 texttillgångar
+från källan. De hade gett 312 733 öppna träffrader. Den volymen består mest av bred
+igenkänning av entiteter och av metadata från utlämnandet som återkommer, inte av
+312 733 separata slutsatser.
+
+Den snäva avgränsningen var till nytta. Den tvingade systemet att skilja på vad
+dokumenten faktiskt innehåller och vad som brukar sägas om dem. Den satte också en
+viktig gräns: utredningen kan slå fast att en textsträng, en markering, en adress
+eller en utlämnandekod förekommer i materialet. Den kan inte, utifrån bara den här
+källan, avgöra varför den gör det, om det underliggande dokumentet är äkta i alla
+delar eller vilken rättslig slutsats som följer.
+
+Arbetsytans skanningslogg visar hur materialet lästes in. Den första skanningen
+använde den inbyggda detektorn för personuppgifter. Den gav Harness AI namn, platser,
+datum, adresser, URL:er och andra entiteter att arbeta med. Den gav också en hel del
+skräp. Vanliga ord som ”Thankfully”, ”OBITUARY”, ”IRELAND” och ”Breakthrough”
+märktes ibland som personer eller platser. Relativa uttryck som ”last weekend” dök upp
+som datum. Fel i texttolkningen (OCR) gjorde om adresser till varianter som
+`clintonennail.com` och `clintonemall.co`.
+
+Det spelade roll, för många av de felen hamnade högt i rangordningen. En unik men
+felaktig extrahering kan se statistiskt ovanlig ut, och ovanlig är inte samma sak som
+viktig. Harness AI lärde sig den läxan tidigt och sparade den i sitt minne: i det här
+materialet skulle allmänna träffar av typen PERSON, LOCATION, DATE_TIME och NRP
+bemötas med skepsis, och e-postadresser var den renare signalen att börja med.
+
+![Källans konfiguration i Classifyre för utredningen av Hillary Clintons mejl: datasetet hillary-clinton-emails-wikileaks på Hugging Face, anslutet som en källa med automatiskt urval och sin skanningsstatus](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
+
+### Bevisens rangordning gjorde bruset synligt
+
+En
+träff av typen LOCATION
+visar varför. Detektorn för personuppgifter hade flaggat ordet `OBITUARY` med 85 %
+konfidens, och i Classifyres rangordning fick det viktighet 97 och beviskvalitet 88.
+Högt på papperet, uppdraget av ett läsbart sammanhang och ett värde som såg unikt ut
+i materialet. Grafen över liknande träffar berättar hur det egentligen låg till. De
+närmaste grannarna är en `LOCATION`-extrahering av samma sträng `OBITUARY` i en annan
+tillgång, en `URL`-träff som pekar på
+`tnr.com/article/79956/richard-holbrooke-wieseltier-obituary` och spridda
+`PERSON`/`NRP`-extraheringar som `Historian`, `Emeritus` och `Deaths`. Ett separat
+värde, `Memorial Day`, återkom så ofta att det slogs ihop till en uttrycklig grupp av
+dubbletter över sex tillgångar. Inget av detta är en person, en plats eller ett datum
+i någon användbar mening. Det är en enda avdelning med dödsrunor i arkivet som har
+tolkats om av en allmän modell för personuppgifter.
+
+Det var så Harness AI kunde tona ner klustret i stället för att jaga det. Samma vy
+över semantisk likhet som lyfter fram verkliga dubbletter bland bevisen lyfter också
+fram duplicerat brus. En detektor kan därför bedömas efter om dess grannar är en
+signal som bekräftar den, eller samma misstag en gång till.
+
+![Träffdetaljer i Classifyre för en LOCATION-extrahering av OBITUARY: den semantiska grafen över liknande träffar, poängen i rangordningen och grannar av typen PERSON, NRP och DATE_TIME, de senare grupperade som dubbletter, som avslöjar ett brusigt kluster i Hillary Clintons e-postarkiv](/blog/assets/images/classifyre-simmilarity-detection-hillary-clinton-case.webp)
+
+
+
+## Vad Harness AI faktiskt gjorde
+
+”AI:n utredde det” är för vagt för att vara till nytta. Arbetet var uppdelat på
+agenter med olika uppgifter och olika rätt att ändra saker:
+
+| Agent | Dess uppgift i utredningen |
+| --- | --- |
+| Bevakning | Hitta sammanhängande grupper av träffar som går att bevaka och spara dem som bevakningar. |
+| Ärende | Göra ärenden av bevakade träffar, lägga till bevis och underhålla hypoteser och anteckningar. |
+| Konfiguration | Justera inställningar för källa och korrelation när brus eller luckor blev synliga. |
+| Detektorförfattare | Föreslå en saknad klass i taget, testa den, skapa den, koppla den till källan och kontrollera det verkliga resultatet av skanningen. |
+| Eskalering | Meddela en operatör först när det var kontrollerat att ett ärende hade bevis med substans, inte bara standardtext. |
+| Dröm | Städa och slå ihop minnet och skriva om den korta systembeskrivningen när utredningen hade samlat på sig tillräckligt med historik. |
+
+En separat dubblettkontroll underhöll fingeravtryck och kluster medan materialet växte.
+Det var ingen kosmetika. Vid ett tillfälle fick den allestädes närvarande
+utlämnandestämpeln `UNCLASSIFIED` och allmänna datumvärden dokument utan samband att se
+nästan identiska ut. Konfigurationsagenten sänkte deras vikt i korrelationen till noll,
+så att gemensamma adresser, namn och specifika detektorvärden fick bära mer av
+jämförelsen.
+
+På dag fyra innehöll granskningsspåret 743 agentkörningar, var och en registrerad i
+aktivitetsloggen för Harness AI:
+
+| Typ av körning | Körningar |
+| --- | ---: |
+| Underhåll av dubbletter och fingeravtryck | 476 |
+| Genomgång av bevakningar | 65 |
+| Konfiguration av källa och korrelation | 61 |
+| Arbete med ärenden | 51 |
+| Genomgång av eskaleringar | 45 |
+| Framtagning av detektorer | 44 |
+| Städning av minnet | 1 |
+
+Körningarna gav 1 270 registrerade åtgärder och 115 långlivade minnesposter. Minnet var
+ingen dump av konversationer. Där fanns källprofiler, lärdomar om detektorer, kartor över
+entiteter och tidigare beslut som ”öppna ingen allmän bevakning av brusiga
+PERSON-träffar” och ”larma inte om det här ärendet igen om inte dess prioritet höjs”.
+
+Själva utredningsarbetet går att härleda i API:et: de sju bevakningarna och de åtta
+ärendena skapades av `ai-autopilot`, nya detektorer och ändringar av källan syns som
+agentbeslut, och ärendenas bevis har samma granskningsspår. Människorna fråntogs inte
+sitt ansvar. Posterna i ordlistan kontrollerades av en operatör, och ärendena är
+fortfarande öppna för mänsklig granskning.
+
+### Vad ”på egen hand” betydde här
+
+Ingen operatör gav Harness AI en färdig lista med åtta ärenden. Agenterna upprepade en
+loop som mindes sitt tillstånd: titta på vad arbetsytan vet, välj en fråga som ingen
+täcker, gör något som är tillåtet, testa resultatet, anteckna beslutet och kom tillbaka
+senare när skanningen har ändrats. Arbetet levde kvar i arbetsytan mellan körningarna i
+stället för att försvinna i slutet av ett chattsvar.
+
+Skillnaden syns i händelseförloppet:
+
+| När | Vad AI:n gjorde |
+| --- | --- |
+| Dag ett, morgon | Skapade den första bevakningen efter att ha pekat ut e-postadresser som den renaste användbara signalen bland brusiga personuppgifter. |
+| Dag ett, morgon | Öppnade ärendet om privat och officiell e-post, valde ut bevis och formulerade två hypoteser. |
+| Dag ett, sen förmiddag | Började med det första försöket till en egen detektor, hämtade sig från två ogiltiga verktygsanrop, klarade både det positiva testet och motexemplet och skickade detektorn till källan. |
+| Dag ett, eftermiddag till kväll | Lade till bevakningar för hanteringsmarkeringar, nätverk, telegram och advokatsekretess efter hand som detektorernas resultat gick att granska. |
+| Dag två, strax efter midnatt | Öppnade ärendet om Top Secret med hög prioritet och upptäckte sedan att den tillhörande bevakningen inte omfattade `regex:top_secret`. |
+| Dag två, tidig morgon | Breddade den befintliga bevakningen av hanteringsmarkeringar i stället för att skapa en dubblett. |
+| Dag två, tidig morgon | Gick tillbaka till ärendet om Top Secret efter en ny genomsökning, förklarade två nya träffar, lade till dem och antecknade att 427 andra högt rankade poster var brus från personuppgiftsdetektorn. |
+| Dag två till tre | Öppnade ärendena om FOIA och Clinton Foundation, länkade nya bevis och pekade ut FOIA-kontrollnumren som en sammanhängande grupp som fortfarande saknade bevakning. |
+| Dag fyra | Kontrollerade öppna teman igen när hela materialet var skannat och behöll olösta hypoteser i stället för att tvinga fram ett avslut. |
+
+Det var detta automatiseringen gav i praktiken: uthållighet. En detektorförfattare kunde
+skapa en ny signal, bevakningsagenten kunde upptäcka den, ärendeagenten kunde lägga till
+utvalda bevis och formulera en hypotes, och en senare körning kunde ifrågasätta, utvidga
+eller förkasta det tidigare arbetet. Varje steg lämnade en post på tidslinjen som en
+utredare kan granska.
+
+Hela körningen var billig. Alla agenter, det vill säga detektorförfattaren,
+bevakningsagenten och ärendeagenten, kördes på DeepSeek V4 Flash. Den fyra dagar långa
+utredningen av 9 601 tillgångar, med 20 detektorer, sju bevakningar och åtta ärenden,
+kostade sammanlagt **4,91 USD** för modellen. Användningsgrafen för Harness AI
+redovisar det körning för körning.
+
+![Kostnaderna för DeepSeek V4 Flash, uppdelade per körning, när Harness AI i Classifyre utredde Hillary Clintons mejl](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
+
+
+
+## Den första användbara frågan var inte den dramatiska
+
+Bevakningsagentens första sparade bevakning gällde e-postadresser. Motiveringen var
+enkel: värdena var läsbara, hade hög konfidens och återkom i flera dokument, och ingen
+bevakning täckte dem.
+
+Ärendeagenten öppnade sedan **Privata e-postkonton i utrikesdepartementets officiella
+korrespondens**. I dag är det det enda ärendet med status `IN_PROGRESS`. De andra sju
+står kvar som `OPEN`. Det innehåller 17 tillgångar som bevis och 19 tillagda träffar med
+e-postadresser. Bland dem finns avsändare och mottagare på `state.gov`, privata adresser
+på `clintonemail.com`, en adress på `att.blackberry.net` och OCR-varianter som ärendet
+behandlar som skadade former, inte som nya identiteter.
+
+Två hypoteser är för närvarande markerade med att de får stöd:
+
+- privata konton på `clintonemail.com` användes för utrikesdepartementets officiella
+  korrespondens, konfidens 0,75;
+- tjänstemän på utrikesdepartementet deltog i den korrespondensen, konfidens 0,70.
+
+De värdena beskriver läget i ärendet, inte en rättslig bedömning. Det starkaste beviset
+är samförekomsten i materialet: officiella och privata adresser i samma meddelanden, och
+att de återkommer i flera dokument.
+
+Det första ärendet satte också mönstret för resten av utredningen. Harness AI öppnade
+inte ett ärende för varje högt rankad post. Det gick igenom de brusiga grupperna utan
+bevakning, dokumenterade varför de var svaga och kom gång på gång tillbaka till mönstret
+med adresserna, eftersom det klarade genomgången.
+
+## Så blev ett försök en riktig detektor
+
+Senare samma förmiddag fick detektorförfattaren sin första tur. Den såg ett e-postarkiv
+från utrikesdepartementet med träffar från den inbyggda detektorn för personuppgifter men
+utan egna detektorer. Den ställde upp hypotesen att sekretess- och hanteringsmarkeringar
+var en klass som saknades: `SECRET`, `CONFIDENTIAL`, `SBU`, `NOFORN`, `FOUO`, `EYES ONLY`
+och liknande former.
+
+Försöket gjordes i fyra steg.
+
+1. **Testa ett positivt exempel.** Agenten matade in representativ text som de föreslagna
+   reguljära uttrycken borde matcha.
+2. **Testa ett motexempel.** Den matade in vanlig löptext med närliggande ord, avsedd att
+   avslöja för breda mönster.
+3. **Testa den sparade detektorn.** När detektorn var skapad testades den via sitt id, för
+   att säkerställa att den sparade konfigurationen betedde sig som utkastet.
+4. **Kör den på materialet.** Först då lade agenten till detektorn i källan, begärde en ny
+   skanning och lämnade en minnespost om att resultatet skulle kontrolleras i nästa
+   omgång.
+
+Det första försöket gick inte smidigt. Agenten skickade med en ogiltig extra egenskap och
+lade sedan pipelinens schema på fel nivå. Båda anropen misslyckades. Vid tredje försöket
+gav det positiva exemplet nio förväntade träffar. Motexemplet gav inga. Den sparade
+detektorn hittade sedan sju förväntade förekomster i det positiva exemplet och noll i
+motexemplet.
+
+Den skillnaden, mellan ett konstruerat test som går igenom och en kontroll mot det
+verkliga materialet, visade sig vara avgörande. Flera idéer klarade både sina positiva och
+negativa exempel men gav noll träffar bland de verkliga mejlen. Ett korrekt mönster för
+text som inte finns är ändå ett misslyckat försök i en utredning.
+
+## Vad som fungerade och vad som inte gjorde det
+
+Harness AI skapade 20 detektorkoncept under den tre dagar långa genomgången. Fjorton är
+aktiva nu. Tretton har för närvarande träffar. Den nyaste, för särskilt avgränsad åtkomst
+(compartmented access), har inga. Konfigurationen för var och en finns i arbetsytans
+lista över egna detektorer.
+
+Det här är de aktiva detektorerna vid artikelns ögonblicksbild. ”Träffrader” är API:ets
+aktuella antal, inte ett antal personer, brott eller unika dokument. Standardtext från
+utlämnandet och värden som upprepas kan göra siffran stor.
+
+| Aktiv detektor | Vad den letar efter | Träffrader |
+| --- | --- | ---: |
+| `classified_handling_marks` | SECRET, CONFIDENTIAL, SBU, NOFORN, FOUO, EYES ONLY, UNCLASSIFIED | 10 483 |
+| `classified_network_references` | SIPRNet, NIPRNet, JWICS, STU-III | 4 |
+| `diplomatic_cable_references` | Hänvisningar till telegram från STATE, SECSTATE och ambassader | 4 |
+| `state_dissemination_controls` | LIMDIS, NODIS, SIPDIS, REL TO, hänvisningar till E.O. | 19 |
+| `legal_privilege_markers` | Markeringar om advokatsekretess (attorney-client), advokatens arbetsmaterial (work product) och privileged/confidential | 28 |
+| `clinton_foundation_references` | Namn på Clinton Foundation och Clinton Global Initiative | 24 |
+| `foia_release_control_numbers` | FOIA-stämplar med ärende, dokumentnummer och utlämnandestatus | 27 655 |
+| `top_secret_handling_marks` | TOP SECRET och former av TS med compartment | 12 |
+| `foia_case_number` | Utrikesdepartementets ärendenummer enligt FOIA | 9 641 |
+| `classification_authority_markings` | Block som anger vem som har beslutat om sekretessklassning | 8 |
+| `foia_exemption_redaction_codes` | Undantag inom parentes och fristående rader med B1–B7 | 3 731 |
+| `state_dissemination_control_markings` | EXDIS, ORCON, PROPIN, REL TO och liknande begränsningar | 1 |
+| `classification_reason_codes` | Koder för sekretessgrund enligt E.O. 13526, som 1.4(B) | 602 |
+| `compartmented_access_handling_marks` | SCI, SAR, TALENT KEYHOLE, BYEMAN, kanalbegränsningar | 0 |
+
+Nollorna sade lika mycket som träffarna. Sex tidigare koncept togs ur bruk när det
+verkliga materialet inte gav stöd för dem:
+
+| Nedlagt försök | Vad som hände |
+| --- | --- |
+| `intelligence_community_markers` | Testet på exempeltext fungerade, men skanningen hittade inga markeringar i stil med SIGINT/HUMINT/COMINT. |
+| `cable_distribution_markings` | Inga verkliga sändlistor för telegram hittades. |
+| `foia_exemption_codes` | Den första versionen, för koder i löptext och inom parentes, hittade inget. Det användbara formatet visade sig vara fristående koder i utrikesdepartementets utlämnandeblock. |
+| `declassification_instructions` | Mönstret matchade testtext som `DECLASSIFY ON` korrekt, men materialet gav inga träffar. |
+| `sipdis_distribution_control_marking` | Det särskilda mönstret för SIPDIS klarade sina tester och hittade sedan ingen SIPDIS-markering i materialet. |
+| `state_cable_tags` | Ett försök i stil med `TAGS: PREL, KDEM` gick igenom, men gav inget verkligt resultat och lades ner. |
+
+Harness AI sade också nej till en del dåliga tillägg innan de nådde de aktiva
+detektorerna. Det avvisade en egen detektor för e-postadresser, eftersom det inbyggda
+mönstret EMAIL_ADDRESS redan täckte den klassen. Det avvisade detektorer för FOIA och
+sekretessbeslut som var nästan dubbletter och bad agenten att skärpa den befintliga
+detektorn i stället. Vid ett annat tillfälle stoppade det all framtagning av nya
+detektorer tills tre detektorer utan träffar var utredda. Avslagen hindrade katalogen från
+att bli en lista med lite olika namn på samma idé.
+
+Den senaste detektorn utan resultat, `compartmented_access_handling_marks`, är fortfarande
+aktiv. Den letar efter de känsligaste termerna för särskild åtkomst. Vid den här
+ögonblicksbilden har den inte hittat något. Det ärliga resultatet är inte ”materialet är
+rent”. Det är ”den här detektorn har inga matchningar, och det återstår att granska klart
+eller besluta att lägga ner den”.
+
+
+## Ordlistan blev en del av metoden
+
+Agenterna föreslog en ordlista efter hand som de stötte på namn, alias, skadade stavningar,
+utlämnandekoder och hänvisningar till institutioner. Operatörer kontrollerade alla 17
+poster som finns där nu, i arbetsytans
+ordlista.
+
+Ordlistan är liten nog att gå igenom:
+
+| Typ | Poster |
+| --- | --- |
+| Personer (9) | Hillary Clinton; Huma Abedin; Cheryl Mills; Jacob ”Jake” Sullivan; Sidney Blumenthal; Abdullah bin Zayed Al Nahyan; Hamad bin Khalifa Al-Thani; Hamad bin Isa al-Khalifa; Rachel Kleinfeld |
+| Referenser (7) | `clintonemail.com`; SIPRNet; FOIA-ärendena F-2014-20439 och F-2016-07895; undantagskoder enligt FOIA; FOIA-kontrollnummer för utlämnande; kod för sekretessgrund |
+| Organisation (1) | Clinton Foundation, med aliasen William J. Clinton Foundation, WJC Foundation, Clinton Global Initiative och CGI |
+
+Det här var mer än en lista med definitioner. Den hindrade systemet från att behandla `HRC`,
+`HDR22` och ”Hillary Rodham Clinton” som om de inte hörde ihop. Den kopplade
+`SullivanJJ@state.gov` till Jacob Sullivan. Och den slog fast att `clintonennail.com` och
+`clintonemall.co` är varianter från OCR eller felstavningar som finns i data.
+
+Den höll också isär termer som liknar varandra men besvarar olika frågor. En undantagskod
+enligt FOIA, som B1 eller B5, förklarar en överstrykning i det utlämnade dokumentet. En kod för
+sekretessgrund, som 1.4(B), anger vilken kategori sekretessklassningen bygger på. Ett värde som
+`Doc No. C057xxxxx` pekar ut ett utlämnat dokument. Att behandla alla tre som en enda
+”sekretesskod” hade förstört den struktur som FOIA-ärendet behöver.
+
+
+## Sju bevakningar: det systemet fortsätter att hålla ögonen på
+
+En bevakning är en sparad regel, inget ärende. Den besvarar frågan: ”Vilka nya träffar hör
+till den här frågan?” De sju aktiva bevakningarna innehåller just nu följande antal
+matchningar och finns på arbetsytans
+flik för bevakningar:
+
+| Bevakning | Matchningar just nu | Vad den bevakar |
+| --- | ---: | --- |
+| E-postadresser i utrikesdepartementets korrespondens | 16 517 | Träffar från den inbyggda EMAIL_ADDRESS i källan |
+| Sekretess- och hanteringsmarkeringar | 1 540 | Detektorerna för hanteringsmarkeringar, Top Secret och sekretessgrund, utan den allestädes närvarande stämpeln UNCLASSIFIED |
+| Hänvisningar till sekretessbelagda nätverk | 4 | Detektorn för sekretessbelagda nätverk, för närvarande matchningar på SIPRNet |
+| Hänvisningar till utrikesdepartementets diplomattelegram | 4 | Format för hänvisningar till telegram |
+| Markeringar om advokatsekretess | 28 | Detektorn för advokatsekretess |
+| Hänvisningar till Clinton Foundation | 24 | Namn på stiftelsen och CGI |
+| FOIA-koder för undantag och överstrykningar | 3 731 | Detektorn för undantagskoder |
+
+Bevakningarnas storlek ska inte jämföras som om det vore röstetal. Ett mejl kan innehålla
+flera adresser. En utlämnandekod kan återkomma i material som upprepas. En bevakning med fyra
+matchningar kan vara viktigare än en med tusentals. Bevakningen är till nytta eftersom den
+bevarar en snäv regel och förser det länkade ärendet med nytt material.
+
+Bevakningsagenten ändrade sig också när det behövdes. Ärendet om Top Secret avslöjade till en
+början en lucka: dess träffar från `regex:top_secret` fanns inte med i filtret för träfftyper i
+bevakningen av hanteringsmarkeringar. I en senare uppdatering breddades den befintliga
+bevakningen, i stället för att en till skapades för samma tema. Nu omfattar den även koder för
+sekretessgrund.
+
+Där går en viktig skillnad mellan en sökning och en bevakning. En sökning ger ett svar för
+stunden. Bevakningarna bevarar källan, detektornycklarna, träfftyperna och undantagen som
+definierar varje fråga. När skanningen av källan gick vidare behövde agenten inte upptäcka frågan
+på nytt. Den kontrollerade de nya matchningarna mot samma regel. Alla sju skapades av
+`ai-autopilot`, och var och en är länkad till det eller de ärenden som förklarar varför
+bevakningen finns.
+
+
+## Åtta ärenden: frågorna som lämnades öppna
+
+Ärenden är snävare och mer krävande än bevakningar. De innehåller utvalda bevis, tillagda träffar,
+hypoteser, anteckningar och länkar tillbaka till sina bevakningar. Harness AI öppnade alla åtta
+ärenden som finns nu. De står i
+arbetsytans lista över ärenden.
+
+| Ärende | Status | Prioritet | Tillgångar som bevis / tillagda träffar |
+| --- | --- | --- | ---: |
+| Privata e-postkonton i utrikesdepartementets officiella korrespondens | Pågår | Hög | 17 / 19 |
+| Sekretess- och hanteringsmarkeringar | Öppet | Medel | 8 / 9 |
+| Hänvisningar till sekretessbelagda nätverk | Öppet | Medel | 4 / 4 |
+| Markeringar om advokatsekretess | Öppet | Medel | 5 / 6 |
+| Hänvisningar till utrikesdepartementets diplomattelegram | Öppet | Medel | 2 / 4 |
+| Hanteringsmarkeringar med Top Secret | Öppet | Hög | 5 / 5 |
+| FOIA-koder för undantag och överstrykningar | Öppet | Medel | 7 / 7 |
+| Hänvisningar till Clinton Foundation | Öppet | Medel | 2 / 2 |
+
+### Ärendena i översikt: hypoteser, trådar och tidslinjer
+
+Listan över ärenden är inte bara åtta rubriker som har genererats ur detektornamn. Vid den här
+ögonblicksbilden innehåller ärendena 16 trådar som AI:n har skapat, 41 inlägg i trådarna och 158
+händelser på tidslinjerna. Hypotestrådarna bevarar påståendet som prövas och dess aktuella
+status. Diskussionstrådarna innehåller anteckningar från nya genomsökningar, luckor i
+bevakningen, beslut om brus och arbete som återstår. Tidslinjerna visar när bevis, länkar till
+bevakningar, anteckningar och stödjande samband ändrades.
+
+| Ärende | Hypoteser vid ögonblicksbilden | Trådar / inlägg | Händelser på tidslinjen |
+| --- | --- | ---: | ---: |
+| Privata och officiella e-postkonton | Två får stöd: konfidens 0,75 och 0,70 | 3 / 7 | 50 |
+| Sekretess- och hanteringsmarkeringar | Får stöd med 0,70; den konkurrerande förklaringen om kvarvarande stämplar är föreslagen med 0,40 | 3 / 11 | 26 |
+| Hänvisningar till sekretessbelagda nätverk | Att SIPRNet förekommer får stöd med 0,60; förklaringen att det nämns i förbigående är föreslagen med 0,40 | 3 / 5 | 16 |
+| Markeringar om advokatsekretess | Att materialet innehåller sådana formuleringar får stöd med 0,60 | 1 / 1 | 9 |
+| Hänvisningar till diplomattelegram | Att de förekommer i flera tillgångar får stöd med 0,60 | 1 / 1 | 7 |
+| Hanteringsmarkeringar med Top Secret | Tolkningen att stämplarna är äkta är föreslagen med 0,40 | 2 / 4 | 13 |
+| Undantagskoder enligt FOIA | Tolkningen att de gäller överstrykningar vid utlämnandet får stöd med 0,80 | 2 / 11 | 32 |
+| Hänvisningar till Clinton Foundation | Att de förekommer i officiell korrespondens får stöd med 0,70 | 1 / 1 | 5 |
+
+Konfidenssiffrorna visas med avsikt, för det är de som gör ärendena möjliga att granska. AI:n
+fick säga ”får stöd” när de utvalda bevisen uppfyllde arbetshypotesen, men den fick också behålla
+en konkurrerande förklaring på 0,40. I ärendena om hanteringsmarkeringar och SIPRNet gjorde den
+precis det. Det är mer användbart än en AI-sammanfattning på en rad, eftersom en granskare kan se
+påståendet, bevisen som stöder det, motpositionen och förloppet som ledde fram till dem.
+
+
+### Sekretessmarkeringar utan förhastad slutsats
+
+Det allmänna ärendet om hanteringsmarkeringar innehåller tillagda exempel på `SECRET`, `NOFORN`,
+`EYES ONLY` och `Top Secret`. Hypotesen som får stöd är avgränsad: materialet innehåller
+sekretess- och hanteringsmarkeringar som ser äkta ut. En andra hypotes är fortfarande bara
+föreslagen: markeringarna kan vara kvarvarande stämplar på vidarebefordrat eller citerat
+material, inte sekretessklassningar av själva mejlet.
+
+Det separata ärendet **Hanteringsmarkeringar med Top Secret** har prioriteten `HIGH`, eftersom de
+tillagda träffarna är `CRITICAL`. En träff på `Top Secret` hade viktigheten 0,97 och ett läsbart
+sammanhang. Flera andra hörde till en grupp av dubbletter, vilket kan betyda att samma stämpel
+upprepades i flera tillgångar. Ärendets huvudhypotes är fortfarande `PROPOSED` med konfidensen
+0,40. Det är rätt hållning: textsträngen finns där, men dokumentets sammanhang och vad den betyder
+behöver fortfarande granskas.
+
+
+### Hänvisningar till nätverk och telegram
+
+Detektorn för nätverk hittade fyra omnämnanden av SIPRNet i fyra tillgångar. Ärendet stöder det
+snäva påståendet att hänvisningarna finns. Det innehåller också den konkurrerande möjligheten att
+de nämns i förbigående, är citat eller beskrivningar, och inte är bevis för att de som skrev
+använde det sekretessbelagda nätverket.
+
+Ärendet om diplomattelegram innehåller just nu fyra tillagda hänvisningar i två tillgångar:
+`STATE 82581`, `STATE 86734`, `STATE 121442` och `11 STATE 121442`. Frågan är var material från
+telegram dyker upp och hur det kom in i eller spreds i den här e-postsamlingen. Även här gäller
+att ett telegramnummer är ett spår, inget bevis för att ett visst meddelande självt var ett
+telegram.
+
+### Formuleringar om advokatsekretess
+
+Ärendet om advokatsekretess började med fyra kontrollerade träffar i tre tillgångar: ”privileged
+and confidential”, ”attorney-client privilege” och ”attorney work product”. Sedan dess har det
+vuxit till fem tillgångar som bevis och sex tillagda träffar. Ingen av de ursprungliga,
+kontrollerade träffarna hörde till det kluster av standardtext som agenten kontrollerade.
+
+Hypotesen som får stöd med konfidensen 0,60 säger att materialet innehåller äkta formuleringar om
+advokatsekretess. Den avgör inte om sekretessen gällde juridiskt, om någon hade avstått från den
+eller om materialet runt omkring borde ha hållits inne. Det är andra frågor.
+
+### FOIA-koderna: en karta gömd i marginalen
+
+FOIA-ärendet kan vara det mest användbara resultatet för en framtida utredare. Det innehåller
+tillagda koder B1, B5 och B6. Enligt
+[det amerikanska justitiedepartementets vägledning om FOIA](https://www.justice.gov/oip/department-justice-freedom-information-act-reference-guide)
+gäller undantagen följande:
+
+- B1 hör ihop med uppgifter som hålls inne av hänsyn till rikets säkerhet;
+- B5 med interna överläggningar eller advokatsekretess;
+- B6 med den personliga integriteten.
+
+Ärendet frågar om dokument med koden B1 överlappar ärendena om sekretessmarkeringar, och om
+dokument med koden B5 överlappar ärendet om advokatsekretess. Det besvarar ännu inte frågan om
+överlappning på tillgångsnivå.
+
+Harness AI hittade också en större struktur som ännu är dåligt utnyttjad: dokumentkontroller som
+`Doc No. C057xxxxx`, ärendenummer enligt FOIA och `RELEASE IN FULL` eller `RELEASE IN PART`. Den
+särskilda detektorn för utlämnandekontroller har nu 27 655 träffrader, men ingen av de sju aktiva
+bevakningarna bevakar den detektorn direkt. Minnet flaggar den som den största sammanhängande
+gruppen utan bevakning. Att para ihop dokumentens kontrollnummer med koderna B1/B5/B6 kan förvandla
+en lös samling markeringar om överstrykningar till en karta över utlämnandet, dokument för
+dokument.
+
+Det är på en gång ett överraskande resultat och en ärlig lucka. Systemet hittade materialet som
+kan fungera som index, men utredningen har ännu inte gjort en stående bevakning och en färdig
+överlappningsanalys av det.
+
+![FOIA-koderna B1, B5 och B6 för undantag och överstrykningar, tillagda som bevis i Clintons e-postarkiv, bredvid detektorn foia_release_control_numbers och en träff på ett kontrollnummer av typen Doc No.](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
+
+### Hänvisningar till Clinton Foundation
+
+Bevakningen av Clinton Foundation innehåller just nu 24 matchningar. Ärendet har två utvalda
+tillgångar som bevis och två tillagda träffar: `WJC FOUNDATION` och `Clinton Global initiative`.
+Hypotesen som får stöd är medvetet blygsam: hänvisningar till stiftelsen och CGI förekommer i
+officiell korrespondens i materialet. Ärendet drar inga slutsatser om oegentligheter av
+omnämnandena.
+
+## Det som överraskade oss
+
+De dramatiska termerna var inte alltid de mest användbara träffarna.
+
+Det vanligaste värdet med koppling till sekretess, `UNCLASSIFIED`, var till största delen en
+stämpel från utlämnandet enligt FOIA. Lämnad utan åtgärd fick den dokument utan samband att se
+sammankopplade ut. Det nyttiga var att vikta ner den, inte att fira tusentals matchningar.
+
+Den träffkategori som hade störst volym, personuppgifter, innehöll både utredningens första starka
+signal och dess segaste brus. EMAIL_ADDRESS kopplade ihop privat och officiell korrespondens. Samma
+familj av detektorer märkte också vanliga ord som personer och platser. Harness AI måste hålla
+båda sakerna i minnet samtidigt.
+
+En detektor kan klara alla tester och ändå misslyckas i utredningen. SIPDIS, anvisningar om hävd
+sekretess, termer från underrättelsevärlden och TAGS i telegram betedde sig alla korrekt på
+exemplen men hittade inget i det verkliga materialet.
+
+Och den minst glamorösa detektorn kan ge det bästa nästa verktyget för research. Dokumentnummer
+och utlämnandestämplar enligt FOIA är administrativa metadata, men de kan vara den nyckel som
+behövs för att jämföra grunder för överstrykningar, sekretessmarkeringar och enskilda utlämnade
+dokument.
+
+## Vad den autonoma AI:n faktiskt tillförde
+
+Värdet var inte att modellen kunde söka i mejltext. Det kan en person med reguljära uttryck göra.
+Det nyttiga var att tusentals filer och hundratusentals råa träffar blev en utredning med ett läge
+som hålls aktuellt:
+
+- **Den skapade en granskningskö.** Sju bevakningar håller de viktiga frågorna aktuella, medan
+  åtta ärenden skiljer bevis som kräver en bedömning från den mycket större mängden matchningar.
+- **Den höll konkurrerande förklaringar vid liv.** ”Markeringen finns” och ”markeringen kan höra
+  till vidarebefordrat material” kan stå sida vid sida som separata hypoteser i stället för att
+  pressas ihop till ett svar som låter säkert.
+- **Den testade sina egna instrument.** Positiva exempel, motexempel, tester av sparade detektorer,
+  skanningar av materialet och senare genomsökningar visade skillnaden mellan ett bra reguljärt
+  uttryck och en användbar detektor.
+- **Den mindes förkastat arbete.** Dubbletter av detektorer, tomma försök, fel bland
+  personuppgifterna och undantag för standardtext antecknades, så att nästa omgång inte lade fram
+  samma förslag om och om igen.
+- **Den hittade luckor i arbetet.** Agenten märkte att träffarna på Top Secret saknades i en
+  bevakning som verkade relevant och rättade filtret. Senare pekade den ut dokumentkontrollerna
+  enligt FOIA som en stor sammanhängande grupp som ingen bevakning följde.
+- **Den lämnade ett granskningsspår.** Ärendenas tidslinjer visar tillagda bevis, länkar till
+  hypoteser, ändrade bevakningar och agenternas anteckningar. En granskare kan följa vägen fram
+  till ett påstående i stället för att lita på ett välputsat slutstycke.
+
+Det är det marknadsföringspåstående som det här exemplet ärligt kan bära upp: Classifyre satte
+inte bara etiketter på ett offentligt dataset. Dess AI-agenter organiserade självständigt arbetet i
+detektorer, bevakningar, ärenden, hypoteser, länkar till bevis, diskussionstrådar, tidslinjer och
+beslut som den minns. Det de bidrog med var kontinuitet och struktur. Det de inte bidrog med var
+befogenheten att göra en öppen hypotes till ett faktum.
+
+## Vad utredningen inte slår fast
+
+Utan den här listan vore artikeln vilseledande.
+
+- En matchning på `SECRET`, `Top Secret` eller `SIPRNet` säger inte i sig vilken status mejlet
+  har. Det kan vara en utlämnandestämpel, citerat material, ett vidarebefordrat dokument eller ett
+  omnämnande i förbigående.
+- Antalet träffar är inte antalet unika dokument. Ett dokument kan innehålla flera matchningar, och
+  text från utlämnandet som återkommer kan dominera en detektor.
+- Poängen för viktighet och konfidens rangordnar bevis inne i systemet. De är inte sannolikheten för
+  att en anklagelse är sann.
+- Källan är ett enda offentligt dataset. Det finns ingen oberoende källa i arbetsytan som kan
+  bekräfta sammanhang eller ursprung.
+- Inget av de åtta ärendena är avslutat. Läget just nu är aktiv granskning efter skanningen, inte
+  en färdig bedömning.
+- Ordlistan föreslogs av agenter men kontrollerades av en operatör. Även de slutliga slutsatserna i
+  ärendena är människors ansvar.
+
+## Vad som bör hända nu
+
+Utredningen har nu en konkret kö i stället för ett vagt löfte om att ”analysera mejlen”.
+
+För det första: skapa eller utöka en bevakning för kontrollnumren enligt FOIA och koppla sedan ihop
+dokumentnumren med ärendet om undantagskoder. För det andra: gör de kontroller av överlappning på
+tillgångsnivå som redan är angivna i FOIA-hypoteserna, alltså B1 mot ärendena om
+sekretessmarkeringar och B5 mot ärendet om advokatsekretess. För det tredje: granska den upprepade
+gruppen med Top Secret i sitt sammanhang i källan, för att skilja en kopierad stämpel från
+oberoende dokument. För det fjärde: red ut detektorn för särskilt avgränsad åtkomst, som inte gav
+något resultat. Till sist: lägg till en oberoende källa bara när det finns en bestämd fråga som
+behöver bekräftas. Mer data för sin egen skull skulle göra beviskedjan svårare att läsa.
+
+Det användbara resultatet av den här första körningen på verkliga data är inte att en AI har ”löst”
+ett berömt arkiv. Det har den inte. Resultatet är en utredning som går att granska: misslyckade
+försök syns, brus har antecknade skäl, alias har ett ursprung, bevakningar har uttryckliga regler
+och ärendena säger vad som fortfarande är osäkert.
+
+Det är en mycket bättre plats att börja ett seriöst arbete på än en sökruta och 9 601 filer.
+
+## Frågor om AI-utredningen
+
+### Skapade AI:n bevakningarna och ärendena om Clintons mejl på egen hand?
+
+Ja. Arbetsytans API tillskriver `ai-autopilot` alla sju bevakningarna, alla åtta ärendena och alla 16
+trådarna i ärendena. Agenterna valde teman som ingen täckte, skapade eller förfinade detektorer, lade
+till bevis, formulerade hypoteser och gick tillbaka till arbetet efter senare skanningar. Operatörer
+kontrollerade posterna i ordlistan och har kvar ansvaret för de slutliga slutsatserna.
+
+### Vad hittade Classifyre i datasetet med Hillary Clintons mejl?
+
+Det hittade sekretess- och hanteringsmarkeringar, fyra hänvisningar till SIPRNet, fyra hänvisningar
+till diplomattelegram, formuleringar om advokatsekretess, hänvisningar till Clinton Foundation,
+undantagskoder enligt FOIA, samband mellan e-postadresser och en stor mängd metadata från utlämnandet
+enligt FOIA. Det är resultat från detektorer och spår för en utredning, inga konstateranden om att
+någon har gjort fel.
+
+### Varför bevakningar och ärenden i stället för en AI-sammanfattning?
+
+En bevakning är en varaktig regel som håller utkik efter nya bevis som matchar. Ett ärende väljer ut
+relevanta bevis, formulerar hypoteser som går att pröva, samlar diskussionstrådar och registrerar varje
+ändring på en tidslinje. Den strukturen går att kontrollera, uppdatera eller ifrågasätta när modellens
+körning är över.
+
+### Var kan jag granska utredningen?
+
+Arbetsytan, med detektorer, bevakningar, ärenden, hypoteser, trådar och tidslinjer, är tillgänglig på
+begäran: skriv till
+[contact@classifyre.com](mailto:contact@classifyre.com).
+
+
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

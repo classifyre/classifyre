@@ -1,6 +1,11 @@
-import de from "@site/src/content/posters-de";
-import type { Locale } from "@site/src/lib/locale";
+import de from "@site/src/content/texts/de/posters.json";
+import es from "@site/src/content/texts/es/posters.json";
+import it from "@site/src/content/texts/it/posters.json";
+import fr from "@site/src/content/texts/fr/posters.json";
+import sv from "@site/src/content/texts/sv/posters.json";
+import pl from "@site/src/content/texts/pl/posters.json";
 import type { TopicId } from "@site/src/content/topics/types";
+import { localized, phrase } from "@site/src/content/localized";
 
 /**
  * Copy of the poster sections: the home page below the opening, and the
@@ -11,49 +16,15 @@ import type { TopicId } from "@site/src/content/topics/types";
  * docs.classifyre.com: change them only together with the docs.
  */
 
-const copies = {
-  title: "One customer list. How many copies?",
-  lede: "Someone needs the data, so someone exports it. Then it is mailed, renamed and pasted, and nobody can say who has it.",
-  label: "Compare today with Classifyre",
-  before: "Today",
-  after: "With Classifyre",
-  beforeCount: "copies. No rules on any of them.",
-  afterCount: "table. One set of rules, read in place.",
-  files: [
-    { name: "customers.xlsx", where: "Shared drive" },
-    { name: "customers_final.xlsx", where: "Email attachment" },
-    { name: "customers_final_v2.csv", where: "A laptop" },
-    { name: "customers_for_AI.csv", where: "Pasted into a chatbot" },
-    { name: "customers_backup.sql", where: "Old test server" },
-    { name: "customers_agency.zip", where: "Outside the company" },
-  ],
-  table: "customers",
-  tableWhere: "Stays in your database",
-  fyreAlt: "Mr. Fyre running after the copies",
-  staysTitle: "What stays as it is",
-  stays: [
-    "Your databases, lakehouse and files",
-    "Your pipelines: dbt, Databricks, Airflow",
-    "Your directory: Entra ID, Active Directory, Okta",
-    "Your tools: Power BI, Excel, Tableau",
-  ],
-  newTitle: "What Classifyre adds",
-  adds: [
-    "It finds the personal data and secrets inside",
-    "One place for owners, masks and row rules",
-    "One address that every tool and AI agent reads from",
-    "A record of who read which table",
-  ],
-  more: "More on how it fits in",
-} as const;
-
 const sources = {
   title: "Does it read yours?",
-  lede: (n: number) =>
-    `${n} connectors are built in. They read your data where it is, without moving it.`,
+  lede: phrase<[n: number]>(
+    ["n"],
+    "{{n}} connectors are built in. They read your data where it is, without moving it.",
+  ),
   label: "Search the connectors",
   placeholder: "Type a system, like Oracle",
-  found: (n: number) => (n === 1 ? "1 match" : `${n} matches`),
+  found: phrase<[n: number]>(["n"], { one: "1 match", other: "{{n}} matches" }),
   none: "Not built in yet. You can write it in Python with the SDK, or tell us about it.",
   sdk: "Write your own",
   ask: "Tell us",
@@ -80,7 +51,10 @@ const scan = {
   examplesLabel: "Start from an example",
   inputLabel: "Text to check",
   outputLabel: "What it found",
-  count: (n: number) => (n === 1 ? "1 finding" : `${n} findings`),
+  count: phrase<[n: number]>(["n"], {
+    one: "1 finding",
+    other: "{{n}} findings",
+  }),
   nothing: "Nothing found. Try an email address or an IBAN.",
   kinds: {
     iban: { name: "IBAN", why: "The check digits are right." },
@@ -224,75 +198,6 @@ const plug = {
   more: "More on connections",
 } as const;
 
-const receipt = {
-  title: "Who read that? Look at the receipt.",
-  lede: "Every read of a table is written down: who, which table, when, and through which tool. Ask it something.",
-  label: "Questions for the log",
-  head: "Activity, 22 December",
-  total: (n: number, all: number) => `${n} of ${all} entries`,
-  questions: [
-    { ask: "Everything", match: "all" },
-    { ask: "What did the AI read?", match: "ai" },
-    { ask: "What did Lena read?", match: "lena" },
-    { ask: "Who exported data?", match: "export" },
-    { ask: "Who got access?", match: "access" },
-  ],
-  rows: [
-    {
-      time: "09:02",
-      who: "Lena",
-      what: "read customers",
-      how: "Power BI",
-      tags: ["lena"],
-    },
-    {
-      time: "09:14",
-      who: "Tom",
-      what: "read customers",
-      how: "psql",
-      tags: [],
-    },
-    {
-      time: "09:31",
-      who: "Claude, for Lena",
-      what: "read customers",
-      how: "MCP",
-      tags: ["ai", "lena"],
-    },
-    {
-      time: "10:05",
-      who: "Anna",
-      what: "gave Finance access to invoices",
-      how: "until 30 June",
-      tags: ["access"],
-    },
-    {
-      time: "11:40",
-      who: "Tom",
-      what: "exported invoices",
-      how: "Excel file",
-      tags: ["export"],
-    },
-    {
-      time: "14:20",
-      who: "Claude, for Tom",
-      what: "read invoices",
-      how: "MCP",
-      tags: ["ai"],
-    },
-    {
-      time: "16:48",
-      who: "Lena",
-      what: "read orders",
-      how: "SQL workbench",
-      tags: ["lena"],
-    },
-  ],
-  foot: "The log names tables, never the rows inside them.",
-  note: "It covers reads that go through Classifyre. To close the side door, take direct database logins away from people and give one to Classifyre.",
-  more: "More on quality checks, owners and contracts",
-} as const;
-
 const start = {
   title: "What are you using today?",
   lede: "Find your situation. Each answer says when Classifyre fits, and when the other tool is the better choice.",
@@ -372,7 +277,10 @@ const access = {
       say: "Row rules are on and none is for this group, so it gets nothing.",
     },
   ],
-  count: (n: number, all: number) => `${n} of ${all} rows`,
+  count: phrase<[n: number, all: number]>(
+    ["n", "all"],
+    "{{n}} of {{all}} rows",
+  ),
 } as const;
 
 const sorter = {
@@ -630,12 +538,10 @@ const products = {
 } as const;
 
 export const en = {
-  copies,
   sources,
   scan,
   masks,
   plug,
-  receipt,
   start,
   run,
   access,
@@ -672,6 +578,11 @@ type Widen<T> = T extends string
 
 export type PostersCopy = Widen<typeof en>;
 
-export function getPosters(locale: Locale): PostersCopy {
-  return locale === "de" ? de : en;
-}
+export const getPosters = localized<PostersCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

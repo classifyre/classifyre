@@ -1,0 +1,239 @@
+---
+slug: /mcp-for-every-team
+title: "Accesso MCP per ogni team: Claude Code, ChatGPT e Copilot su un solo server governato"
+description: "Tre persone, tre assistenti AI diversi e una sola mattina su un unico server MCP di Classifyre: ognuno riceve strumenti diversi e vede solo le righe e le colonne che il suo ruolo consente."
+date: 2026-12-16T10:35:00.000Z
+tags:
+  - mcp
+  - claude-code
+  - chatgpt
+  - copilot
+  - row-level-security
+  - demo-live
+image: /blog/assets/showcase/covers/mcp-for-every-team-it.webp
+keywords:
+  - server MCP controllo accessi basato sui ruoli
+  - Claude Code ChatGPT Copilot stesso server MCP
+  - accesso ai dati governato via MCP
+  - permessi strumenti MCP per utente
+  - server MCP self-hosted PostgreSQL S3
+  - governance MCP in azienda
+authors:
+  - classifyre
+showcaseSlug: mcp-for-every-team
+showcaseLive: true
+showcaseOrder: 6
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Ogni team può usare il proprio assistente su un solo server governato?"
+showcaseAudience: "IT, vendite, data owner"
+showcaseSystems:
+  - File del lakehouse su S3
+  - PostgreSQL
+  - Claude Code
+  - ChatGPT
+  - Copilot
+showcaseAngle: "Ogni team sceglie il suo assistente. Le regole restano le stesse."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/mcp-for-every-team-it.webp"
+  eyebrow="Demo live · AI e automazione"
+  title="Accesso MCP per ogni team: Claude Code, ChatGPT e Copilot su un solo server governato"
+  description="L’IT usa Claude Code, le vendite ChatGPT e i data owner Copilot, tutti su un solo server MCP self-hosted: ogni assistente riceve solo gli strumenti e i diritti sui dati della persona per cui lavora, e ogni passaggio lascia una traccia completa."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Accesso MCP per ogni team: Claude Code, ChatGPT e Copilot su un solo server governato"
+  description="Tre persone, tre assistenti AI diversi e una sola mattina su un unico server MCP di Classifyre: ognuno riceve strumenti diversi e vede solo le righe e le colonne che il suo ruolo consente."
+  path="/it/blog/cases/mcp-for-every-team"
+  datePublished="2026-12-16T10:35:00.000Z"
+  dateModified="2026-12-16T10:35:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/mcp-for-every-team"
+  liveCaseName="MCP Access for Every Team"
+  about={[
+    "Server MCP governato",
+    "Strumenti AI in base al ruolo",
+    "Governance di Claude Code, ChatGPT e Copilot",
+    "Richieste di dati self-service via MCP",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/mcp-for-every-team"
+  caseName="MCP Access for Every Team"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Accesso MCP per ogni team: Claude Code, ChatGPT e Copilot su un solo server governato"
+  path="/it/blog/cases/mcp-for-every-team/"
+  tags={["mcp", "claude-code", "chatgpt", "copilot", "row-level-security"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="mcp-for-every-team"
+  angle="Ogni team sceglie il suo assistente. Le regole restano le stesse."
+  question="Ogni team può usare il proprio assistente su un solo server governato?"
+  speaksTo="IT, vendite, data owner"
+  systems={["Lakehouse commerciale (S3)", "CRM dell’assistenza (PostgreSQL)", "Claude Code (IT)", "ChatGPT (Vendite)", "Copilot (Data owner)"]}
+  people={[
+    "Petr Novotny (IT: Claude Code, 81 strumenti MCP)",
+    "Manon Girard (Vendite Francia: ChatGPT, 99 strumenti MCP)",
+    "Karin Schubert (Data owner: Copilot, 124 strumenti MCP)",
+  ]}
+  proves="Un solo server MCP governato per tutta l’organizzazione: l’assistente di ogni persona riceve solo gli strumenti MCP e i permessi sulle tabelle concessi a quella persona, mai di più, e lascia traccia completa di ogni richiesta e di ogni dataset pubblicato."
+  quickLinks={[
+    { label: "Dataset governato: Accounts with orders", path: "/mcp-for-every-team/assets?tab=governed" },
+    { label: "Richiesta di dati via MCP e consegna", path: "/mcp-for-every-team/cases" },
+    { label: "Sorgenti collegate", path: "/mcp-for-every-team/sources" },
+    { label: "Glossario dell’accesso MCP", path: "/mcp-for-every-team/glossary" },
+  ]}
+/>
+
+## Il punto di partenza
+
+Imporre a un’intera azienda un solo assistente AI funziona raramente. Gli sviluppatori preferiscono **Claude Code** nel terminale. I team di vendita locali vivono già dentro **ChatGPT**. Data owner e business analyst usano **Microsoft Copilot**. Per IT e sicurezza l’incubo è costruire tre connettori al database separati, ognuno con le proprie credenziali, i propri trucchi nei prompt e i propri punti ciechi.
+
+Questo workspace ricostruisce una mattina qualunque, con tre persone e tre assistenti che usano **un solo** server MCP di Classifyre:
+
+1. **Petr Novotny (IT · Claude Code)** vede che è fallita una scansione della sorgente PostgreSQL **Service CRM**. Il suo assistente trova la porta sbagliata, la corregge, testa la connessione e rilancia la scansione.
+2. **Manon Girard (Vendite Francia · ChatGPT)** chiede al suo assistente gli account francesi con gli ordini e il livello di contratto. Quando l’assistente prova a interrogare direttamente la tabella grezza `customers`, Classifyre rifiuta: Manon può leggere le tabelle consentite e inviare richieste, non aggirare i permessi o modificare le sorgenti. L’assistente chiama allora `create_data_request` e gira la richiesta ai data owner.
+3. **Karin Schubert (Data owner · Copilot)** prende in carico la richiesta tramite il suo assistente, crea il dataset condiviso e governato `shared.commerce.accounts_with_orders` e lo pubblica con un filtro di riga per area, così Vendite Francia vede solo la Francia.
+
+Tutti i sistemi e tutte le chiamate MCP di questo workspace sono reali; le persone e i dati aziendali sono stati creati per la demo, che è in pausa e in sola lettura per chi la visita.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/mcp-for-every-team](https://showcase.classifyre.com/mcp-for-every-team), senza bisogno di un account, e dai un’occhiata a:
+
+- **La richiesta di dati inviata via MCP** (oggi sostituita dalle [proposte di data product](https://docs.classifyre.com/data-products/creating-and-proposing/)): **«French accounts with orders and contract tier»** (account francesi con ordini e livello di contratto), arrivata direttamente al gruppo dei data owner con priorità e contesto di business.
+- **Il dataset condiviso pubblicato `Accounts with orders`** (`shared.commerce.accounts_with_orders`; oggi sostituito dai [data product](/it/data-products/) all’indirizzo `products.<slug>.<port>`, vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)): limitato alla Francia per Vendite Francia, con le email dei clienti trasformate in hash deterministico e gli IBAN ridotti alle ultime quattro cifre.
+- **La traccia completa delle azioni via MCP:** dalla sorgente riparata dall’IT alla richiesta di dati di Manon, fino al dataset pubblicato da Karin e alla query SQL governata che Manon esegue subito dopo.
+- **Il numero di strumenti MCP per ruolo:** perché dallo stesso identico endpoint l’IT riceve **81 strumenti**, le vendite **99** e i data owner **124**.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-assets.webp"
+  alt="Vista degli asset governati nel workspace MCP Access for Every Team, con il dataset condiviso pubblicato Accounts with orders accanto alle tabelle di Commerce lakehouse e Service CRM"
+  caption="Il dataset condiviso nato dalla richiesta MCP di Vendite Francia: solo righe della Francia, email dei clienti con hash e IBAN di cui si vedono solo le ultime quattro cifre."
+  livePath="/mcp-for-every-team/assets?tab=governed"
+/>
+
+## Dietro le quinte: un server MCP, tre perimetri di permessi distinti
+
+Quando la sessione ChatGPT di Manon prova per la prima volta a leggere le righe grezze dei clienti (`SELECT * FROM commerce_lakehouse.customers LIMIT 5`), Classifyre la blocca subito, perché Vendite Francia non ha un’autorizzazione diretta a leggere quei record. L’assistente usa allora lo strumento MCP `create_data_request` per chiedere al gruppo dei data owner una vista già in join.
+
+La sessione Copilot di Karin crea e pubblica quella vista sui file del lakehouse in S3 e sul CRM dell’assistenza in PostgreSQL:
+
+```sql
+SELECT
+  c.customer_id,
+  c.company_name,
+  c.country,
+  c.customer_email,
+  c.iban,
+  s.contract_tier,
+  s.renews_on,
+  count(o.order_id) AS orders,
+  sum(o.net_eur)    AS net_eur
+FROM commerce_lakehouse.customers c
+JOIN commerce_lakehouse.orders o
+  ON o.customer_id = c.customer_id
+LEFT JOIN service_crm.contracts s
+  ON s.customer_id = c.customer_id
+GROUP BY 1, 2, 3, 4, 5, 6, 7;
+```
+
+Una volta pubblicata la vista, il ChatGPT di Manon esegue proprio la query di analisi che le serviva:
+
+```sql
+SELECT country, contract_tier,
+       count(*) AS accounts,
+       sum(orders) AS orders,
+       sum(net_eur) AS net_eur
+FROM shared.commerce.accounts_with_orders
+GROUP BY 1, 2
+ORDER BY net_eur DESC;
+```
+
+Il token MCP appartiene a **Manon Girard**. Perciò Classifyre inserisce in automatico il filtro di riga per la Francia, applica l’hash a `customer_email`, riduce `iban` alle ultime quattro cifre e registra nel log degli accessi la lettura SQL della tabella.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-cases.webp"
+  alt="Vista di casi e richieste di dati nel workspace MCP Access for Every Team, con la richiesta sugli account francesi con ordini e livello di contratto inviata da ChatGPT ed evasa dai data owner"
+  caption="Il ciclo self-service completo via MCP: Vendite Francia invia da ChatGPT una richiesta di dati strutturata; i data owner pubblicano il dataset governato da Copilot."
+  livePath="/mcp-for-every-team/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Perché conviene un solo server MCP"
+  title="81 strumenti all’IT, 99 alle vendite, 124 ai data owner. E nessuna regola scritta due volte"
+  pose="spread"
+  poseAlt="Mr. Fyre presenta un solo server MCP governato per tre assistenti diversi"
+>
+
+In Classifyre i permessi non si limitano a filtrare le righe: decidono anche quali strumenti MCP un assistente arriva a vedere. L’IT può correggere la porta di una sorgente senza leggere i contratti commerciali; le vendite possono chiedere dataset e interrogare gli account francesi senza toccare le impostazioni delle sorgenti; i data owner pubblicano viste governate senza mai togliere le maschere impostate sulle colonne della sorgente.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **Ogni query MCP agisce esattamente con l’identità della persona che ha fatto l’accesso.** Non esiste un’identità di servizio separata, senza un titolare, che legga righe via MCP: la governance rispecchia i gruppi di cui l’utente fa davvero parte.
+- **Il log delle letture SQL registra le tabelle lette, non le conversazioni.** Classifyre registra ogni tabella letta con SQL via MCP e la persona che ha eseguito la query; le conversazioni in Claude, ChatGPT o Copilot dipendono dalla configurazione del tuo client.
+- **Mascherare è pseudonimizzare, non anonimizzare.** Le email con hash e gli IBAN ridotti alle ultime quattro cifre proteggono gli identificativi diretti durante l’analisi delle vendite, ma non rendono i record anonimi in senso giuridico.
+
+## Per approfondire
+
+- [MCP governato per Claude, ChatGPT e Copilot](/it/blog/articles/governed-mcp-across-claude-chatgpt-copilot/)
+- [Documentazione: collegare un assistente al server MCP di Classifyre](https://docs.classifyre.com/settings/mcp-server/)
+- [Il workspace sulla data governance per gli assistenti AI](/it/blog/cases/ai-agent-data-access/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Perché IT, vendite e data owner vedono un numero diverso di strumenti MCP?",
+      answer: "Classifyre filtra il catalogo degli strumenti MCP in modo dinamico, in base ai ruoli e ai permessi nel workspace dell’utente autenticato. L’IT riceve 81 strumenti operativi, le vendite 99 strumenti di lettura e richiesta e i data owner 124 strumenti di governance e pubblicazione, tutti da un solo server."
+    },
+    {
+      question: "Che cosa succede se una persona delle vendite chiede al suo assistente AI di modificare un database sorgente o di togliere la maschera a una colonna?",
+      answer: "Il server MCP rifiuta l’azione, perché il gruppo delle vendite non ha né quegli strumenti né quei permessi. L’assistente può invece inviare una richiesta di dati strutturata, che arriva al gruppo dei data owner."
+    },
+    {
+      question: "Chi visita il workspace della demo può cambiare la porta del Service CRM?",
+      answer: "No. Tutti i workspace pubblici della demo sono in pausa e in sola lettura: puoi esaminare in sicurezza il dataset finito, la traccia della richiesta e il glossario senza modificare i dati."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="mcp-for-every-team"
+  workspaceTitle="MCP Access for Every Team"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/mcp-for-every-team/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

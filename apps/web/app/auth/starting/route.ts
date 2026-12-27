@@ -1,16 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import de from "@/i18n/de.json";
-import en from "@/i18n/en.json";
+import { TRANSLATIONS } from "@/i18n/server";
 import { escapeHtml, safeInlineJson } from "@/lib/iam/html";
 import { checkDeploymentReadiness } from "@/lib/iam/readiness";
 import { iamWebConfig, safeReturnTo } from "@/lib/iam/session";
 import { signInLocale } from "@/lib/iam/sign-in-locale";
 import { LANGUAGE_COOKIE } from "@/lib/language-cookie";
+import { localeFromAcceptLanguage } from "@/lib/locale-detection";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const TEXT = { en: en.startingPage, de: de.startingPage } as const;
 
 /**
  * Shown while a fresh deployment or restart is still preparing the API,
@@ -44,10 +42,8 @@ export async function GET(request: NextRequest) {
   );
   const lang =
     chosenLocale ??
-    (request.headers.get("accept-language")?.toLowerCase().startsWith("de")
-      ? "de"
-      : "en");
-  const t = TEXT[lang];
+    localeFromAcceptLanguage(request.headers.get("accept-language"));
+  const t = TRANSLATIONS[lang].startingPage;
 
   const iamReady = unavailable ? false : status.checks.iam;
   const workspaceReady = status.checks.tenant && status.checks.bootstrap;

@@ -1,0 +1,314 @@
+---
+slug: /search-by-meaning
+title: "Söka på betydelse: vad en vektor är, var textsökning tar slut och hur sökningen lär sig se"
+description: "En kort förklaring av vektorer. Vad en embedding är, hur sökning på betydelse fungerar på en vanlig processor, var den tar slut (bilder, andra språk, ljud som inget transkript fångar) och vad en modell som läser bilder och ljud förändrar, uppmätt på ett påhittat företags delade filyta."
+date: 2026-10-22T00:00:00.000Z
+tags:
+  - embeddings
+  - vektorer
+  - semantisk-sökning
+  - multimodalt
+  - ljud
+  - förklaring
+image: /blog/assets/images/search-by-meaning.jpg
+keywords:
+  - vektorer förklarat
+  - vad är en embedding
+  - söka på betydelse
+  - semantisk sökning på CPU
+  - bildsökning utan OCR
+  - ljudsökning utan transkribering
+  - multimodala embeddings
+  - flerspråkig sökning
+  - hybridsökning
+  - cosinuslikhet
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Vektorer med vanliga ord, textsökning på en processor och dess luckor, och vad en modell som läser bilder och ljud förändrar."
+  twitterDescription: "Vektorer med vanliga ord, var textsökning tar slut och hur ett foto och ett röstmeddelande hittas på vad de visar och hur de låter."
+  tags: ["embeddings", "vektorer", "semantisk sökning", "multimodalt"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/search-by-meaning.jpg"
+  eyebrow="Förklaring"
+  title="Söka på betydelse: vad en vektor är, var textsökning tar slut och hur sökningen lär sig se"
+  description="Vad en vektor är, hur textsökning på betydelse fungerar på en vanlig processor, var den tar slut och hur en modell lär sig se och lyssna."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Söka på betydelse: vad en vektor är, var textsökning tar slut och hur sökningen lär sig se"
+  description="En kort förklaring av vektorer. Vad en embedding är, hur sökning på betydelse fungerar på en vanlig processor, var den tar slut (bilder, andra språk, ljud som inget transkript fångar) och vad en modell som läser bilder och ljud förändrar, uppmätt på ett påhittat företags delade filyta."
+  path="/sv/blog/articles/search-by-meaning"
+  datePublished="2026-10-22T00:00:00.000Z"
+  dateModified="2026-10-22T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={[
+    "Vektorembeddings",
+    "Semantisk sökning",
+    "Multimodala embeddings",
+    "Flerspråkig sökning",
+    "Hybridsökning",
+    "Embeddings för ljud",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Söka på betydelse: vad en vektor är, var textsökning tar slut och hur sökningen lär sig se"
+  path="/sv/blog/articles/search-by-meaning/"
+  tags={["embeddings", "vektorer", "semantisk-sökning", "multimodalt", "förklaring"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/25SHwzepPKE"
+  title="Söka på betydelse: så hittar en sökning röstmemot och fotot, inte bara orden"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Måndag. Ett rör brister, ett sovrum översvämmas, och till kvällen har
+jobbet lämnat spår på den delade filytan: en rapport, ett röstmemo, foton,
+en inskannad följesedel.
+
+Tre veckor senare vill någon veta en enda sak: visa mig allt om taket i
+sovrummet. En sökning på ord hittar rapporten, för i rapporten står orden.
+På fotot av taket finns inte ett enda ord.
+
+![Ett svart bord med en hårddisk, ett besiktningsprotokoll med stämpeln FOUND, en bandspelare, en inskannad följesedel och ett foto av ett tak med en fläck, med lappen no words in it](/blog/assets/images/photo-with-no-words-search-misses.webp)
+
+Det här inlägget handlar om det som täpper till den luckan: vektorer. Vad de
+är, hur sökning på betydelse fungerar på en vanlig processor, var den tar
+slut och hur en modell lär sig att titta på en bild och lyssna på en
+inspelning.
+
+<Alert>
+  <AlertTitle>Vad som är påhittat och vad som är på riktigt</AlertTitle>
+  <AlertDescription>
+    Företaget Hollowmere Restoration, dess medarbetare, uppdrag och filerna på
+    dess filyta är påhittade. Modellerna och alla resultat som citeras här är
+    riktiga: det är arbetsytans egna svar den 22 oktober 2026, på en enda
+    maskin. Bilderna kommer från en kort film som vi gjorde till inlägget.
+    Fotona i dem är genererade och visar ingen verklig person, plats eller
+    produkt.
+  </AlertDescription>
+</Alert>
+
+## Vad en vektor är
+
+En vektor är en lista med tal som står för vad något betyder. En modell läser
+en mening och skriver ner talen.
+
+Ta bara två tal, så blir varje mening en punkt på en karta. Meningar som
+betyder samma sak hamnar nära varandra, även när de inte har några ord
+gemensamt: ”a burst pipe” (ett brustet rör) och tyskans *Rohrbruch* får
+nästan samma två tal, ”holiday rota” (semesterschema) helt andra.
+
+![Tre meningar på papperslappar, var och en med två tal: a burst pipe −0.79, 0.61; Rohrbruch −0.80, 0.60; holiday rota 0.40, 0.92](/blog/assets/images/vector-two-numbers-alike.webp)
+
+När du söker placeras frågan på samma karta, och så tittar man på vad som
+ligger närmast. Närhet mäts som vinkeln mellan två pilar från mitten: ju
+mindre vinkel, desto närmare i betydelse. Det kallas cosinuslikhet, och det
+är det som Classifyre jämför.
+
+![En karta på rutat papper med pilar från mitten: en liten limegrön vinkel mellan frågan och water through the ceiling, en bred streckad vinkel till holiday rota](/blog/assets/images/vector-map-angle-between-arrows.webp)
+
+Riktiga modeller använder hundratals eller tusentals tal i stället för två,
+men idén är densamma.
+
+## Textsökning på processorn
+
+Den enklaste varianten går att köra på vilken dator som helst, och det är så
+Classifyre fungerar från start:
+
+1. Varje fil läses som text: Word-filer, kalkylark och mejl som de är, bilder
+   genom en läsare som letar efter bokstäver (OCR) och inspelningar genom
+   transkribering.
+2. Texten delas i avsnitt på upp till 1 200 tecken, där varje avsnitt
+   överlappar det förra med 200.
+3. En liten inbyggd modell gör om varje avsnitt till 384 tal, på processorn i
+   maskinen som Classifyre körs på. Ingenting lämnar den.
+
+Det går fort. På den här filytan skrev modellen ner 716 textstycken på 12
+sekunder, och en fråga tog 3 till 4 tusendels sekunder.
+
+![Tre avsnitt ur en rapport går in i ett chip med texten a small model och kommer ut som rader med tal; 716 textstycken på 12 sekunder, en fråga på 3 till 4 ms](/blog/assets/images/text-search-passages-384-numbers.webp)
+
+Fråga ”water coming through the bedroom ceiling” (vatten kommer genom taket i
+sovrummet), så hamnar röstmemot som spelades in på plats och
+besiktningsprotokollet först: båda innehåller orden. För text är det här en
+bra början.
+
+## Där det tar slut
+
+### Fotot
+
+En bild blir text bara genom en läsare som letar efter bokstäver, och en fläck
+i taket har inga. Ingenting hamnar på kartan, så ingen fråga lyfter någonsin
+fram bilden. På den här filytan saknar tre av de fem fotona text: taket, möglet
+i hörnet bakom garderoben och röret under diskhon.
+
+![Fotot av taket, ett förstoringsglas med texten a reader looks for letters, ett tomt ark med texten no letters och en liten karta med rapporten, memot och följesedeln men inget foto, med stämpeln NOT ON THE MAP](/blog/assets/images/gap-photo-not-on-the-map.webp)
+
+### Språket
+
+Den lilla modellen har lärt sig engelska. På den tyska frågan ”Schimmel im
+Schlafzimmer hinter dem Schrank” (mögel i sovrummet bakom garderoben) satte
+den det tyska memot först. På andra plats kom en mening ur filytans
+exempeltexter, om två personer som sover på en soffa: *Ein Mann und eine Frau
+schlafen auf dem Sofa.* Den har bokstäver gemensamt med *Schlafzimmer*, men
+inte betydelsen. Det engelska besiktningsprotokollet, som beskriver just det
+möglet, fanns inte bland de tolv första.
+
+![En söklapp med den tyska frågan och resultaten: 1. det tyska memot, 2. d-030.txt om en soffa, markerad; under den det engelska protokollet om samma mögel, inte bland de 12 första, med stämpeln MISSED](/blog/assets/images/gap-german-question-sofa-sentence.webp)
+
+## Så lär sig en modell att se
+
+En modell som läser bilder täpper till den första luckan. Den delar bilden i
+små rutor, läser dem på samma sätt som en textmodell läser ord och skriver
+samma sorts lista med tal, på samma karta som texten. Ett foto av ett tak med
+en fläck hamnar bredvid meningen ”water came through the ceiling” (vatten kom
+genom taket).
+
+![Fotot av taket med ett limegrönt rutnät över, rader av rutor med texten read like words, en kort vektor och en karta där fotot hamnar bredvid water through the ceiling](/blog/assets/images/picture-cut-into-squares-same-map.webp)
+
+Det lär den sig av bilder som hör ihop med bildtexter: varje bild dras mot sin
+egen bildtext och trycks bort från alla andra.
+
+![Tre foton som limegröna trådar binder till sina egna bildtexter, med streckade linjer till de andra: ett fläckigt tak som buktar, svart mögel i ett hörn, ett läckande rör under en diskho](/blog/assets/images/pictures-pulled-to-their-captions.webp)
+
+En större modell av det slaget täpper också till den andra luckan. Den har lärt
+sig många språk, så en tysk fråga hamnar bredvid ett engelskt svar. När vi
+ställde den tyska mögelfrågan enbart på betydelse var de två första texterna
+engelska filer om samma garderob: mätvärdena (”wall behind wardrobe 27.4”) och
+videon från rundvandringen (”this is the corner behind the wardrobe, where the
+mould is”). Meningen om soffan fanns inte bland de fyrtio första.
+
+## Ljud, när orden inte är poängen
+
+Ljud fungerar på samma sätt. En inspelning görs om till en bild av sitt ljud,
+skärs i skivor på bråkdelen av en sekund, och varje skiva läses som ett ord. I
+Classifyre får en inspelning embeddings i klipp på tio sekunder, så att ett
+ljud under någons röst får ett klipp, och en vektor, nästan för sig självt.
+
+Det spelar roll när orden inte är poängen. Klockan två på natten lämnar en
+granne ett meddelande på kontorets telefon: *Hello. It's flat one at 14 Alder
+Row. Sorry it's so late. It's started again. Just listen.* (Hej, det är
+lägenhet ett på Alder Row 14. Förlåt att jag ringer så sent. Det har börjat
+igen. Lyssna bara.) Sedan femton sekunder av rinnande vatten i hennes hall, och
+*Somebody come round in the morning, please.* (Snälla, kan någon komma i
+morgon bitti?)
+
+Ett transkript har hennes ord och ingenting annat. På frågan ”water running”
+(rinnande vatten) fanns hennes meddelande inte bland textsökningens tolv första
+resultat. Vattnet finns bara i ljudet.
+
+![Hennes röstmeddelande som vågform, med transkriptet under talet och no words under de femton sekunderna med vatten, markerade i limegrönt; under det en ren textsökning på water running där hennes meddelande inte finns bland de 12 första, med stämpeln MISSED](/blog/assets/images/voicemail-water-only-in-the-sound.webp)
+
+Det fanns ett röstmeddelande till, från husets vaktmästare: *Can you hear
+that?* (Hör du det där?) över en brandvarnare. Det stack inte ut. För modellen
+låter ett larm i ett trapphus ungefär som ett barn som gråter och en tupp, och
+båda fanns bland filytans exempelljud, så hans meddelande hamnade långt ner i
+listan. Ljud som skiljer sig från mängden hittas. Ljud som liknar andra i samma
+korpus rangordnas bland dem.
+
+## I Classifyre
+
+Det här är en inställning, inte ett projekt. Under **Harness AI → Embedding**:
+
+1. **Modell.** Från start är det *Lokal inferens* (Local inference): den
+   inbyggda modellen på processorn. För bilder och ljud väljer du *Extern
+   leverantör* (Remote provider) och en sparad AI-leverantör vars modell klarar
+   dem. Kortet under visar vad modellen också klarar (bilder, ljud).
+2. **Det här får embeddings.** Text får alltid embeddings. Slå på **Bilder**
+   (Pictures), och **Ljud** (Sound) om du vill att inspelningar också ska få
+   embeddings som ljud.
+3. **Skanna.** Nästa skanning av en källa läser varje bild och inspelning en
+   gång till, och de hamnar på kartan bredvid texten.
+
+Om du byter modell skapas alla embeddings om från början. Går du tillbaka till
+en modell som bara läser text tas det som lagrats för bilder och ljud bort.
+Alla detaljer finns i dokumentationen:
+[Settings → Embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+![Arbetsytans inställningar för embeddings med Pictures och Sound påslagna och raden the next scan reads them again markerad](/blog/assets/images/classifyre-embedding-pictures-switch.webp)
+
+Efter skanningen fanns 802 vektorer för filytan, varav 77 för bilder och
+ljudklipp. Samma frågor, före och efter:
+
+| Fråga | Inbyggd textmodell, första resultaten | Modell som läser bilder och ljud, första resultaten |
+| --- | --- | --- |
+| water coming through the bedroom ceiling | röstmemot, protokollet | **fotot av taket**, röstmemot, protokollet |
+| black mould in the corner of a room | besiktningsprotokollet | **fotot av hörnet** |
+| a leaking pipe under a kitchen sink | en anteckning om en läckande värmepanna | **fotot av röret** |
+| Schimmel im Schlafzimmer hinter dem Schrank | det tyska memot, sedan soffan | **fotot av hörnet**, det tyska memot, protokollet |
+| Wasserschaden an der Decke im Schlafzimmer | det tyska memot | **fotot av taket**, det tyska protokollet |
+| water running | två meningar med orden; hennes röstmeddelande inte bland de tolv första | samma två meningar, sedan **hennes röstmeddelande** (först enbart på betydelse) |
+
+Inget av de tre fotona innehåller ett ord, och hennes röstmeddelande innehåller
+inget av orden som det hittades med.
+
+![Listan över tillgångar med frågan om sovrumstaket: fotot av taket först, markerat the photograph, first, no words in it](/blog/assets/images/classifyre-search-ceiling-photo-first.webp)
+
+![Listan över tillgångar med den tyska mögelfrågan: fotot av hörnet bakom garderoben först, sedan det tyska memot och protokollet](/blog/assets/images/classifyre-search-german-corner-photo-first.webp)
+
+![Listan över tillgångar med frågan water running: först två exempelmeningar med de orden, markerade sentences with the words, sedan röstmeddelandet, markerat no words matched, found by its sound](/blog/assets/images/classifyre-search-water-voicemail-by-its-sound.webp)
+
+Bilderna är skärmbilder från den arbetsyta som kördes. De limegröna ramarna och
+lapparna är våra, liksom de svarta fälten över de två rader som namnger
+leverantörens modell. Det viktiga här är vad en sådan modell gör, inte vilken
+det är.
+
+## Det här klarar inte en vektor
+
+- **Den säger att två saker liknar varandra, inte varför.** Ett foto nära din
+  fråga är ett spår, inte ett svar.
+- **Den är oprecis när det gäller exakta saker**, som ett jobbnummer eller ett namn. På frågan
+  ”HR-2242”, enbart på betydelse, kom tre orelaterade bilder och ett
+  röstmeddelande före anteckningen om jobb HR-2242. Med ett namn blev det
+  likadant. Därför rangordnar Classifyres sökruta efter betydelse, efter orden i
+  avsnitten och efter filnamn, och slår ihop de tre listorna.
+
+| ”HR-2242” | Första resultatet | Var jobbets anteckning hamnade |
+| --- | --- | --- |
+| Enbart betydelse | en orelaterad bild | 5:e plats |
+| Sökrutan (betydelse och ord) | jobbets anteckning | 1:a plats |
+
+![En söklapp med HR-2242 och två resultatark: enbart på betydelse kommer bilder och ett röstmeddelande först och jobbets anteckning på femte plats; i sökrutan kommer jobbets anteckning först](/blog/assets/images/vector-vague-about-job-number.webp)
+
+- **En extern modell ser det den skapar embeddings för.** Med en leverantörs
+  modell skickas texten till leverantören, och även bilderna och inspelningarna
+  när de är påslagna. Den inbyggda modellen behåller allt på maskinen.
+
+## En tumregel
+
+Börja med text, på din egen processor. Lägg till en modell som läser bilder och
+ljud när svaren finns där. Och granska de första resultaten med egna ögon, på
+frågor som du redan vet svaret på.
+
+Så ställer du in det:
+[docs.classifyre.com/settings/embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/search-by-meaning"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

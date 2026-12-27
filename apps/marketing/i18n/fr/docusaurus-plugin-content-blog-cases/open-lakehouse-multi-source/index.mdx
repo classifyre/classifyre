@@ -1,0 +1,254 @@
+---
+slug: /open-lakehouse-multi-source
+title: "Gouvernance des lakehouses et des bases de données : un catalogue et les mêmes règles pour sept systèmes"
+description: "Comment les équipes data engineering et BI gouvernent PostgreSQL, des fichiers S3, Apache Iceberg, DuckLake, Delta, Azure Blob, un espace de travail Databricks en direct et une API Python, avec une seule vue client à 360° et sans copier de données."
+date: 2026-12-16T10:15:00.000Z
+tags:
+  - lakehouse
+  - iceberg
+  - delta-lake
+  - ducklake
+  - databricks
+  - azure
+  - démo-en-ligne
+image: /blog/assets/showcase/covers/open-lakehouse-multi-source-fr.webp
+keywords:
+  - gouvernance des données lakehouse ouvert
+  - gouverner Iceberg Delta DuckLake PostgreSQL
+  - masquage data catalog multi-systèmes
+  - vue client 360 lakehouse SQL
+  - Databricks Unity Catalog credential vending DuckDB
+  - gouvernance lakehouse sans dépendance éditeur
+authors:
+  - classifyre
+showcaseSlug: open-lakehouse-multi-source
+showcaseLive: true
+showcaseOrder: 10
+showcaseCategories:
+  - Lakehouses & Sources
+showcaseQuestion: "Un catalogue et les mêmes règles pour tous les formats de table"
+showcaseAudience: "Data engineering, architectes, responsables BI"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Iceberg
+  - DuckLake
+  - Delta
+  - Azure
+  - Databricks (en direct)
+  - API Python
+showcaseAngle: "Tous les formats de table. Les mêmes règles."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/open-lakehouse-multi-source-fr.webp"
+  eyebrow="Démo en ligne · Lakehouses et sources"
+  title="Gouvernance des lakehouses et des bases de données : un catalogue et les mêmes règles pour sept systèmes"
+  description="Appliquez exactement les mêmes règles de masquage et d’accès à PostgreSQL, aux fichiers S3, à Apache Iceberg, DuckLake, Delta et Azure Blob, à une API Python et à un espace de travail Databricks en direct, lus sur place et sans dépendre d’un éditeur."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Gouvernance des lakehouses et des bases de données : un catalogue et les mêmes règles pour sept systèmes"
+  description="Comment les équipes data engineering et BI gouvernent PostgreSQL, des fichiers S3, Apache Iceberg, DuckLake, Delta, Azure Blob, un espace de travail Databricks en direct et une API Python, avec une seule vue client à 360° et sans copier de données."
+  path="/fr/blog/cases/open-lakehouse-multi-source"
+  datePublished="2026-12-16T10:15:00.000Z"
+  dateModified="2026-12-16T10:15:00.000Z"
+  authorName="Classifyre"
+  articleSection="Démo en ligne"
+  liveCaseUrl="https://showcase.classifyre.com/open-lakehouse-multi-source"
+  liveCaseName="Lakehouse & Database Governance"
+  about={[
+    "Gouvernance des lakehouses ouverts",
+    "Apache Iceberg, Delta Lake et DuckLake",
+    "SQL fédéré sur plusieurs sources",
+    "Masquage de colonnes identique dans tous les systèmes",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de gouvernance des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/open-lakehouse-multi-source"
+  caseName="Lakehouse & Database Governance"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Gouvernance des lakehouses et des bases de données : un catalogue et les mêmes règles pour sept systèmes"
+  path="/fr/blog/cases/open-lakehouse-multi-source/"
+  tags={["lakehouse", "iceberg", "delta-lake", "ducklake", "databricks"]}
+  backHref="/fr/blog/cases/"
+  backLabel="Tous les espaces de travail de démo"
+  locale="fr"
+/>
+
+<WorkspaceDossier
+  locale="fr"
+  slug="open-lakehouse-multi-source"
+  angle="Tous les formats de table. Les mêmes règles."
+  question="Un catalogue et les mêmes règles pour tous les formats de table"
+  speaksTo="Architectes data, ingénierie plateforme, responsables BI"
+  systems={["PostgreSQL (boutique)", "S3 (CSV, JSON, Delta, Avro)", "Apache Iceberg (magasins)", "DuckLake (marketing)", "Azure Blob (finance)", "API Python (capteurs en magasin)", "Databricks (en direct)"]}
+  people={[
+    "Ana Petrović (BI)",
+    "Jakob Lindner (ingénierie plateforme)",
+    "David Okafor (service client)",
+  ]}
+  proves="Formats de table ouverts, stockage objet dans le cloud, bases opérationnelles et tables Delta de Databricks en direct : un seul catalogue et une seule politique de masquage pour des données lues là où elles se trouvent, sans s’enfermer dans un moteur ou dans le catalogue d’un éditeur."
+  quickLinks={[
+    { label: "Les 7 sources connectées", path: "/open-lakehouse-multi-source/sources" },
+    { label: "Unified lakehouse customer 360", path: "/open-lakehouse-multi-source/assets?tab=governed" },
+    { label: "Glossaire du lakehouse", path: "/open-lakehouse-multi-source/glossary" },
+    { label: "Détections dans les 7 systèmes", path: "/open-lakehouse-multi-source/findings" },
+  ]}
+/>
+
+## Le contexte
+
+Aucun distributeur ne vit avec un seul format de table bien rangé. Dans cette architecture typique, l’activité des clients se répartit entre **sept systèmes différents** :
+
+- **Les commandes et les clients de la boutique en ligne**, dans `PostgreSQL`.
+- **Les sessions web, les inscriptions à la newsletter et les exports d’événements**, en fichiers `CSV`, `JSON`, `Delta` et `Avro` sur un **stockage compatible S3**.
+- **Les stocks et les lignes de commande**, dans un catalogue REST **Apache Iceberg**.
+- **Les consentements marketing**, dans **DuckLake**.
+- **Les exports de la finance**, dans **Azure Blob Storage**.
+- **Les capteurs en magasin**, derrière un **connecteur Python pour API REST**.
+- **Les tables analytiques**, dans un espace de travail **Databricks** en direct.
+
+L’équipe BI veut une seule vue **Customer 360** propre, qui réunit commandes, produits, visites web et consentements marketing. Si la gouvernance ne vit que dans le catalogue d’un éditeur, toutes les autres bases et tous les autres buckets deviennent des portes dérobées sans masque, ou il faut dupliquer les données à grands frais d’ETL pour les ramener sous un même moteur de règles.
+
+Les sept systèmes, espace de travail Databricks compris, sont bien réels ; les données de vente et les personnes ont été créées pour cette démo, qui est en pause et en lecture seule pour les visiteurs.
+
+## Ce que vous pouvez ouvrir dès maintenant
+
+Ouvrez [showcase.classifyre.com/open-lakehouse-multi-source](https://showcase.classifyre.com/open-lakehouse-multi-source), sans vous connecter, et examinez :
+
+- **Les sept sources dans un seul catalogue :** PostgreSQL, stockage compatible S3, Iceberg, DuckLake, Azure Blob, connecteur d’API Python et Databricks en direct, toutes scannées et gouvernées de la même façon.
+- **Les mêmes masques de colonnes dans tous les formats :** une colonne personnelle du même type (nom de client, adresse e-mail) suit exactement la même règle de pseudonymisation dans PostgreSQL, Delta, Iceberg, DuckLake ou Azure.
+- **Le jeu de données partagé et certifié `Unified lakehouse customer 360`** (remplacé depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)) : une ligne par client à partir de quatre moteurs et formats (`PostgreSQL`, `Iceberg`, `Delta on S3` et `DuckLake`), avec des noms masqués et des e-mails hachés pour la BI (`Ana Petrović`), tandis que le service client (`David Okafor`) travaille avec ses propres droits.
+- **Des contrôles de qualité automatiques :** ils vérifient que chaque client apparaît exactement une fois et qu’aucun ne disparaît lors de la jointure entre formats.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/open-lakehouse-multi-source-sources.webp"
+  alt="Page Sources de l’espace de travail Lakehouse & Database Governance, avec sept systèmes connectés : PostgreSQL, stockage objet S3, Iceberg, DuckLake, Azure Blob, capteurs en magasin via une API Python et Databricks en direct"
+  caption="Sept technologies de stockage et de catalogue réunies dans un seul espace de travail, lues sur place avec des identifiants en lecture seule et soumises aux mêmes règles."
+  livePath="/open-lakehouse-multi-source/sources"
+/>
+
+## Sous le capot : une seule jointure SQL sur PostgreSQL, Iceberg, Delta et DuckLake
+
+Voici le vrai SQL fédéré qui alimente **Unified lakehouse customer 360**. Il joint quatre moteurs distincts sur place, dans un worker DuckDB éphémère, sans copier de tables au préalable :
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  c.country,
+  coalesce(o.orders, 0)       AS orders,
+  coalesce(o.spent_eur, 0)    AS spent_eur,
+  coalesce(p.products, 0)     AS distinct_products,
+  coalesce(w.web_visits, 0)   AS web_visits,
+  coalesce(m.newsletter, false) AS newsletter_opt_in
+FROM shop.customers c
+LEFT JOIN (
+  SELECT customer_id, count(*) AS orders, sum(total_eur) AS spent_eur
+  FROM shop.orders
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT so.customer_id, count(DISTINCT oi.product) AS products
+  FROM retail.order_items oi
+  JOIN shop.orders so ON so.order_id = oi.order_id
+  GROUP BY 1
+) p ON p.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS web_visits
+  FROM object_storage_s3_delta.web_sessions
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, bool_or(granted) AS newsletter
+  FROM marketing_ducklake.consents
+  WHERE purpose = 'newsletter'
+  GROUP BY 1
+) m ON m.customer_id = c.customer_id;
+```
+
+D’un cloud à l’autre, Classifyre traite les identifiants proprement :
+- **Le stockage compatible S3** n’a besoin que de `s3:ListBucket` et `s3:GetObject`, en lecture seule et limités au préfixe.
+- **Les tables Delta de Databricks** passent par les identifiants temporaires que délivre Unity Catalog (credential vending, `EXTERNAL USE SCHEMA`) : vous ne confiez aucune clé de stockage brute à Classifyre.
+- **Les fichiers Parquet** ne sont lus que pour les colonnes et les groupes de lignes dont la requête a réellement besoin.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/open-lakehouse-multi-source-assets.webp"
+  alt="Vue des objets gouvernés dans l’espace de travail Lakehouse & Database Governance, avec Unified lakehouse customer 360 et des tables gouvernées dans PostgreSQL, Iceberg, Delta, DuckLake, Azure et Databricks"
+  caption="Un seul catalogue gouverné pour les formats de table ouverts et les bases relationnelles, avec un masquage des colonnes et des règles de qualité appliqués partout de la même façon."
+  livePath="/open-lakehouse-multi-source/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Aucune dépendance à un éditeur"
+  title="Gardez un lakehouse ouvert, et des règles qui vous suivent"
+  pose="spread"
+  poseAlt="Mr. Fyre présente une gouvernance commune à sept systèmes, lakehouses ouverts et bases de données"
+>
+
+Qu’une équipe adopte Apache Iceberg, Delta Lake ou DuckLake au prochain trimestre, vos règles d’accès, la pseudonymisation de vos colonnes et vos connexions BI restent dans une seule couche open source sous licence Apache-2.0, sur votre propre infrastructure.
+
+</WorkspaceCallout>
+
+## Les limites, en toute franchise
+
+- **Les vues Databricks ne peuvent pas être interrogées.** Sur Databricks, Classifyre interroge les tables Delta grâce aux identifiants temporaires d’Unity Catalog ; les vues figurent au catalogue, mais pas dans le SQL.
+- **Tous les formats de lakehouse ne se lisent pas encore en SQL dans un bucket.** Delta, Iceberg, DuckLake, Parquet, CSV, JSON et Avro s’interrogent en SQL ; Lance, Hudi, Paimon, ORC, Arrow IPC et les fichiers DuckDB sont scannés pour la classification et les détections, mais ne s’interrogent pas encore directement dans un bucket.
+- **Le SQL gouverné sert aux lectures analytiques, pas aux gros traitements ETL par lots.** Les limites par défaut sont de 1 000 000 de lignes lues par table en direct et de 10 000 lignes ou 32 Mo renvoyés par requête (réglables par les admins de l’espace de travail).
+
+## À lire aussi
+
+- [Toutes les sources et tous les connecteurs pris en charge](/fr/sources/)
+- [Article : des tables faites de fichiers, ou comment gouverner les lakehouses ouverts](/fr/blog/articles/tables-made-of-files-lakehouse/)
+- [Classifyre et Unity Catalog comparés](/fr/alternative-unity-catalog/)
+- [Cinq surprises du SQL gouverné](/fr/blog/articles/five-surprises-in-governed-sql/)
+
+<WorkspaceFaq
+  locale="fr"
+  items={[
+    {
+      question: "Comment Classifyre lit-il les tables Delta de Databricks sans clés de stockage permanentes ?",
+      answer: "Classifyre interroge les tables Delta de Databricks avec les identifiants temporaires que délivre Unity Catalog (credential vending, avec l’accès externe aux données et EXTERNAL USE SCHEMA activés). Il n’a donc jamais besoin de clés statiques pour un bucket cloud."
+    },
+    {
+      question: "Les requêtes sur Parquet téléchargent-elles les fichiers entiers avant d’appliquer les masques ?",
+      answer: "Non. Seuls les colonnes et les groupes de lignes nécessaires à la requête sont lus dans les fichiers Parquet, et les masques s’appliquent dans le worker de requêtes éphémère, avant le renvoi des résultats."
+    },
+    {
+      question: "Des outils BI comme Power BI ou Tableau peuvent-ils interroger le jeu de données Unified Lakehouse Customer 360 ?",
+      answer: "Oui. Tout client BI ou SQL se connecte à l’endpoint TLS de Classifyre, compatible PostgreSQL, et reçoit exactement les mêmes noms masqués et les mêmes e-mails hachés que dans l’espace de travail."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="fr"
+  slug="open-lakehouse-multi-source"
+  workspaceTitle="Lakehouse & Database Governance"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/open-lakehouse-multi-source/"
+  limit={2}
+  heading="Autres espaces de travail de démo"
+  locale="fr"
+/>

@@ -1,3 +1,4 @@
+import { siteLocale } from "@site/src/lib/locale";
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
@@ -8,7 +9,7 @@ import { ogImage } from "@site/src/lib/og-image";
 
 export default function IncidentResponseRoute() {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
   const copy = getLandingCopy(locale).incident;
   const img = ogImage(locale, "incident-response", copy.metaTitle);
 
@@ -17,8 +18,7 @@ export default function IncidentResponseRoute() {
       <MarketingHead
         title={`${copy.metaTitle} | Classifyre`}
         description={copy.metaDescription}
-        enPath="/use-cases/incident-response/"
-        dePath="/de/use-cases/incident-response/"
+        path="/use-cases/incident-response/"
         locale={locale}
         keywords={[
           "data leak incident response",

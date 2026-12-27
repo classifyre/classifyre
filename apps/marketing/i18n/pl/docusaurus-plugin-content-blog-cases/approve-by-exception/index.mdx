@@ -1,0 +1,223 @@
+---
+slug: /approve-by-exception
+title: "Wnioski o dostęp do danych: rutyna automatycznie, dane jawne do decyzji człowieka"
+description: "Zobacz data governance według zasady „rutyna dla agenta, wyjątki dla człowieka”: agenci o ograniczonych uprawnieniach i jasne reguły obsługują rutynowe wnioski o dane z maskami, a wnioski o niezamaskowane konta bankowe czekają na zgodę człowieka."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - wnioski-o-dostęp
+  - zatwierdzanie-wyjątków
+  - agenci
+  - jakość-danych
+  - governance
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/approve-by-exception-pl.webp
+keywords:
+  - wniosek o dostęp do danych proces
+  - zatwierdzanie tylko wyjątków data governance
+  - czasowy dostęp do danych
+  - automatyczne rozpatrywanie wniosków o dostęp
+  - monitorowanie jakości danych
+  - agenci data governance self-hosted
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Kto może czytać które dane, jak długo i kto o tym decyduje?"
+showcaseAudience: "Data governance, zespół ochrony danych"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Agenci AI
+showcaseAngle: "Nie zatwierdzaj dwa razy tego samego wniosku. Decyduj tylko o tych, które mają znaczenie."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · AI i automatyzacja"
+  title="Wnioski o dostęp do danych: rutyna automatycznie, dane jawne do decyzji człowieka"
+  description="Reguły i agenci o ograniczonych uprawnieniach zatwierdzają rutynowe wnioski o zamaskowane dane z datą wygaśnięcia, a wnioski o jawne numery kont bankowych czekają na właściciela. Do tego automatyczne kontrole jakości, które wyłapują zepsute importy."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Wnioski o dostęp do danych: rutyna automatycznie, dane jawne do decyzji człowieka"
+  description="Zobacz data governance według zasady „rutyna dla agenta, wyjątki dla człowieka”: agenci o ograniczonych uprawnieniach i jasne reguły obsługują rutynowe wnioski o dane z maskami, a wnioski o niezamaskowane konta bankowe czekają na zgodę człowieka."
+  path="/pl/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Kontrola dostępu do danych",
+    "Rutyna dla agenta, wyjątki dla człowieka",
+    "Agenci data governance o ograniczonych uprawnieniach",
+    "Reguły jakości danych",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Wnioski o dostęp do danych: rutyna automatycznie, dane jawne do decyzji człowieka"
+  path="/pl/blog/cases/approve-by-exception/"
+  tags={["wnioski-o-dostęp", "zatwierdzanie-wyjątków", "agenci", "jakość-danych"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="approve-by-exception"
+  angle="Nie zatwierdzaj dwa razy tego samego wniosku. Decyduj tylko o tych, które mają znaczenie."
+  question="Kto może czytać które dane, jak długo i kto o tym decyduje?"
+  speaksTo="Data governance, zespół ochrony danych"
+  systems={["Dane operacyjne (PostgreSQL)", "Data lake analityczny (S3)", "Strefa przyjęć danych (S3)", "Agenci data governance"]}
+  people={[
+    "Helena Brandt (data governance)",
+    "Miriam Adler (ochrona danych)",
+    "Markus Ebner (controlling)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (wdrażanie AI)",
+    "Nina Vogel i Oliver Grant (sprzedaż)",
+  ]}
+  proves="Zasada „rutyna dla agenta, wyjątki dla człowieka” w praktyce: reguły i agenci o ograniczonych uprawnieniach załatwiają rutynowe wnioski o dostęp z maskami, z datą wygaśnięcia i pisemnym uzasadnieniem, a wnioski o niezamaskowane wartości wrażliwe czekają na człowieka."
+  quickLinks={[
+    { label: "Wnioski o dostęp i o dane", path: "/approve-by-exception/cases" },
+    { label: "Certyfikowane zbiory danych i jakość", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Wykrycia i zepsuty import", path: "/approve-by-exception/findings" },
+    { label: "Podłączone źródła", path: "/approve-by-exception/sources" },
+    { label: "Glosariusz data governance", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+W większości organizacji kontrola dostępu do danych umiera ze zmęczenia zgłoszeniami. Analityk, który prosi o zamaskowane zamówienia z miesiąca, stoi w tej samej kolejce co ktoś, kto chce niezamaskowanych kont bankowych. Kto pięćdziesiąt razy w tygodniu klika „Zatwierdź” przy identycznych zgłoszeniach niskiego ryzyka, zaczyna bez czytania przepuszczać także te ryzykowne.
+
+Tymczasem dane na wejściu rzadko zachowują się wzorowo. W tej typowej konfiguracji (operacyjna baza PostgreSQL, analityczny data lake w S3 i strefa przyjęć w S3) w jednym tygodniu zdarzają się trzy zwykłe incydenty:
+
+1. Import zapisuje **pięć zamówień dwa razy** i gubi `customer_id` w **czternastu innych**.
+2. Do strefy przyjęć trafia plik z rejestracjami, w którym są **jawne adresy e-mail**.
+3. Plik od partnera po cichu zmienia nazwę kolumny.
+
+Ten obszar roboczy pokazuje, jak zespół data governance radzi sobie z rutyną i z prawdziwymi wyjątkami, nie tonąc w ręcznych zatwierdzeniach. Jak w każdym pokazowym obszarze roboczym serwery i dane są prawdziwe, a organizacja i osoby powstały na potrzeby wersji pokazowej. Obszar jest wstrzymany i tylko do odczytu.
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception) bez zakładania konta i obejrzyj:
+
+- **Czterech agentów data governance z ich dokładnymi instrukcjami:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` i `Finding Spike Triage`. Każdy działa w wąskim zakresie uprawnień swojego właściciela i zostawia ślad, który można sprawdzić.
+- **Dwa wnioski o dostęp obok siebie:** wniosek o **zamaskowane zamówienia**, zatwierdzony automatycznie przez agenta, z pisemnym uzasadnieniem i datą końcową, a obok wniosek o **płatności z pełnymi numerami kont bankowych**, który czeka na decyzję człowieka.
+- **Trzy wnioski o dane i ich certyfikowane współdzielone zbiory danych** (jedno i drugie zastąpiły dziś [produkty danych](/pl/data-products/) i ich propozycje, zobacz [Tworzenie i proponowanie produktów danych](https://docs.classifyre.com/data-products/creating-and-proposing/)): przychody w UE według miesięcy (`certified_eu_customer_revenue_v2`), płatności z kontami bankowymi i zamówienia według kanałów. Widać tu, kiedy wystarczy użyć istniejącego certyfikowanego zbioru, zamiast budować go od nowa.
+- **Niespełnione kontrole jakości i otwartą sprawę:** reguły jakości, które wyłapują zdublowane zamówienia i brakujących klientów, oraz sprawę **„Sign-up file of 10 December holds e-mails in clear”** (plik z rejestracjami z 10 grudnia zawiera jawne adresy e-mail).
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Tablica spraw i wniosków o dane w obszarze roboczym Data Access Requests: wnioski o dostęp, wnioski o dane i otwarta sprawa jawnych adresów e-mail w pliku z rejestracjami"
+  caption="Wnioski, analizy i decyzje agentów są w jednej kolejce, którą można skontrolować: rutynowy odczyt z maskami jest zatwierdzany automatycznie, z uzasadnieniem i datą wygaśnięcia, a niezamaskowane konta bankowe czekają na człowieka."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Jak to działa: certyfikowane zbiory danych i niespełnione reguły jakości
+
+Gdy controlling pyta o przychody w UE według miesięcy, nie powinien sięgać po surowe tabele zamówień, skoro istnieje certyfikowany zbiór danych. A gdy zepsuty import trafi do `recent_orders`, błąd powinien być widoczny jako naruszenie konkretnej reguły, a nie jako błędna suma, której nikt nie zauważy w poniedziałkowej prezentacji dla zarządu.
+
+To zapytanie SQL kontroli jakości od razu ujawnia zepsuty import w `shared.finance.recent_orders`:
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+Oprócz tej kontroli certyfikowany zbiór danych o przychodach pilnuje jawnie zapisanych reguł:
+
+- **Segment jest znany:** `nullValues` dla `segment` musi wynosić `0`.
+- **Przychód jest dodatni:** `SELECT count(*) FROM {object} WHERE revenue_eur <= 0` musi dać `0`.
+- **Tylko znane kanały:** liczba nieprawidłowych kanałów musi wynosić `0`.
+- **Unikalność i kompletność zamówień:** liczba zdublowanych `order_id` i liczba pustych `customer_id` przestają spełniać regułę w chwili, gdy pojawia się zepsuty import.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Widok zasobów w obszarze roboczym Data Access Requests: zasoby objęte nadzorem, certyfikowane współdzielone zbiory danych i stan reguł jakości"
+  caption="Certyfikowane współdzielone zbiory danych są tuż obok surowych tabel źródłowych, z widocznym stanem reguł jakości. Od razu widać, że gotowy zbiór już istnieje, zanim ktoś założy kolejne zgłoszenie dla inżynierów."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Dlaczego to jest bezpieczne"
+  title="Agenci decydują o rutynie, ludzie trzymają klucze do danych jawnych"
+  pose="explain"
+  poseAlt="Mr. Fyre objaśnia granice zasady „rutyna dla agenta, wyjątki dla człowieka”"
+>
+
+Każdy wniosek o dostęp zawiera uzasadnienie biznesowe i konkretną datę końcową. Agenci mają ściśle ograniczone prawa: mogą zatwierdzać wnioski niskiego ryzyka o zamaskowane zbiory danych, gdy spełniają one reguły, porównywać nowe wnioski o dane z istniejącymi certyfikowanymi zbiorami i zakładać sprawy przy problemach z jakością lub nagłym wzroście liczby wykryć. Nigdy po cichu nie dadzą dostępu bez masek do zastrzeżonych kolumn finansowych.
+
+</WorkspaceCallout>
+
+## Uczciwie o ograniczeniach
+
+- **Właściciele i data stewardzi celowo nadal widzą wartości jawne.** Nie zakładaj, że każdy odczyt bez masek jest ograniczony w czasie: wyznaczony właściciel i data stewardzi tabeli lub źródła widzą oryginalne wartości, żeby dbać o jakość danych i wyjaśniać incydenty.
+- **Usunięcie z katalogu użytkowników nie działa natychmiast, chyba że wyłączysz konto w serwerze tożsamości.** Po usunięciu osoby z zewnętrznego katalogu firmowego połączenia SQL przestają działać w skonfigurowanym oknie odświeżania (domyślnie do 30 dni od ostatniego logowania). Wyłączenie konta w serwerze tożsamości odbiera dostęp w ciągu minuty.
+- **Samodzielni agenci sami nie czytają wierszy tabel.** Wiersze przez silnik zapytań czyta tylko token zalogowanej osoby. Agenci Autopilota działający w tle pracują na metadanych, regułach i stanie wniosków.
+
+## Czytaj dalej
+
+- [Przewodnik: rutyna dla agenta, wyjątki dla człowieka](/pl/automatyzacja-data-governance/)
+- [Dokumentacja: zautomatyzowani agenci i zabezpieczenia](https://docs.classifyre.com/agents/)
+- [Suwerenna kontrola dostępu do danych](/pl/zarzadzanie-dostepem-do-danych/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Czy zautomatyzowany agent może zatwierdzić dostęp do niezamaskowanych kont bankowych lub danych osobowych?",
+      answer: "Nie. W tym modelu instrukcje i uprawnienia agenta pozwalają na automatyczną zgodę tylko przy rutynowych wnioskach o zamaskowane zbiory danych, które spełniają reguły. Każdy wniosek o jawne dane wrażliwe, na przykład pełne numery kont bankowych, czeka na właściciela."
+    },
+    {
+      question: "Czy każdy przyznany dostęp wygasa automatycznie?",
+      answer: "Tak. Każdy wniosek o dostęp zawiera pisemne uzasadnienie i datę wygaśnięcia, więc w zespołach nie narastają stałe uprawnienia."
+    },
+    {
+      question: "Jak Data Request Triage ogranicza duplikaty zbiorów danych?",
+      answer: "Zanim inżynierowie danych zbudują nowy widok SQL, agent porównuje wnioski z biznesu z istniejącymi certyfikowanymi współdzielonymi zbiorami danych (takimi jak miesięczne przychody w UE) i zaznacza, gdy zatwierdzony zbiór już odpowiada na pytanie."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

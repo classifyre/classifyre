@@ -168,7 +168,20 @@ FROM bookings
 GROUP BY 1, 2;
 ```
 
-Da die Zeilenfilter auf Verzeichnisgruppen (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) an den Quelltabellen hängen, setzt **dieselbe Sicht** die Ländertrennung überall durch — im SQL-Editor, in Excel und in Power BI. Und der Dublettenabgleich zwischen Österreich und Deutschland klappt dank deterministischem Hashing sogar auf maskierten E-Mail-Adressen (`c.email = a.contact_email`).
+Da die Zeilenfilter auf Verzeichnisgruppen (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) an den Quelltabellen hängen, setzt **dieselbe Sicht** die Ländertrennung überall durch — im SQL-Editor, in Excel und in Power BI.
+
+Dubletten über Ländergrenzen hinweg zeigt eine einzige föderierte Abfrage:
+
+```sql
+SELECT
+  c.company_name AS erp_name,
+  a.account_name AS portal_name,
+  c.email = a.contact_email AS same_email
+FROM austria_erp.erp_customers c
+JOIN germany_portal.portal_accounts a ON a.vat_id = c.vat_id;
+```
+
+Auch wenn `email` und `contact_email` für die meisten Analysten nur als Hash lesbar sind, liefert `c.email = a.contact_email` das richtige Ergebnis: Gleiche Werte ergeben denselben Hash.
 
 <WorkspaceScreen
   locale="de"

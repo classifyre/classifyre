@@ -1,0 +1,233 @@
+---
+slug: /nova-manufacturing-one-bad-friday
+title: "En dålig fredag på pumpfabriken: fyra räddningsidéer, och den enda som höll för bevisen"
+description: "En leverans försenas två veckor och tre ordrar hänger på den. Fyra räddningsidéer hamnar som hypoteser på en ärendetavla, och en överlever. Ett praktikfall om Nova Manufacturing: en påhittad pumptillverkare i en verklig arbetsyta."
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - utredningar
+  - tillverkning
+  - leveranskedja
+  - ordlista
+image: /blog/assets/images/nova-manufacturing-one-bad-friday.jpg
+keywords:
+  - analys av produktionsdata
+  - störningar i leveranskedjan
+  - leverantörsberoende
+  - prediktivt underhåll
+  - spårbarhet kvalitet tillverkning
+  - datakvalitet
+  - företagsordlista
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "En leverans försenas två veckor och tre ordrar hänger på den. Fyra räddningsidéer hamnar som hypoteser på en ärendetavla, och en överlever. Ett praktikfall om Nova Manufacturing: en påhittad pumptillverkare i en verklig arbetsyta."
+  tags: ["manufacturing", "supply chain", "maintenance", "traceability"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/nova-manufacturing-one-bad-friday.jpg"
+  eyebrow="Fältanteckningar"
+  title="En dålig fredag på pumpfabriken: fyra räddningsidéer, och den enda som höll för bevisen"
+  description="En leverans försenas två veckor och tre ordrar hänger på den. Fyra räddningsidéer hamnar som hypoteser på en ärendetavla. En överlever, och den är fortfarande bara ett erbjudande."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="En dålig fredag på pumpfabriken: fyra räddningsidéer, och den enda som höll för bevisen"
+  description="En leverans försenas två veckor och tre ordrar hänger på den. Fyra räddningsidéer hamnar som hypoteser på en ärendetavla, och en överlever. Ett praktikfall om Nova Manufacturing: en påhittad pumptillverkare i en verklig arbetsyta."
+  path="/sv/blog/cases/nova-manufacturing-one-bad-friday"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Fältanteckningar"
+  about={[
+    "Störningar i leveranskedjan",
+    "Leverantörsberoende",
+    "Prediktivt underhåll",
+    "Spårbarhet i kvalitetsarbetet",
+    "Datakvalitet i tillverkningen",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Nova Manufacturing"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="En dålig fredag på pumpfabriken: fyra räddningsidéer, och den enda som höll för bevisen"
+  path="/sv/blog/cases/nova-manufacturing-one-bad-friday/"
+  tags={["utredningar", "tillverkning", "leveranskedja", "ordlista"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kBYIJEZS-bE"
+  title="En dålig fredag på pumpfabriken: fyra räddningsidéer, och den enda som höll för bevisen"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Fredag, klockan tio, München. Nio minuter in på planeringsmötet säger någon det: *pumphusen kommer först den artonde.*
+
+Femhundra pumphus från Elbe Precision Castings skulle ha kommit den 4 oktober. Nu blir de två veckor försenade. Tre kundordrar behöver dem mellan den 5 och den 7. Tillsammans är de värda **870 000 euro**.
+
+Alla i rummet har en idé. *Hamburg har på lager.* *Någon har hittat ett billigt parti på tusen.* *Det var ju precis därför vi bokade en andra leverantör.*
+
+> **Kort svar:** ingen av de tre håller. Var och en faller på något som ligger på ett annat skrivbord: en plats på en lastbil, en konstruktionsrevision, ett gjuteri som två leverantörer delar. En fjärde idé kommer i ett PM halv tolv. Den täcker alla ordrar, men är fortfarande bara ett erbjudande.
+
+<Alert>
+  <AlertTitle>Nova Manufacturing finns inte</AlertTitle>
+  <AlertDescription>
+    Företaget är påhittat, liksom dess leverantörer och kunder och varje
+    order, pris, mätvärde och datum nedan. Alla likheter med verkliga företag
+    är en slump. Arbetsytan är verklig: källorna, kontrollerna, träffarna och
+    ärendena är det du ser när du öppnar den. Siffrorna i artikeln räknades
+    den 10 oktober 2026.
+  </AlertDescription>
+</Alert>
+
+## Samma historia som film
+
+*One bad Friday* berättar om ärendet på fem minuter.
+
+![Titelbilden till filmen One bad Friday: ett bord på ett planeringsmöte, en lapp som flyttar en leverans från 4 till 18 oktober, tre kundordrar och titeln ovanför](/blog/assets/images/one-bad-friday-supply-chain-case-film.webp)
+
+Bilderna i artikeln är stillbilder ur filmen. Papper på ett svart bord är filmen som förklarar, och ett mörkt webbläsarfönster är själva arbetsytan. Fotografierna är genererade för filmen och visar ingen verklig plats eller produkt.
+
+## Svaret fanns redan i huset
+
+En sådan fredag är det ingen som saknar data. Ordrarna finns i affärssystemet. Saldona finns i lagersystemet. Platserna på lastbilarna finns hos transportören. Och skälet till att leveransen flyttades står i ett PM som någon skrev klockan 07.15.
+
+Det som saknas är ett ställe där de fyra möts. Därför kopplar arbetsytan ihop **sju skrivbord**:
+
+| Källa | Vad den innehåller |
+|---|---|
+| **Företagets masterdata** | Leverantörer, gjuterier, kunder, fabriker, maskiner, artiklar, pumpar |
+| **Försörjning och ordrar** | Ordrar, inköpsordern och dess nya datum, lagersaldon, platser på lastbilar, erbjudanden, driftens PM |
+| **Inköp och kalkyl** | Stålofferter, hartserbjudanden, bladet för slutbearbetningen, inköpsanteckningar |
+| **Maskiner och underhåll** | Nittio dagars mätvärden per timme från 16 maskiner, underhållshistorik, överlämningar |
+| **Kvalitet och spårbarhet** | 400 kontroller av pumphus, 2 000 slutkontroller, leveranser, färdiga partier |
+| **Lagerstyrning** | Saldon, partier, reservationer och omflyttningar i tre fabriker |
+| **Dataflöden mellan system** | Utdrag ur SAP, MES, lager, orderhändelser och mätutrustning för kvalitet, plus supportärendena som förklarar dem |
+
+Sammanlagt blir det **196 poster**. Åtta detektorer läser dem. Sex är *kontroller*, en per skrivbord: enkla regler som i en mening säger vad som är fel och visar uträkningen. Så här låter en av dem, ordagrant (arbetsytan är på engelska):
+
+> PO101 from Elbe Precision Castings (500 housings) now arrives 18 Oct, 14 days
+> after the promised 4 Oct — too late for all 3 orders that need it.
+
+Den sjunde detektorn hittar de meningar i olika PM som ändrar vad som är tillåtet. Den åttonde hittar namn och koder, så att en leverantör är samma leverantör var den än nämns. Båda återkommer längre ned.
+
+## Fyra idéer, var och en med ett test
+
+Varje räddningsidé hamnar på ärendetavlan som en **hypotes**, med det test den måste klara. För den första: *om den stämmer kan minst 380 pumphus ur lager vara i München senast den 4 oktober.*
+
+### 1. ”Hamburg har på lager”
+
+Det stämmer. Hamburg har 260 pumphus i saldot. Men 160 av dem är reserverade eller säkerhetslager, så 100 är fria. Och den enda transporten som hinner fram i tid har plats för 80.
+
+Det räddar en order. **570 000 euro** är fortfarande i farozonen. Kontrollen säger det med egna ord: *”Hamburg has 100 free housings, but the only truck slot arriving by 4 Oct carries 80: 20 housings that exist cannot reach Munich in time.”* **Motbevisad.**
+
+### 2. ”Det finns ett billigt parti på tusen”
+
+En fjärde order, på hygienpumpar, saknar också pumphus, och Adria Value Metals erbjuder 1 000 stycken för 145 euro styck. De är revision C med industrigodkännande. Den pumpen kräver revision D med hygiengodkännande.
+
+![Ett erbjudande om 1 000 pumphus för 145 euro, revision C, bredvid ett PM med en markerad mening: inköp kan inte göra avkall på kravet, och de två träffarna som citerar den](/blog/assets/images/cheap-housing-lot-wrong-revision-memo-sentence.webp)
+
+Om det går att göra undantag från kravet står inte i någon tabell. Det står i driftens PM, och detektorn hittade meningen och citerade den bredvid priset: *”Revision C has a different seal interface; purchasing cannot waive this requirement.”* **Motbevisad.**
+
+### 3. ”Vi har ju två leverantörer”
+
+Det här är den bekväma idén. De närmaste hundra pumphusen är bokade hos två leverantörer, Elbe och Morava, och på bokningsbladet sitter två bockar.
+
+![Två leverantörskort, Elbe och Morava, med limegrön tråd till ett fotografi av ett gjuteri med stämpeln att det står stilla 2–16 oktober, och under dem träffen om ett gemensamt beroende uppströms](/blog/assets/images/two-suppliers-one-foundry-shared-dependency.webp)
+
+Ett led längre upp låter båda gjuta sina pumphus i samma gjuteri, och det gjuteriet står stilla från den 2 till den 16 oktober. Alla 100 bokade pumphus hamnar mitt i avbrottet. Två namn, ett gjuteri. **Motbevisad**, och den farligaste av de tre, eftersom allt såg bra ut på inköpsbladet.
+
+### 4. PM:et som kom halv tolv
+
+Klockan 11.30 kommer en anteckning från inköp. En fjärde leverantör erbjuder 200 färdiga pumphus, gjutna i ett annat gjuteri och godkända av konstruktionsavdelningen för just de här pumparna.
+
+![En anteckning från inköp med ett räddande erbjudande, och under den en stapel: 100 pumphus i München, 80 från Hamburg, 200 ur det nya partiet, 380 av 380, med alla tre ordrarna markerade som täckta](/blog/assets/images/recovery-offer-380-of-380-housings-covered.webp)
+
+100 i München, 80 från Hamburg, 200 ur det nya partiet: 380 av 380. Alla ordrar är täckta. På tavlan får hypotesen statusen **Får stöd, med 75 %**, och där står också varför det inte är mer. Det är ett erbjudande, inget lager. Det går ut samma eftermiddag. Och samma PM säger att varken köp eller omflyttning är godkänd.
+
+![Ärendetavlan i Classifyre, utzoomad: tre ramar med hypoteser markerade som motbevisade och en fjärde som får stöd med 75 procent, med läget klockan tio och uppdateringen klockan tolv på samma tavla](/blog/assets/images/classifyre-case-board-three-refuted-one-supported.webp)
+
+Klockan tio finns kvar. Läget som det var känt då och läget klockan tolv är två poster på samma tavla. Nyare bevis ändrade slutsatsen, inte historiken. (Etiketterna vid tavlans kanter är filmens anteckningar. Allt inne i fönstret är arbetsytan.)
+
+## En leverantör, fyra skrivbord
+
+Nu till det som inget enskilt system visar. Ta ett av fredagens namn: Elbe Precision Castings. Den är sen med inköpsordern. Den delar gjuteri med sin konkurrent. Den har gjutit partiet bakom en kvalitetsreklamation. Och den är nuvarande leverantör i en ståloffert.
+
+![Entitetssidan för Elbe Precision Castings i Classifyre: 21 omnämnanden i 13 poster från fyra källor, leverantörskoden och namnet som identifierare och listan över alla poster som nämner den](/blog/assets/images/classifyre-entity-page-one-supplier-four-sources.webp)
+
+Fyra skrivbord, tretton poster, en sida. I ett PM står det ”S001”, på ett blad ”Elbe Precision Castings”, och båda hamnar på samma entitet. För arbetsytan är en leverantör en sak, inte en textsträng.
+
+## Maskinen som inte låg bakom läckan
+
+Så till kvalitetsreklamationen: pumpar läcker ute hos kunderna. Det finns en given misstänkt, maskin M001. Vibrationen har stigit från 2,0 till 8,0 mm/s på en vecka, i maskinens eget driftläge. Det stämmer, och vid en inspektion dagen efter visar det sig att ett lager i maskinen är skadat.
+
+![En tabell över underkända kontroller av pumphus, parti per maskin: det felfria partiet underkänns i 2 och 3 procent av fallen, det misstänkta i 20 och 18 procent, på en maskin som driver och på en som går stabilt](/blog/assets/images/defects-follow-the-batch-not-the-machine.webp)
+
+Men kontrollerna säger något annat. Ett felfritt parti på den maskinen underkänns i 2 % av fallen. Det misstänkta partiet underkänns i 18 % på en maskin som går helt stabilt. Felen följer materialet. Lagret i maskinen behövde bytas, men det var inte det som orsakade läckan.
+
+M001 är samma post i båda ärendena: maskinen som är på väg att gå sönder i underhållsärendet och alibit i kvalitetsärendet. Utan den kopplingen hade maskinens lager fått skulden för läckor som det inte orsakat. Med den förblir påståendet vad det är: ett samband som är starkt nog att agera på, inte en bevisad orsak. Någon labbrapport finns inte än, och det står i ärendet.
+
+## Tre siffror till från samma fredag
+
+![Tre blad: en ståloffert med 9 procents rabatt som kostar 4 188 euro mer, en maskin på 190 grader som håller 87,8 grader Celsius och en brist på 380 packningssatser som är ett lager på 420](/blog/assets/images/steel-discount-fahrenheit-alarm-gasket-boxes.webp)
+
+- **Stål med 9 % rabatt** kostar **4 188 euro mer** per 10 000 användbara kilo. Priset gäller per köpt kilo, och eftersom den billigare leverantören bara ger 86 % utbyte måste du köpa betydligt mer.
+- **En maskin på 190 grader.** Fahrenheit: sensorn ställdes om den 30 september men inte etiketten. Temperaturen är 87,8 °C, under larmgränsen på 95 °C.
+- **380 packningssatser för lite.** Saldot i SAP var en dag gammalt. Lagret hade 35 kartonger med tolv i varje: 420, mot de 400 som behövdes. Inget att köpa.
+
+Var och en är en träff i ett eget ärende, från en egen kontroll. Arbetsytan innehåller fler av samma slag: ett hartserbjudande där varan skulle hinna bli för gammal i lagret, en ”kris” med kassationer som var en ändrad produktmix och ett godkännande som skickades om utan att något reserverades dubbelt.
+
+## Räkningen
+
+Sex ärenden. **Tjugofem hypoteser. Tjugo motbevisade.**
+
+Och tolv stående frågor fortsätter att bevaka. En av dem lyder: *var är två leverantörer beroende av samma källa?* Den söker efter betydelsen, via ordlistans begrepp ”dolt gemensamt beroende”, inte efter ett nyckelord. Nästa skanning som hittar ett sådant beroende lägger det alltså framför dig. Före fredagen.
+
+## Det här gör den inte
+
+Den fattar inga beslut. Och den låter ingen siffra se ut som mer än den är:
+
+- Intäkter i riskzonen är en exponering, inte en förlust.
+- Ett erbjudande är inget lager.
+- Berörda enheter är inte defekta enheter.
+- En kort period efter en reparation bevisar inte att maskinen är pålitlig.
+
+Förbehållen står i träffarna och är citerade ur företagets PM: *”No purchase or transfer has been approved yet.”* Någon måste fortfarande fatta beslutet den eftermiddagen.
+
+## Öppna den
+
+Arbetsytan, med alla källor, kontroller, begrepp, stående frågor och ärenden ovan, är tillgänglig på begäran: skriv till **[contact@classifyre.com](mailto:contact@classifyre.com)** så ger vi dig åtkomst.
+
+Tre saker att prova när du är inne:
+
+1. Öppna **försörjningsärendet** och klicka på en hypotes. Bevisen för den lyser upp och resten tonas ned.
+2. Öppna entiteten **Elbe Precision Castings** och läs var den nämns.
+3. Öppna **kvalitetsärendet** och hitta M001 på tavlan. Det är samma maskin som du såg i underhållet.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/nova-manufacturing-one-bad-friday"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

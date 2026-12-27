@@ -1,0 +1,184 @@
+---
+slug: /sample-values-are-not-data-access
+title: "Exempelvärden är inte dataåtkomst: från kopior i katalogen till styrda livefrågor"
+description: "Varför exempelrader i datakatalogen läcker personuppgifter, hur DataHub och OpenMetadata gör och hur maskerad SQL, BI och MCP fungerar direkt mot källan."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - dynamisk-maskering
+  - dataåtkomst
+  - mcp
+  - datakatalog
+  - dataskydd
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - personuppgifter i datakatalog
+  - styrd åtkomst till data med SQL
+  - datamaskering MCP
+  - dynamisk datamaskering öppen källkod
+  - DataHub sample values personuppgifter
+  - OpenMetadata sampleData maskering
+  - begränsat urval vid skanning
+  - maskering PostgreSQL BI
+  - säkerhet på radnivå SQL
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Datakataloger kopierar 20 till 50 rader med produktionsdata till sökindex eller JSON-fält. Så läcker personuppgifter, och så täpper begränsad skanning och maskerad SQL i realtid till luckan."
+  twitterTitle: "Exempelvärden är inte dataåtkomst: maskerad SQL, BI och MCP live"
+  twitterDescription: "Varför 20–50 produktionsrader i katalogen läcker personuppgifter, vilket WHERE-villkor som knäcker enkel maskering och hur styrda livefrågor tillämpar reglerna på plats."
+  tags: ["dynamisk datamaskering", "åtkomststyrning för data", "MCP", "datakatalog", "dataskydd"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Guide"
+  title="Exempelvärden är inte dataåtkomst: från kopior i katalogen till styrda livefrågor"
+  description="Datakataloger kopierar 20 till 50 rader med riktiga produktionsvärden till sökindex eller JSON-fält och kallar det förhandsvisning. Här är varför det läcker personuppgifter, och hur begränsad skanning och maskerad SQL i realtid täpper till luckan."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Exempelvärden är inte dataåtkomst: från kopior i katalogen till styrda livefrågor"
+  description="Varför exempelrader i en datakatalog läcker personuppgifter, hur DataHub och OpenMetadata hanterar förhandsvisningar, vilket WHERE-villkor som tar sig förbi maskering som bara görs i resultatet och hur begränsad skanning och styrd SQL, BI och MCP fungerar direkt mot källan."
+  path="/sv/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Dynamisk datamaskering",
+    "Dataskydd för exempeldata i datakataloger",
+    "Styrd åtkomst till data med SQL",
+    "Data governance för MCP",
+    "Begränsat urval vid skanning",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Exempelvärden är inte dataåtkomst: från kopior i katalogen till styrda livefrågor"
+  path="/sv/blog/articles/sample-values-are-not-data-access/"
+  tags={["dynamisk-maskering", "dataåtkomst", "mcp", "datakatalog", "dataskydd"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+Ett datateam installerar en datakatalog med öppen källkod på måndagen, slår på profilering för `crm.customers` på tisdagen och upptäcker på onsdagen att tjugo riktiga IBAN och e-postadresser från kunder ligger i Elasticsearch, fritt fram för alla som läser i katalogen. Ingen har kört någon export. Ingen har kringgått IAM. Katalogens standardinsamling av exempelvärden körde helt enkelt `SELECT col ... WHERE col IS NOT NULL LIMIT 20` och kopierade de första tjugo raderna den hittade.
+
+Att kopiera ett litet utdrag ur produktionen till ett metadatalager löser ett smalt problem: man kan gissa vilket format en kolumn har. Det skapar två svårare: omaskerade kopior som hänger kvar när originalet raderas, och inget skydd alls när en analytiker lämnar katalogen för att öppna Metabase, köra SQL eller koppla in en AI-agent via MCP. Här går vi igenom hur de stora katalogerna med öppen källkod hanterar exempeldata i dag, vilken enda SQL-fråga som avslöjar maskering som inte håller och hur styrda livefrågor fungerar i stället.
+
+## Det här kopierar och sparar datakataloger med öppen källkod
+
+Läser man den aktuella koden i [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`, december 2026) och [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`, december 2026) blir skillnaden mellan en förhandsvisning i katalogen och styrd åtkomst konkret:
+
+- **DataHubs standardprofilering** har `include_field_sample_values: true` i [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py). För varje profilerad kolumn sparar den upp till 20 värden som inte är null i tidsserieaspekten `datasetProfile` i Elasticsearch eller OpenSearch. För vanliga SQL-källor är det de första värdena i lagringsordning, inte ett slumpmässigt urval. Användare med `VIEW_DATASET_PROFILE` ser dem utan maskering vid läsning, och profilerna har ingen automatisk TTL: gamla ögonblicksbilder måste raderas uttryckligen från kommandoraden.
+- **OpenMetadatas flöde för automatisk klassificering** läser upp till 1 000 rader för att köra igenkänning av personuppgifter med Presidio och spaCy. När `storeSampleData` är på sparas upp till 50 rader, de första i tabellen, som omaskerad JSON i relationstabellen `entity_extension` ([OpenMetadatas dokumentation om automatisk klassificering](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). Vid läsning i gränssnittet döljer `PIIMasker` kolumner med taggen `PII.Sensitive` för alla som varken är ägare eller administratörer, medan standardregeln `ViewAll` ger alla användare åtkomst till kolumner utan tagg.
+
+Båda mekanismerna tar slut vid katalogens webbläsarflik. När en regional analytiker behöver en riktig siffra, en join mellan två system eller en uppdaterad dashboard är det ändå IT som får en fråga om ett databaslösenord eller en CSV-dump. Katalogen såg tjugo rader. Reglerna följde aldrig med analytikern in i SQL.
+
+![Arkitekturdiagram i två spår. Mönster A: statisk kopia av exempelvärden, där de första 20 till 50 raderna kopieras till Elasticsearch eller JSON i databasen medan BI, SQL och MCP går förbi katalogen. Mönster B: styrd liveläsning av innehållet, där en kortlivad DuckDB-worker tillämpar radfilter och kolumnmaskering före WHERE, och spärrar om något är oklart, för frågegränssnittet, BI via PostgreSQL med TLS och MCP.](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Därför räcker ett enda WHERE för att ta sig förbi maskering i resultatet
+
+Även team som sätter en maskeringsproxy framför databasen går ofta i en lömsk fälla som handlar om ordningen: kolumnerna i resultatet maskeras först när databasen redan har räknat ut svaret. Anta att en analytiker som inte får se e-postadresser i klartext kör den här frågan mot `crm.customers`:
+
+```sql
+-- Test: utvärderar motorn WHERE före eller efter maskeringen?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+Om proxyn skickar `WHERE email LIKE 'anna.m%'` vidare till PostgreSQL eller SQL Server och bara maskerar kolumnen som kommer tillbaka, så bekräftar `matches = 1` exakt hur e-postadressen börjar. Upprepa det tio gånger, ett tecken i taget, så har en läsare utan behörighet återskapat hela värdet utan att någonsin ha sett en cell i klartext. Samma läcka uppstår med `JOIN` och `GROUP BY` på omaskerade nycklar.
+
+Riktig governance i frågemotorn kräver en strikt ordning: först radfiltret för den som frågar, sedan kolumnmaskeringen, och först därefter `WHERE`, `JOIN` och `GROUP BY`. Ett villkor på en maskerad eller dold kolumn får aldrig skickas vidare till källsystemet.
+
+## Håll isär kontrollerad skanning och liveläsning av innehållet
+
+För att lösa båda delarna av problemet måste man skilja på två uppgifter som kataloger ofta blandar ihop: **att hitta var känsliga data finns** (begränsat, asynkront, till en förutsägbar kostnad) och **att lämna ut aktuella rader till människor, BI-verktyg och AI-agenter** (på plats, maskerat, filtrerat och loggat).
+
+När det gäller att hitta data tvingar traditionella profileringsverktyg fram ett dåligt val: antingen läses hela tabellen vid varje körning, eller så hoppas stora tabeller över helt vid en hård gräns (som DataHubs 5 GB eller 5 miljoner rader). [Classifyres urval](https://docs.classifyre.com/sources/sampling/) håller i stället varje skanning begränsad. Som standard läses det nyaste först (Senaste, alltså de 100 nyaste raderna i en tabell), alternativt ett slumpmässigt urval, eller allt när källan är liten. Alla detektorer arbetar på den enda läsningen. I vårt [skarpa test på samma data](/sv/blog/articles/datahub-openmetadata-source-code-audit/) blev det en fråga mot en kundtabell med 13 kolumner, där DataHub skickade 14 och OpenMetadata 39. Där du behöver kvalitetskontroller körs ODCS-reglerna för en tabell som en enda fråga, efter en skanning eller enligt ett tidsschema.
+
+![Classifyre: detektorer arbetar på en enda begränsad läsning (regex, GLiNER2 på din egen CPU, AI-detektor, beslutsdetektor, text- och bildmodeller, Python-kontroller); kvalitetsregler slås ihop till en fråga per tabell; berikning av källor lägger till ditt eget Python-steg på valfri källa.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
+
+När det gäller åtkomst kör [Classifyres styrda SQL-motor](https://docs.classifyre.com/data-query/) varje fråga i en egen kortlivad DuckDB-worker och läser tabellerna där de ligger: PostgreSQL, MySQL, SQL Server, Delta- och Iceberg-tabeller i S3, Azure eller GCS, Parquet-filer eller CRM-API:er i realtid, som Salesforce och HubSpot. Inget behöver kopieras till ett datalager först. En fråga kan koppla ihop tabeller från upp till åtta källor. Radfilter tillämpas före alla `WHERE`, `JOIN` och `GROUP BY`. Maskeringen följer som standard klassificeringen (kolumner med personuppgifter och känsliga data maskeras, hemligheter döljs) och gäller i hela frågan, så ett villkor på en maskerad kolumn skickas aldrig till källan. En fråga kan inte heller anropa `read_csv` eller direkta `s3://`-adresser för att gå runt tabellernas regler.
+
+Det avgörande är att exakt samma regler gäller på alla tre vägar där människor faktiskt använder data:
+
+1. **Interaktiv SQL och export** på sidan Kör frågor (Query data). Hur reglerna beter sig i fem olika motorer kan du läsa i [Samma SQL, fem överraskningar](https://www.classifyre.com/sv/blog/articles/five-surprises-in-governed-sql/).
+2. **BI-verktyg via PostgreSQL med TLS** ([SQL-anslutningar](https://docs.classifyre.com/sql-connections/)): Metabase, Power BI, Excel och `psql` ansluter med personliga inloggningsuppgifter som går ut, och får samma kolumnmaskering och radfilter.
+3. **AI-agenter via MCP:** när en AI-agent läser rader via MCP med en inloggad persons token kan den aldrig läsa mer än personen själv. Agenter som körs på egen hand, utan token från en inloggad person, läser inga rader.
+
+Varje tabell som läses med SQL loggas en gång, med personen som körde frågan ([dokumentation om åtkomst](https://docs.classifyre.com/access/)). Den loggen omfattar bara tabellrader som läses med SQL, inte andra läsningar.
+
+## Sida vid sida: sparade förhandsvisningar och styrda liveläsningar
+
+| Fråga | DataHub (standard) | OpenMetadata (automatisk klassificering) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Vilka värden sparas?** | De första 20 värdena per kolumn som inte är null, i Elasticsearch-tidsserier (på som standard) | Upp till 50 rader, de första i tabellen, som omaskerad JSON i `entity_extension` (när det är påslaget) | Träffar från skanningar (kan innehålla hittade värden) + frågeresultat i 24 timmar |
+| **Vem ser värden i klartext?** | Alla användare med rollen Reader och `VIEW_DATASET_PROFILE` (ingen maskering vid läsning) | Alla användare via `ViewAll`, utom kolumner med `PII.Sensitive` (ägare, administratörer och botar ser klartext) | Ägare och data stewards ser originalvärdena; en Data reader ser maskerade och filtrerade rader |
+| **Styr det SQL och BI i realtid?** | Nej, bara katalogens metadata och förhandsvisning av profiler | Nej, bara katalogens förhandsvisning och testsviter för datakvalitet | Ja, DuckDB-workers i realtid + BI-gateway över PostgreSQL med TLS + MCP som inloggad person |
+| **Maskering i `WHERE` / `JOIN`** | Inte tillämpligt | Bara katalogens förhandsvisning (`PIIMasker`) | Maskeringen gäller i `WHERE`, `JOIN` och `GROUP BY`; villkor på maskerade kolumner skickas aldrig till källan |
+| **Logg och gallring** | Ingen automatisk TTL för profiler; aspekten raderas för hand från kommandoraden | Veckovis gallringsjobb (1 440 dagar som standard) i relationsdatabasen | Varje tabell som läses med SQL loggas med person; resultaten raderas efter 24 timmar |
+| **Gränser i drift** | Stäng av exempelvärden eller ange `tags_to_ignore_sampling` | Kräver taggar från den automatiska klassificeringen innan `PIIMasker` döljer kolumner | Resultattak på 10 000 rader / 32 MB / 120 s, tak på 1 miljon rader för liveläsning; direkta databasinloggningar måste dras in |
+
+## Ärliga nackdelar och gränser i drift
+
+<Alert>
+  <AlertTitle>Gränser att planera för</AlertTitle>
+  <AlertDescription>
+    För det första gäller reglerna bara frågor som går genom gatewayen. Analytikers direkta databasinloggningar och delade BI-konton måste dras in separat. För det andra sparar Classifyre träffar från skanningar (som kan innehålla hittade värden) och frågeresultat i 24 timmar, och en tabells ägare och data stewards ser fortfarande originalvärdena. För det tredje går det att ställa frågor direkt mot nyupptäckta tillgångar med status <code>Skipped</code> (hittade, men ännu inte lästa av en skanning). Maskering som bygger på träffar gäller först när tillgången har skannats, medan regler från en data steward och uttryckliga kolumnregler gäller direkt. För det fjärde är interaktiv SQL som standard begränsad till 10 000 rader, 32 MB och 120 sekunder per resultat, med ett tak på 1 000 000 rader för liveläsning. SQL-frågor mot Snowflake, BigQuery och Redshift är förhandsversioner som är avstängda som standard, och styrd SQL saknas för Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch och Kafka.
+  </AlertDescription>
+</Alert>
+
+Vill du se hur träffar blir till maskerade tabeller innan du kör något själv? Vi visar gärna arbetsytan Kestrel & Finch på begäran. Skriv till [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Vanliga frågor
+
+### Varför är exempelvärden i en katalog en integritetsrisk?
+Standardinsamlingen av exempelvärden kopierar de första 20 till 50 raderna som inte är null från produktionstabeller till sökindex (Elasticsearch/OpenSearch) eller JSON-fält i en relationsdatabas. Kopiorna kan innehålla omaskerade personuppgifter, hänga kvar efter raderingar enligt GDPR och ligger utanför databasens åtkomstloggar.
+
+### Hur kan en AI-agent ställa frågor mot tabeller via MCP utan att läcka känsliga kolumner?
+I Classifyre kan en AI-agent bara läsa rader via MCP med en inloggad persons token, aldrig på egen hand. Varje fråga körs i samma sorts kortlivade DuckDB-worker, som tillämpar personens radfilter och kolumnmaskering före `WHERE`, `JOIN` och `GROUP BY`.
+
+### Kopierar Classifyre mina databastabeller för att maskera dem?
+Nej. Varje fråga läser tabellerna där de ligger (PostgreSQL, MySQL, SQL Server, Delta i S3/Azure/GCS, Iceberg, Parquet eller CRM-API:er) utan att kopiera dem först. Däremot sparar Classifyre träffar från skanningar (som kan innehålla hittade värden) och frågeresultat i 24 timmar.
+
+## Kör prefixtestet med WHERE på din egen maskerade tabell
+
+Frågan `WHERE email LIKE 'anna.m%'` från avsnitt 2 är det snabbaste sättet att ta reda på om en maskering också hindrar att någon gissar sig fram till värdet. I Classifyre skickas ett villkor på en maskerad kolumn aldrig till källan, och samma maskering och radfilter följer med användarna in i BI-verktyg och MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Ge Docker minst 4 GB minne (Docker Desktop har ofta 2 GB som standard), öppna `localhost:3000` och logga in som `classifyre` med det tillfälliga lösenordet `classifyre`. Anslut en testkopia av din tabell i PostgreSQL eller S3, skanna den och kör prefixtestet som Data reader. Följ [snabbstarten för Docker](https://docs.classifyre.com/deployment/docker/), eller driftsätt för ett helt team med [Helm-chartet för Kubernetes och OpenShift](https://docs.classifyre.com/deployment/kubernetes/), som är 100 % Apache-2.0.

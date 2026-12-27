@@ -1,0 +1,221 @@
+---
+slug: /zero-copy-data-sharing
+title: "Compartir datos con socios: tablas gobernadas en vivo en lugar de CSV por correo"
+description: "Cómo una empresa de comercio comparte en vivo sus datos de envíos e ingresos con un socio logístico nórdico y una auditora externa sobre Delta, Iceberg y PostgreSQL: sin copiar archivos, con solo las filas de cada uno, nombres enmascarados y permisos que caducan."
+date: 2026-12-16T10:45:00.000Z
+tags:
+  - compartir-datos
+  - delta-lake
+  - iceberg
+  - socios
+  - auditoría-externa
+  - demo-en-vivo
+image: /blog/assets/showcase/covers/zero-copy-data-sharing-es.webp
+keywords:
+  - compartir datos con socios sin copias
+  - acceso a datos en vivo para auditoría externa
+  - dejar de enviar CSV por correo
+  - compartir datos Delta Iceberg PostgreSQL
+  - filtro de filas para compartir datos con terceros
+  - alternativa a Delta Sharing en servidores propios
+authors:
+  - classifyre
+showcaseSlug: zero-copy-data-sharing
+showcaseLive: true
+showcaseOrder: 4
+showcaseCategories:
+  - Reporting & Sharing
+showcaseQuestion: "¿Cómo recibe un socio datos en vivo en lugar de archivos?"
+showcaseAudience: "Responsables de socios, finanzas, auditores"
+showcaseSystems:
+  - Delta
+  - Iceberg
+  - PostgreSQL
+showcaseAngle: "Deja de enviar CSV por correo a tus socios."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/zero-copy-data-sharing-es.webp"
+  eyebrow="Demo en vivo · Informes y datos compartidos"
+  title="Compartir datos con socios: tablas gobernadas en vivo en lugar de CSV por correo"
+  description="Da a un socio logístico y a una auditora externa acceso SQL en vivo exactamente a las filas que les corresponden en Delta, Iceberg y PostgreSQL, con los nombres de los clientes seudonimizados y un acceso que termina en la fecha del permiso."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Compartir datos con socios: tablas gobernadas en vivo en lugar de CSV por correo"
+  description="Cómo una empresa de comercio comparte en vivo sus datos de envíos e ingresos con un socio logístico nórdico y una auditora externa sobre Delta, Iceberg y PostgreSQL: sin copiar archivos, con solo las filas de cada uno, nombres enmascarados y permisos que caducan."
+  path="/es/blog/cases/zero-copy-data-sharing"
+  datePublished="2026-12-16T10:45:00.000Z"
+  dateModified="2026-12-16T10:45:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo en vivo"
+  liveCaseUrl="https://showcase.classifyre.com/zero-copy-data-sharing"
+  liveCaseName="Data Sharing with Partners"
+  about={[
+    "Compartir datos sin copias",
+    "Acceso a datos para la auditoría externa",
+    "Gobierno del dato en Delta Lake e Iceberg",
+    "Máscaras de columna como mínimo estricto",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de gobierno del dato",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/zero-copy-data-sharing"
+  caseName="Data Sharing with Partners"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Compartir datos con socios: tablas gobernadas en vivo en lugar de CSV por correo"
+  path="/es/blog/cases/zero-copy-data-sharing/"
+  tags={["compartir-datos", "delta-lake", "iceberg", "socios", "auditoría-externa"]}
+  backHref="/es/blog/cases/"
+  backLabel="Todos los espacios de trabajo de la demo"
+  locale="es"
+/>
+
+<WorkspaceDossier
+  locale="es"
+  slug="zero-copy-data-sharing"
+  angle="Deja de enviar CSV por correo a tus socios."
+  question="¿Cómo recibe un socio datos en vivo en lugar de archivos?"
+  speaksTo="Responsables de socios, finanzas, auditores"
+  systems={["Lakehouse de ventas (Delta en S3)", "Reclamaciones de soporte (Iceberg)", "Fidelización (PostgreSQL)"]}
+  people={[
+    "Isabel Moreno (Operaciones con socios)",
+    "Erik Solberg (NordicFreight, socio logístico)",
+    "Ruth Keller (Auditoría externa)",
+    "Markus Ebner (Control de gestión)",
+    "David Okafor (Atención al cliente)",
+  ]}
+  proves="Datos compartidos sin copias sobre Delta, Iceberg y PostgreSQL a la vez: los lectores externos consultan las mismas tablas de origen a través de filtros de filas estrictos y máscaras de columna, y el acceso termina cuando caduca el permiso."
+  quickLinks={[
+    { label: "Datasets para socios y auditoría", path: "/zero-copy-data-sharing/assets?tab=governed" },
+    { label: "Solicitud de cambio del socio", path: "/zero-copy-data-sharing/cases" },
+    { label: "Fuentes conectadas", path: "/zero-copy-data-sharing/sources" },
+    { label: "Glosario de datos compartidos", path: "/zero-copy-data-sharing/glossary" },
+  ]}
+/>
+
+## El punto de partida
+
+En las operaciones de una empresa de comercio, todos los lunes por la mañana se parecen: alguien exporta a CSV los envíos de la semana anterior, los filtra en Excel por transportista, se olvida de quitar dos columnas con correos de clientes y manda el archivo al socio logístico. Dos meses después, la auditoría externa pide un extracto de ingresos y devoluciones de todo el ejercicio, y otro archivo sale de la empresa.
+
+Una vez enviado, un CSV no caduca, no hay forma de registrar quién lo consulta y no se puede corregir una fórmula sin mandar un `shipments_final_v3.csv`.
+
+En este escenario típico, los envíos están en un **lakehouse Delta**, las reclamaciones de entrega en **Apache Iceberg** y los niveles de fidelización en **PostgreSQL**. En lugar de exportar archivos, la empresa da a **NordicFreight** (socio logístico) y a **Ruth Keller** (auditora externa) acceso SQL gobernado y en vivo: cada cual ve solo sus filas, los identificadores personales están seudonimizados y cada tabla leída con SQL queda registrada. Los sistemas funcionan en vivo; las empresas y las personas se han creado para la demo, que está en pausa y es de solo lectura para quien la visita.
+
+## Qué puedes abrir ahora mismo
+
+Abre [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing) sin iniciar sesión y échale un vistazo a esto:
+
+- **El dataset compartido `Partner logistics shipments (live)`** (hoy sustituido por los [productos de datos](/es/data-products/); consulta la [documentación de productos de datos](https://docs.classifyre.com/data-products/)): une en origen los envíos en Delta, los pedidos preparados, los niveles de fidelización en PostgreSQL y las reclamaciones de entrega en Iceberg. Erik Solberg ve **solo las filas de NordicFreight**, con los nombres y correos de los destinatarios enmascarados.
+- **El dataset compartido `External auditor revenue extract`:** une pedidos preparados, envíos y devoluciones para Ruth Keller, con un alcance de auditoría bien definido y un permiso que caduca.
+- **La solicitud de cambio del propio socio:** **«Add delivery delay for our logistics partner»** (añadir el retraso de entrega para nuestro socio logístico). Muestra cómo un socio pide una métrica operativa más (`delay_days`) y cómo la propietaria de los datos la añade al dataset compartido sin quitar en ningún momento las máscaras de nombres y correos de clientes.
+- **El glosario de datos compartidos:** incluye la definición de **Strict floor**, el mínimo estricto: por qué ningún dataset compartido puede mostrar una columna con menos protección que las tablas de origen.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-assets.webp"
+  alt="Vista de activos gobernados del espacio de trabajo Data Sharing with Partners, con Partner logistics shipments (live) y External auditor revenue extract junto a tablas de Delta, Iceberg y PostgreSQL"
+  caption="Datasets compartidos en vivo sobre Delta, Iceberg y PostgreSQL: los socios y auditores externos consultan las tablas operativas a través de filtros de filas y máscaras de columna, en lugar de recibir exportaciones desfasadas."
+  livePath="/zero-copy-data-sharing/assets?tab=governed"
+/>
+
+## Por dentro: un mínimo de protección garantizado en tres motores
+
+Este es el JOIN que hay detrás de **Partner logistics shipments (live)**. Lee Delta, PostgreSQL e Iceberg en una sola consulta, sin copiar filas a un bucket intermedio para compartirlas:
+
+```sql
+SELECT
+  s.shipment_id,
+  s.carrier,
+  s.recipient_name,
+  s.recipient_email,
+  s.delay_days,
+  o.order_id,
+  t.loyalty_tier,
+  c.claim_status
+FROM sales_lakehouse.shipments s
+JOIN sales_lakehouse.fulfillment_orders o
+  ON o.order_id = s.order_id
+JOIN loyalty.tier_status t
+  ON t.member_id = o.member_id
+LEFT JOIN support_claims.delivery_claims c
+  ON c.shipment_id = s.shipment_id;
+```
+
+Fíjate en que `s.recipient_name` y `s.recipient_email` están en el propio `SELECT`. Cuando se comparte con vistas tradicionales, un descuido al editar una de ellas basta para que los nombres de los clientes lleguen a un contratista externo. En Classifyre, las máscaras de la fuente son un **mínimo estricto**: aunque un dataset compartido seleccione `recipient_name` y `recipient_email`, todos los lectores externos reciben los valores enmascarados que se imponen en `sales_lakehouse.shipments`. David Okafor, de Atención al cliente, sí conserva el acceso sin enmascarar a `delivery_claims` y `shipments`, porque su trabajo interno le exige resolver los tickets de los clientes.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-cases.webp"
+  alt="Vista de casos y solicitudes del espacio de trabajo Data Sharing with Partners, con la solicitud del socio «Add delivery delay for our logistics partner» y la respuesta de la propietaria de los datos"
+  caption="Cuando NordicFreight pide los retrasos de entrega, la solicitud queda registrada, la revisa Operaciones con socios y se resuelve dentro del dataset compartido que ya existe, con los datos personales siempre enmascarados."
+  livePath="/zero-copy-data-sharing/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Por qué es mejor que exportar CSV"
+  title="El acceso termina con el permiso y cada tabla leída con SQL queda registrada"
+  pose="crossed"
+  poseAlt="Mr. Fyre, firme en las reglas de protección mínima al compartir datos"
+>
+
+Una auditoría termina el viernes. Con exportaciones por correo, las copias de tus tablas de ingresos se quedan años en el portátil de un auditor. Con un dataset compartido y gobernado, el acceso caduca solo en la fecha de fin del permiso, no se crean copias intermedias y cada tabla leída con SQL queda registrada con la persona que lanzó la consulta.
+
+</WorkspaceCallout>
+
+## Límites que conviene conocer
+
+- **No es un protocolo para transferir archivos en masa.** El motor SQL gobernado de Classifyre limita los resultados (por defecto, 10 000 filas o 32 MB por consulta y 120 segundos de ejecución; lo pueden configurar los administradores). Si un socio necesita de verdad volcados de Parquet de varios gigabytes, compáralo o combínalo con Delta Sharing: tienes la comparativa más abajo.
+- **Revoca las claves directas del almacenamiento.** Los socios externos deben conectarse solo a través del endpoint de SQL y BI gobernado de Classifyre o de su interfaz, nunca con credenciales del bucket de S3.
+- **El registro de lecturas SQL cubre las lecturas con SQL.** Cada tabla leída con SQL se registra con el usuario que lanzó la consulta; las lecturas que no pasan por SQL no quedan registradas.
+
+## Para seguir leyendo
+
+- [Classifyre o Delta Sharing, o los dos](/es/alternativa-a-delta-sharing/)
+- [Classifyre y Unity Catalog, comparados](/es/alternativa-a-unity-catalog/)
+- [Tablas hechas de archivos: cómo gobernar lakehouses abiertos](/es/blog/articles/tables-made-of-files-lakehouse/)
+
+<WorkspaceFaq
+  locale="es"
+  items={[
+    {
+      question: "¿En qué se diferencia de Delta Sharing?",
+      answer: "Delta Sharing entrega archivos Parquet originales de tablas Delta. Classifyre ofrece SQL gobernado y en vivo sobre Delta, Iceberg y PostgreSQL a la vez, y aplica filtros de filas y seudonimización automática de columnas antes de que las filas salgan del worker de consultas, sin crear una copia filtrada para cada socio."
+    },
+    {
+      question: "¿Puede alguien quitar por error la máscara de los nombres al editar un dataset para socios?",
+      answer: "No. Las máscaras de las tablas de origen son un mínimo estricto. Un dataset compartido puede ser igual de restrictivo que sus tablas de origen, o más, pero nunca más abierto."
+    },
+    {
+      question: "¿Cómo se conecta un auditor externo desde Excel o una herramienta de BI?",
+      answer: "Con una conexión TLS personal, compatible con PostgreSQL y con fecha de caducidad, que se crea en Classifyre. El auditor ve solo las tablas y filas para las que tiene permiso, y la conexión deja de funcionar cuando este caduca."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="es"
+  slug="zero-copy-data-sharing"
+  workspaceTitle="Data Sharing with Partners"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/zero-copy-data-sharing/"
+  limit={2}
+  heading="Más espacios de trabajo de la demo en vivo"
+  locale="es"
+/>

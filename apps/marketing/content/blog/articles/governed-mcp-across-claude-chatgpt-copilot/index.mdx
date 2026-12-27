@@ -130,7 +130,7 @@ If someone changes teams in Entra ID, Active Directory, Okta, or Keycloak, their
 
 ## Department 1: IT Operations fixes a failing scan with Claude Code and Slack
 
-Classifyre ships native chat webhooks for **Slack**, **Microsoft Teams**, **Telegram**, and **Discord**. Instead of raw JSON envelopes, alerts arrive as formatted Block Kit cards with severity colors, event facts, and an **Open in Classifyre** link.
+Classifyre ships native chat webhooks for **Slack**, **Microsoft Teams**, **Telegram**, and **Discord**. Instead of raw JSON envelopes, alerts arrive as formatted Block Kit cards with priority colors, event facts, and an **Open in Classifyre** link.
 
 ![Classifyre Tenant Webhooks page configured with three Slack webhooks for IT Ops, Germany Data Owners, and Sales France](/blog/assets/images/governed-mcp-slack-webhooks.webp)
 
@@ -206,7 +206,7 @@ In Munich, the `#de-data-governance` Slack channel receives the `data_request.su
 
 Copilot calls:
 - `list_data_requests(scope="team")` and `get_data_request` → reads Camille's exact join spec and requested columns.
-- `search_findings` and `get_asset_governance` → reports **1,682 open PII findings** on `commerce.customers`: 500 critical IBANs, 984 high-severity emails and phone numbers, and 198 person names.
+- `search_findings` and `get_asset_governance` → reports **1,682 open PII findings** on `commerce.customers`: 500 critical IBANs, 984 high-priority emails and phone numbers, and 198 person names.
 
 ### Enforcing German GDPR (DSGVO) data minimization
 

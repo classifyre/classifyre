@@ -97,7 +97,7 @@ showcaseAngle: "Wissen, welcher Lieferant wankt — bevor Ihre Anzahlung weg ist
     "Markus Ebner (Controlling)",
     "Jakob Lindner (Plattform-Engineering)",
   ]}
-  proves="Fachliche Risikofragen beantwortet durch Live-Verknüpfung von strukturierten ERP-Daten, unstrukturierten Verträgen und externem Firmenbuch — mit eigenen Detektoren für die Begriffe des Unternehmens."
+  proves="Fachliche Risikofragen beantwortet durch Live-Verknüpfung von strukturierten ERP-Daten, unstrukturierten Verträgen und externem Firmenbuch — mit Custom-Detektoren für die Begriffe des Unternehmens."
   quickLinks={[
     { label: "CFO-Watchlist & NIS2-Fälle", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Eigene Risiko- & Betrugsdetektoren", path: "/dach-supplier-insolvency-nis2/detectors" },
@@ -121,9 +121,9 @@ Weil diese Fakten auf ERP, Register-Feed und PDF-Ordner verteilt sind, merken Ei
 Öffnen Sie [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2) ohne Konto und prüfen Sie:
 
 - **Drei verbundene Quellen:** `ERP payables` (PostgreSQL), ein **Firmenbuch-Feed** über einen kompakten Python-Konnektor und `Supplier contracts` (S3).
-- **Vier eigene Detektoren:** Insolvenzsignale, Aufforderungen zur Änderung der Bankverbindung, NIS2-Sicherheitszusatz und interne Freigabecodes (`approval_code`, als sensibel eingestuft und maskiert).
-- **Drei stehende Fragen (Inquiries)**, darunter **„Did a supplier ask us to pay to another account?“**.
-- **Der zertifizierte Datensatz `CFO watchlist: high-exposure suppliers`** (Qualitätsregel: nur Lieferanten über 50.000 € Risiko) und **zwei Fälle**: **„CFO watchlist: suppliers with warning signs and open payments“** sowie **„NIS2 supply chain: critical suppliers without a security addendum“**.
+- **Vier Custom-Detektoren:** Insolvenzsignale, Aufforderungen zur Änderung der Bankverbindung, NIS2-Sicherheitszusatz und interne Freigabecodes (`approval_code`, als sensibel eingestuft und maskiert).
+- **Drei gespeicherte Beobachtungen (stehende Fragen)**, darunter **„Did a supplier ask us to pay to another account?“**.
+- **Der zertifizierte Datensatz `CFO watchlist: high-exposure suppliers`** (Qualitätsregel: nur Lieferanten über 50.000 € Risiko; inzwischen ersetzt durch [Datenprodukte](/de/data-products/), siehe die [Dokumentation zu Datenprodukten](https://docs.classifyre.com/data-products/)) und **zwei Fälle**: **„CFO watchlist: suppliers with warning signs and open payments“** sowie **„NIS2 supply chain: critical suppliers without a security addendum“**.
 
 <WorkspaceScreen
   locale="de"
@@ -172,8 +172,8 @@ ORDER BY exposure_eur DESC;
 <WorkspaceScreen
   locale="de"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
-  alt="Eigene Detektoren im Workspace Supplier Risk & NIS2 für Insolvenzsignale, Bankänderungs-Aufforderungen, NIS2-Sicherheitszusätze und Freigabecodes"
-  caption="Eigene Detektoren übersetzen konkrete Fach- und Betrugsrisiken in wiederholbare Scans über Registermeldungen, Verträge und ERP-Spalten."
+  alt="Custom-Detektoren im Workspace Supplier Risk & NIS2 für Insolvenzsignale, Bankänderungs-Aufforderungen, NIS2-Sicherheitszusätze und Freigabecodes"
+  caption="Custom-Detektoren übersetzen konkrete Fach- und Betrugsrisiken in wiederholbare Scans über Registermeldungen, Verträge und ERP-Spalten."
   livePath="/dach-supplier-insolvency-nis2/detectors"
 />
 
@@ -207,12 +207,12 @@ ERP-Kreditoren, Firmenbuch-Signale und Verträge auf eigener Infrastruktur zusam
       answer: "Über einen kleinen Python-Konnektor, der den Register-Feed liest und Firmen sowie Meldungen als typisierte Tabellen bereitstellt — direkt per SQL mit PostgreSQL-ERP-Tabellen verknüpfbar."
     },
     {
-      question: "Können eigene Detektoren auch interne Felder wie Freigabecodes maskieren?",
-      answer: "Ja. Eigene Detektoren erhalten eine eigene Sensitivitätsstufe, sodass etwa interne ERP-Freigabecodes (approval_code) genauso maskiert oder verborgen werden wie Personendaten."
+      question: "Können Custom-Detektoren auch interne Felder wie Freigabecodes maskieren?",
+      answer: "Ja. Custom-Detektoren erhalten eine eigene Sensitivitätsstufe, sodass etwa interne ERP-Freigabecodes (approval_code) genauso maskiert oder verborgen werden wie Personendaten."
     },
     {
       question: "Wie erkennt der Workspace Betrugsversuche über geänderte Lieferanten-IBANs?",
-      answer: "Ein eigener Detektor prüft Lieferantenverträge und Schreiben auf Formulierungen zur Bankänderungs-Umstellung und speist die stehende Frage 'Did a supplier ask us to pay to another account?'."
+      answer: "Ein Custom-Detektor prüft Lieferantenverträge und Schreiben auf Formulierungen zur Bankänderungs-Umstellung und speist die stehende Frage 'Did a supplier ask us to pay to another account?'."
     }
   ]}
 />

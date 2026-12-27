@@ -1,0 +1,180 @@
+---
+slug: /custom-python-connectors-source-augmentation
+title: Własne konektory danych i wzbogacanie źródeł prosto w aplikacji, bez forka repozytorium
+description: Podłącz nietypowe API i wzbogacaj wbudowane źródła danych notebookami Python w działającej aplikacji, bez forków i przebudowy obrazów, a własne API odpytuj kontrolowanym SQL.
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - własne-konektory
+  - python
+  - data-governance
+  - sql
+  - open-source
+image: /blog/assets/images/custom-python-connectors-source-augmentation.webp
+keywords:
+  - własny konektor danych python
+  - data governance open source własne źródło
+  - zapytania SQL do REST API
+  - wzbogacanie metadanych źródła danych
+  - DataHub custom source plugin
+  - OpenMetadata własny konektor
+  - kontrolowany SQL REST API
+  - konektor danych notebook python
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Jak notebooki Python w działającej aplikacji zastępują pakowanie wtyczek, bezpiecznie wzbogacają wbudowane źródła i zamieniają własne API w zamaskowane tabele SQL na żywo."
+  twitterTitle: "Własne konektory Python i wzbogacanie źródeł prosto w aplikacji"
+  twitterDescription: "Podłącz nietypowe API i wzbogacaj wbudowane źródła notebookami Python w działającej aplikacji, a własne API odpytuj na żywo przez zamaskowany SQL, BI i MCP."
+  tags: ["własne konektory", "Python", "wzbogacanie źródeł", "kontrolowany SQL", "open source"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  eyebrow="Poradnik"
+  title="Własne konektory danych i wzbogacanie źródeł prosto w aplikacji, bez forka repozytorium"
+  description="W każdej firmie jest jakieś wewnętrzne API albo stary rejestr, którego żaden katalog nie obsługuje od ręki. Pokazujemy, jak notebooki Python w działającej aplikacji zastępują pakowanie wtyczek i zamieniają własne API w zamaskowane tabele SQL na żywo."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Własne konektory danych i wzbogacanie źródeł prosto w aplikacji, bez forka repozytorium"
+  description="Podłącz nietypowe API i wzbogacaj wbudowane źródła danych notebookami Python w działającej aplikacji, bez forków i przebudowy obrazów, a własne API odpytuj kontrolowanym SQL w narzędziach BI i przez MCP."
+  path="/pl/blog/articles/custom-python-connectors-source-augmentation"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  about={[
+    "Własne konektory danych w Pythonie",
+    "Wzbogacanie źródeł",
+    "Kontrolowany SQL dla REST API",
+    "Rozszerzanie data governance open source",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Własne konektory danych i wzbogacanie źródeł prosto w aplikacji, bez forka repozytorium"
+  path="/pl/blog/articles/custom-python-connectors-source-augmentation/"
+  tags={["własne-konektory", "python", "data-governance", "sql", "open-source"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+Żadna lista konektorów nie obejmie wszystkich systemów w firmie. Platforma może mieć 125 wtyczek, a i tak zabraknie krajowego rejestru przedsiębiorstw, ERP schowanego za wewnętrzną bramą REST albo flagi legal hold trzymanej w osobnym mikroserwisie. Gdy taka luka wychodzi w trakcie wdrażania data governance, zespół zwykle czeka pięć etapów pakowania tylko po to, żeby dodać pięćdziesiąt linii Pythona.
+
+Większość platform metadanych open source traktuje rozszerzenia jak dostarczanie oprogramowania: napisz pakiet Python, zarejestruj entry point lub schemat JSON, przebuduj obraz kontenera do pobierania danych, wdróż od nowa orkiestrator i utrzymuj ten fork przy każdej aktualizacji. Poniżej porównujemy pakowanie wtyczek z notebookami uruchamianymi prosto w aplikacji i pokazujemy, jak zasada „tylko dodawanie” sprawia, że własny kod Python nigdy nie zepsuje skanu produkcyjnego.
+
+## Dlaczego własne konektory grzęzną na tradycyjnych platformach metadanych
+
+W kodzie odpowiedzialnym za pobieranie danych w [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) i [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`) widać, że oba projekty mają prawdziwe punkty rozszerzeń i oba wymagają całej otoczki budowania i wdrażania:
+
+- **Własne źródła w DataHub** implementują pythonowy interfejs `Source` (`get_workunits_internal()` zwraca obiekty Metadata Change Proposal), rejestrują się jako entry point `setuptools` w `datahub.ingestion.source.plugins` i muszą zostać zainstalowane w CLI lub obrazie `datahub-actions`, zanim użyje ich jakakolwiek recepta.
+- **Własne konektory w OpenMetadata** to moduł Python razem ze schematem połączenia, wdrożony do środowiska wykonawczego Airflow lub Kubernetes OMJob. Dalsze wzbogacanie działa jako osobny pipeline zależny od serwera, a nie w trakcie skanu.
+
+Dla dużego zespołu platformowego, który utrzymuje osobne pipeline’y CI dla takich obrazów, to model w pełni wykonalny. Dla pięcioosobowego zespołu danych, który chce tylko pobrać oceny ryzyka dostawców z wewnętrznego API albo dodać tag zgodności z gotowego eksportu JSON, przebudowa obrazów przy każdym nowym wydaniu szybko zmienia się w dług utrzymaniowy.
+
+![Schemat w trzech rzędach: pięć kroków pakowania i wdrażania wtyczek DataHub i własnych konektorów OpenMetadata wobec trzech kroków w Classifyre: edycja notebooka startowego, uruchomienie próbne lub na próbce i zapis wersji do skanów i SQL na żywo.](/blog/assets/images/custom-python-connectors-packaging-steps.png)
+
+## Dwa różne zadania: zastąpić ekstrakcję albo wzbogacić wbudowane źródło
+
+Zespoły często sięgają po własny konektor, choć tak naprawdę chcą tylko dodać metadane do istniejącej bazy lub bucketu. Gdy rozdzielisz te dwa zadania, własny kod pozostaje mały i bezpieczny:
+
+1. **Własny konektor (zastępuje ekstrakcję):** gdy nieznany jest sam system, na przykład wewnętrzne REST API, nietypowy rejestr albo własny format eksportu.
+2. **Wzbogacanie źródła (uzupełnia wbudowane źródło):** gdy wbudowany konektor już pobiera tabele lub pliki, a ty chcesz obliczyć klucz złączenia, nadać tag, który system źródłowy już zna, albo dodać krawędź lineage do zasobu z innego źródła.
+
+![Schemat dwóch torów w Classifyre. Tor 1, własny konektor: notebook z test_connection, extract oraz opcjonalnie tables i scan działa jako izolowany Kubernetes Job dla zamaskowanego SQL, BI i MCP. Tor 2, wzbogacanie źródła: augment(asset) działa między wbudowaną ekstrakcją a detektorami, może tylko dodawać i ma bezpiecznik po 10 błędach.](/blog/assets/images/custom-python-connectors-flow.png)
+
+## SQL na żywo dla dowolnego wewnętrznego API dzięki tables() i scan()
+
+We [własnych konektorach Classifyre](https://docs.classifyre.com/sources/custom-connectors/) zaczynasz w aplikacji od działającego notebooka startowego, a pakiety pip, zmienne i zaszyfrowane sekrety dodajesz w samym źródle. Do skanowania wystarczą dwie funkcje: `test_connection()` i `extract()`. Każdy zapis tworzy nową wersję notebooka, równoległe edycje nie nadpisują się po cichu, a zaplanowane skany uruchamiają wyłącznie zapisane wersje.
+
+To, co wykracza poza katalogi metadanych, to opcjonalny SQL na żywo. Wystarczą dwie dodatkowe funkcje: `tables()`, która deklaruje schematy tabel, i `scan(table, request)`, która pobiera wiersze na żądanie. Twoje źródło w Pythonie pojawia się wtedy jako `<source>.main.<table>` w widoku [Zapytania SQL](https://docs.classifyre.com/data-query/), w narzędziach BI przez [połączenia SQL](https://docs.classifyre.com/sql-connections/) i przez MCP z tokenem zalogowanej osoby:
+
+```sql
+-- Złączenie dwóch tabel z własnego konektora rejestru w kontrolowanym SQL
+SELECT c.name, c.legal_form, o.name AS officer, o.role
+FROM firmenbuch_register.main.companies AS c
+JOIN firmenbuch_register.main.officers AS o USING (fnr)
+WHERE c.fnr IN ('606601k', '247579m')
+  AND o.fnr IN ('606601k', '247579m');
+```
+
+W trakcie wykonania `scan()` dostaje kolumny i warunki filtrów z zapytania, więc może przekazać bezpieczne filtry do API. Worker jeszcze raz sprawdza każdy zwrócony wiersz względem zapytania, dlatego wyniki są dokładne nawet wtedy, gdy API zignoruje filtr. Jedno zapytanie może połączyć dane z tego API z maksymalnie ośmioma innymi źródłami, na przykład z PostgreSQL lub tabelą Delta w S3, z tymi samymi maskami kolumn i filtrami wierszy. Na Kubernetes każde zapytanie, które czyta własne źródło, zawsze działa w osobnym, izolowanym zadaniu (Job).
+
+Prawdziwy przykład danych z rejestru w Classifyre, obszar roboczy z austriackim Firmenbuch, pokażemy ci na życzenie: napisz na [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Wzbogacanie, które tylko dodaje i nie może przerwać skanu
+
+Większość zespołów unika wzbogacania w trakcie skanu, bo jeden nieobsłużony `KeyError` o drugiej w nocy może przerwać całe nocne skanowanie. [Wzbogacanie źródeł w Classifyre](https://docs.classifyre.com/sources/augmentation/) narzuca funkcji `augment(asset)`, która działa po wbudowanej ekstrakcji, a przed detektorami, jasne zasady bezpieczeństwa:
+
+- **Tylko dodawanie:** notebook może jedynie dodawać klucze w `metadata["augmentation"]`, nadawać tagi (rozpoznaje je detektor tagów), dodawać powiązania po hashu, ustawić URN, jeśli konektor zostawił go pustym, albo zwracać krawędzie lineage między źródłami przez `yield flow(...)`. Nie może nadpisać pól konektora ani usunąć zasobu.
+- **Odczyt zawartości na żądanie:** wywołanie `asset.text()` nic nie kosztuje, a `asset.payload()` pobiera surowe bajty lub wiersze dopiero w chwili użycia (domyślny limit 32 MiB) i zapamiętuje je dla danego zasobu, więc nic nie jest pobierane dwa razy.
+- **Automatyczne unieważnianie cache:** wersja notebooka jest częścią sygnatury cache skanu, więc po jego edycji zasoby z cache są przy następnym uruchomieniu automatycznie wzbogacane od nowa.
+- **Izolacja błędów z bezpiecznikiem:** jeśli zasób zgłosi wyjątek lub przekroczy `per_asset_timeout_seconds` (domyślnie 30 s), skan zapisuje ostrzeżenie w logu i przyjmuje zasób bez zmian. Po 10 błędach z rzędu (`max_consecutive_failures`) wzbogacanie wyłącza się do końca tego uruchomienia, zamiast zalewać log.
+
+Zanim zapiszesz notebook do produkcji, **Run sample** (uruchomienie na próbce) wykonuje `setup()`, `augment()` i `finalize()` w trybie tylko do odczytu na losowej próbce od 5 do 25 prawdziwych zasobów z konektora i pokazuje różnice dla każdego z nich, nie zapisując ani jednego rekordu.
+
+## Porównanie możliwości rozszerzania (grudzień 2026)
+
+| Możliwość | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Rejestracja własnego źródła** | Pakiet Python + entry point `setuptools` (`datahub.ingestion.source.plugins`) | Klasa Python + własny schemat połączenia wdrożony do Airflow/OMJob | Notebook Python w aplikacji (`test_connection` + `extract`) z historią wersji |
+| **Wzbogacanie wbudowanych źródeł** | Transformery w recepcie YAML lub własny pakiet transformera w Pythonie | Osobny dalszy pipeline lub skrypt korzystający z API | Notebook wzbogacający `augment(asset)` dla każdego wbudowanego źródła |
+| **Izolacja błędów** | Zależy od obsługi błędów transformera w danej recepcie | Izolacja osobnego pipeline’u, zależna od stanu serwera | Tylko dodaje, nie może usunąć zasobu ani przerwać skanu, bezpiecznik po 10 błędach |
+| **SQL na żywo dla własnego API** | Nie (tylko pobieranie metadanych) | Nie (tylko metadane i jakość danych) | Tak: `tables()` + `scan()` dają zamaskowany SQL, BI, MCP i złączenia między źródłami |
+| **Uczciwie o ograniczeniach** | Szeroki ekosystem (125 wtyczek), zanim trzeba pisać własny kod | 106 konektorów OSS + OpenLineage i REST API | Limit 128 KB skompresowanej recepty, do 50 komórek wzbogacania, zawartość do 32 MiB, izolacja w K8s Job |
+
+<Alert>
+  <AlertTitle>Limity, o których warto wiedzieć</AlertTitle>
+  <AlertDescription>
+    Notebook konektora i notebook wzbogacający muszą się razem zmieścić w 128 KB skompresowanej recepty (notebook wzbogacający ma limit 50 komórek), <code>timeout_seconds</code> wynosi domyślnie 900 s na uruchomienie wzbogacania, a zapytania SQL na żywo podlegają zwykłym limitom interaktywnym Classifyre (domyślnie 10 000 wierszy, 32 MB i 120 s na wynik oraz 1 000 000 wierszy na odczyt tabeli na żywo). Pełne sygnatury opisują <a href="https://docs.classifyre.com/sources/custom-connectors/reference/">dokumentacja techniczna własnych konektorów</a> i <a href="https://docs.classifyre.com/sources/augmentation/reference/">dokumentacja techniczna wzbogacania</a>.
+  </AlertDescription>
+</Alert>
+
+## Najczęstsze pytania
+
+### Czy mogę odpytywać wewnętrzne REST API w SQL i łączyć je z PostgreSQL?
+Tak. Gdy w notebooku własnego konektora Classifyre zaimplementujesz `tables()` i `scan(table, request)`, API jest dostępne jako `<source>.main.<table>` w widoku Zapytania SQL, w połączeniach BI i przez MCP. W jednym kontrolowanym zapytaniu możesz połączyć do ośmiu źródeł.
+
+### Czy błąd w notebooku wzbogacającym może zepsuć zaplanowany skan produkcyjny?
+Nie. Wzbogacanie tylko dodaje i jest odizolowane: przy wyjątku lub przekroczeniu czasu (`per_asset_timeout_seconds`, domyślnie 30 s) skan zapisuje ostrzeżenie i przyjmuje zasób bez zmian, a po 10 błędach z rzędu (`max_consecutive_failures`) bezpiecznik wyłącza wzbogacanie do końca uruchomienia.
+
+## Zastąp repozytorium z wtyczką jednym wersjonowanym notebookiem Python
+
+Przedtem: utrzymywanie prywatnego forka, przebudowa kontenerów przy każdym wydaniu i nadal brak kontrolowanego SQL dla wewnętrznego API. Potem: edycja startowego notebooka Python w instancji Classifyre, w 100% na licencji Apache-2.0, podgląd zasobów przez **Run sample** i złączenia wyniku z PostgreSQL lub tabelami Delta z działającymi maskami.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Przydziel Dockerowi co najmniej 4 GB pamięci (Docker Desktop często ma domyślnie 2 GB), otwórz `localhost:3000` i zaloguj się jako `classifyre` z tymczasowym hasłem `classifyre`. Utwórz własne źródło i zaimplementuj `tables()` i `scan()` dla jednego wewnętrznego endpointu JSON. Wszystkie kroki opisuje [przewodnik po wdrożeniu w Dockerze](https://docs.classifyre.com/deployment/docker/). W klastrze użyj [chartu Helm dla Kubernetes i OpenShift](https://docs.classifyre.com/deployment/kubernetes/), a każde zapytanie SQL do własnego źródła będzie działać w osobnym, izolowanym zadaniu.

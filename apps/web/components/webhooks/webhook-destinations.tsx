@@ -35,6 +35,11 @@ import { Hash, Info, MessagesSquare, Webhook } from "lucide-react";
 import { siDiscord, siTelegram } from "simple-icons";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
+import {
+  isLocale,
+  LANGUAGE_NAMES,
+  localeToLanguage,
+} from "@/lib/locale-detection";
 
 /**
  * Where a webhook sends (API: destinations/registry.ts): a custom endpoint
@@ -185,14 +190,9 @@ export function useFieldLabel() {
   );
 }
 
-/** A `choice` field's value as people read it: `de` → `Deutsch`. */
-function useChoiceLabel() {
-  const { t } = useTranslation();
-  return React.useCallback(
-    (key: string, value: string) =>
-      t(`webhooks.destinations.choices.${key}.${value}` as TranslationKey),
-    [t],
-  );
+/** A `choice` field's value as people read it. The only choice is a language: `de` → `Deutsch`. */
+function choiceLabel(value: string): string {
+  return isLocale(value) ? LANGUAGE_NAMES[localeToLanguage(value)] : value;
 }
 
 /**
@@ -319,7 +319,6 @@ export function DestinationFields({
 }) {
   const { t } = useTranslation();
   const fieldLabel = useFieldLabel();
-  const choiceLabel = useChoiceLabel();
   const kind = destination.kind;
   const text = (key: string, part: "placeholder" | "hint") =>
     t(fieldTextKey(kind, key, part));
@@ -391,7 +390,7 @@ export function DestinationFields({
                   <SelectContent>
                     {field.options.map((option) => (
                       <SelectItem key={option} value={option}>
-                        {choiceLabel(field.key, option)}
+                        {choiceLabel(option)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -463,7 +462,6 @@ export function WebhookDestinationCard({
   const { t } = useTranslation();
   const label = useDestinationLabel();
   const fieldLabel = useFieldLabel();
-  const choiceLabel = useChoiceLabel();
   const settings = Object.entries(webhook.settings ?? {});
   return (
     <Card
@@ -494,7 +492,7 @@ export function WebhookDestinationCard({
                       ? t("webhooks.destinations.yes")
                       : t("webhooks.destinations.no")
                     : SHARED_FIELDS.has(key)
-                      ? choiceLabel(key, String(value))
+                      ? choiceLabel(String(value))
                       : String(value)}
                 </dd>
               </React.Fragment>

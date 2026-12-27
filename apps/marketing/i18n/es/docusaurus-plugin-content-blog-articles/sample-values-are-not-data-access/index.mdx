@@ -1,0 +1,184 @@
+---
+slug: /sample-values-are-not-data-access
+title: "Unos valores de muestra no son acceso a los datos: de las copias en el catálogo a las consultas en vivo gobernadas"
+description: Por qué copiar filas de muestra en un catálogo de datos expone datos personales, cómo gestionan DataHub y OpenMetadata las vistas previas y cómo funcionan SQL, BI y MCP enmascarados en vivo, sin mover los datos.
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - enmascaramiento-dinámico
+  - acceso-a-datos
+  - mcp
+  - catálogo-de-datos
+  - privacidad
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - datos personales en el catálogo de datos
+  - acceso gobernado a datos con SQL
+  - enmascaramiento de datos MCP
+  - enmascaramiento dinámico de datos open source
+  - DataHub valores de muestra PII
+  - OpenMetadata sampleData enmascaramiento
+  - muestreo acotado de datos
+  - enmascaramiento PostgreSQL BI
+  - seguridad a nivel de fila SQL
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Los catálogos de datos copian de 20 a 50 filas de valores de producción en índices de búsqueda o campos JSON. Por qué eso expone datos personales y cómo lo resuelven un escaneo acotado y un SQL enmascarado en vivo."
+  twitterTitle: "Unos valores de muestra no son acceso a los datos: SQL, BI y MCP en vivo"
+  twitterDescription: "Por qué copiar 20-50 filas de producción en un catálogo expone datos personales, el WHERE que desmonta un enmascaramiento ingenuo y cómo aplicar las reglas en cada lectura en vivo."
+  tags: ["enmascaramiento dinámico de datos", "gobierno del acceso a los datos", "MCP", "catálogo de datos", "privacidad"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Guía"
+  title="Unos valores de muestra no son acceso a los datos: de las copias en el catálogo a las consultas en vivo gobernadas"
+  description="Los catálogos de datos copian de 20 a 50 filas con valores reales de producción en índices de búsqueda o campos JSON y lo llaman vista previa. Te contamos por qué eso expone datos personales y cómo lo resuelven un escaneo acotado y un SQL enmascarado en vivo."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Unos valores de muestra no son acceso a los datos: de las copias en el catálogo a las consultas en vivo gobernadas"
+  description="Por qué copiar filas de muestra en un catálogo de datos expone datos personales, cómo gestionan DataHub y OpenMetadata las vistas previas, el WHERE que burla un enmascaramiento aplicado solo a la salida y cómo funcionan el escaneo acotado y el acceso gobernado en vivo por SQL, BI y MCP, sin mover los datos."
+  path="/es/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Enmascaramiento dinámico de datos",
+    "Privacidad de los datos de muestra en catálogos",
+    "Acceso gobernado a los datos con SQL",
+    "Gobierno del dato con MCP",
+    "Muestreo acotado de datos",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Unos valores de muestra no son acceso a los datos: de las copias en el catálogo a las consultas en vivo gobernadas"
+  path="/es/blog/articles/sample-values-are-not-data-access/"
+  tags={["enmascaramiento-dinámico", "acceso-a-datos", "mcp", "catálogo-de-datos", "privacidad"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+Un equipo de datos despliega un catálogo de código abierto el lunes, activa el perfilado de `crm.customers` el martes y descubre el miércoles que veinte IBAN y direcciones de correo de clientes reales están en Elasticsearch, a la vista de cualquiera que entre en el catálogo. Nadie ha exportado datos. Nadie se ha saltado el IAM. El recolector de valores de muestra que el catálogo trae activado ejecutó sin más `SELECT col ... WHERE col IS NOT NULL LIMIT 20` y copió las veinte primeras filas que encontró.
+
+Copiar una porción de los valores de producción en un almacén de metadatos resuelve un problema menor, el de ayudar a alguien a adivinar qué formato usa una columna, y crea dos más serios: copias sin enmascarar que no se enteran de los borrados y ninguna protección en cuanto un analista sale del catálogo para abrir Metabase, lanzar SQL o conectar un agente de IA por MCP. A continuación vemos qué hacen hoy con los datos de muestra los principales catálogos de código abierto, la consulta SQL que deja en evidencia un mal enmascaramiento y cómo funcionan, en cambio, las lecturas gobernadas en vivo.
+
+## Qué copian y guardan de verdad los catálogos de datos de código abierto
+
+Basta leer el código actual de [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`, diciembre de 2026) y de [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`, diciembre de 2026) para ver en concreto qué separa una vista previa de metadatos de un acceso gobernado:
+
+- **El perfilador por defecto de DataHub** trae `include_field_sample_values: true` en [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py). De cada columna perfilada guarda hasta 20 valores de muestra no nulos en el aspecto de serie temporal `datasetProfile`, en Elasticsearch u OpenSearch. En las fuentes SQL habituales son los primeros valores según el orden de almacenamiento, no una muestra aleatoria. Quien tiene `VIEW_DATASET_PROFILE` los ve sin que se enmascaren al leer, y los perfiles no caducan solos: para quitar los antiguos hay que borrarlos expresamente desde la CLI.
+- **El flujo de clasificación automática de OpenMetadata** lee hasta 1000 filas para ejecutar los reconocedores de PII de Presidio y spaCy y, si `storeSampleData` está activado, guarda hasta 50 filas (las primeras) como JSON sin enmascarar en la tabla relacional `entity_extension` ([documentación de la clasificación automática de OpenMetadata](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). Al leerlas en la interfaz, `PIIMasker` tapa las columnas etiquetadas como `PII.Sensitive` a quienes no son propietarios ni administradores, mientras que el `ViewAll` por defecto da a todos los usuarios acceso a las columnas sin etiqueta.
+
+Los dos mecanismos terminan en la pestaña del navegador donde está el catálogo. En cuanto una analista regional necesita un recuento real, un join entre sistemas o actualizar un panel, vuelve a pedir a IT una contraseña de la base de datos o un volcado en CSV. El catálogo vio veinte filas; la política de gobierno nunca acompañó a la analista hasta el SQL.
+
+![Diagrama de arquitectura con dos carriles. Patrón A, copia estática de muestras: de 20 a 50 filas, las primeras, se copian en Elasticsearch o en JSON en la base de datos, mientras BI, SQL y MCP no pasan por el catálogo. Patrón B, lectura gobernada en vivo: un worker efímero de DuckDB aplica filtros de filas, que ante la duda no devuelven nada, y máscaras de columnas antes del WHERE en la interfaz de consultas, en BI por PostgreSQL con TLS y en MCP.](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Por qué enmascarar solo la salida no resiste un WHERE
+
+Incluso los equipos que ponen delante un proxy de enmascaramiento caen a menudo en una trampa sutil del orden de ejecución: las columnas se enmascaran en el resultado final, cuando la base de datos ya ha evaluado la consulta. Supón que un analista sin permiso para ver los correos en claro lanza esta consulta sobre `crm.customers`:
+
+```sql
+-- Consulta de prueba: ¿el motor evalúa el WHERE antes o después de enmascarar?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+Si el proxy pasa `WHERE email LIKE 'anna.m%'` a PostgreSQL o SQL Server y solo enmascara después la columna devuelta, `matches = 1` confirma cómo empieza exactamente la dirección de correo. Repítelo diez veces, carácter a carácter, y un lector sin privilegios reconstruye el valor completo sin haber visto nunca una celda en claro en el resultado. La misma fuga se produce con `JOIN` y `GROUP BY` sobre claves sin enmascarar.
+
+Un gobierno que actúe de verdad en el motor de consultas tiene que seguir un orden estricto: evaluar primero el filtro de filas de quien consulta, aplicar las máscaras de columnas antes de que se ejecuten `WHERE`, `JOIN` o `GROUP BY`, y negarse a pasar al sistema de origen cualquier condición sobre una columna enmascarada u oculta.
+
+## Separar el escaneo controlado de las lecturas en vivo
+
+Resolver las dos mitades del problema obliga a separar dos tareas que los catálogos suelen mezclar: **encontrar dónde están los datos sensibles** (de forma acotada, asíncrona y con un coste previsible) y **servir filas en vivo a personas, herramientas de BI y agentes de IA** (sin moverlas, enmascaradas, filtradas y registradas).
+
+En la detección, los perfiladores tradicionales obligan a elegir entre dos males: recorrer la tabla entera en cada ejecución o fijar un tope rígido que deja fuera las tablas grandes (como el límite de 5 GB o 5 millones de filas de DataHub). El [muestreo de Classifyre](https://docs.classifyre.com/sources/sampling/), en cambio, mantiene acotado cada escaneo: por defecto lee primero lo más nuevo (Más recientes, «Latest»: las 100 filas más nuevas de una tabla), o bien una muestra aleatoria, o todo cuando la fuente es pequeña, y todos los detectores trabajan sobre esa única lectura. En nuestra [prueba en vivo con los mismos datos](/es/blog/articles/datahub-openmetadata-source-code-audit/) fue una consulta a una tabla de clientes de 13 columnas, donde DataHub envió 14 y OpenMetadata, 39. Donde necesites controles de calidad, las reglas ODCS de una tabla se ejecutan como una sola consulta, después de un escaneo o de forma programada.
+
+![Classifyre: los detectores trabajan sobre una sola lectura acotada (regex, GLiNER2 en tu CPU, detector de IA, Decision, modelos de texto e imagen, comprobaciones en Python); las reglas de calidad se compilan en una consulta por tabla; la ampliación de fuentes añade tu propio paso en Python a cualquier fuente.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
+
+En el acceso, el [motor de SQL gobernado de Classifyre](https://docs.classifyre.com/data-query/) ejecuta cada consulta en su propio worker efímero de DuckDB y lee las tablas donde están (PostgreSQL, MySQL, SQL Server, tablas Delta e Iceberg en S3, Azure o GCS, archivos Parquet o API de CRM en vivo como las de Salesforce y HubSpot), sin copiarlas antes a un data warehouse. Una consulta puede cruzar tablas de hasta ocho fuentes. Los filtros de filas se aplican antes de cualquier `WHERE`, `JOIN` o `GROUP BY`; las máscaras siguen por defecto la clasificación (las columnas personales y sensibles, enmascaradas; los secretos, ocultos) y valen para toda la consulta, de modo que una condición sobre una columna enmascarada nunca se envía a la fuente. Tampoco se puede llamar a `read_csv` ni a URL `s3://` directas para esquivar las reglas de una tabla.
+
+Y lo más importante: las mismas reglas, exactamente, valen en las tres vías por las que se consumen los datos en la práctica:
+
+1. **SQL interactivo y exportaciones** en la página Consultar datos (Query data). Cómo se comportan estas reglas en cinco motores en vivo lo cuenta [El mismo SQL, cinco sorpresas](https://www.classifyre.com/es/blog/articles/five-surprises-in-governed-sql/).
+2. **Herramientas de BI por PostgreSQL con TLS** ([conexiones SQL](https://docs.classifyre.com/sql-connections/)): Metabase, Power BI, Excel y `psql` se conectan con credenciales personales que caducan y heredan las mismas máscaras de columnas y los mismos filtros de filas.
+3. **Agentes de IA por MCP:** cuando un agente de IA lee filas por MCP con el token de una persona que ha iniciado sesión, nunca puede leer más que esa persona, y los agentes que funcionan por su cuenta, sin el token de nadie, no leen filas.
+
+Cada tabla leída con SQL se registra una vez, junto con la persona que lanzó la consulta ([documentación del acceso](https://docs.classifyre.com/access/)). En ese registro solo constan las filas de tablas leídas con SQL; las demás lecturas, no.
+
+## Cara a cara: vistas previas guardadas y lecturas gobernadas en vivo
+
+| Pregunta | DataHub (por defecto) | OpenMetadata (clasificación automática) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **¿Qué valores se guardan?** | Los 20 primeros valores no nulos de cada columna, en series temporales de Elasticsearch (activado por defecto) | Hasta 50 filas, las primeras, como JSON sin enmascarar en `entity_extension` (si se activa) | Hallazgos de los escaneos (pueden incluir los valores encontrados) + resultados de las consultas durante 24 h |
+| **¿Quién ve los valores en claro?** | Cualquier lector con `VIEW_DATASET_PROFILE` (no se enmascara al leer) | Todos los usuarios, por `ViewAll`, salvo las columnas `PII.Sensitive` (propietarios, administradores y bots las ven en claro) | Propietarios y data stewards ven los valores originales; quien tiene el rol Data reader ve filas enmascaradas y filtradas |
+| **¿Gobierna el SQL y el BI en vivo?** | No: solo metadatos del catálogo y vista previa del perfil | No: solo vista previa del catálogo y suites de calidad de datos | Sí: workers de DuckDB en vivo + pasarela de BI por PostgreSQL con TLS + MCP en nombre de la persona que ha iniciado sesión |
+| **Enmascaramiento en `WHERE` / `JOIN`** | No aplicable | Solo en la vista previa del catálogo (`PIIMasker`) | Las máscaras valen en `WHERE`, `JOIN` y `GROUP BY`; las condiciones sobre columnas enmascaradas nunca se envían a la fuente |
+| **Registro de auditoría y retención** | Los perfiles no caducan solos; se borran a mano desde la CLI | Tarea semanal de retención (1440 días por defecto) en la base de datos relacional | Cada tabla leída con SQL se registra con la persona; los resultados caducan a las 24 h |
+| **Límite operativo** | Desactivar los valores de muestra o configurar `tags_to_ignore_sampling` | Hacen falta las etiquetas de la clasificación automática para que `PIIMasker` tape columnas | Topes por resultado de 10 000 filas, 32 MB y 120 s, y de 1 millón de filas por lectura en vivo; hay que revocar los accesos directos a la base de datos |
+
+## Contrapartidas y límites operativos, sin maquillar
+
+<Alert>
+  <AlertTitle>Límites que conviene prever en el diseño</AlertTitle>
+  <AlertDescription>
+    Primero, el gobierno solo alcanza a las consultas que pasan por la pasarela: los accesos directos de los analistas y las cuentas de BI compartidas en la base de datos hay que revocarlos aparte. Segundo, Classifyre guarda los hallazgos de los escaneos (que pueden incluir los valores encontrados) y conserva los resultados de las consultas durante 24 horas, y el propietario y los data stewards de una tabla siguen viendo los valores originales. Tercero, los activos recién descubiertos en estado <code>Skipped</code> (encontrados, pero que ningún escaneo ha leído aún) se pueden consultar enseguida; las máscaras que dependen de los hallazgos se aplican cuando el activo se ha escaneado, mientras que las políticas de columna explícitas y las de los data stewards se aplican de inmediato. Cuarto, el SQL interactivo tiene por defecto un límite de 10 000 filas, 32 MB y 120 segundos por resultado, con un tope de 1 000 000 de filas por lectura en vivo; las consultas SQL sobre Snowflake, BigQuery y Redshift son versiones preliminares, desactivadas por defecto; y Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch y Kafka no admiten SQL gobernado.
+  </AlertDescription>
+</Alert>
+
+Si quieres ver cómo se traducen los hallazgos en tablas enmascaradas antes de ejecutar nada en tu equipo, te enseñamos el espacio de trabajo de Kestrel & Finch si nos lo pides: escribe a [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Preguntas frecuentes
+
+### ¿Por qué los valores de muestra de un catálogo son un riesgo para la privacidad?
+Los recolectores de valores de muestra que vienen por defecto copian las primeras 20 a 50 filas no nulas de las tablas de producción en índices de búsqueda (Elasticsearch u OpenSearch) o en campos JSON relacionales. Esas copias pueden contener datos personales sin enmascarar, no se enteran de los borrados que exige el RGPD y quedan fuera de los registros de acceso de tu base de datos.
+
+### ¿Cómo puede un agente de IA consultar tablas por MCP sin filtrar columnas sensibles?
+En Classifyre, un agente de IA solo puede leer filas por MCP con el token de una persona que ha iniciado sesión, nunca por su cuenta, y cada consulta se ejecuta en el mismo worker efímero de DuckDB que aplica los filtros de filas y las máscaras de columnas de esa persona antes de `WHERE`, `JOIN` y `GROUP BY`.
+
+### ¿Copia Classifyre las tablas de mi base de datos para enmascararlas?
+No. Cada consulta lee las tablas donde están (PostgreSQL, MySQL, SQL Server, Delta en S3, Azure o GCS, Iceberg, Parquet o API de CRM) sin copiarlas antes. Lo que sí guarda Classifyre son los hallazgos de los escaneos (que pueden incluir los valores encontrados) y los resultados de las consultas durante 24 horas.
+
+## Haz la prueba del prefijo en el WHERE con tu propia tabla enmascarada
+
+La consulta `WHERE email LIKE 'anna.m%'` de la sección 2 es la forma más rápida de comprobar si un enmascaramiento protege frente a la inferencia. En Classifyre, una condición sobre una columna enmascarada nunca se envía a la fuente, y las mismas máscaras y los mismos filtros de filas acompañan a tus usuarios en las herramientas de BI y en MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Dale a Docker al menos 4 GB de memoria (Docker Desktop suele venir con 2 GB), abre `localhost:3000`, inicia sesión como `classifyre` con la contraseña temporal `classifyre`, conecta una copia de prueba de tu tabla de PostgreSQL o S3, escanéala y lanza la prueba del prefijo con el rol Data reader. Sigue la [guía de inicio rápido con Docker](https://docs.classifyre.com/deployment/docker/) o, para un equipo completo, despliégalo con el [chart de Helm para Kubernetes y OpenShift](https://docs.classifyre.com/deployment/kubernetes/), 100 % Apache-2.0.

@@ -41,7 +41,7 @@ export async function renderOgPng({
         backgroundSize: "24px 24px",
         padding: "56px 64px",
         position: "relative",
-        fontFamily: "Plex",
+        fontFamily: "Plex, Plex Ext",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", width: 860 }}>
@@ -72,7 +72,7 @@ export async function renderOgPng({
             display: "flex",
             flexDirection: "column",
             marginTop: 36,
-            fontFamily: "League",
+            fontFamily: "League, League Ext",
             fontSize: long ? 92 : 112,
             maxWidth: 760,
             lineHeight: 0.9,
@@ -139,6 +139,19 @@ export async function renderOgPng({
           data: asset("LeagueGothic-Regular.woff"),
           style: "normal",
           weight: 400,
+        },
+        {
+          // The Polish letters; Satori looks for a missing one in every font.
+          name: "League Ext",
+          data: asset("LeagueGothic-Ext.woff"),
+          style: "normal",
+          weight: 400,
+        },
+        {
+          name: "Plex Ext",
+          data: asset("IBMPlexSans-SemiBold-Ext.woff"),
+          style: "normal",
+          weight: 600,
         },
         {
           name: "Plex",

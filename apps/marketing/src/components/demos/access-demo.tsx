@@ -1,5 +1,6 @@
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   DemoFrame,
@@ -20,115 +21,6 @@ import {
  * for it, and clear reading is a grant of its own.
  */
 
-type Row = {
-  group: string;
-  people: string;
-  grant: string;
-  rows: string;
-  columns: string;
-  clear?: boolean;
-};
-
-const L: Record<
-  Locale,
-  {
-    title: string;
-    directory: string;
-    head: { group: string; grant: string; sees: string };
-    rows: readonly Row[];
-    save: string;
-    saved: string;
-    log: string;
-  }
-> = {
-  en: {
-    title: "crm.customers · Governance · Access",
-    directory: "Groups from Entra ID · synced at sign-in",
-    head: {
-      group: "Group",
-      grant: "Grant on this table",
-      sees: "What they see",
-    },
-    rows: [
-      {
-        group: "Amsterdam team",
-        people: "12 people",
-        grant: "Data reader · rows: city = Amsterdam",
-        rows: "1,140 of 4,215 rows",
-        columns: "masked",
-      },
-      {
-        group: "Brussels team",
-        people: "9 people",
-        grant: "Data reader · rows: city = Brussels",
-        rows: "980 of 4,215 rows",
-        columns: "masked",
-      },
-      {
-        group: "Finance controlling",
-        people: "4 people",
-        grant: "Data reader, unmasked · until 30 June",
-        rows: "4,215 of 4,215 rows",
-        columns: "clear",
-        clear: true,
-      },
-      {
-        group: "Workspace admins",
-        people: "2 people",
-        grant: "Data reader · rows: all",
-        rows: "4,215 of 4,215 rows",
-        columns: "masked",
-      },
-    ],
-    save: "Save access",
-    saved: "Saved",
-    log: "09:02 · Alex Morgan (owner) granted Finance controlling clear reading until 30 June",
-  },
-  de: {
-    title: "crm.customers · Governance · Zugriff",
-    directory: "Gruppen aus Entra ID · bei der Anmeldung abgeglichen",
-    head: {
-      group: "Gruppe",
-      grant: "Freigabe auf diese Tabelle",
-      sees: "Was sie sieht",
-    },
-    rows: [
-      {
-        group: "Bezirk Graz",
-        people: "12 Personen",
-        grant: "Data reader · Zeilen: city = Graz",
-        rows: "1.140 von 4.215 Zeilen",
-        columns: "maskiert",
-      },
-      {
-        group: "Bezirk Linz",
-        people: "9 Personen",
-        grant: "Data reader · Zeilen: city = Linz",
-        rows: "980 von 4.215 Zeilen",
-        columns: "maskiert",
-      },
-      {
-        group: "Finanzcontrolling",
-        people: "4 Personen",
-        grant: "Data reader, unmasked · bis 30. Juni",
-        rows: "4.215 von 4.215 Zeilen",
-        columns: "Klartext",
-        clear: true,
-      },
-      {
-        group: "Workspace-Admins",
-        people: "2 Personen",
-        grant: "Data reader · Zeilen: alle",
-        rows: "4.215 von 4.215 Zeilen",
-        columns: "maskiert",
-      },
-    ],
-    save: "Zugriff speichern",
-    saved: "Gespeichert",
-    log: "09:02 · Maria Huber (Owner) gab Finanzcontrolling Klartext bis 30. Juni frei",
-  },
-};
-
 const GROUP_AT = 300;
 const GROUP_EVERY = 420;
 const GRANT_AFTER = 2100;
@@ -141,7 +33,7 @@ export function AccessDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).accessDemo;
   const grantsDone = GROUP_AT + GRANT_AFTER + l.rows.length * GRANT_EVERY;
   const saveAt = grantsDone + 350;
   const seesAt = saveAt + 500;

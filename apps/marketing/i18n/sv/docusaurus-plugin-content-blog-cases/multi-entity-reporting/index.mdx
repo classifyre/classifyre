@@ -1,0 +1,247 @@
+---
+slug: /multi-entity-reporting
+title: "Koncernens intäktsrapportering: en konsoliderad siffra ur fem system i tre länder"
+description: "Så bygger koncerncontrolling en konsoliderad rapport över intäkter och marginal ur två PostgreSQL-databaser, Parquet-filer, Iceberg och ett REST API, utan att flytta data, medan varje lands controller bara ser sitt eget bolag."
+date: 2026-12-16T10:50:00.000Z
+tags:
+  - koncernrapportering
+  - federerad-sql
+  - säkerhet-på-radnivå
+  - ekonomi
+  - python-konnektor
+  - livedemo
+image: /blog/assets/showcase/covers/multi-entity-reporting-sv.webp
+keywords:
+  - koncernrapportering SQL flera källor
+  - konsolidering av flera bolag data governance
+  - säkerhet på radnivå per land SQL
+  - SQL join PostgreSQL Parquet Iceberg REST API
+  - egen Python-konnektor affärssystem
+  - data governance för CFO och koncerncontrolling
+authors:
+  - classifyre
+showcaseSlug: multi-entity-reporting
+showcaseLive: true
+showcaseOrder: 3
+showcaseCategories:
+  - Reporting & Sharing
+  - DACH & EU Compliance
+showcaseQuestion: "En intäktssiffra ur fem system i tre länder"
+showcaseAudience: "CFO, koncerncontrolling"
+showcaseSystems:
+  - 2× PostgreSQL
+  - Parquet
+  - Iceberg
+  - REST API
+showcaseAngle: "En koncernsiffra. Varje controller ser sitt eget land."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/multi-entity-reporting-sv.webp"
+  eyebrow="Livedemo · Rapportering och delning"
+  title="Koncernens intäktsrapportering: en konsoliderad siffra ur fem system i tre länder"
+  description="Federerad SQL över ett österrikiskt affärssystem, en tysk kundportal, ett brittiskt Parquet-arkiv, lojalitetsdata i Iceberg och en filials REST API, med radfilter per bolag så att varje controller bara ser sitt eget land."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Koncernens intäktsrapportering: en konsoliderad siffra ur fem system i tre länder"
+  description="Så bygger koncerncontrolling en konsoliderad rapport över intäkter och marginal ur två PostgreSQL-databaser, Parquet-filer, Iceberg och ett REST API, utan att flytta data, medan varje lands controller bara ser sitt eget bolag."
+  path="/sv/blog/cases/multi-entity-reporting"
+  datePublished="2026-12-16T10:50:00.000Z"
+  dateModified="2026-12-16T10:50:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/multi-entity-reporting"
+  liveCaseName="Group Revenue Reporting"
+  about={[
+    "Finansiell rapportering för flera bolag",
+    "Federerad SQL",
+    "Säkerhet på radnivå per land",
+    "Egna Python-konnektorer",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/multi-entity-reporting"
+  caseName="Group Revenue Reporting"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Koncernens intäktsrapportering: en konsoliderad siffra ur fem system i tre länder"
+  path="/sv/blog/cases/multi-entity-reporting/"
+  tags={["koncernrapportering", "federerad-sql", "säkerhet-på-radnivå", "ekonomi"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="multi-entity-reporting"
+  angle="En koncernsiffra. Varje controller ser sitt eget land."
+  question="En intäktssiffra ur fem system i tre länder"
+  speaksTo="CFO, koncerncontrolling"
+  systems={["Affärssystem Österrike (PostgreSQL)", "Kundportal Tyskland (PostgreSQL)", "Äldre CRM Storbritannien (Parquet på S3)", "Koncernens kundklubb (Iceberg)", "Filialen i Graz, bokföring (REST API via Python)"]}
+  people={[
+    "Markus Ebner (koncerncontrolling)",
+    "Paul Steiner (controlling Österrike)",
+    "Katharina Lang (controlling Tyskland)",
+    "Emily Hart (controlling Storbritannien)",
+    "Jakob Lindner (plattformsteamet)",
+  ]}
+  proves="Federerad SQL över databaser, filer, ett öppet tabellformat och ett REST API utan att kopiera data, gruppstyrda radfilter på åtta tabeller och egna Python-konnektorer för lokala system som saknar standarddrivrutin."
+  quickLinks={[
+    { label: "Fem anslutna källor", path: "/multi-entity-reporting/sources" },
+    { label: "Konsoliderade och regionala dataset", path: "/multi-entity-reporting/assets?tab=governed" },
+    { label: "Ordlista för koncernrapportering", path: "/multi-entity-reporting/glossary" },
+    { label: "Databegäranden och ärenden", path: "/multi-entity-reporting/cases" },
+  ]}
+/>
+
+## Utgångsläget
+
+Företagsförvärv lämnar alltid samma spår av system efter sig. I den här typiska miljön verkar en europeisk koncern i Österrike, Tyskland och Storbritannien på **fem separata datalager**:
+
+1. **Affärssystemet i Österrike** (`PostgreSQL`): grundläggande orderdata och österrikiska kunder.
+2. **Kundportalen i Tyskland** (`PostgreSQL`): dotterbolagets fakturor och tyska kundkonton.
+3. **Det gamla CRM-systemet i Storbritannien** (`Parquet`-filer på S3): historiska avtal, exporterade ur ett avvecklat CRM.
+4. **Koncernens kundklubb** (`Apache Iceberg`): kundaktivitet över landsgränserna.
+5. **Bokföringen på filialen i Graz** (`REST API` via en egen Python-konnektor): ett lokalt system helt utan SQL-drivrutin.
+
+Koncerncontrolling behöver en konsoliderad siffra för intäkter och marginal vid månadsbokslutet, utan att vänta ett halvår på en migrering till ett datalager. Samtidigt gäller fortfarande gränserna mellan de juridiska enheterna. Paul Steiner i Österrike ska bara se Österrike, Katharina Lang bara Tyskland och Emily Hart bara Storbritannien, medan Markus Ebner på koncerncontrolling ser alla tre tillsammans.
+
+Alla fem källorna körs live i arbetsytan. Bolagen och personerna följer en vanlig koncernstruktur med verksamhet i flera länder och motsvarar ingen i verkligheten. Besökare ser arbetsytan pausad och skrivskyddad.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/multi-entity-reporting](https://showcase.classifyre.com/multi-entity-reporting), utan att logga in, och titta på:
+
+- **Alla fem källorna i en katalog**, även den lilla Python-konnektorn som gör Graz-filialens bokföring i JSON till en styrd SQL-tabell som går att ställa frågor mot.
+- **Radfilter på åtta tabeller:** en och samma fråga mot `shared.group.regional_controller_margin_view` ger bara Österrike för Paul, bara Tyskland för Katharina, bara Storbritannien för Emily och alla tre bolagen för Markus.
+- **Två certifierade delade dataset** (numera ersatta av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): `Group consolidated revenue by entity` och `Regional controller margin view`. Båda skyddas av kvalitetsregler: alla tre bolagen finns med, inga rader har negativa intäkter och marginalerna ligger inom `0–60%`.
+- **Kundavstämning mellan länder:** en join live på `vat_id` mellan det österrikiska affärssystemet och den tyska portalen hittar företag som är registrerade i båda länderna med lite olika stavning.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-sources.webp"
+  alt="Sidan Källor (Sources) i arbetsytan Group Revenue Reporting, med Austria ERP (PostgreSQL), Germany portal (PostgreSQL), UK legacy CRM (S3 Parquet), Group loyalty (Iceberg) och Graz branch ledger (Python-konnektor)"
+  caption="Fem olika system (två PostgreSQL-databaser, Parquet-filer på S3, en Iceberg-katalog och en egen Python-konnektor mot ett REST API) under samma regler i en arbetsyta, utan att något av dem först behöver migreras."
+  livePath="/multi-entity-reporting/sources"
+/>
+
+## Under huven: federerad SQL och radfilter per bolag
+
+I stället för att underhålla fyra regionala vyer, med risk för fyra marginalformler som skiljer sig lite åt, har teamet **en** konsoliderad SQL-definition som slår ihop systemen på plats:
+
+```sql
+WITH bookings AS (
+  SELECT entity_code AS entity, 'ERP (PostgreSQL)' AS system,
+         order_date AS booked_on, net_amount_eur AS revenue, cost_eur AS cost
+  FROM austria_erp.erp_orders
+  UNION ALL
+  SELECT entity, 'Branch ledger (API)', posted, net, cost
+  FROM graz_branch_ledger.bookings
+  UNION ALL
+  SELECT entity_code, 'Portal (PostgreSQL)', invoice_date, net_amount_eur, cost_eur
+  FROM germany_portal.subsidiary_invoices
+  UNION ALL
+  SELECT entity_code, 'Legacy CRM (Parquet)', signed_on, net_amount_eur, cost_eur
+  FROM uk_legacy_crm.legacy_contracts
+)
+SELECT
+  entity,
+  date_trunc('quarter', booked_on) AS quarter,
+  CAST(sum(revenue) AS DECIMAL(14, 2)) AS revenue_eur,
+  CAST(sum(revenue - cost) / nullif(sum(revenue), 0) * 100 AS DECIMAL(5, 2)) AS margin_percent
+FROM bookings
+GROUP BY 1, 2;
+```
+
+Radfiltren är kopplade till katalogtjänstens grupper (`Controlling Austria`, `Controlling Germany`, `Controlling UK`, `Group Controlling`) på de underliggande tabellerna. Därför håller **exakt samma SQL-vy** isär länderna överallt: i SQL-redigeraren i webbläsaren, i Excel och i Power BI.
+
+Dubbletter över landsgränserna syns med en enda federerad join:
+
+```sql
+SELECT
+  c.company_name AS erp_name,
+  a.account_name AS portal_name,
+  c.email = a.contact_email AS same_email
+FROM austria_erp.erp_customers c
+JOIN germany_portal.portal_accounts a ON a.vat_id = c.vat_id;
+```
+
+För analytiker som inte är data stewards är `email` och `contact_email` deterministiskt hashade. Jämförelsen `c.email = a.contact_email` ger ändå rätt svar, eftersom deterministisk pseudonymisering bevarar likheten mellan värden.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/multi-entity-reporting-assets.webp"
+  alt="Vyn med styrda tillgångar i arbetsytan Group Revenue Reporting, med de certifierade dataseten Group consolidated revenue by entity och Regional controller margin view"
+  caption="Ett delat dataset ersätter arbetet med att slå ihop kalkylark land för land. Radfiltren håller automatiskt isär bolagen, och kvalitetsreglerna kontrollerar att alla tre finns med."
+  livePath="/multi-entity-reporting/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Därför är det viktigt för en CFO"
+  title="En formel, inga pipelines som kopierar, strikta gränser mellan bolagen"
+  pose="point"
+  poseAlt="Mr. Fyre pekar på arkitekturen för den konsoliderade koncernrapporteringen"
+>
+
+När varje regional controller har sitt eget kalkylark slutar varje bokslut i en diskussion om vems siffror som stämmer. Här läser alla länder exakt samma certifierade SQL-definition, medan gruppstyrda radfilter håller de juridiska enheterna strikt åtskilda. Och ett gammalt bokföringssystem med REST API kan vara med utan att vänta på en komplett migrering av affärssystemet.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Styrd SQL är till för rapporter som läser live, inte för ETL-pipelines i batch.** Som standard läser en fråga upp till 1 000 000 rader ur en live-tabell och returnerar upp till 10 000 rader eller 32 MB inom 120 sekunder (administratörer kan ändra gränserna).
+- **Analytikernas direkta inloggningar i källorna måste dras in.** Radfiltren gäller varje fråga som går genom Classifyre. Om en regional controller fortfarande har ett delat lösenord direkt till `germany_portal` går det förbi alla regler.
+- **Power BI fungerar bäst i importläge.** När Power BI ansluts via Classifyres PostgreSQL-kompatibla TLS-endpoint gäller alla radfilter och maskeringar. Importläge rekommenderas framför DirectQuery.
+
+## Läs mer
+
+- [Suverän åtkomststyrning för data](/sv/atkomststyrning-for-data/)
+- [Classifyre jämfört med Immuta: två arkitekturer](/sv/alternativ-till-immuta/)
+- [Egna Python-konnektorer för lokala affärssystem och REST API:er](/sv/blog/articles/custom-python-connectors-source-augmentation/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Hur många källor kan sammanfogas i en enda styrd SQL-fråga?",
+      answer: "Classifyre kan sammanfoga alla tabeller som en person får läsa, ur upp till åtta källor i en och samma SQL-fråga, till exempel PostgreSQL, Parquet-filer på S3, Iceberg-kataloger och egna Python-konnektorer."
+    },
+    {
+      question: "Hur kan ett REST API utan SQL-drivrutin vara med i den konsoliderade rapporteringen?",
+      answer: "En liten Python-konnektor läser API:ets endpoint (här JSON-flödet från bokföringen i Graz) och gör den till en typad tabell i arbetsytans katalog. Sedan gäller samma klassificering, kolumnmaskering, radfilter och SQL-joins som för PostgreSQL eller Iceberg."
+    },
+    {
+      question: "Går det att matcha kunder mellan bolagen trots deterministisk hashning?",
+      answer: "Ja. Deterministisk pseudonymisering ger alltid samma token för samma värde. Därför fungerar joins och jämförelser av e-postadresser mellan det österrikiska affärssystemet och den tyska portalen utan att personliga adresser visas i klartext."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="multi-entity-reporting"
+  workspaceTitle="Group Revenue Reporting"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/multi-entity-reporting/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

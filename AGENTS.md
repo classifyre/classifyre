@@ -4,7 +4,7 @@ Commands, code style and conventions are in [CLAUDE.md](CLAUDE.md). This file is
 
 ## Architecture
 
-Read [docs/architecture/README.md](docs/architecture/README.md) before you change the API, the CLI, a worker, the chart, the all-in-one image, or anything between them. It says which of the other files you need. For what people see in `apps/web`, read [apps/web/ia/README.md](apps/web/ia/README.md) instead.
+Read [docs/architecture/README.md](docs/architecture/README.md) before you change the API, the CLI, a worker, the chart, the all-in-one image, or anything between them. It says which of the other files you need. For what people see in `apps/web`, read [apps/web/ia/README.md](apps/web/ia/README.md) instead; for the website, [apps/marketing/AGENTS.md](apps/marketing/AGENTS.md). Every text people read comes in all languages and in the agreed words: [packages/i18n](packages/i18n/README.md).
 
 - **Place the change** in a component of `docs/architecture/model`, and read the decisions and gaps about it.
 - **Judge it** with the questions under "Is it good enterprise architecture?". Say so plainly when a request, or your own plan, leads to a worse architecture, and propose the better way. Do not build it silently.
