@@ -138,11 +138,14 @@ COPY --from=python-bin /usr/local /usr/local
 # turns that format back into an empty asset.
 # Ubuntu's own coreutils (one file under 116 names) would fill each layer that
 # updates it with 116 copies: GNU's take its place, which our scripts are made for.
+# `pebble`, a service manager in Ubuntu's image that nothing here starts, is a Go
+# binary with open high findings.
 ARG SECURITY_REFRESH=0
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-; \
     apt-get purge -y rust-coreutils; \
+    rm -f /usr/bin/pebble; \
     apt-get upgrade -y --no-install-recommends; \
     apt-get install -y --no-install-recommends \
       bash ca-certificates curl gnupg procps xz-utils openssl; \
