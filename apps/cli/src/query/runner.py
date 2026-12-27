@@ -55,8 +55,11 @@ def _redactor(request_data: dict[str, Any]) -> Callable[[str], str]:
     return lambda text: without_signatures(redactor(text))
 
 
-def error_payload(code: str, message: str) -> dict[str, Any]:
-    return {"status": "error", "error": {"code": code, "message": message}}
+def error_payload(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    error: dict[str, Any] = {"code": code, "message": message}
+    if details:
+        error["details"] = details
+    return {"status": "error", "error": error}
 
 
 def _post(url: str, token: str | None, body: bytes, headers: dict[str, str]) -> None:
@@ -158,7 +161,7 @@ def run_query(
     except TransferError as exc:
         return error_payload("no_result", str(exc)), None
     except QueryRefusedError as exc:
-        return error_payload(exc.code, redact(str(exc))), None
+        return error_payload(exc.code, redact(str(exc)), getattr(exc, "details", None)), None
     except QueryTimeoutError as exc:
         return error_payload("timeout", str(exc)), None
     except BindingError as exc:
@@ -184,6 +187,7 @@ def run_query(
             "timings": result.timings,
             "tables": result.tables,
             "describe": result.description,
+            **({"metric": result.metric} if result.metric else {}),
         }, None
     payload = {
         "status": "success",
@@ -199,6 +203,8 @@ def run_query(
     }
     if result.scans:
         payload["scans"] = result.scans
+    if result.metric:
+        payload["metric"] = result.metric
     # A delivered file is in place already: only what it is goes to the API.
     return payload, None if result.file is not None else result
 

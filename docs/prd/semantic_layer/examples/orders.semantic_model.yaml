@@ -1,0 +1,99 @@
+# What Classifyre exports for the metrics of one Data Product (PRD 01 and 04).
+# Datasets are its published output ports, never the tables behind them.
+version: 0.3.0.dev0
+name: orders
+description: Order lines, returns and customers of the Orders Data Product, version 1.2.0.
+ai_context:
+  instructions: Amounts are net, in euros.
+datasets:
+  - name: order_lines
+    source:
+      kind: table
+      identifier: [products, orders, order_lines]
+    primary_key: [order_line_id]
+    description: One row per order line.
+    fields:
+      - name: order_line_id
+        expression: { sql: order_line_id }
+        datatype: Integer
+      - name: customer_id
+        expression: { sql: customer_id }
+        datatype: Integer
+      - name: order_date
+        expression: { sql: order_date }
+        datatype: Date
+        dimension: { is_time: true }
+        display_name: Order date
+      - name: net_amount
+        expression: { sql: net_amount }
+        datatype: Decimal
+    metrics:
+      - name: net_revenue
+        display_name: Net revenue
+        description: Net amount of all order lines, before returns.
+        expression: { sql: SUM(net_amount) }
+        datatype: Decimal
+        extended_metadata:
+          desired_direction: higher_is_better
+        nonportable_extensions:
+          - vendor_name: CLASSIFYRE
+            data: { unit: EUR, term: net-revenue }
+  - name: returns
+    source:
+      kind: table
+      identifier: [products, orders, returns]
+    primary_key: [return_id]
+    description: One row per returned order line.
+    fields:
+      - name: return_id
+        expression: { sql: return_id }
+        datatype: Integer
+      - name: customer_id
+        expression: { sql: customer_id }
+        datatype: Integer
+      - name: amount
+        expression: { sql: amount }
+        datatype: Decimal
+    metrics:
+      - name: returned_amount
+        display_name: Returned amount
+        expression: { sql: SUM(amount) }
+        datatype: Decimal
+        extended_metadata:
+          desired_direction: lower_is_better
+  - name: customers
+    source:
+      kind: table
+      identifier: [products, orders, customers]
+    primary_key: [customer_id]
+    description: One row per customer.
+    fields:
+      - name: customer_id
+        expression: { sql: customer_id }
+        datatype: Integer
+      - name: region
+        expression: { sql: region }
+        datatype: String
+        display_name: Region
+relationships:
+  - name: order_lines_to_customers
+    from: order_lines
+    to: customers
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: ManyToOne
+  - name: returns_to_customers
+    from: returns
+    to: customers
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: ManyToOne
+metrics:
+  - name: return_rate
+    display_name: Return rate
+    description: Returned amount as a share of net revenue.
+    expression:
+      sql: AGG(returns.returned_amount) / NULLIF(AGG(order_lines.net_revenue), 0)
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better

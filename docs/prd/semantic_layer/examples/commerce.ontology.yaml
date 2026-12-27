@@ -1,0 +1,51 @@
+# What Classifyre exports for the business objects of a glossary scheme (PRD 03 and 04).
+# Approved terms only; entities (real customers) are never written here.
+version: 0.3.0.dev0
+name: commerce
+description: Business objects of the Commerce scheme.
+concepts:
+  - name: CustomerNumber
+    description: The number that identifies a customer in every system.
+    type: ValueType
+    extends: [Integer]
+  - name: Region
+    description: The sales region a customer belongs to.
+    type: ValueType
+    extends: [String]
+  - name: OrderLineNumber
+    type: ValueType
+    extends: [Integer]
+  - name: NetAmount
+    description: An amount in euros without value added tax.
+    type: ValueType
+    extends: [Decimal]
+  - name: Customer
+    description: A person or company that has ordered at least once.
+    type: EntityType
+    identify_by: [number]
+    relationships:
+      - name: number
+        roles: [{ concept: CustomerNumber }]
+        multiplicity: OneToOne
+        verbalizes: ["{Customer} has {CustomerNumber}"]
+      - name: region
+        roles: [{ concept: Region }]
+        multiplicity: ManyToOne
+        verbalizes: ["{Customer} belongs to {Region}"]
+  - name: OrderLine
+    description: One article on one order.
+    type: EntityType
+    identify_by: [number]
+    relationships:
+      - name: number
+        roles: [{ concept: OrderLineNumber }]
+        multiplicity: OneToOne
+        verbalizes: ["{OrderLine} has {OrderLineNumber}"]
+      - name: net_amount
+        roles: [{ concept: NetAmount }]
+        multiplicity: ManyToOne
+        verbalizes: ["{OrderLine} has {NetAmount}"]
+      - name: ordered_by
+        roles: [{ concept: Customer }]
+        multiplicity: ManyToOne
+        verbalizes: ["{OrderLine} is ordered by {Customer}"]

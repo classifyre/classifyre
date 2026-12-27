@@ -394,6 +394,15 @@
       "group": "file-processing"
     },
     {
+      "name": "pyyaml",
+      "version": "6.0.5",
+      "modules": [
+        "pyyaml"
+      ],
+      "availability": "on-demand",
+      "group": "lineage"
+    },
+    {
       "name": "rarfile",
       "version": "4.5",
       "modules": [

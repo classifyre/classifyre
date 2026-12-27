@@ -7,7 +7,7 @@
     "dev": "uv run --frozen main.py",
     "lint": "uv run --frozen --group dev ruff check . --fix && uv run --frozen --no-sync ruff format .",
     "check-types": "uv run --frozen --group dev mypy .",
-    "test": "uv sync --frozen --group dev --group file-processing --group security --group postgresql && uv run --frozen --no-sync pytest",
+    "test": "uv sync --frozen --group dev --group file-processing --group lineage --group security --group postgresql && uv run --frozen --no-sync pytest",
     "test:integration": "uv run --frozen --no-sync pytest tests/integration/ -m integration",
     "test:integration:run": "RUN_INTEGRATION_TESTS=1 uv run --frozen --no-sync pytest tests/integration/ -m integration",
     "e2e": "bun run test:e2e",

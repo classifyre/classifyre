@@ -142,6 +142,8 @@ def warm_up() -> dict[str, float]:
         # Every declared type's binding module, so a query never imports one.
         for source_type in declared_sources():
             binding_class(source_type)
+    with _step("metrics"):
+        from .semantic import compile as _compile  # noqa: F401
     with _step("sources"):
         from ..sources import _discover_sources
 

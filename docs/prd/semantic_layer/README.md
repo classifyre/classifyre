@@ -1,0 +1,242 @@
+# PRD OSI · Metrics and business objects with Apache Ossie
+
+| | |
+| --- | --- |
+| **Status** | Proposed, 2026-12-27. Two decisions are made (§3), the rest waits for approval |
+| **Size** | L: nine phases, one commit each, built as one programme |
+| **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
+| **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
+| **Standard** | [Apache Ossie](https://github.com/apache/ossie) (incubating), draft `0.3.0.dev0`, checked at commit `f04ba81` of 2026-12-26. There is no official release yet |
+
+| File | Read it for |
+| --- | --- |
+| this file | why, decisions, rules, phases, risks |
+| [01 · Metrics on Data Products](01-metrics-on-data-products.md) | what a metric is, how it is stored, checked and versioned |
+| [02 · Asking for a metric](02-metric-queries.md) | the compiler, the mask rule, the API, AI agents |
+| [03 · Business objects in the glossary](03-business-objects.md) | the ontology: objects, values, properties |
+| [04 · Ossie files in and out](04-ossie-exchange.md) | export, import, the read-only API, other tools |
+| [05 · Web](05-web.md) | screens, what is reused, what changes, information architecture |
+| [examples/](examples/) | three Ossie files that pass the official validator |
+
+## 1. Why
+
+A Data Product gives people the right tables. It does not say how to calculate net revenue from them. Everyone writes that SQL again, in Power BI, in a notebook, in a prompt to an AI agent, and gets another number. The glossary has the definition as prose, which no tool can calculate.
+
+Apache Ossie is an open format for exactly this: tables, keys, relationships, metrics, and above them the business concepts. dbt, Snowflake, Databricks and others have converters for it. If Classifyre speaks it, a metric defined here can be used there, and the other way round.
+
+What Classifyre adds is what the format does not have: **a metric is calculated with the reader's own masks and row filters, and every read is logged.**
+
+## 2. Goals and non-goals
+
+**Goals**
+
+1. The owner of a Data Product defines a metric once. People, AI agents and other tools get the same calculation.
+2. A metric never shows more than the reader may read, and never returns a number that masks made wrong.
+3. The glossary can say what a Customer *is*: its properties, what identifies it, how it relates to an Order.
+4. Metrics and business objects leave and enter as valid Ossie files.
+5. No new menu entry, no new right, no new service to run.
+
+**Not now**
+
+| Left out | Why |
+| --- | --- |
+| Metrics across several Data Products | Access, versions and ownership belong to one product. A product that reads other products covers most cases |
+| Actions, write-back, self-learning | Not part of the Ossie draft; agents stay proposers ([SL0](../SL0-semantic-layer-architecture.md) D7) |
+| A triple store, SPARQL, OWL reasoning | PostgreSQL is the only database. W3C formats come from the existing Ossie converters |
+| `AGG()` in SQL connections | BI tools need their own measure objects anyway. Later, if somebody asks |
+| Dashboards, saved charts | Classifyre is not a BI tool |
+| Many-to-many relationships, window functions and cumulative metrics | The draft or its compiler does not support them |
+
+## 3. Approaches and decisions
+
+### Where metrics live
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A tab on the Data Product (chosen)** | Owner, versions, access, masks and certification exist already; nothing new in the menu | No metric across products |
+| A page "Metrics" of its own | One list of all metrics | A new object with its own owner, rights and versions; a new menu entry |
+| In the glossary, on a term | Definition and calculation side by side | A term has no tables, no access and no versions |
+
+### Where the ontology lives
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Inside the glossary (chosen)** | A business object is a term with properties: same approval, same review queue, same map | The glossary gets one more idea to explain |
+| A separate modelling page | Room for a full modelling tool | Two places that both say what "Customer" means |
+
+### How metrics are calculated
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Upstream's `ost` compiler, copied in at a fixed commit (recommended)** | About 2,900 lines we do not write; tested by upstream's compliance suite; its SQL passed our gate unchanged | A draft, written for tests; we have to follow it |
+| Our own compiler | Full control | The research estimates 8–12 person-weeks, and we would own every edge case |
+| One fixed SQL per metric, no compiler | Simple | No grouping by any column, wrong totals as soon as two fact tables meet |
+
+### All decisions
+
+| # | Decision | State |
+| --- | --- | --- |
+| O1 | Metrics live on the Data Product, calculated from its output ports only | **Decided** by the product owner, 2026-12-27 |
+| O2 | Business objects live in the glossary; the map gets a third view, "Model" | **Decided**, 2026-12-27 |
+| O3 | Everything is built as one programme, in phases of one commit each | **Decided**, 2026-12-27 |
+| O4 | Copy `ost` and the Ossie Python models into the CLI at a fixed commit | Recommended |
+| O5 | A changed calculation is a **major** version, because the same name gives another number | Recommended |
+| O6 | A metric that masks would falsify is refused with a reason, never calculated | Recommended, rule R2 |
+| O7 | Words in the interface: Metric, Business object, Value type, Property. Never "ontology" or "semantic model" | Recommended, [05 §7](05-web.md#7-words) |
+| O8 | [SL0](../SL0-semantic-layer-architecture.md) D4 ("no properties in v1") is lifted **for properties**. Functions, actions and rules that run stay out | Follows from O2 |
+
+## 4. How it fits together
+
+```text
+ Glossary                                   Data Product "Orders"
+ ┌───────────────────────────┐              ┌─────────────────────────────────────────┐
+ │ Business object: Customer │  "this table │ output ports: order_lines, returns,      │
+ │   number  (identifies it) │◄─  holds" ───│               customers                  │
+ │   region                  │              │ keys and links between them              │
+ │ Term: Net revenue         │◄─ "means" ───│ metrics: net_revenue, return_rate        │
+ └────────────┬──────────────┘              └───────┬──────────────────────┬──────────┘
+              │                                     │                      │
+              │                     ┌───────────────▼──────────────┐       │
+              │                     │ query worker                 │       │
+              │                     │ 1 check masks  2 compile     │       │
+              │                     │ 3 gate         4 DuckDB      │       │
+              │                     └───────────────┬──────────────┘       │
+              │                                     │                      │
+              ▼                                     ▼                      ▼
+      ontology + mapping file         web, REST, AI agents (MCP)    semantic model file
+```
+
+| Ossie | Classifyre | Kept in |
+| --- | --- | --- |
+| semantic model | one version of a Data Product | `DataProduct.semantics`, `DataProductVersion` |
+| dataset | a published output port, `products.<slug>.<port>` | `DataProductOutputPort` |
+| field | a column of the port | `DataProductOutputPort.columns` |
+| relationship | a link between two ports | `semantics.links` |
+| metric | a metric | `semantics.metrics` |
+| concept, EntityType | a business object | `GlossaryTerm` with `modelKind = OBJECT` |
+| concept, ValueType | a value type | `GlossaryTerm` with `modelKind = VALUE` |
+| relationship of a concept | a property | new table `GlossaryProperty` |
+| mapping | "this table holds Customer" | `semantics.tables[].holds` |
+
+An Ossie EntityType is a *kind* of thing (Customer). A Classifyre **entity** is one real thing (ACME GmbH). They must never be mixed up: entities are not exported.
+
+## 5. What we checked, and where the research is corrected
+
+The research is right about the direction. These points changed after reading the upstream repositories and running them.
+
+| # | The research says | What we found |
+| --- | --- | --- |
+| C1 | There is no reference compiler; writing one takes 8–12 person-weeks | `apache/ossie/ost` has one (`lowering.py`, `expander.py`). It is meant as a test runner and is not on PyPI, so we copy it |
+| C2 | The example points at the raw ERP tables | Readers of a Data Product cannot read those, and the names would leak. Datasets are output ports |
+| C3 | Two of its three example files are used as they are | They fail the official validator: `desired_direction: increase` is not allowed, and the ontology has no `version`. Corrected in [examples/](examples/) |
+| C4 | A mask called `deterministic_hash` | Our masks are `redact`, `partial`, `hash`, `null`, `scrub` |
+| C5 | Masks simply apply to metrics | A masked key gives a **wrong number without an error**. See below, and rule R2 |
+| C6 | – | Upstream also has a REST API for models (`rest/openapi.yaml`, beta) and a compliance suite. We use both |
+
+**What we ran** (throwaway code, in memory, 4 threads, 2 GB):
+
+- Upstream's compiler → our unchanged `gate.py` → DuckDB: metrics on one table, on two fact tables at once and across tables all passed the gate.
+- One million rows: 0.1–0.75 s. A plain hand-written query took 0.11 s where the compiled one took 0.51 s. Grouping into 100,000 groups was no problem.
+- **Masked keys falsify totals.** The true total was 970,000:
+
+  | Key column is | Total shown |
+  | --- | --- |
+  | clear | 970,000 |
+  | `hash` | 970,000 |
+  | `partial` (last four) | 533,500 |
+  | `redact` | 170 |
+  | `null` | 0 |
+
+  Joining on two redacted columns counted rows many times over: 194,000 instead of 9,700.
+- **Even `hash` has a trap.** Our hash ignores upper and lower case and outer spaces, so the keys `A1` and `a1` become one.
+- Ossie's JSON query refuses filters on two tables, for example region of the customer *and* date of the order. Filtering inside the tables a metric starts from gave the same numbers as hand-written SQL, also with two fact tables ([02 §4](02-metric-queries.md#4-what-we-add-to-the-ossie-query)).
+- The official JSON Schemas load in our validator (Ajv), once the core and ontology schemas are registered under the addresses the others refer to.
+
+**Not tested:** real remote sources, ports built by workflows, very wide tables, and more than two fact tables in one query. Phase 1 tests them.
+
+## 6. Rules
+
+| # | Rule |
+| --- | --- |
+| R1 | A metric reads **published output ports of its own product**, never the tables behind them. |
+| R2 | **Right or refused.** If the reader's masks could change a number, there is no number but a sentence that says why. The worker decides this; an unknown case is refused. |
+| R3 | Compiled SQL is treated like SQL a stranger typed: it goes through the same gate, masks, row filters, limits and log. The compiler is never trusted with access. |
+| R4 | Where a row filter applies, the number is marked "for the rows you may read". |
+| R5 | A calculation that uses a column the reader may not see is not shown to them, and neither is the column's name. |
+| R6 | Published metrics change only with a version of the product. |
+| R7 | An AI agent proposes. A person publishes metrics and approves business objects. Agents never change what a person approved (SL-8). |
+| R8 | An import always becomes a draft. It never grants access, loosens a mask or skips an owner's consent. |
+| R9 | An export contains only what is published or approved, and only what the exporting person may see. What was left out is counted, not named. |
+| R10 | Stored data is ours; Ossie is a format at the edge. When the draft changes, the serializer changes, not the database. |
+
+## 7. Phases: one commit each
+
+Each commit leaves `develop` working: migrations applied, tests and type checks green, both languages complete, the change tried on the dev stack. No branches and no feature flag; the web shows metrics from phase 3 on.
+
+| # | Commit | What is in it | Needs | Size |
+| --- | --- | --- | --- | --- |
+| 1 | `feat(query): calculate Ossie metrics with masks checked first` | Copied compiler, mask check, metric request in the query worker, compliance tests. No API route yet | – | M |
+| 2 | `feat(data-products): metrics, keys and links on a Data Product` | Migration, draft and publish, check, versions, query endpoint, Ossie schema for models | 1 | L |
+| 3 | `feat(web): Metrics tab on Data Products` | Tab, metric editor, tables and keys, Try it, IA files | 2 | L |
+| 4 | `feat(ai): agents list, query and propose metrics` | Three MCP tools, chat on the tab, agent template | 3 | M |
+| 5 | `feat(glossary): business objects with properties` | Migration, API, review queue, "this table holds" | 2 | M |
+| 6 | `feat(web): model view and properties in the glossary` | Third map view, Properties tab, table → object picker, IA files | 5 | L |
+| 7 | `feat(standards): export metrics and business objects as Ossie` | Three files in the product ZIP and the glossary export, `0.1.1` for older tools | 5 | M |
+| 8 | `feat(standards): import Ossie files as drafts` | Dry run, report, both import dialogs | 6, 7 | M |
+| 9 | `feat(api): read-only Ossie API, two agent tools for business objects, guides` | Upstream's REST shape, MCP tools, user documentation | 7 | M |
+
+If phase 1 fails its tests with real sources, stop there: nothing visible has been built. The rest does not depend on `ost` in particular, only on something that turns a metric request into SQL.
+
+### Done means, per phase
+
+1. **Compiler.** Upstream's `compliance/wide_table` cases run in CI; each passes or stands in a list with a reason. Tests for every row of the [mask table](02-metric-queries.md#3-the-mask-check). A metric on a PostgreSQL port and on an S3 Parquet port gives the same number as hand-written SQL.
+2. **Product.** A metric can be drafted, checked, published, read by a reader and restored with an old version. A changed calculation becomes a major version. A reader with a masked amount gets a reason.
+3. **Web.** The four states of a metric are visible; keyboard and phone work; `ia-map.spec.ts` and `vocabulary.spec.ts` pass.
+4. **AI.** An agent asked "net revenue by region" calls `query_metrics` and does not write SQL. A proposal is a draft that a person sees.
+5. **Business objects.** An object cannot be approved without an identifying property. A proposal lands in the review queue.
+6. **Glossary web.** The model view draws 200 objects smoothly and is readable as a list.
+7. **Export.** Every exported file passes the official validator in CI. No restricted column name appears in any file.
+8. **Import.** The three example files import, export again and are equal in content. A file with 0.1.1 gets a clear message.
+9. **API.** A client built from upstream's `openapi.yaml` can list and read models.
+
+Every phase that people notice carries a note in `changelog.d/`, and the PRD index and status table in [docs/prd/README.md](../README.md).
+
+## 8. Risks
+
+| Risk | What we do |
+| --- | --- |
+| Ossie is a draft; `0.3.0.dev0` is a fixed value in its schemas and will change | R10. Schemas and compiler are fixed to one commit; a script updates both, and the compliance tests show what changed |
+| `ost` is written for tests, not for production | It only produces SQL, which the gate checks (R3). Wrong numbers are caught by comparing with hand-written SQL in tests |
+| Owners declare a key that is not unique | The check counts before publishing; a quality rule for the key is offered |
+| People compare two numbers that differ by row filter | R4, on the web, in the API and in what agents are told |
+| Small groups reveal individuals ("average salary in a team of one") | Not new: whoever may read the column can already do that in SQL. A metric over a masked column is refused. A minimum group size can come later |
+| "Metric", "dimension" and "model" already mean something elsewhere | [05 §7](05-web.md#7-words) |
+
+## 9. Open questions
+
+None block phase 1.
+
+1. Should certification ask for a description on every metric? Recommended: yes, as one line in the existing checklist, from phase 3.
+2. Which other tool do we show first in the documentation: dbt, Snowflake or Databricks? Recommended: dbt, because its converter runs without an account.
+3. Do we say "Apache Ossie" on the website? Recommended: only after phase 7, and as "exports Apache Ossie files (draft standard)".
+
+## 10. As built
+
+What differs from the design above, per phase, and why.
+
+### Phase 1: the compiler (2026-12-27)
+
+`apps/cli/src/query/semantic/`: `_ossie/` is copied by `scripts/update-ossie.sh <commit>` and never edited; `model.py` reads the request, `guard.py` is the mask check, `compile.py` asks the compiler and wraps its answer.
+
+| Decision | Why |
+| --- | --- |
+| A link carries `hashSafe`, as a key does. Hashed **text** links need both | The hash trims and lower-cases first, so `"a1 "` and `"A1"` meet when hashed and not when clear |
+| Floats, and types nobody knows, count as text in the mask check | 0.0 and -0.0 are equal and hash differently |
+| A request can say which columns **arrive** masked (`arrivesMasked` on a table) | A port's inputs may be masked for its owning group; the API then leaves the port's own mask out so that nothing is hashed twice, and the check would have taken the column for clear |
+| `uses.as` also knows `distinct` | Counting different values and counting values survive different masks |
+| Filters also compare: `gt`, `gte`, `lt`, `lte`, `is_null`, `is_not_null` | "In 2026" is a range |
+| Names in the answer are made unique in the worker, not in the API | The worker knows which table a name came from |
+| Without `orderBy` the answer is ordered by its groups | The same question gives the same rows in the same order |
+| More error codes: `metric_invalid`, `metric_invalid_value`, `metric_column_missing`, `metric_no_date`, `metric_no_key`, `metric_link_not_key`, `metric_filter_masked`, `metric_group_masked`, `metric_link_masked`, `metric_no_access`, `metric_formula` (for the owner), `metric_broken` (for a reader) | One reason each, so that the page can say what to do |
+
+The lab for trying each phase on the dev stack is `development/metrics-lab/`.

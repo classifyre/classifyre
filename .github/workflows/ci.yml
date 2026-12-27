@@ -356,7 +356,7 @@ jobs:
 
       - name: CLI unit tests
         working-directory: apps/cli
-        run: uv sync --frozen --group dev --group file-processing --group security --group postgresql && uv run --frozen --no-sync pytest
+        run: uv sync --frozen --group dev --group file-processing --group lineage --group security --group postgresql && uv run --frozen --no-sync pytest
 
   test-api:
     name: API unit & integration tests

@@ -1,0 +1,46 @@
+# Which columns of the Orders Data Product hold which business object (PRD 03 and 04).
+version: 0.3.0.dev0
+name: orders_mapping
+ontology_ref:
+  name: commerce
+  iri: ./commerce.ontology.yaml
+semantic_model_ref:
+  name: orders
+  iri: ./orders.semantic_model.yaml
+concept_mappings:
+  - concept: Customer
+    object_mappings:
+      - referent_mappings:
+          - relationship: number
+            expression: customers.customer_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: number
+              expression: customers.customer_id
+        children:
+          - object_mapping:
+              concept: Region
+              expression: customers.region
+            relationship: region
+  - concept: OrderLine
+    object_mappings:
+      - referent_mappings:
+          - relationship: number
+            expression: order_lines.order_line_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: number
+              expression: order_lines.order_line_id
+        children:
+          - object_mapping:
+              concept: NetAmount
+              expression: order_lines.net_amount
+            relationship: net_amount
+          - object_mapping:
+              concept: Customer
+              referent_mappings:
+                - relationship: number
+                  expression: order_lines.customer_id
+            relationship: ordered_by
