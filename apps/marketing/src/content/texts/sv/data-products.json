@@ -55,7 +55,7 @@
     "title": "Två sätt att bygga. En styrd katalog.",
     "lede": "Live SQL över flera källor och tabeller från externa pipelines, sida vid sida, med samma lägstanivå för maskering, samma godkännande från ägaren, samma krav för certifiering och samma adresser: products.<slug>.<port>.",
     "liveSql": {
-      "badge": "BYGGD I CLASSIFYRE · LIVE SQL",
+      "badge": "BYGGD I CLASSIFYRE · LIVE-FRÅGA",
       "title": "SQL över flera källor på en visuell rityta, utan att flytta data",
       "summary": "Koppla ihop upp till 8 databaser, lakehouse och CRM-system live i DuckDB utan att kopiera data. Perfekt för analys över domängränser, snabba prototyper och färdiga vyer för verksamheten.",
       "bullets": {
@@ -78,7 +78,7 @@
     },
     "picture": {
       "sources": "Dina skannade källor",
-      "liveCore": "Live SQL",
+      "liveCore": "Live-fråga",
       "liveCoreSub": "Kopplar ihop källor vid varje läsning, inga kopior",
       "guardCore": "Classifyre",
       "guardCoreSub": "Vaktar varje läsning av din tabell",
@@ -90,10 +90,10 @@
       "readerAgents": "AI-agenter (MCP)",
       "pipeline": "Din pipeline",
       "pipelineTable": "Din Gold-tabell",
-      "liveDescription": "Dina skannade databaser, lakehouse och CRM-system kopplas ihop med Live SQL vid varje läsning, utan att data kopieras. Maskering, radregler och läsloggen tillämpas innan något når SQL-editorn, DBeaver, psql, Power BI, Excel, Tableau eller AI-agenter.",
+      "liveDescription": "Dina skannade databaser, lakehouse och CRM-system kopplas ihop med en live-fråga vid varje läsning, utan att data kopieras. Maskering, radregler och läsloggen tillämpas innan något når SQL-editorn, DBeaver, psql, Power BI, Excel, Tableau eller AI-agenter.",
       "externalDescription": "Din pipeline, till exempel dbt, Databricks, Spark eller Airflow, fortsätter att bygga sin Gold-tabell. Classifyre vaktar varje läsning av tabellen med samma maskeringar, radregler och läslogg, för samma verktyg."
     },
-    "demoCaption": "Växla mellan Live SQL (visuell rityta för joins) och Byggd på annat håll (Gold-tabell i dbt / Databricks). Båda håller samma lägstanivå för maskering, spärrar Restricted-fält, kräver ägarens godkännande och publiceras under products.<slug>.<port>."
+    "demoCaption": "Växla mellan Live-fråga (visuell rityta för joins) och Byggd på annat håll (Gold-tabell i dbt / Databricks). Båda håller samma lägstanivå för maskering, spärrar Restricted-fält, kräver ägarens godkännande och publiceras under products.<slug>.<port>."
   },
   "guarantees": {
     "marker": "De 5 garantierna i produktion",
@@ -176,7 +176,7 @@
       },
       "1": {
         "title": "Bygg och få samtycke",
-        "body": "Ett datateam tar över förslaget, kopplar in Live SQL eller en tabell i dbt/Databricks och skaffar ett tidsbegränsat godkännande från ägaren (eller ett automatiskt för säker, maskerad användning)."
+        "body": "Ett datateam tar över förslaget, kopplar in en live-fråga eller en tabell i dbt/Databricks och skaffar ett tidsbegränsat godkännande från ägaren (eller ett automatiskt för säker, maskerad användning)."
       },
       "2": {
         "title": "Certifiera och publicera",
@@ -187,8 +187,8 @@
         "body": "Analytiker ansluter Power BI, Excel, Tableau eller psql. AI-assistenter hittar den och ställer frågor via en styrd MCP-server."
       }
     },
-    "imageAlt": "Dataproduktkatalogen i Classifyre med certifierade produkter från Live SQL, dbt-tabeller byggda på annat håll, föreslagna utkast och banners om utfasning",
-    "caption": "Dataproduktkatalogen samlar föreslagna utkast, certifierade produkter från Live SQL, dbt-marts byggda på annat håll och besked om utfasning i en vy."
+    "imageAlt": "Dataproduktkatalogen i Classifyre med certifierade produkter från Live-fråga, dbt-tabeller byggda på annat håll, föreslagna utkast och banners om utfasning",
+    "caption": "Dataproduktkatalogen samlar föreslagna utkast, certifierade produkter från Live-fråga, dbt-marts byggda på annat håll och besked om utfasning i en vy."
   },
   "standards": {
     "marker": "Öppna standarder utan inlåsning",
@@ -255,7 +255,7 @@
             "label": "ODPS 1.1 + ODCS 3.2"
           },
           "2": {
-            "label": "Live SQL + externa"
+            "label": "Live-fråga + externa"
           },
           "3": {
             "label": "5 steg + koll varje timme"
@@ -382,7 +382,7 @@
     "items": {
       "0": {
         "title": "Interaktiv BI, rapportering och AI, inte batch-ETL på många terabyte",
-        "body": "Dataprodukter med Live SQL körs i tillståndslösa DuckDB-workers för interaktiva frågor från BI, SQL och AI. Låt tung batch-ETL på många terabyte ligga kvar i dbt, Databricks eller Spark, och ta sedan kontroll över den färdiga Gold-tabellen som en extern dataprodukt."
+        "body": "Dataprodukter med live-fråga körs i tillståndslösa DuckDB-workers för interaktiva frågor från BI, SQL och AI. Låt tung batch-ETL på många terabyte ligga kvar i dbt, Databricks eller Spark, och ta sedan kontroll över den färdiga Gold-tabellen som en extern dataprodukt."
       },
       "1": {
         "title": "En spärr stoppar all läsning via Classifyre",
@@ -408,7 +408,7 @@
       },
       "1": {
         "q": "Måste vi flytta från dbt, Databricks, Spark eller Airflow?",
-        "a": "Nej. Fortsätt att bygga tunga transformationer i dbt, Databricks, Spark eller Airflow. Koppla in valfri skannad Gold-tabell som en extern dataprodukt (”Byggd på annat håll”) med uttryckligt valda kolumner. Classifyre följer lineage på kolumnnivå upp till 5 steg tillbaka till källorna uppströms, ärver maskeringar och Restricted-lås automatiskt, kontrollerar varje timme om schemat har ändrats och tillhandahåller tabellen i samma katalog som produkter från Live SQL."
+        "a": "Nej. Fortsätt att bygga tunga transformationer i dbt, Databricks, Spark eller Airflow. Koppla in valfri skannad Gold-tabell som en extern dataprodukt (”Byggd på annat håll”) med uttryckligt valda kolumner. Classifyre följer lineage på kolumnnivå upp till 5 steg tillbaka till källorna uppströms, ärver maskeringar och Restricted-lås automatiskt, kontrollerar varje timme om schemat har ändrats och tillhandahåller tabellen i samma katalog som produkter med live-fråga."
       },
       "2": {
         "q": "Hur tillämpar Classifyre Bitol ODPS v1.1 och ODCS v3.2 vid körning?",
@@ -432,7 +432,7 @@
       },
       "7": {
         "q": "Finns det en betalvägg för Enterprise, eller är alla funktioner för dataprodukter öppen källkod?",
-        "a": "Allt för dataprodukter är 100 % öppen källkod under Apache-2.0, utan avgift per användare: den visuella ritytan för Live SQL, AI-chatten på ritytan, externa dataprodukter (dbt/Databricks/Spark), maskering med strikt lägstanivå, spärrade Restricted-kolumner, ägarens samtycke, agenter med undantagsgranskning som kan godkänna rutinfall, säker versionering, export och import av Bitol ODPS v1.1 och ODCS v3.2, gateway för SQL och BI, MCP-server och Helm-chart för Kubernetes/OpenShift."
+        "a": "Allt för dataprodukter är 100 % öppen källkod under Apache-2.0, utan avgift per användare: den visuella ritytan för live-fråga, AI-chatten på ritytan, externa dataprodukter (dbt/Databricks/Spark), maskering med strikt lägstanivå, spärrade Restricted-kolumner, ägarens samtycke, agenter med undantagsgranskning som kan godkänna rutinfall, säker versionering, export och import av Bitol ODPS v1.1 och ODCS v3.2, gateway för SQL och BI, MCP-server och Helm-chart för Kubernetes/OpenShift."
       }
     }
   },

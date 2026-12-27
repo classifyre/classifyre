@@ -2647,6 +2647,7 @@
     },
     "runFailed": "Scan fehlgeschlagen",
     "runWarning": "Scan mit unvollständiger Abdeckung abgeschlossen",
+    "updatingOverview": "Übersicht wird aktualisiert...",
     "running": "Läuft",
     "queued": "In Warteschlange",
     "completed": "Abgeschlossen",
@@ -2804,7 +2805,7 @@
       "sentTo": "E-Mails gehen an {{email}}.",
       "noAddress": "Ihr Konto hat keine E-Mail-Adresse, daher werden Sie nur in der App informiert. Die Administration kann eine eintragen.",
       "noServer": "Diese Installation hat noch keinen Mailserver, daher werden Sie nur in der App informiert. Ihre Auswahl gilt, sobald es einen gibt.",
-      "app": "App",
+      "app": "In der App",
       "email": "E-Mail",
       "inApp": "{{kind}} in der App",
       "byEmail": "{{kind}} per E-Mail",
@@ -2832,7 +2833,7 @@
     "topics": {
       "requests": "Anfragen und Zugriff",
       "data_products": "Datenprodukte",
-      "assets": "Verwaltete Assets",
+      "assets": "Geregelte Assets",
       "sources": "Quellen",
       "workflows": "Workflows",
       "agents": "Agenten",
@@ -2853,7 +2854,7 @@
       },
       "data_product_versions": {
         "title": "Neue Versionen",
-        "hint": "Ein Datenprodukt gibt seinen Lesern eine andere Version."
+        "hint": "Ein Datenprodukt gibt seinen Lesenden eine andere Version."
       },
       "data_product_health": {
         "title": "Probleme und Behebungen",
@@ -2873,7 +2874,7 @@
       },
       "asset_quality": {
         "title": "Fehlgeschlagene Qualitätsregeln",
-        "hint": "Eine Regel auf einer verwalteten Tabelle schlägt fehl."
+        "hint": "Eine Regel auf einer geregelten Tabelle schlägt fehl."
       },
       "asset_changes": {
         "title": "Änderungen",
@@ -2881,7 +2882,7 @@
       },
       "roles": {
         "title": "Meine Rollen",
-        "hint": "Sie oder Ihre Gruppe haben eine Rolle erhalten: Owner, Steward oder Custodian."
+        "hint": "Sie oder Ihre Gruppe haben eine Rolle erhalten: Eigentümer, Data Steward oder Custodian."
       },
       "source_changes": {
         "title": "Änderungen",
@@ -2920,8 +2921,8 @@
       "decider": "Sie können es entscheiden",
       "requester": "Sie haben darum gebeten",
       "named": "Es geht um Sie",
-      "owner": "Ihre Rolle: Owner",
-      "steward": "Ihre Rolle: Steward",
+      "owner": "Ihre Rolle: Eigentümer",
+      "steward": "Ihre Rolle: Data Steward",
       "custodian": "Ihre Rolle: Custodian",
       "team": "Es gehört Ihrer Gruppe",
       "starter": "Sie haben es gestartet",
@@ -9180,7 +9181,7 @@
         "title": "Live-Abfrage",
         "summary": "SQL über Ihre Quellen, bei jedem Lesen ausgeführt.",
         "fresh": "So aktuell wie die Quellen: Das SQL läuft bei jedem Lesen.",
-        "youDo": "Tabellen auf dem Canvas wählen und verknüpfen oder SQL schreiben.",
+        "youDo": "Tabellen auf der Arbeitsfläche wählen und verknüpfen oder SQL schreiben.",
         "bestFor": "Sichten und Verknüpfungen über Daten, die Classifyre schon scannt.",
         "cta": "Mit SQL erstellen"
       },
@@ -9188,7 +9189,7 @@
         "title": "Workflow",
         "summary": "Python, das eine Tabelle baut, nach Zeitplan oder wenn Sie es starten.",
         "fresh": "So aktuell wie der letzte Lauf.",
-        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Python nach Bedarf ändern. Oder vorhandene Workflows nehmen.",
+        "youDo": "Die Tabelle auf der Arbeitsfläche zeichnen und das Python nach Bedarf ändern. Oder vorhandene Workflows nehmen.",
         "bestFor": "Logik, die SQL nicht kann, und Ergebnisse, die Sie aufbewahren möchten.",
         "cta": "Mit einem Workflow erstellen"
       },
@@ -9196,7 +9197,7 @@
         "title": "Workflow auf Spark",
         "summary": "Dasselbe, die schwere Arbeit übernimmt Ihr eigenes Spark.",
         "fresh": "So aktuell wie der letzte Lauf.",
-        "youDo": "Die Tabelle auf dem Canvas zeichnen, dann die Spark-Engine wählen und wo das Ergebnis liegt.",
+        "youDo": "Die Tabelle auf der Arbeitsfläche zeichnen, dann die Spark-Engine wählen und wo das Ergebnis liegt.",
         "bestFor": "Verknüpfungen und Summen über Tabellen, die für einen Rechner zu groß sind.",
         "cta": "Auf Spark erstellen"
       },
@@ -9204,7 +9205,7 @@
         "title": "Anderswo gebaut",
         "summary": "Eine Tabelle, die dbt, Databricks, Airflow oder eine andere Pipeline baut.",
         "fresh": "So aktuell wie der letzte Lauf Ihrer Pipeline.",
-        "youDo": "Die Tabelle Ihrer Pipeline und die Spalten für die Leser wählen.",
+        "youDo": "Die Tabelle Ihrer Pipeline und die Spalten für die Lesenden wählen.",
         "bestFor": "Transformationen, die Sie schon in dbt, Databricks oder Snowflake haben.",
         "cta": "Vorhandene Tabelle verwenden"
       },
@@ -9217,8 +9218,8 @@
         "runSpark": "Läuft auf Ihrem Spark",
         "check": "Auf personenbezogene Daten geprüft",
         "table": "Die Tabelle, die er baut",
-        "label": "Ein Workflow liest Ihre Quellen maskiert, führt Ihr Python aus und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Leser.",
-        "sparkLabel": "Ein Workflow liest Ihre Quellen maskiert, läuft auf Ihrem eigenen Spark und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Leser."
+        "label": "Ein Workflow liest Ihre Quellen maskiert, führt Ihr Python aus und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Lesenden.",
+        "sparkLabel": "Ein Workflow liest Ihre Quellen maskiert, läuft auf Ihrem eigenen Spark und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Lesenden."
       }
     },
     "workflow": {
@@ -9227,16 +9228,16 @@
       "new": "Neuen erstellen",
       "newHint": "Die Tabellen hier zeichnen. Das Notebook öffnet sich mit dem ersten Code.",
       "existing": "Vorhandene Workflows verwenden",
-      "existingHint": "Einen oder mehrere. Jeder kann nur ein Data Product bauen.",
+      "existingHint": "Einen oder mehrere. Jeder kann nur ein Datenprodukt bauen.",
       "name": "Name des Workflows",
       "pick": "Workflows, deren Tabellen geteilt werden",
       "noneYet": "Noch kein Workflow baut eine Tabelle",
       "publishOnRun": "Veröffentlichen, sobald der erste Lauf erfolgreich ist",
       "publishOnRunHint": "Mit den Rechten, die Sie dann haben. Muss erst jemand zustimmen oder fehlt etwas, bleibt es ein Entwurf und Sie erfahren den Grund.",
-      "reviewNew": "Es gibt noch keine Zeilen zu sehen. Als Nächstes öffnet sich das Notebook, und sein erster Lauf füllt dieses Data Product.",
-      "reviewExisting": "Es gibt noch keine Zeilen zu sehen. Der nächste Lauf des Workflows füllt dieses Data Product.",
+      "reviewNew": "Es gibt noch keine Zeilen zu sehen. Als Nächstes öffnet sich das Notebook, und sein erster Lauf füllt dieses Datenprodukt.",
+      "reviewExisting": "Es gibt noch keine Zeilen zu sehen. Der nächste Lauf des Workflows füllt dieses Datenprodukt.",
       "createBoth": "Erstellen und Notebook öffnen",
-      "create": "Data Product erstellen",
+      "create": "Datenprodukt erstellen",
       "createdToast": "{{name}} ist gespeichert. Die Tabelle kommt mit dem ersten Lauf.",
       "needsName": "Geben Sie dem Workflow einen Namen.",
       "needsWorkflow": "Wählen Sie mindestens einen Workflow und eine seiner Tabellen.",
@@ -9248,12 +9249,12 @@
       "waiting": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und ihre Spalten.",
       "waitingPublish": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und veröffentlicht den Port.",
       "held": "Nach dem ersten Lauf nicht veröffentlicht: {{reason}}",
-      "chosenColumns": "Die Tabelle kommt aus dem Workflow. Wählen Sie die Spalten, die Leser bekommen.",
+      "chosenColumns": "Die Tabelle kommt aus dem Workflow. Wählen Sie die Spalten, die Lesende bekommen.",
       "search": "Workflows und Tabellen suchen",
       "noMatch": "Kein Workflow passt dazu.",
       "runsOn": "Läuft auf {{name}}",
       "taken": "Baut {{name}}",
-      "takenUnnamed": "Baut ein anderes Data Product",
+      "takenUnnamed": "Baut ein anderes Datenprodukt",
       "tables": "Tabellen von {{name}}, die geteilt werden",
       "portAlready": "schon geteilt",
       "portsHint": "Jede Tabelle ist ein eigener Output-Port:",
@@ -9397,11 +9398,11 @@
       "columns": "Spalten: {{count}}",
       "unavailable": "Sie können diese Tabelle nicht abfragen.",
       "remove": "Eingabe {{name}} entfernen",
-      "drawn": "Auf dem Canvas"
+      "drawn": "Auf der Arbeitsfläche"
     },
     "outputs": {
       "title": "Ausgaben",
-      "description": "Die Tabellen, die dieser Workflow erstellt, jede auf ihrem eigenen Canvas. Ziehen Sie Tabellen hinein und verknüpfen Sie sie, dann ist der erste Code schon geschrieben. Zuerst können nur Sie, die Stewards und Personen mit Zugriff das Ergebnis lesen.",
+      "description": "Die Tabellen, die dieser Workflow erstellt, jede auf ihrer eigenen Arbeitsfläche. Ziehen Sie Tabellen hinein und verknüpfen Sie sie, dann ist der erste Code schon geschrieben. Zuerst können nur Sie, die Data Stewards und Personen mit Zugriff das Ergebnis lesen.",
       "empty": "Optional. Erstellen Sie eine Tabelle, wenn das Ergebnis gespeichert, geprüft und geteilt werden soll. Ein Workflow kann auch nur Tabellen lesen oder ganz ohne auskommen.",
       "add": "Ausgabe hinzufügen",
       "nameLabel": "Tabellenname",
@@ -9602,23 +9603,23 @@
     "chooseStorage": "Speicherort wählen",
     "canvas": {
       "code": "Code",
-      "noTables": "Legen Sie eine Tabelle auf den Canvas, um Code dafür zu erhalten.",
-      "follows": "Diese Zelle steht im Notebook. Sie folgt dem Canvas, bis Sie sie bearbeiten.",
-      "edited": "Im Notebook steht Ihr eigener Code für diese Tabelle, deshalb lässt der Canvas ihn unverändert.",
+      "noTables": "Legen Sie eine Tabelle auf die Arbeitsfläche, um Code dafür zu erhalten.",
+      "follows": "Diese Zelle steht im Notebook. Sie folgt der Arbeitsfläche, bis Sie sie bearbeiten.",
+      "edited": "Im Notebook steht Ihr eigener Code für diese Tabelle, deshalb lässt die Arbeitsfläche ihn unverändert.",
       "replace": "Zelle ersetzen",
-      "columnNote": "Optional. Spalten, die Sie hier hinzufügen oder mit Typ oder Beschreibung versehen, werden bei jedem Run geprüft: Fehlt eine oder hat sie einen anderen Typ, schlägt der Run fehl und nichts wird veröffentlicht."
+      "columnNote": "Optional. Spalten, die Sie hier hinzufügen oder mit Typ oder Beschreibung versehen, werden bei jedem Lauf geprüft: Fehlt eine oder hat sie einen anderen Typ, schlägt der Lauf fehl und nichts wird veröffentlicht."
     },
     "products": {
       "builds": "Baut",
-      "run": "Der erste Lauf füllt es.",
+      "run": "Starten Sie den Workflow, um es zu füllen.",
       "runPublish": "Der erste Lauf füllt und veröffentlicht es.",
       "sharedBy": "Geteilt in",
-      "label": "Data Products",
-      "make": "Data Product daraus machen",
+      "label": "Datenprodukte",
+      "make": "Datenprodukt daraus machen",
       "makeHint": "Seine Tabellen werden Output-Ports, mit ihrer Maskierung und ihren Regeln.",
-      "makeNew": "Neues Data Product",
+      "makeNew": "Neues Datenprodukt",
       "addTo": "Zu einem vorhandenen hinzufügen",
-      "noneToAdd": "Kein von Workflows gebautes Data Product, das Sie ändern dürfen.",
+      "noneToAdd": "Kein von Workflows gebautes Datenprodukt, das Sie ändern dürfen.",
       "shareMore": "Weitere Tabellen teilen"
     }
   },
@@ -9659,7 +9660,7 @@
       "addSource": "S3-Quelle hinzufügen"
     },
     "bucket": {
-      "label": "Bucket",
+      "label": "S3-Bucket",
       "untested": "Testen Sie den Bucket einmal: Dabei wird eine kleine Datei geschrieben, gelesen und gelöscht.",
       "ok": "Bucket vorhanden · Schreiben, Lesen und Löschen funktionieren"
     },

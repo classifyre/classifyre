@@ -55,7 +55,7 @@
     "title": "Deux façons de construire. Un seul catalogue gouverné.",
     "lede": "Combinez, côte à côte, requêtes SQL en direct sur plusieurs sources et tables matérialisées par des pipelines externes : même masquage minimal, même accord des propriétaires, mêmes contrôles de certification et même adresse products.<slug>.<port>.",
     "liveSql": {
-      "badge": "CONSTRUIT DANS CLASSIFYRE · SQL DIRECT",
+      "badge": "CONSTRUIT DANS CLASSIFYRE · REQUÊTE EN DIRECT",
       "title": "SQL multi-source et canevas visuel, sans déplacer de données",
       "summary": "Joignez en direct, dans DuckDB, jusqu’à 8 bases de données, lakehouses et CRM, sans copier de données. Idéal pour les analyses entre domaines, le prototypage rapide et les vues métier soignées.",
       "bullets": {
@@ -78,7 +78,7 @@
     },
     "picture": {
       "sources": "Vos sources scannées",
-      "liveCore": "SQL direct",
+      "liveCore": "Requête en direct",
       "liveCoreSub": "Joint les sources à chaque lecture, sans copie",
       "guardCore": "Classifyre",
       "guardCoreSub": "Contrôle chaque lecture de votre table",
@@ -90,10 +90,10 @@
       "readerAgents": "Agents IA (MCP)",
       "pipeline": "Votre pipeline",
       "pipelineTable": "Votre table Gold",
-      "liveDescription": "Vos bases de données, lakehouses et CRM scannés sont joints en SQL direct à chaque lecture, sans copie de données. Masques, règles de lignes et journal des lectures s’appliquent avant que quoi que ce soit n’arrive dans l’éditeur SQL, DBeaver, psql, Power BI, Excel, Tableau ou chez un agent IA.",
+      "liveDescription": "Vos bases de données, lakehouses et CRM scannés sont joints par une requête en direct à chaque lecture, sans copie de données. Masques, règles de lignes et journal des lectures s’appliquent avant que quoi que ce soit n’arrive dans l’éditeur SQL, DBeaver, psql, Power BI, Excel, Tableau ou chez un agent IA.",
       "externalDescription": "Votre pipeline (dbt, Databricks, Spark ou Airflow, par exemple) continue de construire sa table Gold. Classifyre contrôle chaque lecture de cette table avec les mêmes masques, les mêmes règles de lignes et le même journal des lectures, pour les mêmes outils."
     },
-    "demoCaption": "Passez de « SQL direct » (canevas de jointure visuel) à « Construit ailleurs » (table Gold dbt / Databricks) : les deux imposent un masquage minimal strict, bloquent les champs « Restreint », enregistrent l’accord des propriétaires et publient sous products.<slug>.<port>."
+    "demoCaption": "Passez de « Requête en direct » (canevas de jointure visuel) à « Construit ailleurs » (table Gold dbt / Databricks) : les deux imposent un masquage minimal strict, bloquent les champs « Restreint », enregistrent l’accord des propriétaires et publient sous products.<slug>.<port>."
   },
   "guarantees": {
     "marker": "Les 5 garanties en production",
@@ -176,7 +176,7 @@
       },
       "1": {
         "title": "Construire et obtenir l’accord",
-        "body": "Une équipe data le prend en charge, connecte du SQL direct ou une table dbt/Databricks, et obtient l’accord limité dans le temps des propriétaires (ou une approbation automatique pour un usage masqué sans risque)."
+        "body": "Une équipe data le prend en charge, connecte une requête en direct ou une table dbt/Databricks, et obtient l’accord limité dans le temps des propriétaires (ou une approbation automatique pour un usage masqué sans risque)."
       },
       "2": {
         "title": "Certifier et publier",
@@ -187,8 +187,8 @@
         "body": "Les analystes connectent Power BI, Excel, Tableau ou psql ; les assistants IA le trouvent et l’interrogent via un seul serveur MCP gouverné."
       }
     },
-    "imageAlt": "Catalogue des produits de données de Classifyre : produits certifiés en SQL direct, tables dbt construites ailleurs, brouillons proposés et bandeaux de fin de vie des produits obsolètes",
-    "caption": "Le catalogue réunit en une seule vue les brouillons proposés, les produits de données certifiés en SQL direct, les tables dbt construites ailleurs et les avis de fin de vie."
+    "imageAlt": "Catalogue des produits de données de Classifyre : produits certifiés en requête en direct, tables dbt construites ailleurs, brouillons proposés et bandeaux de fin de vie des produits obsolètes",
+    "caption": "Le catalogue réunit en une seule vue les brouillons proposés, les produits de données certifiés en requête en direct, les tables dbt construites ailleurs et les avis de fin de vie."
   },
   "standards": {
     "marker": "Standards ouverts, aucun enfermement",
@@ -255,7 +255,7 @@
             "label": "ODPS 1.1 + ODCS 3.2"
           },
           "2": {
-            "label": "SQL direct + externe"
+            "label": "Requête en direct + externe"
           },
           "3": {
             "label": "5 niveaux + dérive horaire"
@@ -382,7 +382,7 @@
     "items": {
       "0": {
         "title": "BI interactive, reporting et IA, pas d’ETL batch de plusieurs To",
-        "body": "Les produits de données en SQL direct s’exécutent dans des workers DuckDB sans état, pour des requêtes BI, SQL et IA interactives. Laissez l’ETL batch lourd, de plusieurs téraoctets, dans dbt, Databricks ou Spark, puis gouvernez la table Gold matérialisée comme un produit de données externe."
+        "body": "Les produits de données par requête en direct s’exécutent dans des workers DuckDB sans état, pour des requêtes BI, SQL et IA interactives. Laissez l’ETL batch lourd, de plusieurs téraoctets, dans dbt, Databricks ou Spark, puis gouvernez la table Gold matérialisée comme un produit de données externe."
       },
       "1": {
         "title": "Le blocage strict porte sur les lectures via Classifyre",
@@ -408,7 +408,7 @@
       },
       "1": {
         "q": "Faut-il quitter dbt, Databricks, Spark ou Airflow ?",
-        "a": "Non. Continuez à construire vos transformations lourdes dans dbt, Databricks, Spark ou Airflow. Rattachez n’importe quelle table Gold scannée comme produit de données externe (« Construit ailleurs »), en choisissant explicitement les colonnes : Classifyre remonte le lineage des colonnes jusqu’à 5 niveaux vers les sources en amont, hérite automatiquement des masques et des verrous « Restreint », surveille chaque heure la dérive du schéma et sert la table dans le même catalogue que les produits en SQL direct."
+        "a": "Non. Continuez à construire vos transformations lourdes dans dbt, Databricks, Spark ou Airflow. Rattachez n’importe quelle table Gold scannée comme produit de données externe (« Construit ailleurs »), en choisissant explicitement les colonnes : Classifyre remonte le lineage des colonnes jusqu’à 5 niveaux vers les sources en amont, hérite automatiquement des masques et des verrous « Restreint », surveille chaque heure la dérive du schéma et sert la table dans le même catalogue que les produits par requête en direct."
       },
       "2": {
         "q": "Comment Classifyre applique-t-il Bitol ODPS v1.1 et ODCS v3.2 à l’exécution ?",
@@ -432,7 +432,7 @@
       },
       "7": {
         "q": "Y a-t-il des fonctions réservées à une offre Enterprise, ou tout ce qui concerne les produits de données est-il open source ?",
-        "a": "Tout est 100 % open source sous Apache-2.0, sans aucun coût par utilisateur : canevas visuel en SQL direct, chat IA dans le canevas, produits de données externes (dbt/Databricks/Spark), masquage minimal strict, blocage des colonnes « Restreint », accord des propriétaires, agents d’approbation par exception, versions sans risque, export et import Bitol ODPS v1.1 et ODCS v3.2, passerelle SQL/BI, serveur MCP et chart Helm pour Kubernetes/OpenShift."
+        "a": "Tout est 100 % open source sous Apache-2.0, sans aucun coût par utilisateur : canevas visuel pour requête en direct, chat IA dans le canevas, produits de données externes (dbt/Databricks/Spark), masquage minimal strict, blocage des colonnes « Restreint », accord des propriétaires, agents d’approbation par exception, versions sans risque, export et import Bitol ODPS v1.1 et ODCS v3.2, passerelle SQL/BI, serveur MCP et chart Helm pour Kubernetes/OpenShift."
       }
     }
   },

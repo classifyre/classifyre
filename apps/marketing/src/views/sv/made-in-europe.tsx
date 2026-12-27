@@ -89,7 +89,7 @@ const openSourceFacts: readonly {
     label: "Komplett kärna",
     value: "Alla funktioner ingår",
     detail:
-      "SSO, roller, radfilter, dynamisk maskering, gateway för SQL och BI, dataprodukter från Live SQL och externa pipelines, Bitol ODPS v1.1 och ODCS v3.2, MCP-server, granskningslogg, Docker-image och Helm-chart för Kubernetes och OpenShift.",
+      "SSO, roller, radfilter, dynamisk maskering, gateway för SQL och BI, dataprodukter med live-fråga och externa pipelines, Bitol ODPS v1.1 och ODCS v3.2, MCP-server, granskningslogg, Docker-image och Helm-chart för Kubernetes och OpenShift.",
   },
   {
     label: "Insyn i utvecklingen",

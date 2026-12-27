@@ -390,7 +390,7 @@
             "items": {
               "0": "100 % Apache-2.0 Open Source, entwickelt in Österreich und selbst betrieben auf Docker, Kubernetes oder OpenShift (inkl. eigener Azure-VPC oder On-Premises) – kein Anbieter-Sunset.",
               "1": "Nativer Entra-ID-/Active-Directory-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL und persönliche TLS-Verbindungen für Power BI und Excel – ganz ohne Microsoft Fabric.",
-              "2": "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Eigentümerfreigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-SQL sowie dbt-/Databricks-Gold-Tabellen.",
+              "2": "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Eigentümerfreigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-Abfragen sowie dbt-/Databricks-Gold-Tabellen.",
               "3": "Verlustfreier Export/Import nach Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 sowie 13 persönliche MCP-Tools für Claude, ChatGPT, Copilot und Cursor."
             }
           },
@@ -529,7 +529,7 @@
         },
         "2": {
           "title": "100 % Apache-2.0 Open Source vs. kommerzielle SaaS-Lizenz",
-          "body": "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenprodukte und Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
+          "body": "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-Abfragen und externe Datenprodukte (Bitol ODPS v1.1 & ODCS v3.2) sowie Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
           "linkLabel": "Selbst betriebenes Deployment"
         },
         "3": {
@@ -726,7 +726,7 @@
             "items": {
               "0": "Ihre Daten über On-Premises-Datenbanken, Iceberg-/Delta-/Parquet-Lakes, Object Storage und SaaS-Systeme verteilt sind.",
               "1": "Sie 100 % Open Source (Apache-2.0), keine Nutzerlizenzen sowie volle Datensouveränität auf Kubernetes, OpenShift oder On-Premises verlangen.",
-              "2": "Sie Erkennung, Custom-Detektoren, mehrstufige Maskierung, persönlichen Power-BI-/Excel-/ODBC-Zugriff und Datenprodukte in einer Plattform suchen."
+              "2": "Sie Erkennung, Custom-Detektoren, mehrstufige Maskierung, persönlichen Power-BI-/Excel-/ODBC-Zugriff und geregelte Datenprodukte (Live-Abfrage + dbt/Databricks) in einer selbst betriebenen Plattform suchen."
             }
           }
         },
@@ -861,7 +861,7 @@
         "paragraphs": {
           "0": "Unity Catalog ist hervorragend, wenn Ihre gesamte Daten- und KI-Plattform auf Databricks läuft. Es regelt Delta-Tabellen, Spark- und Python-Notebooks, MLflow-Modelle, Volumes und SQL Warehouses nativ ohne Zusatzlatenz – inklusive automatischer Lineage und Delta Sharing.",
           "1": "Reibung entsteht, sobald Daten nicht ausschließlich in Databricks liegen – was auf fast jedes Unternehmen und jede öffentliche Verwaltung zutrifft. Operative PostgreSQL-, MySQL-, Oracle- und SQL-Server-Datenbanken, Iceberg-Tabellen auf S3 oder eigenem MinIO, Dateiserver, Confluence-Wikis und Power-BI-/Excel-Nutzer liegen außerhalb von Databricks Compute.",
-          "2": "Classifyre löst diese breitere Aufgabe, ohne eine Migration in eine kommerzielle Cloud zu erzwingen. Es verbindet bestehende Datenbanken, Buckets, Iceberg-Kataloge und Databricks-Delta-Tabellen direkt an der Quelle, klassifiziert sensible und fachspezifische Daten automatisch, setzt Zeilenfilter und Spaltenmasken in SQL und BI durch und ermöglicht fachliche Datenprodukt-Anfragen – selbst betrieben auf Docker, Kubernetes oder OpenShift."
+          "2": "Classifyre löst diese breitere Aufgabe, ohne eine Migration in eine kommerzielle Cloud zu erzwingen. Es verbindet bestehende Datenbanken, Buckets, Iceberg-Kataloge und Databricks-Delta-Tabellen direkt an der Quelle, klassifiziert sensible und fachspezifische Daten automatisch, setzt Zeilenfilter und Spaltenmasken in SQL und BI durch und lässt Teams versionierte Datenprodukte (Live-Abfrage oder dbt-/Databricks-Gold-Tabellen) vorschlagen und veröffentlichen – selbst betrieben auf Docker, Kubernetes oder OpenShift."
         }
       },
       "comparison": {
@@ -908,7 +908,7 @@
               },
               "2": {
                 "step": "03 · SQL, BI & Datenprodukte",
-                "detail": "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus Datenprodukte & Delta-Quellen"
+                "detail": "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus geregelte Live-Abfragen & externe Datenprodukte (ODPS v1.1)"
               }
             },
             "takeaway": "Optimal, wenn Ihre Landschaft über Databricks hinausgeht, On-Premises-/OpenShift-/Kubernetes-Souveränität verlangt oder vollständig Open Source sein soll."
@@ -1870,7 +1870,7 @@
             "heading": "Wo Classifyre überzeugt",
             "items": {
               "0": "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Datenprodukte (ODPS v1.1 + ODCS v3.2) und Kubernetes-/OpenShift-Helm-Chart.",
-              "1": "Datenprodukte führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
+              "1": "Datenprodukte führen Live-Abfragen über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
               "2": "Persönliche, befristete und widerrufbare PostgreSQL-TLS-Verbindungen für Power BI, Excel, Tableau, DBeaver und ODBC sowie MCP-KI-Agenten im Berechtigungsrahmen der angemeldeten Person.",
               "3": "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Datenprodukt protokolliert; Tabelleneigentümer erteilen befristete Freigaben und können mit einem Klick sperren."
             }
@@ -2002,7 +2002,7 @@
         },
         "6": {
           "q": "Kopiert Classifyre unsere Tabellen, wenn wir ein Datenprodukt erstellen?",
-          "a": "Nein. Live-SQL-Datenprodukte laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Datenprodukte binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur."
+          "a": "Nein. Live-Abfrage-Datenprodukte laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Datenprodukte binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Befunde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur."
         },
         "7": {
           "q": "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Datenprodukt entfernen?",

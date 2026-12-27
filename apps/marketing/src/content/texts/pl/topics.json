@@ -390,7 +390,7 @@
             "items": {
               "0": "100% open source Apache-2.0, na twoich serwerach z Dockerem, Kubernetes lub OpenShift (także we własnym Azure VPC lub lokalnym centrum danych). Żaden dostawca nie może go wycofać.",
               "1": "Natywna synchronizacja grup Microsoft Entra ID / Active Directory, pushdown warunków do SQL Server, SQL na żywo dla Dynamics 365 i osobiste połączenia TLS dla Power BI / Excela. Fabric nie jest potrzebny.",
-              "2": "42 wbudowane rodzaje danych osobowych (10 jurysdykcji), 5 trybów maskowania, które nie psują joinów, twarda blokada kolumn Zastrzeżone, zgoda właściciela na czas określony, wersja v2 obok starej i certyfikacja, która sama się pilnuje. Tak samo dla Live SQL i tabel Gold z dbt/Databricks.",
+              "2": "42 wbudowane rodzaje danych osobowych (10 jurysdykcji), 5 trybów maskowania, które nie psują joinów, twarda blokada kolumn Zastrzeżone, zgoda właściciela na czas określony, wersja v2 obok starej i certyfikacja, która sama się pilnuje – tak samo dla zapytań na żywo i tabel Gold z dbt/Databricks.",
               "3": "Bezstratny eksport i import Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 oraz 13 narzędzi MCP z osobistym tokenem dla Claude, ChatGPT, Copilota i Cursora."
             }
           },
@@ -529,7 +529,7 @@
         },
         "2": {
           "title": "100% open source Apache-2.0 czy komercyjna licencja SaaS",
-          "body": "Każda funkcja Classifyre (SSO, role, filtry wierszy, dynamiczne maskowanie, brama SQL/BI, produkty danych z Live SQL i zewnętrzne w standardzie Bitol ODPS v1.1 i ODCS v3.2, log audytowy) jest na licencji Apache-2.0, bez opłat za użytkownika. Immuta wymaga komercyjnej umowy dla firm.",
+          "body": "Każda funkcja Classifyre (SSO, role, filtry wierszy, dynamiczne maskowanie, brama SQL/BI, produkty danych z zapytaniem na żywo i zewnętrzne w standardzie Bitol ODPS v1.1 i ODCS v3.2, log audytowy) jest na licencji Apache-2.0, bez opłat za użytkownika. Immuta wymaga komercyjnej umowy dla firm.",
           "linkLabel": "Wdrożenie self-hosted"
         },
         "3": {
@@ -726,7 +726,7 @@
             "items": {
               "0": "Twoje dane są w lokalnych bazach, lakehouse’ach Iceberg/Delta/Parquet, magazynach obiektowych i narzędziach SaaS, a nie w jednej hurtowni chmurowej.",
               "1": "Potrzebujesz oprogramowania w 100% open source (Apache-2.0), bez opłat za użytkownika, albo ścisłej suwerenności danych na Kubernetes/OpenShift lub serwerach odciętych od sieci.",
-              "2": "Chcesz mieć wykrywanie, własne detektory biznesowe, różne poziomy maskowania, osobisty dostęp dla Power BI/Excela/ODBC i produkty danych z regułami (Live SQL + dbt/Databricks) na jednej platformie self-hosted."
+              "2": "Chcesz mieć wykrywanie, własne detektory biznesowe, różne poziomy maskowania, osobisty dostęp dla Power BI/Excela/ODBC i kontrolowane produkty danych (Zapytanie na żywo + dbt/Databricks) na jednej platformie self-hosted."
             }
           }
         },
@@ -861,7 +861,7 @@
         "paragraphs": {
           "0": "Unity Catalog jest naprawdę znakomity, gdy cała platforma danych działa na Databricks. Natywnie, bez dodatkowych opóźnień, kontroluje tabele Delta, notebooki Spark i Python, modele MLflow, wolumeny i hurtownie SQL, a do tego ma bogaty automatyczny lineage i Delta Sharing wbudowane w obszar roboczy w chmurze.",
           "1": "Trudności zaczynają się, gdy dane organizacji są nie tylko w Databricks, a tak jest w prawie każdej firmie i instytucji publicznej w Europie i Ameryce Północnej. Operacyjne bazy PostgreSQL, MySQL, Oracle i SQL Server, tabele Iceberg w S3 lub lokalnym MinIO, udziały plikowe działów, wiki w Confluence i użytkownicy Excela lub Power BI są poza obliczeniami Databricks.",
-          "2": "Classifyre rozwiązuje ten szerszy problem i nie wymaga migracji wszystkiego do jednej komercyjnej chmury. Łączy się na miejscu z twoimi bazami danych, bucketami, katalogami Iceberg i tabelami Delta z Databricks, automatycznie klasyfikuje dane wrażliwe i specyficzne dla firmy, egzekwuje filtry wierszy i maski kolumn dla grup w SQL do wielu źródeł i w narzędziach BI, a zespoły mogą proponować i publikować wersjonowane produkty danych (Live SQL lub tabele Gold z dbt/Databricks). Wszystko działa w twojej infrastrukturze z Dockerem, Kubernetes lub OpenShift."
+          "2": "Classifyre rozwiązuje ten szerszy problem i nie wymaga migracji wszystkiego do jednej komercyjnej chmury. Łączy się na miejscu z twoimi bazami danych, bucketami, katalogami Iceberg i tabelami Delta z Databricks, automatycznie klasyfikuje dane wrażliwe i specyficzne dla firmy, egzekwuje filtry wierszy i maskowanie kolumn dla grup w SQL do wielu źródeł i w narzędziach BI, a zespoły mogą proponować i publikować wersjonowane produkty danych (Zapytanie na żywo lub tabele Gold z dbt/Databricks). Wszystko działa w twojej infrastrukturze z Dockerem, Kubernetes lub OpenShift."
         }
       },
       "comparison": {
@@ -908,7 +908,7 @@
               },
               "2": {
                 "step": "03 · SQL, BI i udostępnianie z regułami",
-                "detail": "Osobiste połączenia Power BI, Excel, ODBC i SQL oraz produkty danych z Live SQL i zewnętrzne (ODPS v1.1)"
+                "detail": "Osobiste połączenia Power BI, Excel, ODBC i SQL oraz kontrolowane produkty danych z zapytaniem na żywo i zewnętrzne (ODPS v1.1)"
               }
             },
             "takeaway": "Najlepsze, gdy twoje środowisko wykracza poza Databricks, wymaga suwerenności na OpenShift / Kubernetes lub on-premises albo pełnego data governance open source."
@@ -1870,7 +1870,7 @@
             "heading": "W czym Classifyre jest mocny",
             "items": {
               "0": "100% open source Apache-2.0, bez funkcji ukrytych za płatną edycją: pełny interfejs, synchronizacja katalogu użytkowników, automatyczne wykrywanie danych osobowych i sekretów, maskowanie, filtry wierszy, produkty danych (ODPS v1.1 + ODCS v3.2) i chart Helm dla Kubernetes/OpenShift.",
-              "1": "Produkty danych wykonują SQL na żywo na maksymalnie 8 źródłach (Delta, Iceberg, Parquet, Delta z Databricks, PostgreSQL, MySQL, SQL Server, CRM) albo podpinają tabele zbudowane na zewnątrz w dbt/Databricks. Maski ze źródeł dziedziczą jako minimum, którego nie da się obniżyć.",
+              "1": "Produkty danych wykonują zapytania na żywo na maksymalnie 8 źródłach (Delta, Iceberg, Parquet, Delta z Databricks, PostgreSQL, MySQL, SQL Server, CRM) albo podpinają tabele zbudowane na zewnątrz w dbt/Databricks. Maskowanie ze źródeł dziedziczą jako minimum, którego nie da się obniżyć.",
               "2": "Osobiste, wygasające i odwoływalne połączenia TLS zgodne z PostgreSQL dla Power BI, Excela, Tableau, DBeaver i ODBC, a do tego agenci AI przez MCP, którzy nigdy nie przeczytają więcej niż zalogowana osoba.",
               "3": "Każdy odczyt tabeli przez SQL trafia do logu z osobą, połączeniem lub narzędziem i produktem danych. Właściciele tabel źródłowych dają zgodę na czas określony i mogą zablokować produkt danych jednym kliknięciem."
             }
@@ -2002,7 +2002,7 @@
         },
         "6": {
           "q": "Czy Classifyre kopiuje nasze tabele, gdy tworzymy produkt danych?",
-          "a": "Nie. Produkty danych z Live SQL działają na miejscu, na twoich tabelach, za każdym razem, gdy ktoś je odpytuje. Zewnętrzne produkty danych podpinają tabele zmaterializowane już w dbt, Databricks lub Spark. Nic nie jest duplikowane do kolejnej hurtowni. Classifyre przechowuje natomiast w twojej infrastrukturze wykrycia ze skanów (mogą zawierać dopasowane wartości) i wyniki zapytań (wygasają po 24 godzinach)."
+          "a": "Nie. Produkty danych z zapytaniem na żywo działają na miejscu, na twoich tabelach, za każdym razem, gdy ktoś je odpytuje. Zewnętrzne produkty danych podpinają tabele zmaterializowane już w dbt, Databricks lub Spark. Nic nie jest duplikowane do kolejnej hurtowni. Classifyre przechowuje natomiast w twojej infrastrukturze wykrycia ze skanów (mogą zawierać dopasowane wartości) i wyniki zapytań (wygasają po 24 godzinach)."
         },
         "7": {
           "q": "Czy administrator tenanta lub osoba publikująca może zdjąć maskę z produktu danych?",

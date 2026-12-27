@@ -121,6 +121,13 @@
       "output": "{{name}}: wiersze: {{rows}} – {{columns}}",
       "failed": "Uruchomienie testowe nie powiodło się: {{note}}",
       "skipped": "Nie przetestowano. {{note}}"
+    },
+    "workflowTable": {
+      "empty": "Powiedz, jakiej tabeli potrzebujesz. Znajdę tabele, z których możesz korzystać, połączę je i ustawię kolumny.",
+      "link": "Połącz te tabele",
+      "more": "Znajdź więcej pasujących tabel",
+      "promise": "Ustal kolumny i ich typy",
+      "aboutTable": "Co zawiera tabela {{table}} i jak może pomóc w tym workflow?"
     }
   },
   "workspaces": {
@@ -1209,8 +1216,7 @@
       "uploading": "przesyłanie: {{percent}}%",
       "uploadFailed": "Nie udało się przesłać pliku",
       "deleteFailed": "Nie udało się usunąć pliku",
-      "disabledNoS3": "Przesyłanie plików jest wyłączone, bo nie skonfigurowano magazynu obiektowego zgodnego z S3. Aby je włączyć, skonfiguruj objectStorage w swojej instalacji.",
-      "disabledLocalUnwritable": "Przesyłanie plików jest wyłączone, bo nie można zapisywać w katalogu na przesłane pliki. Sprawdź uprawnienia do wolumenu kontenera albo skonfiguruj magazyn obiektowy zgodny z S3."
+      "needsStorage": "Najpierw wybierz miejsce przechowywania powyżej, aby móc dodawać pliki."
     },
     "running": "W toku",
     "searchPlaceholder": "Szukaj źródeł…",
@@ -1481,10 +1487,18 @@
       "noWorkflows": "Jeszcze żadnych. Wybierz to źródło w polu „Działa na” w workflow.",
       "accessTitle": "Kto może uruchamiać na nim workflowy",
       "accessHint": "Ich kod może odczytać dane logowania tego źródła i wszystko, co jego konto może czytać w Sparku. Użyj konta serwisowego, które może tylko wykonywać obliczenia.",
-      "workflowsHint": "Tabele, które tworzą, są w sekcji Zasoby. Detektory wybiera się dla każdego workflow osobno.",
+      "workflowsHint": "Spark służy wyłącznie do obliczeń. Tworzone tabele są przechowywane, skanowane i wyświetlane tam, gdzie dany workflow zapisuje wyniki.",
       "detectors": "Detektory i skany",
       "openWorkflow": "Otwórz workflow",
-      "runsOn": "Działa na {{name}}"
+      "runsOn": "Działa na {{name}}",
+      "add": "Skonfiguruj silnik Spark",
+      "addTitle": "Skonfiguruj silnik Spark",
+      "addHint": "Serwer Spark Connect lub klaster Databricks wykonujący zadania workflowów. Zostanie zapisany po przetestowaniu i będą mogły z niego korzystać także inne workflowy.",
+      "testAndUse": "Przetestuj i użyj",
+      "saveFailed": "Nie udało się zapisać silnika",
+      "name": "Nazwa",
+      "nameHint": "Nazwa wyświetlana w workflowach w polu „Uruchamiany na”.",
+      "namePlaceholder": "np. Analytics Spark"
     }
   },
   "findings": {
@@ -2033,6 +2047,7 @@
     "expandResults": "Pokaż wyniki dla {{name}}",
     "collapseResults": "Ukryj wyniki dla {{name}}",
     "stepper": {
+      "label": "Kroki konfiguracji detektora",
       "identity": "Podstawowe dane",
       "identityDesc": "Nazwa, klucz i status",
       "entities": "Encje",
@@ -2597,7 +2612,10 @@
     "runTrendDescription": "Rozkład statusów w wybranym okresie.",
     "topSourcesByVolume": "Źródła z największą liczbą skanów",
     "runNotFound": "Nie znaleziono skanu",
-    "viewAllScans": "Pokaż wszystkie skany",
+    "tabOverview": "Przegląd",
+    "tabFindings": "Wykrycia",
+    "tabAssets": "Zasoby",
+    "tabLogs": "Logi",
     "runnerAssets": {
       "searchPlaceholder": "Szukaj po nazwie lub hashu zasobu…",
       "processingStatus": "Status przetwarzania",
@@ -2629,6 +2647,7 @@
     },
     "runFailed": "Skan się nie powiódł",
     "runWarning": "Skan zakończony z niepełnym pokryciem",
+    "updatingOverview": "Aktualizowanie podsumowania...",
     "running": "W toku",
     "queued": "W kolejce",
     "completed": "Zakończony",
@@ -2636,11 +2655,9 @@
     "failed": "Niepowodzenie",
     "starting": "Uruchamianie…",
     "runningLabel": "W toku…",
-    "runAgain": "Skanuj ponownie",
     "stopping": "Zatrzymywanie…",
     "stop": "Zatrzymaj",
     "stopSuccess": "Zatrzymano skan",
-    "sourceUnavailable": "Źródło tego skanu jest niedostępne",
     "newRunStarted": "Uruchomiono nowy skan",
     "failedToStop": "Nie udało się zatrzymać skanu",
     "failedToStart": "Nie udało się uruchomić nowego skanu",
@@ -2704,10 +2721,6 @@
       "relationshipsFailed": "Nieudane przebiegi odczytu relacji w konektorze: {{count}}. Lineage z tego skanu jest niepełny.",
       "relationshipsLost": "Krawędzie relacji, które powstały, ale nie zostały przesłane: {{count}}."
     },
-    "sourceContext": {
-      "title": "Kontekst źródła",
-      "openSource": "Otwórz źródło"
-    },
     "sourceRun": "Skan {{source}}",
     "degraded": {
       "title": "Detektory wyłączone podczas tego skanu",
@@ -2719,7 +2732,10 @@
         "wall_clock_budget": "wyczerpany limit czasu",
         "other": "problem, po którym detektor nie mógł wznowić pracy"
       }
-    }
+    },
+    "older": "Starsze",
+    "newer": "Nowsze",
+    "failedToLoad": "Nie udało się wczytać skanu"
   },
   "notifications": {
     "title": "Powiadomienia",
@@ -2743,7 +2759,6 @@
     "unreadBadge": "Nieprzeczytane",
     "importantBadge": "Ważne",
     "sourceLabel": "Źródło: {{name}}",
-    "eventLabel": "Zdarzenie: {{name}}",
     "triggeredByLabel": "Przez: {{name}}",
     "systemContext": "Kontekst systemowy",
     "pageOf": "Strona {{current}} z {{total}}",
@@ -2769,6 +2784,152 @@
       "SOURCE": "Źródło",
       "SYSTEM": "System",
       "GOVERNANCE": "Governance"
+    },
+    "needsYou": "Wymaga uwagi",
+    "reasonLabel": "Powód: {{reason}}",
+    "notForYou": "Powiadomienia są osobiste. Zaloguj się, aby otrzymywać swoje.",
+    "loadFailed": "Nie udało się wczytać powiadomień",
+    "scopes": {
+      "ALL": "Wszystkie",
+      "UNREAD": "Nieprzeczytane",
+      "IMPORTANT": "Ważne",
+      "NEEDS_YOU": "Wymaga uwagi"
+    },
+    "tabs": {
+      "inbox": "Skrzynka odbiorcza",
+      "preferences": "Preferencje"
+    },
+    "preferences": {
+      "title": "O czym otrzymujesz powiadomienia",
+      "description": "Wszystko, co pozwalają zobaczyć twoje uprawnienia, jest włączone. Wyłącz to, czego nie potrzebujesz – zmienia to tylko to, co otrzymujesz.",
+      "sentTo": "Wiadomości e-mail trafiają na adres {{email}}.",
+      "noAddress": "Twoje konto nie ma adresu e-mail, więc powiadomienia pojawiają się tylko w aplikacji. Administrator może go dodać.",
+      "noServer": "Ta instalacja nie ma jeszcze serwera poczty, więc powiadomienia pojawiają się tylko w aplikacji. Twoje ustawienia zaczną działać po jego dodaniu.",
+      "app": "Aplikacja",
+      "email": "E-mail",
+      "inApp": "{{kind}} w aplikacji",
+      "byEmail": "{{kind}} przez e-mail",
+      "appOnly": "Tylko w aplikacji",
+      "saveFailed": "Nie udało się zapisać wyboru",
+      "follows": "Obserwowane i wyciszone",
+      "followsHint": "Użyj dzwonka na produkcie danych, zasobie, źródle lub workflow, aby go obserwować lub wyciszyć.",
+      "remove": "Usuń {{name}}"
+    },
+    "follow": {
+      "follow": "Obserwuj",
+      "following": "Obserwujesz",
+      "muted": "Wyciszone",
+      "followHint": "Otrzymuj powiadomienia o {{name}}",
+      "followingHint": "Otrzymujesz powiadomienia: {{reason}}. Kliknij, aby przestać.",
+      "mutedHint": "Nie otrzymujesz powiadomień na ten temat, z wyjątkiem spraw wymagających twojej decyzji. Kliknij, aby włączyć ponownie.",
+      "failed": "Nie udało się tego zmienić"
+    },
+    "subjectTypes": {
+      "data_product": "Produkt danych",
+      "asset": "Zasób",
+      "source": "Źródło",
+      "workflow": "Workflow"
+    },
+    "topics": {
+      "requests": "Prośby i dostęp",
+      "data_products": "Produkty danych",
+      "assets": "Kontrolowane zasoby",
+      "sources": "Źródła",
+      "workflows": "Workflowy",
+      "agents": "Agenci",
+      "cases": "Sprawy"
+    },
+    "kinds": {
+      "access_requests": {
+        "title": "Prośby do rozpatrzenia",
+        "hint": "Ktoś prosi o dostęp do tabeli lub produktu danych albo o zgodę na budowanie na tabeli."
+      },
+      "request_decisions": {
+        "title": "Odpowiedzi na moje prośby",
+        "hint": "Twoja prośba została zatwierdzona lub odrzucona."
+      },
+      "sql_connections": {
+        "title": "Moje połączenia SQL",
+        "hint": "Połączenie zostało ci przyznane, cofnięte lub zablokowane."
+      },
+      "data_product_versions": {
+        "title": "Nowe wersje",
+        "hint": "Produkt danych udostępnia odbiorcom kolejną wersję."
+      },
+      "data_product_health": {
+        "title": "Problemy i naprawy",
+        "hint": "Kontrakt lub reguła jakości przestaje działać albo wszystko znowu działa."
+      },
+      "data_product_certification": {
+        "title": "Certyfikacja",
+        "hint": "Produkt został certyfikowany albo jego certyfikacja została zawieszona lub wycofana."
+      },
+      "data_product_end": {
+        "title": "Zakończenie cyklu życia",
+        "hint": "Produkt jest wycofywany, wkrótce zostanie wyłączony lub został już wyłączony."
+      },
+      "data_product_team": {
+        "title": "Dla zespołu",
+        "hint": "Użycie wejścia zostaje zablokowane lub ponownie dozwolone, kończy się zatwierdzenie albo wersja nie została opublikowana."
+      },
+      "asset_quality": {
+        "title": "Niespełnione reguły jakości",
+        "hint": "Reguła na kontrolowanej tabeli zaczyna kończyć się błędem."
+      },
+      "asset_changes": {
+        "title": "Zmiany",
+        "hint": "Zmienił się status lub na zasobie zbudowano produkt danych."
+      },
+      "roles": {
+        "title": "Moje role",
+        "hint": "Ty lub twoja grupa uzyskaliście rolę właściciela, data stewarda lub opiekuna."
+      },
+      "source_changes": {
+        "title": "Zmiany",
+        "hint": "Ktoś zmienił lub usunął źródło."
+      },
+      "source_scans": {
+        "title": "Nieudane skany i naprawy",
+        "hint": "Raz, gdy skany zaczynają się nie udawać, i raz, gdy znowu działają."
+      },
+      "source_findings": {
+        "title": "Nietypowe wykrycia",
+        "hint": "Skan znalazł znacznie więcej lub znacznie mniej wykryć niż wcześniej."
+      },
+      "source_first_scan": {
+        "title": "Zakończono pierwszy skan",
+        "hint": "Dla osoby, która go uruchomiła."
+      },
+      "workflow_runs": {
+        "title": "Nieudane uruchomienia i naprawy",
+        "hint": "Zaplanowane uruchomienie zaczyna kończyć się błędem lub znowu działa."
+      },
+      "workflow_changes": {
+        "title": "Zmiany",
+        "hint": "Ktoś inny zmienił workflow lub go przejął."
+      },
+      "agent_reviews": {
+        "title": "Pytania moich agentów",
+        "hint": "Zautomatyzowany agent potrzebuje twojej decyzji."
+      },
+      "cases": {
+        "title": "Sprawy i obserwacje",
+        "hint": "Eskalacje i nowe dopasowania obserwacji."
+      }
+    },
+    "reasons": {
+      "decider": "Możesz o tym zdecydować",
+      "requester": "To twoja prośba",
+      "named": "Dotyczy ciebie",
+      "owner": "Masz rolę właściciela",
+      "steward": "Masz rolę data stewarda",
+      "custodian": "Masz rolę opiekuna",
+      "team": "Należy do twojej grupy",
+      "starter": "To twoje uruchomienie",
+      "reader": "Możesz to czytać",
+      "downstream": "Twój produkt danych na tym bazuje",
+      "workspace_owner": "Twoja grupa jest właścicielem obszaru roboczego",
+      "follower": "Obserwujesz to"
     }
   },
   "triggerTypes": {
@@ -6913,25 +7074,6 @@
       "queryableTables": "Do odpytywania"
     }
   },
-  "notificationAudiences": {
-    "title": "Kto dostaje powiadomienia",
-    "description": "Powiadomienia trafiają do grup: domyślnie do grupy, do której należy ten obszar roboczy, razem z jej podgrupami. Tu możesz wybrać inne grupy dla danego rodzaju powiadomień. Każde powiadomienie zostaje przy grupach, do których je wysłano, a jako przeczytane każdy oznacza je sam.",
-    "owningGroup": "Grupa właścicielska",
-    "add": "Dodaj grupę",
-    "remove": "Przestań wysyłać do grupy {{group}}",
-    "reset": "Tylko grupa właścicielska",
-    "saved": "Zapisano. Nowe powiadomienia będą trafiać do tych grup.",
-    "saveFailed": "Nie udało się zapisać odbiorców powiadomień",
-    "loadFailed": "Nie udało się wczytać odbiorców powiadomień",
-    "notForYou": "Powiadomienia trafiają do grup obszaru roboczego. Zaloguj się, aby otrzymywać te wysłane do twojej grupy.",
-    "removedGroup": "Usunięta grupa",
-    "types": {
-      "SCAN": "Skany",
-      "FINDING": "Wykrycia",
-      "SOURCE": "Źródła",
-      "SYSTEM": "System"
-    }
-  },
   "publicWorkspace": {
     "title": "Publiczny obszar roboczy",
     "label": "Publiczny, tylko do odczytu",
@@ -8305,8 +8447,9 @@
       "proposed": "Zaproponowany"
     },
     "portType": {
-      "live_sql": "Live SQL",
-      "external_table": "Zbudowany gdzie indziej"
+      "live_sql": "Zapytanie na żywo",
+      "external_table": "Zbudowany gdzie indziej",
+      "workflow": "Workflow"
     },
     "actions": {
       "newProduct": "Nowy produkt danych",
@@ -8467,6 +8610,7 @@
       "theNext": "nowa wersja",
       "unpublishedIn": "Nieopublikowane zmiany: {{ports}}",
       "unpublishedNote": "Nieopublikowane zmiany: {{ports}}. Odbiorcy nadal dostają v{{version}}.",
+      "readyNote": "Tabela z {{ports}} jest gotowa. Odbiorcy zobaczą ją po opublikowaniu.",
       "seeChanges": "Zobacz zmiany",
       "notYet": "Nieopublikowana. Odbiorcy nadal dostają v{{version}}.",
       "notYetFirst": "Jeszcze nieopublikowana. Nikt nie może jej czytać.",
@@ -8938,9 +9082,9 @@
     },
     "external": {
       "howBuilt": "Jak powstaje?",
-      "kindLive": "W Classifyre",
+      "kindLive": "Zapytanie na żywo",
       "kindLiveHint": "SQL na twoich źródłach, uruchamiany na żywo przy każdym odczycie.",
-      "kindExternal": "Gdzie indziej",
+      "kindExternal": "Zbudowany gdzie indziej",
       "kindExternalHint": "Tabela zbudowana przez dbt, Databricks, Spark lub inny pipeline. Classifyre ją udostępnia i chroni każdy odczyt.",
       "designDesc": "Wybierz tabelę, którą buduje twój pipeline, a potem kolumny dla odbiorców. Maskowanie i ograniczenia wynikają z tabeli i z pochodzenia jej danych.",
       "searchTables": "Szukaj tabel",
@@ -8976,7 +9120,8 @@
       "table": "Tabela",
       "gone": "Nie ma jej już w katalogu",
       "howBuiltLabel": "Jak powstaje",
-      "noLink": "Nie podano linku."
+      "noLink": "Nie podano linku.",
+      "kindWorkflow": "Workflow"
     },
     "result": {
       "fillPrompt": "Znajdź źródła dla tych kolumn wynikowych:",
@@ -8987,7 +9132,7 @@
     },
     "summary": {
       "products": "Produkty danych",
-      "productsSub": "w Classifyre: {{live}}, gdzie indziej: {{external}}",
+      "productsSub": "Zapytania na żywo: {{live}}, z workflowów: {{workflow}}, gdzie indziej: {{external}}",
       "reads": "Odczyty, {{days}} dni",
       "readsNone": "Nie ma jeszcze odczytów",
       "readsNew": "Brak w poprzednim okresie",
@@ -9011,24 +9156,16 @@
       "updated": "Zaktualizowano"
     },
     "chooser": {
-      "intro": "To decyduje, gdzie powstają dane. Wszystko inne, czyli nazwa, maskowanie i dostęp do odczytu, działa w obu przypadkach tak samo.",
+      "intro": "To decyduje, gdzie powstają dane. Wszystko inne – nazwa, maskowanie i uprawnienia do odczytu – działa tak samo dla wszystkich wariantów.",
       "fresh": "Aktualność",
       "youDo": "Co robisz",
       "bestFor": "Najlepsze do",
-      "liveFresh": "Dane tak aktualne jak w źródłach: SQL jest uruchamiany przy każdym odczycie.",
-      "liveYouDo": "Wybierasz i łączysz na kanwie przeskanowane tabele albo piszesz SQL.",
-      "liveBestFor": "Widoki i złączenia na danych, które Classifyre już skanuje.",
-      "liveCta": "Zbuduj w Classifyre",
-      "externalFresh": "Dane tak aktualne jak po ostatnim uruchomieniu twojego pipeline’u.",
-      "externalYouDo": "Wybierasz tabelę, którą buduje twój pipeline, i kolumny dla odbiorców.",
-      "externalBestFor": "Ciężkie transformacje zamodelowane już w dbt, Databricks, Snowflake lub Spark.",
-      "externalCta": "Użyj tabeli zbudowanej gdzie indziej",
       "liveFlowLabel": "SQL łączy twoje przeskanowane źródła przy każdym odczycie. Zanim cokolwiek trafi do edytora SQL, DBeavera, psql, Power BI, Excela, Tableau lub agentów AI, działają maskowanie, reguły wierszy i dziennik odczytów.",
       "externalFlowLabel": "Twój pipeline, np. dbt, Databricks, Snowflake, Spark lub Airflow, buduje jedną tabelę według własnego harmonogramu. Classifyre chroni każdy jej odczyt maskowaniem, regułami wierszy i dziennikiem odczytów, dla tych samych odbiorców.",
       "change": "Zmień",
       "sourcesYours": "Twoje źródła",
       "sourcesExamples": "Źródła, które skanujesz",
-      "liveCore": "Live SQL",
+      "liveCore": "Zapytanie na żywo",
       "liveCoreSub": "Łączy twoje tabele przy każdym odczycie",
       "guardCore": "Classifyre",
       "guardCoreSub": "Chroni każdy odczyt tabeli",
@@ -9039,7 +9176,92 @@
       "readerWorkbench": "Edytor SQL",
       "readerAgents": "Agenci AI (MCP)",
       "pipeline": "Twój pipeline",
-      "pipelineTable": "Tabela, którą buduje"
+      "pipelineTable": "Tabela, którą buduje",
+      "live_sql": {
+        "title": "Zapytanie na żywo",
+        "summary": "SQL na twoich źródłach, uruchamiany przy każdym odczycie.",
+        "fresh": "Tak aktualne jak źródła: SQL uruchamia się przy każdym odczycie.",
+        "youDo": "Wybierz i połącz tabele na kanwie albo napisz SQL.",
+        "bestFor": "Widoki i złączenia na danych, które Classifyre już skanuje.",
+        "cta": "Zbuduj za pomocą SQL"
+      },
+      "workflow": {
+        "title": "Workflow",
+        "summary": "Python budujący tabelę według harmonogramu lub przy ręcznym uruchomieniu.",
+        "fresh": "Tak aktualne jak ostatnie uruchomienie.",
+        "youDo": "Narysuj tabelę na kanwie i edytuj jej kod Python według potrzeb. Albo użyj istniejących workflowów.",
+        "bestFor": "Logika wykraczająca poza SQL oraz wyniki, które chcesz zachować.",
+        "cta": "Zbuduj za pomocą workflow"
+      },
+      "workflow_spark": {
+        "title": "Workflow na Spark",
+        "summary": "To samo, ale ciężkie obliczenia wykonuje twój własny Spark.",
+        "fresh": "Tak aktualne jak ostatnie uruchomienie.",
+        "youDo": "Narysuj tabelę na kanwie, a potem wybierz silnik Spark i miejsce przechowywania wyniku.",
+        "bestFor": "Złączenia i podsumowania tabel zbyt dużych dla jednej maszyny.",
+        "cta": "Zbuduj na Spark"
+      },
+      "external": {
+        "title": "Zbudowany gdzie indziej",
+        "summary": "Tabela budowana przez dbt, Databricks, Airflow lub inny pipeline.",
+        "fresh": "Tak aktualne jak ostatnie uruchomienie twojego pipeline’u.",
+        "youDo": "Wybierz tabelę budowaną przez twój pipeline i kolumny dla odbiorców.",
+        "bestFor": "Transformacje, które masz już w dbt, Databricks lub Snowflake.",
+        "cta": "Użyj tabeli zbudowanej gdzie indziej"
+      },
+      "noWorkflowRight": "Potrzebujesz uprawnień do budowania workflowów. Poproś administratora.",
+      "noSpark": "Nie ma jeszcze silnika Spark, z którego możesz korzystać.",
+      "flow": {
+        "title": "Twój workflow",
+        "read": "Odczytuje zawsze z maskowaniem",
+        "run": "Uruchamia twój kod Python",
+        "runSpark": "Uruchamiany na twoim Spark",
+        "check": "Sprawdzany pod kątem danych osobowych",
+        "table": "Tabela, którą buduje",
+        "label": "Workflow odczytuje twoje źródła z włączonym maskowaniem, uruchamia twój kod Python i buduje tabelę. Przed otwarciem tabela jest sprawdzana pod kątem danych osobowych. Classifyre pilnuje każdego odczytu dla tych samych odbiorców.",
+        "sparkLabel": "Workflow odczytuje twoje źródła z włączonym maskowaniem, uruchamia się na twoim własnym Spark i buduje tabelę. Przed otwarciem tabela jest sprawdzana pod kątem danych osobowych. Classifyre pilnuje każdego odczytu dla tych samych odbiorców."
+      }
+    },
+    "workflow": {
+      "which": "Który workflow go buduje?",
+      "whichDesc": "Każda tabela budowana przez workflow staje się portem wyjściowym wraz ze swoim maskowaniem.",
+      "new": "Utwórz nowy",
+      "newHint": "Narysuj jego tabele tutaj. Notebook otworzy się z pierwszym kodem.",
+      "existing": "Użyj istniejących workflowów",
+      "existingHint": "Jeden lub kilka. Każdy może budować tylko jeden produkt danych.",
+      "name": "Nazwa workflow",
+      "pick": "Workflowy, z których pobrać tabele",
+      "noneYet": "Żaden workflow nie buduje jeszcze tabeli",
+      "publishOnRun": "Opublikuj po pierwszym udanym uruchomieniu",
+      "publishOnRunHint": "Z uprawnieniami, które będziesz wtedy mieć. Jeśli najpierw ktoś musi wyrazić zgodę lub czegoś brakuje, produkt pozostanie wersją roboczą i dowiesz się dlaczego.",
+      "reviewNew": "Nie ma jeszcze wierszy do podglądu. Następnie otworzy się notebook, a jego pierwsze uruchomienie wypełni ten produkt danych.",
+      "reviewExisting": "Nie ma jeszcze wierszy do podglądu. Następne uruchomienie workflow wypełni ten produkt danych.",
+      "createBoth": "Utwórz i otwórz notebook",
+      "create": "Utwórz produkt danych",
+      "createdToast": "Zapisano {{name}}. Tabela pojawi się po pierwszym uruchomieniu.",
+      "needsName": "Nadaj workflow nazwę.",
+      "needsWorkflow": "Wybierz co najmniej jeden workflow i jedną z jego tabel.",
+      "needsOutput": "Nazwij tabele budowane przez workflow.",
+      "storageFailed": "Miejsce na wyniki nie przeszło testu. Sprawdź ustawienie „Przechowuj wyniki w”.",
+      "builtBy": "Budowane przez",
+      "unnamed": "Workflow",
+      "onSpark": "na {{name}}",
+      "waiting": "Oczekiwanie na pierwsze uruchomienie workflow. Wypełni ono tabelę i jej kolumny.",
+      "waitingPublish": "Oczekiwanie na pierwsze uruchomienie workflow. Wypełni ono tabelę i opublikuje port.",
+      "held": "Nie opublikowano po pierwszym uruchomieniu: {{reason}}",
+      "chosenColumns": "Tabela pochodzi z workflow. Wybierz kolumny, które otrzymają odbiorcy.",
+      "search": "Szukaj workflowów i tabel",
+      "noMatch": "Brak pasujących workflowów.",
+      "runsOn": "Uruchamiany na {{name}}",
+      "taken": "Buduje {{name}}",
+      "takenUnnamed": "Buduje inny produkt danych",
+      "tables": "Tabele z {{name}} do udostępnienia",
+      "portAlready": "już udostępniona",
+      "portsHint": "Każda tabela jest osobnym portem wyjściowym:",
+      "tableOf": "{{table}} z {{name}}",
+      "tableReady": "Już zbudowana",
+      "tableWaits": "Po pierwszym uruchomieniu",
+      "needsEngine": "Wybierz silnik Spark, na którym będzie uruchamiany."
     }
   },
   "connect": {
@@ -9094,7 +9316,7 @@
     "waiting": "Czeka na zakończenie innych workflowów.",
     "results": "Wyniki",
     "checking": "Sprawdzanie wyników pod kątem danych osobowych przed publikacją.",
-    "noStorage": "Ta instalacja nie ma magazynu obiektowego, więc nie można przechowywać wyników. Komórki i testy działają; aby uruchamiać cały workflow, poproś administratora o skonfigurowanie magazynu S3.",
+    "noStorage": "Najpierw wybierz miejsce przechowywania wyników w sekcji „Przechowuj wyniki w” w Ustawieniach. Komórki i testy działają bez tego.",
     "openAsset": "Otwórz zasób",
     "tabs": {
       "notebook": "Notebook",
@@ -9139,17 +9361,17 @@
       "name": "Nazwa",
       "nameHint": "Jak się nazywa",
       "nameTitle": "Nazwa i opis",
-      "inputs": "Wejścia",
-      "inputsHint": "Tabele, które czyta",
-      "outputs": "Wyjścia",
-      "outputsHint": "Tabele, które buduje",
+      "tables": "Tabele",
+      "tablesHint": "Co czyta i buduje",
       "runsOn": "Działa na",
       "runsOnHint": "Gdzie wykonywana jest praca",
       "schedule": "Harmonogram",
       "scheduleHint": "Kiedy uruchamia się sam",
       "needsName": "Najpierw nadaj mu nazwę.",
       "needsTableNames": "Sprawdź nazwy wejść i wyjść.",
-      "next": "Następny krok: napisz kod."
+      "next": "Następny krok: napisz kod.",
+      "storage": "Przechowuj wyniki w",
+      "storageHint": "Gdzie przechowywane są jego tabele"
     },
     "empty": {
       "title": "Nie ma jeszcze workflowów",
@@ -9175,18 +9397,21 @@
       "nameLabel": "Nazwa w kodzie",
       "columns": "Kolumny: {{count}}",
       "unavailable": "Nie możesz wysyłać zapytań do tej tabeli.",
-      "remove": "Usuń wejście {{name}}"
+      "remove": "Usuń wejście {{name}}",
+      "drawn": "Na kanwie"
     },
     "outputs": {
       "title": "Wyjścia",
-      "description": "Tabele, które zapisuje kod. Na początku czytać je możesz tylko ty, stewardzi i osoby, którym nadano dostęp.",
-      "empty": "Nie ma jeszcze wyjść.",
+      "description": "Tabele budowane przez ten workflow, każda na własnej kanwie. Przeciągnij tabele i połącz je, a pierwszy kod zostanie napisany automatycznie. Na początku wynik mogą czytać tylko ty, data stewardzi i osoby z nadanym dostępem.",
+      "empty": "Opcjonalne. Zbuduj tabelę, jeśli wynik ma być przechowywany, sprawdzany i udostępniany. Workflow może też tylko czytać tabele lub działać bez nich.",
       "add": "Dodaj wyjście",
       "nameLabel": "Nazwa tabeli",
       "descriptionLabel": "Co zawiera tabela",
       "descriptionPlaceholder": "Co zawiera tabela",
       "remove": "Usuń wyjście {{name}}",
-      "share": "Udostępnij jako produkt danych"
+      "share": "Udostępnij jako produkt danych",
+      "unnamed": "Bez nazwy",
+      "draw": "Zbuduj tabelę"
     },
     "runs": {
       "status": "Status",
@@ -9275,8 +9500,10 @@
         "secret": "Sekret",
         "engine": "Działa na",
         "schedule": "Harmonogram",
-        "owner": "Właściciel"
-      }
+        "owner": "Właściciel",
+        "storage": "Przechowuj wyniki w"
+      },
+      "otherStorage": "Inne miejsce"
     },
     "agent": {
       "button": "Podłącz agenta",
@@ -9351,7 +9578,7 @@
       "description": "Gdzie wykonywana jest ciężka praca kodu.",
       "here": "Małe i średnie tabele, bez konfiguracji",
       "noAccess": "Nie masz do niego dostępu",
-      "unknown": "Źródło Spark",
+      "unknown": "Silnik Spark",
       "code": "Kod pracuje na Sparku przez"
     },
     "scans": {
@@ -9370,7 +9597,92 @@
       "everyRowHint": "Detektory czytają wiersz po wierszu: duża tabela może zająć godziny lub dni, a uruchomienie publikuje wyniki dopiero po skanie.",
       "rowsRange": "Od 10 do 10 000",
       "saved": "Zapisano. Użyje tego następny skan.",
-      "saveFailed": "Nie udało się zapisać detektorów"
+      "saveFailed": "Nie udało się zapisać detektorów",
+      "fromStorage": "Pochodzą z miejsca przechowywania wyników i czytają wszystko, co tam jest. Zmienisz je w"
+    },
+    "chooseStorage": "Wybierz miejsce przechowywania",
+    "canvas": {
+      "code": "Kod",
+      "noTables": "Umieść tabelę na kanwie, aby otrzymać jej kod.",
+      "follows": "Ta komórka znajduje się w notebooku. Śledzi kanwę, dopóki jej nie zmodyfikujesz.",
+      "edited": "Notebook zawiera twój własny kod dla tej tabeli, więc kanwa go nie zmienia.",
+      "replace": "Zastąp komórkę",
+      "columnNote": "Opcjonalne. Kolumny dodane tutaj albo opatrzone typem lub opisem są sprawdzane przy każdym uruchomieniu: jeśli którejś brakuje lub ma inny typ, uruchomienie kończy się błędem i nic nie jest publikowane."
+    },
+    "products": {
+      "builds": "Buduje",
+      "run": "Uruchom workflow, aby go wypełnić.",
+      "runPublish": "Pierwsze uruchomienie wypełnia go i publikuje.",
+      "sharedBy": "Udostępniane przez",
+      "label": "Produkty danych",
+      "make": "Utwórz produkt danych",
+      "makeHint": "Jego tabele stają się portami wyjściowymi wraz z ich maskowaniem i regułami.",
+      "makeNew": "Nowy produkt danych",
+      "addTo": "Dodaj do istniejącego",
+      "noneToAdd": "Brak produktu danych budowanego przez workflowy, który możesz zmienić.",
+      "shareMore": "Udostępnij więcej tabel"
     }
+  },
+  "storage": {
+    "thisServer": "Ten serwer",
+    "thisServerHint": "Pliki pozostają w wolumenie danych tej instalacji.",
+    "test": "Przetestuj ponownie",
+    "testAndUse": "Przetestuj i użyj",
+    "foreign": "Nie masz już do niego dostępu. Pozostaje w użyciu, dopóki ktoś nie wybierze innego.",
+    "loadFailed": "Nie udało się wczytać źródeł do przechowywania danych",
+    "saveFailed": "Nie udało się zapisać miejsca przechowywania",
+    "needed": "Najpierw wybierz miejsce przechowywania wyników.",
+    "keptIn": "Przechowywane w {{name}}",
+    "ofSource": "Miejsce przechowywania",
+    "usesFailed": "Nie udało się wczytać zawartości",
+    "usedForResults": "Wyniki workflowów",
+    "usedForUploads": "Przesłane pliki",
+    "earlierOnly": "tylko wcześniejsze pliki",
+    "allowWorkflows": "Workflowy mogą przechowywać tu wyniki",
+    "workflows": {
+      "title": "Przechowuj wyniki w",
+      "hint": "Gdzie przechowywane są tabele budowane przez ten workflow. Każdy, kto może je otworzyć, nadal otrzymuje je stąd z zastosowaniem twoich reguł.",
+      "source": "Źródło",
+      "choose": "Wybierz źródło",
+      "none": "Classifyre przechowuje wyniki w twoim źródle S3, PostgreSQL lub Databricks, a nie ma jeszcze żadnego. Dodaj je i wróć tutaj – nic z tego, co już wpisano, nie zginie.",
+      "closed": "Istnieje odpowiednie źródło, ale nie możesz przechowywać w nim wyników. Poproś osobę zarządzającą źródłami o zezwolenie na to dla workflowów.",
+      "askForOne": "Classifyre przechowuje wyniki w źródle S3, PostgreSQL lub Databricks, a nie ma jeszcze żadnego. Poproś osobę zarządzającą źródłami o jego dodanie.",
+      "addSource": "Dodaj źródło"
+    },
+    "uploads": {
+      "title": "Przechowuj pliki w",
+      "hint": "Gdzie przechowywane są przesłane pliki.",
+      "source": "Źródło S3",
+      "choose": "Wybierz źródło S3",
+      "none": "Classifyre przechowuje pliki w twoim źródle S3, a nie ma jeszcze żadnego. Dodaj je i wróć tutaj – nic z tego, co już wpisano, nie zginie.",
+      "closed": "Istnieje źródło S3, ale nie możesz przechowywać w nim plików. Poproś osobę zarządzającą źródłami.",
+      "askForOne": "Classifyre przechowuje pliki w źródle S3, a nie ma jeszcze żadnego. Poproś osobę zarządzającą źródłami o jego dodanie.",
+      "addSource": "Dodaj źródło S3"
+    },
+    "bucket": {
+      "label": "Bucket S3",
+      "untested": "Przetestuj bucket raz: spowoduje to zapisanie, odczytanie i usunięcie małego pliku.",
+      "ok": "Bucket istnieje · zapis, odczyt i usuwanie działają"
+    },
+    "database": {
+      "label": "Baza danych",
+      "untested": "Przetestuj bazę danych raz: spowoduje to utworzenie, wypełnienie, odczytanie i usunięcie małej tabeli.",
+      "ok": "Baza danych istnieje · tworzenie, wypełnianie, odczyt i usuwanie tabel działają"
+    },
+    "catalog": {
+      "label": "Katalog",
+      "untested": "Przetestuj katalog raz: spowoduje to utworzenie, wypełnienie, odczytanie i usunięcie małej tabeli.",
+      "ok": "Katalog istnieje · tworzenie, wypełnianie, odczyt i usuwanie tabel działają"
+    },
+    "files": "Pliki: {{count}}",
+    "filesMany": "Pliki: {{count}}+",
+    "tablesIn": "Tabele są przechowywane w",
+    "outsideTables": "Każdy, kto może czytać ten schemat poza Classifyre, widzi wiersze bez maskowania.",
+    "outsideFiles": "Każdy, kto może otworzyć ten bucket poza Classifyre, może czytać te pliki.",
+    "ofSourceHintFiles": "To, co Classifyre przechowuje w tym źródle, w folderze classifyre/. Skany go pomijają.",
+    "ofSourceHintTables": "To, co Classifyre przechowuje w tym źródle, w schemacie classifyre_results. Skany go pomijają.",
+    "unusedFiles": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow albo tam, gdzie przesyłasz pliki.",
+    "unusedTables": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow.",
+    "allowWorkflowsHint": "Osoby, które mogą wykonywać zapytania na tym źródle, mogą wtedy przechowywać wyniki wszędzie tam, gdzie konto używane do zalogowania się ma prawo zapisu. Osoby zarządzające źródłami mogą to robić zawsze."
   }
 }

@@ -89,7 +89,7 @@ const openSourceFacts: readonly {
     label: "Socle complet",
     value: "Toutes les fonctionnalités incluses",
     detail:
-      "SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données Live SQL et externes, Bitol ODPS v1.1 et ODCS v3.2, serveur MCP, journal d’audit, image Docker et chart Helm pour Kubernetes et OpenShift.",
+      "SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données par requête en direct et externes, Bitol ODPS v1.1 et ODCS v3.2, serveur MCP, journal d’audit, image Docker et chart Helm pour Kubernetes et OpenShift.",
   },
   {
     label: "Transparence technique",

@@ -390,7 +390,7 @@
             "items": {
               "0": "100 % open source sous Apache-2.0, auto-hébergé sur Docker, Kubernetes ou OpenShift (y compris dans votre VPC Azure ou votre centre de données) : aucun risque qu’un éditeur y mette fin.",
               "1": "Synchronisation native des groupes Microsoft Entra ID / Active Directory, pushdown des prédicats sur SQL Server, SQL en direct sur Dynamics 365 et connexions Power BI / Excel personnelles en TLS, sans Fabric.",
-              "2": "Applique 42 types de données personnelles intégrés (10 pays et zones), 5 modes de masquage qui préservent les jointures, le blocage total des colonnes « Restreint », l’accord limité dans le temps des propriétaires, la v2 en parallèle et une certification qui se contrôle elle-même, en SQL direct comme sur les tables Gold dbt/Databricks.",
+              "2": "Applique 42 types de données personnelles intégrés (10 pays et zones), 5 modes de masquage qui préservent les jointures, le blocage total des colonnes « Restreint », l’accord limité dans le temps des propriétaires, la v2 en parallèle et une certification qui se contrôle elle-même, sur les requêtes en direct comme sur les tables Gold dbt/Databricks.",
               "3": "Export et import sans perte en Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0, et 13 outils MCP avec token personnel pour Claude, ChatGPT, Copilot et Cursor."
             }
           },
@@ -529,7 +529,7 @@
         },
         "2": {
           "title": "100 % open source sous Apache-2.0, ou SaaS sous licence commerciale",
-          "body": "Toutes les fonctions de Classifyre (SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données en SQL direct et externes avec Bitol ODPS v1.1 et ODCS v3.2, journal d’audit) sont sous Apache-2.0, sans aucun coût par utilisateur. Immuta exige un contrat commercial Enterprise.",
+          "body": "Toutes les fonctions de Classifyre (SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données par requête en direct et externes avec Bitol ODPS v1.1 et ODCS v3.2, journal d’audit) sont sous Apache-2.0, sans aucun coût par utilisateur. Immuta exige un contrat commercial Enterprise.",
           "linkLabel": "Déploiement auto-hébergé"
         },
         "3": {
@@ -726,7 +726,7 @@
             "items": {
               "0": "Vos données sont réparties entre bases sur site, lacs Iceberg/Delta/Parquet, stockage objet et outils SaaS, et non dans un seul entrepôt cloud.",
               "1": "Vous avez besoin d’un logiciel 100 % open source (Apache-2.0), sans coût par utilisateur, ou d’une stricte souveraineté des données sur Kubernetes/OpenShift ou sur des serveurs isolés.",
-              "2": "Vous voulez réunir dans une seule plateforme auto-hébergée la détection, les détecteurs métier personnalisés, le masquage à plusieurs niveaux, l’accès Power BI/Excel/ODBC personnel et les produits de données gouvernés (SQL direct + dbt/Databricks)."
+              "2": "Vous voulez réunir dans une seule plateforme auto-hébergée la détection, les détecteurs métier personnalisés, le masquage à plusieurs niveaux, l’accès Power BI/Excel/ODBC personnel et les produits de données gouvernés (requête en direct + dbt/Databricks)."
             }
           }
         },
@@ -861,7 +861,7 @@
         "paragraphs": {
           "0": "Unity Catalog est vraiment excellent quand toute votre plateforme de données tourne sur Databricks. Il gouverne nativement tables Delta, notebooks Spark et Python, modèles MLflow, volumes et SQL warehouses, sans latence supplémentaire, avec un lineage automatique très riche et Delta Sharing directement intégré à l’espace de travail cloud.",
           "1": "Les difficultés apparaissent quand les données d’une organisation ne se trouvent pas toutes dans Databricks, ce qui est le cas de presque toutes les entreprises et de presque tous les organismes publics d’Europe et d’Amérique du Nord. Bases opérationnelles PostgreSQL, MySQL, Oracle et SQL Server, tables Iceberg sur S3 ou MinIO sur site, partages de fichiers des services, wikis Confluence, utilisateurs d’Excel et de Power BI : tout cela échappe au moteur de Databricks.",
-          "2": "Classifyre résout ce problème plus large sans vous demander de tout migrer dans un cloud commercial. Il se connecte sur place à vos bases de données, à vos buckets, à vos catalogues Iceberg et à vos tables Delta de Databricks, classifie automatiquement les données sensibles ou propres à votre métier, applique filtres de lignes et masques de colonnes par groupe en SQL multi-source comme dans les outils BI, et permet aux équipes de proposer et de publier des produits de données versionnés (SQL direct ou tables Gold dbt/Databricks). Le tout sur votre propre infrastructure Docker, Kubernetes ou OpenShift."
+          "2": "Classifyre résout ce problème plus large sans vous demander de tout migrer dans un cloud commercial. Il se connecte sur place à vos bases de données, à vos buckets, à vos catalogues Iceberg et à vos tables Delta de Databricks, classifie automatiquement les données sensibles ou propres à votre métier, applique filtres de lignes et masques de colonnes par groupe en SQL multi-source comme dans les outils BI, et permet aux équipes de proposer et de publier des produits de données versionnés (requête en direct ou tables Gold dbt/Databricks). Le tout sur votre propre infrastructure Docker, Kubernetes ou OpenShift."
         }
       },
       "comparison": {
@@ -908,7 +908,7 @@
               },
               "2": {
                 "step": "03 · SQL, BI et partages gouvernés",
-                "detail": "Connexions Power BI, Excel, ODBC et SQL personnelles, et produits de données gouvernés, en SQL direct ou externes (ODPS v1.1)"
+                "detail": "Connexions Power BI, Excel, ODBC et SQL personnelles, et produits de données gouvernés, par requête en direct ou externes (ODPS v1.1)"
               }
             },
             "takeaway": "Le meilleur choix quand votre patrimoine dépasse Databricks, quand il faut une souveraineté sur site / OpenShift / Kubernetes, ou une gouvernance entièrement open source."
@@ -1870,7 +1870,7 @@
             "heading": "Là où Classifyre excelle",
             "items": {
               "0": "100 % open source sous Apache-2.0, sans fonctions réservées à une offre Enterprise : interface complète, synchronisation de l’annuaire, détection automatique des données personnelles et des secrets, masquage, filtres de lignes, produits de données (ODPS v1.1 + ODCS v3.2) et chart Helm pour Kubernetes/OpenShift.",
-              "1": "Les produits de données exécutent du SQL en direct sur jusqu’à 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM) ou rattachent des tables dbt/Databricks construites ailleurs, et héritent des masques des sources comme d’un minimum strict et inviolable.",
+              "1": "Les produits de données exécutent des requêtes en direct sur jusqu’à 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM) ou rattachent des tables dbt/Databricks construites ailleurs, et héritent des masques des sources comme d’un minimum strict et inviolable.",
               "2": "Des connexions TLS personnelles compatibles PostgreSQL, qui expirent et se révoquent, pour Power BI, Excel, Tableau, DBeaver et ODBC, et des agents IA en MCP qui ne lisent jamais plus que la personne connectée.",
               "3": "Chaque table lue en SQL est journalisée avec la personne, la connexion ou l’outil et le produit de données ; les propriétaires des tables en amont donnent un accord limité dans le temps et peuvent bloquer un produit de données en un clic."
             }
@@ -2002,7 +2002,7 @@
         },
         "6": {
           "q": "Classifyre copie-t-il nos tables quand nous créons un produit de données ?",
-          "a": "Non. Les produits de données en SQL direct s’exécutent sur place, sur vos tables, chaque fois que quelqu’un les interroge, et les produits de données externes rattachent des tables déjà matérialisées par dbt, Databricks ou Spark : rien n’est dupliqué dans un autre entrepôt. Classifyre stocke en revanche, sur votre propre infrastructure, les détections des scans (qui peuvent contenir les valeurs trouvées) et les résultats des requêtes (qui expirent au bout de 24 heures)."
+          "a": "Non. Les produits de données par requête en direct s’exécutent sur place, sur vos tables, chaque fois que quelqu’un les interroge, et les produits de données externes rattachent des tables déjà matérialisées par dbt, Databricks ou Spark : rien n’est dupliqué dans un autre entrepôt. Classifyre stocke en revanche, sur votre propre infrastructure, les détections des scans (qui peuvent contenir les valeurs trouvées) et les résultats des requêtes (qui expirent au bout de 24 heures)."
         },
         "7": {
           "q": "Un admin du tenant ou une personne qui publie peut-il retirer un masque d’un produit de données ?",

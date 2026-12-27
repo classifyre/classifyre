@@ -2647,6 +2647,7 @@
     },
     "runFailed": "Scan failed",
     "runWarning": "Scan completed with incomplete coverage",
+    "updatingOverview": "Updating overview...",
     "running": "Running",
     "queued": "Queued",
     "completed": "Completed",

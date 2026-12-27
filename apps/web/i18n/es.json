@@ -121,6 +121,13 @@
       "output": "{{name}}: {{rows}} filas ({{columns}})",
       "failed": "La ejecución de prueba ha fallado: {{note}}",
       "skipped": "Sin probar. {{note}}"
+    },
+    "workflowTable": {
+      "empty": "Di qué tabla necesitas. Encontraré las tablas que puedes usar, las uniré y definiré las columnas.",
+      "link": "Vincular estas tablas",
+      "more": "Buscar más tablas que encajen",
+      "promise": "Fijar las columnas y sus tipos",
+      "aboutTable": "¿Qué hay en la tabla {{table}} y cómo podría ayudar a este flujo de trabajo?"
     }
   },
   "workspaces": {
@@ -1209,8 +1216,7 @@
       "uploading": "subiendo: {{percent}} %",
       "uploadFailed": "No se ha podido subir el archivo",
       "deleteFailed": "No se ha podido quitar el archivo",
-      "disabledNoS3": "La subida de archivos está desactivada porque no hay almacenamiento de objetos compatible con S3. Configura objectStorage en tu despliegue para activarla.",
-      "disabledLocalUnwritable": "La subida de archivos está desactivada porque no se puede escribir en el directorio de almacenamiento. Revisa los permisos del volumen del contenedor o configura un almacenamiento de objetos compatible con S3."
+      "needsStorage": "Elige primero el almacenamiento arriba; después podrás añadir archivos."
     },
     "running": "En ejecución",
     "searchPlaceholder": "Buscar fuentes…",
@@ -1481,10 +1487,18 @@
       "noWorkflows": "Todavía ninguno. Elige esta fuente en «Se ejecuta en» dentro de un flujo de trabajo.",
       "accessTitle": "Quién puede ejecutar aquí flujos de trabajo",
       "accessHint": "Su código puede leer las credenciales de esta fuente y todo lo que su cuenta pueda leer en Spark. Usa una cuenta de servicio que solo tenga permiso para calcular.",
-      "workflowsHint": "Las tablas que crean están en Activos. Los detectores se eligen en cada flujo de trabajo.",
+      "workflowsHint": "Spark solo calcula. Las tablas que crean se guardan, escanean y muestran donde cada flujo de trabajo guarda sus resultados.",
       "detectors": "Detectores y escaneos",
       "openWorkflow": "Abrir el flujo de trabajo",
-      "runsOn": "Se ejecuta en {{name}}"
+      "runsOn": "Se ejecuta en {{name}}",
+      "add": "Configurar un motor Spark",
+      "addTitle": "Configurar un motor Spark",
+      "addHint": "Un servidor Spark Connect o un clúster de Databricks que ejecuta los flujos de trabajo. Se guarda al probarlo y otros flujos de trabajo también pueden usarlo.",
+      "testAndUse": "Probar y usar",
+      "saveFailed": "No se ha podido guardar el motor",
+      "name": "Nombre",
+      "nameHint": "Cómo lo muestran los flujos de trabajo en «Se ejecuta en».",
+      "namePlaceholder": "p. ej. Analytics Spark"
     }
   },
   "findings": {
@@ -2033,6 +2047,7 @@
     "expandResults": "Mostrar los resultados de {{name}}",
     "collapseResults": "Ocultar los resultados de {{name}}",
     "stepper": {
+      "label": "Pasos para configurar el detector",
       "identity": "Identidad",
       "identityDesc": "Nombre, clave y estado",
       "entities": "Entidades",
@@ -2597,7 +2612,10 @@
     "runTrendDescription": "Distribución por estado en el periodo seleccionado.",
     "topSourcesByVolume": "Fuentes con más escaneos",
     "runNotFound": "No se ha encontrado el escaneo",
-    "viewAllScans": "Ver todos los escaneos",
+    "tabOverview": "Resumen",
+    "tabFindings": "Hallazgos",
+    "tabAssets": "Activos",
+    "tabLogs": "Registros",
     "runnerAssets": {
       "searchPlaceholder": "Buscar por nombre o hash del activo…",
       "processingStatus": "Estado del procesamiento",
@@ -2629,6 +2647,7 @@
     },
     "runFailed": "El escaneo ha fallado",
     "runWarning": "Escaneo terminado con cobertura incompleta",
+    "updatingOverview": "Actualizando el resumen...",
     "running": "En ejecución",
     "queued": "En cola",
     "completed": "Completadas",
@@ -2636,11 +2655,9 @@
     "failed": "Fallidas",
     "starting": "Iniciando…",
     "runningLabel": "En ejecución…",
-    "runAgain": "Repetir escaneo",
     "stopping": "Deteniendo…",
     "stop": "Detener",
     "stopSuccess": "Escaneo detenido",
-    "sourceUnavailable": "La fuente de este escaneo no está disponible",
     "newRunStarted": "Nuevo escaneo iniciado",
     "failedToStop": "No se ha podido detener el escaneo",
     "failedToStart": "No se ha podido iniciar un nuevo escaneo",
@@ -2704,10 +2721,6 @@
       "relationshipsFailed": "{{count}} pasada(s) de relaciones han fallado en el conector, así que el linaje de este escaneo está incompleto.",
       "relationshipsLost": "Se han preparado {{count}} relaciones que no se han podido enviar."
     },
-    "sourceContext": {
-      "title": "Contexto de la fuente",
-      "openSource": "Abrir fuente"
-    },
     "sourceRun": "Escaneo de {{source}}",
     "degraded": {
       "title": "Detectores desactivados durante este escaneo",
@@ -2719,7 +2732,10 @@
         "wall_clock_budget": "ha agotado su tiempo máximo",
         "other": "ha tenido un problema del que no ha podido recuperarse"
       }
-    }
+    },
+    "older": "Más antiguos",
+    "newer": "Más recientes",
+    "failedToLoad": "No se ha podido cargar el escaneo"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -2743,7 +2759,6 @@
     "unreadBadge": "Sin leer",
     "importantBadge": "Importante",
     "sourceLabel": "Fuente: {{name}}",
-    "eventLabel": "Evento: {{name}}",
     "triggeredByLabel": "Por: {{name}}",
     "systemContext": "Contexto del sistema",
     "pageOf": "Página {{current}} de {{total}}",
@@ -2769,6 +2784,152 @@
       "SOURCE": "Fuente",
       "SYSTEM": "Sistema",
       "GOVERNANCE": "Gobierno del dato"
+    },
+    "needsYou": "Requiere tu atención",
+    "reasonLabel": "Motivo: {{reason}}",
+    "notForYou": "Las notificaciones son personales. Inicia sesión para ver las tuyas.",
+    "loadFailed": "No se han podido cargar tus notificaciones",
+    "scopes": {
+      "ALL": "Todas",
+      "UNREAD": "Sin leer",
+      "IMPORTANT": "Importantes",
+      "NEEDS_YOU": "Requiere tu atención"
+    },
+    "tabs": {
+      "inbox": "Bandeja de entrada",
+      "preferences": "Preferencias"
+    },
+    "preferences": {
+      "title": "Qué se te notifica",
+      "description": "Todo lo que tus permisos te dejan ver está activado. Desactiva lo que no necesites; solo cambia lo que recibes.",
+      "sentTo": "Los correos se envían a {{email}}.",
+      "noAddress": "Tu cuenta no tiene dirección de correo, así que solo recibes avisos en la aplicación. Un administrador puede añadir una.",
+      "noServer": "Esta instalación aún no tiene servidor de correo, así que solo recibes avisos en la aplicación. Lo que elijas aquí se aplicará cuando tenga uno.",
+      "app": "Aplicación",
+      "email": "Correo electrónico",
+      "inApp": "{{kind}} en la aplicación",
+      "byEmail": "{{kind}} por correo electrónico",
+      "appOnly": "Solo en la aplicación",
+      "saveFailed": "No se ha podido guardar tu elección",
+      "follows": "Qué sigues o has silenciado",
+      "followsHint": "Usa la campana en un producto de datos, activo, fuente o flujo de trabajo para seguirlo o silenciarlo.",
+      "remove": "Quitar {{name}}"
+    },
+    "follow": {
+      "follow": "Seguir",
+      "following": "Siguiendo",
+      "muted": "Silenciado",
+      "followHint": "Recibir notificaciones sobre {{name}}",
+      "followingHint": "Recibes notificaciones: {{reason}}. Haz clic para dejar de seguirlo.",
+      "mutedHint": "No recibes avisos de esto, salvo lo que tengas que decidir. Haz clic para volver a recibir notificaciones.",
+      "failed": "No se ha podido cambiar"
+    },
+    "subjectTypes": {
+      "data_product": "Producto de datos",
+      "asset": "Activo",
+      "source": "Fuente",
+      "workflow": "Flujo de trabajo"
+    },
+    "topics": {
+      "requests": "Solicitudes y acceso",
+      "data_products": "Productos de datos",
+      "assets": "Activos gobernados",
+      "sources": "Fuentes",
+      "workflows": "Flujos de trabajo",
+      "agents": "Agentes",
+      "cases": "Casos"
+    },
+    "kinds": {
+      "access_requests": {
+        "title": "Solicitudes por decidir",
+        "hint": "Alguien solicita acceso a una tabla o a un producto de datos, o permiso para construir sobre una tabla."
+      },
+      "request_decisions": {
+        "title": "Respuestas a mis solicitudes",
+        "hint": "Se ha aprobado o rechazado tu solicitud."
+      },
+      "sql_connections": {
+        "title": "Mis conexiones SQL",
+        "hint": "Se te ha concedido, revocado o bloqueado una conexión."
+      },
+      "data_product_versions": {
+        "title": "Nuevas versiones",
+        "hint": "Un producto de datos ofrece otra versión a sus lectores."
+      },
+      "data_product_health": {
+        "title": "Problemas y recuperaciones",
+        "hint": "Falla un contrato o una regla de calidad, o todo vuelve a funcionar."
+      },
+      "data_product_certification": {
+        "title": "Certificación",
+        "hint": "Se ha certificado, o se ha suspendido o retirado su certificación."
+      },
+      "data_product_end": {
+        "title": "Fin de vida útil",
+        "hint": "Está obsoleto, se retirará pronto o ya se ha retirado."
+      },
+      "data_product_team": {
+        "title": "Para el equipo",
+        "hint": "Se bloquea o vuelve a permitir el uso de una entrada, termina una aprobación o no se ha publicado una versión."
+      },
+      "asset_quality": {
+        "title": "Reglas de calidad con fallos",
+        "hint": "Una regla de una tabla gobernada empieza a fallar."
+      },
+      "asset_changes": {
+        "title": "Cambios",
+        "hint": "Ha cambiado su estado o se ha creado un producto de datos sobre él."
+      },
+      "roles": {
+        "title": "Mis roles",
+        "hint": "Tú o tu grupo habéis pasado a ser propietario, data steward o custodio."
+      },
+      "source_changes": {
+        "title": "Cambios",
+        "hint": "Alguien ha modificado o eliminado una fuente."
+      },
+      "source_scans": {
+        "title": "Escaneos fallidos y recuperaciones",
+        "hint": "Una vez cuando los escaneos empiezan a fallar y otra cuando vuelven a funcionar."
+      },
+      "source_findings": {
+        "title": "Hallazgos inusuales",
+        "hint": "Un escaneo ha encontrado muchos más o muchos menos hallazgos que antes."
+      },
+      "source_first_scan": {
+        "title": "Primer escaneo completado",
+        "hint": "Para quien lo haya iniciado."
+      },
+      "workflow_runs": {
+        "title": "Ejecuciones fallidas y recuperaciones",
+        "hint": "Una ejecución programada empieza a fallar o vuelve a funcionar."
+      },
+      "workflow_changes": {
+        "title": "Cambios",
+        "hint": "Otra persona ha modificado un flujo de trabajo o se ha hecho cargo de él."
+      },
+      "agent_reviews": {
+        "title": "Preguntas de mis agentes",
+        "hint": "Un agente automatizado necesita tu decisión."
+      },
+      "cases": {
+        "title": "Casos y seguimientos",
+        "hint": "Escalados y nuevas coincidencias de un seguimiento."
+      }
+    },
+    "reasons": {
+      "decider": "Puedes decidirlo",
+      "requester": "Lo has solicitado tú",
+      "named": "Te afecta directamente",
+      "owner": "Es de tu propiedad",
+      "steward": "Eres data steward",
+      "custodian": "Eres custodio",
+      "team": "Pertenece a tu grupo",
+      "starter": "Lo has iniciado tú",
+      "reader": "Puedes leerlo",
+      "downstream": "Tu producto de datos se basa en ello",
+      "workspace_owner": "El espacio de trabajo pertenece a tu grupo",
+      "follower": "Lo sigues"
     }
   },
   "triggerTypes": {
@@ -6913,25 +7074,6 @@
       "queryableTables": "Consultables"
     }
   },
-  "notificationAudiences": {
-    "title": "Quién recibe notificaciones",
-    "description": "Las notificaciones se envían a grupos: de forma predeterminada, al grupo propietario de este espacio de trabajo, incluidos sus subgrupos. Aquí puedes elegir otros grupos para un tipo de notificación; cada notificación conserva los grupos a los que se envió y cada persona la marca como leída por su cuenta.",
-    "owningGroup": "Grupo propietario",
-    "add": "Añadir un grupo",
-    "remove": "Dejar de enviar a {{group}}",
-    "reset": "Solo el grupo propietario",
-    "saved": "Guardado. Las notificaciones nuevas se envían a estos grupos.",
-    "saveFailed": "No se ha podido guardar quién las recibe",
-    "loadFailed": "No se ha podido cargar quién recibe las notificaciones",
-    "notForYou": "Las notificaciones se envían a los grupos de un espacio de trabajo. Inicia sesión para recibir las de los tuyos.",
-    "removedGroup": "Grupo eliminado",
-    "types": {
-      "SCAN": "Escaneos",
-      "FINDING": "Hallazgos",
-      "SOURCE": "Fuentes",
-      "SYSTEM": "Sistema"
-    }
-  },
   "publicWorkspace": {
     "title": "Espacio de trabajo público",
     "label": "Público, solo lectura",
@@ -8305,8 +8447,9 @@
       "proposed": "Propuesto"
     },
     "portType": {
-      "live_sql": "SQL en vivo",
-      "external_table": "Creado fuera"
+      "live_sql": "Consulta en vivo",
+      "external_table": "Creado fuera",
+      "workflow": "Flujo de trabajo"
     },
     "actions": {
       "newProduct": "Nuevo producto de datos",
@@ -8467,6 +8610,7 @@
       "theNext": "la nueva versión",
       "unpublishedIn": "Cambios sin publicar en {{ports}}",
       "unpublishedNote": "Cambios sin publicar en {{ports}}. Los lectores siguen recibiendo la v{{version}}.",
+      "readyNote": "La tabla de {{ports}} está lista. Los lectores la recibirán en cuanto la publiques.",
       "seeChanges": "Ver cambios",
       "notYet": "Sin publicar. Los lectores siguen recibiendo la v{{version}}.",
       "notYetFirst": "Sin publicar todavía. Nadie puede leerlo.",
@@ -8938,9 +9082,9 @@
     },
     "external": {
       "howBuilt": "¿Cómo se crea?",
-      "kindLive": "En Classifyre",
+      "kindLive": "Consulta en vivo",
       "kindLiveHint": "SQL sobre tus fuentes, que se ejecuta en vivo en cada lectura.",
-      "kindExternal": "Fuera",
+      "kindExternal": "Creado fuera",
       "kindExternalHint": "Una tabla creada con dbt, Databricks, Spark u otro pipeline. Classifyre la comparte y protege cada lectura.",
       "designDesc": "Elige la tabla que crea tu pipeline y, después, las columnas que recibirán los lectores. Las máscaras y restricciones vienen de la tabla y del origen de sus datos.",
       "searchTables": "Buscar tablas",
@@ -8976,7 +9120,8 @@
       "table": "Tabla",
       "gone": "Ya no está en el catálogo",
       "howBuiltLabel": "Cómo se crea",
-      "noLink": "No se ha indicado ningún enlace."
+      "noLink": "No se ha indicado ningún enlace.",
+      "kindWorkflow": "Flujo de trabajo"
     },
     "result": {
       "fillPrompt": "Busca fuentes para estas columnas del resultado:",
@@ -8987,7 +9132,7 @@
     },
     "summary": {
       "products": "Productos de datos",
-      "productsSub": "{{live}} en Classifyre, {{external}} fuera",
+      "productsSub": "{{live}} consultas en vivo, {{workflow}} por flujos de trabajo, {{external}} fuera",
       "reads": "Lecturas, {{days}} días",
       "readsNone": "Todavía no hay lecturas",
       "readsNew": "Ninguna en los días anteriores",
@@ -9011,24 +9156,16 @@
       "updated": "Actualizado"
     },
     "chooser": {
-      "intro": "Aquí se decide dónde se crean los datos. Todo lo demás (el nombre, las máscaras y quién puede leerlos) funciona igual en ambos casos.",
+      "intro": "Aquí se decide dónde se crean los datos. Todo lo demás —el nombre, el enmascaramiento y quién puede leerlos— funciona igual para todos.",
       "fresh": "Actualidad",
       "youDo": "Qué haces tú",
       "bestFor": "Ideal para",
-      "liveFresh": "Tan actuales como las fuentes: el SQL se ejecuta en cada lectura.",
-      "liveYouDo": "Eliges y combinas tablas escaneadas en el lienzo o escribes SQL.",
-      "liveBestFor": "Vistas y joins sobre datos que Classifyre ya escanea.",
-      "liveCta": "Crear en Classifyre",
-      "externalFresh": "Tan actuales como la última ejecución de tu pipeline.",
-      "externalYouDo": "Eliges la tabla que crea tu pipeline y las columnas que reciben los lectores.",
-      "externalBestFor": "Transformaciones pesadas ya modeladas en dbt, Databricks, Snowflake o Spark.",
-      "externalCta": "Usar una tabla creada fuera",
       "liveFlowLabel": "El SQL combina tus fuentes escaneadas en cada lectura. Las máscaras, las reglas de filas y el registro de lecturas se aplican antes de que nada llegue al editor de SQL, DBeaver, psql, Power BI, Excel, Tableau o los agentes de IA.",
       "externalFlowLabel": "Tu pipeline, por ejemplo de dbt, Databricks, Snowflake, Spark o Airflow, crea una tabla según su propia programación. Classifyre protege cada lectura de esa tabla con máscaras, reglas de filas y el registro de lecturas, para los mismos lectores.",
       "change": "Cambiar",
       "sourcesYours": "Tus fuentes",
       "sourcesExamples": "Fuentes que escaneas",
-      "liveCore": "SQL en vivo",
+      "liveCore": "Consulta en vivo",
       "liveCoreSub": "Combina tus tablas en cada lectura",
       "guardCore": "Classifyre",
       "guardCoreSub": "Protege cada lectura de la tabla",
@@ -9039,7 +9176,92 @@
       "readerWorkbench": "Editor de SQL",
       "readerAgents": "Agentes de IA (MCP)",
       "pipeline": "Tu pipeline",
-      "pipelineTable": "La tabla que crea"
+      "pipelineTable": "La tabla que crea",
+      "live_sql": {
+        "title": "Consulta en vivo",
+        "summary": "SQL sobre tus fuentes, en ejecución en cada lectura.",
+        "fresh": "Tan actual como las fuentes: el SQL se ejecuta en cada lectura.",
+        "youDo": "Elige y une tablas en el lienzo, o escribe SQL.",
+        "bestFor": "Vistas y uniones sobre datos que Classifyre ya escanea.",
+        "cta": "Crear con SQL"
+      },
+      "workflow": {
+        "title": "Flujo de trabajo",
+        "summary": "Python que crea una tabla, según una programación o cuando lo ejecutas.",
+        "fresh": "Tan actual como la última ejecución.",
+        "youDo": "Dibuja la tabla en el lienzo y cambia su Python como quieras. O usa flujos de trabajo que ya tengas.",
+        "bestFor": "Lógica que SQL no puede hacer y resultados que quieres conservar.",
+        "cta": "Crear con un flujo de trabajo"
+      },
+      "workflow_spark": {
+        "title": "Flujo de trabajo en Spark",
+        "summary": "Lo mismo, con el trabajo pesado en tu propio Spark.",
+        "fresh": "Tan actual como la última ejecución.",
+        "youDo": "Dibuja la tabla en el lienzo y luego elige el motor Spark y dónde se guarda el resultado.",
+        "bestFor": "Uniones y totales sobre tablas demasiado grandes para un solo equipo.",
+        "cta": "Crear en Spark"
+      },
+      "external": {
+        "title": "Creado fuera",
+        "summary": "Una tabla que crea dbt, Databricks, Airflow u otro pipeline.",
+        "fresh": "Tan actual como la última ejecución de tu pipeline.",
+        "youDo": "Elige la tabla que crea tu pipeline y las columnas que reciben los lectores.",
+        "bestFor": "Transformaciones que ya tienes en dbt, Databricks o Snowflake.",
+        "cta": "Usar una tabla creada fuera"
+      },
+      "noWorkflowRight": "Necesitas permiso para crear flujos de trabajo. Pídeselo a un administrador.",
+      "noSpark": "Todavía no hay ningún motor Spark que puedas usar.",
+      "flow": {
+        "title": "Tu flujo de trabajo",
+        "read": "Lee siempre enmascarado",
+        "run": "Ejecuta tu Python",
+        "runSpark": "Se ejecuta en tu Spark",
+        "check": "Revisado por si hay datos personales",
+        "table": "La tabla que crea",
+        "label": "Un flujo de trabajo lee tus fuentes con enmascaramiento, ejecuta tu Python y crea una tabla. Se comprueba si contiene datos personales antes de que nadie pueda abrirla. Classifyre protege cada lectura, para los mismos lectores.",
+        "sparkLabel": "Un flujo de trabajo lee tus fuentes con enmascaramiento, se ejecuta en tu propio Spark y crea una tabla. Se comprueba si contiene datos personales antes de que nadie pueda abrirla. Classifyre protege cada lectura, para los mismos lectores."
+      }
+    },
+    "workflow": {
+      "which": "¿Qué flujo de trabajo lo crea?",
+      "whichDesc": "Cada tabla que crea un flujo de trabajo se convierte en un puerto de salida, con su enmascaramiento.",
+      "new": "Crear uno nuevo",
+      "newHint": "Dibuja sus tablas aquí. El notebook se abre con su primer código.",
+      "existing": "Usar flujos de trabajo que ya tienes",
+      "existingHint": "Uno o varios. Cada uno solo puede crear un producto de datos.",
+      "name": "Nombre del flujo de trabajo",
+      "pick": "Flujos de trabajo de los que tomar tablas",
+      "noneYet": "Todavía ningún flujo de trabajo crea una tabla",
+      "publishOnRun": "Publicar cuando la primera ejecución tenga éxito",
+      "publishOnRunHint": "Con los permisos que tengas entonces. Si alguien tiene que aprobarlo antes o falta algo, queda como borrador y se te indica el motivo.",
+      "reviewNew": "Todavía no hay filas que ver. A continuación se abre el notebook y su primera ejecución llena este producto de datos.",
+      "reviewExisting": "Todavía no hay filas que ver. La próxima ejecución del flujo de trabajo llena este producto de datos.",
+      "createBoth": "Crear y abrir el notebook",
+      "create": "Crear producto de datos",
+      "createdToast": "{{name}} se ha guardado. Recibirá su tabla con la primera ejecución.",
+      "needsName": "Pon un nombre al flujo de trabajo.",
+      "needsWorkflow": "Elige al menos un flujo de trabajo y una de sus tablas.",
+      "needsOutput": "Pon nombre a las tablas que crea el flujo de trabajo.",
+      "storageFailed": "El lugar para los resultados no ha superado la prueba. Revisa «Guardar resultados en».",
+      "builtBy": "Creado por",
+      "unnamed": "Un flujo de trabajo",
+      "onSpark": "en {{name}}",
+      "waiting": "Esperando la primera ejecución del flujo de trabajo. Rellenará la tabla y sus columnas.",
+      "waitingPublish": "Esperando la primera ejecución del flujo de trabajo. Rellenará la tabla y publicará el puerto.",
+      "held": "No publicado tras la primera ejecución: {{reason}}",
+      "chosenColumns": "La tabla viene del flujo de trabajo. Elige las columnas que reciben los lectores.",
+      "search": "Buscar flujos de trabajo y tablas",
+      "noMatch": "Ningún flujo de trabajo coincide.",
+      "runsOn": "Se ejecuta en {{name}}",
+      "taken": "Crea {{name}}",
+      "takenUnnamed": "Crea otro producto de datos",
+      "tables": "Tablas de {{name}} para compartir",
+      "portAlready": "ya compartida",
+      "portsHint": "Cada tabla es un puerto de salida propio:",
+      "tableOf": "{{table}} de {{name}}",
+      "tableReady": "Ya creada",
+      "tableWaits": "Tras la primera ejecución",
+      "needsEngine": "Elige el motor Spark en el que se ejecuta."
     }
   },
   "connect": {
@@ -9094,7 +9316,7 @@
     "waiting": "Esperando a que terminen otros flujos de trabajo.",
     "results": "Resultados",
     "checking": "Buscando datos personales en los resultados antes de publicarlos.",
-    "noStorage": "Esta instalación no tiene almacenamiento de objetos, así que los resultados no se pueden conservar. Las celdas y las pruebas funcionan; para las ejecuciones, pide a un administrador que configure un almacenamiento S3.",
+    "noStorage": "Elige primero dónde se guardan los resultados, en «Guardar resultados en» dentro de Configuración. Las celdas y las pruebas funcionan sin ello.",
     "openAsset": "Abrir el activo",
     "tabs": {
       "notebook": "Notebook",
@@ -9139,17 +9361,17 @@
       "name": "Nombre",
       "nameHint": "Cómo se llama",
       "nameTitle": "Nombre y descripción",
-      "inputs": "Entradas",
-      "inputsHint": "Las tablas que lee",
-      "outputs": "Salidas",
-      "outputsHint": "Las tablas que crea",
+      "tables": "Tablas",
+      "tablesHint": "Qué lee y qué crea",
       "runsOn": "Se ejecuta en",
       "runsOnHint": "Dónde se hace el trabajo",
       "schedule": "Programación",
       "scheduleHint": "Cuándo se ejecuta solo",
       "needsName": "Ponle primero un nombre.",
       "needsTableNames": "Revisa los nombres de las entradas y las salidas.",
-      "next": "Después: escribir el código."
+      "next": "Después: escribir el código.",
+      "storage": "Guardar resultados en",
+      "storageHint": "Dónde se guardan sus tablas"
     },
     "empty": {
       "title": "Todavía no hay flujos de trabajo",
@@ -9175,18 +9397,21 @@
       "nameLabel": "Nombre en el código",
       "columns": "Columnas: {{count}}",
       "unavailable": "No puedes consultar esta tabla.",
-      "remove": "Quitar la entrada {{name}}"
+      "remove": "Quitar la entrada {{name}}",
+      "drawn": "En el lienzo"
     },
     "outputs": {
       "title": "Salidas",
-      "description": "Las tablas que escribe el código. Al principio solo podéis leerlas tú, los data stewards y quienes reciban acceso.",
-      "empty": "Todavía no hay salidas.",
+      "description": "Las tablas que crea este flujo de trabajo, cada una en su propio lienzo. Arrastra tablas y vincúlalas, y el primer código se escribirá automáticamente. Al principio solo podéis leer el resultado tú, los data stewards y las personas con acceso.",
+      "empty": "Opcional. Crea una tabla cuando el resultado deba guardarse, comprobarse y compartirse. Un flujo de trabajo también puede solo leer tablas o funcionar sin ninguna.",
       "add": "Añadir salida",
       "nameLabel": "Nombre de la tabla",
       "descriptionLabel": "Qué contiene la tabla",
       "descriptionPlaceholder": "Qué contiene la tabla",
       "remove": "Quitar la salida {{name}}",
-      "share": "Compartir como producto de datos"
+      "share": "Compartir como producto de datos",
+      "unnamed": "Sin nombre",
+      "draw": "Crear una tabla"
     },
     "runs": {
       "status": "Estado",
@@ -9275,8 +9500,10 @@
         "secret": "Secreto",
         "engine": "Se ejecuta en",
         "schedule": "Programación",
-        "owner": "Propietario"
-      }
+        "owner": "Propietario",
+        "storage": "Guardar resultados en"
+      },
+      "otherStorage": "Otro lugar"
     },
     "agent": {
       "button": "Conectar un agente",
@@ -9351,7 +9578,7 @@
       "description": "Dónde se hace el trabajo pesado del código.",
       "here": "Tablas pequeñas y medianas, sin nada que configurar",
       "noAccess": "No tienes acceso",
-      "unknown": "Una fuente de Spark",
+      "unknown": "Un motor Spark",
       "code": "En Spark, el código trabaja con"
     },
     "scans": {
@@ -9370,7 +9597,92 @@
       "everyRowHint": "Los detectores leen fila a fila: una tabla grande puede tardar horas o días, y una ejecución no publica hasta que termina su escaneo.",
       "rowsRange": "Entre 10 y 10 000",
       "saved": "Guardado. Se aplicará en el próximo escaneo.",
-      "saveFailed": "No se han podido guardar los detectores"
+      "saveFailed": "No se han podido guardar los detectores",
+      "fromStorage": "Vienen del almacenamiento de los resultados y leen todo lo que se guarda ahí. Se cambian en"
+    },
+    "chooseStorage": "Elegir almacenamiento",
+    "canvas": {
+      "code": "Código",
+      "noTables": "Coloca una tabla en el lienzo para obtener código para ella.",
+      "follows": "El notebook tiene esta celda. Sigue al lienzo hasta que la edites.",
+      "edited": "El notebook tiene tu propio código para esta tabla, así que el lienzo no la toca.",
+      "replace": "Reemplazar la celda",
+      "columnNote": "Opcional. Las columnas que añadas aquí, o a las que pongas tipo o descripción, se comprueban en cada ejecución: si falta una o tiene otro tipo, la ejecución falla y no se publica nada."
+    },
+    "products": {
+      "builds": "Crea",
+      "run": "Ejecuta el flujo de trabajo para llenarlo.",
+      "runPublish": "La primera ejecución lo llena y lo publica.",
+      "sharedBy": "Compartido por",
+      "label": "Productos de datos",
+      "make": "Convertirlo en producto de datos",
+      "makeHint": "Sus tablas se convierten en puertos de salida, con su enmascaramiento y sus reglas.",
+      "makeNew": "Nuevo producto de datos",
+      "addTo": "Añadir a uno existente",
+      "noneToAdd": "No hay ningún producto de datos creado por flujos de trabajo que puedas modificar.",
+      "shareMore": "Compartir más tablas"
     }
+  },
+  "storage": {
+    "thisServer": "Este servidor",
+    "thisServerHint": "Los archivos permanecen en el volumen de datos de esta instalación.",
+    "test": "Probar de nuevo",
+    "testAndUse": "Probar y usar",
+    "foreign": "Ya no tienes acceso. Seguirá en uso hasta que alguien elija otra.",
+    "loadFailed": "No se han podido cargar las fuentes donde guardar datos",
+    "saveFailed": "No se ha podido guardar el almacenamiento",
+    "needed": "Elige primero dónde se guardan los resultados.",
+    "keptIn": "Guardado en {{name}}",
+    "ofSource": "Almacenamiento",
+    "usesFailed": "No se ha podido cargar lo que se guarda aquí",
+    "usedForResults": "Resultados de flujos de trabajo",
+    "usedForUploads": "Archivos subidos",
+    "earlierOnly": "solo archivos anteriores",
+    "allowWorkflows": "Los flujos de trabajo pueden guardar resultados aquí",
+    "workflows": {
+      "title": "Guardar resultados en",
+      "hint": "Dónde se guardan las tablas que crea este flujo de trabajo. Quien pueda abrirlas seguirá recibiéndolas aquí, con tus reglas aplicadas.",
+      "source": "Fuente",
+      "choose": "Elegir una fuente",
+      "none": "Classifyre guarda los resultados en una fuente tuya de S3, PostgreSQL o Databricks, y aún no hay ninguna. Añade una y vuelve: no se perderá nada de lo que hayas rellenado aquí.",
+      "closed": "Hay una fuente para esto, pero no puedes guardar resultados en ella. Pide a quien gestione las fuentes que la permita para flujos de trabajo.",
+      "askForOne": "Classifyre guarda los resultados en una fuente de S3, PostgreSQL o Databricks, y aún no hay ninguna. Pide a quien gestione las fuentes que añada una.",
+      "addSource": "Añadir una fuente"
+    },
+    "uploads": {
+      "title": "Guardar archivos en",
+      "hint": "Dónde se guardan los archivos subidos.",
+      "source": "Fuente S3",
+      "choose": "Elegir una fuente S3",
+      "none": "Classifyre guarda los archivos en una fuente S3 tuya, y aún no hay ninguna. Añade una y vuelve: no se perderá nada de lo que hayas rellenado aquí.",
+      "closed": "Hay una fuente S3, pero no puedes guardar archivos en ella. Pide ayuda a quien gestione las fuentes.",
+      "askForOne": "Classifyre guarda los archivos en una fuente S3, y aún no hay ninguna. Pide a quien gestione las fuentes que añada una.",
+      "addSource": "Añadir una fuente S3"
+    },
+    "bucket": {
+      "label": "Bucket S3",
+      "untested": "Prueba el bucket una vez: escribe, lee y elimina un archivo pequeño.",
+      "ok": "El bucket existe · escritura, lectura y eliminación funcionan"
+    },
+    "database": {
+      "label": "Base de datos",
+      "untested": "Prueba la base de datos una vez: crea, rellena, lee y elimina una tabla pequeña.",
+      "ok": "La base de datos existe · crear, rellenar, leer y eliminar tablas funciona"
+    },
+    "catalog": {
+      "label": "Catálogo",
+      "untested": "Prueba el catálogo una vez: crea, rellena, lee y elimina una tabla pequeña.",
+      "ok": "El catálogo existe · crear, rellenar, leer y eliminar tablas funciona"
+    },
+    "files": "{{count}} archivos",
+    "filesMany": "{{count}}+ archivos",
+    "tablesIn": "Las tablas se guardan en",
+    "outsideTables": "Quien pueda leer este esquema fuera de Classifyre lee las filas sin enmascaramiento.",
+    "outsideFiles": "Quien pueda abrir este bucket fuera de Classifyre puede leer estos archivos.",
+    "ofSourceHintFiles": "Lo que Classifyre guarda en esta fuente, en la carpeta classifyre/. Los escaneos la omiten.",
+    "ofSourceHintTables": "Lo que Classifyre guarda en esta fuente, en el esquema classifyre_results. Los escaneos lo omiten.",
+    "unusedFiles": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo, o al subir archivos.",
+    "unusedTables": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo.",
+    "allowWorkflowsHint": "Quienes puedan consultar esta fuente podrán guardar resultados en todo aquello donde su inicio de sesión pueda escribir. Quienes gestionan fuentes siempre pueden hacerlo."
   }
 }

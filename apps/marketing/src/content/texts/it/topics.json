@@ -390,7 +390,7 @@
             "items": {
               "0": "100% open source, Apache-2.0, self-hosted su Docker, Kubernetes o OpenShift (anche nel tuo VPC Azure o in un data center on-premise): nessun rischio che un fornitore lo dismetta.",
               "1": "Sincronizzazione nativa dei gruppi Microsoft Entra ID / Active Directory, predicate pushdown su SQL Server, SQL live su Dynamics 365 e connessioni TLS personali per Power BI ed Excel, senza bisogno di Fabric.",
-              "2": "42 tipi di dati personali integrati (10 giurisdizioni), 5 modalità di mascheramento compatibili con i join, colonne Restricted bloccate del tutto, consenso a tempo degli owner, v2 in parallelo e certificazione che si verifica da sola, sia per Live SQL sia per le tabelle Gold dbt/Databricks.",
+              "2": "Applica 42 tipi di dati personali integrati (10 giurisdizioni), 5 modalità di mascheramento compatibili con i join, colonne Restricted bloccate del tutto, consenso a tempo degli owner, v2 in parallelo e certificazione che si verifica da sola, sia per le query live sia per le tabelle Gold dbt/Databricks.",
               "3": "Export e import Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 senza perdite e 13 strumenti MCP con token personale per Claude, ChatGPT, Copilot e Cursor."
             }
           },
@@ -529,7 +529,7 @@
         },
         "2": {
           "title": "100% open source, Apache-2.0, o licenza SaaS commerciale",
-          "body": "Ogni funzione di Classifyre è Apache-2.0 e senza costi per utente: SSO, ruoli, filtri di riga, mascheramento dinamico, gateway SQL/BI, data product Live SQL ed esterni (Bitol ODPS v1.1 e ODCS v3.2) e audit log. Immuta richiede un contratto enterprise commerciale.",
+          "body": "Ogni funzione di Classifyre è Apache-2.0 e senza costi per utente: SSO, ruoli, filtri di riga, mascheramento dinamico, gateway SQL/BI, data product Query live ed esterni (Bitol ODPS v1.1 e ODCS v3.2) e audit log. Immuta richiede un contratto enterprise commerciale.",
           "linkLabel": "Installazione self-hosted"
         },
         "3": {
@@ -726,7 +726,7 @@
             "items": {
               "0": "I tuoi dati sono sparsi tra database on-premise, lake Iceberg/Delta/Parquet, object storage e strumenti SaaS, non in un solo data warehouse cloud.",
               "1": "Ti serve un software 100% open source (Apache-2.0), senza costi per utente, o una sovranità dei dati rigorosa su Kubernetes/OpenShift o server air-gapped.",
-              "2": "Vuoi in un’unica piattaforma self-hosted ricerca dei dati sensibili, rilevatori personalizzati per il business, mascheramento a più livelli, accesso personale da Power BI/Excel/ODBC e data product governati (Live SQL + dbt/Databricks)."
+              "2": "Vuoi in un’unica piattaforma self-hosted ricerca dei dati sensibili, rilevatori personalizzati per il business, mascheramento a più livelli, accesso personale da Power BI/Excel/ODBC e data product governati (Query live + dbt/Databricks)."
             }
           }
         },
@@ -861,7 +861,7 @@
         "paragraphs": {
           "0": "Unity Catalog è davvero eccellente quando l’intera piattaforma dati gira su Databricks. Governa in modo nativo tabelle Delta, notebook Spark e Python, modelli MLflow, volumi e SQL warehouse, senza latenza aggiuntiva, con un lineage automatico ricco e Delta Sharing integrato direttamente nel workspace cloud.",
           "1": "I problemi nascono quando i dati di un’organizzazione non stanno solo in Databricks, cioè per quasi tutte le aziende e gli enti pubblici in Europa e Nord America. Database operativi PostgreSQL, MySQL, Oracle e SQL Server, tabelle Iceberg su S3 o MinIO on-premise, condivisioni di rete dei reparti, wiki Confluence e utenti Excel/Power BI sono tutti fuori dal motore di calcolo di Databricks.",
-          "2": "Classifyre risolve questo problema più ampio senza chiederti di migrare tutto in un unico cloud commerciale. Si collega a database, bucket, cataloghi Iceberg e tabelle Delta di Databricks lì dove si trovano, classifica in automatico i dati sensibili e quelli specifici del tuo business, applica filtri di riga e maschere di colonna per gruppo in SQL su più sorgenti e negli strumenti di BI, e permette ai team di proporre e pubblicare data product versionati (Live SQL o tabelle Gold dbt/Databricks). Il tutto sulla tua infrastruttura Docker, Kubernetes o OpenShift."
+          "2": "Classifyre risolve questo problema più ampio senza chiederti di migrare tutto in un unico cloud commerciale. Si collega a database, bucket, cataloghi Iceberg e tabelle Delta di Databricks lì dove si trovano, classifica in automatico i dati sensibili e quelli specifici del tuo business, applica filtri di riga e maschere di colonna per gruppo in SQL su più sorgenti e negli strumenti di BI, e permette ai team di proporre e pubblicare data product versionati (Query live o tabelle Gold dbt/Databricks). Il tutto sulla tua infrastruttura Docker, Kubernetes o OpenShift."
         }
       },
       "comparison": {
@@ -908,7 +908,7 @@
               },
               "2": {
                 "step": "03 · SQL, BI e condivisioni governate",
-                "detail": "Connessioni personali Power BI, Excel, ODBC e SQL, più data product governati, Live SQL ed esterni (ODPS v1.1)"
+                "detail": "Connessioni personali Power BI, Excel, ODBC e SQL, più data product governati, Query live ed esterni (ODPS v1.1)"
               }
             },
             "takeaway": "Ideale se il tuo patrimonio dati va oltre Databricks, se ti serve sovranità on-premise / OpenShift / Kubernetes o una governance interamente open source."
@@ -1870,7 +1870,7 @@
             "heading": "Dove Classifyre eccelle",
             "items": {
               "0": "Open source 100% Apache-2.0, senza funzioni riservate a un’edizione Enterprise: interfaccia completa, sincronizzazione della directory, rilevamento automatico di dati personali e secret, mascheramento, filtri di riga, data product (ODPS v1.1 + ODCS v3.2) e chart Helm per Kubernetes/OpenShift.",
-              "1": "I data product eseguono SQL live su un massimo di 8 sorgenti (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM), oppure si collegano a tabelle dbt/Databricks create altrove, ed ereditano le maschere delle sorgenti come livello minimo che nessuno può allentare.",
+              "1": "I data product eseguono query live su un massimo di 8 sorgenti (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM), oppure si collegano a tabelle dbt/Databricks create altrove, ed ereditano le maschere delle sorgenti come livello minimo che nessuno può allentare.",
               "2": "Connessioni TLS compatibili con PostgreSQL, personali, con scadenza e revocabili, per Power BI, Excel, Tableau, DBeaver e ODBC, più agenti AI via MCP che non leggono mai più dell’utente che ha eseguito l’accesso.",
               "3": "Ogni lettura di tabella via SQL è registrata con utente, connessione o strumento e data product; gli owner delle tabelle coinvolte danno un consenso a tempo e possono bloccare un data product con un clic."
             }
@@ -2002,7 +2002,7 @@
         },
         "6": {
           "q": "Classifyre copia le nostre tabelle quando creiamo un data product?",
-          "a": "No. I data product in SQL live vengono eseguiti direttamente sulle tue tabelle ogni volta che qualcuno li interroga con una query, e quelli esterni si collegano a tabelle già materializzate da dbt, Databricks o Spark: nulla viene copiato in un altro data warehouse. Classifyre salva però sulla tua infrastruttura i rilevamenti delle scansioni (che possono contenere i valori trovati) e i risultati delle query (che scadono dopo 24 ore)."
+          "a": "No. I data product Query live vengono eseguiti direttamente sulle tue tabelle ogni volta che qualcuno li interroga con una query, e quelli esterni si collegano a tabelle già materializzate da dbt, Databricks o Spark: nulla viene copiato in un altro data warehouse. Classifyre salva però sulla tua infrastruttura i rilevamenti delle scansioni (che possono contenere i valori trovati) e i risultati delle query (che scadono dopo 24 ore)."
         },
         "7": {
           "q": "Un amministratore del tenant o chi pubblica un data product può togliere una maschera?",

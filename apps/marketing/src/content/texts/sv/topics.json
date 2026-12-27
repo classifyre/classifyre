@@ -390,7 +390,7 @@
             "items": {
               "0": "100 % öppen källkod under Apache-2.0 på egna servrar med Docker, Kubernetes eller OpenShift (även i din egen Azure VPC eller ditt datacenter). Ingen leverantör kan lägga ner det.",
               "1": "Inbyggd synk av grupper från Microsoft Entra ID / Active Directory, pushdown av villkor till SQL Server, Live SQL mot Dynamics 365 och personliga TLS-anslutningar för Power BI och Excel. Fabric behövs inte.",
-              "2": "Hittar 42 inbyggda typer av personuppgifter (10 jurisdiktioner) och tillämpar 5 maskeringssätt som fungerar med joins, helt spärrade Restricted-kolumner, tidsbegränsat samtycke från ägaren, v2 parallellt med v1 och en certifiering som bevakar sig själv, både för Live SQL och Gold-tabeller i dbt/Databricks.",
+              "2": "Hittar 42 inbyggda typer av personuppgifter (10 jurisdiktioner) och tillämpar 5 maskeringssätt som fungerar med joins, helt spärrade Restricted-kolumner, tidsbegränsat samtycke från ägaren, v2 parallellt med v1 och en certifiering som bevakar sig själv, både för live-frågor och Gold-tabeller i dbt/Databricks.",
               "3": "Export och import enligt Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 utan förluster, och 13 MCP-verktyg med personlig token för Claude, ChatGPT, Copilot och Cursor."
             }
           },
@@ -529,7 +529,7 @@
         },
         "2": {
           "title": "100 % öppen källkod under Apache-2.0, eller kommersiell SaaS-licens",
-          "body": "Varje funktion i Classifyre är Apache-2.0 utan avgift per användare: SSO, roller, radfilter, dynamisk maskering, gateway för SQL och BI, dataprodukter från Live SQL och externa källor (Bitol ODPS v1.1 och ODCS v3.2) och granskningslogg. Immuta kräver ett kommersiellt företagsavtal.",
+          "body": "Varje funktion i Classifyre är Apache-2.0 utan avgift per användare: SSO, roller, radfilter, dynamisk maskering, gateway för SQL och BI, dataprodukter med live-fråga och externa källor (Bitol ODPS v1.1 och ODCS v3.2) och granskningslogg. Immuta kräver ett kommersiellt företagsavtal.",
           "linkLabel": "Installation på egna servrar"
         },
         "3": {
@@ -726,7 +726,7 @@
             "items": {
               "0": "Dina data finns i databaser on-premise, datasjöar med Iceberg/Delta/Parquet, objektlagring och SaaS-verktyg i stället för i ett enda datalager i molnet.",
               "1": "Du behöver programvara med 100 % öppen källkod (Apache-2.0), utan avgift per användare, eller strikt datasuveränitet på Kubernetes/OpenShift eller servrar i isolerade nät.",
-              "2": "Du vill ha upptäckt, egna detektorer för verksamheten, maskering i flera nivåer, personlig åtkomst via Power BI/Excel/ODBC och styrda dataprodukter (Live SQL + dbt/Databricks) i en plattform på egna servrar."
+              "2": "Du vill ha upptäckt, egna detektorer för verksamheten, maskering i flera nivåer, personlig åtkomst via Power BI/Excel/ODBC och styrda dataprodukter (live-fråga + dbt/Databricks) i en plattform på egna servrar."
             }
           }
         },
@@ -861,7 +861,7 @@
         "paragraphs": {
           "0": "Unity Catalog är verkligen utmärkt när hela din dataplattform körs på Databricks. Det styr Delta-tabeller, notebooks i Spark och Python, MLflow-modeller, volymer och SQL-warehouses direkt i plattformen, utan extra fördröjning, med rik automatisk lineage och med Delta Sharing inbyggt i molnmiljön.",
           "1": "Det skaver när organisationens data inte bara finns i Databricks, och så är det för nästan alla företag och offentliga organisationer i Europa och Nordamerika. Operativa databaser i PostgreSQL, MySQL, Oracle och SQL Server, Iceberg-tabeller på S3 eller i MinIO on-premise, avdelningarnas filservrar, wikier i Confluence och användare av Excel och Power BI finns alla utanför Databricks.",
-          "2": "Classifyre löser det större problemet utan att du måste flytta allt till ett enda kommersiellt moln. Det ansluter till dina befintliga databaser, buckets, Iceberg-kataloger och Delta-tabeller i Databricks på plats, klassar känsliga och verksamhetsspecifika data automatiskt och tillämpar radfilter och kolumnmaskering per grupp i SQL över flera källor och i BI-verktyg. Team kan föreslå och publicera versionerade dataprodukter (Live SQL eller Gold-tabeller i dbt/Databricks). Allt körs i din egen infrastruktur med Docker, Kubernetes eller OpenShift."
+          "2": "Classifyre löser det större problemet utan att du måste flytta allt till ett enda kommersiellt moln. Det ansluter till dina befintliga databaser, buckets, Iceberg-kataloger och Delta-tabeller i Databricks på plats, klassar känsliga och verksamhetsspecifika data automatiskt och tillämpar radfilter och kolumnmaskering per grupp i SQL över flera källor och i BI-verktyg. Team kan föreslå och publicera versionerade dataprodukter (live-fråga eller Gold-tabeller i dbt/Databricks). Allt körs i din egen infrastruktur med Docker, Kubernetes eller OpenShift."
         }
       },
       "comparison": {
@@ -908,7 +908,7 @@
               },
               "2": {
                 "step": "03 · Styrd SQL, BI och delning",
-                "detail": "Personliga anslutningar för Power BI, Excel, ODBC och SQL plus styrda dataprodukter, Live SQL och externa (ODPS v1.1)"
+                "detail": "Personliga anslutningar för Power BI, Excel, ODBC och SQL plus styrda dataprodukter, live-fråga och externa (ODPS v1.1)"
               }
             },
             "takeaway": "Bäst när miljön omfattar mer än Databricks, när du behöver suveränitet on-premise eller på OpenShift / Kubernetes eller när all governance ska vara öppen källkod."
@@ -1870,7 +1870,7 @@
             "heading": "Där Classifyre är starkt",
             "items": {
               "0": "100 % öppen källkod under Apache-2.0 utan betalvägg för Enterprise: hela gränssnittet, synk mot katalogtjänsten, automatisk upptäckt av personuppgifter och hemligheter, maskering, radfilter, dataprodukter (ODPS v1.1 + ODCS v3.2) och Helm-chart för Kubernetes/OpenShift.",
-              "1": "Dataprodukter kör Live SQL över upp till 8 källor (Delta, Iceberg, Parquet, Delta i Databricks, PostgreSQL, MySQL, SQL Server, CRM-system) eller kopplar in tabeller som byggs i dbt/Databricks. Källans maskering ärvs som en strikt lägstanivå som inte går att kringgå.",
+              "1": "Dataprodukter kör live-frågor över upp till 8 källor (Delta, Iceberg, Parquet, Delta i Databricks, PostgreSQL, MySQL, SQL Server, CRM-system) eller kopplar in tabeller som byggs i dbt/Databricks. Källans maskering ärvs som en strikt lägstanivå som inte går att kringgå.",
               "2": "Personliga, tidsbegränsade och återkalleliga PostgreSQL-kompatibla TLS-anslutningar för Power BI, Excel, Tableau, DBeaver och ODBC, plus AI-agenter via MCP som aldrig läser mer än sin inloggade användare.",
               "3": "Varje tabell som läses med SQL loggas med användare, anslutning/verktyg och dataprodukt. De underliggande tabellernas ägare ger tidsbegränsat samtycke och kan spärra en dataprodukt med ett klick."
             }
@@ -2002,7 +2002,7 @@
         },
         "6": {
           "q": "Kopierar Classifyre våra tabeller när vi skapar en dataprodukt?",
-          "a": "Nej. Dataprodukter med Live SQL körs på plats mot de underliggande tabellerna när någon ställer en fråga. Externa dataprodukter kopplar in tabeller som redan byggs i dbt, Databricks eller Spark. Inget dupliceras till ett annat datalager. Däremot lagrar Classifyre träffar från skanningar (som kan innehålla de hittade värdena) och frågeresultat (som försvinner efter 24 timmar) i din egen infrastruktur."
+          "a": "Nej. Dataprodukter med live-fråga körs på plats mot de underliggande tabellerna när någon ställer en fråga. Externa dataprodukter kopplar in tabeller som redan byggs i dbt, Databricks eller Spark. Inget dupliceras till ett annat datalager. Däremot lagrar Classifyre träffar från skanningar (som kan innehålla de hittade värdena) och frågeresultat (som försvinner efter 24 timmar) i din egen infrastruktur."
         },
         "7": {
           "q": "Kan en tenantadmin eller den som publicerar ta bort en maskering på en dataprodukt?",

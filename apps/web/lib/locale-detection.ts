@@ -95,7 +95,11 @@ export function localeHtmlLang(locale: Locale): string {
 
 /** The tag `Intl` formats dates and numbers with (`"de-DE"`). */
 export function languageIntlTag(language: ResolvedLanguage): string {
-  return LOCALE_OPEN_GRAPH[LANGUAGE_LOCALE[language]].replace("_", "-");
+  const locale = LANGUAGE_LOCALE[language] ?? DEFAULT_LOCALE;
+  return (LOCALE_OPEN_GRAPH[locale] ?? LOCALE_OPEN_GRAPH[DEFAULT_LOCALE]).replace(
+    "_",
+    "-",
+  );
 }
 
 export function localeOpenGraph(locale: Locale): string {

@@ -89,7 +89,7 @@ const openSourceFacts: readonly {
     label: "Núcleo completo",
     value: "Todas las funciones incluidas",
     detail:
-      "SSO, roles, filtros de filas, enmascaramiento dinámico, gateway SQL y de BI, productos de datos con SQL en vivo y externos, Bitol ODPS v1.1 y ODCS v3.2, servidor MCP, registro de auditoría, imagen de Docker y chart de Helm para Kubernetes y OpenShift.",
+      "SSO, roles, filtros de filas, enmascaramiento dinámico, gateway SQL y de BI, productos de datos de consulta en vivo y externos, Bitol ODPS v1.1 y ODCS v3.2, servidor MCP, registro de auditoría, imagen de Docker y chart de Helm para Kubernetes y OpenShift.",
   },
   {
     label: "Transparencia técnica",

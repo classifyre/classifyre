@@ -19,8 +19,9 @@ export function prePaintRedirectScript(): string {
   const slugs = Object.fromEntries(
     others.map((locale) => [locale, slugsFor(locale)]),
   );
+  const slugsJson = JSON.stringify(slugs).replace(/</g, "\\u003c");
   return `(function(){try{
-var all=${JSON.stringify(LOCALES)},slugs=${JSON.stringify(slugs)};
+var all=${JSON.stringify(LOCALES)},slugs=${slugsJson};
 var path=location.pathname;
 if(all.indexOf(path.split('/')[1])>0)return;
 var cookie=document.cookie.match(/(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)/);

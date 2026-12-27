@@ -55,7 +55,7 @@
     "title": "Dos formas de crear. Un solo catálogo gobernado.",
     "lede": "Combina SQL en vivo entre fuentes y tablas materializadas por pipelines externos, con el mismo mínimo de enmascaramiento, el mismo visto bueno de los propietarios, los mismos controles de certificación y la misma dirección products.<slug>.<port>.",
     "liveSql": {
-      "badge": "CREADO EN CLASSIFYRE · SQL EN VIVO",
+      "badge": "CREADO EN CLASSIFYRE · CONSULTA EN VIVO",
       "title": "SQL entre fuentes y lienzo visual, sin mover datos",
       "summary": "Une en vivo hasta 8 bases de datos, lakehouses y CRM con DuckDB, sin copiar datos. Ideal para análisis entre dominios, prototipos rápidos y vistas de negocio cuidadas.",
       "bullets": {
@@ -78,7 +78,7 @@
     },
     "picture": {
       "sources": "Tus fuentes escaneadas",
-      "liveCore": "SQL en vivo",
+      "liveCore": "Consulta en vivo",
       "liveCoreSub": "Une las fuentes en cada lectura, sin copias",
       "guardCore": "Classifyre",
       "guardCoreSub": "Protege cada lectura de tu tabla",
@@ -90,10 +90,10 @@
       "readerAgents": "Agentes de IA (MCP)",
       "pipeline": "Tu pipeline",
       "pipelineTable": "Tu tabla Gold",
-      "liveDescription": "Tus bases de datos, lakehouses y CRM escaneados se unen con SQL en vivo en cada lectura, sin copiar datos. Las máscaras, las reglas de filas y el registro de lecturas actúan antes de que nada llegue al editor SQL, DBeaver, psql, Power BI, Excel, Tableau o los agentes de IA.",
+      "liveDescription": "Tus bases de datos, lakehouses y CRM escaneados se unen mediante una consulta en vivo en cada lectura, sin copiar datos. El enmascaramiento, las reglas de filas y el registro de lecturas actúan antes de que nada llegue al editor SQL, DBeaver, psql, Power BI, Excel, Tableau o los agentes de IA.",
       "externalDescription": "Tu pipeline, ya sea dbt, Databricks, Spark o Airflow, sigue creando su tabla Gold. Classifyre protege cada lectura de esa tabla con las mismas máscaras, reglas de filas y registro de lecturas, para las mismas herramientas."
     },
-    "demoCaption": "Cambia entre SQL en vivo (lienzo visual para los joins) y Creado fuera (tabla Gold de dbt o Databricks). Ambos aplican mínimos de enmascaramiento estrictos, bloquean los campos restringidos, recogen el visto bueno del propietario y publican en products.<slug>.<port>."
+    "demoCaption": "Cambia entre Consulta en vivo (lienzo visual para los joins) y Creado fuera (tabla Gold de dbt o Databricks). Ambos aplican mínimos de enmascaramiento estrictos, bloquean los campos restringidos, recogen el visto bueno del propietario y publican en products.<slug>.<port>."
   },
   "guarantees": {
     "marker": "Las 5 garantías en producción",
@@ -176,7 +176,7 @@
       },
       "1": {
         "title": "Crear y dar el visto bueno",
-        "body": "Un equipo de datos se hace cargo, conecta SQL en vivo o una tabla de dbt o Databricks y obtiene el visto bueno del propietario por tiempo limitado (o la aprobación automática si el uso es seguro y con máscaras)."
+        "body": "Un equipo de datos se hace cargo, conecta una consulta en vivo o una tabla de dbt o Databricks y obtiene el visto bueno del propietario por tiempo limitado (o la aprobación automática si el uso es seguro y con enmascaramiento)."
       },
       "2": {
         "title": "Certificar y publicar",
@@ -187,8 +187,8 @@
         "body": "Los analistas conectan Power BI, Excel, Tableau o psql; los asistentes de IA lo encuentran y lo consultan a través de un único servidor MCP gobernado."
       }
     },
-    "imageAlt": "Catálogo de productos de datos de Classifyre con productos certificados en SQL en vivo, tablas de dbt creadas fuera, borradores propuestos y avisos de retirada de productos obsoletos",
-    "caption": "El catálogo de productos de datos reúne en una sola vista los borradores propuestos, los productos certificados en SQL en vivo, los data marts de dbt creados fuera y los avisos de retirada."
+    "imageAlt": "Catálogo de productos de datos de Classifyre con productos certificados de consulta en vivo, tablas de dbt creadas fuera, borradores propuestos y avisos de retirada de productos obsoletos",
+    "caption": "El catálogo de productos de datos reúne en una sola vista los borradores propuestos, los productos certificados de consulta en vivo, los data marts de dbt creados fuera y los avisos de retirada."
   },
   "standards": {
     "marker": "Estándares abiertos, sin ataduras",
@@ -255,7 +255,7 @@
             "label": "ODPS 1.1 + ODCS 3.2"
           },
           "2": {
-            "label": "SQL en vivo + externo"
+            "label": "Consulta en vivo + externo"
           },
           "3": {
             "label": "5 saltos + control cada hora"
@@ -382,7 +382,7 @@
     "items": {
       "0": {
         "title": "BI interactivo, informes e IA; no ETL por lotes de varios terabytes",
-        "body": "Los productos de datos en SQL en vivo se ejecutan en procesos DuckDB sin estado, para consultas interactivas de BI, SQL e IA. Deja el ETL por lotes de varios terabytes en dbt, Databricks o Spark y gobierna el resultado Gold materializado como producto de datos externo."
+        "body": "Los productos de datos de consulta en vivo se ejecutan en procesos DuckDB sin estado, para consultas interactivas de BI, SQL e IA. Deja el ETL por lotes de varios terabytes en dbt, Databricks o Spark y gobierna el resultado Gold materializado como producto de datos externo."
       },
       "1": {
         "title": "El bloqueo fail-closed rige las lecturas que pasan por Classifyre",
@@ -408,7 +408,7 @@
       },
       "1": {
         "q": "¿Tenemos que abandonar dbt, Databricks, Spark o Airflow?",
-        "a": "No. Sigue haciendo las transformaciones pesadas en dbt, Databricks, Spark o Airflow. Vincula cualquier tabla Gold escaneada como producto de datos externo («Creado fuera») con una selección explícita de columnas: Classifyre sigue hasta 5 saltos de linaje a nivel de columna hasta las fuentes de origen, hereda automáticamente las máscaras y los bloqueos de los campos restringidos, comprueba cada hora si el esquema ha cambiado y sirve la tabla desde el mismo catálogo que los productos en SQL en vivo."
+        "a": "No. Sigue haciendo las transformaciones pesadas en dbt, Databricks, Spark o Airflow. Vincula cualquier tabla Gold escaneada como producto de datos externo («Creado fuera») con una selección explícita de columnas: Classifyre sigue hasta 5 saltos de linaje a nivel de columna hasta las fuentes de origen, hereda automáticamente el enmascaramiento y los bloqueos de los campos restringidos, comprueba cada hora si el esquema ha cambiado y sirve la tabla desde el mismo catálogo que los productos de consulta en vivo."
       },
       "2": {
         "q": "¿Cómo hace cumplir Classifyre Bitol ODPS v1.1 y ODCS v3.2 en tiempo de ejecución?",
@@ -432,7 +432,7 @@
       },
       "7": {
         "q": "¿Hay funciones de pago para empresas o todas las funciones de productos de datos son de código abierto?",
-        "a": "Todas las funciones de productos de datos son 100 % código abierto con licencia Apache-2.0 y sin cuotas por usuario: el lienzo visual para SQL en vivo, el chat de IA en el lienzo, los productos de datos externos (dbt/Databricks/Spark), el enmascaramiento con mínimo estricto, el bloqueo de columnas restringidas, el consentimiento de los propietarios, los agentes que aprueban por excepción, el versionado seguro, la exportación e importación de Bitol ODPS v1.1 y ODCS v3.2, el gateway de SQL y BI, el servidor MCP y el chart de Helm para Kubernetes y OpenShift."
+        "a": "Todas las funciones de productos de datos son 100 % código abierto con licencia Apache-2.0 y sin cuotas por usuario: el lienzo visual para consulta en vivo, el chat de IA en el lienzo, los productos de datos externos (dbt/Databricks/Spark), el enmascaramiento con mínimo estricto, el bloqueo de columnas restringidas, el consentimiento de los propietarios, los agentes que aprueban por excepción, el versionado seguro, la exportación e importación de Bitol ODPS v1.1 y ODCS v3.2, el gateway de SQL y BI, el servidor MCP y el chart de Helm para Kubernetes y OpenShift."
       }
     }
   },

@@ -31,19 +31,22 @@ export function loadTranslations(
 ): Promise<Translations> {
   const running = loading.get(language);
   if (running) return running;
-  const promise =
+  const loader =
     language === "ENGLISH"
-      ? Promise.resolve(enTranslations)
-      : LOADERS[language]()
-          .then((file) => {
-            loaded.set(language, file.default);
-            return file.default;
-          })
-          .catch((error: unknown) => {
-            console.error(`Could not load the ${language} texts`, error);
-            loading.delete(language);
-            return enTranslations;
-          });
+      ? undefined
+      : (LOADERS as Partial<typeof LOADERS>)[language];
+  const promise = !loader
+    ? Promise.resolve(enTranslations)
+    : loader()
+        .then((file) => {
+          loaded.set(language, file.default);
+          return file.default;
+        })
+        .catch((error: unknown) => {
+          console.error(`Could not load the ${language} texts`, error);
+          loading.delete(language);
+          return enTranslations;
+        });
   loading.set(language, promise);
   return promise;
 }
@@ -54,7 +57,10 @@ export function loadTranslations(
  * the browser that HTML stays on screen meanwhile.
  */
 export function useTranslations(language: ResolvedLanguage): Translations {
-  return loaded.get(language) ?? use(loadTranslations(language));
+  const cached = loaded.get(language);
+  if (cached) return cached;
+  if (!(language in LOADERS)) return enTranslations;
+  return use(loadTranslations(language));
 }
 
 /** The texts if they are here already, else English. */

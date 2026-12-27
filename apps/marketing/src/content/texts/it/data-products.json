@@ -55,7 +55,7 @@
     "title": "Due modi per crearli. Un solo catalogo governato.",
     "lede": "SQL live su più sorgenti e tabelle materializzate da pipeline esterne convivono fianco a fianco, con lo stesso livello minimo di mascheramento, la stessa approvazione degli owner, gli stessi controlli di certificazione e lo stesso indirizzo products.<slug>.<port>.",
     "liveSql": {
-      "badge": "CREATO IN CLASSIFYRE · LIVE SQL",
+      "badge": "CREATO IN CLASSIFYRE · QUERY LIVE",
       "title": "SQL su più sorgenti e canvas visuale, senza spostare dati",
       "summary": "Unisci live in DuckDB fino a 8 database, lakehouse e CRM senza copiare dati. Ideale per analisi trasversali tra domini, prototipi rapidi e viste curate per il business.",
       "bullets": {
@@ -78,7 +78,7 @@
     },
     "picture": {
       "sources": "Le tue sorgenti scansionate",
-      "liveCore": "Live SQL",
+      "liveCore": "Query live",
       "liveCoreSub": "Unisce le sorgenti a ogni lettura, nessuna copia",
       "guardCore": "Classifyre",
       "guardCoreSub": "Protegge ogni lettura della tua tabella",
@@ -90,10 +90,10 @@
       "readerAgents": "Agenti AI (MCP)",
       "pipeline": "La tua pipeline",
       "pipelineTable": "La tua tabella Gold",
-      "liveDescription": "I tuoi database, lakehouse e CRM scansionati vengono uniti in SQL live a ogni lettura, senza copiare dati. Maschere, regole di riga e log delle letture si applicano prima che qualcosa arrivi al workbench SQL, a DBeaver, psql, Power BI, Excel, Tableau o agli agenti AI.",
+      "liveDescription": "I tuoi database, lakehouse e CRM scansionati vengono uniti da una query live a ogni lettura, senza copiare dati. Maschere, regole di riga e log delle letture si applicano prima che qualcosa arrivi al workbench SQL, a DBeaver, psql, Power BI, Excel, Tableau o agli agenti AI.",
       "externalDescription": "La tua pipeline, per esempio dbt, Databricks, Spark o Airflow, continua a creare la sua tabella Gold. Classifyre protegge ogni lettura di quella tabella con le stesse maschere, le stesse regole di riga e lo stesso log, per gli stessi strumenti."
     },
-    "demoCaption": "Passa da Live SQL (canvas visuale per i join) a «Creato altrove» (tabella Gold dbt / Databricks). In entrambi i casi il livello minimo di mascheramento è vincolante, i campi Restricted sono bloccati, serve l’approvazione degli owner e si pubblica sotto products.<slug>.<port>."
+    "demoCaption": "Passa da Query live (canvas visuale per i join) a «Creato altrove» (tabella Gold dbt / Databricks). In entrambi i casi il livello minimo di mascheramento è vincolante, i campi Restricted sono bloccati, serve l’approvazione degli owner e si pubblica sotto products.<slug>.<port>."
   },
   "guarantees": {
     "marker": "Le 5 garanzie in produzione",
@@ -176,7 +176,7 @@
       },
       "1": {
         "title": "Crea e ottieni il consenso",
-        "body": "Un team dati lo prende in carico, collega Live SQL o una tabella dbt/Databricks e ottiene l’approvazione a tempo degli owner (automatica per gli usi mascherati sicuri)."
+        "body": "Un team dati lo prende in carico, collega una query live o una tabella dbt/Databricks e ottiene l’approvazione a tempo degli owner (automatica per gli usi mascherati sicuri)."
       },
       "2": {
         "title": "Certifica e pubblica",
@@ -187,8 +187,8 @@
         "body": "Gli analisti collegano Power BI, Excel, Tableau o psql; gli assistenti AI lo trovano e lanciano query da un unico server MCP governato."
       }
     },
-    "imageAlt": "Catalogo dei data product di Classifyre con prodotti Live SQL certificati, tabelle dbt create altrove, bozze proposte e avvisi di dismissione sui prodotti obsoleti",
-    "caption": "Il catalogo dei data product riunisce in un’unica vista bozze proposte, prodotti Live SQL certificati, data mart dbt creati altrove e avvisi di dismissione."
+    "imageAlt": "Catalogo dei data product di Classifyre con prodotti Query live certificati, tabelle dbt create altrove, bozze proposte e avvisi di dismissione sui prodotti obsoleti",
+    "caption": "Il catalogo dei data product riunisce in un’unica vista bozze proposte, prodotti Query live certificati, data mart dbt creati altrove e avvisi di dismissione."
   },
   "standards": {
     "marker": "Standard aperti e nessun lock-in",
@@ -255,7 +255,7 @@
             "label": "ODPS 1.1 + ODCS 3.2"
           },
           "2": {
-            "label": "Live SQL + esterne"
+            "label": "Query live + esterni"
           },
           "3": {
             "label": "5 passaggi + controllo orario"
@@ -382,7 +382,7 @@
     "items": {
       "0": {
         "title": "BI interattiva, reporting e AI, non ETL batch da molti terabyte",
-        "body": "I data product Live SQL girano in worker DuckDB stateless, per query interattive da BI, SQL e AI. Lascia l’ETL batch pesante, da molti terabyte, in dbt, Databricks o Spark, poi governa la tabella Gold materializzata come data product esterno."
+        "body": "I data product Query live vengono eseguiti in worker DuckDB stateless, per query interattive da BI, SQL e AI. Lascia l’ETL batch pesante, da molti terabyte, in dbt, Databricks o Spark, poi governa la tabella Gold materializzata come data product esterno."
       },
       "1": {
         "title": "Il blocco vale per le letture che passano da Classifyre",
@@ -408,7 +408,7 @@
       },
       "1": {
         "q": "Dobbiamo abbandonare dbt, Databricks, Spark o Airflow?",
-        "a": "No. Continua a eseguire le trasformazioni pesanti in dbt, Databricks, Spark o Airflow. Collega qualsiasi tabella Gold scansionata come data product esterno («Creato altrove») scegliendo le colonne una per una: Classifyre ricostruisce il lineage a livello di colonna fino a 5 passaggi, risalendo alle sorgenti a monte, eredita in automatico maschere e blocchi Restricted, controlla ogni ora se lo schema è cambiato e serve la tabella dallo stesso catalogo dei prodotti Live SQL."
+        "a": "No. Continua a eseguire le trasformazioni pesanti in dbt, Databricks, Spark o Airflow. Collega qualsiasi tabella Gold scansionata come data product esterno («Creato altrove») scegliendo le colonne una per una: Classifyre ricostruisce il lineage a livello di colonna fino a 5 passaggi, risalendo alle sorgenti a monte, eredita in automatico maschere e blocchi Restricted, controlla ogni ora se lo schema è cambiato e serve la tabella dallo stesso catalogo dei prodotti Query live."
       },
       "2": {
         "q": "In che modo Classifyre applica Bitol ODPS v1.1 e ODCS v3.2 a runtime?",
@@ -432,7 +432,7 @@
       },
       "7": {
         "q": "C’è un’edizione Enterprise a pagamento o tutte le funzioni per i data product sono open source?",
-        "a": "Tutte le funzioni per i data product sono open source, 100% Apache-2.0 e senza costi per utente: canvas visuale Live SQL, chat AI nel canvas, data product esterni (dbt/Databricks/Spark), livello minimo di mascheramento vincolante, blocco delle colonne Restricted, consenso degli owner, agenti che approvano per eccezioni, versioni senza rischi, export e import Bitol ODPS v1.1 e ODCS v3.2, gateway SQL/BI, server MCP e chart Helm per Kubernetes/OpenShift."
+        "a": "Tutte le funzioni per i data product sono open source, 100% Apache-2.0 e senza costi per utente: canvas visuale Query live, chat AI nel canvas, data product esterni (dbt/Databricks/Spark), livello minimo di mascheramento vincolante, blocco delle colonne Restricted, consenso degli owner, agenti che approvano per eccezioni, versioni senza rischi, export e import Bitol ODPS v1.1 e ODCS v3.2, gateway SQL/BI, server MCP e chart Helm per Kubernetes/OpenShift."
       }
     }
   },

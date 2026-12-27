@@ -89,7 +89,7 @@ const openSourceFacts: readonly {
     label: "Pełny zakres",
     value: "Wszystkie funkcje w komplecie",
     detail:
-      "SSO, role, filtry wierszy, dynamiczne maskowanie, brama SQL/BI, produkty danych z Live SQL i zewnętrzne, Bitol ODPS v1.1 i ODCS v3.2, serwer MCP, log audytowy, obraz Dockera i chart Helm dla Kubernetes i OpenShift.",
+      "SSO, role, filtry wierszy, dynamiczne maskowanie, brama SQL/BI, produkty danych z zapytaniem na żywo i zewnętrzne, Bitol ODPS v1.1 i ODCS v3.2, serwer MCP, log audytowy, obraz Dockera i chart Helm dla Kubernetes i OpenShift.",
   },
   {
     label: "Przejrzysty rozwój",

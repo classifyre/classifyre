@@ -121,6 +121,13 @@
       "output": "{{name}}: {{rows}} rader – {{columns}}",
       "failed": "Testkörningen misslyckades: {{note}}",
       "skipped": "Inte testad. {{note}}"
+    },
+    "workflowTable": {
+      "empty": "Säg vilken tabell du behöver. Jag hittar tabeller du får använda, kopplar ihop dem och anger kolumnerna.",
+      "link": "Koppla ihop dessa tabeller",
+      "more": "Hitta fler tabeller som passar",
+      "promise": "Fastställ kolumnerna och deras typer",
+      "aboutTable": "Vad finns i tabellen {{table}}, och hur kan den hjälpa det här arbetsflödet?"
     }
   },
   "workspaces": {
@@ -1209,8 +1216,7 @@
       "uploading": "laddar upp {{percent}} %",
       "uploadFailed": "Uppladdningen misslyckades",
       "deleteFailed": "Det gick inte att ta bort filen",
-      "disabledNoS3": "Filuppladdning är avstängd eftersom ingen S3-kompatibel objektlagring är konfigurerad. Konfigurera objectStorage i din driftsättning för att slå på uppladdning.",
-      "disabledLocalUnwritable": "Filuppladdning är avstängd eftersom det inte går att skriva till uppladdningskatalogen. Kontrollera behörigheterna för containerns volym eller konfigurera S3-kompatibel objektlagring."
+      "needsStorage": "Välj lagring ovan först, sedan går det att lägga till filer."
     },
     "running": "Körs",
     "searchPlaceholder": "Sök källor…",
@@ -1481,10 +1487,18 @@
       "noWorkflows": "Inga än. Välj den här källan under ”Körs på” i ett arbetsflöde.",
       "accessTitle": "Vem som får köra arbetsflöden på den",
       "accessHint": "Koden i arbetsflödena kan läsa källans inloggningsuppgifter och allt som dess konto får läsa i Spark. Använd ett tjänstkonto som bara får köra beräkningar.",
-      "workflowsHint": "Tabellerna de bygger finns under Tillgångar. Detektorer väljs för varje arbetsflöde.",
+      "workflowsHint": "Spark beräknar bara. Tabellerna som byggs sparas, skannas och visas där varje arbetsflöde sparar sina resultat.",
       "detectors": "Detektorer och skanningar",
       "openWorkflow": "Öppna arbetsflödet",
-      "runsOn": "Körs på {{name}}"
+      "runsOn": "Körs på {{name}}",
+      "add": "Konfigurera en Spark-motor",
+      "addTitle": "Konfigurera en Spark-motor",
+      "addHint": "En Spark Connect-server eller ett Databricks-kluster som utför arbetet åt arbetsflöden. Den sparas när du testar den, och andra arbetsflöden kan också använda den.",
+      "testAndUse": "Testa och använd",
+      "saveFailed": "Det gick inte att spara motorn",
+      "name": "Namn",
+      "nameHint": "Vad arbetsflöden visar den som under ”Körs på”.",
+      "namePlaceholder": "t.ex. Analytics Spark"
     }
   },
   "findings": {
@@ -2033,6 +2047,7 @@
     "expandResults": "Visa resultat för {{name}}",
     "collapseResults": "Dölj resultat för {{name}}",
     "stepper": {
+      "label": "Steg för att konfigurera detektor",
       "identity": "Identitet",
       "identityDesc": "Namn, nyckel och status",
       "entities": "Entiteter",
@@ -2597,7 +2612,10 @@
     "runTrendDescription": "Statusfördelning under den valda perioden.",
     "topSourcesByVolume": "Källor med flest skanningar",
     "runNotFound": "Skanningen hittades inte",
-    "viewAllScans": "Visa alla skanningar",
+    "tabOverview": "Översikt",
+    "tabFindings": "Träffar",
+    "tabAssets": "Tillgångar",
+    "tabLogs": "Loggar",
     "runnerAssets": {
       "searchPlaceholder": "Sök på tillgångens namn eller hash…",
       "processingStatus": "Bearbetningsstatus",
@@ -2629,6 +2647,7 @@
     },
     "runFailed": "Skanningen misslyckades",
     "runWarning": "Skanningen är slutförd med ofullständig täckning",
+    "updatingOverview": "Uppdaterar översikten...",
     "running": "Körs",
     "queued": "I kö",
     "completed": "Slutförda",
@@ -2636,11 +2655,9 @@
     "failed": "Misslyckade",
     "starting": "Startar…",
     "runningLabel": "Körs…",
-    "runAgain": "Skanna igen",
     "stopping": "Stoppar…",
     "stop": "Stoppa",
     "stopSuccess": "Skanningen har stoppats",
-    "sourceUnavailable": "Källan är inte tillgänglig för den här skanningen",
     "newRunStarted": "En ny skanning har startat",
     "failedToStop": "Det gick inte att stoppa skanningen",
     "failedToStart": "Det gick inte att starta en ny skanning",
@@ -2704,10 +2721,6 @@
       "relationshipsFailed": "{{count}} genomgångar av relationer misslyckades i konnektorn, så skanningens lineage är ofullständig.",
       "relationshipsLost": "{{count}} relationer sattes samman men kunde inte skickas."
     },
-    "sourceContext": {
-      "title": "Om källan",
-      "openSource": "Öppna källan"
-    },
     "sourceRun": "Skanning: {{source}}",
     "degraded": {
       "title": "Detektorer som stängdes av under skanningen",
@@ -2719,7 +2732,10 @@
         "wall_clock_budget": "dess tidsbudget var slut",
         "other": "ett problem uppstod som den inte kunde återhämta sig från"
       }
-    }
+    },
+    "older": "Äldre",
+    "newer": "Nyare",
+    "failedToLoad": "Det gick inte att läsa in skanningen"
   },
   "notifications": {
     "title": "Aviseringar",
@@ -2743,7 +2759,6 @@
     "unreadBadge": "Oläst",
     "importantBadge": "Viktig",
     "sourceLabel": "Källa: {{name}}",
-    "eventLabel": "Händelse: {{name}}",
     "triggeredByLabel": "Av: {{name}}",
     "systemContext": "Systemsammanhang",
     "pageOf": "Sida {{current}} av {{total}}",
@@ -2769,6 +2784,152 @@
       "SOURCE": "Källa",
       "SYSTEM": "System",
       "GOVERNANCE": "Governance"
+    },
+    "needsYou": "Väntar på dig",
+    "reasonLabel": "Varför: {{reason}}",
+    "notForYou": "Aviseringar är personliga. Logga in för att få dina.",
+    "loadFailed": "Det gick inte att läsa in dina aviseringar",
+    "scopes": {
+      "ALL": "Alla",
+      "UNREAD": "Olästa",
+      "IMPORTANT": "Viktiga",
+      "NEEDS_YOU": "Väntar på dig"
+    },
+    "tabs": {
+      "inbox": "Inkorg",
+      "preferences": "Inställningar"
+    },
+    "preferences": {
+      "title": "Vad du får aviseringar om",
+      "description": "Allt som dina behörigheter låter dig se är på. Stäng av det du inte behöver – det ändrar bara vad du får.",
+      "sentTo": "E-post skickas till {{email}}.",
+      "noAddress": "Ditt konto har ingen e-postadress, så du får bara aviseringar i appen. En administratör kan lägga till en.",
+      "noServer": "Den här installationen har ingen e-postserver än, så du får bara aviseringar i appen. Det du väljer här börjar gälla så snart en finns.",
+      "app": "I appen",
+      "email": "E-post",
+      "inApp": "{{kind}} i appen",
+      "byEmail": "{{kind}} via e-post",
+      "appOnly": "Bara i appen",
+      "saveFailed": "Det gick inte att spara ditt val",
+      "follows": "Vad du följer eller har tystat",
+      "followsHint": "Använd klockan på en dataprodukt, tillgång, källa eller ett arbetsflöde för att följa eller tysta.",
+      "remove": "Ta bort {{name}}"
+    },
+    "follow": {
+      "follow": "Följ",
+      "following": "Följer",
+      "muted": "Tystad",
+      "followHint": "Få aviseringar om {{name}}",
+      "followingHint": "Du får aviseringar: {{reason}}. Klicka för att sluta.",
+      "mutedHint": "Du får inga aviseringar om det här, förutom sådant du måste besluta om. Klicka för att få aviseringar igen.",
+      "failed": "Det gick inte att ändra"
+    },
+    "subjectTypes": {
+      "data_product": "Dataprodukt",
+      "asset": "Tillgång",
+      "source": "Källa",
+      "workflow": "Arbetsflöde"
+    },
+    "topics": {
+      "requests": "Förfrågningar och åtkomst",
+      "data_products": "Dataprodukter",
+      "assets": "Styrda tillgångar",
+      "sources": "Källor",
+      "workflows": "Arbetsflöden",
+      "agents": "Agenter",
+      "cases": "Ärenden"
+    },
+    "kinds": {
+      "access_requests": {
+        "title": "Förfrågningar att besluta om",
+        "hint": "Någon ber om åtkomst till en tabell eller dataprodukt, eller om att få bygga på en tabell."
+      },
+      "request_decisions": {
+        "title": "Svar på mina förfrågningar",
+        "hint": "Din förfrågan godkändes eller avslogs."
+      },
+      "sql_connections": {
+        "title": "Mina SQL-anslutningar",
+        "hint": "En anslutning gavs till dig, återkallades eller spärrades."
+      },
+      "data_product_versions": {
+        "title": "Nya versioner",
+        "hint": "En dataprodukt ger sina läsare en ny version."
+      },
+      "data_product_health": {
+        "title": "Problem och återhämtningar",
+        "hint": "Ett kontrakt eller en kvalitetsregel misslyckas, eller allt fungerar igen."
+      },
+      "data_product_certification": {
+        "title": "Certifiering",
+        "hint": "Den certifierades, eller certifieringen pausades eller drogs tillbaka."
+      },
+      "data_product_end": {
+        "title": "Livscykelns slut",
+        "hint": "Den är utfasad, avvecklas snart eller är avvecklad."
+      },
+      "data_product_team": {
+        "title": "För teamet",
+        "hint": "Användningen av en indatakälla spärras eller tillåts igen, ett godkännande löper ut, eller en version publicerades inte."
+      },
+      "asset_quality": {
+        "title": "Misslyckade kvalitetsregler",
+        "hint": "En regel på en styrd tabell börjar misslyckas."
+      },
+      "asset_changes": {
+        "title": "Ändringar",
+        "hint": "Dess status ändrades, eller en dataprodukt byggdes på den."
+      },
+      "roles": {
+        "title": "Mina roller",
+        "hint": "Du eller din grupp blev ägare, data steward eller förvaltare."
+      },
+      "source_changes": {
+        "title": "Ändringar",
+        "hint": "Någon ändrade eller tog bort en källa."
+      },
+      "source_scans": {
+        "title": "Misslyckade skanningar och återhämtningar",
+        "hint": "En gång när skanningar börjar misslyckas, och en gång när de fungerar igen."
+      },
+      "source_findings": {
+        "title": "Ovanliga träffar",
+        "hint": "En skanning hittade betydligt fler eller färre träffar än tidigare."
+      },
+      "source_first_scan": {
+        "title": "Första skanningen klar",
+        "hint": "För den som startade den."
+      },
+      "workflow_runs": {
+        "title": "Misslyckade körningar och återhämtningar",
+        "hint": "En schemalagd körning börjar misslyckas, eller fungerar igen."
+      },
+      "workflow_changes": {
+        "title": "Ändringar",
+        "hint": "Någon annan ändrade ett arbetsflöde eller tog över det."
+      },
+      "agent_reviews": {
+        "title": "Frågor från mina agenter",
+        "hint": "En automatiserad agent behöver ditt beslut."
+      },
+      "cases": {
+        "title": "Ärenden och bevakningar",
+        "hint": "Eskaleringar och nya matchningar för en bevakning."
+      }
+    },
+    "reasons": {
+      "decider": "Du kan besluta om det",
+      "requester": "Du bad om det",
+      "named": "Det gäller dig",
+      "owner": "Du äger det",
+      "steward": "Du är data steward",
+      "custodian": "Du är förvaltare",
+      "team": "Din grupp äger det",
+      "starter": "Du startade det",
+      "reader": "Du kan läsa det",
+      "downstream": "Din dataprodukt bygger på det",
+      "workspace_owner": "Din grupp äger arbetsytan",
+      "follower": "Du följer det"
     }
   },
   "triggerTypes": {
@@ -6913,25 +7074,6 @@
       "queryableTables": "Kan frågas"
     }
   },
-  "notificationAudiences": {
-    "title": "Vem som får aviseringar",
-    "description": "Aviseringar går till grupper: som standard gruppen som äger arbetsytan, med undergrupper. Här kan du välja andra grupper för en typ av avisering. Varje avisering ligger kvar hos grupperna den skickades till, och var och en markerar den som läst för egen del.",
-    "owningGroup": "Ägande grupp",
-    "add": "Lägg till en grupp",
-    "remove": "Sluta skicka till {{group}}",
-    "reset": "Bara ägande grupp",
-    "saved": "Sparat. Nya aviseringar går till de här grupperna.",
-    "saveFailed": "Det gick inte att spara vem som får dem",
-    "loadFailed": "Det gick inte att läsa in vem som får aviseringar",
-    "notForYou": "Aviseringar går till en arbetsytas grupper. Logga in för att få dem som skickas till dina.",
-    "removedGroup": "Borttagen grupp",
-    "types": {
-      "SCAN": "Skanningar",
-      "FINDING": "Träffar",
-      "SOURCE": "Källor",
-      "SYSTEM": "Systemet"
-    }
-  },
   "publicWorkspace": {
     "title": "Offentlig arbetsyta",
     "label": "Offentlig, skrivskyddad",
@@ -8305,8 +8447,9 @@
       "proposed": "Föreslagen"
     },
     "portType": {
-      "live_sql": "Live SQL",
-      "external_table": "Byggd på annat håll"
+      "live_sql": "Live-fråga",
+      "external_table": "Byggd på annat håll",
+      "workflow": "Arbetsflöde"
     },
     "actions": {
       "newProduct": "Ny dataprodukt",
@@ -8467,6 +8610,7 @@
       "theNext": "den nya versionen",
       "unpublishedIn": "Opublicerade ändringar i {{ports}}",
       "unpublishedNote": "Opublicerade ändringar i {{ports}}. Läsarna får fortfarande v{{version}}.",
+      "readyNote": "Tabellen för {{ports}} är klar. Läsare får den så snart du publicerar den.",
       "seeChanges": "Visa ändringar",
       "notYet": "Inte publicerad. Läsarna får fortfarande v{{version}}.",
       "notYetFirst": "Inte publicerad än. Ingen kan läsa den.",
@@ -8938,9 +9082,9 @@
     },
     "external": {
       "howBuilt": "Hur byggs den?",
-      "kindLive": "I Classifyre",
+      "kindLive": "Live-fråga",
       "kindLiveHint": "SQL mot dina källor, som körs live vid varje läsning.",
-      "kindExternal": "På annat håll",
+      "kindExternal": "Byggd på annat håll",
       "kindExternalHint": "En tabell som byggs av dbt, Databricks, Spark eller en annan pipeline. Classifyre delar den och skyddar varje läsning.",
       "designDesc": "Välj tabellen som din pipeline bygger och sedan kolumnerna som läsarna får. Maskering och spärrar kommer från tabellen och från det den bygger på.",
       "searchTables": "Sök tabeller",
@@ -8976,7 +9120,8 @@
       "table": "Tabell",
       "gone": "Finns inte längre i katalogen",
       "howBuiltLabel": "Så byggs den",
-      "noLink": "Ingen länk angiven."
+      "noLink": "Ingen länk angiven.",
+      "kindWorkflow": "Arbetsflöde"
     },
     "result": {
       "fillPrompt": "Hitta källor för de här resultatkolumnerna:",
@@ -8987,7 +9132,7 @@
     },
     "summary": {
       "products": "Dataprodukter",
-      "productsSub": "{{live}} i Classifyre, {{external}} på annat håll",
+      "productsSub": "{{live}} live-frågor, {{workflow}} via arbetsflöden, {{external}} på annat håll",
       "reads": "Läsningar, {{days}} dagar",
       "readsNone": "Inget läst än",
       "readsNew": "Inga under perioden före",
@@ -9011,24 +9156,16 @@
       "updated": "Uppdaterad"
     },
     "chooser": {
-      "intro": "Det här avgör var data tas fram. Allt därefter – namnet, maskeringen och vem som får läsa – fungerar likadant för båda.",
+      "intro": "Det här avgör var data tas fram. Allt därefter – namnet, maskeringen och vem som får läsa – fungerar likadant för alla.",
       "fresh": "Hur aktuella data är",
       "youDo": "Det här gör du",
       "bestFor": "Passar bäst för",
-      "liveFresh": "Lika aktuella som källorna: SQL körs vid varje läsning.",
-      "liveYouDo": "Välj skannade tabeller och koppla ihop dem på ritytan, eller skriv SQL.",
-      "liveBestFor": "Vyer och joinar över data som Classifyre redan skannar.",
-      "liveCta": "Bygg den i Classifyre",
-      "externalFresh": "Lika aktuella som din pipelines senaste körning.",
-      "externalYouDo": "Välj tabellen som din pipeline bygger och kolumnerna som läsarna får.",
-      "externalBestFor": "Tunga transformationer som redan är modellerade i dbt, Databricks, Snowflake eller Spark.",
-      "externalCta": "Använd en tabell som byggs på annat håll",
       "liveFlowLabel": "Dina skannade källor kopplas ihop med SQL vid varje läsning. Maskering, radregler och läslogg gäller innan något når SQL-vyn, DBeaver, psql, Power BI, Excel, Tableau eller AI-agenter.",
       "externalFlowLabel": "Din pipeline, till exempel dbt, Databricks, Snowflake, Spark eller Airflow, bygger en tabell enligt sitt eget tidsschema. Classifyre skyddar varje läsning av tabellen med maskering, radregler och läslogg, för samma läsare.",
       "change": "Ändra",
       "sourcesYours": "Dina källor",
       "sourcesExamples": "Källor som du skannar",
-      "liveCore": "Live SQL",
+      "liveCore": "Live-fråga",
       "liveCoreSub": "Kopplar ihop dina tabeller vid varje läsning",
       "guardCore": "Classifyre",
       "guardCoreSub": "Skyddar varje läsning av tabellen",
@@ -9039,7 +9176,92 @@
       "readerWorkbench": "SQL-vyn",
       "readerAgents": "AI-agenter (MCP)",
       "pipeline": "Din pipeline",
-      "pipelineTable": "Tabellen den bygger"
+      "pipelineTable": "Tabellen den bygger",
+      "live_sql": {
+        "title": "Live-fråga",
+        "summary": "SQL över dina källor, som körs vid varje läsning.",
+        "fresh": "Lika aktuell som källorna: SQL-frågan körs vid varje läsning.",
+        "youDo": "Välj och koppla ihop tabeller på ritytan, eller skriv SQL.",
+        "bestFor": "Vyer och joins över data som Classifyre redan skannar.",
+        "cta": "Bygg den med SQL"
+      },
+      "workflow": {
+        "title": "Arbetsflöde",
+        "summary": "Python som bygger en tabell, enligt ett tidsschema eller när du kör det.",
+        "fresh": "Lika aktuell som den senaste körningen.",
+        "youDo": "Rita tabellen på ritytan och ändra dess Python-kod som du vill. Eller använd arbetsflöden du redan har.",
+        "bestFor": "Logik som SQL inte klarar, och resultat du vill spara.",
+        "cta": "Bygg den med ett arbetsflöde"
+      },
+      "workflow_spark": {
+        "title": "Arbetsflöde på Spark",
+        "summary": "Samma sak, men det tunga arbetet görs av din egen Spark.",
+        "fresh": "Lika aktuell som den senaste körningen.",
+        "youDo": "Rita tabellen på ritytan, välj sedan Spark-motorn och var resultatet sparas.",
+        "bestFor": "Joins och summeringar över tabeller som är för stora för en enda maskin.",
+        "cta": "Bygg den på Spark"
+      },
+      "external": {
+        "title": "Byggd på annat håll",
+        "summary": "En tabell som dbt, Databricks, Airflow eller en annan pipeline bygger.",
+        "fresh": "Lika aktuell som din pipelines senaste körning.",
+        "youDo": "Välj tabellen som din pipeline bygger och kolumnerna som läsarna får.",
+        "bestFor": "Transformationer du redan har i dbt, Databricks eller Snowflake.",
+        "cta": "Använd en tabell byggd på annat håll"
+      },
+      "noWorkflowRight": "Du behöver behörighet att bygga arbetsflöden. Fråga en administratör.",
+      "noSpark": "Det finns ingen Spark-motor du får använda än.",
+      "flow": {
+        "title": "Ditt arbetsflöde",
+        "read": "Läser, alltid maskerat",
+        "run": "Kör din Python-kod",
+        "runSpark": "Körs på din Spark",
+        "check": "Kontrollerad för personuppgifter",
+        "table": "Tabellen det bygger",
+        "label": "Ett arbetsflöde läser dina källor med maskering på, kör din Python-kod och bygger en tabell. Tabellen kontrolleras för personuppgifter innan någon kan öppna den. Classifyre skyddar varje läsning av den, för samma läsare.",
+        "sparkLabel": "Ett arbetsflöde läser dina källor med maskering på, körs på din egen Spark och bygger en tabell. Tabellen kontrolleras för personuppgifter innan någon kan öppna den. Classifyre skyddar varje läsning av den, för samma läsare."
+      }
+    },
+    "workflow": {
+      "which": "Vilket arbetsflöde bygger den?",
+      "whichDesc": "Varje tabell som ett arbetsflöde bygger blir en utdataport, med sin maskering.",
+      "new": "Skapa ett nytt",
+      "newHint": "Rita dess tabeller här. Din notebook öppnas med den första koden.",
+      "existing": "Använd arbetsflöden du har",
+      "existingHint": "Ett eller flera. Varje kan bara bygga en dataprodukt.",
+      "name": "Namn på arbetsflöde",
+      "pick": "Arbetsflöden att hämta tabeller från",
+      "noneYet": "Inget arbetsflöde bygger någon tabell än",
+      "publishOnRun": "Publicera när första körningen lyckas",
+      "publishOnRunHint": "Med de behörigheter du har då. Om någon måste godkänna först eller något saknas förblir den ett utkast och du får veta varför.",
+      "reviewNew": "Det finns inga rader att titta på än. Din notebook öppnas härnäst, och den första körningen fyller den här dataprodukten.",
+      "reviewExisting": "Det finns inga rader att titta på än. Nästa körning av arbetsflödet fyller den här dataprodukten.",
+      "createBoth": "Skapa och öppna notebook",
+      "create": "Skapa dataprodukt",
+      "createdToast": "{{name}} har sparats. Den får sin tabell från den första körningen.",
+      "needsName": "Ge arbetsflödet ett namn.",
+      "needsWorkflow": "Välj minst ett arbetsflöde och en tabell från det.",
+      "needsOutput": "Namnge tabellerna som arbetsflödet bygger.",
+      "storageFailed": "Platsen för resultaten klarade inte testet. Kontrollera ”Spara resultat i”.",
+      "builtBy": "Byggd av",
+      "unnamed": "Ett arbetsflöde",
+      "onSpark": "på {{name}}",
+      "waiting": "Väntar på den första körningen av arbetsflödet. Den fyller i tabellen och dess kolumner.",
+      "waitingPublish": "Väntar på den första körningen av arbetsflödet. Den fyller i tabellen och publicerar porten.",
+      "held": "Inte publicerad efter den första körningen: {{reason}}",
+      "chosenColumns": "Tabellen kommer från arbetsflödet. Välj kolumnerna som läsarna får.",
+      "search": "Sök arbetsflöden och tabeller",
+      "noMatch": "Inget arbetsflöde matchar.",
+      "runsOn": "Körs på {{name}}",
+      "taken": "Bygger {{name}}",
+      "takenUnnamed": "Bygger en annan dataprodukt",
+      "tables": "Tabeller från {{name}} att dela",
+      "portAlready": "redan delad",
+      "portsHint": "Varje tabell är en egen utdataport:",
+      "tableOf": "{{table}} från {{name}}",
+      "tableReady": "Redan byggd",
+      "tableWaits": "Efter första körningen",
+      "needsEngine": "Välj vilken Spark-motor det körs på."
     }
   },
   "connect": {
@@ -9094,7 +9316,7 @@
     "waiting": "Väntar på att andra arbetsflöden ska bli klara.",
     "results": "Resultat",
     "checking": "Kontrollerar om resultaten innehåller personuppgifter innan de publiceras.",
-    "noStorage": "Installationen har ingen objektlagring, så resultat kan inte sparas. Celler och tester fungerar. För att kunna göra körningar behöver du be en administratör att konfigurera S3-lagring.",
+    "noStorage": "Välj var resultaten sparas först, under ”Spara resultat i” i Inställningar. Celler och tester fungerar utan det.",
     "openAsset": "Öppna tillgången",
     "tabs": {
       "notebook": "Notebook",
@@ -9139,17 +9361,17 @@
       "name": "Namn",
       "nameHint": "Vad det heter",
       "nameTitle": "Namn och beskrivning",
-      "inputs": "Indata",
-      "inputsHint": "Tabellerna det läser",
-      "outputs": "Utdata",
-      "outputsHint": "Tabellerna det bygger",
+      "tables": "Tabeller",
+      "tablesHint": "Vad det läser och bygger",
       "runsOn": "Körs på",
       "runsOnHint": "Var arbetet utförs",
       "schedule": "Tidsschema",
       "scheduleHint": "När det körs av sig självt",
       "needsName": "Ge det ett namn först.",
       "needsTableNames": "Kontrollera namnen på indata och utdata.",
-      "next": "Nästa steg: skriv koden."
+      "next": "Nästa steg: skriv koden.",
+      "storage": "Spara resultat i",
+      "storageHint": "Var dess tabeller sparas"
     },
     "empty": {
       "title": "Inga arbetsflöden än",
@@ -9175,18 +9397,21 @@
       "nameLabel": "Namn i koden",
       "columns": "Kolumner: {{count}}",
       "unavailable": "Du kan inte ställa frågor mot den här tabellen.",
-      "remove": "Ta bort {{name}} från indata"
+      "remove": "Ta bort {{name}} från indata",
+      "drawn": "På ritytan"
     },
     "outputs": {
       "title": "Utdata",
-      "description": "Tabellerna som koden skriver. Till att börja med kan bara du, stewards och de som har fått åtkomst läsa dem.",
-      "empty": "Inga utdata än.",
+      "description": "Tabellerna som det här arbetsflödet bygger, var och en på sin egen rityta. Dra in tabeller och koppla ihop dem, så skrivs den första koden åt dig. Till att börja med kan bara du, data stewards och de som har fått åtkomst läsa resultatet.",
+      "empty": "Valfritt. Bygg en tabell när resultatet ska sparas, kontrolleras och delas. Ett arbetsflöde kan också bara läsa tabeller, eller göra sitt arbete helt utan.",
       "add": "Lägg till utdatatabell",
       "nameLabel": "Tabellnamn",
       "descriptionLabel": "Vad tabellen innehåller",
       "descriptionPlaceholder": "Vad tabellen innehåller",
       "remove": "Ta bort {{name}} från utdata",
-      "share": "Dela som dataprodukt"
+      "share": "Dela som dataprodukt",
+      "unnamed": "Utan namn",
+      "draw": "Bygg en tabell"
     },
     "runs": {
       "status": "Status",
@@ -9275,8 +9500,10 @@
         "secret": "Hemlighet",
         "engine": "Körs på",
         "schedule": "Tidsschema",
-        "owner": "Ägare"
-      }
+        "owner": "Ägare",
+        "storage": "Spara resultat i"
+      },
+      "otherStorage": "En annan plats"
     },
     "agent": {
       "button": "Anslut en agent",
@@ -9351,7 +9578,7 @@
       "description": "Var kodens tunga arbete utförs.",
       "here": "Små och medelstora tabeller, inget att konfigurera",
       "noAccess": "Du har ingen åtkomst till den",
-      "unknown": "En Spark-källa",
+      "unknown": "En Spark-motor",
       "code": "Koden arbetar i Spark med"
     },
     "scans": {
@@ -9370,7 +9597,92 @@
       "everyRowHint": "Detektorerna läser en rad i taget. En stor tabell kan ta timmar eller dagar, och en körning publiceras först när skanningen är klar.",
       "rowsRange": "Mellan 10 och 10 000",
       "saved": "Sparat. Nästa skanning använder valet.",
-      "saveFailed": "Det gick inte att spara detektorerna"
+      "saveFailed": "Det gick inte att spara detektorerna",
+      "fromStorage": "Dessa kommer från lagringen för resultaten och läser allt som sparas där. De ändras i"
+    },
+    "chooseStorage": "Välj lagring",
+    "canvas": {
+      "code": "Kod",
+      "noTables": "Placera en tabell på ritytan för att få kod för den.",
+      "follows": "Din notebook har den här cellen. Den följer ritytan tills du redigerar den.",
+      "edited": "Din notebook har din egen kod för den här tabellen, så ritytan lämnar den orörd.",
+      "replace": "Ersätt cellen",
+      "columnNote": "Valfritt. Kolumner du lägger till här, eller ger en typ eller beskrivning, kontrolleras vid varje körning: om en saknas eller har en annan typ misslyckas körningen och inget publiceras."
+    },
+    "products": {
+      "builds": "Bygger",
+      "run": "Kör arbetsflödet för att fylla den.",
+      "runPublish": "Den första körningen fyller den och publicerar den.",
+      "sharedBy": "Delad av",
+      "label": "Dataprodukter",
+      "make": "Gör den till en dataprodukt",
+      "makeHint": "Dess tabeller blir utdataportar, med sin maskering och sina regler.",
+      "makeNew": "Ny dataprodukt",
+      "addTo": "Lägg till i en befintlig",
+      "noneToAdd": "Ingen dataprodukt byggd av arbetsflöden som du får ändra.",
+      "shareMore": "Dela fler tabeller"
     }
+  },
+  "storage": {
+    "thisServer": "Den här servern",
+    "thisServerHint": "Filer stannar i den här installationens datavolym.",
+    "test": "Testa igen",
+    "testAndUse": "Testa och använd",
+    "foreign": "Du har inte längre åtkomst till den. Den fortsätter att användas tills någon väljer en annan.",
+    "loadFailed": "Det gick inte att läsa in källorna att spara i",
+    "saveFailed": "Det gick inte att spara lagringen",
+    "needed": "Välj var resultaten sparas först.",
+    "keptIn": "Sparad i {{name}}",
+    "ofSource": "Lagring",
+    "usesFailed": "Det gick inte att läsa in vad som sparas här",
+    "usedForResults": "Resultat från arbetsflöden",
+    "usedForUploads": "Uppladdade filer",
+    "earlierOnly": "bara tidigare filer",
+    "allowWorkflows": "Arbetsflöden får spara resultat här",
+    "workflows": {
+      "title": "Spara resultat i",
+      "hint": "Var tabellerna som det här arbetsflödet bygger sparas. Den som får öppna dem hämtar dem fortfarande här, med dina regler tillämpade.",
+      "source": "Källa",
+      "choose": "Välj en källa",
+      "none": "Classifyre sparar resultat i en S3-, PostgreSQL- eller Databricks-källa som du har, men det finns ingen än. Lägg till en och kom tillbaka – inget du har fyllt i här går förlorat.",
+      "closed": "Det finns en källa för det här, men du kan inte spara resultat i den. Be någon som hanterar källor att tillåta den för arbetsflöden.",
+      "askForOne": "Classifyre sparar resultat i en S3-, PostgreSQL- eller Databricks-källa, men det finns ingen än. Be någon som hanterar källor att lägga till en.",
+      "addSource": "Lägg till en källa"
+    },
+    "uploads": {
+      "title": "Spara filer i",
+      "hint": "Var de uppladdade filerna sparas.",
+      "source": "S3-källa",
+      "choose": "Välj en S3-källa",
+      "none": "Classifyre sparar filer i en S3-källa som du har, men det finns ingen än. Lägg till en och kom tillbaka – inget du har fyllt i här går förlorat.",
+      "closed": "Det finns en S3-källa, men du kan inte spara filer i den. Fråga någon som hanterar källor.",
+      "askForOne": "Classifyre sparar filer i en S3-källa, men det finns ingen än. Be någon som hanterar källor att lägga till en.",
+      "addSource": "Lägg till en S3-källa"
+    },
+    "bucket": {
+      "label": "S3-bucket",
+      "untested": "Testa bucketen en gång: det skriver, läser och tar bort en liten fil.",
+      "ok": "Bucketen finns · skrivning, läsning och borttagning fungerar"
+    },
+    "database": {
+      "label": "Databas",
+      "untested": "Testa databasen en gång: det skapar, fyller, läser och tar bort en liten tabell.",
+      "ok": "Databasen finns · skapa, fylla, läsa och ta bort tabeller fungerar"
+    },
+    "catalog": {
+      "label": "Katalog",
+      "untested": "Testa katalogen en gång: det skapar, fyller, läser och tar bort en liten tabell.",
+      "ok": "Katalogen finns · skapa, fylla, läsa och ta bort tabeller fungerar"
+    },
+    "files": "{{count}} filer",
+    "filesMany": "{{count}}+ filer",
+    "tablesIn": "Tabeller sparas i",
+    "outsideTables": "Den som kan läsa det här schemat utanför Classifyre läser raderna utan maskering.",
+    "outsideFiles": "Den som kan öppna den här bucketen utanför Classifyre kan läsa de här filerna.",
+    "ofSourceHintFiles": "Vad Classifyre sparar i den här källan, i mappen classifyre/. Skanningar hoppar över den.",
+    "ofSourceHintTables": "Vad Classifyre sparar i den här källan, i schemat classifyre_results. Skanningar hoppar över det.",
+    "unusedFiles": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde, eller där du laddar upp filer.",
+    "unusedTables": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde.",
+    "allowWorkflowsHint": "De som får ställa frågor mot den här källan kan då spara resultat i allt som dess inloggning får skriva till. De som hanterar källor kan alltid göra det."
   }
 }

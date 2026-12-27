@@ -55,7 +55,7 @@
     "title": "Zwei Wege zum Datenprodukt. Ein geregelter Katalog.",
     "lede": "Führen Sie Live-SQL und extern materialisierte Pipeline-Tabellen Seite an Seite unter derselben Masken-Untergrenze, Eigentümerfreigabe, Zertifizierungsprüfung und Adresse products.<slug>.<port>.",
     "liveSql": {
-      "badge": "IN CLASSIFYRE GEBAUT · LIVE-SQL",
+      "badge": "IN CLASSIFYRE GEBAUT · LIVE-ABFRAGE",
       "title": "Quellenübergreifendes SQL & visuelle Arbeitsfläche – ohne Kopie",
       "summary": "Verbinden Sie bis zu 8 Datenbanken, Lakehouses und CRMs live in DuckDB, ohne Daten zu bewegen. Ideal für bereichsübergreifende Analysen, Prototyping und kuratierte Sichten.",
       "bullets": {
@@ -78,7 +78,7 @@
     },
     "picture": {
       "sources": "Ihre gescannten Quellen",
-      "liveCore": "Live-SQL",
+      "liveCore": "Live-Abfrage",
       "liveCoreSub": "Verknüpft Quellen bei jedem Lesen, ohne Kopie",
       "guardCore": "Classifyre",
       "guardCoreSub": "Schützt jedes Lesen Ihrer Tabelle",
@@ -90,10 +90,10 @@
       "readerAgents": "KI-Agenten (MCP)",
       "pipeline": "Ihre Pipeline",
       "pipelineTable": "Ihre Gold-Tabelle",
-      "liveDescription": "Ihre gescannten Datenbanken, Lakehouses und CRMs werden bei jedem Lesen per Live-SQL verknüpft, ohne Daten zu kopieren. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
+      "liveDescription": "Ihre gescannten Datenbanken, Lakehouses und CRMs werden bei jedem Lesen per Live-Abfrage verknüpft, ohne Daten zu kopieren. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
       "externalDescription": "Ihre Pipeline, etwa dbt, Databricks, Spark oder Airflow, baut ihre Gold-Tabelle weiter. Classifyre schützt jedes Lesen dieser Tabelle mit denselben Masken, Zeilenregeln und demselben Lese-Protokoll, für dieselben Tools."
     },
-    "demoCaption": "Wechseln Sie zwischen Live-SQL (visuelle Arbeitsfläche für Joins) und „Anderswo gebaut“ (dbt-/Databricks-Gold-Tabelle) – beide erzwingen Masken-Untergrenzen, blockieren Restricted-Felder, holen Eigentümerfreigaben ein und veröffentlichen unter products.<slug>.<port>."
+    "demoCaption": "Wechseln Sie zwischen Live-Abfrage (visuelle Arbeitsfläche für Joins) und „Anderswo gebaut“ (dbt-/Databricks-Gold-Tabelle) – beide erzwingen Masken-Untergrenzen, blockieren Restricted-Felder, holen Eigentümerfreigaben ein und veröffentlichen unter products.<slug>.<port>."
   },
   "guarantees": {
     "marker": "Die 5 Produktionsgarantien",
@@ -176,7 +176,7 @@
       },
       "1": {
         "title": "Bauen & freigeben",
-        "body": "Ein Datenteam übernimmt den Vorschlag, verbindet Live-SQL oder eine dbt-/Databricks-Tabelle und holt die befristete Eigentümerfreigabe ein (bei sicherer maskierter Nutzung automatisch)."
+        "body": "Ein Datenteam übernimmt den Vorschlag, verbindet eine Live-Abfrage oder eine dbt-/Databricks-Tabelle und holt die befristete Eigentümerfreigabe ein (bei sicherer maskierter Nutzung automatisch)."
       },
       "2": {
         "title": "Zertifizieren & live schalten",
@@ -187,8 +187,8 @@
         "body": "Teams verbinden Power BI, Excel, Tableau oder psql; KI-Assistenten nutzen dasselbe Produkt über einen geregelten MCP-Server."
       }
     },
-    "imageAlt": "Classifyre-Katalog der Datenprodukte mit zertifizierten Live-SQL-Produkten, anderswo gebauten dbt-Tabellen, Vorschlägen und Auslaufhinweisen",
-    "caption": "Ein Katalog für alle Stufen: Vorschläge, zertifizierte Live-SQL-Produkte, externe dbt-Marts und laufende Abkündigungen auf einen Blick."
+    "imageAlt": "Classifyre-Katalog der Datenprodukte mit zertifizierten Live-Abfrage-Produkten, anderswo gebauten dbt-Tabellen, Vorschlägen und Auslaufhinweisen",
+    "caption": "Ein Katalog für alle Stufen: Vorschläge, zertifizierte Live-Abfrage-Produkte, externe dbt-Marts und laufende Abkündigungen auf einen Blick."
   },
   "standards": {
     "marker": "Offene Standards & digitale Souveränität",
@@ -255,7 +255,7 @@
             "label": "ODPS 1.1 + ODCS 3.2"
           },
           "2": {
-            "label": "Live-SQL + Extern"
+            "label": "Live-Abfrage + Extern"
           },
           "3": {
             "label": "5-Hop + Drift-Check"
@@ -382,7 +382,7 @@
     "items": {
       "0": {
         "title": "Interaktive BI, Berichte & KI – kein Multi-TB-Batch-ETL",
-        "body": "Live-SQL-Datenprodukte laufen in zustandslosen DuckDB-Workern für interaktive BI-, SQL- und KI-Abfragen. Schwere Multi-Terabyte-Batch-Jobs bleiben in dbt, Databricks oder Spark – das fertige Gold-Ergebnis steuern Sie als externes Datenprodukt."
+        "body": "Live-Abfrage-Datenprodukte laufen in zustandslosen DuckDB-Workern für interaktive BI-, SQL- und KI-Abfragen. Schwere Multi-Terabyte-Batch-Jobs bleiben in dbt, Databricks oder Spark – das fertige Gold-Ergebnis steuern Sie als externes Datenprodukt."
       },
       "1": {
         "title": "Fail-Closed-Sperren gelten für alle Zugriffe über Classifyre",
@@ -408,7 +408,7 @@
       },
       "1": {
         "q": "Müssen wir von dbt, Databricks, Spark oder Airflow weg migrieren?",
-        "a": "Nein. Schwere Transformationen bleiben in dbt, Databricks, Spark oder Airflow. Binden Sie jede gescannte Gold-Tabelle als externes Datenprodukt („Anderswo gebaut“) mit expliziter Spaltenwahl ein: Classifyre verfolgt bis zu 5 Hops Spalten-Lineage zurück, vererbt Masken und Restricted-Sperren automatisch, prüft stündlich auf Schema-Drift und stellt die Tabelle im selben Katalog wie Live-SQL-Produkte bereit."
+        "a": "Nein. Schwere Transformationen bleiben in dbt, Databricks, Spark oder Airflow. Binden Sie jede gescannte Gold-Tabelle als externes Datenprodukt („Anderswo gebaut“) mit expliziter Spaltenwahl ein: Classifyre verfolgt bis zu 5 Hops Spalten-Lineage zurück, vererbt Masken und Restricted-Sperren automatisch, prüft stündlich auf Schema-Drift und stellt die Tabelle im selben Katalog wie Live-Abfrage-Produkte bereit."
       },
       "2": {
         "q": "Wie setzt Classifyre Bitol ODPS v1.1 und ODCS v3.2 zur Laufzeit durch?",
@@ -432,7 +432,7 @@
       },
       "7": {
         "q": "Gibt es eine Enterprise-Paywall oder sind alle Datenprodukt-Funktionen Open Source?",
-        "a": "Alle Datenprodukt-Funktionen – visuelle Arbeitsfläche für Live-SQL, KI-Chat auf der Arbeitsfläche, externe Datenprodukte (dbt/Databricks/Spark), strikte Masken-Untergrenzen, Restricted-Sperren, Eigentümerfreigabe, Agenten nach dem Ausnahmeprinzip, sicheres Versioning, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, SQL-/BI-Gateway, MCP-Server und Kubernetes-/OpenShift-Helm-Chart – sind 100 % Apache-2.0 Open Source ohne Nutzerlizenzen."
+        "a": "Alle Datenprodukt-Funktionen – visuelle Arbeitsfläche für Live-Abfragen, KI-Chat auf der Arbeitsfläche, externe Datenprodukte (dbt/Databricks/Spark), strikte Masken-Untergrenzen, Restricted-Sperren, Eigentümerfreigabe, Agenten nach dem Ausnahmeprinzip, sicheres Versioning, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, SQL-/BI-Gateway, MCP-Server und Kubernetes-/OpenShift-Helm-Chart – sind 100 % Apache-2.0 Open Source ohne Nutzerlizenzen."
       }
     }
   },

@@ -170,7 +170,7 @@ export function formatRelative(value?: Date | string | null): string {
   if (!d) return "—";
   return formatDistanceToNow(d, {
     addSuffix: true,
-    locale: DATE_FNS_LOCALES[datePreferences.language],
+    locale: DATE_FNS_LOCALES[datePreferences.language] ?? enUS,
   });
 }
 
