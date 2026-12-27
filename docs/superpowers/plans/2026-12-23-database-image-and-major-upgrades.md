@@ -18,6 +18,15 @@ What the second pass changed or found, where it differs from the text below:
   a half minutes, data and vector index intact.
 - Caddy is compiled in the all-in-one image (`docker/caddy`): its release still
   had 16 fixable high findings from Go.
+- The criticals Debian 13 leaves open are gone since 1.2.3 (2026-12-27): the cli,
+  all-in-one and both database images are on Ubuntu 26.04 LTS, web and API on
+  Wolfi, with the same Python, Node.js and PostgreSQL versions. Trivy, and so
+  Artifact Hub, reports a CVE without a Debian fix for every version of the
+  package, also for a patched one, and Artifact Hub does not read our OpenVEX.
+  glibc 2.41 and 2.43 sort alike (same `iso14651_t1_common`; every code point and
+  270,000 strings compared), so indexes stay valid; the database image's
+  entrypoint notes the new version (`accept_same_sorting`), because PostgreSQL
+  otherwise refuses `CREATE DATABASE`, and with it every new tenant.
 
 ## Goal
 
@@ -284,10 +293,10 @@ and needs its own minor release.
 | A customer's data is damaged by an upgrade | Check first, keep the old folder, test failures on purpose, ask for a backup in the docs |
 | The database restarts on every Helm upgrade | Accepted for the embedded database, which our docs call "not for production". Otherwise give it its own version (decision 2) |
 | OpenShift runs the image with a random user id | Covered by the OpenShift smoke test before the switch |
-| The grade is still not A | Expected. Findings without a fix count too, and the two criticals in the CLI image (`openssh-client`, `libxml2`) have no Debian fix yet |
+| The grade is still not A | Expected. Findings without a fix count too. The two criticals (`openssh-client`, `libxml2`) are gone since 1.2.3, see the top |
 
 ## Not in this plan
 
 - Moving to PostgreSQL 19 itself.
-- Splitting LibreOffice and Git over SSH out of the CLI image. It would clear the
-  two remaining criticals, but changes what the default image can scan.
+- Splitting LibreOffice and Git over SSH out of the CLI image. It changes what the
+  default image can scan.

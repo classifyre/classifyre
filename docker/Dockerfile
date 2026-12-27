@@ -22,9 +22,9 @@
 # source, is what keeps this image and the Kubernetes ones provably identical:
 # there is exactly one build of the application, and both distributions ship it.
 #
-# All three are trixie/glibc 2.41 — api and web are node:24-trixie-slim, cli
-# is python:3.12-slim-trixie — so the Prisma engines (debian-openssl-3.0.x)
-# and the native Python wheels move across unchanged.
+# All of it is built on Debian 13 (glibc 2.41), and this image and the cli's are
+# Ubuntu 26.04 (glibc 2.43), so the Prisma engines (debian-openssl-3.0.x) and the
+# native Python wheels move across unchanged.
 #
 # ── Versions ──────────────────────────────────────────────────────────────────
 # Base images are pinned as literal `FROM` tags so Dependabot can see and bump
@@ -57,10 +57,15 @@ WORKDIR /src
 COPY caddy/ ./
 RUN CGO_ENABLED=0 GOARCH="${TARGETARCH}" go build -mod=readonly -trimpath -ldflags="-s -w" -o /usr/bin/caddy .
 FROM node:24.24.0-trixie-slim AS node-bin
+FROM python:3.12.16-slim-trixie AS python-bin
+# Drop pip and ensurepip's bundled wheel: uv handles every package install.
+RUN rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+           /usr/local/lib/python3.12/ensurepip \
+           /usr/local/bin/pip*
 # The identity server: the stock distribution, the same version as the Helm
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
-# runs on this trixie base unchanged.
+# runs on this base unchanged.
 FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 # pgvector: copied from the official image, matching docker/postgres/Dockerfile
@@ -83,9 +88,10 @@ FROM models AS models-source
 FROM iam AS iam-source
 
 # ── runtime ───────────────────────────────────────────────────────────────────
-# Based on the same image the CLI is, so the virtualenv's interpreter, its
-# symlinks and every native wheel it carries are the ones they were built for.
-FROM python:3.12.16-slim-trixie AS runtime
+# Based on the same Ubuntu LTS the CLI image is, with the same Python copied in, so
+# the virtualenv's interpreter, its symlinks and every native wheel it carries
+# are the ones they were built for.
+FROM ubuntu:26.04 AS runtime
 
 ARG TARGETARCH
 ARG PG_MAJOR
@@ -94,29 +100,11 @@ ARG S6_OVERLAY_VERSION
 ENV DEBIAN_FRONTEND=noninteractive \
     NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    LANG=C.UTF-8 \
     PATH=/command:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     PG_MAJOR=${PG_MAJOR}
 
-# Security fixes only: the Debian security archive, nothing from the main one, so a
-# rebuild picks up every published fix without shifting anything else under the
-# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
-# the layer cache would keep a stale copy until the base image changes.
-ARG SECURITY_REFRESH=0
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    . /etc/os-release; \
-    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
-    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
-    apt-get $apt_opts update; \
-    apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
-    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
-    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
-           /usr/local/lib/python3.12/ensurepip \
-           /usr/local/bin/pip*
-
-# libxml2 with a fix Debian lacks, built for the cli image (root Dockerfile).
-COPY --from=cli-image /usr/share/classifyre/libxml2.deb /usr/share/classifyre/libxml2.deb
+COPY --from=python-bin /usr/local /usr/local
 
 # ── System packages ───────────────────────────────────────────────────────────
 # One third-party apt repository, not three: Node and Caddy are copied as
@@ -125,12 +113,16 @@ COPY --from=cli-image /usr/share/classifyre/libxml2.deb /usr/share/classifyre/li
 # PGDG — a server is not a binary you can copy, it needs its extension
 # directory, locales and initdb scaffolding.
 #
+# SECURITY_REFRESH is set to the build date (build-image.yml): without it the
+# layer cache would keep packages from before the latest fixes.
+#
 # `create_main_cluster = false` stops the postgresql package's postinst from
 # initialising a cluster during the build: PGDATA is a volume, and the cluster
 # is created on first boot instead.
 #
+# libssl … zlib1g are what the copied Python's modules are linked against.
 # The X/GTK libraries are Playwright's, for the browser-driven sources.
-# libgl1 + libglib2.0-0 are opencv's, pulled in by the OCR path. git and
+# libgl1 + libglib2.0-0t64 are opencv's, pulled in by the OCR path. git and
 # openssh-client are the Git source, which speaks the wire protocol through the
 # binary rather than a REST API — without openssh-client, only http(s) remotes
 # can be scanned. libstdc++6/libgcc/libatomic1 are what the copied Node binary
@@ -144,14 +136,20 @@ COPY --from=cli-image /usr/share/classifyre/libxml2.deb /usr/share/classifyre/li
 # no way to fix. -core carries the conversion engine; writer/calc/impress carry
 # the .doc / .xls / .ppt import filters — dropping any one of them silently
 # turns that format back into an empty asset.
+# Ubuntu's own coreutils (one file under 116 names) would fill each layer that
+# updates it with 116 copies: GNU's take its place, which our scripts are made for.
+ARG SECURITY_REFRESH=0
 RUN set -eux; \
     apt-get update; \
+    apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-; \
+    apt-get purge -y rust-coreutils; \
+    apt-get upgrade -y --no-install-recommends; \
     apt-get install -y --no-install-recommends \
       bash ca-certificates curl gnupg procps xz-utils openssl; \
     install -d -m 0755 /etc/apt/keyrings; \
     curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
       | gpg --dearmor -o /etc/apt/keyrings/postgresql.gpg; \
-    echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
+    echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt resolute-pgdg main" \
       > /etc/apt/sources.list.d/pgdg.list; \
     mkdir -p /etc/postgresql-common; \
     echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.conf; \
@@ -159,26 +157,22 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       postgresql-${PG_MAJOR} \
       postgresql-client-${PG_MAJOR} \
-      git \
+      git openssh-client \
+      tzdata netbase media-types \
+      libssl3t64 libffi8 libsqlite3-0 libbz2-1.0 liblzma5 libreadline8t64 \
+      libncursesw6 libtinfo6 libuuid1 libgdbm6t64 libdb5.3t64 libcrypt1 zlib1g \
       libstdc++6 libgcc-s1 libatomic1 \
-      libgl1 libglib2.0-0 \
+      libgl1 libglib2.0-0t64 \
       fonts-dejavu-core fonts-liberation \
-      libasound2 libatk-bridge2.0-0 libatk1.0-0 libatspi2.0-0 libcairo2 \
-      libcups2 libdbus-1-3 libdrm2 libgbm1 libnspr4 libnss3 libpango-1.0-0 \
+      libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 \
+      libcups2t64 libdbus-1-3 libdrm2 libgbm1 libnspr4 libnss3 libpango-1.0-0 \
       libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxdamage1 libxext6 \
       libxfixes3 libxkbcommon0 libxrandr2 libxshmfence1 libxtst6 \
       libreoffice-core-nogui libreoffice-writer-nogui \
       libreoffice-calc-nogui libreoffice-impress-nogui \
       unixodbc odbc-postgresql; \
-    # OpenSSH from Debian's backports: 13's own has CVE-2026-60002. It needs a
-    # sysusers tool; the standalone one spares the image all of systemd.
-    printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie-backports\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
-      > /etc/apt/sources.list.d/backports.sources; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends -t trixie-backports \
-      openssh-client systemd-standalone-sysusers; \
-    rm /etc/apt/sources.list.d/backports.sources; \
-    dpkg -i /usr/share/classifyre/libxml2.deb; \
+    ldconfig; \
+    python3 -c "import ssl, sqlite3, bz2, lzma, zlib, ctypes, readline, curses, uuid, dbm.gnu, dbm.ndbm, hashlib"; \
     rm -rf /var/lib/apt/lists/*; \
     ssh -V; \
     HOME=/tmp/soffice-check soffice --version; rm -rf /tmp/soffice-check

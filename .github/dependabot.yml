@@ -189,6 +189,12 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+      # The Ubuntu LTS under the cli, all-in-one and database images. The database's
+      # indexes depend on its sorting rules (SAME_SORTING in
+      # docker/postgres/classifyre-postgres-entrypoint.sh): changed by hand, in
+      # all of them together.
+      - dependency-name: ubuntu
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # PostgreSQL majors change the on-disk format and require pg_upgrade
       # (tracked monthly by .github/workflows/major-versions.yml).
       - dependency-name: postgres

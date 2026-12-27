@@ -28,8 +28,8 @@ or when your organisation only allows access through a specific driver.
 - **The database's ODBC driver, installed where scans and queries run.** The
   Classifyre image ships the unixODBC driver manager and the PostgreSQL driver.
   Any other driver is the vendor's to supply: build an image from the Classifyre
-  one, install the driver (and register it in `/etc/odbcinst.ini`), and use it
-  for the CLI jobs (`api.cliJobs.image` in the Helm chart).
+  one (it is based on Ubuntu 26.04 LTS), install the driver (and register it in
+  `/etc/odbcinst.ini`), and use it for the CLI jobs (`api.cliJobs.image` in the Helm chart).
 - **How to reach it**, in one of three forms:
   - **Server and driver** (the usual one): the driver's name, the host, and
     optionally the port and database. Classifyre writes the connection string,

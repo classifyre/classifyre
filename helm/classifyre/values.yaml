@@ -1073,7 +1073,7 @@ sqlGateway:
       limits:
         cpu: "1"
         memory: 1Gi
-    # -- Container security context for `catalog-postgres` (uid 999 is Debian's `postgres` user).
+    # -- Container security context for `catalog-postgres` (uid 999 is the image's `postgres` user).
     securityContext:
       runAsNonRoot: true
       runAsUser: 999

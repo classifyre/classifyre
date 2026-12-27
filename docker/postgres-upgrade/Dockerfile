@@ -7,58 +7,55 @@
 # `upgrade` across a PG_MAJOR boundary). Holds both PostgreSQL 18 and 19 with
 # their matching official pgvector binaries so `pg_upgrade` can convert
 # existing clusters safely without touching the old data directory.
+#
+# Made like the database image (docker/postgres/Dockerfile), on the same Ubuntu:
+# both have to sort text alike.
 FROM postgres:18.7-trixie AS pg18
+RUN echo "${PG_VERSION%%-*}" > /pg-version
+FROM postgres:19.0-trixie AS pg19
+RUN echo "${PG_VERSION%%-*}" > /pg-version
 FROM pgvector/pgvector:1.0.0-pg18-trixie AS pgvector18
 FROM pgvector/pgvector:1.0.0-pg19-trixie AS pgvector19
 
-# ── libxml2 with the fix for CVE-2026-6653 ────────────────────────────────────
-# A use after free in the DTD parser that Debian 13 leaves open ("minor issue"),
-# while LibreOffice and PostgreSQL read XML of strangers with it. This is
-# Debian's own source package plus Ubuntu's patch for the same libxml2 version,
-# and just Debian's once that has the fix: then remove this stage, together with
-# the statement in .vex/openvex.json. The same text in every Dockerfile that has
-# it (scripts/check-libxml2.sh), so a build of several compiles it once.
-FROM debian:trixie-slim AS libxml2
-ARG SECURITY_REFRESH=0
-ADD --checksum=sha256:f0f8de7efd6370a8fe39a5c88e9a2ee9350ee2882ccc8aaf8ae8f30fbde34ff4 \
-    https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libxml2/2.9.14+dfsg-1.3ubuntu3.8/libxml2_2.9.14+dfsg-1.3ubuntu3.8.debian.tar.xz \
-    /src/ubuntu.tar.xz
+FROM ubuntu:26.04
+ENV PG_MAJOR=19 \
+    LANG=en_US.utf8 \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/19/bin \
+    PGDATA=/var/lib/postgresql/19/docker
 RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive DEB_BUILD_PROFILES="nopython nocheck" DEB_BUILD_OPTIONS=nocheck; \
-    sed 's/^Types: deb$/Types: deb-src/' /etc/apt/sources.list.d/debian.sources \
-      > /etc/apt/sources.list.d/source.sources; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends build-essential dpkg-dev fakeroot; \
-    apt-get build-dep -y --no-install-recommends --arch-only libxml2; \
-    cd /src; \
-    apt-get source libxml2; \
-    cd libxml2-*/; \
-    if ! grep -q CVE-2026-6653 debian/changelog; then \
-      tar -xJf ../ubuntu.tar.xz -O debian/patches/CVE-2026-6653.patch > debian/patches/CVE-2026-6653.patch; \
-      patch -p1 --fuzz=0 < debian/patches/CVE-2026-6653.patch; \
-      echo CVE-2026-6653.patch >> debian/patches/series; \
-      version="$(dpkg-parsechangelog -S Version)+classifyre1"; \
-      { printf 'libxml2 (%s) trixie; urgency=high\n\n  * CVE-2026-6653: use after free in xmlParseInternalSubset (patch of Ubuntu).\n\n -- Classifyre Team <contact@classifyre.com>  %s\n\n' "${version}" "$(date -R)"; \
-        cat debian/changelog; } > /src/changelog; \
-      mv /src/changelog debian/changelog; \
-      sed -i 's/^Maintainer: \(.*\)/Maintainer: Classifyre Team <contact@classifyre.com>\nXSBC-Original-Maintainer: \1/' debian/control; \
-    fi; \
-    dpkg-buildpackage --no-sign --build=any; \
-    mkdir /deb; \
-    mv ../libxml2_*.deb /deb/libxml2.deb
-
-FROM postgres:19.0-trixie
+    groupadd -r postgres --gid=999; \
+    useradd -r -g postgres --uid=999 --home-dir=/var/lib/postgresql --shell=/bin/bash postgres; \
+    install --directory --owner postgres --group postgres --mode 1777 /var/lib/postgresql; \
+    install --directory --owner postgres --group postgres --mode 3777 /run/postgresql; \
+    mkdir -p /usr/local/lib/tmpfiles.d; \
+    printf '%s\n' 'd /var/lib/postgresql 1777 postgres postgres' 'd /run/postgresql 3777 postgres postgres' \
+      > /usr/local/lib/tmpfiles.d/postgresql-common.conf
+# Ubuntu's own coreutils (one file under 116 names) would fill each layer that
+# updates it with 116 copies: GNU's take its place, which our scripts are made for.
 ARG SECURITY_REFRESH=0
-RUN --mount=type=bind,from=libxml2,source=/deb,target=/deb set -eux; \
+COPY --from=pg19 /usr/local/share/keyrings/postgres.gpg.asc /usr/local/share/keyrings/postgres.gpg.asc
+RUN --mount=type=bind,from=pg18,source=/pg-version,target=/pg18-version \
+    --mount=type=bind,from=pg19,source=/pg-version,target=/pg19-version set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
+    apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-; \
+    apt-get purge -y rust-coreutils; \
     apt-get upgrade -y --no-install-recommends; \
-    dpkg -i /deb/libxml2.deb; \
-    rm -rf /var/lib/apt/lists/* /usr/local/bin/gosu
-
-# PostgreSQL 18 binaries + shared files alongside PostgreSQL 19.
-COPY --from=pg18 /usr/lib/postgresql/18 /usr/lib/postgresql/18
-COPY --from=pg18 /usr/share/postgresql/18 /usr/share/postgresql/18
+    apt-get install -y --no-install-recommends ca-certificates locales libnss-wrapper; \
+    locale-gen en_US.UTF-8; \
+    echo "deb [signed-by=/usr/local/share/keyrings/postgres.gpg.asc] https://apt.postgresql.org/pub/repos/apt resolute-pgdg main 18 19" \
+      > /etc/apt/sources.list.d/pgdg.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends postgresql-common; \
+    sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf; \
+    apt-get install -y --no-install-recommends \
+      "postgresql-18=$(cat /pg18-version)-*" "postgresql-18-jit=$(cat /pg18-version)-*" \
+      "postgresql-19=$(cat /pg19-version)-*" "postgresql-19-jit=$(cat /pg19-version)-*"; \
+    # The packages close these again, to all but `postgres`; OpenShift's user IDs
+    # need them open.
+    chmod 1777 /var/lib/postgresql; \
+    chmod 3777 /run/postgresql; \
+    rm -rf /var/lib/apt/lists/*
 
 # Matching pgvector binaries & extension SQL for both majors.
 COPY --from=pgvector18 /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/
@@ -69,5 +66,6 @@ COPY --from=pgvector19 /usr/share/postgresql/19/extension/vector* /usr/share/pos
 COPY pg-major-upgrade.sh /usr/local/bin/pg-major-upgrade.sh
 RUN chmod 0755 /usr/local/bin/pg-major-upgrade.sh
 
+VOLUME /var/lib/postgresql
 USER postgres
 ENTRYPOINT ["pg-major-upgrade.sh"]

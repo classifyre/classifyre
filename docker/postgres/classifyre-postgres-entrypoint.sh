@@ -34,6 +34,46 @@ Guide: https://docs.classifyre.com/deployment/kubernetes/#postgresql-major-upgra
 TEXT
 }
 
+# The C libraries (glibc) that sort text alike, so indexes made on one are right on
+# the others: 2.36 is Debian 12, 2.41 Debian 13, 2.43 Ubuntu 26.04. Add a version
+# only after comparing: /usr/share/i18n/locales/iso14651_t1_common has to be the
+# same, and strings of every script have to sort alike. Otherwise customers have to
+# REINDEX.
+SAME_SORTING="2.36 2.41 2.43"
+
+# PostgreSQL notes the C library each database was made with. With another one it
+# warns on every connection and refuses CREATE DATABASE, which every new tenant
+# needs. Where the sorting is the same, note the new one. template1, which new
+# databases are copied from, gets none, as template0 has none from initdb: so they
+# can also be made after going back to an image with the older library. A failure
+# keeps nothing from starting: PostgreSQL then warns, as it would have.
+accept_same_sorting() {
+  local glibc list sql
+  glibc="$(getconf GNU_LIBC_VERSION 2>/dev/null | cut -d' ' -f2)"
+  [[ " ${SAME_SORTING} " == *" ${glibc} "* ]] || return 0
+  list="${SAME_SORTING// /,}"
+  sql="DO \$\$ DECLARE d record; BEGIN FOR d IN SELECT datname FROM pg_database WHERE datlocprovider = 'c' AND datcollversion = ANY ('{${list}}') AND pg_database_collation_actual_version(oid) = '${glibc}' AND datcollversion <> '${glibc}' LOOP EXECUTE format('ALTER DATABASE %I REFRESH COLLATION VERSION', d.datname); END LOOP; UPDATE pg_database SET datcollversion = NULL WHERE datname = 'template1' AND datlocprovider = 'c' AND datcollversion = '${glibc}'; END \$\$;"
+  # Kubernetes (fsGroup) opens the folder to the group before every start, and
+  # PostgreSQL refuses that; docker-entrypoint.sh does the same after this.
+  chmod 00700 "${pgdata}" 2>/dev/null || true
+  (
+    # A single-user server asks for the name of its user, which an arbitrary user
+    # ID (OpenShift) does not have: as in docker-entrypoint.sh.
+    if ! getent passwd "$(id -u)" >/dev/null; then
+      for wrapper in /usr/lib/*/libnss_wrapper.so; do
+        [[ -s "${wrapper}" ]] || continue
+        NSS_WRAPPER_PASSWD="$(mktemp)"; NSS_WRAPPER_GROUP="$(mktemp)"
+        export LD_PRELOAD="${wrapper}" NSS_WRAPPER_PASSWD NSS_WRAPPER_GROUP
+        printf 'postgres:x:%s:%s:PostgreSQL:%s:/bin/false\n' "$(id -u)" "$(id -g)" "${pgdata}" > "${NSS_WRAPPER_PASSWD}"
+        printf 'postgres:x:%s:\n' "$(id -g)" > "${NSS_WRAPPER_GROUP}"
+        trap 'rm -f "${NSS_WRAPPER_PASSWD}" "${NSS_WRAPPER_GROUP}"' EXIT
+        break
+      done
+    fi
+    printf '%s\n' "${sql}" | postgres --single -D "${pgdata}" template1 >/dev/null
+  ) || echo "The versions of the sorting rules were not checked (above); PostgreSQL starts all the same." >&2
+}
+
 if [[ "${1:-}" == "postgres" || "${1:-}" == -* ]] && [[ -n "${pg_major}" && -n "${pgdata}" ]]; then
   if [[ -f "${pgdata}/PG_VERSION" ]]; then
     existing_major="$(tr -d '[:space:]' < "${pgdata}/PG_VERSION")"
@@ -81,6 +121,8 @@ Move it there, with the database stopped:
   mkdir -p '$(dirname "${pgdata}")' && mv '${dir}' '${pgdata}'
 TEXT
   done
+
+  [[ ! -f "${pgdata}/PG_VERSION" || "$(id -u)" == 0 ]] || accept_same_sorting
 fi
 
 exec docker-entrypoint.sh "$@"

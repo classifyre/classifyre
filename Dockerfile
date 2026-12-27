@@ -171,28 +171,32 @@ RUN uv venv --python /usr/local/bin/python3 .venv \
     && chmod -R a-w,g=rX /app /opt/duckdb-extensions \
     && chmod -R u+w,g+w /app/apps/cli/.venv
 
-# ── web-final: standalone Next.js server ──────────────────────────────────────
-FROM node:24.24.0-trixie-slim AS web-final
-# Security fixes only: the Debian security archive, nothing from the main one, so a
-# rebuild picks up every published fix without shifting anything else under the
-# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
-# the layer cache would keep a stale copy until the base image changes.
+# ── node-runtime: what the web and API images run on ──────────────────────────
+# Wolfi, a small glibc distribution that publishes a fix for a vulnerability
+# within days, with the Node.js of the official image: the same binary the native
+# addons are built for in api-builder, and a tag Dependabot keeps current. Debian
+# leaves most findings in its system packages open.
+# Wolfi has no versions of its own to pin, so the digest is; SECURITY_REFRESH, the
+# build date (build-image.yml), gets the fixes published since.
+FROM node:24.24.0-trixie-slim AS node-bin
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS node-runtime
 ARG SECURITY_REFRESH=0
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    . /etc/os-release; \
-    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
-    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
-    apt-get $apt_opts update; \
-    apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
-    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# Node needs the C++ runtime. Prisma's migration engine is linked against
+# OpenSSL 3, and asks the `openssl` command which one is there.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libstdc++ libgcc openssl-3.6 libssl3 \
+    && addgroup -g 10001 classifyre \
+    && adduser -D -H -u 10001 -G classifyre classifyre
+COPY --from=node-bin /usr/local/bin/node /usr/local/bin/node
+RUN node --version
+
+# ── web-final: standalone Next.js server ──────────────────────────────────────
+FROM node-runtime AS web-final
 # Match uid 10001 from helm podSecurityContext so the container runs non-root.
 # Pre-create .next/cache so Next.js image optimisation works even when
 # readOnlyRootFilesystem is later enabled (pair with an emptyDir volume mount).
 # Group 0 gets the owner's rights, for OpenShift's own user IDs (see api-final).
-RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
-    && install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/web /app/apps/web/public \
+RUN install -d -o 10001 -g 0 -m 555 /app /app/apps /app/apps/web /app/apps/web/public \
         /app/apps/web/.next/static \
     && install -d -o 10001 -g 0 -m 775 /app/apps/web/.next /app/apps/web/.next/cache
 COPY --from=web-builder --chown=10001:0 /repo/apps/web/.next/standalone /app
@@ -209,28 +213,13 @@ USER 10001
 CMD ["node", "/app/apps/web/server.js"]
 
 # ── api-final: NestJS API server ──────────────────────────────────────────────
-FROM node:24.24.0-trixie-slim AS api-final
-# Security fixes only: the Debian security archive, nothing from the main one, so a
-# rebuild picks up every published fix without shifting anything else under the
-# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
-# the layer cache would keep a stale copy until the base image changes.
-ARG SECURITY_REFRESH=0
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    . /etc/os-release; \
-    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
-    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
-    apt-get $apt_opts update; \
-    apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
-    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+FROM node-runtime AS api-final
 # Match uid 10001 from helm podSecurityContext so Prisma engine files are accessible non-root.
 # Group 0 gets the owner's rights: OpenShift runs containers as a user ID of its
 # own choosing, always in that group, and Prisma refuses to migrate a workspace's
 # schema unless it can write to its engines folder. Every folder a COPY fills is
 # made here: COPY gives one it makes itself no rights for the group.
-RUN groupadd -g 10001 classifyre && useradd -u 10001 -g 10001 -r classifyre \
-    && ln -s /app/node_modules /node_modules \
+RUN ln -s /app/node_modules /node_modules \
     && ln -sfn /app/packages /packages \
     && install -d -o 10001 -g 0 -m 555 /app /app/node_modules /app/packages /app/packages/schemas \
         /app/api /app/api/node_modules /app/api/dist /app/api/prisma
@@ -250,62 +239,22 @@ ENV NODE_ENV=production \
     PORT=8000
 CMD ["node", "dist/src/main.js"]
 
-# ── libxml2 with the fix for CVE-2026-6653 ────────────────────────────────────
-# A use after free in the DTD parser that Debian 13 leaves open ("minor issue"),
-# while LibreOffice and PostgreSQL read XML of strangers with it. This is
-# Debian's own source package plus Ubuntu's patch for the same libxml2 version,
-# and just Debian's once that has the fix: then remove this stage, together with
-# the statement in .vex/openvex.json. The same text in every Dockerfile that has
-# it (scripts/check-libxml2.sh), so a build of several compiles it once.
-FROM debian:trixie-slim AS libxml2
-ARG SECURITY_REFRESH=0
-ADD --checksum=sha256:f0f8de7efd6370a8fe39a5c88e9a2ee9350ee2882ccc8aaf8ae8f30fbde34ff4 \
-    https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libxml2/2.9.14+dfsg-1.3ubuntu3.8/libxml2_2.9.14+dfsg-1.3ubuntu3.8.debian.tar.xz \
-    /src/ubuntu.tar.xz
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive DEB_BUILD_PROFILES="nopython nocheck" DEB_BUILD_OPTIONS=nocheck; \
-    sed 's/^Types: deb$/Types: deb-src/' /etc/apt/sources.list.d/debian.sources \
-      > /etc/apt/sources.list.d/source.sources; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends build-essential dpkg-dev fakeroot; \
-    apt-get build-dep -y --no-install-recommends --arch-only libxml2; \
-    cd /src; \
-    apt-get source libxml2; \
-    cd libxml2-*/; \
-    if ! grep -q CVE-2026-6653 debian/changelog; then \
-      tar -xJf ../ubuntu.tar.xz -O debian/patches/CVE-2026-6653.patch > debian/patches/CVE-2026-6653.patch; \
-      patch -p1 --fuzz=0 < debian/patches/CVE-2026-6653.patch; \
-      echo CVE-2026-6653.patch >> debian/patches/series; \
-      version="$(dpkg-parsechangelog -S Version)+classifyre1"; \
-      { printf 'libxml2 (%s) trixie; urgency=high\n\n  * CVE-2026-6653: use after free in xmlParseInternalSubset (patch of Ubuntu).\n\n -- Classifyre Team <contact@classifyre.com>  %s\n\n' "${version}" "$(date -R)"; \
-        cat debian/changelog; } > /src/changelog; \
-      mv /src/changelog debian/changelog; \
-      sed -i 's/^Maintainer: \(.*\)/Maintainer: Classifyre Team <contact@classifyre.com>\nXSBC-Original-Maintainer: \1/' debian/control; \
-    fi; \
-    dpkg-buildpackage --no-sign --build=any; \
-    mkdir /deb; \
-    mv ../libxml2_*.deb /deb/libxml2.deb
-
 # ── cli-final: Python CLI ─────────────────────────────────────────────────────
-FROM python:3.12.16-slim-trixie AS cli-final
-ARG TARGETARCH
-# Security fixes only: the Debian security archive, nothing from the main one, so a
-# rebuild picks up every published fix without shifting anything else under the
-# image. SECURITY_REFRESH is set to the build date (build-image.yml): without it
-# the layer cache would keep a stale copy until the base image changes.
-ARG SECURITY_REFRESH=0
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    . /etc/os-release; \
-    echo "deb http://deb.debian.org/debian-security ${VERSION_CODENAME}-security main" > /tmp/security.list; \
-    apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
-    apt-get $apt_opts update; \
-    apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
-    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
-    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+# Ubuntu LTS: LibreOffice, Git, OpenSSH and the ODBC drivers come from its
+# archive, where Debian 13 leaves critical findings in them open. The Python is
+# the one the virtualenv was built with, copied from the official image: Ubuntu's
+# glibc is newer than Debian 13's, so everything built there runs here.
+FROM python:3.12.16-slim-trixie AS python-bin
+# Drop pip and ensurepip's bundled wheel: uv handles every package install.
+RUN rm -rf /usr/local/lib/python3.12/site-packages/pip* \
            /usr/local/lib/python3.12/ensurepip \
            /usr/local/bin/pip*
+
+FROM ubuntu:26.04 AS cli-final
+ARG TARGETARCH
+ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LANG=C.UTF-8
+COPY --from=python-bin /usr/local /usr/local
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 # Runtime user, created before anything can write into $HOME. Matches uid 10001
 # from the helm podSecurityContext so uv sync can modify the venv at runtime.
@@ -324,7 +273,7 @@ ENV UV_LINK_MODE=copy \
     PATH="/app/apps/cli/.venv/bin:${PATH}" \
     HOME=/home/classifyre
 # System dependencies that cannot come from uv:
-#   libgl1 + libglib2.0-0  — opencv-python (via rapidocr-onnxruntime, docling OCR)
+#   libgl1 + libglib2.0-0t64 — opencv-python (via rapidocr-onnxruntime, docling OCR)
 #   libreoffice-*-nogui    — legacy Office extraction (.doc/.xls/.ppt), which
 #     src/utils/legacy_office.py shells out to as `soffice --headless
 #     --convert-to docx|xlsx|pptx`. The -nogui variants are the headless build
@@ -344,28 +293,34 @@ ENV UV_LINK_MODE=copy \
 #     under the container's writable layer and deletes it when the run ends, so
 #     nothing is shared between jobs and the pod carries no clone cache.
 #     Deliberately unpinned: no dependency bot tracks apt packages, so these
-#     refresh to the current Debian security build on every image rebuild.
-# The package stays in the image: the all-in-one takes it from here.
-COPY --from=libxml2 /deb/libxml2.deb /usr/share/classifyre/libxml2.deb
+#     refresh to the current Ubuntu security build on every image rebuild.
+#   libssl … zlib1g — what the copied Python's own modules are linked against.
+# SECURITY_REFRESH is set to the build date (build-image.yml): without it the
+# layer cache would keep packages from before the latest fixes.
+# Ubuntu's own coreutils (one file under 116 names) would fill each layer that
+# updates it with 116 copies: GNU's take its place, which our scripts are made for.
+ARG SECURITY_REFRESH=0
 RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
+    apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-; \
+    apt-get purge -y rust-coreutils; \
+    apt-get upgrade -y --no-install-recommends; \
     apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0 ca-certificates \
-        git \
+        ca-certificates tzdata netbase media-types \
+        libssl3t64 libffi8 libsqlite3-0 libbz2-1.0 liblzma5 libreadline8t64 \
+        libncursesw6 libtinfo6 libuuid1 libgdbm6t64 libdb5.3t64 libcrypt1 zlib1g \
+        libstdc++6 libgcc-s1 \
+        libgl1 libglib2.0-0t64 \
+        git openssh-client \
         unixodbc odbc-postgresql \
         libreoffice-core-nogui libreoffice-writer-nogui \
         libreoffice-calc-nogui libreoffice-impress-nogui \
         fonts-dejavu-core; \
-    # OpenSSH from Debian's backports: 13's own has CVE-2026-60002. It needs a
-    # sysusers tool; the standalone one spares the image all of systemd.
-    printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie-backports\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
-      > /etc/apt/sources.list.d/backports.sources; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends -t trixie-backports \
-      openssh-client systemd-standalone-sysusers; \
-    rm /etc/apt/sources.list.d/backports.sources; \
-    dpkg -i /usr/share/classifyre/libxml2.deb; \
     rm -rf /var/lib/apt/lists/*; \
+    ldconfig; \
+    # A module of the copied Python that misses its library fails here.
+    python3 -c "import ssl, sqlite3, bz2, lzma, zlib, ctypes, readline, curses, uuid, dbm.gnu, dbm.ndbm, hashlib; print(ssl.OPENSSL_VERSION)"; \
     # Throwaway HOME for the gate so this root-run check cannot leave
     # root-owned cache directories behind in the real one.
     HOME=/tmp/soffice-build-check soffice --version; \

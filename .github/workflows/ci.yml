@@ -194,9 +194,6 @@ jobs:
       - name: PostgreSQL and pgvector are the same versions in every image and the chart
         run: bash scripts/check-postgres-versions.sh
 
-      - name: The patched libxml2 is the same in every image
-        run: bash scripts/check-libxml2.sh
-
       - name: Setup Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 

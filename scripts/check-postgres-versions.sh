@@ -40,6 +40,8 @@ expect "PostgreSQL ${major} in docker/postgres-upgrade/Dockerfile" "$(tags postg
 for tag in $(tags pgvector/pgvector "$UPGRADE"); do
   expect "pgvector ${tag} in docker/postgres-upgrade/Dockerfile" "${tag%%-*}" "${pgvector%%-*}"
 done
+# Both sort text by their operating system's rules, which indexes depend on.
+expect "Ubuntu in docker/postgres-upgrade/Dockerfile" "$(tags ubuntu "$UPGRADE")" "$(tags ubuntu "$DATABASE")"
 # The major the chart upgrades to is the one its database image runs.
 expect "postgres.embedded.majorUpgrade.targetMajor in helm/classifyre/values.yaml" \
   "$(sed -nE 's/^      targetMajor: "([0-9]+)"$/\1/p' "$ROOT/helm/classifyre/values.yaml")" "$major"

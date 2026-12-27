@@ -714,7 +714,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | sqlGateway.catalog.image.tag | string | `""` | Catalog sidecar Postgres image tag. Defaults to the chart's appVersion when empty. |
 | sqlGateway.catalog.maxCatalogDbs | int | `256` | Upper cap on live catalog databases per gateway pod (LRU evicted when idle). |
 | sqlGateway.catalog.resources | object | `{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | Resource requests and limits for the `catalog-postgres` sidecar container. |
-| sqlGateway.catalog.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":999,"runAsNonRoot":true,"runAsUser":999}` | Container security context for `catalog-postgres` (uid 999 is Debian's `postgres` user). |
+| sqlGateway.catalog.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":999,"runAsNonRoot":true,"runAsUser":999}` | Container security context for `catalog-postgres` (uid 999 is the image's `postgres` user). |
 | sqlGateway.catalog.sharedBuffers | string | `"128MB"` | PostgreSQL `shared_buffers` for the catalog sidecar. |
 | sqlGateway.catalog.statementTimeoutSeconds | int | `15` | Per-role `statement_timeout` (seconds) on the catalog sidecar. |
 | sqlGateway.catalog.tmpfsSizeLimit | string | `"512Mi"` | Size limit of the tmpfs (`emptyDir` with `medium: Memory`) backing the catalog data directory. |

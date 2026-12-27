@@ -6,7 +6,7 @@ is fed back through the existing docx/xlsx/pptx extraction paths:
 
     .doc / .xls / .ppt → soffice --headless --convert-to → .docx / .xlsx / .pptx
 
-The CLI container image ships LibreOffice (the ``libreoffice-*-nogui`` Debian
+The CLI container image ships LibreOffice (the ``libreoffice-*-nogui`` Ubuntu
 packages, which install ``/usr/bin/soffice``), so conversion works out of the box
 under Kubernetes, and in the all-in-one Docker image. A packaged distribution may deliberately NOT bundle it — ~550 MB even
 stripped, and slimming the upstream bundle breaks its code signature — so there
