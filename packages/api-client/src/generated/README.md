@@ -429,13 +429,15 @@ All URIs are relative to *http://localhost*
 *NotebooksApi* | [**notebookControllerScaffold**](docs/NotebooksApi.md#notebookcontrollerscaffold) | **GET** /notebooks/scaffold | The starter cells and the functions a notebook must define
 *NotebooksApi* | [**notebookControllerTemplates**](docs/NotebooksApi.md#notebookcontrollertemplates) | **GET** /notebooks/templates | Worked notebooks an author can start from or borrow cells out of
 *NotebooksApi* | [**notebookControllerUpdate**](docs/NotebooksApi.md#notebookcontrollerupdate) | **PUT** /sources/{sourceId}/notebook | Save a notebook
-*NotificationsApi* | [**notificationsControllerAudiences**](docs/NotificationsApi.md#notificationscontrolleraudiences) | **GET** /notifications/audiences | Which groups get each kind of notification
 *NotificationsApi* | [**notificationsControllerDeleteNotification**](docs/NotificationsApi.md#notificationscontrollerdeletenotification) | **DELETE** /notifications/{id} | Dismiss a notification
+*NotificationsApi* | [**notificationsControllerGetFollow**](docs/NotificationsApi.md#notificationscontrollergetfollow) | **GET** /notifications/follows/{type}/{id} | Whether you hear about something, and why
+*NotificationsApi* | [**notificationsControllerGetPreferences**](docs/NotificationsApi.md#notificationscontrollergetpreferences) | **GET** /notifications/preferences | What you are told, and what you follow
 *NotificationsApi* | [**notificationsControllerListNotifications**](docs/NotificationsApi.md#notificationscontrollerlistnotifications) | **GET** /notifications | List notifications
 *NotificationsApi* | [**notificationsControllerMarkAllRead**](docs/NotificationsApi.md#notificationscontrollermarkallread) | **PATCH** /notifications/mark-all-read | Mark all your notifications as read
 *NotificationsApi* | [**notificationsControllerMarkRead**](docs/NotificationsApi.md#notificationscontrollermarkread) | **PATCH** /notifications/{id}/read | Mark a notification as read
-*NotificationsApi* | [**notificationsControllerSetAudience**](docs/NotificationsApi.md#notificationscontrollersetaudience) | **PUT** /notifications/audiences/{type} | Choose which groups get a kind of notification
+*NotificationsApi* | [**notificationsControllerSetFollow**](docs/NotificationsApi.md#notificationscontrollersetfollow) | **PUT** /notifications/follows/{type}/{id} | Follow or mute something
 *NotificationsApi* | [**notificationsControllerSetImportant**](docs/NotificationsApi.md#notificationscontrollersetimportant) | **PATCH** /notifications/{id}/important | Set notification importance
+*NotificationsApi* | [**notificationsControllerSetPreference**](docs/NotificationsApi.md#notificationscontrollersetpreference) | **PUT** /notifications/preferences/{kind} | Switch a kind of notification on or off for you
 *PlatformApi* | [**platformControllerMe**](docs/PlatformApi.md#platformcontrollerme) | **GET** /platform/me | Whether the caller is an operator (403 when not)
 *PlatformApi* | [**platformControllerRemove**](docs/PlatformApi.md#platformcontrollerremove) | **DELETE** /platform/tenants/{tenantId} | Remove a tenant whose organization was deleted
 *PlatformApi* | [**platformControllerResume**](docs/PlatformApi.md#platformcontrollerresume) | **POST** /platform/tenants/{tenantId}/resume | Resume a suspended tenant
@@ -971,6 +973,8 @@ All URIs are relative to *http://localhost*
 - [FindingsDiscoveryTopAssetDto](docs/FindingsDiscoveryTopAssetDto.md)
 - [FindingsDiscoveryTotalsDto](docs/FindingsDiscoveryTotalsDto.md)
 - [FindingsRankingDto](docs/FindingsRankingDto.md)
+- [FollowLevel](docs/FollowLevel.md)
+- [FollowableType](docs/FollowableType.md)
 - [GenerateCaseLeadsResponseDto](docs/GenerateCaseLeadsResponseDto.md)
 - [GlossaryImportDto](docs/GlossaryImportDto.md)
 - [GlossaryListResponseDto](docs/GlossaryListResponseDto.md)
@@ -1043,9 +1047,15 @@ All URIs are relative to *http://localhost*
 - [NotebookExecutionDto](docs/NotebookExecutionDto.md)
 - [NotebookScaffoldDto](docs/NotebookScaffoldDto.md)
 - [NotebookTemplateDto](docs/NotebookTemplateDto.md)
-- [NotificationAudienceDto](docs/NotificationAudienceDto.md)
+- [NotificationFollowDto](docs/NotificationFollowDto.md)
+- [NotificationFollowStateDto](docs/NotificationFollowStateDto.md)
+- [NotificationKind](docs/NotificationKind.md)
+- [NotificationKindPreferenceDto](docs/NotificationKindPreferenceDto.md)
 - [NotificationListResponseDto](docs/NotificationListResponseDto.md)
+- [NotificationPreferencesDto](docs/NotificationPreferencesDto.md)
+- [NotificationReason](docs/NotificationReason.md)
 - [NotificationResponseDto](docs/NotificationResponseDto.md)
+- [NotificationTopic](docs/NotificationTopic.md)
 - [NotificationsControllerDeleteNotification200Response](docs/NotificationsControllerDeleteNotification200Response.md)
 - [NotificationsControllerMarkAllRead200Response](docs/NotificationsControllerMarkAllRead200Response.md)
 - [OdpsExportDto](docs/OdpsExportDto.md)
@@ -1323,8 +1333,9 @@ All URIs are relative to *http://localhost*
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)
 - [UpdateNotebookResponseDto](docs/UpdateNotebookResponseDto.md)
-- [UpdateNotificationAudienceDto](docs/UpdateNotificationAudienceDto.md)
+- [UpdateNotificationFollowDto](docs/UpdateNotificationFollowDto.md)
 - [UpdateNotificationImportanceDto](docs/UpdateNotificationImportanceDto.md)
+- [UpdateNotificationKindDto](docs/UpdateNotificationKindDto.md)
 - [UpdateOutputPortDto](docs/UpdateOutputPortDto.md)
 - [UpdateRunnerAssetStatusDto](docs/UpdateRunnerAssetStatusDto.md)
 - [UpdateRunnerLimitsDto](docs/UpdateRunnerLimitsDto.md)

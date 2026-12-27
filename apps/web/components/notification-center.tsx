@@ -71,8 +71,6 @@ export function NotificationCenter() {
 
   const fetchNotifications = useCallback(async () => {
     try {
-      setLoading(true);
-
       const request: ListNotificationsRequest = {
         skip: 0,
         take: TAKE,
@@ -86,10 +84,8 @@ export function NotificationCenter() {
       setTotal(response.total ?? 0);
       setUnreadCount(response.unreadCount ?? 0);
     } catch (error) {
+      // What was there stays until the next try.
       console.error("Failed to load notifications", error);
-      setNotifications([]);
-      setTotal(0);
-      setUnreadCount(0);
     } finally {
       setLoading(false);
     }
@@ -125,6 +121,12 @@ export function NotificationCenter() {
     },
     [notifications],
   );
+
+  /** Opened is read. */
+  const handleOpen = async (item: NotificationResponseDto) => {
+    if (!item.read) await handleMarkAsRead(item.id);
+    window.location.href = item.actionUrl ?? "/";
+  };
 
   const handleMarkAllAsRead = useCallback(async () => {
     try {
@@ -279,6 +281,11 @@ export function NotificationCenter() {
                             `notifications.types.${item.type}` as TranslationKey,
                           )}
                         </Badge>
+                        {item.needsAction && (
+                          <Badge className="bg-accent px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em] text-accent-foreground">
+                            {t("notifications.needsYou")}
+                          </Badge>
+                        )}
                         {!item.read && (
                           <Badge className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]">
                             {t("notifications.unread")}
@@ -335,9 +342,7 @@ export function NotificationCenter() {
                           size="icon"
                           variant="outline"
                           className="h-7 w-7 rounded-[4px] border-2 border-border"
-                          onClick={() => {
-                            window.location.href = item.actionUrl ?? "/";
-                          }}
+                          onClick={() => void handleOpen(item)}
                           aria-label={t("notifications.openAction")}
                         >
                           <ArrowUpRight className="h-3.5 w-3.5" />

@@ -28,6 +28,18 @@
 {{- fail "objectStorage is gone: scan logs are configured in logStorage; uploaded files and workflow results are kept in an S3 source added in the app (https://docs.classifyre.com/deployment/storage/)" -}}
 {{- end -}}
 
+{{- with .Values.email -}}
+{{- if and .enabled (or (empty .host) (empty .from)) -}}
+{{- fail "email.host and email.from are required when email.enabled=true" -}}
+{{- end -}}
+{{- if and .enabled .auth.username (not .auth.existingSecret) (not .auth.password) -}}
+{{- fail "email.auth.username needs email.auth.password, or use email.auth.existingSecret" -}}
+{{- end -}}
+{{- if and .enabled (eq .security "none") (or .auth.username .auth.existingSecret) -}}
+{{- fail "email.security=none would send the password unencrypted. Use starttls or tls, or a relay without a password" -}}
+{{- end -}}
+{{- end -}}
+
 {{- if and .Values.logStorage.enabled (not .Values.logStorage.existingSecret) (not .Values.logStorage.accessKeyId) -}}
 {{- fail "logStorage.accessKeyId is required when logStorage.enabled=true and logStorage.existingSecret is not set" -}}
 {{- end -}}

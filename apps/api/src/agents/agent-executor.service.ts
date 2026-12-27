@@ -22,7 +22,8 @@ import { agentDelegationRef, userRef } from '../identity/actor-ref';
 import { mcpToolCapability } from '../identity/mcp-tool-capabilities';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
-import { NotificationsService } from '../notifications.service';
+import { agentReviewKey } from '../notifications/notification-catalog';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationEvent,
   NotificationType,
@@ -680,26 +681,31 @@ export class AgentExecutorService {
     const ownerRef = userRef(agent.ownerSub);
     const delegatedRef = agentDelegationRef(agent.ownerSub, agent.id);
 
-    await this.notifications.createFor(
-      {
-        type: NotificationType.GOVERNANCE,
-        event: NotificationEvent.AGENT_REVIEW_REQUESTED,
-        severity: urgencyToSeverity(urgency),
-        title: `${agent.name}: ${title}`,
-        message: recommendation
-          ? `${summary}\n\nRecommendation: ${recommendation}`
-          : summary,
-        actionUrl: actionUrl ?? '/dashboard#waiting-on-you',
-        isImportant: urgency === 'HIGH',
-        triggeredBy: delegatedRef,
-        metadata: {
-          agentId: agent.id,
-          agentName: agent.name,
-          reviewItemId: item.id,
-        },
+    await this.notifications.notify({
+      to: [{ ref: ownerRef, reason: 'owner' }],
+      type: NotificationType.GOVERNANCE,
+      event: NotificationEvent.AGENT_REVIEW_REQUESTED,
+      severity: urgencyToSeverity(urgency),
+      title: `${agent.name} asks for your review`,
+      message: [
+        title,
+        summary,
+        ...(recommendation ? [`Recommendation: ${recommendation}`] : []),
+      ].join('\n\n'),
+      // An agent writes freely, also what it read: that stays in the app.
+      emailMessage: 'It wants you to decide something. Open it to see what.',
+      actionUrl: actionUrl ?? '/dashboard#waiting-on-you',
+      isImportant: urgency === 'HIGH',
+      actorRef: delegatedRef,
+      // Their own agent asks them.
+      tellActor: true,
+      actionKey: agentReviewKey(item.id),
+      metadata: {
+        agentId: agent.id,
+        agentName: agent.name,
+        reviewItemId: item.id,
       },
-      { personRefs: [ownerRef] },
-    );
+    });
 
     const actor = {
       id: ownerRef,

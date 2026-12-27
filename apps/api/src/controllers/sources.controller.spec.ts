@@ -8,7 +8,9 @@ import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import { StorageAccessService } from '../storage/storage-access.service';
 import { SourceFilesService } from '../source-files.service';
-import { NotificationsService } from '../notifications.service';
+import { ActorContextService } from '../identity/actor-context.service';
+import { NotificationAudienceService } from '../notifications/notification-audience.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { RunnerStatus } from '@prisma/client';
 
@@ -84,7 +86,7 @@ describe('SourcesController', () => {
   const mockStorage = { assertUsable: jest.fn().mockResolvedValue(undefined) };
 
   const mockNotificationsService = {
-    create: jest.fn().mockResolvedValue({}),
+    notify: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -106,6 +108,17 @@ describe('SourcesController', () => {
         { provide: SchedulerService, useValue: mockSchedulerService },
         { provide: SourceFilesService, useValue: mockSourceFilesService },
         { provide: NotificationsService, useValue: mockNotificationsService },
+        {
+          provide: NotificationAudienceService,
+          useValue: {
+            participants: () =>
+              Promise.resolve([{ ref: 'user:ann', reason: 'owner' }]),
+          },
+        },
+        {
+          provide: ActorContextService,
+          useValue: { current: () => ({ ref: 'user:bob' }) },
+        },
         { provide: StorageAccessService, useValue: mockStorage },
       ],
     }).compile();
@@ -429,10 +442,11 @@ describe('SourcesController', () => {
         updatedBy: 'ops@example.com',
       });
 
-      expect(mockNotificationsService.create).toHaveBeenCalledWith(
+      expect(mockNotificationsService.notify).toHaveBeenCalledWith(
         expect.objectContaining({
           event: 'source.config_changed',
-          triggeredBy: 'ops@example.com',
+          to: [{ ref: 'user:ann', reason: 'owner' }],
+          actorRef: 'user:bob',
           metadata: expect.objectContaining({
             changes: [
               expect.objectContaining({
@@ -462,7 +476,7 @@ describe('SourcesController', () => {
         sampling: { strategy: 'ALL' },
       });
 
-      expect(mockNotificationsService.create).not.toHaveBeenCalled();
+      expect(mockNotificationsService.notify).not.toHaveBeenCalled();
     });
 
     it('uses the filter snapshot and leaves config untouched for schedule-only updates', async () => {

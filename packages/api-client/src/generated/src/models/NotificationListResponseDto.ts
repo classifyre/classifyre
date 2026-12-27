@@ -46,6 +46,12 @@ export interface NotificationListResponseDto {
      */
     unreadCount: number;
     /**
+     * How many still wait for you to act.
+     * @type {number}
+     * @memberof NotificationListResponseDto
+     */
+    needsActionCount: number;
+    /**
      * 
      * @type {number}
      * @memberof NotificationListResponseDto
@@ -66,6 +72,7 @@ export function instanceOfNotificationListResponseDto(value: object): value is N
     if (!('notifications' in value) || value['notifications'] === undefined) return false;
     if (!('total' in value) || value['total'] === undefined) return false;
     if (!('unreadCount' in value) || value['unreadCount'] === undefined) return false;
+    if (!('needsActionCount' in value) || value['needsActionCount'] === undefined) return false;
     if (!('skip' in value) || value['skip'] === undefined) return false;
     if (!('take' in value) || value['take'] === undefined) return false;
     return true;
@@ -84,6 +91,7 @@ export function NotificationListResponseDtoFromJSONTyped(json: any, ignoreDiscri
         'notifications': ((json['notifications'] as Array<any>).map(NotificationResponseDtoFromJSON)),
         'total': json['total'],
         'unreadCount': json['unreadCount'],
+        'needsActionCount': json['needsActionCount'],
         'skip': json['skip'],
         'take': json['take'],
     };
@@ -103,6 +111,7 @@ export function NotificationListResponseDtoToJSONTyped(value?: NotificationListR
         'notifications': ((value['notifications'] as Array<any>).map(NotificationResponseDtoToJSON)),
         'total': value['total'],
         'unreadCount': value['unreadCount'],
+        'needsActionCount': value['needsActionCount'],
         'skip': value['skip'],
         'take': value['take'],
     };

@@ -5,7 +5,6 @@ import {
   SearchRunnersController,
 } from './cli-runner.controller';
 import { PrismaService } from '../prisma.service';
-import { NotificationsService } from '../notifications.service';
 import { KubernetesCliJobService } from './kubernetes-cli-job.service';
 import { QueryWorkerClient } from './query-worker.client';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
@@ -28,7 +27,6 @@ import { CohortController } from '../cohort/cohort.controller';
   providers: [
     CliRunnerService,
     PrismaService,
-    NotificationsService,
     KubernetesCliJobService,
     QueryWorkerClient,
     MaskedConfigCryptoService,

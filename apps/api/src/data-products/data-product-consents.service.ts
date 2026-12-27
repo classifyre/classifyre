@@ -594,13 +594,8 @@ export class DataProductConsentsService {
       approved,
       change,
       note,
-      ownerRefs: [
-        ...new Set([
-          product.ownerUserRef,
-          ...product.stewardUserRefs,
-          ...(requester ? [requester] : []),
-        ]),
-      ],
+      inputAssetId: assetId,
+      requesterRef: requester,
       deciderRef,
     });
   }

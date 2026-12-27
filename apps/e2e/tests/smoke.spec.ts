@@ -409,8 +409,7 @@ test.describe.serial("smoke with sign-in", () => {
 
     await assertSemanticSearchFindsDeployNotes(api);
 
-    // "First scan complete" went to the workspace's owning group, which the
-    // admin is in (notifications go to groups).
+    // "First scan complete" goes to whoever started it.
     await expect
       .poll(
         async () =>
@@ -1716,6 +1715,125 @@ test.describe.serial("smoke with sign-in", () => {
     const done = await finished(viewer.api, run.id);
     expect(done.status).toBe("SUCCESS");
     expect(done.rowCount).toBe(6);
+  });
+
+  test("a request reaches who decides it by email, and the answer who asked; a bell and a switch turn it off", async () => {
+    const mailpit = process.env.SMOKE_MAILPIT_URL;
+    test.skip(
+      !mailpit,
+      "needs the dev stack's mail catcher (SMOKE_MAILPIT_URL, set by the seed)",
+    );
+    type Mail = {
+      ID: string;
+      Subject: string;
+      To: Array<{ Address: string }>;
+      Cc: unknown[] | null;
+      Bcc: unknown[] | null;
+      Text: string;
+      HTML: string;
+    };
+    const inbox = await playwrightRequest.newContext();
+    /** The email to one person about this workspace, once it is there. */
+    const mailTo = async (user: string, subject: RegExp): Promise<Mail> => {
+      let found: Mail | undefined;
+      await expect
+        .poll(
+          async () => {
+            const list = (await (
+              await inbox.get(`${mailpit}/api/v1/search`, {
+                params: { query: `to:${user}@example.test`, limit: 50 },
+              })
+            ).json()) as { messages: Mail[] };
+            for (const { ID, Subject } of list.messages) {
+              if (!subject.test(Subject)) continue;
+              const mail = (await (
+                await inbox.get(`${mailpit}/api/v1/message/${ID}`)
+              ).json()) as Mail;
+              if (mail.Text.includes(`/${SLUG}/`)) found = mail;
+            }
+            return Boolean(found);
+          },
+          { timeout: 90_000, intervals: [2_000] },
+        )
+        .toBe(true);
+      return found!;
+    };
+
+    try {
+      // 1. The viewer asks for unmasked rows: the admin, who decides, gets an
+      //    email of their own.
+      const table = await ordersTable(admin.api);
+      const groups = await admin.api.ok<Array<{ id: string; path: string }>>(
+        "GET",
+        `/${SLUG}/access/groups`,
+      );
+      const request = await viewer.api.ok<{ id: string }>(
+        "POST",
+        `/${SLUG}/data-access-requests`,
+        {
+          scopeType: "asset",
+          scopeId: table.assetId,
+          groupId: groups.find((g) => g.path === VIEWERS_GROUP)!.id,
+          roleKey: "data-reader-unmasked",
+          reason: `Checking the emails of ${RUN}`,
+        },
+      );
+      const asked = await mailTo(ADMIN.user, /asks to query/);
+      expect(asked.To.map((to) => to.Address)).toEqual([
+        `${ADMIN.user}@example.test`,
+      ]);
+      expect([...(asked.Cc ?? []), ...(asked.Bcc ?? [])]).toEqual([]);
+      expect(asked.Text).toContain("Hi Smoke,");
+      expect(asked.HTML).not.toMatch(/<img[^>]+src="https?:/);
+
+      // 2. Its link opens the request.
+      const link = asked.Text.split(/\s+/).find((word) =>
+        word.includes(request.id),
+      )!;
+      expect(link.startsWith("http")).toBe(true);
+      const { pathname, search } = new URL(link);
+      await admin.page.goto(`${pathname}${search}`);
+      await expect(
+        admin.page.getByTestId("access-request-row").first(),
+      ).toBeVisible({ timeout: 60_000 });
+      const waiting = await admin.api.ok<{
+        needsActionCount: number;
+        notifications: Array<{ needsAction: boolean }>;
+      }>("GET", `/${SLUG}/notifications?needsAction=true`);
+      expect(waiting.needsActionCount).toBeGreaterThan(0);
+
+      // 3. The answer goes to who asked, by email.
+      await admin.api.ok(
+        "POST",
+        `/${SLUG}/data-access-requests/${request.id}/deny`,
+        { note: "Masked rows are enough." },
+      );
+      await mailTo(VIEWER.user, /.*/);
+
+      // 4. The viewer follows the source with the bell on its page, and
+      //    switches its emails off.
+      const { page } = viewer;
+      await page.goto(`/${SLUG}/sources/${sourceId}`);
+      const bell = page.getByTestId("follow-button");
+      await expect(bell).toHaveAttribute("data-state", "follow", {
+        timeout: 60_000,
+      });
+      await bell.click();
+      await expect(bell).toHaveAttribute("data-state", "following");
+      await page.goto(`/${SLUG}/notifications/?tab=preferences`);
+      const email = page.getByTestId("notify-email-source_changes");
+      await expect(email).toHaveAttribute("data-state", "checked", {
+        timeout: 60_000,
+      });
+      await email.click();
+      await expect(email).toHaveAttribute("data-state", "unchecked");
+      await page.reload();
+      await expect(email).toHaveAttribute("data-state", "unchecked", {
+        timeout: 60_000,
+      });
+    } finally {
+      await inbox.dispose();
+    }
   });
 
   test("a public workspace is read-only for visitors, and closes again when made private", async ({

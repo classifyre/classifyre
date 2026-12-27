@@ -1917,6 +1917,46 @@ telemetry:
     # -- Key inside the ConfigMap that holds the UUID string.
     configMapKey: instance-id
 
+# ── Email ────────────────────────────────────────────────────────────────────
+# Sends people their notifications by email, each to one person, through a mail
+# server (SMTP) or relay of yours. Off (default): notifications stay in the app.
+# Links in emails start with `api.webhooks.publicUrl`, or the sign-in app URL.
+# How to set it up, also with Microsoft 365:
+# https://docs.classifyre.com/deployment/email/
+email:
+  # -- Send notifications by email. Needs `host` and `from`.
+  enabled: false
+  # -- Mail server or relay, e.g. smtp.example.com.
+  host: ""
+  # -- Its port. Usually 587 with starttls, 465 with tls and 25 with none.
+  port: 587
+  # -- `starttls` or `tls`: never sends unencrypted. `none`: for a relay inside
+  # your network, without a password.
+  security: starttls
+  # -- Sender, e.g. `Classifyre <classifyre@example.com>`. The mail server must
+  # let you send as this address.
+  from: ""
+  # -- Where answers go. Empty: to the sender.
+  replyTo: ""
+  # The account to sign in with. Leave empty for a relay without a password.
+  auth:
+    # -- User name. Prefer existingSecret for production.
+    username: ""
+    # -- Password. Prefer existingSecret for production.
+    password: ""
+    # -- Name of a Secret with the user name and the password. When set, username and password are ignored.
+    existingSecret: ""
+    # -- Key inside existingSecret that holds the user name.
+    existingSecretUsernameKey: username
+    # -- Key inside existingSecret that holds the password.
+    existingSecretPasswordKey: password
+  # For a mail server whose certificate comes from an authority of your own.
+  ca:
+    # -- Name of a Secret with that authority's certificate (PEM).
+    existingSecret: ""
+    # -- Key inside the Secret that holds it.
+    key: ca.crt
+
 # ── Log storage (S3-compatible) ──────────────────────────────────────────────
 # Keeps the logs of finished scans, and nothing else. Off (default): logs are
 # shown live and gone when a scan ends; of a failed scan the last lines stay,

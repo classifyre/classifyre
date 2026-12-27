@@ -8,6 +8,8 @@ import { InputSuggestionsService } from './data-products/input-suggestions.servi
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { WorkflowAgentService } from './workflows/workflow-agent.service';
+import { registerNotificationMcpTools } from './notifications/notifications-mcp-tools';
+import { NotificationsService } from './notifications/notifications.service';
 import { registerWorkflowMcpTools } from './workflows/workflows-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
@@ -515,6 +517,7 @@ export class McpServerFactoryService {
     @Optional() private readonly dataProducts?: DataProductsService,
     @Optional() private readonly inputSuggestions?: InputSuggestionsService,
     @Optional() private readonly workflowAgent?: WorkflowAgentService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   /**
@@ -557,6 +560,10 @@ export class McpServerFactoryService {
     this.registerCaseLeadTools(srv);
     this.registerAccessRequestTools(srv);
     this.registerDataTools(srv);
+    registerNotificationMcpTools(
+      srv as unknown as Parameters<typeof registerNotificationMcpTools>[0],
+      this.notifications,
+    );
 
     if (options?.capabilities) {
       this.restrictToCapabilities(server, options.capabilities);

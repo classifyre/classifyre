@@ -55,6 +55,7 @@ import { ActorChip } from "@/components/actor-chip";
 import { useDataProductByPortAsset } from "@/lib/data-products";
 import { pathForPortAsset, versionPath } from "@/lib/data-product-paths";
 import { PageHeading } from "@/components/page-title";
+import { FollowButton } from "@/components/notifications/follow-button";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -314,13 +315,16 @@ export default function AssetDetailPage() {
             </p>
           </div>
         </div>
-        {sourceId && (
-          <Button size="sm" asChild>
-            <Link href={nsPath(`/sources/${sourceId}`)}>
-              {t("assets.detail.openSource")}
-            </Link>
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <FollowButton type="asset" id={assetDetails.id} name={assetLabel} />
+          {sourceId && (
+            <Button size="sm" asChild>
+              <Link href={nsPath(`/sources/${sourceId}`)}>
+                {t("assets.detail.openSource")}
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       {lockedFilters && (

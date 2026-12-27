@@ -2,7 +2,8 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import type { Job } from 'pg-boss';
 import { DetectorType, Prisma, Severity } from '@prisma/client';
-import { NotificationsService } from '../notifications.service';
+import { NotificationAudienceService } from '../notifications/notification-audience.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationEvent,
   NotificationType,
@@ -165,6 +166,7 @@ export class InquiryMatchingService {
     private readonly prisma: PrismaService,
     private readonly pgBoss: PgBossService,
     @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly audience?: NotificationAudienceService,
     @Optional() private readonly activity?: InquiryActivityService,
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
@@ -723,7 +725,8 @@ export class InquiryMatchingService {
   ): Promise<void> {
     if (!this.notifications) return;
     try {
-      await this.notifications.create({
+      await this.notifications.notify({
+        to: (await this.audience?.workspaceOwners()) ?? [],
         type: NotificationType.FINDING,
         event: NotificationEvent.INQUIRY_NEW_MATCHES,
         severity: Severity.MEDIUM,

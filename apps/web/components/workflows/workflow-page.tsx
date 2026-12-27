@@ -73,6 +73,7 @@ import { CurrentRun, WorkflowToolbar } from "./workflow-toolbar";
 import { WorkflowNews, WorkflowVersions } from "./workflow-versions";
 import { PageHeading } from "@/components/page-title";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
+import { FollowButton } from "@/components/notifications/follow-button";
 
 /** `/workflows/:id`: loads the workflow and the tables the person may use. */
 export function WorkflowPage({ id }: { id: string }) {
@@ -373,6 +374,7 @@ function WorkflowEditor({
           </p>
           <WorkflowFacts workflow={workflow} />
         </div>
+        <FollowButton type="workflow" id={workflow.id} name={workflow.name} />
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
             {canShare && <MakeDataProduct workflow={workflow} />}

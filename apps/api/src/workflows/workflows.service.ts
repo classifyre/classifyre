@@ -18,7 +18,7 @@ import { ActorDirectoryService } from '../identity/actor-directory.service';
 import { AuditTrailService } from '../identity/audit-trail.service';
 import { userRef } from '../identity/actor-ref';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
-import { NotificationsService } from '../notifications.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma.service';
 import {
   DEFAULT_SCHEDULE_TIMEZONE,
@@ -409,6 +409,7 @@ export class WorkflowsService {
       return workflow;
     });
     this.audit.describe(created.id, { entityName: name });
+    await this.notifications.followOwn(ref, 'workflow', created.id);
     await this.worker.startTicking();
     this.catalog.invalidate();
     return this.get(created.id);
@@ -602,6 +603,20 @@ export class WorkflowsService {
       });
       this.catalog.invalidate();
     }
+    const actorRef = this.who.callerRef();
+    await this.notifications.notify({
+      // Only its owner changes it, so this is for who follows it.
+      to: [{ ref: userRef(workflow.ownerSub), reason: 'owner' }],
+      type: NotificationType.GOVERNANCE,
+      event: NotificationEvent.WORKFLOW_CHANGED,
+      title: `Workflow changed: ${name}`,
+      message: 'Open it to see what is different in its new version.',
+      actionUrl: `/workflows/${id}`,
+      subject: { type: 'workflow', id, name },
+      actorRef,
+      once: { key: `workflow.changed|${id}|${actorRef}`, minutes: 30 },
+      metadata: { workflowId: id, version: revision + 1 },
+    });
     return this.get(id);
   }
 
@@ -847,22 +862,19 @@ export class WorkflowsService {
       changes: [{ field: 'owner', from: former, to: ref }],
     });
     this.catalog.invalidate();
-    await this.notifications
-      .createFor(
-        {
-          type: NotificationType.GOVERNANCE,
-          event: NotificationEvent.WORKFLOW_TAKEN_OVER,
-          severity: 'LOW',
-          title: `Workflow taken over: ${workflow.name}`,
-          message:
-            'It runs with somebody else’s rights now. Its schedule is off, your secrets were removed, and its result stays closed until the next run.',
-          actionUrl: `/workflows/${id}`,
-          triggeredBy: ref,
-          metadata: { workflowId: id },
-        },
-        { personRefs: [former] },
-      )
-      .catch(() => undefined);
+    await this.notifications.notify({
+      to: [{ ref: former, reason: 'named' }],
+      type: NotificationType.GOVERNANCE,
+      event: NotificationEvent.WORKFLOW_TAKEN_OVER,
+      severity: 'LOW',
+      title: `Workflow taken over: ${workflow.name}`,
+      message:
+        'It runs with somebody else’s rights now. Its schedule is off, its secrets were removed, and its result stays closed until the next run.',
+      actionUrl: `/workflows/${id}`,
+      subject: { type: 'workflow', id, name: workflow.name },
+      actorRef: ref,
+      metadata: { workflowId: id },
+    });
     return this.get(id);
   }
 

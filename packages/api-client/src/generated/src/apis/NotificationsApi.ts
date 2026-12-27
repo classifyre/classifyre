@@ -15,35 +15,52 @@
 
 import * as runtime from '../runtime';
 import type {
+  FollowableType,
   MarkAllReadDto,
-  NotificationAudienceDto,
+  NotificationFollowStateDto,
+  NotificationKind,
   NotificationListResponseDto,
+  NotificationPreferencesDto,
   NotificationResponseDto,
   NotificationsControllerDeleteNotification200Response,
   NotificationsControllerMarkAllRead200Response,
-  UpdateNotificationAudienceDto,
+  UpdateNotificationFollowDto,
   UpdateNotificationImportanceDto,
+  UpdateNotificationKindDto,
 } from '../models/index';
 import {
+    FollowableTypeFromJSON,
+    FollowableTypeToJSON,
     MarkAllReadDtoFromJSON,
     MarkAllReadDtoToJSON,
-    NotificationAudienceDtoFromJSON,
-    NotificationAudienceDtoToJSON,
+    NotificationFollowStateDtoFromJSON,
+    NotificationFollowStateDtoToJSON,
+    NotificationKindFromJSON,
+    NotificationKindToJSON,
     NotificationListResponseDtoFromJSON,
     NotificationListResponseDtoToJSON,
+    NotificationPreferencesDtoFromJSON,
+    NotificationPreferencesDtoToJSON,
     NotificationResponseDtoFromJSON,
     NotificationResponseDtoToJSON,
     NotificationsControllerDeleteNotification200ResponseFromJSON,
     NotificationsControllerDeleteNotification200ResponseToJSON,
     NotificationsControllerMarkAllRead200ResponseFromJSON,
     NotificationsControllerMarkAllRead200ResponseToJSON,
-    UpdateNotificationAudienceDtoFromJSON,
-    UpdateNotificationAudienceDtoToJSON,
+    UpdateNotificationFollowDtoFromJSON,
+    UpdateNotificationFollowDtoToJSON,
     UpdateNotificationImportanceDtoFromJSON,
     UpdateNotificationImportanceDtoToJSON,
+    UpdateNotificationKindDtoFromJSON,
+    UpdateNotificationKindDtoToJSON,
 } from '../models/index';
 
 export interface NotificationsControllerDeleteNotificationRequest {
+    id: string;
+}
+
+export interface NotificationsControllerGetFollowRequest {
+    type: FollowableType;
     id: string;
 }
 
@@ -56,6 +73,7 @@ export interface NotificationsControllerListNotificationsRequest {
     findingId?: string;
     unreadOnly?: boolean;
     importantOnly?: boolean;
+    needsAction?: boolean;
     skip?: number;
     take?: number;
 }
@@ -68,14 +86,20 @@ export interface NotificationsControllerMarkReadRequest {
     id: string;
 }
 
-export interface NotificationsControllerSetAudienceRequest {
-    type: NotificationsControllerSetAudienceTypeEnum;
-    updateNotificationAudienceDto: UpdateNotificationAudienceDto;
+export interface NotificationsControllerSetFollowRequest {
+    type: FollowableType;
+    id: string;
+    updateNotificationFollowDto: UpdateNotificationFollowDto;
 }
 
 export interface NotificationsControllerSetImportantRequest {
     id: string;
     updateNotificationImportanceDto: UpdateNotificationImportanceDto;
+}
+
+export interface NotificationsControllerSetPreferenceRequest {
+    kind: NotificationKind;
+    updateNotificationKindDto: UpdateNotificationKindDto;
 }
 
 /**
@@ -84,38 +108,7 @@ export interface NotificationsControllerSetImportantRequest {
 export class NotificationsApi extends runtime.BaseAPI {
 
     /**
-     * An empty list means the workspace\'s owning group. A notification keeps the groups it was sent to.
-     * Which groups get each kind of notification
-     */
-    async notificationsControllerAudiencesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<NotificationAudienceDto>>> {
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-
-        let urlPath = `/notifications/audiences`;
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(NotificationAudienceDtoFromJSON));
-    }
-
-    /**
-     * An empty list means the workspace\'s owning group. A notification keeps the groups it was sent to.
-     * Which groups get each kind of notification
-     */
-    async notificationsControllerAudiences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<NotificationAudienceDto>> {
-        const response = await this.notificationsControllerAudiencesRaw(initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Hides it for you only; everyone else in its groups keeps it.
+     * Hides it for you only; everyone else told keeps it.
      * Dismiss a notification
      */
     async notificationsControllerDeleteNotificationRaw(requestParameters: NotificationsControllerDeleteNotificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationsControllerDeleteNotification200Response>> {
@@ -145,7 +138,7 @@ export class NotificationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Hides it for you only; everyone else in its groups keeps it.
+     * Hides it for you only; everyone else told keeps it.
      * Dismiss a notification
      */
     async notificationsControllerDeleteNotification(requestParameters: NotificationsControllerDeleteNotificationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationsControllerDeleteNotification200Response> {
@@ -154,7 +147,83 @@ export class NotificationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Retrieve notifications with optional filters and pagination.
+     * Whether you hear about something, and why
+     */
+    async notificationsControllerGetFollowRaw(requestParameters: NotificationsControllerGetFollowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationFollowStateDto>> {
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling notificationsControllerGetFollow().'
+            );
+        }
+
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling notificationsControllerGetFollow().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/notifications/follows/{type}/{id}`;
+        urlPath = urlPath.replace(`{${"type"}}`, encodeURIComponent(String(requestParameters['type'])));
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationFollowStateDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Whether you hear about something, and why
+     */
+    async notificationsControllerGetFollow(requestParameters: NotificationsControllerGetFollowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationFollowStateDto> {
+        const response = await this.notificationsControllerGetFollowRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The kinds of notification your permissions allow, each on or off in the app and by email, and the objects you follow or muted. Only ever your own.
+     * What you are told, and what you follow
+     */
+    async notificationsControllerGetPreferencesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationPreferencesDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/notifications/preferences`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationPreferencesDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * The kinds of notification your permissions allow, each on or off in the app and by email, and the objects you follow or muted. Only ever your own.
+     * What you are told, and what you follow
+     */
+    async notificationsControllerGetPreferences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationPreferencesDto> {
+        const response = await this.notificationsControllerGetPreferencesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * What you were told, newest first, with optional filters.
      * List notifications
      */
     async notificationsControllerListNotificationsRaw(requestParameters: NotificationsControllerListNotificationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationListResponseDto>> {
@@ -192,6 +261,10 @@ export class NotificationsApi extends runtime.BaseAPI {
             queryParameters['importantOnly'] = requestParameters['importantOnly'];
         }
 
+        if (requestParameters['needsAction'] != null) {
+            queryParameters['needsAction'] = requestParameters['needsAction'];
+        }
+
         if (requestParameters['skip'] != null) {
             queryParameters['skip'] = requestParameters['skip'];
         }
@@ -216,7 +289,7 @@ export class NotificationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Retrieve notifications with optional filters and pagination.
+     * What you were told, newest first, with optional filters.
      * List notifications
      */
     async notificationsControllerListNotifications(requestParameters: NotificationsControllerListNotificationsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationListResponseDto> {
@@ -303,21 +376,28 @@ export class NotificationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Groups of your tenant; an empty list sends it to the owning group again. Applies to notifications made from now on.
-     * Choose which groups get a kind of notification
+     * Following tells you about it although you have no part in it; muting ends what your part in it gives you, except what asks you to act.
+     * Follow or mute something
      */
-    async notificationsControllerSetAudienceRaw(requestParameters: NotificationsControllerSetAudienceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationAudienceDto>> {
+    async notificationsControllerSetFollowRaw(requestParameters: NotificationsControllerSetFollowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationFollowStateDto>> {
         if (requestParameters['type'] == null) {
             throw new runtime.RequiredError(
                 'type',
-                'Required parameter "type" was null or undefined when calling notificationsControllerSetAudience().'
+                'Required parameter "type" was null or undefined when calling notificationsControllerSetFollow().'
             );
         }
 
-        if (requestParameters['updateNotificationAudienceDto'] == null) {
+        if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
-                'updateNotificationAudienceDto',
-                'Required parameter "updateNotificationAudienceDto" was null or undefined when calling notificationsControllerSetAudience().'
+                'id',
+                'Required parameter "id" was null or undefined when calling notificationsControllerSetFollow().'
+            );
+        }
+
+        if (requestParameters['updateNotificationFollowDto'] == null) {
+            throw new runtime.RequiredError(
+                'updateNotificationFollowDto',
+                'Required parameter "updateNotificationFollowDto" was null or undefined when calling notificationsControllerSetFollow().'
             );
         }
 
@@ -328,26 +408,27 @@ export class NotificationsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
 
-        let urlPath = `/notifications/audiences/{type}`;
+        let urlPath = `/notifications/follows/{type}/{id}`;
         urlPath = urlPath.replace(`{${"type"}}`, encodeURIComponent(String(requestParameters['type'])));
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
             path: urlPath,
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-            body: UpdateNotificationAudienceDtoToJSON(requestParameters['updateNotificationAudienceDto']),
+            body: UpdateNotificationFollowDtoToJSON(requestParameters['updateNotificationFollowDto']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationAudienceDtoFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationFollowStateDtoFromJSON(jsonValue));
     }
 
     /**
-     * Groups of your tenant; an empty list sends it to the owning group again. Applies to notifications made from now on.
-     * Choose which groups get a kind of notification
+     * Following tells you about it although you have no part in it; muting ends what your part in it gives you, except what asks you to act.
+     * Follow or mute something
      */
-    async notificationsControllerSetAudience(requestParameters: NotificationsControllerSetAudienceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationAudienceDto> {
-        const response = await this.notificationsControllerSetAudienceRaw(requestParameters, initOverrides);
+    async notificationsControllerSetFollow(requestParameters: NotificationsControllerSetFollowRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationFollowStateDto> {
+        const response = await this.notificationsControllerSetFollowRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -398,6 +479,53 @@ export class NotificationsApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Switch a kind of notification on or off for you
+     */
+    async notificationsControllerSetPreferenceRaw(requestParameters: NotificationsControllerSetPreferenceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NotificationPreferencesDto>> {
+        if (requestParameters['kind'] == null) {
+            throw new runtime.RequiredError(
+                'kind',
+                'Required parameter "kind" was null or undefined when calling notificationsControllerSetPreference().'
+            );
+        }
+
+        if (requestParameters['updateNotificationKindDto'] == null) {
+            throw new runtime.RequiredError(
+                'updateNotificationKindDto',
+                'Required parameter "updateNotificationKindDto" was null or undefined when calling notificationsControllerSetPreference().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/notifications/preferences/{kind}`;
+        urlPath = urlPath.replace(`{${"kind"}}`, encodeURIComponent(String(requestParameters['kind'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateNotificationKindDtoToJSON(requestParameters['updateNotificationKindDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => NotificationPreferencesDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Switch a kind of notification on or off for you
+     */
+    async notificationsControllerSetPreference(requestParameters: NotificationsControllerSetPreferenceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<NotificationPreferencesDto> {
+        const response = await this.notificationsControllerSetPreferenceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -422,14 +550,3 @@ export const NotificationsControllerListNotificationsSeverityEnum = {
     Info: 'INFO'
 } as const;
 export type NotificationsControllerListNotificationsSeverityEnum = typeof NotificationsControllerListNotificationsSeverityEnum[keyof typeof NotificationsControllerListNotificationsSeverityEnum];
-/**
- * @export
- */
-export const NotificationsControllerSetAudienceTypeEnum = {
-    Scan: 'SCAN',
-    Finding: 'FINDING',
-    Source: 'SOURCE',
-    System: 'SYSTEM',
-    Governance: 'GOVERNANCE'
-} as const;
-export type NotificationsControllerSetAudienceTypeEnum = typeof NotificationsControllerSetAudienceTypeEnum[keyof typeof NotificationsControllerSetAudienceTypeEnum];

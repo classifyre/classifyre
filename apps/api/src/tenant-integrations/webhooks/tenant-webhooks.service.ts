@@ -33,7 +33,8 @@ import {
   subscriptionRefusal,
   type WebhookCaller,
 } from './webhook-access';
-import { publicAppUrl, webhookTargetPolicy } from './webhook-config';
+import { publicAppUrl } from '../../public-url';
+import { webhookTargetPolicy } from './webhook-config';
 import {
   DestinationConfigError,
   EMPTY_CONFIG,

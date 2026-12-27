@@ -189,16 +189,9 @@ Investigator and Curator are side by side, not stacked: a person who needs both 
 
 No migration and no Keycloak change. When custom roles exist (step 9), tenant admins can add the new capability to their own bundles.
 
-### 6.4 Notifications go to groups (2026-11-09)
+### 6.4 Notifications are personal (2026-12-27)
 
-A notification is sent to groups, never to "the workspace":
-
-- `notification_audiences` (per workspace) holds, per notification type (SCAN, FINDING, SOURCE, SYSTEM), the groups that get it. None chosen means the workspace's **owning group**. Changing it needs `access.manage` (Settings → Access → Who gets notifications).
-- Each notification fixes its audience when it is made (`notifications.audience_group_ids`; empty = the owning group, which also covers rows from before this change).
-- A person gets a notification when one of their groups, or a group above one of theirs, is in its audience. Roles alone do not make anyone a recipient.
-- Read, important and dismissed are per person (`notification_states`, keyed by `user:<sub>`). "Delete" dismisses for the caller only.
-- Capability `notification.view` is in every role but the visitor's: visitors, who have not signed in, are in no group and get no notifications, REST or socket.
-- Live updates: the socket joins one room per group of the person (with the groups above) and one personal room; new notifications go to the audience's group rooms, read/important/dismiss to the personal room.
+Replaced by [NT](NT-notifications.md): a notification is handed to people, one row each, and rights are checked when it is. The per-type group audiences (`notification_audiences`, Settings → Access → Who gets notifications) are gone. Capability `notification.view` stays in every role but the visitor's.
 
 ## 7. Business use cases
 
@@ -911,7 +904,7 @@ The mode without sign-in is gone everywhere (the user's call: "we should never d
 - **Web:** no `IAM_ENABLED`; account menu always shown; owner group always picked; no name prompt; chat-bot "allow changes" switch replaced by a read-only note; sitemap only with a public tenant.
 - **Chart:** no `iam.enabled`; `ingress.host` or `iam.appUrl` required; dev stack always with sign-in (`values-dev-iam.yaml` merged, skaffold `iam` profile folded into `dev`).
 - **SQL (DQ):** the per-workspace on/off switch is gone; grants decide.
-- **Notifications:** go to groups (§6.4).
+- **Notifications:** personal, see [NT](NT-notifications.md).
 - **All-in-one image:** Keycloak and a JRE in the image, `iam` and `iam-setup` s6 services, the realm setup script shared with the chart (new `IAM_ADMIN_USER`, `IAM_BOOTSTRAP_ADMIN_TEMPORARY`, first/last name), first workspace made through `admin workspaces create`.
 - **Smoke:** one Playwright spec for the chart (`develop.yml`) and the image (`docker/scripts/smoke.sh`, CI job `smoke`), seeded by `scripts/smoke/seed.sh` with `SMOKE_TARGET=k8s|docker`, run twice around a restart (`@after-restart`); shared setup in `.github/actions/e2e-smoke`.
 

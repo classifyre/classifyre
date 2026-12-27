@@ -153,7 +153,7 @@ describe('AgentExecutorService', () => {
     const { z } = await import('zod');
 
     const auditRecord = jest.fn().mockResolvedValue(undefined);
-    const notifyCreateFor = jest.fn().mockResolvedValue(undefined);
+    const notify = jest.fn().mockResolvedValue(undefined);
     const domainRecord = jest.fn().mockResolvedValue(undefined);
     const reviewCreate = jest.fn().mockResolvedValue({ id: 'rev-1' });
     const usageCreate = jest.fn().mockResolvedValue({});
@@ -278,7 +278,7 @@ describe('AgentExecutorService', () => {
       { completeWithTools } as never,
       mcpFactory as never,
       { record: auditRecord } as never,
-      { createFor: notifyCreateFor } as never,
+      { notify } as never,
       { record: domainRecord } as never,
       undefined,
       identity as never,
@@ -301,12 +301,15 @@ describe('AgentExecutorService', () => {
         }),
       }),
     );
-    expect(notifyCreateFor).toHaveBeenCalledWith(
+    expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({
-        triggeredBy: 'user:hannah@agent:agent-1',
+        actorRef: 'user:hannah@agent:agent-1',
         event: 'agent.review_requested',
+        to: [{ ref: 'user:hannah', reason: 'owner' }],
+        tellActor: true,
+        // What an agent writes may quote what it read.
+        emailMessage: expect.not.stringContaining('PII'),
       }),
-      { personRefs: ['user:hannah'] },
     );
     expect(auditRecord).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -81,6 +81,12 @@ Whatever keeps files (results of a workflow, uploaded files) asks for storage th
 - Text to paste elsewhere is a `CopyBlock` (`copy-block.tsx`): its label above, the copy button beside it, never below. A secret is shown in full while it can be copied.
 - Something that deletes is a destructive button behind an `AlertDialog` that names what is lost.
 
+## Being told
+
+- **The bell** (`notifications/follow-button.tsx`) stands first among the actions of a Data Product, asset, source and workflow. It says what is true now: Follow, Following or Muted, and one click changes it. Whoever has a part in the record is told from the start, so for them it starts as Following. Not on the results of a workflow: the workflow has it.
+- **Which kinds, and app or email,** is chosen in one place: the Preferences tab of `/notifications`. It is each person's own, so it is never in Settings.
+- A new kind of notification gets its name in `notifications.kinds`, a few words and one sentence.
+
 ## Status, priority and other badges
 
 - Status: `ToneBadge` or the object's own badge, with a tone from `lib/status-tone.ts`. One map per object.

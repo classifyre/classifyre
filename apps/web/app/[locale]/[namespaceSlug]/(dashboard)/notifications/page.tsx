@@ -39,6 +39,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import {
@@ -46,8 +50,11 @@ import {
   Bell,
   CheckCheck,
   Clock3,
+  Hand,
+  Inbox,
   Loader2,
   Search,
+  SlidersHorizontal,
   Star,
   StarOff,
   Trash2,
@@ -62,9 +69,11 @@ import {
   tileIconClass,
   tileMutedText,
 } from "@/components/panel-card";
+import { LoadFailed } from "@/components/load-failed";
 import { useMe } from "@/hooks/use-me";
 import { ActorName } from "@/components/actor-chip";
 import { PageHeading } from "@/components/page-title";
+import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 
 type ListNotificationsRequest = NonNullable<
   Parameters<
@@ -77,8 +86,10 @@ type MarkAllReadDto = Parameters<
 
 const ALL = "ALL" as const;
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
-const SCOPE_OPTIONS = ["ALL", "UNREAD", "IMPORTANT"] as const;
-type QuickFilterKey = "TOTAL" | "UNREAD" | "IMPORTANT" | "CRITICAL";
+const SCOPE_OPTIONS = ["ALL", "NEEDS_YOU", "UNREAD", "IMPORTANT"] as const;
+type Scope = (typeof SCOPE_OPTIONS)[number];
+const TAB_TRIGGER_CLASS =
+  "h-9 flex-none gap-2 px-1 text-xs font-mono uppercase tracking-[0.14em]";
 const SEVERITY_BADGE_VARIANT: Record<
   NotificationResponseDto["severity"],
   "critical" | "high" | "medium" | "low" | "info"
@@ -88,13 +99,6 @@ const SEVERITY_BADGE_VARIANT: Record<
   MEDIUM: "medium",
   LOW: "low",
   INFO: "info",
-};
-const TYPE_LABELS: Record<NotificationResponseDto["type"], string> = {
-  SCAN: "Scan",
-  FINDING: "Finding",
-  SOURCE: "Source",
-  SYSTEM: "System",
-  GOVERNANCE: "Governance",
 };
 
 function formatEnumLabel(value: string) {
@@ -110,8 +114,8 @@ function toSearchIndex(notification: NotificationResponseDto) {
     notification.title,
     notification.message,
     notification.sourceName,
+    notification.subjectName,
     notification.triggeredBy,
-    notification.event,
     notification.runnerId,
     notification.findingId,
   ]
@@ -134,18 +138,51 @@ function getPageItems(current: number, total: number) {
 
 export default function NotificationsPage() {
   const me = useMe();
-  // Notifications go to groups; a visitor is in none (docs/prd/IAM §6.4).
+  const { t } = useTranslation();
+  // Notifications are for people with an account (docs/prd/NT).
   if (me && !(me.capabilities as string[]).includes("notification.view")) {
     return <NoNotifications />;
   }
-  return <NotificationsInbox />;
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Bell className="size-7" aria-hidden />
+        <PageHeading>{t("notifications.title")}</PageHeading>
+      </div>
+      <Tabs defaultValue="inbox" urlParam="tab" className="gap-5">
+        <TabsList
+          variant="line"
+          className="h-auto w-full flex-wrap justify-start gap-x-6 gap-y-1 border-b-2 border-border pb-0"
+        >
+          <TabsTrigger value="inbox" className={TAB_TRIGGER_CLASS}>
+            <Inbox className="h-3.5 w-3.5" aria-hidden />
+            {t("notifications.tabs.inbox")}
+          </TabsTrigger>
+          <TabsTrigger
+            value="preferences"
+            className={TAB_TRIGGER_CLASS}
+            data-testid="notification-preferences-tab"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+            {t("notifications.tabs.preferences")}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="inbox">
+          <NotificationsInbox />
+        </TabsContent>
+        <TabsContent value="preferences">
+          <NotificationPreferences />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }
 
 function NoNotifications() {
   const { t } = useTranslation();
   return (
     <p className="p-6 text-sm text-muted-foreground" data-testid="notifications-none">
-      {t("notificationAudiences.notForYou")}
+      {t("notifications.notForYou")}
     </p>
   );
 }
@@ -157,10 +194,12 @@ function NotificationsInbox() {
   );
   const [total, setTotal] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [needsActionCount, setNeedsActionCount] = useState(0);
+  const [failed, setFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isBulkMarking, setIsBulkMarking] = useState(false);
 
-  const [scope, setScope] = useState<(typeof SCOPE_OPTIONS)[number]>("ALL");
+  const [scope, setScope] = useState<Scope>("ALL");
   const [typeFilter, setTypeFilter] = useState<
     NotificationResponseDto["type"] | typeof ALL
   >(ALL);
@@ -174,9 +213,10 @@ function NotificationsInbox() {
   const [pageSize, setPageSize] = useState(20);
   const [page, setPage] = useState(1);
 
-  const fetchNotifications = useCallback(async () => {
+  /** `quiet`: news in the background, without covering what is being read. */
+  const fetchNotifications = useCallback(async (quiet = false) => {
     try {
-      setIsLoading(true);
+      if (!quiet) setIsLoading(true);
 
       const request: ListNotificationsRequest = {
         skip: (page - 1) * pageSize,
@@ -185,6 +225,7 @@ function NotificationsInbox() {
         severity: severityFilter === ALL ? undefined : severityFilter,
         unreadOnly: scope === "UNREAD" ? true : undefined,
         importantOnly: scope === "IMPORTANT" ? true : undefined,
+        needsAction: scope === "NEEDS_YOU" ? true : undefined,
       };
 
       const response =
@@ -202,10 +243,11 @@ function NotificationsInbox() {
       setNotifications(response.notifications ?? []);
       setTotal(nextTotal);
       setUnreadCount(response.unreadCount ?? 0);
+      setNeedsActionCount(response.needsActionCount ?? 0);
+      setFailed(false);
     } catch (error) {
       console.error("Failed to fetch notifications:", error);
-      setNotifications([]);
-      setTotal(0);
+      if (!quiet) setFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -229,7 +271,7 @@ function NotificationsInbox() {
 
   useNotificationsWebSocket({
     onChange: () => {
-      void fetchNotifications();
+      void fetchNotifications(true);
     },
   });
 
@@ -239,15 +281,6 @@ function NotificationsInbox() {
       toSearchIndex(notification).includes(search),
     );
   }, [notifications, search]);
-
-  const criticalCount = useMemo(
-    () =>
-      notifications.filter(
-        (item) =>
-          item.severity === NotificationResponseDtoSeverityEnum.Critical,
-      ).length,
-    [notifications],
-  );
 
   const importantCount = useMemo(
     () => notifications.filter((item) => item.important).length,
@@ -264,14 +297,6 @@ function NotificationsInbox() {
     total === 0
       ? 0
       : Math.min(total, (page - 1) * pageSize + notifications.length);
-  const activeQuickFilter = useMemo(() => {
-    if (severityFilter === NotificationResponseDtoSeverityEnum.Critical)
-      return "CRITICAL";
-    if (scope === "IMPORTANT") return "IMPORTANT";
-    if (scope === "UNREAD") return "UNREAD";
-    return "TOTAL";
-  }, [scope, severityFilter]);
-
   const handleMarkRead = useCallback(
     async (id: string) => {
       try {
@@ -363,64 +388,47 @@ function NotificationsInbox() {
     [notifications],
   );
 
-  const handleQuickFilterClick = useCallback((filter: QuickFilterKey) => {
-    setPage(1);
-
-    if (filter === "TOTAL") {
-      setScope("ALL");
-      setSeverityFilter(ALL);
-      return;
-    }
-
-    if (filter === "CRITICAL") {
-      setScope("ALL");
-      setSeverityFilter(NotificationResponseDtoSeverityEnum.Critical);
-      return;
-    }
-
+  const showOnly = (next: Scope) => {
     setSeverityFilter(ALL);
-    setScope(filter);
-  }, []);
+    setScope(next);
+  };
+
+  /** Opened is read. */
+  const handleOpen = async (item: NotificationResponseDto) => {
+    if (!item.read) await handleMarkRead(item.id);
+    window.location.href = item.actionUrl ?? "/";
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <Bell className="size-7" />
-          <PageHeading>
-            {t("notifications.title")}
-          </PageHeading>
-        </div>
-      </div>
-
       <div className="relative grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <QuickFilterCard
           label={t("notifications.total")}
           value={total}
-            icon={Bell}
-          active={activeQuickFilter === "TOTAL"}
-          onClick={() => handleQuickFilterClick("TOTAL")}
+          icon={Bell}
+          active={scope === "ALL"}
+          onClick={() => showOnly("ALL")}
+        />
+        <QuickFilterCard
+          label={t("notifications.needsYou")}
+          value={needsActionCount}
+          icon={Hand}
+          active={scope === "NEEDS_YOU"}
+          onClick={() => showOnly("NEEDS_YOU")}
         />
         <QuickFilterCard
           label={t("notifications.unread")}
           value={unreadCount}
           icon={TriangleAlert}
-          active={activeQuickFilter === "UNREAD"}
-          onClick={() => handleQuickFilterClick("UNREAD")}
+          active={scope === "UNREAD"}
+          onClick={() => showOnly("UNREAD")}
         />
         <QuickFilterCard
           label={t("notifications.important")}
           value={importantCount}
           icon={Star}
-          active={activeQuickFilter === "IMPORTANT"}
-          onClick={() => handleQuickFilterClick("IMPORTANT")}
-        />
-        <QuickFilterCard
-          label={t("notifications.critical")}
-          value={criticalCount}
-          icon={TriangleAlert}
-          active={activeQuickFilter === "CRITICAL"}
-          onClick={() => handleQuickFilterClick("CRITICAL")}
+          active={scope === "IMPORTANT"}
+          onClick={() => showOnly("IMPORTANT")}
         />
 
         {isLoading ? (
@@ -462,7 +470,7 @@ function NotificationsInbox() {
           <Select
             value={scope}
             onValueChange={(value) =>
-              setScope(value as (typeof SCOPE_OPTIONS)[number])
+              setScope(value as Scope)
             }
           >
             <SelectTrigger className="h-9 w-[170px] rounded-[4px] border-2 border-border">
@@ -471,7 +479,7 @@ function NotificationsInbox() {
             <SelectContent>
               {SCOPE_OPTIONS.map((value) => (
                 <SelectItem key={value} value={value}>
-                  {formatEnumLabel(value)}
+                  {t(`notifications.scopes.${value}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -492,7 +500,7 @@ function NotificationsInbox() {
                   <SelectItem value={ALL}>{t("notifications.allTypes")}</SelectItem>
               {Object.values(NotificationResponseDtoTypeEnum).map((value) => (
                 <SelectItem key={value} value={value}>
-                  {TYPE_LABELS[value]}
+                  {t(`notifications.types.${value}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -552,9 +560,14 @@ function NotificationsInbox() {
             <Loader2 className="h-5 w-5 animate-spin" />
             <span className="ml-2 text-sm">{t("notifications.loading")}</span>
           </div>
+        ) : failed ? (
+          <LoadFailed
+            message={t("notifications.loadFailed")}
+            onRetry={() => void fetchNotifications()}
+          />
         ) : visibleNotifications.length === 0 ? (
           <EmptyState
-          icon={Bell}
+            icon={Bell}
             title={t("notifications.noNotifications")}
             description={t("notifications.noNotificationsHint")}
             className="min-h-[320px]"
@@ -599,8 +612,16 @@ function NotificationsInbox() {
                             variant="outline"
                             className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]"
                           >
-                            {TYPE_LABELS[item.type]}
+                            {t(`notifications.types.${item.type}`)}
                           </Badge>
+                          {item.needsAction && (
+                            <Badge
+                              className="bg-accent px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em] text-accent-foreground"
+                              data-testid="notification-needs-you"
+                            >
+                              {t("notifications.needsYou")}
+                            </Badge>
+                          )}
                           {!item.read && (
                             <Badge className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]">
                               {t("notifications.unreadBadge")}
@@ -629,14 +650,18 @@ function NotificationsInbox() {
                       </TableCell>
                       <TableCell className="align-top">
                         <div className="max-w-[220px] space-y-1 overflow-hidden text-[11px] text-muted-foreground">
-                          {item.sourceName && (
+                          {(item.subjectName ?? item.sourceName) && (
                             <p className="break-words">
-                              {t("notifications.sourceLabel", { name: item.sourceName })}
+                              {item.subjectName ?? item.sourceName}
                             </p>
                           )}
-                          {item.event && (
+                          {item.reason && (
                             <p className="break-words">
-                              {t("notifications.eventLabel", { name: item.event })}
+                              {t("notifications.reasonLabel", {
+                                reason: t(
+                                  `notifications.reasons.${item.reason}`,
+                                ),
+                              })}
                             </p>
                           )}
                           {item.triggeredBy && (
@@ -646,9 +671,6 @@ function NotificationsInbox() {
                               </ActorName>
                             </p>
                           )}
-                          {!item.sourceName &&
-                            !item.event &&
-                            !item.triggeredBy && <p>{t("notifications.systemContext")}</p>}
                         </div>
                       </TableCell>
                       <TableCell className="align-top">
@@ -680,6 +702,11 @@ function NotificationsInbox() {
                             size="icon"
                             className="h-8 w-8 rounded-[4px] border-2 border-border"
                             onClick={() => void handleToggleImportant(item)}
+                            aria-label={
+                              item.important
+                                ? t("notifications.removeImportant")
+                                : t("notifications.markImportant")
+                            }
                           >
                             {item.important ? (
                               <StarOff className="h-3.5 w-3.5" />
@@ -693,9 +720,8 @@ function NotificationsInbox() {
                               variant="outline"
                               size="icon"
                               className="h-8 w-8 rounded-[4px] border-2 border-border"
-                              onClick={() => {
-                                window.location.href = item.actionUrl ?? "/";
-                              }}
+                              onClick={() => void handleOpen(item)}
+                              aria-label={t("notifications.openAction")}
                             >
                               <ArrowUpRight className="h-3.5 w-3.5" />
                             </Button>
@@ -706,6 +732,7 @@ function NotificationsInbox() {
                             size="icon"
                             className="h-8 w-8 rounded-[4px]"
                             onClick={() => void handleDismiss(item.id)}
+                            aria-label={t("notifications.dismiss")}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>

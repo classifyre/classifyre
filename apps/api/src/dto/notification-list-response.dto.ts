@@ -11,6 +11,9 @@ export class NotificationListResponseDto {
   @ApiProperty()
   unreadCount: number;
 
+  @ApiProperty({ description: 'How many still wait for you to act.' })
+  needsActionCount: number;
+
   @ApiProperty()
   skip: number;
 

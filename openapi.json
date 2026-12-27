@@ -3664,370 +3664,6 @@
         ]
       }
     },
-    "/notifications/audiences": {
-      "get": {
-        "description": "An empty list means the workspace's owning group. A notification keeps the groups it was sent to.",
-        "operationId": "NotificationsController_audiences",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/NotificationAudienceDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Which groups get each kind of notification",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications/audiences/{type}": {
-      "put": {
-        "description": "Groups of your tenant; an empty list sends it to the owning group again. Applies to notifications made from now on.",
-        "operationId": "NotificationsController_setAudience",
-        "parameters": [
-          {
-            "name": "type",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "enum": [
-                "SCAN",
-                "FINDING",
-                "SOURCE",
-                "SYSTEM",
-                "GOVERNANCE"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateNotificationAudienceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationAudienceDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Choose which groups get a kind of notification",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications": {
-      "get": {
-        "description": "Retrieve notifications with optional filters and pagination.",
-        "operationId": "NotificationsController_listNotifications",
-        "parameters": [
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "SCAN",
-                "FINDING",
-                "SOURCE",
-                "SYSTEM",
-                "GOVERNANCE"
-              ]
-            }
-          },
-          {
-            "name": "event",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "severity",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "CRITICAL",
-                "HIGH",
-                "MEDIUM",
-                "LOW",
-                "INFO"
-              ]
-            }
-          },
-          {
-            "name": "sourceId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "runnerId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "findingId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "unreadOnly",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": false,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "importantOnly",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": false,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "take",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 50,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of notifications",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationListResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List notifications",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications/mark-all-read": {
-      "patch": {
-        "description": "Marks every unread notification you get as read, for you. Optional filters can narrow the update.",
-        "operationId": "NotificationsController_markAllRead",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MarkAllReadDto"
-              },
-              "examples": {
-                "all": {
-                  "summary": "Mark all unread as read",
-                  "value": {}
-                },
-                "scanOnly": {
-                  "summary": "Mark all scan notifications as read",
-                  "value": {
-                    "type": "SCAN"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Notifications marked as read",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "updated": {
-                      "type": "number",
-                      "example": 5
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Mark all your notifications as read",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications/{id}/read": {
-      "patch": {
-        "operationId": "NotificationsController_markRead",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Notification ID",
-            "schema": {
-              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Notification marked as read",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Mark a notification as read",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications/{id}/important": {
-      "patch": {
-        "operationId": "NotificationsController_setImportant",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Notification ID",
-            "schema": {
-              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateNotificationImportanceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Notification importance updated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Set notification importance",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/notifications/{id}": {
-      "delete": {
-        "description": "Hides it for you only; everyone else in its groups keeps it.",
-        "operationId": "NotificationsController_deleteNotification",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Notification ID",
-            "schema": {
-              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Notification dismissed for you",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "deleted": {
-                      "type": "boolean",
-                      "example": true
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Dismiss a notification",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
     "/instance-settings": {
       "get": {
         "description": "Retrieve global instance-level settings used across the entire application.",
@@ -10812,6 +10448,456 @@
         "summary": "Remove a tenant whose organization was deleted",
         "tags": [
           "Platform"
+        ]
+      }
+    },
+    "/notifications/preferences": {
+      "get": {
+        "description": "The kinds of notification your permissions allow, each on or off in the app and by email, and the objects you follow or muted. Only ever your own.",
+        "operationId": "NotificationsController_getPreferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What you are told, and what you follow",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/preferences/{kind}": {
+      "put": {
+        "operationId": "NotificationsController_setPreference",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/NotificationKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationKindDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Switch a kind of notification on or off for you",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/follows/{type}/{id}": {
+      "get": {
+        "operationId": "NotificationsController_getFollow",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/FollowableType"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationFollowStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether you hear about something, and why",
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "put": {
+        "description": "Following tells you about it although you have no part in it; muting ends what your part in it gives you, except what asks you to act.",
+        "operationId": "NotificationsController_setFollow",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/FollowableType"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationFollowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationFollowStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Follow or mute something",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "description": "What you were told, newest first, with optional filters.",
+        "operationId": "NotificationsController_listNotifications",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCAN",
+                "FINDING",
+                "SOURCE",
+                "SYSTEM",
+                "GOVERNANCE"
+              ]
+            }
+          },
+          {
+            "name": "event",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW",
+                "INFO"
+              ]
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runnerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "findingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unreadOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "importantOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "needsAction",
+            "required": false,
+            "in": "query",
+            "description": "Only what still waits for somebody to act.",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List notifications",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/mark-all-read": {
+      "patch": {
+        "description": "Marks every unread notification you get as read, for you. Optional filters can narrow the update.",
+        "operationId": "NotificationsController_markAllRead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkAllReadDto"
+              },
+              "examples": {
+                "all": {
+                  "summary": "Mark all unread as read",
+                  "value": {}
+                },
+                "scanOnly": {
+                  "summary": "Mark all scan notifications as read",
+                  "value": {
+                    "type": "SCAN"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications marked as read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated": {
+                      "type": "number",
+                      "example": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark all your notifications as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Notification ID",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification marked as read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a notification as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/important": {
+      "patch": {
+        "operationId": "NotificationsController_setImportant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Notification ID",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationImportanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification importance updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set notification importance",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}": {
+      "delete": {
+        "description": "Hides it for you only; everyone else told keeps it.",
+        "operationId": "NotificationsController_deleteNotification",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Notification ID",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification dismissed for you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dismiss a notification",
+        "tags": [
+          "Notifications"
         ]
       }
     },
@@ -25497,226 +25583,6 @@
           }
         }
       },
-      "NotificationAudienceDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "SCAN",
-              "FINDING",
-              "SOURCE",
-              "SYSTEM",
-              "GOVERNANCE"
-            ]
-          },
-          "groupIds": {
-            "description": "Group ids that get this kind; empty means the workspace's owning group.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "updatedBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "updatedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "type",
-          "groupIds"
-        ]
-      },
-      "UpdateNotificationAudienceDto": {
-        "type": "object",
-        "properties": {
-          "groupIds": {
-            "description": "Group ids of your tenant; empty sends it to the workspace's owning group.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "groupIds"
-        ]
-      },
-      "NotificationResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "SCAN",
-              "FINDING",
-              "SOURCE",
-              "SYSTEM",
-              "GOVERNANCE"
-            ]
-          },
-          "event": {
-            "type": "string"
-          },
-          "severity": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "actionUrl": {
-            "type": "string"
-          },
-          "sourceId": {
-            "type": "string"
-          },
-          "sourceName": {
-            "type": "string"
-          },
-          "runnerId": {
-            "type": "string"
-          },
-          "findingId": {
-            "type": "string"
-          },
-          "triggeredBy": {
-            "type": "string"
-          },
-          "read": {
-            "type": "boolean"
-          },
-          "readAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "important": {
-            "type": "boolean"
-          },
-          "metadata": {
-            "type": "object"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "severity",
-          "title",
-          "message",
-          "read",
-          "important",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "NotificationListResponseDto": {
-        "type": "object",
-        "properties": {
-          "notifications": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationResponseDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          },
-          "unreadCount": {
-            "type": "number"
-          },
-          "skip": {
-            "type": "number"
-          },
-          "take": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "notifications",
-          "total",
-          "unreadCount",
-          "skip",
-          "take"
-        ]
-      },
-      "MarkAllReadDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "SCAN",
-              "FINDING",
-              "SOURCE",
-              "SYSTEM",
-              "GOVERNANCE"
-            ]
-          },
-          "event": {
-            "type": "string"
-          },
-          "severity": {
-            "type": "string",
-            "enum": [
-              "CRITICAL",
-              "HIGH",
-              "MEDIUM",
-              "LOW",
-              "INFO"
-            ]
-          },
-          "sourceId": {
-            "type": "string"
-          },
-          "runnerId": {
-            "type": "string"
-          },
-          "findingId": {
-            "type": "string"
-          },
-          "importantOnly": {
-            "type": "boolean",
-            "default": false
-          }
-        }
-      },
-      "UpdateNotificationImportanceDto": {
-        "type": "object",
-        "properties": {
-          "important": {
-            "type": "boolean",
-            "default": true
-          }
-        },
-        "required": [
-          "important"
-        ]
-      },
       "InstanceSettingsResponseDto": {
         "type": "object",
         "properties": {
@@ -37285,6 +37151,468 @@
           "database",
           "upgradeError",
           "problem"
+        ]
+      },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "access_requests",
+          "request_decisions",
+          "sql_connections",
+          "data_product_versions",
+          "data_product_health",
+          "data_product_certification",
+          "data_product_end",
+          "data_product_team",
+          "asset_quality",
+          "asset_changes",
+          "roles",
+          "source_changes",
+          "source_scans",
+          "source_findings",
+          "source_first_scan",
+          "workflow_runs",
+          "workflow_changes",
+          "agent_reviews",
+          "cases"
+        ]
+      },
+      "NotificationTopic": {
+        "type": "string",
+        "enum": [
+          "requests",
+          "data_products",
+          "assets",
+          "sources",
+          "workflows",
+          "agents",
+          "cases"
+        ]
+      },
+      "NotificationKindPreferenceDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationKind"
+              }
+            ]
+          },
+          "topic": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationTopic"
+              }
+            ]
+          },
+          "needsAction": {
+            "type": "boolean",
+            "description": "These ask you to do something."
+          },
+          "app": {
+            "type": "boolean",
+            "description": "Shown to you in the app."
+          },
+          "email": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Emailed to you; null for a kind that is never emailed."
+          }
+        },
+        "required": [
+          "kind",
+          "topic",
+          "needsAction",
+          "app",
+          "email"
+        ]
+      },
+      "FollowableType": {
+        "type": "string",
+        "enum": [
+          "data_product",
+          "asset",
+          "source",
+          "workflow"
+        ]
+      },
+      "FollowLevel": {
+        "type": "string",
+        "enum": [
+          "follow",
+          "mute"
+        ]
+      },
+      "NotificationFollowDto": {
+        "type": "object",
+        "properties": {
+          "subjectType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowableType"
+              }
+            ]
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowLevel"
+              }
+            ]
+          }
+        },
+        "required": [
+          "subjectType",
+          "subjectId",
+          "name",
+          "level"
+        ]
+      },
+      "NotificationPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean",
+            "description": "Whether this installation has a mail server."
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where your emails go: the address of your account in the identity server."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationKindPreferenceDto"
+            }
+          },
+          "follows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationFollowDto"
+            }
+          }
+        },
+        "required": [
+          "emailEnabled",
+          "email",
+          "kinds",
+          "follows"
+        ]
+      },
+      "UpdateNotificationKindDto": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "boolean",
+            "description": "Show these in the app."
+          },
+          "email": {
+            "type": "boolean",
+            "description": "Send these by email."
+          }
+        }
+      },
+      "NotificationReason": {
+        "type": "string",
+        "enum": [
+          "decider",
+          "requester",
+          "named",
+          "owner",
+          "steward",
+          "custodian",
+          "team",
+          "starter",
+          "reader",
+          "downstream",
+          "workspace_owner",
+          "follower"
+        ],
+        "description": "Why you are told; null when you are not."
+      },
+      "NotificationFollowStateDto": {
+        "type": "object",
+        "properties": {
+          "subjectType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowableType"
+              }
+            ]
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "level": {
+            "nullable": true,
+            "description": "What you chose; null: nothing.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowLevel"
+              }
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "description": "Why you are told; null when you are not.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationReason"
+              }
+            ]
+          },
+          "participant": {
+            "type": "boolean",
+            "description": "You are told because of your part in it, without following."
+          },
+          "receiving": {
+            "type": "boolean",
+            "description": "Whether you are told about it now."
+          }
+        },
+        "required": [
+          "subjectType",
+          "subjectId",
+          "level",
+          "reason",
+          "participant",
+          "receiving"
+        ]
+      },
+      "UpdateNotificationFollowDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "nullable": true,
+            "description": "Follow it, mute it, or null for what your part in it gives you.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowLevel"
+              }
+            ]
+          }
+        },
+        "required": [
+          "level"
+        ]
+      },
+      "NotificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SCAN",
+              "FINDING",
+              "SOURCE",
+              "SYSTEM",
+              "GOVERNANCE"
+            ]
+          },
+          "event": {
+            "type": "string"
+          },
+          "kind": {
+            "nullable": true,
+            "description": "What you can switch on and off in your preferences.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationKind"
+              }
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "description": "Why you are told.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationReason"
+              }
+            ]
+          },
+          "needsAction": {
+            "type": "boolean",
+            "description": "Somebody still has to act on it, and you can."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "actionUrl": {
+            "type": "string"
+          },
+          "subjectType": {
+            "type": "string",
+            "nullable": true,
+            "description": "What it is about: data_product, asset, source or workflow."
+          },
+          "subjectId": {
+            "type": "string",
+            "nullable": true
+          },
+          "subjectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "runnerId": {
+            "type": "string"
+          },
+          "findingId": {
+            "type": "string"
+          },
+          "triggeredBy": {
+            "type": "string"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "important": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "needsAction",
+          "severity",
+          "title",
+          "message",
+          "read",
+          "important",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "NotificationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "notifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponseDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "unreadCount": {
+            "type": "number"
+          },
+          "needsActionCount": {
+            "type": "number",
+            "description": "How many still wait for you to act."
+          },
+          "skip": {
+            "type": "number"
+          },
+          "take": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "notifications",
+          "total",
+          "unreadCount",
+          "needsActionCount",
+          "skip",
+          "take"
+        ]
+      },
+      "MarkAllReadDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SCAN",
+              "FINDING",
+              "SOURCE",
+              "SYSTEM",
+              "GOVERNANCE"
+            ]
+          },
+          "event": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "runnerId": {
+            "type": "string"
+          },
+          "findingId": {
+            "type": "string"
+          },
+          "importantOnly": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "UpdateNotificationImportanceDto": {
+        "type": "object",
+        "properties": {
+          "important": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "important"
         ]
       },
       "TenantWebhookKind": {

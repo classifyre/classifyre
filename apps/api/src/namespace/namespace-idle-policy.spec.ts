@@ -14,6 +14,7 @@ const quiet: NamespaceActivitySnapshot = {
   inFlightSources: 0,
   plannedSources: 0,
   latestRunnerAt: null,
+  waitingNotifications: 0,
 };
 
 describe('decideNamespaceIdle', () => {
@@ -42,6 +43,16 @@ describe('decideNamespaceIdle', () => {
         IDLE_AFTER_DAYS,
       ),
     ).toEqual({ idle: false, reason: 'last scan 2d ago' });
+  });
+
+  it('stays awake while somebody still has to be told', () => {
+    expect(
+      decideNamespaceIdle(
+        { ...quiet, waitingNotifications: 1 },
+        NOW,
+        IDLE_AFTER_DAYS,
+      ),
+    ).toEqual({ idle: false, reason: 'notifications to hand out' });
   });
 
   it('never sleeps with scans in flight, however stale the last one', () => {

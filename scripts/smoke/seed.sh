@@ -9,7 +9,8 @@
 #     `admins` group) and `smoke-viewer` (member of a new `smoke-viewers`
 #     group), with new random passwords;
 #   - the Playwright env file with their credentials (and, on the dev stack,
-#     where its sales database, its Spark and its S3 server are, for the steps
+#     where its sales database, its Spark, its S3 server and its mail catcher
+#     are, for the steps
 #     that need them).
 # Idempotent: existing smoke users are replaced.
 #
@@ -137,5 +138,10 @@ SMOKE_S3_BUCKET=classifyre
 SMOKE_S3_KEY=$(s3_key accessKey)
 SMOKE_S3_SECRET=$(s3_key secretKey)
 ENV
+fi
+# The mail catcher (development/mailpit), when it is there: the smoke test then
+# reads the emails people got. Skaffold forwards it to localhost:8025.
+if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service mailpit >/dev/null 2>&1; then
+  echo "SMOKE_MAILPIT_URL=${MAILPIT_URL:-http://localhost:8025}" >> "$OUT"
 fi
 echo "Seeded the $TARGET install; Playwright settings in $OUT"

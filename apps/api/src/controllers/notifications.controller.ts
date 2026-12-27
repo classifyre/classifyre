@@ -2,16 +2,13 @@ import {
   BadRequestException,
   Controller,
   Get,
-  Inject,
   Patch,
   Put,
   Delete,
   Body,
   Param,
   Query,
-  Req,
 } from '@nestjs/common';
-import type { FastifyRequest } from 'fastify';
 import {
   ApiTags,
   ApiOperation,
@@ -19,29 +16,30 @@ import {
   ApiParam,
   ApiBody,
 } from '@nestjs/swagger';
-import { NotificationsService } from '../notifications.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { QueryNotificationsDto } from '../dto/query-notifications.dto';
 import { NotificationListResponseDto } from '../dto/notification-list-response.dto';
 import { NotificationResponseDto } from '../dto/notification-response.dto';
 import { MarkAllReadDto } from '../dto/mark-all-read.dto';
 import { UpdateNotificationImportanceDto } from '../dto/update-notification-importance.dto';
 import { Requires } from '../identity/access.decorators';
-import { ActorRef } from '../identity/actor-ref.decorator';
-import { ActorContextService } from '../identity/actor-context.service';
-import type { IdentityService } from '../identity/identity.service';
-import { IDENTITY } from '../identity/identity.tokens';
-import { TenancyService } from '../identity/tenancy.service';
 import {
-  NotificationAudienceDto,
-  UpdateNotificationAudienceDto,
-} from '../dto/notification-audience.dto';
-import { NotificationType } from '../types/notification.types';
+  FOLLOWABLE_TYPES,
+  NOTIFICATION_KIND_IDS,
+} from '../notifications/notification-catalog';
+import {
+  FOLLOW_LEVELS,
+  NotificationFollowStateDto,
+  NotificationPreferencesDto,
+  UpdateNotificationFollowDto,
+  UpdateNotificationKindDto,
+} from '../notifications/notification-preferences.dto';
+import { NotificationPreferencesService } from '../notifications/notification-preferences.service';
 
 /**
- * The notifications sent to the caller's groups, and their own read,
- * importance and dismissal (docs/prd/IAM-access-management.md §6.4). Those
- * are personal, so they need only `notification.view`; which groups get each
- * kind is the workspace's, and needs `access.manage`.
+ * The caller's own notifications (docs/prd/NT-notifications.md): what they
+ * were told, what they want to be told, and what they follow. All of it is
+ * personal, so it needs only `notification.view`.
  */
 @ApiTags('Notifications')
 @Requires('notification.view')
@@ -49,78 +47,88 @@ import { NotificationType } from '../types/notification.types';
 export class NotificationsController {
   constructor(
     private readonly notificationsService: NotificationsService,
-    private readonly actors: ActorContextService,
-    private readonly tenancy: TenancyService,
-    @Inject(IDENTITY) private readonly identity: IdentityService,
+    private readonly preferences: NotificationPreferencesService,
   ) {}
 
-  @Get('audiences')
+  @Get('preferences')
   @ApiOperation({
-    summary: 'Which groups get each kind of notification',
+    summary: 'What you are told, and what you follow',
     description:
-      "An empty list means the workspace's owning group. A notification keeps the groups it was sent to.",
+      'The kinds of notification your permissions allow, each on or off in the app and by email, and the objects you follow or muted. Only ever your own.',
   })
-  @ApiResponse({ status: 200, type: [NotificationAudienceDto] })
-  async audiences(): Promise<NotificationAudienceDto[]> {
-    return this.notificationsService.audiences();
+  @ApiResponse({ status: 200, type: NotificationPreferencesDto })
+  async getPreferences(): Promise<NotificationPreferencesDto> {
+    return this.preferences.preferences();
   }
 
-  @Put('audiences/:type')
-  @Requires('access.manage')
-  @ApiOperation({
-    summary: 'Choose which groups get a kind of notification',
-    description:
-      'Groups of your tenant; an empty list sends it to the owning group again. Applies to notifications made from now on.',
+  @Put('preferences/:kind')
+  @ApiOperation({ summary: 'Switch a kind of notification on or off for you' })
+  @ApiParam({
+    name: 'kind',
+    enum: NOTIFICATION_KIND_IDS,
+    enumName: 'NotificationKind',
   })
-  @ApiParam({ name: 'type', enum: NotificationType })
-  @ApiBody({ type: UpdateNotificationAudienceDto })
-  @ApiResponse({ status: 200, type: NotificationAudienceDto })
-  async setAudience(
-    @Req() request: FastifyRequest,
+  @ApiBody({ type: UpdateNotificationKindDto })
+  @ApiResponse({ status: 200, type: NotificationPreferencesDto })
+  async setPreference(
+    @Param('kind') kind: string,
+    @Body() body: UpdateNotificationKindDto,
+  ): Promise<NotificationPreferencesDto> {
+    const { app, email } = body ?? {};
+    for (const value of [app, email]) {
+      if (value !== undefined && typeof value !== 'boolean') {
+        throw new BadRequestException('app and email are true or false.');
+      }
+    }
+    return this.preferences.setKind(kind, { app, email });
+  }
+
+  @Get('follows/:type/:id')
+  @ApiOperation({ summary: 'Whether you hear about something, and why' })
+  @ApiParam({
+    name: 'type',
+    enum: FOLLOWABLE_TYPES,
+    enumName: 'FollowableType',
+  })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200, type: NotificationFollowStateDto })
+  async getFollow(
     @Param('type') type: string,
-    @Body() body: UpdateNotificationAudienceDto,
-    @ActorRef() actor: string | undefined,
-  ): Promise<NotificationAudienceDto> {
-    if (!(Object.values(NotificationType) as string[]).includes(type)) {
-      throw new BadRequestException(`Unknown notification type '${type}'.`);
+    @Param('id') id: string,
+  ): Promise<NotificationFollowStateDto> {
+    return this.preferences.followState(type, id);
+  }
+
+  @Put('follows/:type/:id')
+  @ApiOperation({
+    summary: 'Follow or mute something',
+    description:
+      'Following tells you about it although you have no part in it; muting ends what your part in it gives you, except what asks you to act.',
+  })
+  @ApiParam({
+    name: 'type',
+    enum: FOLLOWABLE_TYPES,
+    enumName: 'FollowableType',
+  })
+  @ApiParam({ name: 'id' })
+  @ApiBody({ type: UpdateNotificationFollowDto })
+  @ApiResponse({ status: 200, type: NotificationFollowStateDto })
+  async setFollow(
+    @Param('type') type: string,
+    @Param('id') id: string,
+    @Body() body: UpdateNotificationFollowDto,
+  ): Promise<NotificationFollowStateDto> {
+    const level = body?.level;
+    if (level !== null && !FOLLOW_LEVELS.includes(level)) {
+      throw new BadRequestException("level is 'follow', 'mute' or null.");
     }
-    const groupIds = Array.isArray(body?.groupIds) ? body.groupIds : [];
-    if (groupIds.some((id) => typeof id !== 'string') || groupIds.length > 50) {
-      throw new BadRequestException('Pick up to 50 groups.');
-    }
-    const principal = await this.identity.authenticate(request.raw);
-    const unknown = await this.identity.unknownGroupId(principal, groupIds);
-    if (unknown) {
-      throw new BadRequestException(`No group '${unknown}' in your tenant.`);
-    }
-    const saved = await this.notificationsService.setAudience(
-      type as NotificationType,
-      groupIds,
-      actor,
-    );
-    // Audience changes are tenant-visible: which groups get SCAN/FINDING/…
-    // in this workspace is access policy, so it lands in the same trail as
-    // grants. The workspace trail records the PUT through the interceptor.
-    const workspaceId = this.actors.workspaceId();
-    await this.tenancy.recordTenantEvent(
-      principal.tenant.id,
-      principal.actor.ref,
-      groupIds.length === 0
-        ? 'notification.audience.reset'
-        : 'notification.audience.set',
-      {
-        type,
-        groupIds,
-        ...(workspaceId ? { namespaceId: workspaceId } : {}),
-      },
-    );
-    return saved;
+    return this.preferences.setFollow(type, id, level);
   }
 
   @Get()
   @ApiOperation({
     summary: 'List notifications',
-    description: 'Retrieve notifications with optional filters and pagination.',
+    description: 'What you were told, newest first, with optional filters.',
   })
   @ApiResponse({
     status: 200,
@@ -203,7 +211,7 @@ export class NotificationsController {
   @Delete(':id')
   @ApiOperation({
     summary: 'Dismiss a notification',
-    description: 'Hides it for you only; everyone else in its groups keeps it.',
+    description: 'Hides it for you only; everyone else told keeps it.',
   })
   @ApiParam({
     name: 'id',

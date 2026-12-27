@@ -22,13 +22,11 @@ const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * is entity `cases` / `c1`; `POST /sources` is `sources`, with the id taken
  * from the created object.
  *
- * Access policy changes are the exception: `POST /access/grants`,
- * `DELETE /access/grants/:id` and `PUT /notifications/audiences/:type`
- * change *this workspace's* access, so they file under the caller workspace
- * (`entityType: 'workspaces'`), with the grant id / audience type as the
- * entity id — otherwise the workspace activity shows a bare `access/grants`
- * or `notifications/audiences` where-clause that links nowhere and explains
- * nothing.
+ * Access policy changes are the exception: `POST /access/grants` and
+ * `DELETE /access/grants/:id` change *this workspace's* access, so they file
+ * under the caller workspace (`entityType: 'workspaces'`), with the grant id
+ * as the entity id — otherwise the workspace activity shows a bare
+ * `access/grants` where-clause that links nowhere and explains nothing.
  */
 export function routeEntity(
   routePath: string,
@@ -77,14 +75,6 @@ export function routeEntity(
       entityId: createdId ?? workspaceId,
       ...named,
     };
-  }
-  if (
-    segments[0] === 'notifications' &&
-    segments[1] === 'audiences' &&
-    workspaceId
-  ) {
-    const value = params[segments[segments.indexOf(':type')].slice(1)];
-    return { entityType: 'workspaces', entityId: value ?? workspaceId };
   }
   const paramAt = segments.findIndex((segment) => segment.startsWith(':'));
   const staticPart = (

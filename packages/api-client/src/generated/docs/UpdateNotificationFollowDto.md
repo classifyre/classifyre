@@ -1,28 +1,22 @@
 
-# NotificationAudienceDto
+# UpdateNotificationFollowDto
 
 
 ## Properties
 
 Name | Type
 ------------ | -------------
-`type` | string
-`groupIds` | Array&lt;string&gt;
-`updatedBy` | string
-`updatedAt` | Date
+`level` | [FollowLevel](FollowLevel.md)
 
 ## Example
 
 ```typescript
-import type { NotificationAudienceDto } from '@workspace/api-client'
+import type { UpdateNotificationFollowDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "type": null,
-  "groupIds": null,
-  "updatedBy": null,
-  "updatedAt": null,
-} satisfies NotificationAudienceDto
+  "level": null,
+} satisfies UpdateNotificationFollowDto
 
 console.log(example)
 
@@ -31,7 +25,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as NotificationAudienceDto
+const exampleParsed = JSON.parse(exampleJSON) as UpdateNotificationFollowDto
 console.log(exampleParsed)
 ```
 

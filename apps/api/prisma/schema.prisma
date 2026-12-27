@@ -1860,34 +1860,49 @@ model RunnerAsset {
 }
 
 model Notification {
-  id                 String           @id @default(uuid())
-  type               NotificationType
-  event              String?
-  severity           Severity         @default(INFO)
-  title              String
-  message            String
-  actionUrl          String?          @map("action_url")
-  sourceId           String?          @map("source_id")
-  runnerId           String?          @map("runner_id")
-  findingId          String?          @map("finding_id")
-  triggeredBy        String?          @map("triggered_by")
+  id           String           @id @default(uuid())
+  type         NotificationType
+  event        String?
+  severity     Severity         @default(INFO)
+  title        String
+  message      String
+  actionUrl    String?          @map("action_url")
+  sourceId     String?          @map("source_id")
+  runnerId     String?          @map("runner_id")
+  findingId    String?          @map("finding_id")
+  triggeredBy  String?          @map("triggered_by")
   /// Importance the producer gave it; each person can override it for
-  /// themselves (NotificationState.important).
-  isImportant        Boolean          @default(false) @map("is_important")
-  /// Who gets it: identity-server group ids, fixed when it is made (from
-  /// NotificationAudience). Empty: the workspace's owning group.
-  audienceGroupIds   String[]         @default([]) @map("audience_group_ids")
-  /// People it is for by name (`user:<sub>`), besides the groups: an asset's
-  /// owner hears about their asset (GOV G-5). Both empty: the owning group.
-  audiencePersonRefs String[]         @default([]) @map("audience_person_refs")
-  metadata           Json?            @db.JsonB
-  createdAt          DateTime         @default(now()) @map("created_at")
-  updatedAt          DateTime         @updatedAt @map("updated_at")
+  /// themselves (NotificationRecipient.important).
+  isImportant  Boolean          @default(false) @map("is_important")
+  /// The switch it falls under (notifications/notification-catalog.ts); null
+  /// for those from before notifications were personal.
+  kind         String?
+  /// What it is about, when people can follow it: `data_product`, `asset`,
+  /// `source` or `workflow`.
+  subjectType  String?          @map("subject_type")
+  subjectId    String?          @map("subject_id")
+  subjectName  String?          @map("subject_name")
+  /// What an email says instead of `message`, which may hold error output.
+  emailMessage String?          @map("email_message")
+  /// `[{ ref, reason }]`: people and groups it was meant for, as handed out by
+  /// the worker (notifications/notification-fanout.worker.ts).
+  audience     Json             @default("[]") @db.JsonB
+  /// Changes that repeat within half an hour are one notification.
+  coalesceKey  String?          @map("coalesce_key")
+  /// Names the decision it asks for (`access-request:<id>`), so whoever
+  /// decides settles it for everyone asked.
+  actionKey    String?          @map("action_key")
+  resolvedAt   DateTime?        @map("resolved_at")
+  /// When the worker gave it to its people; null: still to do.
+  fannedOutAt  DateTime?        @map("fanned_out_at")
+  metadata     Json?            @db.JsonB
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
 
-  source  Source?             @relation(fields: [sourceId], references: [id], onDelete: SetNull)
-  runner  Runner?             @relation(fields: [runnerId], references: [id], onDelete: SetNull)
-  finding Finding?            @relation(fields: [findingId], references: [id], onDelete: SetNull)
-  states  NotificationState[]
+  source     Source?                 @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  runner     Runner?                 @relation(fields: [runnerId], references: [id], onDelete: SetNull)
+  finding    Finding?                @relation(fields: [findingId], references: [id], onDelete: SetNull)
+  recipients NotificationRecipient[]
 
   @@index([type])
   @@index([event])
@@ -1897,37 +1912,64 @@ model Notification {
   @@index([findingId])
   @@index([isImportant])
   @@index([createdAt])
-  @@index([audiencePersonRefs], type: Gin)
+  @@index([coalesceKey, createdAt])
+  @@index([actionKey])
   @@map("notifications")
 }
 
-/// One person's read, importance and dismissal of one notification.
-model NotificationState {
+/// One notification for one person: why they get it, whether they read,
+/// starred or dismissed it, and what became of its email.
+model NotificationRecipient {
   notificationId String    @map("notification_id")
   /// `user:<sub>` of the person.
   actorRef       String    @map("actor_ref")
+  /// Shown in the app; false when they only want this kind by email.
+  inApp          Boolean   @default(true) @map("in_app")
+  /// Why they get it (notifications/notification-catalog.ts, NotificationReason).
+  reason         String?
   readAt         DateTime? @map("read_at")
   /// Null: the notification's own importance.
   important      Boolean?
   dismissedAt    DateTime? @map("dismissed_at")
+  /// `pending` | `sent` | `skipped` | `failed`; null: no email for this one.
+  emailStatus    String?   @map("email_status")
+  emailedAt      DateTime? @map("emailed_at")
+  emailError     String?   @map("email_error")
+  createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
   notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
 
   @@id([notificationId, actorRef])
   @@index([actorRef])
+  @@index([actorRef, createdAt])
   @@map("notification_states")
 }
 
-/// Which groups get each kind of notification in this workspace. No row (or
-/// no groups): the workspace's owning group.
-model NotificationAudience {
-  type      NotificationType @id
-  groupIds  String[]         @default([]) @map("group_ids")
-  updatedBy String?          @map("updated_by")
-  updatedAt DateTime         @updatedAt @map("updated_at")
+/// A kind of notification someone switched off. No row: on.
+model NotificationOptOut {
+  actorRef  String   @map("actor_ref")
+  kind      String
+  /// `app` | `email`
+  channel   String
+  createdAt DateTime @default(now()) @map("created_at")
 
-  @@map("notification_audiences")
+  @@id([actorRef, kind, channel])
+  @@map("notification_opt_outs")
+}
+
+/// A Data Product, asset, source or workflow someone follows, or muted.
+model NotificationFollow {
+  actorRef    String   @map("actor_ref")
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id")
+  /// `follow` | `mute`
+  level       String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@id([actorRef, subjectType, subjectId])
+  @@index([subjectType, subjectId])
+  @@map("notification_follows")
 }
 
 model InstanceSettings {

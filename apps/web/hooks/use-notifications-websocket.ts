@@ -8,6 +8,13 @@ import { getWebSocketUrl } from "@/lib/websocket-url";
 
 const WS_URL = getWebSocketUrl();
 
+/**
+ * A worker hands notifications out, and where it runs in a pod of its own the
+ * socket of the API does not hear of them: so it also looks again every minute
+ * and when somebody comes back to the tab.
+ */
+const LOOK_AGAIN_MS = 60_000;
+
 export function useNotificationsWebSocket({
   onChange,
   onCreated,
@@ -89,6 +96,18 @@ export function useNotificationsWebSocket({
       socketRef.current = null;
     };
   }, [namespaceSlug]);
+
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState === "visible") callbackRef.current?.();
+    };
+    const timer = window.setInterval(look, LOOK_AGAIN_MS);
+    window.addEventListener("focus", look);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", look);
+    };
+  }, []);
 
   return {
     isConnected,

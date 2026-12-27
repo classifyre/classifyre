@@ -31,7 +31,10 @@ import type { Principal } from '../identity/identity.service';
 import { roleCapabilities } from '../identity/grant-evaluation';
 import { DATA_ROLE_KEYS } from '../identity/roles';
 import { resourceScopeId } from '../identity/tenancy.service';
-import { GovernanceNotifier } from '../governance/governance-notifier';
+import {
+  governanceActionKeys,
+  GovernanceNotifier,
+} from '../governance/governance-notifier';
 import { effectiveRoles, type RoleRow } from '../governance/governance-rules';
 import {
   mayQuery,
@@ -661,6 +664,7 @@ export class AccessRequestsService {
         decidedAt: new Date(),
       },
     });
+    await this.notifier.settled(governanceActionKeys.dataAccess(id));
     const target = await this.target(
       row.scopeType === 'ASSET' ? 'asset' : 'source',
       row.scopeId,

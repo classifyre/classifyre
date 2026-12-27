@@ -90,6 +90,7 @@ function setup(row: ReturnType<typeof run>) {
     dataProduct: { findMany: jest.fn().mockResolvedValue([]) },
     queryRun: { findUnique: jest.fn() },
     runner: { findUnique: jest.fn() },
+    notification: { findFirst: jest.fn().mockResolvedValue(null) },
     asset: {
       findMany: jest
         .fn()
@@ -146,7 +147,7 @@ function setup(row: ReturnType<typeof run>) {
     deletePrefix: jest.fn().mockResolvedValue(undefined),
     delete: jest.fn().mockResolvedValue(undefined),
   };
-  const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
+  const notifications = { notify: jest.fn().mockResolvedValue(undefined) };
   const pause = { isPaused: jest.fn().mockResolvedValue(false) };
   const engines = { connection: jest.fn() };
   const storage = {
@@ -731,6 +732,34 @@ describe('the end of a run', () => {
       expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/run');
     },
   );
+
+  it('tells its owner when a scheduled run begins to fail, and when it works again', async () => {
+    const failing = setup(run({ triggeredBy: 'system:scheduler', workflow }));
+    await failing.service.finish('run', { status: 'error' });
+    expect(failing.notifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'workflow.failed',
+        to: [{ ref: 'user:ann', reason: 'owner' }],
+      }),
+    );
+
+    const still = setup(run({ triggeredBy: 'system:scheduler', workflow }));
+    still.prisma.notification.findFirst.mockResolvedValue({
+      event: 'workflow.failed',
+    });
+    await still.service.finish('run', { status: 'error' });
+    expect(still.notifications.notify).not.toHaveBeenCalled();
+
+    const again = setup(run({ status: 'CHECKING', runnerId: 's', workflow }));
+    again.prisma.runner.findUnique.mockResolvedValue({ status: 'COMPLETED' });
+    again.prisma.notification.findFirst.mockResolvedValue({
+      event: 'workflow.failed',
+    });
+    await again.service.advanceCheck('run');
+    expect(again.notifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'workflow.recovered' }),
+    );
+  });
 
   it('names the scan together with starting it', async () => {
     const { service, cliRunner, prisma } = setup(run({ status: 'CHECKING' }));

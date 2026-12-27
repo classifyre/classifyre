@@ -146,6 +146,7 @@ function setup(input: {
   const notifier = {
     accessRequested: jest.fn().mockResolvedValue(undefined),
     accessDecided: jest.fn().mockResolvedValue(undefined),
+    settled: jest.fn().mockResolvedValue(undefined),
   };
   const svc = new AccessRequestsService(
     prisma as never,

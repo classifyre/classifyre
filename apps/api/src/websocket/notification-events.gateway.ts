@@ -52,10 +52,9 @@ export class NotificationEventsGateway
   }
 
   /**
-   * A socket joins its workspace's notification rooms: one per group the
-   * person is in (with the groups above), where new notifications sent to
-   * those groups arrive, and the person's own, where their read, importance
-   * and dismissals arrive. Visitors are in no group and are refused.
+   * A socket joins its person's own room, where their new notifications, and
+   * what they read, marked or dismissed elsewhere, arrive. In a worker without
+   * sockets nothing is sent: the web app also asks from time to time.
    */
   @SubscribeMessage('subscribe:notifications')
   async handleSubscribeNotifications(client: Socket) {
@@ -66,7 +65,6 @@ export class NotificationEventsGateway
     await client.join([
       this.room(schema),
       this.personRoom(schema, person.actorRef),
-      ...person.groupIds.map((groupId) => this.groupRoom(schema, groupId)),
     ]);
     this.logger.log(`Client ${client.id} subscribed to notifications`);
     return { success: true, message: 'Subscribed to notifications' };
@@ -83,20 +81,12 @@ export class NotificationEventsGateway
     return { success: true, message: 'Unsubscribed from notifications' };
   }
 
-  /** A new notification, to the groups it was sent to. */
+  /** A new notification, to one of its people. */
   emitNotificationCreated(
+    actorRef: string,
     notification: NotificationResponseDto,
-    groupIds: string[],
-    personRefs: string[] = [],
   ) {
-    if (!groupIds.length && !personRefs.length) return;
-    const schema = this.currentSchema();
-    this.server
-      .to([
-        ...groupIds.map((groupId) => this.groupRoom(schema, groupId)),
-        ...personRefs.map((ref) => this.personRoom(schema, ref)),
-      ])
-      .emit('notification:created', notification);
+    this.toPerson(actorRef, 'notification:created', notification);
   }
 
   /** One person's read or importance changed, on their own sockets. */
@@ -104,22 +94,22 @@ export class NotificationEventsGateway
     actorRef: string,
     notification: NotificationResponseDto,
   ) {
-    this.server
-      .to(this.personRoom(this.currentSchema(), actorRef))
-      .emit('notification:updated', notification);
+    this.toPerson(actorRef, 'notification:updated', notification);
   }
 
   /** One person dismissed a notification, on their own sockets. */
   emitNotificationDeleted(actorRef: string, notificationId: string) {
-    this.server
-      .to(this.personRoom(this.currentSchema(), actorRef))
-      .emit('notification:deleted', { id: notificationId });
+    this.toPerson(actorRef, 'notification:deleted', { id: notificationId });
   }
 
   emitNotificationsChanged(actorRef: string, payload?: { updated?: number }) {
+    this.toPerson(actorRef, 'notifications:changed', payload ?? {});
+  }
+
+  private toPerson(actorRef: string, event: string, payload: object): void {
     this.server
-      .to(this.personRoom(this.currentSchema(), actorRef))
-      .emit('notifications:changed', payload ?? {});
+      ?.to(this.personRoom(this.currentSchema(), actorRef))
+      .emit(event, payload);
   }
 
   stopForSchema(schema: string): void {
@@ -138,10 +128,6 @@ export class NotificationEventsGateway
 
   private room(schema: string): string {
     return `${schema}:notifications`;
-  }
-
-  private groupRoom(schema: string, groupId: string): string {
-    return `${this.room(schema)}:g:${groupId}`;
   }
 
   private personRoom(schema: string, actorRef: string): string {

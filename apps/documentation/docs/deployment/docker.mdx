@@ -275,6 +275,20 @@ are kept: under **Keep files in**, next to **This server**. See
 | `S3_FORCE_PATH_STYLE` | `true` | Required by SeaweedFS, MinIO and most self-hosted servers. |
 | `S3_LOG_PREFIX` | `runner-logs/` | Folder of the logs in the bucket. |
 
+### Email
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `EMAIL_ENABLED` | `false` | `true` sends notifications by email. Needs a host and a sender. |
+| `EMAIL_HOST` / `EMAIL_PORT` | unset / `587` | The mail server or relay. |
+| `EMAIL_SECURITY` | `starttls` | `starttls`, `tls` (usually port 465), or `none` for a relay without a password. |
+| `EMAIL_FROM` | unset | Sender, for example `Classifyre <classifyre@example.com>`. |
+| `EMAIL_REPLY_TO` | the sender | Where answers go. |
+| `EMAIL_USERNAME` / `EMAIL_PASSWORD` | unset | Omit both for a relay without a password. |
+| `EMAIL_CA` | unset | Certificate (PEM) of your own authority, if the server uses one. |
+
+See [Set up email](/deployment/email/) for Microsoft 365 and for keeping emails out of the spam folder.
+
 ### Embeddings
 
 | Variable | Default | Purpose |

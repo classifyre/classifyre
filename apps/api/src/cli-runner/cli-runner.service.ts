@@ -16,6 +16,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { spawn, ChildProcess } from 'child_process';
+import { clsPerson } from '../governance/cls-person';
 import { PrismaService } from '../prisma.service';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { PgBossService } from '../scheduler/pg-boss.service';
@@ -63,7 +64,15 @@ import {
   NotificationEvent,
   NotificationType,
 } from '../types/notification.types';
-import { NotificationsService } from '../notifications.service';
+import {
+  audience,
+  NotificationAudienceService,
+  type AudienceEntry,
+} from '../notifications/notification-audience.service';
+import {
+  NotificationsService,
+  type NotifyInput,
+} from '../notifications/notifications.service';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import * as fsSync from 'fs';
@@ -397,6 +406,8 @@ export class CliRunnerService {
     private events?: DomainEventsService,
     @Optional()
     private workflowResults?: WorkflowResultStore,
+    @Optional()
+    private readonly notificationAudience?: NotificationAudienceService,
   ) {}
 
   /** Current namespace UUID from CLS, if running within a namespace context. */
@@ -1381,7 +1392,8 @@ export class CliRunnerService {
           data: {
             sourceId,
             triggerType,
-            triggeredBy,
+            // Whoever is signed in started it, whatever the caller says.
+            triggeredBy: clsPerson()?.actorRef ?? triggeredBy,
             status: RunnerStatus.PENDING,
             executionMode,
             scopeFingerprint: computeScopeFingerprint(
@@ -4171,7 +4183,12 @@ export class CliRunnerService {
       where: { id: runnerId },
       include: {
         source: {
-          select: { id: true, name: true, consecutiveFailures: true },
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            consecutiveFailures: true,
+          },
         },
       },
     });
@@ -4404,28 +4421,16 @@ export class CliRunnerService {
 
       // Notify on recovery (first success after consecutive failures)
       if (prevFailures > 0) {
-        try {
-          const failLabel =
-            prevFailures === 1
-              ? '1 failed scan'
-              : `${prevFailures} failed scans`;
-          await this.notificationsService.create({
-            type: NotificationType.SCAN,
-            event: NotificationEvent.SCAN_RECOVERED,
-            severity: Severity.INFO,
-            title: `${sourceName} is back online`,
-            message: `Recovered after ${failLabel}.`,
-            sourceId,
-            runnerId,
-            triggeredBy: runner.triggeredBy || undefined,
-            actionUrl: `/scans/${runnerId}`,
-            isImportant: false,
-          });
-        } catch {
-          this.logger.warn(
-            `Failed to create recovery notification for runner ${runnerId}`,
-          );
-        }
+        const failLabel =
+          prevFailures === 1 ? '1 failed scan' : `${prevFailures} failed scans`;
+        await this.tellAboutScan(runner, 'responsible', {
+          type: NotificationType.SCAN,
+          event: NotificationEvent.SCAN_RECOVERED,
+          severity: Severity.INFO,
+          title: `${sourceName} is back online`,
+          message: `Recovered after ${failLabel}.`,
+          actionUrl: `/scans/${runnerId}`,
+        });
       }
 
       // Notify on first-ever successful scan for this source
@@ -4433,26 +4438,16 @@ export class CliRunnerService {
         where: { sourceId, status: RunnerStatus.COMPLETED },
       });
       if (completedCount === 1) {
-        try {
-          const assetLabel =
-            assetsCreated === 1 ? '1 asset' : `${assetsCreated} assets`;
-          await this.notificationsService.create({
-            type: NotificationType.SOURCE,
-            event: NotificationEvent.SOURCE_FIRST_SCAN,
-            severity: Severity.INFO,
-            title: `First scan complete for ${sourceName}`,
-            message: `${assetLabel} indexed.`,
-            sourceId,
-            runnerId,
-            triggeredBy: runner.triggeredBy || undefined,
-            actionUrl: `/sources/${sourceId}`,
-            isImportant: false,
-          });
-        } catch {
-          this.logger.warn(
-            `Failed to create first-scan notification for runner ${runnerId}`,
-          );
-        }
+        const assetLabel =
+          assetsCreated === 1 ? '1 asset' : `${assetsCreated} assets`;
+        await this.tellAboutScan(runner, 'starter', {
+          type: NotificationType.SOURCE,
+          event: NotificationEvent.SOURCE_FIRST_SCAN,
+          severity: Severity.INFO,
+          title: `First scan complete for ${sourceName}`,
+          message: `${assetLabel} indexed.`,
+          actionUrl: `/sources/${sourceId}`,
+        });
       }
 
       // Anomaly: significant spike in findings vs. rolling baseline
@@ -4462,26 +4457,17 @@ export class CliRunnerService {
         totalFindings > baseline * 3 &&
         totalFindings - baseline > 20
       ) {
-        try {
-          const multiplier = (totalFindings / baseline).toFixed(1);
-          await this.notificationsService.create({
-            type: NotificationType.FINDING,
-            event: NotificationEvent.FINDINGS_SPIKE,
-            severity: Severity.HIGH,
-            title: `Unusual spike in findings for ${sourceName}`,
-            message: `${totalFindings} findings detected — ${multiplier}× more than usual (avg: ${Math.round(baseline)}).`,
-            sourceId,
-            runnerId,
-            triggeredBy: runner.triggeredBy || undefined,
-            actionUrl: `/scans/${runnerId}`,
-            isImportant: true,
-            metadata: { totalFindings, baseline, multiplier },
-          });
-        } catch {
-          this.logger.warn(
-            `Failed to create findings-spike notification for runner ${runnerId}`,
-          );
-        }
+        const multiplier = (totalFindings / baseline).toFixed(1);
+        await this.tellAboutScan(runner, 'responsible', {
+          type: NotificationType.FINDING,
+          event: NotificationEvent.FINDINGS_SPIKE,
+          severity: Severity.HIGH,
+          title: `Unusual spike in findings for ${sourceName}`,
+          message: `${totalFindings} findings detected — ${multiplier}× more than usual (avg: ${Math.round(baseline)}).`,
+          actionUrl: `/scans/${runnerId}`,
+          isImportant: true,
+          metadata: { totalFindings, baseline, multiplier },
+        });
       }
 
       // Anomaly: suspicious mass resolution (large drop vs. prior run)
@@ -4494,26 +4480,17 @@ export class CliRunnerService {
         previousFindings > totalFindings * 3 &&
         previousFindings - totalFindings > 20
       ) {
-        try {
-          const dropped = previousFindings - totalFindings;
-          await this.notificationsService.create({
-            type: NotificationType.FINDING,
-            event: NotificationEvent.FINDINGS_MASS_RESOLVED,
-            severity: Severity.MEDIUM,
-            title: `Large drop in findings for ${sourceName}`,
-            message: `${dropped} fewer findings than last scan — verify this is expected.`,
-            sourceId,
-            runnerId,
-            triggeredBy: runner.triggeredBy || undefined,
-            actionUrl: `/findings?source=${sourceId}&status=RESOLVED`,
-            isImportant: true,
-            metadata: { totalFindings, previousFindings, dropped },
-          });
-        } catch {
-          this.logger.warn(
-            `Failed to create mass-resolved notification for runner ${runnerId}`,
-          );
-        }
+        const dropped = previousFindings - totalFindings;
+        await this.tellAboutScan(runner, 'responsible', {
+          type: NotificationType.FINDING,
+          event: NotificationEvent.FINDINGS_MASS_RESOLVED,
+          severity: Severity.MEDIUM,
+          title: `Large drop in findings for ${sourceName}`,
+          message: `${dropped} fewer findings than last scan — verify this is expected.`,
+          actionUrl: `/findings?source=${sourceId}&status=RESOLVED`,
+          isImportant: true,
+          metadata: { totalFindings, previousFindings, dropped },
+        });
       }
     }
 
@@ -4720,7 +4697,12 @@ export class CliRunnerService {
       where: { id: runnerId },
       include: {
         source: {
-          select: { id: true, name: true, consecutiveFailures: true },
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            consecutiveFailures: true,
+          },
         },
       },
     });
@@ -4749,22 +4731,28 @@ export class CliRunnerService {
 
       const failCount = updatedSource.consecutiveFailures;
       const sourceName = runner.source.name;
-      const friendlyError = this.getFriendlyErrorMessage(normalizedMessage);
+      const knownError = this.knownErrorMessage(normalizedMessage);
       const countLabel =
         failCount > 1
           ? ` (${this.ordinal(failCount)} consecutive failure)`
           : '';
 
-      try {
-        await this.notificationsService.create({
+      await this.tellAboutScan(
+        runner,
+        failCount === 1 ? 'responsible' : 'nobody',
+        {
           type: NotificationType.SCAN,
           event: NotificationEvent.SCAN_FAILED,
           severity: Severity.HIGH,
           title: `${sourceName} scan failed${countLabel}`,
-          message: friendlyError,
-          sourceId: runner.sourceId,
-          runnerId: runnerId,
-          triggeredBy: runner.triggeredBy || undefined,
+          message:
+            knownError ??
+            (normalizedMessage.length > 200
+              ? `${normalizedMessage.slice(0, 200)}…`
+              : normalizedMessage),
+          // What a system answered may hold anything: it stays in the app.
+          emailMessage:
+            knownError ?? 'Open the scan to see what the source answered.',
           actionUrl: `/scans/${runnerId}`,
           isImportant: true,
           metadata: {
@@ -4772,18 +4760,67 @@ export class CliRunnerService {
             errorMessage: normalizedMessage,
             errorDetails: normalizedDetails,
           },
-        });
-      } catch {
-        this.logger.warn(
-          `Failed to create failure notification for runner ${runnerId}`,
-        );
-      }
+        },
+      );
     }
 
     this.startNextPendingRunner();
   }
 
-  private getFriendlyErrorMessage(raw: string): string {
+  /**
+   * Tells people about a scan. `responsible`: who answers for the source, and
+   * whoever started this scan. `nobody`: only the event log hears, as when a
+   * source fails again after people were told it does.
+   */
+  private async tellAboutScan(
+    runner: {
+      id: string;
+      sourceId: string;
+      triggeredBy: string | null;
+      source: { name: string; type: AssetType };
+    },
+    who: 'responsible' | 'starter' | 'nobody',
+    note: Omit<NotifyInput, 'to'>,
+  ): Promise<void> {
+    // A workflow keeps its results in a source nobody sees: its owner hears
+    // about the workflow instead.
+    const told = runner.source.type === AssetType.WORKFLOW ? 'nobody' : who;
+    let to: AudienceEntry[] = [];
+    try {
+      if (told === 'responsible') {
+        to =
+          (await this.notificationAudience?.responsibleFor(runner.sourceId)) ??
+          [];
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Who answers for source ${runner.sourceId}: ${String(error)}`,
+      );
+    }
+    if (told !== 'nobody')
+      to.push(...audience([runner.triggeredBy], 'starter'));
+    await this.notificationsService.notify({
+      ...note,
+      to,
+      // Nobody waits in front of a scan: whoever started it hears too.
+      tellActor: true,
+      actorRef: runner.triggeredBy,
+      sourceId: runner.sourceId,
+      runnerId: runner.id,
+      ...(told === 'responsible'
+        ? {
+            subject: {
+              type: 'source' as const,
+              id: runner.sourceId,
+              name: runner.source.name,
+            },
+          }
+        : {}),
+    });
+  }
+
+  /** What went wrong in our words, when we know the error. */
+  private knownErrorMessage(raw: string): string | null {
     const lower = raw.toLowerCase();
     if (
       lower.includes('econnrefused') ||
@@ -4815,8 +4852,7 @@ export class CliRunnerService {
     if (lower.includes('ssl') || lower.includes('certificate')) {
       return 'SSL/TLS error — check the source URL and certificate configuration.';
     }
-    // Fallback: truncate raw message to a readable length
-    return raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
+    return null;
   }
 
   private ordinal(n: number): string {

@@ -58,3 +58,7 @@ postgres:
 # safe. Until that is decided this overlay does not render.
 iam:
   appUrl: http://localhost:3302
+
+# These are the showcase's own workspaces: their people get no emails from here.
+email:
+  enabled: false

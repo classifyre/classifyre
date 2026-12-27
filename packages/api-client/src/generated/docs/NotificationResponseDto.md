@@ -9,10 +9,16 @@ Name | Type
 `id` | string
 `type` | string
 `event` | string
+`kind` | [NotificationKind](NotificationKind.md)
+`reason` | [NotificationReason](NotificationReason.md)
+`needsAction` | boolean
 `severity` | string
 `title` | string
 `message` | string
 `actionUrl` | string
+`subjectType` | string
+`subjectId` | string
+`subjectName` | string
 `sourceId` | string
 `sourceName` | string
 `runnerId` | string
@@ -35,10 +41,16 @@ const example = {
   "id": null,
   "type": null,
   "event": null,
+  "kind": null,
+  "reason": null,
+  "needsAction": null,
   "severity": null,
   "title": null,
   "message": null,
   "actionUrl": null,
+  "subjectType": null,
+  "subjectId": null,
+  "subjectName": null,
   "sourceId": null,
   "sourceName": null,
   "runnerId": null,

@@ -15,7 +15,8 @@
  *  - no runner or source mid-scan,
  *  - no sources marked dirty for the autopilot,
  *  - no scheduled source that could start a scan on its own,
- *  - no scan finished within the idle window.
+ *  - no scan finished within the idle window,
+ *  - no notification or email waiting to reach somebody.
  *
  * Anything that creates activity — an operator or schedule starting a scan,
  * re-enabling a schedule, a scan finishing — wakes the namespace at the next
@@ -33,6 +34,8 @@ export interface NamespaceActivitySnapshot {
   plannedSources: number;
   /** Newest runner triggeredAt, or null when the namespace never scanned. */
   latestRunnerAt: Date | null;
+  /** Notifications and emails still to hand out. */
+  waitingNotifications: number;
 }
 
 export interface NamespaceIdleDecision {
@@ -50,6 +53,9 @@ export function decideNamespaceIdle(
 ): NamespaceIdleDecision {
   if (snapshot.inFlightRunners > 0 || snapshot.inFlightSources > 0) {
     return { idle: false, reason: 'scans in flight' };
+  }
+  if (snapshot.waitingNotifications > 0) {
+    return { idle: false, reason: 'notifications to hand out' };
   }
   if (snapshot.plannedSources > 0) {
     return { idle: false, reason: 'scheduled scans planned' };

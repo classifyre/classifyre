@@ -229,8 +229,8 @@ export const BUILT_IN_ROLES = [
   {
     // People who have not signed in (docs/prd/IAM §13 step 8h): they read the
     // public workspaces of the first tenant. Not who has access, not the
-    // settings, not the activity, no notifications (they belong to groups,
-    // and a visitor is in none), no MCP tokens, no SQL; never granted.
+    // settings, not the activity, no notifications (they are for
+    // people with an account), no MCP tokens, no SQL; never granted.
     key: 'visitor',
     title: 'Visitor',
     scope: 'public',

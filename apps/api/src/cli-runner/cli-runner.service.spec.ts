@@ -98,7 +98,7 @@ describe('CliRunnerService', () => {
       Array.isArray(arg) ? Promise.all(arg) : arg(prisma),
     );
     const notificationsService = {
-      create: jest.fn(),
+      notify: jest.fn(),
     };
     const customDetectorsService = {
       buildRuntimeCustomDetectors: jest.fn().mockResolvedValue([]),
@@ -147,6 +147,7 @@ describe('CliRunnerService', () => {
       maskedConfigCryptoService,
       runnerLogStorage,
       customDetectorsService,
+      notificationsService,
     };
   }
 
@@ -1509,6 +1510,61 @@ describe('CliRunnerService', () => {
     expect(prisma.source.updateMany).toHaveBeenCalledWith({
       where: { id: 'source-1', currentRunnerId: 'runner-1' },
       data: { runnerStatus: 'COMPLETED', currentRunnerId: null },
+    });
+  });
+
+  describe('who hears about a scan', () => {
+    const arrange = (type = 'CONFLUENCE') => {
+      const { service, prisma, notificationsService } = createService();
+      const source = { id: 's1', name: 'Orders', type, consecutiveFailures: 0 };
+      prisma.runner.findUnique.mockResolvedValue({
+        id: 'r1',
+        sourceId: 's1',
+        status: 'RUNNING',
+        triggeredBy: 'user:ines',
+        startedAt: new Date(),
+        source,
+      });
+      prisma.runner.update.mockResolvedValue({});
+      prisma.finding.count.mockResolvedValue(0);
+      (service as any).notificationAudience = {
+        responsibleFor: jest
+          .fn()
+          .mockResolvedValue([{ ref: 'user:ann', reason: 'steward' }]),
+      };
+      const fail = (count: number) => {
+        prisma.source.update.mockResolvedValue({ consecutiveFailures: count });
+        return service.updateRunnerStatus(
+          'r1',
+          RunnerStatus.ERROR,
+          'row "Jane Doe" is not a number',
+        );
+      };
+      const last = () => notificationsService.notify.mock.calls.at(-1)?.[0];
+      return { fail, last };
+    };
+
+    it('tells who answers for the source once, and only the event log after', async () => {
+      const { fail, last } = arrange();
+      await fail(1);
+      expect(last()).toMatchObject({
+        event: 'scan.failed',
+        to: [
+          { ref: 'user:ann', reason: 'steward' },
+          { ref: 'user:ines', reason: 'starter' },
+        ],
+        subject: { type: 'source', id: 's1', name: 'Orders' },
+      });
+      expect(last().emailMessage).not.toContain('Jane Doe');
+      await fail(2);
+      expect(last()).toMatchObject({ event: 'scan.failed', to: [] });
+      expect(last()).not.toHaveProperty('subject');
+    });
+
+    it('keeps quiet about the hidden source of a workflow', async () => {
+      const { fail, last } = arrange('WORKFLOW');
+      await fail(1);
+      expect(last()).toMatchObject({ to: [] });
     });
   });
 

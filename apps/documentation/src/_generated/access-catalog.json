@@ -38,7 +38,7 @@
     {
       "id": "notification.view",
       "scope": "workspace",
-      "description": "Get the notifications sent to your groups in the workspace, and mark them read, important or dismissed for yourself."
+      "description": "Get your own notifications of the workspace, in the app and by email, and choose which ones."
     },
     {
       "id": "access.view",
