@@ -241,6 +241,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**productSemanticsControllerCheck**](docs/DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60;
 *DataProductsApi* | [**productSemanticsControllerDiscardDraft**](docs/DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics
 *DataProductsApi* | [**productSemanticsControllerDraft**](docs/DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check
+*DataProductsApi* | [**productSemanticsControllerImportOssie**](docs/DataProductsApi.md#productsemanticscontrollerimportossie) | **POST** /data-products/{id}/semantics/import | Read metrics, keys and links from Apache Ossie files: a report, and with &#x60;apply&#x60; the draft. Nothing is published, and no table or source is added.
 *DataProductsApi* | [**productSemanticsControllerMetrics**](docs/DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use
 *DataProductsApi* | [**productSemanticsControllerOssie**](docs/DataProductsApi.md#productsemanticscontrollerossie) | **GET** /data-products/{id}/ossie | The metrics and business objects as Apache Ossie documents, without what you may not see
 *DataProductsApi* | [**productSemanticsControllerPublish**](docs/DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version
@@ -323,7 +324,7 @@ All URIs are relative to *http://localhost*
 *GlossaryApi* | [**glossaryControllerExport**](docs/GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
 *GlossaryApi* | [**glossaryControllerGetScheme**](docs/GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} | 
 *GlossaryApi* | [**glossaryControllerGetTerm**](docs/GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list
-*GlossaryApi* | [**glossaryControllerImport**](docs/GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+*GlossaryApi* | [**glossaryControllerImport**](docs/GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
 *GlossaryApi* | [**glossaryControllerImportJob**](docs/GlossaryApi.md#glossarycontrollerimportjob) | **GET** /glossary/import/{jobId} | An import report
 *GlossaryApi* | [**glossaryControllerList**](docs/GlossaryApi.md#glossarycontrollerlist) | **GET** /glossary | List glossary terms
 *GlossaryApi* | [**glossaryControllerListRelations**](docs/GlossaryApi.md#glossarycontrollerlistrelations) | **GET** /glossary/relations | List relations
@@ -1035,8 +1036,12 @@ All URIs are relative to *http://localhost*
 - [HoldsDto](docs/HoldsDto.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
+- [ImportItemDto](docs/ImportItemDto.md)
+- [ImportNoteDto](docs/ImportNoteDto.md)
 - [ImportOdpsDto](docs/ImportOdpsDto.md)
 - [ImportOdpsResultDto](docs/ImportOdpsResultDto.md)
+- [ImportedFileDto](docs/ImportedFileDto.md)
+- [ImportedTableDto](docs/ImportedTableDto.md)
 - [IngestEdgeDto](docs/IngestEdgeDto.md)
 - [InheritedColumnDto](docs/InheritedColumnDto.md)
 - [InheritedColumnSourceDto](docs/InheritedColumnSourceDto.md)
@@ -1117,6 +1122,8 @@ All URIs are relative to *http://localhost*
 - [OssieFileDto](docs/OssieFileDto.md)
 - [OssieFileKind](docs/OssieFileKind.md)
 - [OssieFormat](docs/OssieFormat.md)
+- [OssieImportDto](docs/OssieImportDto.md)
+- [OssieImportReportDto](docs/OssieImportReportDto.md)
 - [OssieLeftOutDto](docs/OssieLeftOutDto.md)
 - [OutputPortDraftDto](docs/OutputPortDraftDto.md)
 - [OutputPortPreviewDto](docs/OutputPortPreviewDto.md)

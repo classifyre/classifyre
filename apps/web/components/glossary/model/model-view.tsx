@@ -47,6 +47,7 @@ import {
   type Scheme,
   type Term,
 } from "@/lib/semantic-api";
+import { GlossaryImportDialog } from "../glossary-import-dialog";
 import { ModelList } from "./model-list";
 import { HeldBy, PropertyStatus } from "./model-words";
 import { PropertyDialog, type PropertyDraft } from "./property-dialog";
@@ -103,6 +104,7 @@ export function ModelView({
   const [editor, setEditor] = React.useState<{ term: Term | null } | null>(
     null,
   );
+  const [importOpen, setImportOpen] = React.useState(false);
   const [property, setProperty] = React.useState<PropertyDraft | null>(null);
   const shape = chosen ?? (phone ? "list" : "drawing");
 
@@ -287,6 +289,14 @@ export function ModelView({
                     ? { label: t("glossary.model.add"), onClick: add }
                     : undefined
                 }
+                secondaryAction={
+                  canEdit
+                    ? {
+                        label: t("glossary.import.title"),
+                        onClick: () => setImportOpen(true),
+                      }
+                    : undefined
+                }
               />
             ) : objects.length === 0 ? (
               <EmptyState
@@ -344,6 +354,15 @@ export function ModelView({
           toast.success(t("glossary.saved"));
           setSelectedKey(term.modelKind === "OBJECT" ? term.key : null);
           reload();
+        }}
+      />
+      <GlossaryImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        initialFormat="ossie"
+        onImported={() => {
+          reload();
+          onChanged?.();
         }}
       />
       <PropertyDialog

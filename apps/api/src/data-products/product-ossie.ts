@@ -100,19 +100,23 @@ function metricDatatype(
   return aggregation === 'avg' && type === 'Integer' ? 'Float' : type;
 }
 
-const extension = (data: Record<string, unknown>) => {
-  const kept = Object.fromEntries(
+/** What only we know, and what other tools said in a file that came in. */
+const extension = (
+  data: Record<string, unknown>,
+  others: readonly OssieExtension[] = [],
+) => {
+  const own = Object.fromEntries(
     Object.entries(data).filter(
       ([, value]) => value !== null && value !== undefined,
     ),
   );
-  return Object.keys(kept).length
-    ? {
-        nonportable_extensions: [
-          { vendor_name: OSSIE_VENDOR, data: kept },
-        ] satisfies OssieExtension[],
-      }
-    : {};
+  const all: OssieExtension[] = [
+    ...(Object.keys(own).length
+      ? [{ vendor_name: OSSIE_VENDOR, data: own }]
+      : []),
+    ...others,
+  ];
+  return all.length ? { nonportable_extensions: all } : {};
 };
 
 function aiContext(
@@ -148,6 +152,13 @@ export function buildOssieModel(product: OssieProduct): {
 } {
   const { semantics, sees } = product;
   const leftOut: ModelLeftOut = { tables: 0, columns: 0, links: 0, metrics: 0 };
+  // Nobody can tell what another tool's words name: with a column hidden,
+  // they are left out.
+  const seesAll = product.ports.every((port) =>
+    port.columns.every(({ name }) => sees(port.id, name)),
+  );
+  const others = (one: { extensions?: OssieExtension[] } | undefined) =>
+    seesAll ? one?.extensions : undefined;
   const nameOf = new Map<string, string>();
   const datasets: OssieDataset[] = [];
   const homes = new Map<string, OssieDataset>();
@@ -190,11 +201,13 @@ export function buildOssieModel(product: OssieProduct): {
             : {}),
           ...(said.label ? { display_name: said.label } : {}),
           ...(said.description ? { description: said.description } : {}),
-          ...extension({
-            group_by: said.groupBy === false ? false : null,
-          }),
+          ...extension(
+            { group_by: said.groupBy === false ? false : null },
+            others(table?.columns[name]),
+          ),
         };
       }),
+      ...extension({}, others(table)),
     };
     nameOf.set(port.id, port.portName);
     datasets.push(dataset);
@@ -236,12 +249,15 @@ export function buildOssieModel(product: OssieProduct): {
                   : ('lower_is_better' as const),
             },
           }),
-      ...extension({
-        unit: metric.unit,
-        format: metric.format === 'number' ? null : metric.format,
-        decimals: metric.decimals || null,
-        term: metric.termId ? product.termKeys.get(metric.termId) : null,
-      }),
+      ...extension(
+        {
+          unit: metric.unit,
+          format: metric.format === 'number' ? null : metric.format,
+          decimals: metric.decimals || null,
+          term: metric.termId ? product.termKeys.get(metric.termId) : null,
+        },
+        others(metric),
+      ),
     };
     if (home) (home.metrics ??= []).push(document);
     else combined.push(document);
@@ -277,6 +293,7 @@ export function buildOssieModel(product: OssieProduct): {
           link.cardinality === 'one_to_one'
             ? ('OneToOne' as const)
             : ('ManyToOne' as const),
+        ...extension({}, others(link)),
       },
     ];
   });
@@ -291,7 +308,10 @@ export function buildOssieModel(product: OssieProduct): {
           datasets,
           ...(relationships.length ? { relationships } : {}),
           ...(combined.length ? { metrics: combined } : {}),
-          ...extension({ product_version: product.version || null }),
+          ...extension(
+            { product_version: product.version || null },
+            others(semantics),
+          ),
         }
       : null,
     leftOut,

@@ -65,6 +65,27 @@ function useTermProperties(term: Term, refreshKey: number) {
   return { found, error, retry: () => setRound((now) => now + 1) };
 }
 
+/** What an imported file asks of the data, as it is written there. */
+function ImportedRules({ rules }: { rules: readonly string[] }) {
+  const { t } = useTranslation();
+  if (!rules.length) return null;
+  return (
+    <section className="space-y-2" data-testid="term-rules">
+      <h2 className={MICRO_LABEL}>{t("glossary.property.rules")}</h2>
+      <p className="max-w-[75ch] text-sm text-muted-foreground">
+        {t("glossary.property.rulesHint")}
+      </p>
+      <ul className="space-y-1">
+        {rules.map((rule, index) => (
+          <li key={index} className="break-words font-mono text-xs">
+            {rule}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Which business objects have a property that holds this value type. */
 export function UsedByProperties({
   term,
@@ -75,23 +96,27 @@ export function UsedByProperties({
 }) {
   const { t } = useTranslation();
   const { found } = useTermProperties(term, refreshKey);
-  if (!found?.usedBy.length) return null;
+  if (!found) return null;
+  if (!found.usedBy.length) return <ImportedRules rules={found.rules} />;
   return (
-    <section className="space-y-2" data-testid="term-used-by">
-      <div className={MICRO_LABEL}>{t("glossary.property.usedBy")}</div>
-      <ul className="space-y-1 text-sm">
-        {found.usedBy.map((property) => (
-          <li key={property.id}>
-            {property.from && (
-              <TermLink termKey={property.from.key}>
-                {property.from.term}
-              </TermLink>
-            )}{" "}
-            › {property.label}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section className="space-y-2" data-testid="term-used-by">
+        <div className={MICRO_LABEL}>{t("glossary.property.usedBy")}</div>
+        <ul className="space-y-1 text-sm">
+          {found.usedBy.map((property) => (
+            <li key={property.id}>
+              {property.from && (
+                <TermLink termKey={property.from.key}>
+                  {property.from.term}
+                </TermLink>
+              )}{" "}
+              › {property.label}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <ImportedRules rules={found.rules} />
+    </>
   );
 }
 
@@ -147,7 +172,12 @@ export function TermProperties({
   ) =>
     void run(
       property.id,
-      () => decideProposal({ kind: "PROPERTY", id: property.id, decision }),
+      () => decideProposal({
+          kind: "PROPERTY",
+          // As the review queue names it.
+          id: `draft:${property.id}`,
+          decision,
+        }),
       t(
         decision === "accept"
           ? "glossary.proposals.accepted"
@@ -232,6 +262,15 @@ export function TermProperties({
                           {property.description}
                         </p>
                       )}
+                      {property.rules.map((rule, index) => (
+                        <code
+                          key={index}
+                          className="mt-1 block break-words text-[11px]"
+                          title={t("glossary.property.rulesHint")}
+                        >
+                          {rule}
+                        </code>
+                      ))}
                     </TableCell>
                     <TableCell className="whitespace-normal py-3 text-sm">
                       <PropertyValue property={property} />
@@ -327,6 +366,8 @@ export function TermProperties({
           </div>
         )}
       </section>
+
+      <ImportedRules rules={found.rules} />
 
       <section className="space-y-2">
         <h2 className={MICRO_LABEL}>{t("glossary.model.columns.heldBy")}</h2>

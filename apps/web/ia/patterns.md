@@ -86,6 +86,16 @@ Whatever keeps files (results of a workflow, uploaded files) asks for storage th
 - A place counts once it was tested, writing included. The main button of the form runs the test if nobody did.
 - No S3 source yet: say why one is needed and open "Add an S3 source" in a new tab, so that nothing typed is lost.
 
+## Importing a file
+
+Every import asks and answers the same way: `files/file-import-dialog.tsx` with `lib/file-import.ts`.
+
+- Two steps. **Check** says what would happen and writes nothing; **import** does it. Whatever arrives is a draft where the object has one, and the button says so: "Import as draft".
+- The report says for each part: new, changed, the same, stays as it is, has to be rewritten or not taken over, with the reason. What needs somebody comes first.
+- What the file cannot say is asked for in the report, such as which table is meant. An import never adds a source or a table by itself.
+- What is there already stays unless somebody chooses otherwise.
+- A file that cannot be read says why and what to do about it, with the name of the file. A file that belongs elsewhere says where.
+
 ## Actions and buttons
 
 - In an editor the tabs and the save, test and run buttons stay at the top while the page scrolls (`workflow-page.tsx`).

@@ -173,7 +173,7 @@ describe('0.1.1, for tools that read nothing newer', () => {
               custom_extensions: [
                 {
                   vendor_name: 'COMMON',
-                  data: '{"classifyre":{"unit":"EUR","term":"net-revenue"}}',
+                  data: '{"classifyre":{"unit":"EUR","term":"net-revenue","dataset":"order_lines"}}',
                 },
               ],
             },

@@ -9,6 +9,7 @@ Name | Type
 `term` | [ModelTermRefDto](ModelTermRefDto.md)
 `identified` | boolean
 `baseType` | [GlossaryBaseType](GlossaryBaseType.md)
+`rules` | Array&lt;string&gt;
 `properties` | [Array&lt;GlossaryPropertyDto&gt;](GlossaryPropertyDto.md)
 `usedBy` | [Array&lt;GlossaryPropertyDto&gt;](GlossaryPropertyDto.md)
 
@@ -22,6 +23,7 @@ const example = {
   "term": null,
   "identified": null,
   "baseType": null,
+  "rules": null,
   "properties": null,
   "usedBy": null,
 } satisfies TermPropertiesDto

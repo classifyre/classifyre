@@ -8,8 +8,10 @@ import {
   discardMetricsDraft,
   fetchMetricsDraft,
   fetchProductMetrics,
+  importMetricsFiles,
   saveMetricsDraft,
   startMetricsCheck,
+  type ImportChoices,
   type ProductMetricsDto,
   type Semantics,
   type SemanticsDraftDto,
@@ -68,11 +70,28 @@ export function useMetricsDraft(productId: string, enabled: boolean) {
     async () => keep(await startMetricsCheck(productId, version())),
     [productId, keep],
   );
+  const importFiles = useCallback(
+    async (choices: ImportChoices) => {
+      const report = await importMetricsFiles(productId, version(), choices);
+      if (report.draft) keep(report.draft);
+      return report;
+    },
+    [productId, keep],
+  );
   const discard = useCallback(
     async () => keep(await discardMetricsDraft(productId, version())),
     [productId, keep],
   );
-  return { draft, error, reload, save, propose, check, discard };
+  return {
+    draft,
+    error,
+    reload,
+    save,
+    propose,
+    importFiles,
+    check,
+    discard,
+  };
 }
 
 export type MetricsDraftApi = ReturnType<typeof useMetricsDraft>;

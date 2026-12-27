@@ -47,6 +47,7 @@ All URIs are relative to *http://localhost*
 | [**productSemanticsControllerCheck**](DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60; |
 | [**productSemanticsControllerDiscardDraft**](DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics |
 | [**productSemanticsControllerDraft**](DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check |
+| [**productSemanticsControllerImportOssie**](DataProductsApi.md#productsemanticscontrollerimportossie) | **POST** /data-products/{id}/semantics/import | Read metrics, keys and links from Apache Ossie files: a report, and with &#x60;apply&#x60; the draft. Nothing is published, and no table or source is added. |
 | [**productSemanticsControllerMetrics**](DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use |
 | [**productSemanticsControllerOssie**](DataProductsApi.md#productsemanticscontrollerossie) | **GET** /data-products/{id}/ossie | The metrics and business objects as Apache Ossie documents, without what you may not see |
 | [**productSemanticsControllerPublish**](DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version |
@@ -2935,6 +2936,74 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerImportOssie
+
+> OssieImportReportDto productSemanticsControllerImportOssie(id, ossieImportDto)
+
+Read metrics, keys and links from Apache Ossie files: a report, and with &#x60;apply&#x60; the draft. Nothing is published, and no table or source is added.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerImportOssieRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // OssieImportDto
+    ossieImportDto: ...,
+  } satisfies ProductSemanticsControllerImportOssieRequest;
+
+  try {
+    const data = await api.productSemanticsControllerImportOssie(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **ossieImportDto** | [OssieImportDto](OssieImportDto.md) |  | |
+
+### Return type
+
+[**OssieImportReportDto**](OssieImportReportDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 

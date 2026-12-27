@@ -60,6 +60,12 @@ export interface TermPropertiesDto {
      */
     baseType: GlossaryBaseType | null;
     /**
+     * Rules an imported file gives, as they are written there. They are kept and exported again, never run.
+     * @type {Array<string>}
+     * @memberof TermPropertiesDto
+     */
+    rules: Array<string>;
+    /**
      * Its own first, then what it inherits (`from`).
      * @type {Array<GlossaryPropertyDto>}
      * @memberof TermPropertiesDto
@@ -82,6 +88,7 @@ export function instanceOfTermPropertiesDto(value: object): value is TermPropert
     if (!('term' in value) || value['term'] === undefined) return false;
     if (!('identified' in value) || value['identified'] === undefined) return false;
     if (!('baseType' in value) || value['baseType'] === undefined) return false;
+    if (!('rules' in value) || value['rules'] === undefined) return false;
     if (!('properties' in value) || value['properties'] === undefined) return false;
     if (!('usedBy' in value) || value['usedBy'] === undefined) return false;
     return true;
@@ -100,6 +107,7 @@ export function TermPropertiesDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'term': ModelTermRefDtoFromJSON(json['term']),
         'identified': json['identified'],
         'baseType': GlossaryBaseTypeFromJSON(json['baseType']),
+        'rules': json['rules'],
         'properties': ((json['properties'] as Array<any>).map(GlossaryPropertyDtoFromJSON)),
         'usedBy': ((json['usedBy'] as Array<any>).map(GlossaryPropertyDtoFromJSON)),
     };
@@ -119,6 +127,7 @@ export function TermPropertiesDtoToJSONTyped(value?: TermPropertiesDto | null, i
         'term': ModelTermRefDtoToJSON(value['term']),
         'identified': value['identified'],
         'baseType': GlossaryBaseTypeToJSON(value['baseType']),
+        'rules': value['rules'],
         'properties': ((value['properties'] as Array<any>).map(GlossaryPropertyDtoToJSON)),
         'usedBy': ((value['usedBy'] as Array<any>).map(GlossaryPropertyDtoToJSON)),
     };

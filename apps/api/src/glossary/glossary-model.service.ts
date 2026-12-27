@@ -36,6 +36,7 @@ import {
   toOntology,
   type OntologyExport,
 } from './glossary-ossie';
+import { rulesOf } from './glossary-ossie-import';
 import type {
   GlossaryModelDto,
   GlossaryPropertyDto,
@@ -78,6 +79,7 @@ export class GlossaryModelService {
       term: this.glossary.summary(term),
       identified: isIdentified(model, term.id),
       baseType: baseTypeOf(model, term.id),
+      rules: rulesOf(term.modelExtras),
       properties: this.viewsOf(model, term.id, term.term),
       usedBy: [...model.properties.values()].flat().flatMap((property) => {
         const object = model.terms.get(property.objectTermId);
@@ -205,6 +207,27 @@ export class GlossaryModelService {
       }),
       conceptOf: names,
     };
+  }
+
+  /** Approved objects by the name files give them → key. */
+  async conceptKeys(): Promise<Map<string, string>> {
+    const model = await loadModel(this.prisma);
+    return new Map(
+      [...conceptNames(model)].map(([id, name]) => [
+        name,
+        model.terms.get(id)!.key,
+      ]),
+    );
+  }
+
+  /** The ids of the approved ones among these keys, by key. */
+  async approvedIds(keys: readonly string[]): Promise<Map<string, string>> {
+    if (!keys.length) return new Map();
+    const terms = await this.prisma.glossaryTerm.findMany({
+      where: { key: { in: [...new Set(keys)] }, status: 'APPROVED' },
+      select: { id: true, key: true },
+    });
+    return new Map(terms.map(({ id, key }) => [key, id]));
   }
 
   /** The keys of the approved ones among these terms, by id. */
@@ -544,7 +567,7 @@ export class GlossaryModelService {
       origin: property.origin,
       createdBy: property.createdBy,
       from: from ? refOf(from) : null,
-      extras: (property.extras as Record<string, unknown> | null) ?? null,
+      rules: rulesOf(property.extras),
     };
   }
 }

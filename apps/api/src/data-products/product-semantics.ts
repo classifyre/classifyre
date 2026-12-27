@@ -64,7 +64,7 @@ const MAX_CONDITIONS = 10;
 const MAX_VALUES = 100;
 const MAX_KEY = 8;
 export const MAX_FORMULA = 4_000;
-const NAME = /^[a-z][a-z0-9_]{0,62}$/;
+export const METRIC_NAME = /^[a-z][a-z0-9_]{0,62}$/;
 
 export type ConditionValue = string | number | boolean;
 
@@ -89,7 +89,16 @@ export interface MetricUse {
   as: UseRole;
 }
 
-export interface SemanticTable {
+/** What a file said for another tool: kept and written again, never used. */
+export interface KeptExtension {
+  vendor_name: string;
+  data: Record<string, unknown>;
+}
+interface Kept {
+  extensions?: KeptExtension[];
+}
+
+export interface SemanticTable extends Kept {
   key: string[];
   /** From the check: when, and whether the key stays unique when hashed. */
   keyChecked: { at: string; hashSafe: boolean } | null;
@@ -97,13 +106,13 @@ export interface SemanticTable {
   timeColumn: string | null;
   columns: Record<
     string,
-    { label?: string; description?: string; groupBy?: boolean }
+    Kept & { label?: string; description?: string; groupBy?: boolean }
   >;
   /** The business object its rows are (03 §5). */
   holds: { termKey: string; properties: Record<string, string> } | null;
 }
 
-export interface SemanticLink {
+export interface SemanticLink extends Kept {
   id: string;
   name: string;
   from: string;
@@ -115,7 +124,7 @@ export interface SemanticLink {
   hashSafe: boolean;
 }
 
-export interface SemanticMetric {
+export interface SemanticMetric extends Kept {
   id: string;
   name: string;
   label: string;
@@ -133,7 +142,7 @@ export interface SemanticMetric {
   uses: MetricUse[];
 }
 
-export interface ProductSemantics {
+export interface ProductSemantics extends Kept {
   tables: Record<string, SemanticTable>;
   links: SemanticLink[];
   metrics: SemanticMetric[];
@@ -231,6 +240,23 @@ function readCalculation(raw: unknown): Calculation {
   };
 }
 
+const MAX_EXTENSIONS = 20;
+const MAX_EXTENSION = 20_000;
+
+function readKept(raw: Record<string, unknown>): Kept {
+  if (!Array.isArray(raw.extensions)) return {};
+  const extensions = raw.extensions
+    .flatMap((one): KeptExtension[] => {
+      if (!isObject(one) || !isObject(one.data)) return [];
+      const vendor_name = text(one.vendor_name, 60);
+      return vendor_name && JSON.stringify(one.data).length <= MAX_EXTENSION
+        ? [{ vendor_name, data: one.data }]
+        : [];
+    })
+    .slice(0, MAX_EXTENSIONS);
+  return extensions.length ? { extensions } : {};
+}
+
 function readUses(raw: unknown): MetricUse[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((use): MetricUse[] =>
@@ -298,6 +324,7 @@ function read(value: unknown, trusted: boolean): ProductSemantics {
                     ),
                   }
                 : null,
+              ...readKept(table),
             } satisfies SemanticTable,
           ],
         ];
@@ -312,6 +339,7 @@ function read(value: unknown, trusted: boolean): ProductSemantics {
       toColumns: pairNames(link.toColumns).slice(0, MAX_KEY),
       cardinality: oneOf(link.cardinality, CARDINALITIES, 'many_to_one'),
       hashSafe: trusted && link.hashSafe === true,
+      ...readKept(link),
     })),
     metrics: metrics.filter(isObject).map((metric) => ({
       id: id(metric.id),
@@ -333,7 +361,9 @@ function read(value: unknown, trusted: boolean): ProductSemantics {
       termId: text(metric.termId, 64) || null,
       sql: trusted ? text(metric.sql, MAX_FORMULA * 4) || null : null,
       uses: trusted ? readUses(metric.uses) : [],
+      ...readKept(metric),
     })),
+    ...readKept(raw),
   };
 }
 
@@ -348,6 +378,7 @@ function readColumns(value: unknown): SemanticTable['columns'] {
         ...(label ? { label } : {}),
         ...(description ? { description } : {}),
         ...(typeof raw.groupBy === 'boolean' ? { groupBy: raw.groupBy } : {}),
+        ...readKept(raw),
       };
       return Object.keys(out).length ? [[name, out]] : [];
     }),
@@ -432,10 +463,10 @@ export const isTimeType = (type: string): boolean =>
 
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-const columnOf = (port: SemanticPort | undefined, name: string) =>
+export const columnOf = (port: SemanticPort | undefined, name: string) =>
   port?.columns.find((column) => sameName(column.name, name));
 
-const sameSet = (a: readonly string[], b: readonly string[]) =>
+export const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.some((y) => sameName(x, y)));
 
 /** Everything that keeps these metrics from being published, without a query. */
@@ -534,7 +565,7 @@ export function problemsOf(
         ...(column ? { column } : {}),
         message,
       });
-    if (!NAME.test(metric.name)) {
+    if (!METRIC_NAME.test(metric.name)) {
       say(
         'name_invalid',
         `${label}: the name has small letters, digits and _ and starts with a letter.`,
@@ -810,6 +841,7 @@ export function compareSemantics(
       m.decimals,
       m.betterWhen,
       m.termId,
+      m.extensions ?? null,
     ];
     if (!same(words(known), words(metric))) {
       patch.push({ what: 'metric', change: 'text', name });
@@ -841,7 +873,10 @@ export function compareSemantics(
     const known = linksBefore.get(key);
     if (!known) {
       minor.push({ what: 'link', change: 'added', name: linkName(link) });
-    } else if (known.name !== link.name) {
+    } else if (
+      known.name !== link.name ||
+      !same(known.extensions ?? null, link.extensions ?? null)
+    ) {
       patch.push({ what: 'link', change: 'text', name: linkName(link) });
     }
   }
@@ -866,6 +901,7 @@ export function compareSemantics(
       table?.timeColumn ?? null,
       table?.columns ?? {},
       table?.holds ?? null,
+      table?.extensions ?? null,
     ];
     if (!same(words(a), words(b))) {
       patch.push({ what: 'table', change: 'text', name: nameOf(port) });
@@ -905,7 +941,7 @@ export function unpublishedSemantics(
 }
 
 /** Equal as JSON, whatever the order of the keys. */
-function same(a: unknown, b: unknown): boolean {
+export function same(a: unknown, b: unknown): boolean {
   const sorted = (value: unknown): unknown =>
     Array.isArray(value)
       ? value.map(sorted)

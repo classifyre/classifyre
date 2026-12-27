@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Ellipsis, Plus, Sigma, Sparkles, Table2 } from "lucide-react";
+import { Ellipsis, Plus, Sigma, Sparkles, Table2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   Button,
@@ -43,6 +43,7 @@ import {
 import { useUrlParams } from "@/lib/url-filters";
 import { MetricEditor } from "./metric-editor";
 import { MetricSheet } from "./metric-sheet";
+import { MetricsImportDialog } from "./metrics-import-dialog";
 import { MetricsTable } from "./metrics-table";
 import { TablesView } from "./tables-view";
 import { TryIt } from "./try-it";
@@ -104,6 +105,7 @@ export function MetricsTab({
   } | null>(null);
   const [asked, setAsked] = useState<MetricQuestion | null>(null);
   const [suggesting, setSuggesting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const tryRef = useRef<HTMLElement>(null);
 
   const rows = useMemo(
@@ -226,6 +228,16 @@ export function MetricsTab({
     }
   };
 
+  const importer = draft && mayEdit && (
+    <MetricsImportDialog
+      api={draftApi}
+      draft={draft}
+      open={importing}
+      onOpenChange={setImporting}
+      onImported={onChanged}
+    />
+  );
+
   const shown = filterMetrics(rows, filters);
   const open = rows.find((row) => row.name === openMetric) ?? null;
   const question = asked ?? firstQuestion(published);
@@ -246,7 +258,16 @@ export function MetricsTab({
     return (
       <div className="space-y-3" data-testid="metrics-tab">
         {mayEdit && (
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              className="h-9 rounded-[4px] border-2"
+              onClick={() => setImporting(true)}
+              data-testid="metrics-import-first"
+            >
+              <Upload className="size-4" aria-hidden />
+              {t("dataProducts.metrics.import.open")}
+            </Button>
             <EmbeddedAssistantLauncher
               session={chat.session}
               className="h-9 rounded-[4px]"
@@ -277,6 +298,7 @@ export function MetricsTab({
           }
         />
         {editor}
+        {importer}
         {overlay}
       </div>
     );
@@ -363,6 +385,13 @@ export function MetricsTab({
                     <Sparkles className="size-4" aria-hidden />
                     {t("dataProducts.metrics.suggest")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setImporting(true)}
+                    data-testid="metrics-import-open"
+                  >
+                    <Upload className="size-4" aria-hidden />
+                    {t("dataProducts.metrics.import.open")}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button className="h-9" onClick={add} data-testid="metrics-add">
@@ -434,6 +463,7 @@ export function MetricsTab({
         onRemove={(row) => void remove(row)}
       />
       {editor}
+      {importer}
       {overlay}
     </div>
   );

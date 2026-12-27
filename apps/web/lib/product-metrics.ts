@@ -11,6 +11,8 @@ import type {
   MetricReadinessDto,
   MetricTableColumnDto,
   MetricTableDto,
+  OssieImportDto,
+  OssieImportReportDto,
   ProductMetricDto,
   ProductMetricsDto,
   PublishSemanticsDto,
@@ -189,6 +191,19 @@ export const applyMetricsProposal = (
   api.dataProducts.productSemanticsControllerApplyProposal({
     id,
     applyMetricsProposalDto: { draftVersion, proposal: { ...proposal } },
+  });
+
+export type ImportChoices = Omit<OssieImportDto, "draftVersion">;
+
+/** Apache Ossie files: a report, and with `apply` the new draft. */
+export const importMetricsFiles = (
+  id: string,
+  draftVersion: number,
+  choices: ImportChoices,
+): Promise<OssieImportReportDto> =>
+  api.dataProducts.productSemanticsControllerImportOssie({
+    id,
+    ossieImportDto: { draftVersion, ...choices },
   });
 
 export const discardMetricsDraft = (

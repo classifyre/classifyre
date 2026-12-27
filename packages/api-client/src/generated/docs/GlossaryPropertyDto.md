@@ -21,7 +21,7 @@ Name | Type
 `origin` | string
 `createdBy` | string
 `from` | [ModelTermRefDto](ModelTermRefDto.md)
-`extras` | { [key: string]: any; }
+`rules` | Array&lt;string&gt;
 
 ## Example
 
@@ -45,7 +45,7 @@ const example = {
   "origin": null,
   "createdBy": null,
   "from": null,
-  "extras": null,
+  "rules": null,
 } satisfies GlossaryPropertyDto
 
 console.log(example)

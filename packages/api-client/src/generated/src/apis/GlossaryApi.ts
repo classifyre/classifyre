@@ -707,7 +707,7 @@ export class GlossaryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+     * Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
      */
     async glossaryControllerImportRaw(requestParameters: GlossaryControllerImportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['glossaryImportDto'] == null) {
@@ -738,7 +738,7 @@ export class GlossaryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+     * Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
      */
     async glossaryControllerImport(requestParameters: GlossaryControllerImportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.glossaryControllerImportRaw(requestParameters, initOverrides);

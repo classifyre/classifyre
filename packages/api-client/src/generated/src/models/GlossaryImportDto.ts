@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface GlossaryImportDto {
     /**
-     * 
+     * `ossie`: business objects, always as drafts.
      * @type {string}
      * @memberof GlossaryImportDto
      */
@@ -69,7 +69,8 @@ export interface GlossaryImportDto {
  */
 export const GlossaryImportDtoFormatEnum = {
     Csv: 'csv',
-    Skos: 'skos'
+    Skos: 'skos',
+    Ossie: 'ossie'
 } as const;
 export type GlossaryImportDtoFormatEnum = typeof GlossaryImportDtoFormatEnum[keyof typeof GlossaryImportDtoFormatEnum];
 

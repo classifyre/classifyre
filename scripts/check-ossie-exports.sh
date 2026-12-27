@@ -43,7 +43,9 @@ while IFS= read -r file; do
   esac
   checked=$((checked + 1))
   if ! said="$(uv run --quiet --no-project "$work/ossie/validation/validate.py" "$file" \
-    --schema "$work/ossie/$schema" 2>&1)" || grep -qi 'warning' <<<"$said"; then
+    --schema "$work/ossie/$schema" 2>&1)" ||
+    # Rules somebody imported go out again as they are; the validator only says it cannot read them.
+    grep -v 'no parser for derived_by and requires' <<<"$said" | grep -qi 'warning'; then
     failed=$((failed + 1))
     printf '%s\n%s\n\n' "${file#"$files"/}" "$said" >&2
   fi

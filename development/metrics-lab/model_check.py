@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "showcase/setup"))
 
 import ui_check
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 from ui_check import TILO, WEB, WS, open_product, problems, shot
 
 SIGNE = "signe.aldous"
@@ -203,6 +203,65 @@ def glossary_file(page: Page) -> None:
     shot(page, "files-glossary")
 
 
+EXAMPLES = Path(__file__).resolve().parents[2] / "docs/prd/semantic_layer/examples"
+
+
+def take_in(page: Page) -> None:
+    """The example files of the PRD into the draft of a product, and thrown away again."""
+    open_product(page, "Shop numbers")
+    page.get_by_test_id("metrics-more").click()
+    page.get_by_test_id("metrics-import-open").click()
+    dialog = page.get_by_test_id("metrics-import")
+    page.wait_for_timeout(400)
+    shot(page, "import-empty")
+    pick = dialog.get_by_test_id("metrics-import-file")
+    pick.set_input_files([EXAMPLES / "commerce.ontology.yaml"])
+    expect(dialog.get_by_test_id("file-import-problem")).to_be_visible()
+    problems[:] = [one for one in problems if " 400 POST " not in one]  # refused, as it should be
+    shot(page, "import-problem")
+    pick.set_input_files(sorted(EXAMPLES.glob("*.yaml")))
+    expect(dialog.get_by_test_id("file-import-report")).to_be_visible()
+    page.wait_for_timeout(400)
+    shot(page, "import-report")
+    ways(page, dialog, "import-report")
+    dialog.get_by_test_id("metrics-import-run").click()
+    expect(dialog).to_have_count(0)
+    page.wait_for_timeout(1000)
+    shot(page, "import-draft")
+    page.get_by_test_id("metrics-discard").click()
+    page.get_by_role("alertdialog").or_(page.get_by_role("dialog")).get_by_role("button").last.click()
+    page.wait_for_timeout(1000)
+
+
+def ways(page: Page, dialog: Locator, name: str) -> None:
+    """The same dialog on a phone and in the dark."""
+    page.evaluate("document.documentElement.classList.add('dark')")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(500)
+    shot(page, f"{name}-phone-dark")
+    if dialog.evaluate("box => box.scrollWidth > box.clientWidth"):
+        problems.append(f"{name} does not fit on a phone")
+    page.evaluate("document.documentElement.classList.remove('dark')")
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
+def glossary_in(page: Page) -> None:
+    """What the example ontology would do to a glossary that has the same objects."""
+    page.context.add_cookies([{"name": "classifyre-language", "value": "GERMAN", "url": WEB}])
+    page.goto(f"{WEB}/{WS}/glossary")
+    page.wait_for_timeout(2500)
+    page.get_by_role("button", name="Import / Export").click()
+    page.get_by_role("menuitem").last.click()
+    dialog = page.get_by_test_id("glossary-import")
+    dialog.get_by_test_id("glossary-import-file").set_input_files(EXAMPLES / "commerce.ontology.yaml")
+    dialog.get_by_test_id("glossary-import-check").click()
+    expect(dialog.get_by_test_id("file-import-report")).to_be_visible()
+    page.wait_for_timeout(400)
+    dialog.get_by_test_id("file-import-report").scroll_into_view_if_needed()
+    shot(page, "import-glossary")
+    ways(page, dialog, "import-glossary")
+
+
 ui_check.STEPS = {
     "model": (SIGNE, drawing),
     "model-new": (SIGNE, store),
@@ -213,6 +272,8 @@ ui_check.STEPS = {
     "model-phone": (SIGNE, phone),
     "files": (TILO, files),
     "files-glossary": (SIGNE, glossary_file),
+    "import": (TILO, take_in),
+    "import-glossary": (SIGNE, glossary_in),
     "model-dark": (SIGNE, dark),
 }
 

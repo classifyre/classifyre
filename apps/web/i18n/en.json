@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Import",
-      "description": "CSV or SKOS. Run a dry run first to see what would change.",
+      "description": "Terms from CSV or SKOS, or business objects from Apache Ossie. Check first: it shows what would change and writes nothing.",
       "conflictSkip": "Skip existing keys",
       "conflictMerge": "Merge labels",
       "conflictOverwrite": "Overwrite",
       "asDraft": "Import as drafts",
       "placeholder": "Paste the file's contents, or choose a file above.",
-      "report": "Report",
-      "counts": "Create {{create}} · update {{update}} · skip {{skip}} · conflicts {{conflict}} · refused {{refused}}",
-      "dryRun": "Dry run",
       "run": "Import",
       "done": "Import finished",
-      "failed": "Import failed"
+      "failed": "Import failed",
+      "format": "Format",
+      "ossie": "Business objects (Ossie)",
+      "ossieHint": "Business objects, value types and their properties always arrive as drafts. Rules in the file are kept and exported again, but never run.",
+      "content": "Contents of the file",
+      "terms": "Terms",
+      "relations": "Relations",
+      "doneDraft": "Imported as drafts"
     },
     "term": {
       "notFound": "Term not found",
@@ -714,7 +718,9 @@
         "readsAs": "Reads as",
         "howMany": "How many",
         "status": "Status"
-      }
+      },
+      "rules": "Rules from a file",
+      "rulesHint": "They came with an imported file. Classifyre keeps them and exports them again, but does not run them."
     },
     "model": {
       "add": "Add business object",
@@ -8991,6 +8997,43 @@
         "month": "by month",
         "quarter": "by quarter",
         "year": "by year"
+      },
+      "import": {
+        "open": "Import",
+        "title": "Import metrics",
+        "desc": "Metrics, keys, links and what the tables hold, from Apache Ossie files. Everything goes into the draft: readers see nothing new until you publish.",
+        "hint": "Choose the file with the metrics. Add the files with the mapping and the business objects if you have them.",
+        "keep": "Keep it, add what is missing",
+        "replace": "Replace it in the draft",
+        "tables": "Tables in the file",
+        "tablesDesc": "Every table of the file belongs to an output port of this Data Product. An import never adds a table or a source.",
+        "chooseTable": "Choose a table",
+        "leaveOut": "Leave out",
+        "tableOpen": "Choose a table for every line, or leave it out.",
+        "done": "Imported into the draft",
+        "failed": "Import failed",
+        "what": {
+          "metric": "Metrics",
+          "table": "Tables and keys",
+          "link": "Links",
+          "object": "Business objects"
+        },
+        "note": {
+          "table_left_out": "The table is left out: {{detail}}",
+          "column_missing": "Columns that are not in this table: {{detail}}",
+          "no_column": "No column of this Data Product says which one it is.",
+          "other_dialect": "Written for another system: {{detail}}",
+          "metric_missing": "It uses a metric that is not in the file: {{detail}}",
+          "renamed": "The name is now {{detail}}",
+          "calculated_fields": "Calculated fields are written into the metrics that use them: {{detail}}",
+          "term_unknown": "No approved term in the glossary: {{detail}}",
+          "object_unknown": "The glossary has no approved business object {{detail}}. Import and approve it there first.",
+          "property_unknown": "The business object has no such property: {{detail}}",
+          "several_tables": "Its columns are in several tables.",
+          "same_table": "It links a table with itself.",
+          "not_kept": "Not taken over: {{detail}}",
+          "texts_stay": "The description of the table stays as it is on the output port."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Nothing yet. Choose this source under “Keep results in” in a workflow, or where you upload files.",
     "unusedTables": "Nothing yet. Choose this source under “Keep results in” in a workflow.",
     "allowWorkflowsHint": "People who may query this source can then keep results in everything its sign-in can write to. People who manage sources always can."
+  },
+  "fileImport": {
+    "choose": "Choose file",
+    "chooseMany": "Choose files",
+    "none": "No file chosen",
+    "check": "Check",
+    "importDraft": "Import as draft",
+    "existing": "What is there already",
+    "more": "{{count}} more are not shown.",
+    "action": {
+      "new": "New",
+      "changed": "Changed",
+      "equal": "The same",
+      "kept": "Stays as it is",
+      "rewrite": "Has to be rewritten",
+      "left_out": "Not taken over"
+    },
+    "problems": {
+      "too_large": "This is too much for one import: at most 5 MB, 2,000 business objects and value types, or 200 metrics in a Data Product.",
+      "not_yaml": "This file cannot be read. It has to be plain YAML or JSON, without parts that refer to other parts (& and *) and without tags (!).",
+      "not_ossie": "This is not an Ossie file: it describes no tables and no business objects in the form Ossie asks for.",
+      "old_version": "This file is written for an older version of Ossie. Classifyre reads 0.3.0.dev0. How to bring a file up to date is described under “Migrating earlier document shapes” in core-spec/spec.md of github.com/apache/ossie.",
+      "other_version": "Classifyre does not know the version of Ossie this file is written for. It reads 0.3.0.dev0.",
+      "invalid": "This file does not follow the rules of Ossie 0.3.0.dev0:",
+      "other_kind": "This file describes tables and metrics. Import it on the Metrics tab of a Data Product.",
+      "twice": "Two of these files are of the same kind. Import one after the other.",
+      "no_model": "None of these files describes tables and metrics. Business objects are imported in the glossary."
+    }
   }
 }

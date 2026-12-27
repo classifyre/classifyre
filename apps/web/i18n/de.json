@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Importieren",
-      "description": "CSV oder SKOS. Führen Sie zuerst einen Probelauf durch, um die Änderungen zu sehen.",
+      "description": "Begriffe aus CSV oder SKOS oder Geschäftsobjekte aus Apache Ossie. Prüfen Sie zuerst: Sie sehen, was sich ändern würde, und nichts wird geschrieben.",
       "conflictSkip": "Vorhandene Schlüssel überspringen",
       "conflictMerge": "Labels zusammenführen",
       "conflictOverwrite": "Überschreiben",
       "asDraft": "Als Entwürfe importieren",
       "placeholder": "Dateiinhalt einfügen oder oben eine Datei wählen.",
-      "report": "Bericht",
-      "counts": "Anlegen {{create}} · aktualisieren {{update}} · überspringen {{skip}} · Konflikte {{conflict}} · abgelehnt {{refused}}",
-      "dryRun": "Probelauf",
       "run": "Importieren",
       "done": "Import abgeschlossen",
-      "failed": "Import fehlgeschlagen"
+      "failed": "Import fehlgeschlagen",
+      "format": "Format",
+      "ossie": "Geschäftsobjekte (Ossie)",
+      "ossieHint": "Geschäftsobjekte, Wertetypen und ihre Eigenschaften kommen immer als Entwurf an. Regeln in der Datei werden aufbewahrt und wieder exportiert, aber nie ausgeführt.",
+      "content": "Inhalt der Datei",
+      "terms": "Begriffe",
+      "relations": "Beziehungen",
+      "doneDraft": "Als Entwürfe importiert"
     },
     "term": {
       "notFound": "Begriff nicht gefunden",
@@ -714,7 +718,9 @@
         "readsAs": "Liest sich als",
         "howMany": "Wie viele",
         "status": "Status"
-      }
+      },
+      "rules": "Regeln aus einer Datei",
+      "rulesHint": "Sie kamen mit einer importierten Datei. Classifyre bewahrt sie auf und exportiert sie wieder, führt sie aber nicht aus."
     },
     "model": {
       "add": "Geschäftsobjekt hinzufügen",
@@ -8991,6 +8997,43 @@
         "month": "nach Monat",
         "quarter": "nach Quartal",
         "year": "nach Jahr"
+      },
+      "import": {
+        "open": "Importieren",
+        "title": "Kennzahlen importieren",
+        "desc": "Kennzahlen, Schlüssel, Verknüpfungen und was die Tabellen enthalten, aus Apache-Ossie-Dateien. Alles kommt in den Entwurf: Lesende sehen nichts Neues, bis Sie veröffentlichen.",
+        "hint": "Wählen Sie die Datei mit den Kennzahlen. Nehmen Sie die Dateien mit der Zuordnung und den Geschäftsobjekten dazu, wenn Sie sie haben.",
+        "keep": "Behalten und Fehlendes ergänzen",
+        "replace": "Im Entwurf ersetzen",
+        "tables": "Tabellen in der Datei",
+        "tablesDesc": "Jede Tabelle der Datei gehört zu einem Output-Port dieses Datenprodukts. Ein Import fügt nie eine Tabelle oder eine Quelle hinzu.",
+        "chooseTable": "Tabelle auswählen",
+        "leaveOut": "Weglassen",
+        "tableOpen": "Wählen Sie für jede Zeile eine Tabelle oder lassen Sie sie weg.",
+        "done": "In den Entwurf importiert",
+        "failed": "Import fehlgeschlagen",
+        "what": {
+          "metric": "Kennzahlen",
+          "table": "Tabellen und Schlüssel",
+          "link": "Verknüpfungen",
+          "object": "Geschäftsobjekte"
+        },
+        "note": {
+          "table_left_out": "Die Tabelle wird weggelassen: {{detail}}",
+          "column_missing": "Spalten, die es in dieser Tabelle nicht gibt: {{detail}}",
+          "no_column": "Keine Spalte dieses Datenprodukts sagt, welches es ist.",
+          "other_dialect": "Für ein anderes System geschrieben: {{detail}}",
+          "metric_missing": "Sie verwendet eine Kennzahl, die nicht in der Datei ist: {{detail}}",
+          "renamed": "Der Name ist jetzt {{detail}}",
+          "calculated_fields": "Berechnete Felder stehen jetzt in den Kennzahlen, die sie verwenden: {{detail}}",
+          "term_unknown": "Kein genehmigter Begriff im Glossar: {{detail}}",
+          "object_unknown": "Das Glossar hat kein genehmigtes Geschäftsobjekt {{detail}}. Importieren und genehmigen Sie es zuerst dort.",
+          "property_unknown": "Das Geschäftsobjekt hat keine solche Eigenschaft: {{detail}}",
+          "several_tables": "Seine Spalten sind auf mehrere Tabellen verteilt.",
+          "same_table": "Sie verknüpft eine Tabelle mit sich selbst.",
+          "not_kept": "Nicht übernommen: {{detail}}",
+          "texts_stay": "Die Beschreibung der Tabelle bleibt am Output-Port, wie sie ist."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow oder beim Hochladen von Dateien.",
     "unusedTables": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow.",
     "allowWorkflowsHint": "Wer diese Quelle abfragen darf, kann dann überall Ergebnisse aufbewahren, wo ihre Zugangsdaten schreiben dürfen. Wer Quellen verwaltet, darf das immer."
+  },
+  "fileImport": {
+    "choose": "Datei auswählen",
+    "chooseMany": "Dateien auswählen",
+    "none": "Keine Datei ausgewählt",
+    "check": "Prüfen",
+    "importDraft": "Als Entwurf importieren",
+    "existing": "Was schon da ist",
+    "more": "{{count}} weitere werden nicht gezeigt.",
+    "action": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "equal": "Gleich",
+      "kept": "Bleibt, wie es ist",
+      "rewrite": "Muss neu geschrieben werden",
+      "left_out": "Nicht übernommen"
+    },
+    "problems": {
+      "too_large": "Das ist zu viel für einen Import: höchstens 5 MB, 2.000 Geschäftsobjekte und Wertetypen oder 200 Kennzahlen in einem Datenprodukt.",
+      "not_yaml": "Diese Datei lässt sich nicht lesen. Sie muss einfaches YAML oder JSON sein, ohne Teile, die auf andere Teile verweisen (& und *), und ohne Tags (!).",
+      "not_ossie": "Das ist keine Ossie-Datei: Sie beschreibt keine Tabellen und keine Geschäftsobjekte in der Form, die Ossie verlangt.",
+      "old_version": "Diese Datei ist für eine ältere Version von Ossie geschrieben. Classifyre liest 0.3.0.dev0. Wie Sie eine Datei auf den neuen Stand bringen, steht unter „Migrating earlier document shapes“ in core-spec/spec.md auf github.com/apache/ossie.",
+      "other_version": "Classifyre kennt die Version von Ossie nicht, für die diese Datei geschrieben ist. Gelesen wird 0.3.0.dev0.",
+      "invalid": "Diese Datei hält die Regeln von Ossie 0.3.0.dev0 nicht ein:",
+      "other_kind": "Diese Datei beschreibt Tabellen und Kennzahlen. Importieren Sie sie im Tab „Kennzahlen“ eines Datenprodukts.",
+      "twice": "Zwei dieser Dateien sind von derselben Art. Importieren Sie sie nacheinander.",
+      "no_model": "Keine dieser Dateien beschreibt Tabellen und Kennzahlen. Geschäftsobjekte werden im Glossar importiert."
+    }
   }
 }

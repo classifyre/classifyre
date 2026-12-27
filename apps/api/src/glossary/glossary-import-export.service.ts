@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -36,6 +37,16 @@ import {
   toSkosJsonLd,
 } from './glossary-formats';
 import { serializeOssie } from '../standards/ossie';
+import { OssieFileError, readOssieFile } from '../standards/ossie-read';
+import {
+  fromOntology,
+  MAX_CONCEPTS,
+  MAX_IMPORTED_PROPERTIES,
+  type ParsedOntology,
+} from './glossary-ossie-import';
+import { loadModel, type StoredModel } from './glossary-model.store';
+import { propertyFields } from './glossary-model.write';
+import { inheritedProperties, kindWords } from './glossary-model';
 import { GlossaryModelService } from './glossary-model.service';
 import { validateRelationKinds } from './glossary-relations.service';
 import { glossaryEvents } from './glossary-events';
@@ -81,6 +92,11 @@ export interface GlossaryImportReport {
     schemesCreated: number;
     relationsCreated: number;
     relationsRefused: number;
+    /** Of business objects, from Ossie files only. */
+    propertiesCreated?: number;
+    propertiesUpdated?: number;
+    propertiesSkipped?: number;
+    propertiesRefused?: number;
   };
   items: Array<{
     row: number;
@@ -91,6 +107,15 @@ export interface GlossaryImportReport {
     existingId?: string;
   }>;
   relations: Array<{ from: string; to: string; type: string; reason: string }>;
+  properties?: Array<{
+    /** The business object it belongs to. */
+    term: string;
+    label: string;
+    action: ImportAction;
+    reason?: string;
+  }>;
+  /** What a file says that is not taken over. */
+  notes?: string[];
   truncated: boolean;
   /** Ids of the terms created or updated, for packs. */
   termIds: Record<string, string>;
@@ -103,6 +128,49 @@ type PlannedTerm = {
   reason?: string;
   existing?: GlossaryTerm;
 };
+
+/** The columns of a business object or value type. */
+const modelOf = (item: ImportTerm, existing?: GlossaryTerm) =>
+  item.modelKind
+    ? {
+        modelKind: item.modelKind,
+        valueBase: existing?.valueBase ?? item.valueBase ?? null,
+        modelExtras: (item.modelExtras ??
+          Prisma.DbNull) as Prisma.InputJsonValue,
+      }
+    : {};
+
+/** The glossary as it would be, for a report without writing anything. */
+function withPlanned(
+  model: StoredModel,
+  parsed: ParsedOntology,
+  report: GlossaryImportReport,
+): StoredModel {
+  const terms = new Map(model.terms);
+  const itemOf = new Map(report.items.map((item) => [item.row, item]));
+  for (const item of parsed.terms) {
+    const planned = itemOf.get(item.row);
+    if (planned?.action !== 'create') continue;
+    terms.set(`new:${planned.key}`, {
+      id: `new:${planned.key}`,
+      key: planned.key,
+      previousKeys: [],
+      term: item.term,
+      kind: item.kind,
+      modelKind: item.modelKind ?? null,
+      valueBase: item.valueBase ?? null,
+      status: 'DRAFT',
+      definition: item.definition ?? null,
+      aliases: item.aliases,
+      origin: 'OPERATOR',
+      sourceIri: item.sourceIri ?? null,
+      modelExtras: null,
+      schemeId: null,
+      scheme: null,
+    });
+  }
+  return { ...model, terms };
+}
 
 /**
  * CSV and SKOS JSON-LD import and export (SL1 R12), and the plan/apply engine
@@ -156,12 +224,205 @@ export class GlossaryImportExportService {
   }
 
   async importFile(
-    format: 'csv' | 'skos',
+    format: 'csv' | 'skos' | 'ossie',
     content: string,
     options: GlossaryImportOptions & { language?: string },
   ): Promise<GlossaryImportReport> {
+    if (format === 'ossie') return this.importOntology(content, options);
     const parsed = this.parse(format, content, options.language);
     return this.apply(parsed, format, options);
+  }
+
+  /**
+   * An Ossie ontology: always a draft (R8). The terms first, as for any other
+   * file, then the properties, which name terms of the same file.
+   */
+  async importOntology(
+    content: string,
+    options: GlossaryImportOptions,
+  ): Promise<GlossaryImportReport> {
+    const parsed = this.parseOntology(content, Boolean(options.schemeKey));
+    const report = await this.apply(parsed, 'ossie', {
+      ...options,
+      asDraft: true,
+    });
+    await this.applyProperties(parsed, report, options);
+    return report;
+  }
+
+  private parseOntology(content: string, inScheme: boolean): ParsedOntology {
+    let parsed: ParsedOntology;
+    try {
+      const file = readOssieFile(content);
+      if (file.kind !== 'ontology') {
+        throw new OssieFileError(
+          'other_kind',
+          'This file describes tables and metrics. Import it on the Metrics tab of a Data Product.',
+        );
+      }
+      if (file.document.concepts.length > MAX_CONCEPTS) {
+        throw new OssieFileError(
+          'too_large',
+          `This file has ${file.document.concepts.length} concepts; at most ${MAX_CONCEPTS} are imported at once.`,
+        );
+      }
+      parsed = fromOntology(file.document, inScheme);
+      if (parsed.properties.length > MAX_IMPORTED_PROPERTIES) {
+        throw new OssieFileError(
+          'too_large',
+          `This file has ${parsed.properties.length} properties; at most ${MAX_IMPORTED_PROPERTIES} are imported at once.`,
+        );
+      }
+    } catch (error) {
+      if (error instanceof OssieFileError) {
+        throw new BadRequestException(error.body);
+      }
+      throw error;
+    }
+    return parsed;
+  }
+
+  private async applyProperties(
+    parsed: ParsedOntology,
+    report: GlossaryImportReport,
+    options: GlossaryImportOptions,
+  ): Promise<void> {
+    const merge = options.conflict === 'merge-labels';
+    const itemOf = new Map(report.items.map((item) => [item.row, item]));
+    const termOf = new Map(parsed.terms.map((term) => [term.row, term]));
+    let model = await loadModel(this.prisma);
+    if (options.dryRun) model = withPlanned(model, parsed, report);
+    const byKey = new Map(
+      [...model.terms.values()].map((term) => [term.key, term]),
+    );
+    const termAt = (row: number) => {
+      const item = itemOf.get(row);
+      return item && item.action !== 'refused' && item.action !== 'conflict'
+        ? byKey.get(item.key)
+        : undefined;
+    };
+    const results: NonNullable<GlossaryImportReport['properties']> = [];
+    const created: Prisma.GlossaryPropertyCreateManyInput[] = [];
+    const updates: Prisma.PrismaPromise<unknown>[] = [];
+    const taken = new Map<string, { name: string }[]>();
+    // One after the other: the order in the file is the order on the page.
+    const start = Date.now();
+
+    for (const property of parsed.properties) {
+      const say = (action: ImportAction, reason?: string) =>
+        results.push({
+          term: termOf.get(property.row)?.term ?? '',
+          label: property.label,
+          action,
+          ...(reason ? { reason } : {}),
+        });
+      if (property.refused) {
+        say('refused', property.refused);
+        continue;
+      }
+      const object = termAt(property.row);
+      if (!object) {
+        say('refused', 'Its business object is not taken over');
+        continue;
+      }
+      if (itemOf.get(property.row)?.action === 'skip') {
+        say('skip');
+        continue;
+      }
+      const value =
+        property.valueRow === null ? null : termAt(property.valueRow);
+      if (value === undefined) {
+        say('refused', `What "${property.label}" holds is not taken over`);
+        continue;
+      }
+      const isNamed = ({ name }: { name: string }) =>
+        name.toLowerCase() === property.name;
+      const own = model.properties.get(object.id)?.find(isNamed);
+      const above = inheritedProperties(model, object.id).find(
+        ({ property: one }) => isNamed(one),
+      );
+      if (above || (own && merge)) {
+        say(
+          'skip',
+          above
+            ? `"${object.term}" already has it from "${above.from.term}"`
+            : undefined,
+        );
+        continue;
+      }
+      try {
+        const names = taken.get(object.id) ?? [];
+        const fields = await propertyFields(
+          this.prisma,
+          model,
+          object,
+          {
+            ...property,
+            valueTerm: value?.id ?? null,
+            // An approved object keeps what identifies it.
+            identifies: property.identifies || own?.identifies,
+          },
+          names,
+          own?.id,
+        );
+        taken.set(object.id, [...names, { name: fields.name }]);
+        const data = {
+          ...fields,
+          sourceIri: property.sourceIri,
+          extras: (property.extras ?? Prisma.DbNull) as Prisma.InputJsonValue,
+        };
+        if (own) {
+          updates.push(
+            this.prisma.glossaryProperty.update({
+              where: { id: own.id },
+              data,
+            }),
+          );
+          say('update');
+        } else {
+          created.push({
+            ...data,
+            objectTermId: object.id,
+            origin: options.origin ?? 'IMPORT',
+            status: 'DRAFT',
+            createdBy: options.actor ?? 'operator',
+            createdAt: new Date(start + created.length),
+          });
+          say('create');
+        }
+      } catch (error) {
+        if (!(error instanceof HttpException)) throw error;
+        say('refused', error.message);
+      }
+    }
+
+    const count = (action: ImportAction) =>
+      results.filter((result) => result.action === action).length;
+    Object.assign(report.counts, {
+      propertiesCreated: count('create'),
+      propertiesUpdated: count('update'),
+      propertiesSkipped: count('skip'),
+      propertiesRefused: count('refused'),
+    });
+    report.properties = results.slice(0, REPORT_ITEM_CAP);
+    report.truncated ||= results.length > REPORT_ITEM_CAP;
+    report.notes = parsed.notes;
+    if (options.dryRun) return;
+    await this.prisma.$transaction([
+      this.prisma.glossaryProperty.createMany({
+        data: created,
+        skipDuplicates: true,
+      }),
+      ...updates,
+      ...(report.jobId
+        ? [
+            this.prisma.glossaryActivity.update({
+              where: { id: report.jobId },
+              data: { payload: report as unknown as Prisma.InputJsonValue },
+            }),
+          ]
+        : []),
+    ]);
   }
 
   /** Plan, and when not a dry run, write. Shared with packs. */
@@ -234,6 +495,22 @@ export class GlossaryImportExportService {
         (item.kind === 'CONCEPT'
           ? byConceptName.get(`${schemeId}\u0000${item.term.toLowerCase()}`)
           : undefined);
+      const isOther =
+        existing &&
+        item.modelKind &&
+        (existing.modelKind ?? null) !== item.modelKind;
+      if (isOther) {
+        // Never turned into something else behind the back of who uses it.
+        planned.push({
+          item,
+          key: existing.key,
+          action: 'conflict',
+          reason: `"${existing.term}" is ${kindWords(existing.modelKind)} in the glossary, and ${kindWords(item.modelKind)} in the file. Change it there first, or rename one of them`,
+          existing,
+        });
+        fileKeys.add(existing.key);
+        continue;
+      }
       if (existing) {
         const resolution =
           options.resolutions?.[existing.key] ?? options.conflict;
@@ -334,6 +611,12 @@ export class GlossaryImportExportService {
         });
       }
     }
+    const modelKindOf = (key: string) => {
+      const plan = keyToPlan.get(key);
+      return plan && !plan.existing
+        ? plan.item.modelKind
+        : byKey.get(key)?.modelKind;
+    };
     const kindOf = (key: string): 'CONCEPT' | 'ENTITY' | null => {
       const plan = keyToPlan.get(key);
       if (plan && plan.action !== 'refused') {
@@ -393,8 +676,8 @@ export class GlossaryImportExportService {
       }
       const invalid = validateRelationKinds(
         relation.type,
-        { kind: fromKind, modelKind: byKey.get(relation.from)?.modelKind },
-        { kind: toKind, modelKind: byKey.get(relation.to)?.modelKind },
+        { kind: fromKind, modelKind: modelKindOf(relation.from) },
+        { kind: toKind, modelKind: modelKindOf(relation.to) },
         relation.label,
       );
       if (invalid) {
@@ -531,6 +814,7 @@ export class GlossaryImportExportService {
         approvedBy: itemStatus === 'APPROVED' ? actor : null,
         deprecatedAt: itemStatus === 'DEPRECATED' ? now : null,
         sourceIri: item.sourceIri ?? null,
+        ...modelOf(item),
         packKey: options.packKey ?? null,
         embedContentHash: hash,
       });
@@ -606,6 +890,9 @@ export class GlossaryImportExportService {
               }
             : {}),
           sourceIri: existing.sourceIri ?? item.sourceIri ?? null,
+          ...(item.modelKind && !(merge && existing.modelExtras)
+            ? modelOf(item, existing)
+            : {}),
           embedContentHash: hash,
         },
       });

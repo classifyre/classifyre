@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Importer",
-      "description": "CSV ou SKOS. Lancez d’abord une simulation pour voir ce qui changerait.",
+      "description": "Des termes en CSV ou SKOS, ou des objets métier en Apache Ossie. Vérifiez d’abord : vous voyez ce qui changerait et rien n’est écrit.",
       "conflictSkip": "Ignorer les clés existantes",
       "conflictMerge": "Fusionner les libellés",
       "conflictOverwrite": "Écraser",
       "asDraft": "Importer comme brouillons",
       "placeholder": "Collez le contenu du fichier ou choisissez un fichier ci-dessus.",
-      "report": "Rapport",
-      "counts": "À créer : {{create}} · à mettre à jour : {{update}} · ignorés : {{skip}} · conflits : {{conflict}} · refusés : {{refused}}",
-      "dryRun": "Simulation",
       "run": "Importer",
       "done": "Import terminé",
-      "failed": "Échec de l’import"
+      "failed": "Échec de l’import",
+      "format": "Format",
+      "ossie": "Objets métier (Ossie)",
+      "ossieHint": "Les objets métier, les types de valeur et leurs propriétés arrivent toujours comme brouillons. Les règles du fichier sont conservées et réexportées, mais jamais exécutées.",
+      "content": "Contenu du fichier",
+      "terms": "Termes",
+      "relations": "Relations",
+      "doneDraft": "Importé comme brouillons"
     },
     "term": {
       "notFound": "Terme introuvable",
@@ -714,7 +718,9 @@
         "readsAs": "Se lit",
         "howMany": "Combien",
         "status": "Statut"
-      }
+      },
+      "rules": "Règles d’un fichier",
+      "rulesHint": "Elles sont arrivées avec un fichier importé. Classifyre les conserve et les réexporte, mais ne les exécute pas."
     },
     "model": {
       "add": "Ajouter un objet métier",
@@ -8991,6 +8997,43 @@
         "month": "par mois",
         "quarter": "par trimestre",
         "year": "par année"
+      },
+      "import": {
+        "open": "Importer",
+        "title": "Importer des indicateurs",
+        "desc": "Des indicateurs, des clés, des liaisons et ce que contiennent les tables, depuis des fichiers Apache Ossie. Tout va dans le brouillon : les lecteurs ne voient rien de nouveau tant que vous ne publiez pas.",
+        "hint": "Choisissez le fichier avec les indicateurs. Ajoutez les fichiers avec la correspondance et les objets métier si vous les avez.",
+        "keep": "Garder et ajouter ce qui manque",
+        "replace": "Remplacer dans le brouillon",
+        "tables": "Tables du fichier",
+        "tablesDesc": "Chaque table du fichier appartient à un port de sortie de ce produit de données. Un import n’ajoute jamais de table ni de source.",
+        "chooseTable": "Choisir une table",
+        "leaveOut": "Laisser de côté",
+        "tableOpen": "Choisissez une table pour chaque ligne, ou laissez-la de côté.",
+        "done": "Importé dans le brouillon",
+        "failed": "Échec de l’import",
+        "what": {
+          "metric": "Indicateurs",
+          "table": "Tables et clés",
+          "link": "Liaisons",
+          "object": "Objets métier"
+        },
+        "note": {
+          "table_left_out": "La table est laissée de côté : {{detail}}",
+          "column_missing": "Colonnes absentes de cette table : {{detail}}",
+          "no_column": "Aucune colonne de ce produit de données ne dit lequel c’est.",
+          "other_dialect": "Écrit pour un autre système : {{detail}}",
+          "metric_missing": "Il utilise un indicateur qui n’est pas dans le fichier : {{detail}}",
+          "renamed": "Le nom est maintenant {{detail}}",
+          "calculated_fields": "Les champs calculés sont écrits dans les indicateurs qui les utilisent : {{detail}}",
+          "term_unknown": "Aucun terme approuvé dans le glossaire : {{detail}}",
+          "object_unknown": "Le glossaire n’a pas d’objet métier approuvé {{detail}}. Importez-le et approuvez-le d’abord là-bas.",
+          "property_unknown": "L’objet métier n’a pas cette propriété : {{detail}}",
+          "several_tables": "Ses colonnes sont dans plusieurs tables.",
+          "same_table": "Elle relie une table à elle-même.",
+          "not_kept": "Non repris : {{detail}}",
+          "texts_stay": "La description de la table reste telle quelle sur le port de sortie."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Rien pour l’instant. Choisissez cette source sous « Conserver les résultats dans » dans un workflow, ou là où vous importez des fichiers.",
     "unusedTables": "Rien pour l’instant. Choisissez cette source sous « Conserver les résultats dans » dans un workflow.",
     "allowWorkflowsHint": "Les personnes autorisées à exécuter des requêtes sur cette source peuvent alors conserver leurs résultats partout où sa connexion peut écrire. Les personnes qui gèrent les sources le peuvent toujours."
+  },
+  "fileImport": {
+    "choose": "Choisir un fichier",
+    "chooseMany": "Choisir des fichiers",
+    "none": "Aucun fichier choisi",
+    "check": "Vérifier",
+    "importDraft": "Importer comme brouillon",
+    "existing": "Ce qui existe déjà",
+    "more": "{{count}} de plus ne sont pas affichés.",
+    "action": {
+      "new": "Nouveau",
+      "changed": "Modifié",
+      "equal": "Identique",
+      "kept": "Reste tel quel",
+      "rewrite": "À réécrire",
+      "left_out": "Non repris"
+    },
+    "problems": {
+      "too_large": "C’est trop pour un seul import : au plus 5 Mo, 2 000 objets métier et types de valeur, ou 200 indicateurs dans un produit de données.",
+      "not_yaml": "Ce fichier ne peut pas être lu. Il doit être en YAML ou JSON simple, sans parties qui renvoient à d’autres (& et *) et sans balises (!).",
+      "not_ossie": "Ce n’est pas un fichier Ossie : il ne décrit ni tables ni objets métier dans la forme demandée par Ossie.",
+      "old_version": "Ce fichier est écrit pour une version plus ancienne d’Ossie. Classifyre lit 0.3.0.dev0. La mise à jour d’un fichier est décrite sous « Migrating earlier document shapes » dans core-spec/spec.md sur github.com/apache/ossie.",
+      "other_version": "Classifyre ne connaît pas la version d’Ossie pour laquelle ce fichier est écrit. Il lit 0.3.0.dev0.",
+      "invalid": "Ce fichier ne suit pas les règles d’Ossie 0.3.0.dev0 :",
+      "other_kind": "Ce fichier décrit des tables et des indicateurs. Importez-le dans l’onglet Indicateurs d’un produit de données.",
+      "twice": "Deux de ces fichiers sont du même type. Importez-les l’un après l’autre.",
+      "no_model": "Aucun de ces fichiers ne décrit des tables et des indicateurs. Les objets métier s’importent dans le glossaire."
+    }
   }
 }

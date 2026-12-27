@@ -33,6 +33,13 @@ import {
   type ReadinessState,
 } from './product-semantics';
 
+import {
+  IMPORT_ACTIONS,
+  IMPORT_NOTES,
+  type ImportAction,
+  type ImportNote,
+} from './product-ossie-import';
+
 const VALUES = {
   type: 'array' as const,
   items: {
@@ -721,6 +728,124 @@ export class ApplyMetricsProposalDto extends SemanticsDraftVersionDto {
   })
   @IsObject()
   proposal: Record<string, unknown>;
+}
+
+export class ImportedFileDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(255)
+  name: string;
+
+  @ApiProperty({ description: 'YAML or JSON.' })
+  @IsString()
+  content: string;
+}
+
+export class OssieImportDto extends SemanticsDraftVersionDto {
+  @ApiProperty({
+    type: [ImportedFileDto],
+    description:
+      'The semantic model, and if there are any its mapping and ontology; at most 5 MB together. Nothing they name is fetched.',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(3)
+  @ValidateNested({ each: true })
+  @Type(() => ImportedFileDto)
+  files: ImportedFileDto[];
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'False: only the report. True: write it into the draft.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  apply?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['keep', 'replace'],
+    default: 'keep',
+    description: 'What happens to what is there already.',
+  })
+  @IsOptional()
+  @IsIn(['keep', 'replace'])
+  existing?: 'keep' | 'replace';
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'string', nullable: true },
+    description:
+      'Output port id by the name of a table in the file; null leaves the table out. The others are matched by address, then by name.',
+  })
+  @IsOptional()
+  @IsObject()
+  tables?: Record<string, string | null>;
+}
+
+export class ImportedTableDto {
+  @ApiProperty({ description: 'What the file calls it.' })
+  name: string;
+
+  @ApiProperty({ description: 'Where the file says it is.' })
+  source: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  portId: string | null;
+
+  @ApiProperty({
+    enum: ['address', 'name', 'choice'],
+    nullable: true,
+    type: String,
+    description: 'Null: no table matches, and none was chosen.',
+  })
+  matchedBy: 'address' | 'name' | 'choice' | null;
+}
+
+export class ImportNoteDto {
+  @ApiProperty({ enum: IMPORT_NOTES })
+  code: ImportNote;
+
+  @ApiProperty()
+  detail: string;
+}
+
+export class ImportItemDto {
+  @ApiProperty({ enum: ['table', 'link', 'metric', 'object'] })
+  what: 'table' | 'link' | 'metric' | 'object';
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  table: string | null;
+
+  @ApiProperty({
+    enum: IMPORT_ACTIONS,
+    description:
+      '`kept`: what is there stays. `rewrite`: taken over without its calculation, which is written for another system.',
+  })
+  action: ImportAction;
+
+  @ApiProperty({ type: [ImportNoteDto] })
+  notes: ImportNoteDto[];
+}
+
+export class OssieImportReportDto {
+  @ApiProperty({ description: 'False: nothing was written.' })
+  applied: boolean;
+
+  @ApiProperty({ type: [ImportedTableDto] })
+  tables: ImportedTableDto[];
+
+  @ApiProperty({ type: [ImportItemDto] })
+  items: ImportItemDto[];
+
+  @ApiProperty({
+    type: SemanticsDraftDto,
+    nullable: true,
+    description: 'The new draft, when it was written.',
+  })
+  draft: SemanticsDraftDto | null;
 }
 
 export class PublishSemanticsDto extends SemanticsDraftVersionDto {

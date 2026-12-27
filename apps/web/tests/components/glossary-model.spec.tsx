@@ -28,7 +28,7 @@ const property = (name: string, over: object = {}) => ({
   origin: "MANUAL",
   createdBy: null,
   from: null,
-  extras: null,
+  rules: [],
   ...over,
 });
 const object = (id: string, properties: object[] = [], over: object = {}) => ({
@@ -48,6 +48,7 @@ const object = (id: string, properties: object[] = [], over: object = {}) => ({
 const CUSTOMER = object("customer", [
   property("number", { identifies: true, required: true }),
   property("region", {
+    rules: ["Region != null"],
     status: "DRAFT",
     reading: "{object} belongs to {value}",
     readsAs: "Customer belongs to Region",
@@ -143,6 +144,7 @@ async function mockApi(
           identified: true,
           baseType: null,
           usedBy: [],
+          rules: ["{Customer} is active"],
           properties: [
             ...CUSTOMER.properties,
             property("birthday", {
@@ -297,6 +299,80 @@ test("an empty glossary offers the first object", async ({ mount, page }) => {
   await expect(view.getByTestId("model-add")).toBeVisible();
 });
 
+test("business objects come from a file, as drafts and after a check", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, { objects: [] });
+  const sent: Record<string, unknown>[] = [];
+  let refuse = true;
+  await page.route("**/glossary/import", (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    sent.push(body);
+    return refuse
+      ? route.fulfill(
+          json(
+            { message: "old", code: "old_version", details: ["It says 0.1.1"] },
+            400,
+          ),
+        )
+      : route.fulfill(
+          json({
+            dryRun: body.dryRun,
+            counts: {},
+            items: [
+              { row: 1, term: "Region", action: "create" },
+              {
+                row: 2,
+                term: "Customer",
+                action: "conflict",
+                reason: "It is a value type here.",
+              },
+            ],
+            properties: [
+              { term: "Order", label: "Ordered by", action: "create" },
+            ],
+            relations: [],
+            notes: ["2 rules are kept."],
+          }),
+        );
+  });
+  const view = await mount(<GlossaryMapHarness />, MODEL);
+  await view.getByRole("button", { name: "Import" }).click();
+  const dialog = page.getByTestId("glossary-import");
+  await expect(dialog).toContainText("always arrive as drafts");
+  await expect(dialog.getByTestId("glossary-import-check")).toBeDisabled();
+  const file = {
+    name: "shop.ontology.yaml",
+    mimeType: "application/yaml",
+    buffer: Buffer.from("version: 0.3.0.dev0\nname: shop\n"),
+  };
+  await dialog.getByTestId("glossary-import-file").setInputFiles(file);
+  await expect(dialog).toContainText("shop.ontology.yaml");
+  await dialog.getByTestId("glossary-import-check").click();
+  const problem = dialog.getByTestId("file-import-problem");
+  await expect(problem).toContainText("older version of Ossie");
+  await expect(problem).toContainText("It says 0.1.1");
+
+  refuse = false;
+  await dialog.getByTestId("glossary-import-check").click();
+  await expect(dialog.getByTestId("import-row-left_out")).toContainText(
+    "It is a value type here.",
+  );
+  await expect(dialog.getByTestId("file-import-report")).toContainText(
+    "Ordered by (Order)",
+  );
+  await expect(dialog).toContainText("2 rules are kept.");
+  await expect(problem).toHaveCount(0);
+  await dialog.getByTestId("glossary-import-run").click();
+  await expect(dialog).toHaveCount(0);
+  expect(sent.map(({ format, dryRun }) => [format, dryRun])).toEqual([
+    ["ossie", true],
+    ["ossie", true],
+    ["ossie", false],
+  ]);
+});
+
 test("a reader of an empty glossary is offered nothing", async ({
   mount,
   page,
@@ -341,7 +417,19 @@ test("the tab lists own, inherited and proposed properties", async ({
     .getByRole("button", { name: /Accept|Approve/ })
     .click();
   await expect.poll(() => calls.length).toBe(1);
-  expect(calls[0]).toMatchObject({ method: "POST" });
+  // As the review queue names it.
+  expect(calls[0]).toMatchObject({
+    method: "POST",
+    path: "/glossary/proposals/decide",
+    body: { kind: "PROPERTY", id: "draft:p-region", decision: "accept" },
+  });
+  // What a file brought and nobody runs.
+  await expect(tab.getByTestId("property-region")).toContainText(
+    "Region != null",
+  );
+  await expect(tab.getByTestId("term-rules")).toContainText(
+    "{Customer} is active",
+  );
 });
 
 test("a new business object says what tells one from another", async ({

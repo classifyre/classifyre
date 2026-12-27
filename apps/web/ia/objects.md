@@ -105,8 +105,8 @@ One number with one agreed calculation, such as net revenue. It belongs to a Dat
 - **Has:** a calculation (simple, or a formula in SQL), a meaning, at most one term. **Belongs to:** one output port, or several for a formula. **Needs:** a key on every table it uses, and links that lead to one
 - **Fields:** metric · meaning · table · unit · for you
 - **For you:** ready → ready, your rows (a row rule applies) → not with your access (a masked column) → no access. It says what this person gets, never what is hidden from them. In the draft also: new, changed, removed
-- **Actions:** try it · add · edit · remove · suggest · ask AI · check · publish metrics · open in Query · export · copy the call
-- **Code:** `data-products/metrics/metrics-table.tsx`, `metric-sheet.tsx`, `metric-editor.tsx`, `try-it.tsx`
+- **Actions:** try it · add · edit · remove · suggest · ask AI · check · publish metrics · open in Query · import · export · copy the call
+- **Code:** `data-products/metrics/metrics-table.tsx`, `metric-sheet.tsx`, `metric-editor.tsx`, `metrics-import-dialog.tsx`, `try-it.tsx`
 
 ## Workflow
 
@@ -149,9 +149,10 @@ A word with an agreed meaning: a **concept** (Customer) or an **entity** (ACME G
 - **Has:** broader and narrower terms, a scheme, bindings, mentions. **Given to:** assets, findings, Data Products
 - **Fields:** term · scheme · type · labels · where it is used · status
 - **Status:** draft → approved → deprecated
-- **Actions:** approve · edit · bind · merge · show on map · deprecate. All terms: import · export as CSV or SKOS; business objects also as Ossie
+- **Actions:** approve · edit · bind · merge · show on map · deprecate. All terms: import and export as CSV or SKOS; business objects also as Ossie
 - A concept is a **word**, a **business object** (Customer) or a **value type** (Customer number); the badge beside the name says so, a word has none
 - A business object **has** properties, its own and those of its broader objects, and is **held by** tables of Data Products. One of the properties tells one from another; without it the object stays a draft
+- Rules that came with an imported file are shown on the Properties tab and exported again. Nobody runs them
 - **Code:** `glossary/terms-panel.tsx`, `glossary/glossary-ui.tsx`, `glossary/model/`
 
 ## Automated agent

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 7 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 8 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -356,3 +356,25 @@ MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/d
 | CI runs upstream's validator, at the commit the compiler is copied from, over what the exporter writes for an owner, for readers and for odd names | A JSON Schema does not notice a link to a table that is not there |
 
 `development/metrics-lab/ossie_check.py` hides a column on the running stack, compares owner and reader, and runs the validator over every file.
+
+### Phase 8: Ossie files in, as drafts (2026-12-27)
+
+`apps/api/src/standards/ossie-read.ts` (reads and limits a file), `data-products/product-ossie-import.ts` and `glossary/glossary-ossie-import.ts` (what a file means here, without a database), `POST data-products/:id/semantics/import`, format `ossie` of `POST glossary/import`, `components/files/file-import-dialog.tsx` (one dialog for both).
+
+| Decision | Why |
+| --- | --- |
+| The glossary's import and the metrics' import share one dialog and one report | Same two steps, same words. Later imports get them for nothing |
+| Choosing files for metrics checks them at once; the glossary, where text can also be pasted, waits for *Check* | Nothing is written either way |
+| *Keep* also fills in what is missing, such as a key or a link | Keeping means that nothing of yours is changed, not that the file is ignored |
+| `SUM(x)`, `COUNT(*)` and the like, with or without a filter, become a simple calculation again; everything else stays a formula | People can go on in the form they know |
+| A formula of another dialect enters the draft without SQL, its text beside it, and blocks publishing until somebody writes it | Nothing is translated silently, and nothing is lost |
+| Extensions of other vendors are kept, and exported again only to who sees every column | They may name a column we cannot recognise in them |
+| Our own 0.1.1 file is read; to be readable its metrics now say which table they belong to. Any other 0.1.1 file gets the message with upstream's migration note | 0.1.1 has no place for it, so it is our extension |
+| Descriptions of tables are not taken over, and the report says so | They belong to the output port, which has a form and a version of its own |
+| Business objects are always drafts, also when the importer may approve | R7 and R8. Properties go through the review queue |
+| A term that is a word or another kind here is never turned into what the file says; it is reported | Data Products may hold it already |
+| The name a concept has in its file is kept beside the term | Exported again it is the same file, also for `IATA` or `SAPPartner` |
+| Rules (`requires`, `derived_by`, relationships with several roles) are shown on the Properties tab, exported from the glossary again, and never run | B7 |
+| Reasons in the report of the glossary are still English, as before; those of the metrics import are translated | They come from the API as sentences. Codes for them are a change of their own |
+
+`development/metrics-lab/import_check.py` imports, approves and exports the example files on the running stack, sends hostile files, and checks that a forbidden function comes no further than the check. `model_check.py import import-glossary` walks through both dialogs.

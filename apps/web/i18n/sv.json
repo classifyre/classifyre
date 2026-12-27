@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Importera",
-      "description": "CSV eller SKOS. Gör en testkörning först för att se vad som skulle ändras.",
+      "description": "Termer från CSV eller SKOS, eller affärsobjekt från Apache Ossie. Kontrollera först: du ser vad som skulle ändras och inget skrivs.",
       "conflictSkip": "Hoppa över befintliga nycklar",
       "conflictMerge": "Slå ihop etiketter",
       "conflictOverwrite": "Skriv över",
       "asDraft": "Importera som utkast",
       "placeholder": "Klistra in filens innehåll eller välj en fil ovan.",
-      "report": "Rapport",
-      "counts": "Skapa {{create}} · uppdatera {{update}} · hoppa över {{skip}} · konflikter {{conflict}} · nekade {{refused}}",
-      "dryRun": "Testkörning",
       "run": "Importera",
       "done": "Importen är klar",
-      "failed": "Importen misslyckades"
+      "failed": "Importen misslyckades",
+      "format": "Format",
+      "ossie": "Affärsobjekt (Ossie)",
+      "ossieHint": "Affärsobjekt, värdetyper och deras egenskaper kommer alltid in som utkast. Regler i filen sparas och exporteras igen, men körs aldrig.",
+      "content": "Filens innehåll",
+      "terms": "Termer",
+      "relations": "Relationer",
+      "doneDraft": "Importerat som utkast"
     },
     "term": {
       "notFound": "Termen hittades inte",
@@ -714,7 +718,9 @@
         "readsAs": "Läses som",
         "howMany": "Hur många",
         "status": "Status"
-      }
+      },
+      "rules": "Regler från en fil",
+      "rulesHint": "De kom med en importerad fil. Classifyre sparar dem och exporterar dem igen, men kör dem inte."
     },
     "model": {
       "add": "Lägg till affärsobjekt",
@@ -8991,6 +8997,43 @@
         "month": "per månad",
         "quarter": "per kvartal",
         "year": "per år"
+      },
+      "import": {
+        "open": "Importera",
+        "title": "Importera nyckeltal",
+        "desc": "Nyckeltal, nycklar, kopplingar och vad tabellerna innehåller, från Apache Ossie-filer. Allt hamnar i utkastet: läsarna ser inget nytt förrän du publicerar.",
+        "hint": "Välj filen med nyckeltalen. Lägg till filerna med mappningen och affärsobjekten om du har dem.",
+        "keep": "Behåll och lägg till det som saknas",
+        "replace": "Ersätt i utkastet",
+        "tables": "Tabeller i filen",
+        "tablesDesc": "Varje tabell i filen hör till en utdataport i den här dataprodukten. En import lägger aldrig till en tabell eller en källa.",
+        "chooseTable": "Välj en tabell",
+        "leaveOut": "Utelämna",
+        "tableOpen": "Välj en tabell för varje rad eller utelämna den.",
+        "done": "Importerat till utkastet",
+        "failed": "Importen misslyckades",
+        "what": {
+          "metric": "Nyckeltal",
+          "table": "Tabeller och nycklar",
+          "link": "Kopplingar",
+          "object": "Affärsobjekt"
+        },
+        "note": {
+          "table_left_out": "Tabellen utelämnas: {{detail}}",
+          "column_missing": "Kolumner som inte finns i den här tabellen: {{detail}}",
+          "no_column": "Ingen kolumn i den här dataprodukten säger vilket det är.",
+          "other_dialect": "Skrivet för ett annat system: {{detail}}",
+          "metric_missing": "Det använder ett nyckeltal som inte finns i filen: {{detail}}",
+          "renamed": "Namnet är nu {{detail}}",
+          "calculated_fields": "Beräknade fält skrivs in i de nyckeltal som använder dem: {{detail}}",
+          "term_unknown": "Ingen godkänd term i ordlistan: {{detail}}",
+          "object_unknown": "Ordlistan har inget godkänt affärsobjekt {{detail}}. Importera och godkänn det där först.",
+          "property_unknown": "Affärsobjektet har ingen sådan egenskap: {{detail}}",
+          "several_tables": "Dess kolumner finns i flera tabeller.",
+          "same_table": "Den kopplar en tabell till sig själv.",
+          "not_kept": "Togs inte med: {{detail}}",
+          "texts_stay": "Tabellens beskrivning på utdataporten förblir som den är."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde, eller där du laddar upp filer.",
     "unusedTables": "Inget än. Välj den här källan under ”Spara resultat i” i ett arbetsflöde.",
     "allowWorkflowsHint": "De som får ställa frågor mot den här källan kan då spara resultat i allt som dess inloggning får skriva till. De som hanterar källor kan alltid göra det."
+  },
+  "fileImport": {
+    "choose": "Välj fil",
+    "chooseMany": "Välj filer",
+    "none": "Ingen fil vald",
+    "check": "Kontrollera",
+    "importDraft": "Importera som utkast",
+    "existing": "Det som redan finns",
+    "more": "{{count}} till visas inte.",
+    "action": {
+      "new": "Ny",
+      "changed": "Ändrad",
+      "equal": "Likadan",
+      "kept": "Förblir som det är",
+      "rewrite": "Måste skrivas om",
+      "left_out": "Togs inte med"
+    },
+    "problems": {
+      "too_large": "Det här är för mycket för en import: högst 5 MB, 2 000 affärsobjekt och värdetyper, eller 200 nyckeltal i en dataprodukt.",
+      "not_yaml": "Filen kan inte läsas. Den måste vara enkel YAML eller JSON, utan delar som hänvisar till andra delar (& och *) och utan taggar (!).",
+      "not_ossie": "Det här är ingen Ossie-fil: den beskriver inga tabeller och inga affärsobjekt i den form som Ossie kräver.",
+      "old_version": "Filen är skriven för en äldre version av Ossie. Classifyre läser 0.3.0.dev0. Hur du uppdaterar en fil beskrivs under ”Migrating earlier document shapes” i core-spec/spec.md på github.com/apache/ossie.",
+      "other_version": "Classifyre känner inte till den version av Ossie som filen är skriven för. Det läser 0.3.0.dev0.",
+      "invalid": "Filen följer inte reglerna för Ossie 0.3.0.dev0:",
+      "other_kind": "Filen beskriver tabeller och nyckeltal. Importera den på fliken Nyckeltal i en dataprodukt.",
+      "twice": "Två av filerna är av samma slag. Importera dem en i taget.",
+      "no_model": "Ingen av filerna beskriver tabeller och nyckeltal. Affärsobjekt importeras i ordlistan."
+    }
   }
 }

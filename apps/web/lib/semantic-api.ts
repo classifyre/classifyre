@@ -395,6 +395,10 @@ export interface ImportReport {
     schemesCreated: number;
     relationsCreated: number;
     relationsRefused: number;
+    propertiesCreated?: number;
+    propertiesUpdated?: number;
+    propertiesSkipped?: number;
+    propertiesRefused?: number;
   };
   items: Array<{
     row: number;
@@ -404,11 +408,19 @@ export interface ImportReport {
     reason?: string;
   }>;
   relations: Array<{ from: string; to: string; type: string; reason: string }>;
+  /** Of business objects, from Ossie files only. */
+  properties?: Array<{
+    term: string;
+    label: string;
+    action: string;
+    reason?: string;
+  }>;
+  notes?: string[];
   truncated: boolean;
 }
 
 export function importGlossary(input: {
-  format: "csv" | "skos";
+  format: "csv" | "skos" | "ossie";
   content: string;
   dryRun: boolean;
   conflict?: "skip" | "overwrite" | "merge-labels";

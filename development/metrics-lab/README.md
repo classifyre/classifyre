@@ -69,3 +69,12 @@ and upstream's validator over every file:
 ./run.sh ossie_check.py
 uv run -q --with playwright --with httpx --with pyarrow python model_check.py files files-glossary
 ```
+
+Ossie files in, as drafts, with hostile files among them. The business objects go
+into a workspace of their own, `metrics-lab-import`, whose glossary is emptied
+before and after:
+
+```bash
+./run.sh import_check.py
+uv run -q --with playwright --with httpx --with pyarrow python model_check.py import import-glossary
+```

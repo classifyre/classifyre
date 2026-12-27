@@ -27,6 +27,8 @@ import {
   MetricQueryDto,
   OssieExportDto,
   OssieExportQueryDto,
+  OssieImportDto,
+  OssieImportReportDto,
   ProductMetricsDto,
   ProductMetricsQueryDto,
   PublishSemanticsDto,
@@ -37,6 +39,7 @@ import {
 } from './product-semantics.dto';
 import { ReadsOnly } from '../reads-only.decorator';
 import { ProductExportService } from './product-export.service';
+import { ProductImportService } from './product-import.service';
 import { ProductSemanticsService } from './product-semantics.service';
 
 /** Where the business objects of the glossary are (03 §5). */
@@ -69,6 +72,7 @@ export class ProductSemanticsController {
   constructor(
     private readonly semantics: ProductSemanticsService,
     private readonly files: ProductExportService,
+    private readonly imports: ProductImportService,
   ) {}
 
   @Get('ossie')
@@ -155,6 +159,21 @@ export class ProductSemanticsController {
       );
     }
     return this.semantics.applyProposal(id, proposal.data, body.draftVersion);
+  }
+
+  @Post('semantics/import')
+  @Requires('workspace.view')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Read metrics, keys and links from Apache Ossie files: a report, and with `apply` the draft. Nothing is published, and no table or source is added.',
+  })
+  @ApiOkResponse({ type: OssieImportReportDto })
+  importOssie(
+    @Param('id') id: string,
+    @Body() body: OssieImportDto,
+  ): Promise<OssieImportReportDto> {
+    return this.imports.ossie(id, body);
   }
 
   @Delete('semantics/draft')

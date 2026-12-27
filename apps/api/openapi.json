@@ -15794,7 +15794,7 @@
             "description": ""
           }
         },
-        "summary": "Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.",
+        "summary": "Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.",
         "tags": [
           "glossary"
         ]
@@ -20368,6 +20368,47 @@
           }
         },
         "summary": "Put proposed metrics, keys and links into the draft",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/semantics/import": {
+      "post": {
+        "operationId": "ProductSemanticsController_importOssie",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OssieImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieImportReportDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read metrics, keys and links from Apache Ossie files: a report, and with `apply` the draft. Nothing is published, and no table or source is added.",
         "tags": [
           "data-products"
         ]
@@ -47580,8 +47621,10 @@
             "type": "string",
             "enum": [
               "csv",
-              "skos"
-            ]
+              "skos",
+              "ossie"
+            ],
+            "description": "`ossie`: business objects, always as drafts."
           },
           "content": {
             "type": "string",
@@ -47772,11 +47815,12 @@
               }
             ]
           },
-          "extras": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true,
-            "description": "Parts of an imported file that are kept but never used."
+          "rules": {
+            "description": "Rules an imported file gives, as they are written there. They are kept and exported again, never run.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -47795,7 +47839,7 @@
           "origin",
           "createdBy",
           "from",
-          "extras"
+          "rules"
         ]
       },
       "ModelObjectDto": {
@@ -47986,6 +48030,13 @@
               }
             ]
           },
+          "rules": {
+            "description": "Rules an imported file gives, as they are written there. They are kept and exported again, never run.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "properties": {
             "description": "Its own first, then what it inherits (`from`).",
             "type": "array",
@@ -48005,6 +48056,7 @@
           "term",
           "identified",
           "baseType",
+          "rules",
           "properties",
           "usedBy"
         ]
@@ -53770,6 +53822,210 @@
         "required": [
           "draftVersion",
           "proposal"
+        ]
+      },
+      "ImportedFileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "YAML or JSON."
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ]
+      },
+      "OssieImportDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "files": {
+            "description": "The semantic model, and if there are any its mapping and ontology; at most 5 MB together. Nothing they name is fetched.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedFileDto"
+            }
+          },
+          "apply": {
+            "type": "boolean",
+            "default": false,
+            "description": "False: only the report. True: write it into the draft."
+          },
+          "existing": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "replace"
+            ],
+            "default": "keep",
+            "description": "What happens to what is there already."
+          },
+          "tables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Output port id by the name of a table in the file; null leaves the table out. The others are matched by address, then by name."
+          }
+        },
+        "required": [
+          "draftVersion",
+          "files"
+        ]
+      },
+      "ImportedTableDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the file calls it."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the file says it is."
+          },
+          "portId": {
+            "type": "string",
+            "nullable": true
+          },
+          "matchedBy": {
+            "type": "string",
+            "enum": [
+              "address",
+              "name",
+              "choice"
+            ],
+            "nullable": true,
+            "description": "Null: no table matches, and none was chosen."
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "portId",
+          "matchedBy"
+        ]
+      },
+      "ImportNoteDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "table_left_out",
+              "column_missing",
+              "other_dialect",
+              "metric_missing",
+              "renamed",
+              "calculated_fields",
+              "term_unknown",
+              "object_unknown",
+              "property_unknown",
+              "several_tables",
+              "same_table",
+              "not_kept",
+              "texts_stay"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ]
+      },
+      "ImportItemDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "table",
+              "link",
+              "metric",
+              "object"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "changed",
+              "equal",
+              "kept",
+              "rewrite",
+              "left_out"
+            ],
+            "description": "`kept`: what is there stays. `rewrite`: taken over without its calculation, which is written for another system."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportNoteDto"
+            }
+          }
+        },
+        "required": [
+          "what",
+          "name",
+          "table",
+          "action",
+          "notes"
+        ]
+      },
+      "OssieImportReportDto": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "description": "False: nothing was written."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedTableDto"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportItemDto"
+            }
+          },
+          "draft": {
+            "nullable": true,
+            "description": "The new draft, when it was written.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SemanticsDraftDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "applied",
+          "tables",
+          "items",
+          "draft"
         ]
       },
       "SemanticsDraftVersionDto": {

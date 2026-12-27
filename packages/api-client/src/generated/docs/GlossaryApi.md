@@ -15,7 +15,7 @@ All URIs are relative to *http://localhost*
 | [**glossaryControllerExport**](GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology |
 | [**glossaryControllerGetScheme**](GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} |  |
 | [**glossaryControllerGetTerm**](GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list |
-| [**glossaryControllerImport**](GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals. |
+| [**glossaryControllerImport**](GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals. |
 | [**glossaryControllerImportJob**](GlossaryApi.md#glossarycontrollerimportjob) | **GET** /glossary/import/{jobId} | An import report |
 | [**glossaryControllerList**](GlossaryApi.md#glossarycontrollerlist) | **GET** /glossary | List glossary terms |
 | [**glossaryControllerListRelations**](GlossaryApi.md#glossarycontrollerlistrelations) | **GET** /glossary/relations | List relations |
@@ -779,7 +779,7 @@ No authorization required
 
 > glossaryControllerImport(glossaryImportDto)
 
-Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
+Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
 
 ### Example
 

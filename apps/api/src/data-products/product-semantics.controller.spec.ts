@@ -54,6 +54,7 @@ describe('ProductSemanticsController', () => {
     const controller = new ProductSemanticsController(
       { applyProposal } as never,
       {} as never,
+      {} as never,
     );
     expect(() =>
       controller.applyProposal('dp', {

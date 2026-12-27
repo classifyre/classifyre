@@ -98,12 +98,11 @@ export class GlossaryPropertyDto {
   from: ModelTermRefDto | null;
 
   @ApiProperty({
-    type: 'object',
-    additionalProperties: true,
-    nullable: true,
-    description: 'Parts of an imported file that are kept but never used.',
+    type: [String],
+    description:
+      'Rules an imported file gives, as they are written there. They are kept and exported again, never run.',
   })
-  extras: Record<string, unknown> | null;
+  rules: string[];
 }
 
 export class TermPropertiesDto {
@@ -123,6 +122,13 @@ export class TermPropertiesDto {
       'Of a value type: its own plain type or that of a broader one.',
   })
   baseType: GlossaryBaseType | null;
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'Rules an imported file gives, as they are written there. They are kept and exported again, never run.',
+  })
+  rules: string[];
 
   @ApiProperty({
     type: [GlossaryPropertyDto],

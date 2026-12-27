@@ -37,6 +37,7 @@ export const term = (
   aliases: [],
   origin: 'OPERATOR',
   sourceIri: null,
+  modelExtras: null,
   schemeId: 'commerce',
   scheme: { id: 'commerce', key: 'commerce', name: 'Commerce', color: null },
   ...more,

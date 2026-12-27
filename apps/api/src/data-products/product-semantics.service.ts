@@ -656,6 +656,21 @@ export class ProductSemanticsService {
     );
   }
 
+  /** What an import starts from: the draft as it is, and what it may name. */
+  async forImport(productId: string) {
+    const { row } = await this.editable(productId);
+    const about = new Map(row.outputPorts.map((port) => [port.id, port]));
+    return {
+      draftVersion: row.semanticsDraftVersion,
+      semantics: storedDraft(row)?.semantics ?? parseSemantics(row.semantics),
+      ports: livePorts(row).map((port) => ({
+        ...port,
+        sqlName: `products.${row.slug}.${port.portName}`,
+        description: about.get(port.id)?.description ?? '',
+      })),
+    };
+  }
+
   /** Forget the draft: editing starts from what readers have. */
   async discardDraft(
     productId: string,

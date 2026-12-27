@@ -44,6 +44,17 @@ export const spelledOut = (name: string): string =>
 const saysMore = (label: string, name: string) =>
   spelledOut(label) !== spelledOut(name);
 
+const extrasOf = (value: unknown): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+
+/** What a file called it that brought it in, or its key. */
+const plainName = ({ key, modelExtras }: StoredTerm): string => {
+  const { name } = extrasOf(modelExtras);
+  return typeof name === 'string' && name ? name : pascal(key);
+};
+
 /** Only what is approved is written; a value type also needs its plain type. */
 export const isWritable = (model: StoredModel, term: StoredTerm): boolean =>
   term.status === 'APPROVED' &&
@@ -62,14 +73,14 @@ export function conceptNames(model: StoredModel): Map<string, string> {
     .sort((a, b) => (a.key < b.key ? -1 : 1));
   const wanted = new Map<string, number>();
   for (const term of terms) {
-    const name = pascal(term.key);
+    const name = plainName(term);
     wanted.set(name, (wanted.get(name) ?? 0) + 1);
   }
   const taken = new Set(BUILT_IN);
   for (const [name, times] of wanted) if (times === 1) taken.add(name);
   const out = new Map<string, string>();
   for (const term of terms) {
-    const plain = pascal(term.key);
+    const plain = plainName(term);
     if (wanted.get(plain) === 1 && !BUILT_IN.has(plain)) {
       out.set(term.id, plain);
       continue;
@@ -107,6 +118,13 @@ export function toOntology(input: {
   isMeant?: (property: GlossaryProperty) => boolean;
 }): OntologyExport {
   const { model, names, isMeant = () => true } = input;
+  // What a file said that has no form here goes back into the file of the
+  // glossary; a Data Product only says what its tables hold.
+  const withExtras = !input.isMeant;
+  const idOf = new Map([...names].map(([id, name]) => [name, id]));
+  const isKnown = (concept: unknown) =>
+    typeof concept === 'string' &&
+    (BUILT_IN.has(concept) || nameOf(idOf.get(concept) ?? '') !== null);
   const unwritten = new Set<string>();
   const dropped = new Set<string>();
   const objects: OssieConcept[] = [];
@@ -140,11 +158,14 @@ export function toOntology(input: {
     }
     // "Employee reports to Employee": the second one needs a name of its own.
     const role = holds === concept ? property.name : null;
+    const extras = withExtras ? extrasOf(property.extras) : {};
     const annotations = {
+      ...extrasOf(extras.annotations),
       ...(saysMore(property.label, property.name)
         ? { label: property.label }
         : {}),
-      ...(property.required ? { required: true } : {}),
+      // What identifies something is never left empty anyway.
+      ...(property.required && !property.identifies ? { required: true } : {}),
     };
     return [
       {
@@ -165,7 +186,9 @@ export function toOntology(input: {
             `{${concept}}`,
             role ? `{${holds}:${role}}` : `{${holds}}`,
           ),
+          ...listOf(extras.verbalizes),
         ],
+        ...rulesFrom(extras),
         ...iriOf(property.sourceIri),
         ...(Object.keys(annotations).length ? { annotations } : {}),
       },
@@ -185,9 +208,11 @@ export function toOntology(input: {
       name,
       ...(term.definition ? { description: term.definition } : {}),
     };
+    const extras = withExtras ? extrasOf(term.modelExtras) : {};
     const more = {
+      ...rulesFrom(extras),
       ...iriOf(term.sourceIri),
-      ...annotationsOf(term, name),
+      ...annotationsOf(term, name, extrasOf(extras.annotations)),
     };
     if (term.modelKind === 'VALUE') {
       const base = OSSIE_BASE[baseTypeOf(model, id)!];
@@ -206,6 +231,11 @@ export function toOntology(input: {
       relationship(name, property),
     );
     const written = new Set(relationships.map((own) => own.name));
+    for (const kept of listOf<OssieConceptRelationship>(extras.relationships)) {
+      if (written.has(kept.name)) continue;
+      if (!(kept.roles ?? []).every(({ concept: at }) => isKnown(at))) continue;
+      relationships.push(kept);
+    }
     const identifies = (model.properties.get(id) ?? [])
       .filter((own) => own.identifies && written.has(own.name))
       .map((own) => own.name);
@@ -239,9 +269,23 @@ export function toOntology(input: {
 const iriOf = (iri: string | null) =>
   iri && isAbsoluteIri(iri) ? { iri } : {};
 
-function annotationsOf(term: StoredTerm, name: string) {
+const listOf = <T = string>(value: unknown): T[] =>
+  Array.isArray(value) ? (value as T[]) : [];
+
+/** As they were written; nothing here has read them (03, B7). */
+const rulesFrom = ({ requires, derived_by }: Record<string, unknown>) => ({
+  ...(listOf(requires).length ? { requires: listOf(requires) } : {}),
+  ...(listOf(derived_by).length ? { derived_by: listOf(derived_by) } : {}),
+});
+
+function annotationsOf(
+  term: StoredTerm,
+  name: string,
+  others: Record<string, unknown>,
+) {
   const fromName = keyBase(name.replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1-$2'));
   const annotations = {
+    ...others,
     ...(saysMore(term.term, term.key) ? { label: term.term } : {}),
     ...(term.aliases.length ? { synonyms: term.aliases } : {}),
     // Only when the name does not lead back to it.

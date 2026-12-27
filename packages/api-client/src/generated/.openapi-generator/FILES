@@ -436,8 +436,12 @@ docs/HoldsDto.md
 docs/HypothesisStatus.md
 docs/IdentityApi.md
 docs/ImportContractDto.md
+docs/ImportItemDto.md
+docs/ImportNoteDto.md
 docs/ImportOdpsDto.md
 docs/ImportOdpsResultDto.md
+docs/ImportedFileDto.md
+docs/ImportedTableDto.md
 docs/IngestEdgeDto.md
 docs/InheritedColumnDto.md
 docs/InheritedColumnSourceDto.md
@@ -525,6 +529,8 @@ docs/OssieExportDto.md
 docs/OssieFileDto.md
 docs/OssieFileKind.md
 docs/OssieFormat.md
+docs/OssieImportDto.md
+docs/OssieImportReportDto.md
 docs/OssieLeftOutDto.md
 docs/OutputPortDraftDto.md
 docs/OutputPortPreviewDto.md
@@ -1348,8 +1354,12 @@ src/models/HeldPropertyDto.ts
 src/models/HoldsDto.ts
 src/models/HypothesisStatus.ts
 src/models/ImportContractDto.ts
+src/models/ImportItemDto.ts
+src/models/ImportNoteDto.ts
 src/models/ImportOdpsDto.ts
 src/models/ImportOdpsResultDto.ts
+src/models/ImportedFileDto.ts
+src/models/ImportedTableDto.ts
 src/models/IngestEdgeDto.ts
 src/models/InheritedColumnDto.ts
 src/models/InheritedColumnSourceDto.ts
@@ -1430,6 +1440,8 @@ src/models/OssieExportDto.ts
 src/models/OssieFileDto.ts
 src/models/OssieFileKind.ts
 src/models/OssieFormat.ts
+src/models/OssieImportDto.ts
+src/models/OssieImportReportDto.ts
 src/models/OssieLeftOutDto.ts
 src/models/OutputPortDraftDto.ts
 src/models/OutputPortPreviewDto.ts

@@ -15,6 +15,7 @@ export const MODEL_TERM = {
   aliases: true,
   origin: true,
   sourceIri: true,
+  modelExtras: true,
   schemeId: true,
   scheme: { select: { id: true, key: true, name: true, color: true } },
 } as const satisfies Prisma.GlossaryTermSelect;

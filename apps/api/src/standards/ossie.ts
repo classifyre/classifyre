@@ -1,7 +1,4 @@
-import Ajv2020, {
-  type ErrorObject,
-  type ValidateFunction,
-} from 'ajv/dist/2020';
+import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import { explainSchemaError, portableYaml } from './bitol';
 import keywords from './ossie-keywords.json';
@@ -71,6 +68,7 @@ export interface OssieDataset {
   ai_context?: OssieAiContext;
   fields?: OssieField[];
   metrics?: OssieMetric[];
+  nonportable_extensions?: OssieExtension[];
 }
 
 export interface OssieRelationship {
@@ -80,6 +78,7 @@ export interface OssieRelationship {
   from_columns: string[];
   to_columns: string[];
   cardinality: 'ManyToOne' | 'OneToOne';
+  nonportable_extensions?: OssieExtension[];
 }
 
 export interface OssieModel {
@@ -160,7 +159,7 @@ export const ossieName = (name: string): string =>
 const SQL_PARTS =
   /'(?:[^']|'')*'|"(?:[^"]|"")*"|[\p{L}_][\p{L}\p{N}_$]*|\s+|./gsu;
 
-const nameIn = (part: string): string | null =>
+export const nameIn = (part: string): string | null =>
   part.startsWith('"')
     ? part.slice(1, -1).replace(/""/g, '"')
     : /^[\p{L}_]/u.test(part) && !KEYWORDS.has(part.toLowerCase())
@@ -180,6 +179,44 @@ export function ossieReference(name: string): string {
   if (!regular) return `"${name.replace(/"/g, '""')}"`;
   return KEYWORDS.has(name.toLowerCase()) ? `"${name.toUpperCase()}"` : name;
 }
+
+/**
+ * Writes the names of columns in a calculation anew. `map` gets the name as it
+ * is, and its table when it has one (`orders.net`); null leaves both alone.
+ */
+export function mapNames(
+  sql: string,
+  map: (name: string, table: string | null) => string | null,
+): string {
+  const parts: string[] = sql.match(SQL_PARTS) ?? [];
+  const out = [...parts];
+  const next = (at: number, step: 1 | -1) => {
+    let i = at + step;
+    while (parts[i] !== undefined && !parts[i].trim()) i += step;
+    return i;
+  };
+  parts.forEach((part, at) => {
+    const name = nameIn(part);
+    const after = parts[next(at, 1)] ?? '';
+    if (name === null || after === '(' || after === '.') return;
+    const dot = next(at, -1);
+    const before = parts[dot] ?? '';
+    // EXTRACT(year FROM …) names a part of a date, not a column.
+    if (before === '(' && after.toUpperCase() === 'FROM') return;
+    const start = before === '.' ? next(dot, -1) : at;
+    const table = before === '.' ? nameIn(parts[start] ?? '') : null;
+    if (before === '.' && table === null) return;
+    const written = map(name, table);
+    if (written === null) return;
+    out.fill('', start, at);
+    out[at] = written;
+  });
+  return out.join('');
+}
+
+/** The parts of a calculation that carry meaning: no blanks. */
+export const sqlParts = (sql: string): string[] =>
+  (sql.match(SQL_PARTS) ?? []).filter((part) => part.trim());
 
 /** The SQL of a calculation, which names columns as they are, for a document. */
 export const withReferences = (sql: string): string =>
@@ -279,37 +316,40 @@ const oldExtensions = (extensions?: OssieExtension[]) =>
       }
     : {};
 
+/** Says which table a metric belongs to: `COUNT(*)` alone does not. */
+const withHome = (
+  extensions: OssieExtension[] | undefined,
+  dataset: string,
+): OssieExtension[] => [
+  {
+    vendor_name: OSSIE_VENDOR,
+    data: {
+      ...extensions?.find(({ vendor_name }) => vendor_name === OSSIE_VENDOR)
+        ?.data,
+      dataset,
+    },
+  },
+  ...(extensions ?? []).filter(
+    ({ vendor_name }) => vendor_name !== OSSIE_VENDOR,
+  ),
+];
+
 /** `SUM(net_amount)` → `SUM(order_lines.net_amount)`. */
 function qualified(sql: string, dataset: OssieDataset): string {
   const fields = new Map(
     (dataset.fields ?? []).map(({ name }) => [name.toLowerCase(), name]),
   );
-  const parts = sql.match(SQL_PARTS) ?? [];
-  const next = (at: number, step: 1 | -1) => {
-    let i = at + step;
-    while (parts[i] && !parts[i].trim()) i += step;
-    return parts[i] ?? '';
-  };
-  return parts
-    .map((part, at) => {
-      const name = nameIn(part);
-      const isColumn =
-        name !== null &&
-        fields.has(name.toLowerCase()) &&
-        next(at, 1) !== '(' &&
-        next(at, 1) !== '.' &&
-        next(at, -1) !== '.' &&
-        // EXTRACT(year FROM …) names a part of a date, not a column.
-        !(next(at, 1).toUpperCase() === 'FROM' && next(at, -1) === '(');
-      // As the column is called: nothing reads "DATE" as `date` there.
-      return isColumn
-        ? `${ossieName(dataset.name)}.${ossieName(fields.get(name.toLowerCase())!)}`
-        : part;
-    })
-    .join('');
+  // As the column is called: nothing reads "DATE" as `date` there.
+  return mapNames(sql, (name, table) => {
+    const field = table === null ? fields.get(name.toLowerCase()) : undefined;
+    return field === undefined
+      ? null
+      : `${ossieName(dataset.name)}.${ossieName(field)}`;
+  });
 }
 
-const AGG =
+/** `AGG(table.metric)`: a metric built on another one. */
+export const AGG =
   /\bAGG\(\s*(?:("(?:[^"]|"")*"|[\p{L}\p{N}_$]+)\s*\.\s*)?("(?:[^"]|"")*"|[\p{L}\p{N}_$]+)\s*\)/giu;
 
 /**
@@ -376,7 +416,11 @@ export function toOssie011(model: OssieModel): Record<string, unknown> {
       ...(metric.description || metric.display_name
         ? { description: metric.description ?? metric.display_name }
         : {}),
-      ...oldExtensions(metric.nonportable_extensions),
+      ...oldExtensions(
+        dataset
+          ? withHome(metric.nonportable_extensions, dataset.name)
+          : metric.nonportable_extensions,
+      ),
     };
   });
   return {

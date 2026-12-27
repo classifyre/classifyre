@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Importar",
-      "description": "CSV o SKOS. Haz primero una simulación para ver qué cambiaría.",
+      "description": "Términos de CSV o SKOS, u objetos de negocio de Apache Ossie. Comprueba primero: muestra qué cambiaría y no escribe nada.",
       "conflictSkip": "Omitir las claves existentes",
       "conflictMerge": "Combinar etiquetas",
       "conflictOverwrite": "Sobrescribir",
       "asDraft": "Importar como borradores",
       "placeholder": "Pega el contenido del archivo o elige un archivo arriba.",
-      "report": "Informe",
-      "counts": "Crear {{create}} · actualizar {{update}} · omitir {{skip}} · conflictos {{conflict}} · rechazados {{refused}}",
-      "dryRun": "Simulación",
       "run": "Importar",
       "done": "Importación terminada",
-      "failed": "La importación ha fallado"
+      "failed": "La importación ha fallado",
+      "format": "Formato",
+      "ossie": "Objetos de negocio (Ossie)",
+      "ossieHint": "Los objetos de negocio, los tipos de valor y sus propiedades llegan siempre como borradores. Las reglas del archivo se conservan y se vuelven a exportar, pero nunca se ejecutan.",
+      "content": "Contenido del archivo",
+      "terms": "Términos",
+      "relations": "Relaciones",
+      "doneDraft": "Importado como borradores"
     },
     "term": {
       "notFound": "Término no encontrado",
@@ -714,7 +718,9 @@
         "readsAs": "Se lee como",
         "howMany": "Cuántos",
         "status": "Estado"
-      }
+      },
+      "rules": "Reglas de un archivo",
+      "rulesHint": "Llegaron con un archivo importado. Classifyre las conserva y las vuelve a exportar, pero no las ejecuta."
     },
     "model": {
       "add": "Añadir objeto de negocio",
@@ -8991,6 +8997,43 @@
         "month": "por mes",
         "quarter": "por trimestre",
         "year": "por año"
+      },
+      "import": {
+        "open": "Importar",
+        "title": "Importar métricas",
+        "desc": "Métricas, claves, vínculos y lo que contienen las tablas, desde archivos de Apache Ossie. Todo va al borrador: los lectores no ven nada nuevo hasta que publiques.",
+        "hint": "Elige el archivo con las métricas. Añade los archivos con la correspondencia y los objetos de negocio si los tienes.",
+        "keep": "Conservar y añadir lo que falta",
+        "replace": "Reemplazar en el borrador",
+        "tables": "Tablas del archivo",
+        "tablesDesc": "Cada tabla del archivo pertenece a un puerto de salida de este producto de datos. Una importación nunca añade una tabla ni una fuente.",
+        "chooseTable": "Elige una tabla",
+        "leaveOut": "Dejar fuera",
+        "tableOpen": "Elige una tabla para cada línea o déjala fuera.",
+        "done": "Importado en el borrador",
+        "failed": "La importación ha fallado",
+        "what": {
+          "metric": "Métricas",
+          "table": "Tablas y claves",
+          "link": "Vínculos",
+          "object": "Objetos de negocio"
+        },
+        "note": {
+          "table_left_out": "La tabla se deja fuera: {{detail}}",
+          "column_missing": "Columnas que no están en esta tabla: {{detail}}",
+          "no_column": "Ninguna columna de este producto de datos dice cuál es.",
+          "other_dialect": "Escrito para otro sistema: {{detail}}",
+          "metric_missing": "Usa una métrica que no está en el archivo: {{detail}}",
+          "renamed": "Ahora el nombre es {{detail}}",
+          "calculated_fields": "Los campos calculados se escriben en las métricas que los usan: {{detail}}",
+          "term_unknown": "No hay ningún término aprobado en el glosario: {{detail}}",
+          "object_unknown": "El glosario no tiene ningún objeto de negocio aprobado {{detail}}. Impórtalo y apruébalo allí primero.",
+          "property_unknown": "El objeto de negocio no tiene esa propiedad: {{detail}}",
+          "several_tables": "Sus columnas están en varias tablas.",
+          "same_table": "Vincula una tabla consigo misma.",
+          "not_kept": "No se incorpora: {{detail}}",
+          "texts_stay": "La descripción de la tabla se queda como está en el puerto de salida."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo, o al subir archivos.",
     "unusedTables": "Todavía nada. Elige esta fuente en «Guardar resultados en» dentro de un flujo de trabajo.",
     "allowWorkflowsHint": "Quienes puedan consultar esta fuente podrán guardar resultados en todo aquello donde su inicio de sesión pueda escribir. Quienes gestionan fuentes siempre pueden hacerlo."
+  },
+  "fileImport": {
+    "choose": "Elegir archivo",
+    "chooseMany": "Elegir archivos",
+    "none": "Ningún archivo elegido",
+    "check": "Comprobar",
+    "importDraft": "Importar como borrador",
+    "existing": "Lo que ya existe",
+    "more": "No se muestran {{count}} más.",
+    "action": {
+      "new": "Nuevo",
+      "changed": "Cambiado",
+      "equal": "Igual",
+      "kept": "Se queda como está",
+      "rewrite": "Hay que reescribirlo",
+      "left_out": "No se incorpora"
+    },
+    "problems": {
+      "too_large": "Es demasiado para una importación: como máximo 5 MB, 2000 objetos de negocio y tipos de valor, o 200 métricas en un producto de datos.",
+      "not_yaml": "Este archivo no se puede leer. Tiene que ser YAML o JSON sencillo, sin partes que remitan a otras partes (& y *) y sin etiquetas (!).",
+      "not_ossie": "Esto no es un archivo de Ossie: no describe tablas ni objetos de negocio en la forma que Ossie pide.",
+      "old_version": "Este archivo está escrito para una versión anterior de Ossie. Classifyre lee 0.3.0.dev0. Cómo actualizar un archivo se describe en «Migrating earlier document shapes», en core-spec/spec.md de github.com/apache/ossie.",
+      "other_version": "Classifyre no conoce la versión de Ossie para la que está escrito este archivo. Lee 0.3.0.dev0.",
+      "invalid": "Este archivo no sigue las reglas de Ossie 0.3.0.dev0:",
+      "other_kind": "Este archivo describe tablas y métricas. Impórtalo en la pestaña Métricas de un producto de datos.",
+      "twice": "Dos de estos archivos son del mismo tipo. Impórtalos uno después de otro.",
+      "no_model": "Ninguno de estos archivos describe tablas y métricas. Los objetos de negocio se importan en el glosario."
+    }
   }
 }

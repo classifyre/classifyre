@@ -352,7 +352,7 @@ export class GlossaryController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.',
+      'Import CSV, SKOS JSON-LD or business objects from Apache Ossie. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.',
   })
   import(@Body() dto: GlossaryImportDto, @ActorRef() actor?: string) {
     if (!dto?.content) throw new BadRequestException('content is required');

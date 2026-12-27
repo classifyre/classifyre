@@ -639,9 +639,12 @@ export class CreateGlossaryRelationDto {
 }
 
 export class GlossaryImportDto {
-  @ApiProperty({ enum: ['csv', 'skos'] })
-  @IsIn(['csv', 'skos'])
-  format!: 'csv' | 'skos';
+  @ApiProperty({
+    enum: ['csv', 'skos', 'ossie'],
+    description: '`ossie`: business objects, always as drafts.',
+  })
+  @IsIn(['csv', 'skos', 'ossie'])
+  format!: 'csv' | 'skos' | 'ossie';
 
   @ApiProperty({ description: 'The file content (UTF-8 text).' })
   @IsString()

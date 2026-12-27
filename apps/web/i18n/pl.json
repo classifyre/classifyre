@@ -636,18 +636,22 @@
     },
     "import": {
       "title": "Import",
-      "description": "CSV lub SKOS. Zacznij od uruchomienia próbnego, aby zobaczyć, co się zmieni.",
+      "description": "Terminy z CSV lub SKOS albo obiekty biznesowe z Apache Ossie. Najpierw sprawdź: zobaczysz, co by się zmieniło, i nic nie zostanie zapisane.",
       "conflictSkip": "Pomiń istniejące klucze",
       "conflictMerge": "Scal etykiety",
       "conflictOverwrite": "Nadpisz",
       "asDraft": "Importuj jako wersje robocze",
       "placeholder": "Wklej zawartość pliku albo wybierz plik powyżej.",
-      "report": "Raport",
-      "counts": "Nowe: {{create}} · aktualizacje: {{update}} · pominięte: {{skip}} · konflikty: {{conflict}} · odrzucone: {{refused}}",
-      "dryRun": "Uruchomienie próbne",
       "run": "Importuj",
       "done": "Import zakończony",
-      "failed": "Import się nie powiódł"
+      "failed": "Import się nie powiódł",
+      "format": "Format",
+      "ossie": "Obiekty biznesowe (Ossie)",
+      "ossieHint": "Obiekty biznesowe, typy wartości i ich właściwości zawsze trafiają tu jako wersje robocze. Reguły z pliku są zachowywane i ponownie eksportowane, ale nigdy nie są wykonywane.",
+      "content": "Zawartość pliku",
+      "terms": "Terminy",
+      "relations": "Relacje",
+      "doneDraft": "Zaimportowano jako wersje robocze"
     },
     "term": {
       "notFound": "Nie znaleziono terminu",
@@ -714,7 +718,9 @@
         "readsAs": "Czyta się jako",
         "howMany": "Ile",
         "status": "Status"
-      }
+      },
+      "rules": "Reguły z pliku",
+      "rulesHint": "Pochodzą z zaimportowanego pliku. Classifyre je zachowuje i ponownie eksportuje, ale ich nie wykonuje."
     },
     "model": {
       "add": "Dodaj obiekt biznesowy",
@@ -8991,6 +8997,43 @@
         "month": "według miesiąca",
         "quarter": "według kwartału",
         "year": "według roku"
+      },
+      "import": {
+        "open": "Importuj",
+        "title": "Importuj wskaźniki",
+        "desc": "Wskaźniki, klucze, powiązania i to, co zawierają tabele, z plików Apache Ossie. Wszystko trafia do wersji roboczej: odbiorcy nie widzą niczego nowego, dopóki nie opublikujesz.",
+        "hint": "Wybierz plik ze wskaźnikami. Dodaj pliki z mapowaniem i obiektami biznesowymi, jeśli je masz.",
+        "keep": "Zachowaj i dodaj to, czego brakuje",
+        "replace": "Zastąp w wersji roboczej",
+        "tables": "Tabele w pliku",
+        "tablesDesc": "Każda tabela z pliku należy do portu wyjściowego tego produktu danych. Import nigdy nie dodaje tabeli ani źródła.",
+        "chooseTable": "Wybierz tabelę",
+        "leaveOut": "Pomiń",
+        "tableOpen": "Wybierz tabelę dla każdego wiersza albo go pomiń.",
+        "done": "Zaimportowano do wersji roboczej",
+        "failed": "Import nie powiódł się",
+        "what": {
+          "metric": "Wskaźniki",
+          "table": "Tabele i klucze",
+          "link": "Powiązania",
+          "object": "Obiekty biznesowe"
+        },
+        "note": {
+          "table_left_out": "Tabela jest pominięta: {{detail}}",
+          "column_missing": "Kolumny, których nie ma w tej tabeli: {{detail}}",
+          "no_column": "Żadna kolumna tego produktu danych nie mówi, który to jest.",
+          "other_dialect": "Napisane dla innego systemu: {{detail}}",
+          "metric_missing": "Używa wskaźnika, którego nie ma w pliku: {{detail}}",
+          "renamed": "Nazwa to teraz {{detail}}",
+          "calculated_fields": "Pola obliczane są wpisane do wskaźników, które ich używają: {{detail}}",
+          "term_unknown": "Brak zatwierdzonego terminu w glosariuszu: {{detail}}",
+          "object_unknown": "Glosariusz nie ma zatwierdzonego obiektu biznesowego {{detail}}. Najpierw zaimportuj go tam i zatwierdź.",
+          "property_unknown": "Obiekt biznesowy nie ma takiej właściwości: {{detail}}",
+          "several_tables": "Jego kolumny są w kilku tabelach.",
+          "same_table": "Łączy tabelę z nią samą.",
+          "not_kept": "Nie przejęto: {{detail}}",
+          "texts_stay": "Opis tabeli na porcie wyjściowym pozostaje bez zmian."
+        }
       }
     },
     "portCard": {
@@ -10201,5 +10244,33 @@
     "unusedFiles": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow albo tam, gdzie przesyłasz pliki.",
     "unusedTables": "Jeszcze nic. Wybierz to źródło w sekcji „Przechowuj wyniki w” w workflow.",
     "allowWorkflowsHint": "Osoby, które mogą wykonywać zapytania na tym źródle, mogą wtedy przechowywać wyniki wszędzie tam, gdzie konto używane do zalogowania się ma prawo zapisu. Osoby zarządzające źródłami mogą to robić zawsze."
+  },
+  "fileImport": {
+    "choose": "Wybierz plik",
+    "chooseMany": "Wybierz pliki",
+    "none": "Nie wybrano pliku",
+    "check": "Sprawdź",
+    "importDraft": "Importuj jako wersję roboczą",
+    "existing": "To, co już istnieje",
+    "more": "Nie pokazano jeszcze {{count}}.",
+    "action": {
+      "new": "Nowe",
+      "changed": "Zmienione",
+      "equal": "Bez różnic",
+      "kept": "Pozostaje bez zmian",
+      "rewrite": "Wymaga napisania od nowa",
+      "left_out": "Nie przejęto"
+    },
+    "problems": {
+      "too_large": "To za dużo na jeden import: najwyżej 5 MB, 2000 obiektów biznesowych i typów wartości albo 200 wskaźników w produkcie danych.",
+      "not_yaml": "Tego pliku nie da się odczytać. Musi to być zwykły YAML lub JSON, bez części odsyłających do innych części (& i *) i bez tagów (!).",
+      "not_ossie": "To nie jest plik Ossie: nie opisuje tabel ani obiektów biznesowych w formie, jakiej wymaga Ossie.",
+      "old_version": "Ten plik jest napisany dla starszej wersji Ossie. Classifyre czyta 0.3.0.dev0. Jak zaktualizować plik, opisano w części „Migrating earlier document shapes” w core-spec/spec.md na github.com/apache/ossie.",
+      "other_version": "Classifyre nie zna wersji Ossie, dla której napisano ten plik. Czyta 0.3.0.dev0.",
+      "invalid": "Ten plik nie spełnia reguł Ossie 0.3.0.dev0:",
+      "other_kind": "Ten plik opisuje tabele i wskaźniki. Zaimportuj go na karcie Wskaźniki produktu danych.",
+      "twice": "Dwa z tych plików są tego samego rodzaju. Zaimportuj je jeden po drugim.",
+      "no_model": "Żaden z tych plików nie opisuje tabel i wskaźników. Obiekty biznesowe importuje się w glosariuszu."
+    }
   }
 }

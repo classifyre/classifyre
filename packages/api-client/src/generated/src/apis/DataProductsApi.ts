@@ -47,6 +47,8 @@ import type {
   OdpsExportDto,
   OssieExportDto,
   OssieFormat,
+  OssieImportDto,
+  OssieImportReportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   ProductMetricsDto,
@@ -131,6 +133,10 @@ import {
     OssieExportDtoToJSON,
     OssieFormatFromJSON,
     OssieFormatToJSON,
+    OssieImportDtoFromJSON,
+    OssieImportDtoToJSON,
+    OssieImportReportDtoFromJSON,
+    OssieImportReportDtoToJSON,
     OutputPortPreviewDtoFromJSON,
     OutputPortPreviewDtoToJSON,
     PreviewOutputPortDtoFromJSON,
@@ -368,6 +374,11 @@ export interface ProductSemanticsControllerDiscardDraftRequest {
 
 export interface ProductSemanticsControllerDraftRequest {
     id: string;
+}
+
+export interface ProductSemanticsControllerImportOssieRequest {
+    id: string;
+    ossieImportDto: OssieImportDto;
 }
 
 export interface ProductSemanticsControllerMetricsRequest {
@@ -2290,6 +2301,53 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async productSemanticsControllerDraft(requestParameters: ProductSemanticsControllerDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
         const response = await this.productSemanticsControllerDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Read metrics, keys and links from Apache Ossie files: a report, and with `apply` the draft. Nothing is published, and no table or source is added.
+     */
+    async productSemanticsControllerImportOssieRaw(requestParameters: ProductSemanticsControllerImportOssieRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OssieImportReportDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerImportOssie().'
+            );
+        }
+
+        if (requestParameters['ossieImportDto'] == null) {
+            throw new runtime.RequiredError(
+                'ossieImportDto',
+                'Required parameter "ossieImportDto" was null or undefined when calling productSemanticsControllerImportOssie().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/semantics/import`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: OssieImportDtoToJSON(requestParameters['ossieImportDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => OssieImportReportDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Read metrics, keys and links from Apache Ossie files: a report, and with `apply` the draft. Nothing is published, and no table or source is added.
+     */
+    async productSemanticsControllerImportOssie(requestParameters: ProductSemanticsControllerImportOssieRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OssieImportReportDto> {
+        const response = await this.productSemanticsControllerImportOssieRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -132,11 +132,11 @@ export interface GlossaryPropertyDto {
      */
     from: ModelTermRefDto | null;
     /**
-     * Parts of an imported file that are kept but never used.
-     * @type {{ [key: string]: any; }}
+     * Rules an imported file gives, as they are written there. They are kept and exported again, never run.
+     * @type {Array<string>}
      * @memberof GlossaryPropertyDto
      */
-    extras: { [key: string]: any; } | null;
+    rules: Array<string>;
 }
 
 
@@ -183,7 +183,7 @@ export function instanceOfGlossaryPropertyDto(value: object): value is GlossaryP
     if (!('origin' in value) || value['origin'] === undefined) return false;
     if (!('createdBy' in value) || value['createdBy'] === undefined) return false;
     if (!('from' in value) || value['from'] === undefined) return false;
-    if (!('extras' in value) || value['extras'] === undefined) return false;
+    if (!('rules' in value) || value['rules'] === undefined) return false;
     return true;
 }
 
@@ -212,7 +212,7 @@ export function GlossaryPropertyDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'origin': json['origin'],
         'createdBy': json['createdBy'],
         'from': ModelTermRefDtoFromJSON(json['from']),
-        'extras': json['extras'],
+        'rules': json['rules'],
     };
 }
 
@@ -242,7 +242,7 @@ export function GlossaryPropertyDtoToJSONTyped(value?: GlossaryPropertyDto | nul
         'origin': value['origin'],
         'createdBy': value['createdBy'],
         'from': ModelTermRefDtoToJSON(value['from']),
-        'extras': value['extras'],
+        'rules': value['rules'],
     };
 }
 

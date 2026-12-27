@@ -173,6 +173,52 @@ async function mockApi(
       }
       return route.fulfill(json(current ?? {}));
     }
+    if (path === "/semantics/import") {
+      const { apply, tables, files } = route.request().postDataJSON() as {
+        apply: boolean;
+        tables: Record<string, string>;
+        files: { name: string }[];
+      };
+      if (files[0]!.name.startsWith("glossary")) {
+        return route.fulfill(
+          json({ message: "none", code: "no_model", details: [] }, 400),
+        );
+      }
+      const portId = tables.fct_orders ?? null;
+      if (apply) current = { ...current, draftVersion: 2, hasDraft: true };
+      return route.fulfill(
+        json({
+          applied: apply,
+          tables: [
+            {
+              name: "fct_orders",
+              source: "wh.public.fct_orders",
+              portId,
+              matchedBy: portId ? "chosen" : null,
+            },
+          ],
+          items: portId
+            ? [
+                {
+                  what: "metric",
+                  name: "Net revenue",
+                  table: "Orders",
+                  action: "new",
+                  notes: [],
+                },
+                {
+                  what: "metric",
+                  name: "Median",
+                  table: "Orders",
+                  action: "rewrite",
+                  notes: [{ code: "other_dialect", detail: "SNOWFLAKE" }],
+                },
+              ]
+            : [],
+          draft: current,
+        }),
+      );
+    }
     if (path === "/semantics/suggestions") {
       return route.fulfill(json(suggestions ?? {}));
     }
@@ -692,4 +738,59 @@ test("a product without metrics has the one standard file", async ({
   await expect(dialog.getByTestId("file-preview")).toBeVisible();
   await expect(dialog.getByTestId("dp-files-left-out")).toBeVisible();
   await expect(dialog.getByRole("tab")).toHaveCount(0);
+});
+
+test("metrics come from a file into the draft, once every table is known", async ({
+  mount,
+  page,
+}) => {
+  const { calls } = await mockApi(page, {
+    metrics: { ...PUBLISHED, mayEdit: true, metrics: [] },
+    draft: EMPTY,
+    over: { metricCount: 0 },
+  });
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { search: "tab=metrics" },
+  });
+  await page.getByTestId("metrics-import-first").click();
+  const dialog = page.getByTestId("metrics-import");
+  const file = (name: string) => ({
+    name,
+    mimeType: "application/yaml",
+    buffer: Buffer.from("version: 0.3.0.dev0\n"),
+  });
+  await dialog
+    .getByTestId("metrics-import-file")
+    .setInputFiles(file("glossary.yaml"));
+  await expect(dialog.getByTestId("file-import-problem")).toContainText(
+    "imported in the glossary",
+  );
+
+  // Choosing files checks them at once and writes nothing.
+  await dialog
+    .getByTestId("metrics-import-file")
+    .setInputFiles([file("orders.yaml"), file("mapping.yaml")]);
+  await expect(dialog).toContainText("orders.yaml, mapping.yaml");
+  await expect(dialog.getByRole("status")).toContainText("Choose a table");
+  await expect(dialog.getByTestId("metrics-import-run")).toBeDisabled();
+  await dialog.getByTestId("import-table-fct_orders").click();
+  await page.getByRole("option", { name: "Orders" }).click();
+  await expect(dialog.getByTestId("import-row-rewrite")).toContainText(
+    "Written for another system: SNOWFLAKE",
+  );
+  await dialog.getByTestId("metrics-import-run").click();
+  await expect(dialog).toHaveCount(0);
+  expect(calls.at(-1)).toMatchObject({
+    path: "/semantics/import",
+    body: {
+      draftVersion: 1,
+      apply: true,
+      existing: "keep",
+      tables: { fct_orders: "t-orders" },
+      files: [{ name: "orders.yaml" }, { name: "mapping.yaml" }],
+    },
+  });
+  expect(
+    calls.slice(0, -1).every(({ body }) => !(body as { apply: boolean }).apply),
+  ).toBe(true);
 });

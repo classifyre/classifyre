@@ -1,3 +1,4 @@
+import type { GlossaryBaseType, GlossaryModelKind } from '@prisma/client';
 import { trimEndOf } from '../utils/trim-ends';
 
 /**
@@ -50,6 +51,10 @@ export interface ImportTerm {
   steward?: string;
   notes?: string;
   sourceIri?: string;
+  /** Business objects and value types, from Ossie files only. */
+  modelKind?: GlossaryModelKind;
+  valueBase?: GlossaryBaseType | null;
+  modelExtras?: Record<string, unknown> | null;
 }
 
 export interface ImportScheme {
