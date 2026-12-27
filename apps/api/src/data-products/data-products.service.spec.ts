@@ -3,6 +3,7 @@ import type { Principal } from '../identity/identity.service';
 import type { ClsPerson } from '../identity/iam-access-policy';
 import { validateOdps } from '../standards/bitol';
 import { countInputs, DataProductsService } from './data-products.service';
+import { parseSemantics } from './product-semantics';
 import { WorkflowPortsService } from './workflow-ports.service';
 
 const DOMAIN = { id: 'dom-sales', key: 'sales', term: 'Sales' };
@@ -1440,6 +1441,115 @@ describe('DataProductsService', () => {
       expect(h.tx.dataProduct.update).toHaveBeenCalledWith({
         where: { id: 'dp-1' },
         data: expect.objectContaining({ currentVersion: '1.2.0' }),
+      });
+    });
+
+    describe('and metrics', () => {
+      const metric = {
+        id: 'm-1',
+        name: 'orders',
+        label: 'Orders',
+        description: 'All of them.',
+        table: 'port-1',
+        calculation: {
+          kind: 'simple',
+          aggregation: 'count_distinct',
+          column: 'id',
+          where: [],
+        },
+        uses: [{ port: 'port-1', column: 'id', as: 'distinct' }],
+      };
+      const semantics = parseSemantics({
+        tables: { 'port-1': { key: ['id'] } },
+        metrics: [metric],
+      });
+      const changed = parseSemantics({
+        tables: { 'port-1': { key: ['id'] } },
+        metrics: [{ ...metric, unit: 'orders' }],
+      });
+      const withMetrics = () => {
+        const h = createHarness({
+          versions: [version('v-1', '1.0.0', OLDER), main],
+        });
+        open(h, productRow(livePort(), { ...liveRow, semantics }));
+        jest
+          .spyOn(h.service, 'exportOdps')
+          .mockResolvedValue({ manifest: {} } as never);
+        return h;
+      };
+      const column = (h: ReturnType<typeof createHarness>, name: string) =>
+        jest
+          .spyOn(h.service as never, 'preparePort' as never)
+          .mockResolvedValue({
+            sqlDefinition: `SELECT ${name} FROM erp.public.orders`,
+            columns: [{ name, type: 'INTEGER', upstreams: [], traced: true }],
+            lineage: [],
+            inputIds: ['asset-orders'],
+            inputKinds: new Map(),
+            inputNames: [],
+            sqlOf: new Map(),
+            waitingFor: [],
+            usage: new Map(),
+          } as never);
+
+      it('go along with a version of the ports', async () => {
+        const h = withMetrics();
+        await h.service.publishVersion(principal, 'dp-1', {});
+        expect(h.tx.dataProductVersion.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ semanticsSnapshot: semantics }),
+        });
+        expect(h.tx.dataProduct.update).toHaveBeenCalledWith({
+          where: { id: 'dp-1' },
+          data: expect.objectContaining({ semantics }),
+        });
+      });
+
+      it('are not left broken: refused by name, or removed when asked', async () => {
+        const h = withMetrics();
+        column(h, 'number');
+        await expect(
+          h.service.publishVersion(principal, 'dp-1', {}),
+        ).rejects.toMatchObject({
+          response: {
+            code: 'METRICS_WOULD_BREAK',
+            metrics: [{ id: 'm-1', name: 'orders', label: 'Orders' }],
+          },
+        });
+        expect(h.tx.dataProductVersion.create).not.toHaveBeenCalled();
+        await h.service.publishVersion(principal, 'dp-1', {
+          metrics: 'drop_broken',
+        });
+        expect(h.tx.dataProductVersion.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({
+            version: '2.0.0',
+            semanticsSnapshot: expect.objectContaining({ metrics: [] }),
+          }),
+        });
+      });
+
+      it('that count something else are served beside the main version', async () => {
+        const h = withMetrics();
+        const row = productRow(livePort(), { ...liveRow, semantics });
+        const released = await h.service.releaseSemantics(
+          row as never,
+          person,
+          { semantics: changed, bump: 'patch' },
+        );
+        expect(released).toBe('2.0.0');
+        const update = h.tx.dataProduct.update.mock.calls.at(-1) as unknown as [
+          { data: Record<string, unknown> },
+        ];
+        expect(update[0].data).not.toHaveProperty('semantics');
+        expect(update[0].data).not.toHaveProperty('currentVersion');
+        expect(h.tx.dataProductVersion.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ semanticsSnapshot: changed }),
+        });
+        expect(h.recordedEvents).toContainEqual(
+          expect.objectContaining({
+            type: 'data_product.metrics_published',
+            data: expect.objectContaining({ main: false, version: '2.0.0' }),
+          }),
+        );
       });
     });
 

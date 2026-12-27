@@ -142,8 +142,14 @@ describe('DataProductsController', () => {
       displayName: 'Orders v2',
     });
 
-    await controller.removeOutputPort('dp-1', 'port-1');
-    expect(service.removeOutputPort).toHaveBeenCalledWith('dp-1', 'port-1');
+    await controller.removeOutputPort('dp-1', 'port-1', {
+      metrics: 'drop_broken',
+    });
+    expect(service.removeOutputPort).toHaveBeenCalledWith(
+      'dp-1',
+      'port-1',
+      'drop_broken',
+    );
 
     await controller.publishVersion('dp-1', { bump: 'minor' });
     expect(service.publishVersion).toHaveBeenCalledWith(principal, 'dp-1', {

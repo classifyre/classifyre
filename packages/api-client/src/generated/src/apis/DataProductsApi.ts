@@ -40,15 +40,23 @@ import type {
   ImportOdpsDto,
   ImportOdpsResultDto,
   MakeMainVersionDto,
+  MetricQueryDto,
   NextVersionDto,
   OdpsExportDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
+  ProductMetricsDto,
   PublishDataProductVersionDto,
   PublishOutputPortResultDto,
+  PublishSemanticsDto,
+  QueryRunDto,
   RequestInputConsentDto,
   SaveOutputPortDraftDto,
+  SaveSemanticsDraftDto,
   SavedOutputPortDraftDto,
+  SemanticsDraftDto,
+  SemanticsDraftVersionDto,
+  SemanticsSuggestionsDto,
   SuggestDataProductInputsDto,
   TransitionDataProductLifecycleDto,
   UpdateDataProductDto,
@@ -105,6 +113,8 @@ import {
     ImportOdpsResultDtoToJSON,
     MakeMainVersionDtoFromJSON,
     MakeMainVersionDtoToJSON,
+    MetricQueryDtoFromJSON,
+    MetricQueryDtoToJSON,
     NextVersionDtoFromJSON,
     NextVersionDtoToJSON,
     OdpsExportDtoFromJSON,
@@ -113,16 +123,30 @@ import {
     OutputPortPreviewDtoToJSON,
     PreviewOutputPortDtoFromJSON,
     PreviewOutputPortDtoToJSON,
+    ProductMetricsDtoFromJSON,
+    ProductMetricsDtoToJSON,
     PublishDataProductVersionDtoFromJSON,
     PublishDataProductVersionDtoToJSON,
     PublishOutputPortResultDtoFromJSON,
     PublishOutputPortResultDtoToJSON,
+    PublishSemanticsDtoFromJSON,
+    PublishSemanticsDtoToJSON,
+    QueryRunDtoFromJSON,
+    QueryRunDtoToJSON,
     RequestInputConsentDtoFromJSON,
     RequestInputConsentDtoToJSON,
     SaveOutputPortDraftDtoFromJSON,
     SaveOutputPortDraftDtoToJSON,
+    SaveSemanticsDraftDtoFromJSON,
+    SaveSemanticsDraftDtoToJSON,
     SavedOutputPortDraftDtoFromJSON,
     SavedOutputPortDraftDtoToJSON,
+    SemanticsDraftDtoFromJSON,
+    SemanticsDraftDtoToJSON,
+    SemanticsDraftVersionDtoFromJSON,
+    SemanticsDraftVersionDtoToJSON,
+    SemanticsSuggestionsDtoFromJSON,
+    SemanticsSuggestionsDtoToJSON,
     SuggestDataProductInputsDtoFromJSON,
     SuggestDataProductInputsDtoToJSON,
     TransitionDataProductLifecycleDtoFromJSON,
@@ -252,6 +276,7 @@ export interface DataProductsControllerRemoveGrantRequest {
 export interface DataProductsControllerRemoveOutputPortRequest {
     id: string;
     portId: string;
+    metrics?: DataProductsControllerRemoveOutputPortMetricsEnum;
 }
 
 export interface DataProductsControllerRequestAccessRequest {
@@ -308,6 +333,44 @@ export interface DataProductsControllerUpdateOutputPortRequest {
 export interface DataProductsControllerUsesRequest {
     scopeType: DataProductsControllerUsesScopeTypeEnum;
     scopeId: string;
+}
+
+export interface ProductSemanticsControllerCheckRequest {
+    id: string;
+    semanticsDraftVersionDto: SemanticsDraftVersionDto;
+}
+
+export interface ProductSemanticsControllerDiscardDraftRequest {
+    id: string;
+    draftVersion: number;
+}
+
+export interface ProductSemanticsControllerDraftRequest {
+    id: string;
+}
+
+export interface ProductSemanticsControllerMetricsRequest {
+    id: string;
+    version?: string;
+}
+
+export interface ProductSemanticsControllerPublishRequest {
+    id: string;
+    publishSemanticsDto: PublishSemanticsDto;
+}
+
+export interface ProductSemanticsControllerQueryRequest {
+    id: string;
+    metricQueryDto: MetricQueryDto;
+}
+
+export interface ProductSemanticsControllerSaveDraftRequest {
+    id: string;
+    saveSemanticsDraftDto: SaveSemanticsDraftDto;
+}
+
+export interface ProductSemanticsControllerSuggestionsRequest {
+    id: string;
 }
 
 /**
@@ -1439,6 +1502,10 @@ export class DataProductsApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['metrics'] != null) {
+            queryParameters['metrics'] = requestParameters['metrics'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
 
@@ -1987,6 +2054,357 @@ export class DataProductsApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Check the draft with your rights: keys, links and one value per metric. Read the draft until `check.status` is no longer `running`
+     */
+    async productSemanticsControllerCheckRaw(requestParameters: ProductSemanticsControllerCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerCheck().'
+            );
+        }
+
+        if (requestParameters['semanticsDraftVersionDto'] == null) {
+            throw new runtime.RequiredError(
+                'semanticsDraftVersionDto',
+                'Required parameter "semanticsDraftVersionDto" was null or undefined when calling productSemanticsControllerCheck().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/semantics/check`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SemanticsDraftVersionDtoToJSON(requestParameters['semanticsDraftVersionDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Check the draft with your rights: keys, links and one value per metric. Read the draft until `check.status` is no longer `running`
+     */
+    async productSemanticsControllerCheck(requestParameters: ProductSemanticsControllerCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerCheckRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Discard the draft of the metrics
+     */
+    async productSemanticsControllerDiscardDraftRaw(requestParameters: ProductSemanticsControllerDiscardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerDiscardDraft().'
+            );
+        }
+
+        if (requestParameters['draftVersion'] == null) {
+            throw new runtime.RequiredError(
+                'draftVersion',
+                'Required parameter "draftVersion" was null or undefined when calling productSemanticsControllerDiscardDraft().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['draftVersion'] != null) {
+            queryParameters['draftVersion'] = requestParameters['draftVersion'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/semantics/draft`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Discard the draft of the metrics
+     */
+    async productSemanticsControllerDiscardDraft(requestParameters: ProductSemanticsControllerDiscardDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerDiscardDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The draft of the metrics, and its last check
+     */
+    async productSemanticsControllerDraftRaw(requestParameters: ProductSemanticsControllerDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerDraft().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/semantics/draft`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * The draft of the metrics, and its last check
+     */
+    async productSemanticsControllerDraft(requestParameters: ProductSemanticsControllerDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The published metrics, what they can be split by, and which you can use
+     */
+    async productSemanticsControllerMetricsRaw(requestParameters: ProductSemanticsControllerMetricsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductMetricsDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerMetrics().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['version'] != null) {
+            queryParameters['version'] = requestParameters['version'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/metrics`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProductMetricsDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * The published metrics, what they can be split by, and which you can use
+     */
+    async productSemanticsControllerMetrics(requestParameters: ProductSemanticsControllerMetricsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductMetricsDto> {
+        const response = await this.productSemanticsControllerMetricsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Publish the checked draft as a version
+     */
+    async productSemanticsControllerPublishRaw(requestParameters: ProductSemanticsControllerPublishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerPublish().'
+            );
+        }
+
+        if (requestParameters['publishSemanticsDto'] == null) {
+            throw new runtime.RequiredError(
+                'publishSemanticsDto',
+                'Required parameter "publishSemanticsDto" was null or undefined when calling productSemanticsControllerPublish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/semantics/publish`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PublishSemanticsDtoToJSON(requestParameters['publishSemanticsDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Publish the checked draft as a version
+     */
+    async productSemanticsControllerPublish(requestParameters: ProductSemanticsControllerPublishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerPublishRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Ask for metrics. Answers with a query run: poll it, then fetch its result
+     */
+    async productSemanticsControllerQueryRaw(requestParameters: ProductSemanticsControllerQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<QueryRunDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerQuery().'
+            );
+        }
+
+        if (requestParameters['metricQueryDto'] == null) {
+            throw new runtime.RequiredError(
+                'metricQueryDto',
+                'Required parameter "metricQueryDto" was null or undefined when calling productSemanticsControllerQuery().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/metrics/query`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: MetricQueryDtoToJSON(requestParameters['metricQueryDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => QueryRunDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Ask for metrics. Answers with a query run: poll it, then fetch its result
+     */
+    async productSemanticsControllerQuery(requestParameters: ProductSemanticsControllerQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QueryRunDto> {
+        const response = await this.productSemanticsControllerQueryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Save the draft of the metrics; readers keep what they have
+     */
+    async productSemanticsControllerSaveDraftRaw(requestParameters: ProductSemanticsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerSaveDraft().'
+            );
+        }
+
+        if (requestParameters['saveSemanticsDraftDto'] == null) {
+            throw new runtime.RequiredError(
+                'saveSemanticsDraftDto',
+                'Required parameter "saveSemanticsDraftDto" was null or undefined when calling productSemanticsControllerSaveDraft().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/semantics/draft`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: SaveSemanticsDraftDtoToJSON(requestParameters['saveSemanticsDraftDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Save the draft of the metrics; readers keep what they have
+     */
+    async productSemanticsControllerSaveDraft(requestParameters: ProductSemanticsControllerSaveDraftRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerSaveDraftRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Keys, links and first metrics the catalog suggests
+     */
+    async productSemanticsControllerSuggestionsRaw(requestParameters: ProductSemanticsControllerSuggestionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsSuggestionsDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerSuggestions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/semantics/suggestions`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsSuggestionsDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Keys, links and first metrics the catalog suggests
+     */
+    async productSemanticsControllerSuggestions(requestParameters: ProductSemanticsControllerSuggestionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsSuggestionsDto> {
+        const response = await this.productSemanticsControllerSuggestionsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -1997,6 +2415,13 @@ export const DataProductsControllerInputConsentsScopeTypeEnum = {
     Source: 'source'
 } as const;
 export type DataProductsControllerInputConsentsScopeTypeEnum = typeof DataProductsControllerInputConsentsScopeTypeEnum[keyof typeof DataProductsControllerInputConsentsScopeTypeEnum];
+/**
+ * @export
+ */
+export const DataProductsControllerRemoveOutputPortMetricsEnum = {
+    DropBroken: 'drop_broken'
+} as const;
+export type DataProductsControllerRemoveOutputPortMetricsEnum = typeof DataProductsControllerRemoveOutputPortMetricsEnum[keyof typeof DataProductsControllerRemoveOutputPortMetricsEnum];
 /**
  * @export
  */

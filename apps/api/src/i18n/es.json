@@ -67,6 +67,7 @@
       "data_product.consent_requested": "Aprobación solicitada para usar una tabla",
       "data_product.consent_decided": "Decisión sobre el uso de una tabla en un producto de datos",
       "data_product.version_published": "Versión de un producto de datos publicada",
+      "data_product.metrics_published": "Métricas de un producto de datos publicadas",
       "data_product.certified": "Producto de datos certificado",
       "data_product.retired": "Producto de datos retirado",
       "data_product.output_port_added": "Puerto de salida de un producto de datos añadido",

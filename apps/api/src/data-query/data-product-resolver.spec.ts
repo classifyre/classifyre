@@ -2,6 +2,7 @@ import type { DataPrincipal } from './data-principal';
 import {
   DataProductResolver,
   collectLeafSources,
+  arrivingMasks,
   premaskedColumns,
   withoutRepeatedMasks,
 } from './data-product-resolver';
@@ -603,6 +604,63 @@ describe('columns that arrive masked already', () => {
       { column: 'email', mask: 'hash' },
       { column: 'phone', mask: 'partial' },
     ]);
+  });
+
+  it('says which columns arrive masked, whatever their reader sees', () => {
+    const arrives = arrivingMasks({
+      inputs,
+      described: [
+        column('email', 'email'),
+        column('phone', 'phone'),
+        column('either', 'email', 'phone'),
+        column('phone_or_clear', 'phone', 'country'),
+        { ...column('people', 'email'), transform: 'AGGREGATED' },
+        column('made_up'),
+      ],
+    });
+    expect(arrives.map(({ column: name, mask }) => [name, mask])).toEqual([
+      ['email', 'hash'],
+      ['phone', 'partial'],
+      ['either', 'partial'],
+    ]);
+  });
+
+  it('passes a mask on through a product over a product', () => {
+    const through = (masks: unknown[]) =>
+      arrivingMasks({
+        described: [column('mail', 'email')],
+        inputs: [
+          {
+            table: { assetId: 'a', masks },
+            nested: {
+              described: [
+                {
+                  name: 'email',
+                  traced: true,
+                  upstreams: [{ assetId: 'b', column: 'email' }],
+                },
+              ],
+              inputs: [
+                {
+                  table: {
+                    assetId: 'b',
+                    masks: [
+                      { column: 'email', action: 'mask', mask: 'redact' },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      } as never);
+    expect(through([])).toEqual([
+      { column: 'mail', action: 'mask', mask: 'redact' },
+    ]);
+    // Hashing `***` afterwards does not bring the values back.
+    expect(
+      through([{ column: 'email', action: 'mask', mask: 'hash' }]),
+    ).toEqual([{ column: 'mail', action: 'mask', mask: 'redact' }]);
   });
 
   it('drops only the same mask: a stricter one for the reader stays', () => {

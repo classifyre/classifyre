@@ -67,14 +67,19 @@ class Compiled:
     sql: str
     columns: list[Output]
     notes: list[dict[str, Any]] = field(default_factory=list)
+    #: For the owner's check: what each metric is made of.
+    explained: list[dict[str, Any]] | None = None
 
     def to_payload(self) -> dict[str, Any]:
         """What the answer says besides its rows."""
-        return {
+        payload: dict[str, Any] = {
             "sql": self.sql,
             "columns": [c.to_payload() for c in self.columns],
             "notes": self.notes,
         }
+        if self.explained is not None:
+            payload["explained"] = self.explained
+        return payload
 
 
 def compile_question(data: dict[str, Any], tables: list[dict[str, Any]]) -> Compiled:
@@ -163,7 +168,27 @@ class _Compiler:
             raise self._unsupported(exc.code, str(exc)) from None
         except (ValueError, KeyError, RecursionError, sqlglot.errors.SqlglotError) as exc:
             raise self._unsupported("", str(exc)) from None
-        return Compiled(self._ordered(sql, outputs), outputs, self._notes())
+        return Compiled(
+            self._ordered(sql, outputs),
+            outputs,
+            self._notes(),
+            [self._explain(m) for m in self.metrics] if self.model.explain else None,
+        )
+
+    def _explain(self, metric: Metric) -> dict[str, Any]:
+        """The SQL of a metric and every column a reader needs for it, with
+        the keys of the tables it starts from: the API tells from this who can
+        use the metric, without asking the worker."""
+        uses = [
+            {"table": use.table, "column": use.column, "as": use.role}
+            for use in self.model.uses(metric)
+        ]
+        uses += [
+            {"table": home.name, "column": column, "as": "key"}
+            for home in self.model.homes(metric)
+            for column in home.key
+        ]
+        return {"metric": metric.reference, "sql": metric.sql, "uses": uses}
 
     def _unsupported(self, code: str, problem: str) -> MetricError:
         details: dict[str, Any] = {"ossie": code} if code else {}

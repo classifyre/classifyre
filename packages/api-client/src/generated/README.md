@@ -236,6 +236,14 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerUpdate**](docs/DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle
 *DataProductsApi* | [**dataProductsControllerUpdateOutputPort**](docs/DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata
 *DataProductsApi* | [**dataProductsControllerUses**](docs/DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls)
+*DataProductsApi* | [**productSemanticsControllerCheck**](docs/DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60;
+*DataProductsApi* | [**productSemanticsControllerDiscardDraft**](docs/DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics
+*DataProductsApi* | [**productSemanticsControllerDraft**](docs/DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check
+*DataProductsApi* | [**productSemanticsControllerMetrics**](docs/DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use
+*DataProductsApi* | [**productSemanticsControllerPublish**](docs/DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version
+*DataProductsApi* | [**productSemanticsControllerQuery**](docs/DataProductsApi.md#productsemanticscontrollerquery) | **POST** /data-products/{id}/metrics/query | Ask for metrics. Answers with a query run: poll it, then fetch its result
+*DataProductsApi* | [**productSemanticsControllerSaveDraft**](docs/DataProductsApi.md#productsemanticscontrollersavedraft) | **PUT** /data-products/{id}/semantics/draft | Save the draft of the metrics; readers keep what they have
+*DataProductsApi* | [**productSemanticsControllerSuggestions**](docs/DataProductsApi.md#productsemanticscontrollersuggestions) | **GET** /data-products/{id}/semantics/suggestions | Keys, links and first metrics the catalog suggests
 *DataQueryApi* | [**dataQueryControllerCancel**](docs/DataQueryApi.md#dataquerycontrollercancel) | **POST** /query-runs/{id}/cancel | Stop one of your queries
 *DataQueryApi* | [**dataQueryControllerCreate**](docs/DataQueryApi.md#dataquerycontrollercreate) | **POST** /query-runs | Run one SELECT; poll the run for its status
 *DataQueryApi* | [**dataQueryControllerCreateSaved**](docs/DataQueryApi.md#dataquerycontrollercreatesaved) | **POST** /saved-queries | Save SQL under a name
@@ -703,6 +711,8 @@ All URIs are relative to *http://localhost*
 - [BoardTraceSide](docs/BoardTraceSide.md)
 - [BoilerplateClusterDto](docs/BoilerplateClusterDto.md)
 - [BreakingSchemaChangeDto](docs/BreakingSchemaChangeDto.md)
+- [BrokenLinkDto](docs/BrokenLinkDto.md)
+- [BrokenMetricDto](docs/BrokenMetricDto.md)
 - [BulkDeleteRunnersDto](docs/BulkDeleteRunnersDto.md)
 - [BulkDeleteRunnersResponseDto](docs/BulkDeleteRunnersResponseDto.md)
 - [BulkIngestAssetsDto](docs/BulkIngestAssetsDto.md)
@@ -766,6 +776,10 @@ All URIs are relative to *http://localhost*
 - [CaseworkSummaryDto](docs/CaseworkSummaryDto.md)
 - [CertificationGateCheckDto](docs/CertificationGateCheckDto.md)
 - [CertificationGateDto](docs/CertificationGateDto.md)
+- [CheckedLinkDto](docs/CheckedLinkDto.md)
+- [CheckedMetricDto](docs/CheckedMetricDto.md)
+- [CheckedMetricDtoValue](docs/CheckedMetricDtoValue.md)
+- [CheckedTableDto](docs/CheckedTableDto.md)
 - [ClaimDataProductDto](docs/ClaimDataProductDto.md)
 - [ClearCaseEscalationsDto](docs/ClearCaseEscalationsDto.md)
 - [ClearCaseEscalationsResponseDto](docs/ClearCaseEscalationsResponseDto.md)
@@ -1039,6 +1053,21 @@ All URIs are relative to *http://localhost*
 - [MeActorDto](docs/MeActorDto.md)
 - [MeResponseDto](docs/MeResponseDto.md)
 - [MeaningTermRefDto](docs/MeaningTermRefDto.md)
+- [MetricBetterWhen](docs/MetricBetterWhen.md)
+- [MetricFilterDto](docs/MetricFilterDto.md)
+- [MetricFilterOp](docs/MetricFilterOp.md)
+- [MetricFormat](docs/MetricFormat.md)
+- [MetricGrain](docs/MetricGrain.md)
+- [MetricGroupDto](docs/MetricGroupDto.md)
+- [MetricLinkCardinality](docs/MetricLinkCardinality.md)
+- [MetricLinkDto](docs/MetricLinkDto.md)
+- [MetricOrderDto](docs/MetricOrderDto.md)
+- [MetricQueryDto](docs/MetricQueryDto.md)
+- [MetricReadinessDto](docs/MetricReadinessDto.md)
+- [MetricReadinessState](docs/MetricReadinessState.md)
+- [MetricRunDto](docs/MetricRunDto.md)
+- [MetricTableColumnDto](docs/MetricTableColumnDto.md)
+- [MetricTableDto](docs/MetricTableDto.md)
 - [MoveAssetColumnDto](docs/MoveAssetColumnDto.md)
 - [NextVersionDto](docs/NextVersionDto.md)
 - [NextVersionPortDto](docs/NextVersionPortDto.md)
@@ -1074,9 +1103,12 @@ All URIs are relative to *http://localhost*
 - [PreviewInquiryDto](docs/PreviewInquiryDto.md)
 - [PreviewOutputPortDto](docs/PreviewOutputPortDto.md)
 - [PreviewResponseDto](docs/PreviewResponseDto.md)
+- [ProductMetricDto](docs/ProductMetricDto.md)
+- [ProductMetricsDto](docs/ProductMetricsDto.md)
 - [ProposeCaseLeadDto](docs/ProposeCaseLeadDto.md)
 - [PublishDataProductVersionDto](docs/PublishDataProductVersionDto.md)
 - [PublishOutputPortResultDto](docs/PublishOutputPortResultDto.md)
+- [PublishSemanticsDto](docs/PublishSemanticsDto.md)
 - [PullFromInquiryDto](docs/PullFromInquiryDto.md)
 - [PullFromInquiryResponseDto](docs/PullFromInquiryResponseDto.md)
 - [PurgeQueuedJobsResponseDto](docs/PurgeQueuedJobsResponseDto.md)
@@ -1178,6 +1210,7 @@ All URIs are relative to *http://localhost*
 - [SaveQualityRuleDto](docs/SaveQualityRuleDto.md)
 - [SaveQualityRuleDtoThreshold](docs/SaveQualityRuleDtoThreshold.md)
 - [SaveSavedQueryDto](docs/SaveSavedQueryDto.md)
+- [SaveSemanticsDraftDto](docs/SaveSemanticsDraftDto.md)
 - [SaveTrainingExamplesDto](docs/SaveTrainingExamplesDto.md)
 - [SavedOutputPortDraftDto](docs/SavedOutputPortDraftDto.md)
 - [SavedQueryDto](docs/SavedQueryDto.md)
@@ -1229,7 +1262,17 @@ All URIs are relative to *http://localhost*
 - [SearchSourcesRequestDto](docs/SearchSourcesRequestDto.md)
 - [SearchSourcesResponseDto](docs/SearchSourcesResponseDto.md)
 - [SearchSourcesTotalsDto](docs/SearchSourcesTotalsDto.md)
+- [SemanticChangeDto](docs/SemanticChangeDto.md)
+- [SemanticColumnDto](docs/SemanticColumnDto.md)
 - [SemanticFindingsSearchDto](docs/SemanticFindingsSearchDto.md)
+- [SemanticPortDto](docs/SemanticPortDto.md)
+- [SemanticProblemCode](docs/SemanticProblemCode.md)
+- [SemanticProblemDto](docs/SemanticProblemDto.md)
+- [SemanticsCheckDto](docs/SemanticsCheckDto.md)
+- [SemanticsDraftDto](docs/SemanticsDraftDto.md)
+- [SemanticsDraftVersionDto](docs/SemanticsDraftVersionDto.md)
+- [SemanticsNextDto](docs/SemanticsNextDto.md)
+- [SemanticsSuggestionsDto](docs/SemanticsSuggestionsDto.md)
 - [SendTenantWebhookTestDto](docs/SendTenantWebhookTestDto.md)
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
@@ -1262,6 +1305,9 @@ All URIs are relative to *http://localhost*
 - [StorageSourceDto](docs/StorageSourceDto.md)
 - [StorageUserDto](docs/StorageUserDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
+- [SuggestedKeyDto](docs/SuggestedKeyDto.md)
+- [SuggestedLinkDto](docs/SuggestedLinkDto.md)
+- [SuggestedMetricDto](docs/SuggestedMetricDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
 - [TenantEventDto](docs/TenantEventDto.md)

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed, 2026-12-27. Two decisions are made (§3), the rest waits for approval |
+| **Status** | In progress: phases 1 and 2 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -240,3 +240,21 @@ What differs from the design above, per phase, and why.
 | More error codes: `metric_invalid`, `metric_invalid_value`, `metric_column_missing`, `metric_no_date`, `metric_no_key`, `metric_link_not_key`, `metric_filter_masked`, `metric_group_masked`, `metric_link_masked`, `metric_no_access`, `metric_formula` (for the owner), `metric_broken` (for a reader) | One reason each, so that the page can say what to do |
 
 The lab for trying each phase on the dev stack is `development/metrics-lab/`.
+
+### Phase 2: metrics on a Data Product (2026-12-27)
+
+`apps/api/src/data-products/product-semantics.ts` (pure), `product-semantics.service.ts` (draft, check, publish, questions), `product-semantics-sql.ts` (the queries of a check), `QueryRunService.runMetrics()`.
+
+| Decision | Why |
+| --- | --- |
+| `POST /semantics/check` answers with the draft, whose `check` runs in the background; the page reads the draft until it is done | A check is several queries, not one run. It is stored with the draft, so it survives a reload and a second owner sees it |
+| Publishing needs a passed check of exactly this draft, over the port revisions of now (409 `METRICS_NOT_CHECKED`) | Otherwise an unchecked key could be published |
+| `uses`, `sql`, `keyChecked` and `hashSafe` are only ever written by the check; a saved draft that contains them loses them | They decide who gets a number. Nobody may write them by hand, an agent least of all |
+| The values of a check are shown only to the person who ran it | Another steward may see the same amount masked |
+| `DELETE /semantics/draft` | "Start again from what readers have" |
+| A release of ports that would break metrics is refused (409 `METRICS_WOULD_BREAK`, with their names) or removes them with `metrics: "drop_broken"`. Correcting them is a release of its own, before | Ports and metrics each have their own draft and check. One release for both would have to check metrics over ports that do not exist yet |
+| Bringing back a version brings back its metrics; one from before there were metrics has none | "The metrics as they were" |
+| Links are also suggested where a column has the name and type of another table's key; joins in the ports' SQL are not read | Finds more than parsing SQL, and the check decides anyway |
+| Every column that comes only from masked ones counts as arriving masked, unless it is an aggregate | A transformed `NULL` is still no amount |
+| A long `X-Query-Run-Meta` is compressed (`z:`) | The SQL of 20 metrics is 27 KB in base64; servers take about 16 KB of headers |
+| Who can use a metric is decided twice, in TypeScript and Python. `apps/cli/tests/fixtures/metric_masks.json` holds both to the same 280 answers | The page must not start a job per metric |

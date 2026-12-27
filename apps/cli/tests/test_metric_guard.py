@@ -7,6 +7,7 @@ would have been wrong: the totals of the PRD's spike.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +64,16 @@ def test_every_cell(role: Any) -> None:
 )
 def test_a_type_that_may_fold_counts_as_text(type_name: str) -> None:
     assert not _allowed("group", "hash", TABLE, Column("x", type_name))
+
+
+def test_the_table_the_api_uses_too() -> None:
+    """The API answers "can I use this metric?" without the worker."""
+    cases = json.loads((Path(__file__).parent / "fixtures" / "metric_masks.json").read_text())
+    for case in cases["cases"]:
+        column = Column("c", case["type"])
+        key = ("c",) if case["onlyKey"] else ("c", "d")
+        table = Table("t", ("products", "shop", "t"), (column,), key, case["keyHashSafe"])
+        assert _allowed(case["role"], case["state"], table, column) == case["allowed"], case
 
 
 @pytest.mark.parametrize(

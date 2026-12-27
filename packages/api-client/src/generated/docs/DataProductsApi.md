@@ -42,6 +42,14 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerUpdate**](DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle |
 | [**dataProductsControllerUpdateOutputPort**](DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata |
 | [**dataProductsControllerUses**](DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls) |
+| [**productSemanticsControllerCheck**](DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60; |
+| [**productSemanticsControllerDiscardDraft**](DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics |
+| [**productSemanticsControllerDraft**](DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check |
+| [**productSemanticsControllerMetrics**](DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use |
+| [**productSemanticsControllerPublish**](DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version |
+| [**productSemanticsControllerQuery**](DataProductsApi.md#productsemanticscontrollerquery) | **POST** /data-products/{id}/metrics/query | Ask for metrics. Answers with a query run: poll it, then fetch its result |
+| [**productSemanticsControllerSaveDraft**](DataProductsApi.md#productsemanticscontrollersavedraft) | **PUT** /data-products/{id}/semantics/draft | Save the draft of the metrics; readers keep what they have |
+| [**productSemanticsControllerSuggestions**](DataProductsApi.md#productsemanticscontrollersuggestions) | **GET** /data-products/{id}/semantics/suggestions | Keys, links and first metrics the catalog suggests |
 
 
 
@@ -1781,7 +1789,7 @@ No authorization required
 
 ## dataProductsControllerRemoveOutputPort
 
-> DataProductDto dataProductsControllerRemoveOutputPort(id, portId)
+> DataProductDto dataProductsControllerRemoveOutputPort(id, portId, metrics)
 
 Remove an Output Port from a Data Product
 
@@ -1803,6 +1811,8 @@ async function example() {
     id: id_example,
     // string
     portId: portId_example,
+    // 'drop_broken' | Removes the metrics and links this would break. Without it, such a version is refused (409 `METRICS_WOULD_BREAK`). (optional)
+    metrics: metrics_example,
   } satisfies DataProductsControllerRemoveOutputPortRequest;
 
   try {
@@ -1824,6 +1834,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **portId** | `string` |  | [Defaults to `undefined`] |
+| **metrics** | `drop_broken` | Removes the metrics and links this would break. Without it, such a version is refused (409 &#x60;METRICS_WOULD_BREAK&#x60;). | [Optional] [Defaults to `undefined`] [Enum: drop_broken] |
 
 ### Return type
 
@@ -2579,6 +2590,544 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;ConsumingDataProductUseDto&gt;**](ConsumingDataProductUseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerCheck
+
+> SemanticsDraftDto productSemanticsControllerCheck(id, semanticsDraftVersionDto)
+
+Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60;
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerCheckRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // SemanticsDraftVersionDto
+    semanticsDraftVersionDto: ...,
+  } satisfies ProductSemanticsControllerCheckRequest;
+
+  try {
+    const data = await api.productSemanticsControllerCheck(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **semanticsDraftVersionDto** | [SemanticsDraftVersionDto](SemanticsDraftVersionDto.md) |  | |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerDiscardDraft
+
+> SemanticsDraftDto productSemanticsControllerDiscardDraft(id, draftVersion)
+
+Discard the draft of the metrics
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerDiscardDraftRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // number | The draft you saw; another one gives 409.
+    draftVersion: 8.14,
+  } satisfies ProductSemanticsControllerDiscardDraftRequest;
+
+  try {
+    const data = await api.productSemanticsControllerDiscardDraft(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **draftVersion** | `number` | The draft you saw; another one gives 409. | [Defaults to `undefined`] |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerDraft
+
+> SemanticsDraftDto productSemanticsControllerDraft(id)
+
+The draft of the metrics, and its last check
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerDraftRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies ProductSemanticsControllerDraftRequest;
+
+  try {
+    const data = await api.productSemanticsControllerDraft(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerMetrics
+
+> ProductMetricsDto productSemanticsControllerMetrics(id, version)
+
+The published metrics, what they can be split by, and which you can use
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerMetricsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string | A version that is still served; the main one if left out. (optional)
+    version: version_example,
+  } satisfies ProductSemanticsControllerMetricsRequest;
+
+  try {
+    const data = await api.productSemanticsControllerMetrics(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **version** | `string` | A version that is still served; the main one if left out. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**ProductMetricsDto**](ProductMetricsDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerPublish
+
+> SemanticsDraftDto productSemanticsControllerPublish(id, publishSemanticsDto)
+
+Publish the checked draft as a version
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerPublishRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // PublishSemanticsDto
+    publishSemanticsDto: ...,
+  } satisfies ProductSemanticsControllerPublishRequest;
+
+  try {
+    const data = await api.productSemanticsControllerPublish(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **publishSemanticsDto** | [PublishSemanticsDto](PublishSemanticsDto.md) |  | |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerQuery
+
+> QueryRunDto productSemanticsControllerQuery(id, metricQueryDto)
+
+Ask for metrics. Answers with a query run: poll it, then fetch its result
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerQueryRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // MetricQueryDto
+    metricQueryDto: ...,
+  } satisfies ProductSemanticsControllerQueryRequest;
+
+  try {
+    const data = await api.productSemanticsControllerQuery(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **metricQueryDto** | [MetricQueryDto](MetricQueryDto.md) |  | |
+
+### Return type
+
+[**QueryRunDto**](QueryRunDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerSaveDraft
+
+> SemanticsDraftDto productSemanticsControllerSaveDraft(id, saveSemanticsDraftDto)
+
+Save the draft of the metrics; readers keep what they have
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerSaveDraftRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // SaveSemanticsDraftDto
+    saveSemanticsDraftDto: ...,
+  } satisfies ProductSemanticsControllerSaveDraftRequest;
+
+  try {
+    const data = await api.productSemanticsControllerSaveDraft(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **saveSemanticsDraftDto** | [SaveSemanticsDraftDto](SaveSemanticsDraftDto.md) |  | |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerSuggestions
+
+> SemanticsSuggestionsDto productSemanticsControllerSuggestions(id)
+
+Keys, links and first metrics the catalog suggests
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerSuggestionsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies ProductSemanticsControllerSuggestionsRequest;
+
+  try {
+    const data = await api.productSemanticsControllerSuggestions(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**SemanticsSuggestionsDto**](SemanticsSuggestionsDto.md)
 
 ### Authorization
 

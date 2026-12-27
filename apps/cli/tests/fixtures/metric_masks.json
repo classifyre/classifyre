@@ -1,0 +1,2525 @@
+{
+ "about": "The mask table of docs/prd/semantic_layer/02 \u00a73, cell by cell. test_metric_guard.py and apps/api product-semantics.spec.ts both have to agree with it.",
+ "cases": [
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "clear",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "hash",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "key",
+   "state": "partial",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "redact",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "scrub",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "null",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "key",
+   "state": "hidden",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "clear",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "amount",
+   "state": "hash",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "partial",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "redact",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "scrub",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "null",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "amount",
+   "state": "hidden",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "clear",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "hash",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "counted",
+   "state": "partial",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "redact",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "scrub",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "null",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "counted",
+   "state": "hidden",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "clear",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "distinct",
+   "state": "hash",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "partial",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "redact",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "scrub",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "null",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "distinct",
+   "state": "hidden",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "number",
+   "type": "INTEGER",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "text",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "float",
+   "type": "DOUBLE",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "list",
+   "type": "INTEGER[]",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "unknown",
+   "type": "",
+   "onlyKey": false,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "safe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "unsafe text key",
+   "type": "VARCHAR",
+   "onlyKey": true,
+   "keyHashSafe": false,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "clear",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": true
+  },
+  {
+   "role": "condition",
+   "state": "hash",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "partial",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "redact",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "scrub",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "null",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  },
+  {
+   "role": "condition",
+   "state": "hidden",
+   "column": "part of a safe text key",
+   "type": "VARCHAR",
+   "onlyKey": false,
+   "keyHashSafe": true,
+   "allowed": false
+  }
+ ]
+}

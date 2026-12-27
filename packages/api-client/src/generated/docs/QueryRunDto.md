@@ -20,6 +20,7 @@ Name | Type
 `timings` | { [key: string]: number; }
 `scans` | [Array&lt;QueryRunScanDto&gt;](QueryRunScanDto.md)
 `error` | [QueryRunErrorDto](QueryRunErrorDto.md)
+`metricQuery` | [MetricRunDto](MetricRunDto.md)
 `resultBytes` | number
 `resultFormat` | string
 `createdAt` | Date
@@ -47,6 +48,7 @@ const example = {
   "timings": null,
   "scans": null,
   "error": null,
+  "metricQuery": null,
   "resultBytes": null,
   "resultFormat": null,
   "createdAt": null,

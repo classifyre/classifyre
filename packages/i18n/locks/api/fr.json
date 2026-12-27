@@ -57,6 +57,7 @@
   "webhookChat.events.data_product.consent_requested": "ee43e0c51c",
   "webhookChat.events.data_product.consent_decided": "6efc8df41e",
   "webhookChat.events.data_product.version_published": "bf29fa868a",
+  "webhookChat.events.data_product.metrics_published": "0863dff872",
   "webhookChat.events.data_product.certified": "f040a8d854",
   "webhookChat.events.data_product.retired": "1447d38296",
   "webhookChat.events.data_product.output_port_added": "5d332fd441",

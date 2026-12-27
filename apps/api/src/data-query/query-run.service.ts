@@ -9,6 +9,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { inflateSync } from 'node:zlib';
 import { Prisma, QueryRunStatus } from '@prisma/client';
 import { tableFromIPC } from 'apache-arrow';
 import { jsonValue } from '../sql-gateway/pg-types';
@@ -40,6 +41,7 @@ import {
 } from '../identity/audit-resources';
 import { scanStatsOf, type ScanStat } from './scan-stats';
 import {
+  LOCKED_REASON,
   QueryCatalogService,
   type CatalogSource,
   type CatalogTable,
@@ -50,6 +52,7 @@ import {
   DataProductResolver,
   collectLeafSources,
   resolvedHasMasks,
+  arrivingMasks,
   withoutRepeatedMasks,
   type OutputPortInput,
   type ResolvedOutputPort,
@@ -206,6 +209,43 @@ const TERMINAL: QueryRunStatus[] = [
   QueryRunStatus.CANCELLED,
 ];
 
+export interface RunError {
+  code: string;
+  message: string;
+  /** What a metric refusal is about: names the caller used or may see. */
+  details?: Record<string, unknown>;
+}
+
+/** What a question about metrics was, and what its answer's columns are. */
+export interface MetricRunView {
+  dataProductId: string;
+  version: string;
+  question: Record<string, unknown>;
+  columns: Record<string, unknown>[];
+  /** What a reader has to know, such as `row_filtered`. */
+  notes: Record<string, unknown>[];
+}
+
+/** One metric as the worker explained it to the owner's check. */
+export interface ExplainedMetric {
+  metric: string;
+  sql: string;
+  uses: { table: string; column: string; as: string }[];
+}
+
+/** A question about a Data Product's metrics, ready for the worker. */
+export interface MetricRunInput {
+  dataProductId: string;
+  version: string;
+  /** As it was asked; kept with the run. */
+  question: Record<string, unknown>;
+  /** `metricQuery` of the job request (apps/cli/src/query/semantic). */
+  metricQuery: Record<string, unknown>;
+  /** `products.<slug>.<port>` of every table it reads. */
+  tables: string[];
+  format?: string;
+}
+
 export interface QueryRunView {
   id: string;
   sql: string;
@@ -223,7 +263,9 @@ export interface QueryRunView {
   timings: Record<string, number> | null;
   /** What each connector table cost (QC §5.9); empty for other tables. */
   scans: ScanStat[];
-  error: { code: string; message: string } | null;
+  error: RunError | null;
+  /** For a question about metrics (docs/prd/semantic_layer/02 §5). */
+  metricQuery: MetricRunView | null;
   resultBytes: number | null;
   /** Null for rows shown in the app; the file format for an export. */
   resultFormat: string | null;
@@ -243,7 +285,17 @@ export interface QueryCallbackMeta {
   tables?: string[];
   /** Connector tables (QC §5.3): requests, rows and filters sent per table. */
   scans?: unknown;
-  error?: { code?: string; message?: string };
+  error?: {
+    code?: string;
+    message?: string;
+    details?: Record<string, unknown>;
+  };
+  metric?: {
+    sql?: string;
+    columns?: Record<string, unknown>[];
+    notes?: Record<string, unknown>[];
+    explained?: ExplainedMetric[];
+  };
   /** A describe run's answer (§5.12): output columns and their lineage. */
   describe?: {
     columns: { name: string; type: string }[];
@@ -257,6 +309,20 @@ export interface QueryDescription {
   lineage: DescribedLineage[];
   /** `source.schema.table` of every table it reads. */
   tables: string[];
+}
+
+/**
+ * A job's `X-Query-Run-Meta`. A long one is compressed (`z:`): the SQL of
+ * twenty metrics alone is more than a server takes as headers. Never more
+ * than 4 MB, however well it was packed.
+ */
+export function readMetaHeader(header: string): QueryCallbackMeta {
+  const json = header.startsWith('z:')
+    ? inflateSync(Buffer.from(header.slice(2), 'base64'), {
+        maxOutputLength: 4 * 1024 * 1024,
+      })
+    : Buffer.from(header, 'base64');
+  return JSON.parse(json.toString('utf8')) as QueryCallbackMeta;
 }
 
 /** The size a job says its file has, within what a table may have. */
@@ -394,6 +460,135 @@ export class QueryRunService {
     @Optional() private readonly results?: WorkflowResultStore,
   ) {}
 
+  /**
+   * A question about metrics (docs/prd/semantic_layer/02 §5): a run like any
+   * other — the person's tables, masks, row filters, caps and audit — whose
+   * SQL the worker writes. Until then `sql` is the question as a comment.
+   * `refused` is a refusal the caller found before: it is logged as a run too.
+   */
+  async runMetrics(
+    input: MetricRunInput,
+    refused?: RunError,
+  ): Promise<{ view: QueryRunView; done: Promise<void> }> {
+    const exportFormat = await this.exportFormatOf(input.format);
+    const settings = await this.catalog.settings();
+    const actor = this.actors.current();
+    const origin = runOrigin(actor);
+    await this.assertBelowCap(origin);
+    const metricQuery: MetricRunView = {
+      dataProductId: input.dataProductId,
+      version: input.version,
+      question: input.question,
+      columns: [],
+      notes: [],
+    };
+    const run = {
+      actor,
+      origin,
+      sql: metricComment(input.question),
+      exportFormat,
+      metricQuery,
+    };
+    if (refused) {
+      const { run: row, done } = await this.refusedRun(run, refused);
+      return { view: this.view(row), done };
+    }
+    const catalog = await this.catalog.catalog();
+    const wanted = new Set(input.tables);
+    const found = catalog.sources.flatMap((source) =>
+      source.tables
+        .filter((table) => wanted.has(table.sqlName))
+        .map((table) => ({ source, table })),
+    );
+    for (const sqlName of wanted) {
+      const table = found.find((entry) => entry.table.sqlName === sqlName);
+      if (table?.table.canQuery && table.table.location) continue;
+      const why = table?.table.reason;
+      const closed = why && why !== LOCKED_REASON ? why : null;
+      const { run: row, done } = await this.refusedRun(run, {
+        code: closed ? 'metric_unavailable' : 'metric_no_access',
+        message:
+          closed ??
+          `This needs ${sqlName}, which you cannot read. Ask for access.`,
+        details: { table: sqlName.split('.').at(-1) },
+      });
+      return { view: this.view(row), done };
+    }
+    const { run: row, done } = await this.launch({
+      ...run,
+      used: [...new Map(found.map((e) => [e.source.id, e.source])).values()],
+      tables: found.map(({ source, table }) => ({
+        entrySourceSqlName: source.sqlName,
+        table,
+      })),
+      namedAssetIds: found.map(({ table }) => table.assetId),
+      maxRows: exportFormat ? settings.exportMaxRows : settings.maxRows,
+      maxResultBytes: exportFormat ? MAX_EXPORT_BYTES : MAX_RESULT_BYTES,
+      timeoutSeconds: settings.timeoutSeconds,
+      extra: { metricQuery: input.metricQuery },
+    });
+    return { view: this.view(row), done };
+  }
+
+  /**
+   * {@link runMetrics} for the owner's check: awaited, with its one row and
+   * what the worker says each metric is made of. That goes nowhere else.
+   */
+  async checkMetrics(input: MetricRunInput): Promise<{
+    run: QueryRunView;
+    row: Record<string, unknown>;
+    explained: ExplainedMetric[];
+  }> {
+    const { view, done } = await this.runMetrics(input);
+    await done;
+    const run = await this.get(view.id);
+    if (run.status !== QueryRunStatus.SUCCESS) {
+      return { run, row: {}, explained: [] };
+    }
+    const [{ bytes }, stored] = await Promise.all([
+      this.result(view.id),
+      this.prisma.queryRun.findUnique({
+        where: { id: view.id },
+        select: { metricQuery: true },
+      }),
+    ]);
+    return {
+      run,
+      row: readArrowRows(bytes, 1).rows[0] ?? {},
+      explained:
+        (stored?.metricQuery as { explained?: ExplainedMetric[] } | null)
+          ?.explained ?? [],
+    };
+  }
+
+  /** A file leaves the app: that needs `data.export` (docs/prd/IAM §6.1). */
+  private async exportFormatOf(
+    format: string | undefined,
+  ): Promise<ExportFormat | undefined> {
+    if (!format) return undefined;
+    const found = EXPORT_FORMATS.find((f) => f === format.toLowerCase());
+    if (!found) {
+      throw new BadRequestException(
+        `Export as ${EXPORT_FORMATS.join(', ')}, not ${format}.`,
+      );
+    }
+    const decision = await this.policy.check(
+      this.actors.current(),
+      'data.export',
+    );
+    if (!decision.allow) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: 'EXPORT_NOT_ALLOWED',
+        capability: 'data.export',
+        message:
+          'Exporting needs the right to take data out of the workspace (data.export).',
+      });
+    }
+    return found;
+  }
+
   async create(sql: string, format?: string): Promise<QueryRunView> {
     return (await this.begin(sql, format)).view;
   }
@@ -474,37 +669,15 @@ export class QueryRunService {
     principal?: DataPrincipal,
   ): Promise<{ view: QueryRunView; done: Promise<void> }> {
     const text = (sql ?? '').trim();
-    const exportFormat = format
-      ? EXPORT_FORMATS.find((f) => f === format.toLowerCase())
-      : undefined;
-    if (format && !exportFormat) {
-      throw new BadRequestException(
-        `Export as ${EXPORT_FORMATS.join(', ')}, not ${format}.`,
-      );
-    }
     if (!text) throw new BadRequestException('Write a SELECT statement.');
     if (text.length > 100_000) {
       throw new BadRequestException(
         'The SQL is longer than 100,000 characters.',
       );
     }
+    const exportFormat = await this.exportFormatOf(format);
     const settings = await this.catalog.settings();
     const actor = this.actors.current();
-    if (exportFormat) {
-      // A file leaves the app: that is data.export, on top of the right to
-      // read the tables (docs/prd/IAM §6.1, "Data out").
-      const decision = await this.policy.check(actor, 'data.export');
-      if (!decision.allow) {
-        throw new ForbiddenException({
-          statusCode: 403,
-          error: 'Forbidden',
-          code: 'EXPORT_NOT_ALLOWED',
-          capability: 'data.export',
-          message:
-            'Exporting needs the right to take data out of the workspace (data.export).',
-        });
-      }
-    }
     const origin = runOrigin(actor);
     await this.assertBelowCap(origin);
 
@@ -1080,6 +1253,7 @@ export class QueryRunService {
     /** Describe the SQL (columns and lineage) instead of running it. */
     describe?: boolean;
     extra?: Record<string, unknown>;
+    metricQuery?: MetricRunView;
     /** Folder in the result store for the rows, instead of a posted result. */
     deliverTo?: string;
   }) {
@@ -1143,6 +1317,7 @@ export class QueryRunService {
           ? 'describe'
           : (input.exportFormat ?? null),
         ...(input.describe ? { purpose: 'describe' } : {}),
+        ...metricFields(input.metricQuery),
         expiresAt: new Date(Date.now() + RESULT_TTL_MS),
       },
     });
@@ -1207,7 +1382,15 @@ export class QueryRunService {
           .map(({ entrySourceSqlName, table }) => {
             const port = resolved.find((d) => d.assetId === table.assetId);
             if (port) {
-              return buildOutputPortTableEntry(entrySourceSqlName, table, port);
+              const entry = buildOutputPortTableEntry(
+                entrySourceSqlName,
+                table,
+                port,
+              );
+              // The mask check has to know what arrives masked already.
+              return input.metricQuery
+                ? { ...entry, arrivesMasked: arrivingMasks(port) }
+                : entry;
             }
             if (table.location?.kind === 'dataset') {
               // Not named in the SQL: nothing to expand, nothing to read.
@@ -1251,8 +1434,9 @@ export class QueryRunService {
       sql: string;
       exportFormat?: ExportFormat;
       describe?: boolean;
+      metricQuery?: MetricRunView;
     },
-    refusal: { code: string; message: string },
+    refusal: RunError,
   ) {
     const run = await this.prisma.queryRun.create({
       data: {
@@ -1264,11 +1448,12 @@ export class QueryRunService {
         connectionId: input.origin.connectionId,
         assetIds: [],
         sourceIds: [],
-        error: refusal,
+        error: refusal as unknown as Prisma.InputJsonValue,
         resultFormat: input.describe
           ? 'describe'
           : (input.exportFormat ?? null),
         ...(input.describe ? { purpose: 'describe' } : {}),
+        ...metricFields(input.metricQuery),
         finishedAt: new Date(),
         expiresAt: new Date(Date.now() + RESULT_TTL_MS),
       },
@@ -1518,14 +1703,23 @@ export class QueryRunService {
     );
   }
 
-  private async fail(runId: string, code: string, message: string) {
+  private async fail(
+    runId: string,
+    code: string,
+    message: string,
+    details?: Record<string, unknown>,
+  ) {
     await this.prisma.queryRun
       .updateMany({
         where: { id: runId, status: { notIn: TERMINAL } },
         data: {
           status:
             code === 'timeout' ? QueryRunStatus.TIMEOUT : QueryRunStatus.ERROR,
-          error: { code, message: message.slice(0, 4000) },
+          error: {
+            code,
+            message: message.slice(0, 4000),
+            ...(details ? { details } : {}),
+          } as Prisma.InputJsonObject,
           finishedAt: new Date(),
           callbackTokenHash: null,
         },
@@ -1578,6 +1772,7 @@ export class QueryRunService {
         channel: true,
         connectionId: true,
         resultKey: true,
+        metricQuery: true,
       },
     });
     if (!run || !isCallbackToken(run.callbackTokenHash, token)) {
@@ -1653,11 +1848,7 @@ export class QueryRunService {
     if (Buffer.isBuffer(body) || inStorage) {
       let meta: QueryCallbackMeta;
       try {
-        meta = inStorage
-          ? body
-          : metaHeader
-            ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
-            : {};
+        meta = inStorage ? body : metaHeader ? readMetaHeader(metaHeader) : {};
       } catch {
         meta = {};
       }
@@ -1682,6 +1873,20 @@ export class QueryRunService {
             ? { scanStats: scans as unknown as Prisma.InputJsonValue }
             : {}),
           ...(assetIds ? { assetIds } : {}),
+          // The question becomes the SQL that ran.
+          ...(run.metricQuery && meta.metric
+            ? {
+                ...(meta.metric.sql ? { sql: meta.metric.sql } : {}),
+                metricQuery: {
+                  ...(run.metricQuery as Prisma.JsonObject),
+                  columns: meta.metric.columns ?? [],
+                  notes: meta.metric.notes ?? [],
+                  ...(meta.metric.explained
+                    ? { explained: meta.metric.explained }
+                    : {}),
+                } as unknown as Prisma.InputJsonValue,
+              }
+            : {}),
           finishedAt: new Date(),
           callbackTokenHash: null,
         },
@@ -1756,11 +1961,12 @@ export class QueryRunService {
       }
       return;
     }
-    const error = (body?.error ?? {}) as { code?: string; message?: string };
+    const error = (body?.error ?? {}) as Partial<RunError>;
     await this.fail(
       runId,
       error.code ?? 'execution_error',
       error.message ?? 'The query failed.',
+      error.details,
     );
   }
 
@@ -2008,6 +2214,7 @@ export class QueryRunService {
     timings: Prisma.JsonValue;
     scanStats: Prisma.JsonValue;
     error: Prisma.JsonValue;
+    metricQuery?: Prisma.JsonValue;
     resultBytes: number | null;
     resultFormat: string | null;
     createdAt: Date;
@@ -2029,6 +2236,7 @@ export class QueryRunService {
       timings: (run.timings as QueryRunView['timings']) ?? null,
       scans: scanStatsOf(run.scanStats),
       error: (run.error as QueryRunView['error']) ?? null,
+      metricQuery: metricView(run.metricQuery),
       resultBytes: run.resultBytes,
       resultFormat: run.resultFormat,
       createdAt: run.createdAt,
@@ -2036,6 +2244,24 @@ export class QueryRunService {
       finishedAt: run.finishedAt,
     };
   }
+}
+
+/** The question as the run's first `sql`: a comment, never a statement. */
+function metricComment(question: Record<string, unknown>): string {
+  return `-- ${JSON.stringify(question)}`.slice(0, 100_000);
+}
+
+const metricFields = (metricQuery: MetricRunView | undefined) =>
+  metricQuery
+    ? { metricQuery: metricQuery as unknown as Prisma.InputJsonValue }
+    : {};
+
+/** Without `explained`: what a metric is made of is the owner's to see. */
+function metricView(value: Prisma.JsonValue | undefined): MetricRunView | null {
+  if (!value) return null;
+  const { dataProductId, version, question, columns, notes } =
+    value as unknown as MetricRunView;
+  return { dataProductId, version, question, columns, notes };
 }
 
 function buildDatasetPayload(port: ResolvedOutputPort): {

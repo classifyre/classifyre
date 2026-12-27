@@ -20,7 +20,8 @@ Needs `scripts/dev/start.sh --s3` (the S3 server) and an up-to-date CLI image
 ```bash
 ./iam.sh                               # organization, groups, people
 ./seed.sh                              # tables in PostgreSQL and on S3
-./run.sh lab.py create sources govern  # workspace, scan, owners
+./run.sh lab.py create sources govern  # workspace, scan, owners, masks
+./run.sh lab.py products               # three Data Products, grants, a row filter
 ```
 
 `worker_check.py` asks the query code itself and compares every number with SQL
@@ -29,4 +30,11 @@ written by hand:
 ```bash
 kubectl -n classifyre-dev exec -i deploy/classifyre-query-worker -- \
   sh -c 'cd /app/apps/cli && .venv/bin/python -' < worker_check.py
+```
+
+The API from draft to answer, as each kind of reader, and what makes a version:
+
+```bash
+./run.sh api_check.py
+./run.sh version_check.py
 ```

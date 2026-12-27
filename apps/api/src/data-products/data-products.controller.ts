@@ -59,6 +59,7 @@ import {
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
   PublishOutputPortResultDto,
+  RemoveOutputPortQueryDto,
   RequestInputConsentDto,
   SaveOutputPortDraftDto,
   SavedOutputPortDraftDto,
@@ -346,8 +347,9 @@ export class DataProductsController {
   removeOutputPort(
     @Param('id') id: string,
     @Param('portId', new ParseUUIDPipe()) portId: string,
+    @Query() query: RemoveOutputPortQueryDto,
   ): Promise<DataProductDto> {
-    return this.products.removeOutputPort(id, portId);
+    return this.products.removeOutputPort(id, portId, query.metrics);
   }
 
   @Put(':id/output-ports/:portId/draft')

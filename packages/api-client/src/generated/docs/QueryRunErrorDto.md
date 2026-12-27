@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `code` | string
 `message` | string
+`details` | { [key: string]: any; }
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { QueryRunErrorDto } from '@workspace/api-client'
 const example = {
   "code": table_not_available,
   "message": null,
+  "details": null,
 } satisfies QueryRunErrorDto
 
 console.log(example)

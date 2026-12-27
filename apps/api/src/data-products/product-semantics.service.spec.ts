@@ -1,0 +1,493 @@
+import { openPort, ProductSemanticsService } from './product-semantics.service';
+import { firstMetrics, keyCounts, linkCounts } from './product-semantics-sql';
+import { parseSemantics, type ProductSemantics } from './product-semantics';
+
+const columns = (...names: string[]) =>
+  names.map((name) => ({
+    name,
+    type: name === 'amount' ? 'DECIMAL(12,2)' : 'VARCHAR',
+    upstreams: [],
+    traced: true,
+  }));
+
+const PUBLISHED = parseSemantics({
+  tables: {
+    orders: { key: ['id'], keyChecked: { at: '', hashSafe: true } },
+    shops: { key: ['shop'], keyChecked: { at: '', hashSafe: true } },
+  },
+  links: [
+    {
+      id: 'l',
+      from: 'orders',
+      to: 'shops',
+      fromColumns: ['shop'],
+      toColumns: ['shop'],
+      cardinality: 'many_to_one',
+      hashSafe: true,
+    },
+  ],
+  metrics: [
+    {
+      id: 'm',
+      name: 'revenue',
+      label: 'Revenue',
+      description: 'Net.',
+      table: 'orders',
+      calculation: { kind: 'simple', aggregation: 'sum', column: 'amount' },
+      sql: 'SUM(amount)',
+      uses: [
+        { port: 'orders', column: 'amount', as: 'amount' },
+        { port: 'orders', column: 'id', as: 'key' },
+      ],
+    },
+  ],
+});
+
+type Row = Record<string, any>;
+
+function setup(
+  options: {
+    draft?: ProductSemantics;
+    masks?: Row[];
+    rowFilter?: boolean;
+    counts?: Row;
+    metrics?: Row;
+    oldPorts?: Row[];
+    versions?: Row[];
+  } = {},
+) {
+  const port = (id: string, names: string[], more: Row = {}) => ({
+    id,
+    portName: id,
+    displayName: id,
+    backingAssetId: `asset-${id}`,
+    versionId: null,
+    revision: 1,
+    inputs: [],
+    columns: columns(...names),
+    ...more,
+  });
+  const row: Row = {
+    id: 'dp-1',
+    slug: 'sales',
+    currentVersion: '2.0.0',
+    lifecycleStatus: 'active',
+    semantics: PUBLISHED,
+    semanticsDraft: options.draft
+      ? { semantics: options.draft, check: null }
+      : null,
+    semanticsDraftVersion: 3,
+    outputPorts: [
+      port('orders', ['id', 'shop', 'amount']),
+      port('shops', ['shop', 'region']),
+      ...(options.oldPorts ?? []),
+    ],
+  };
+  const asked: Row[] = [];
+  const released: Row[] = [];
+  const queries: string[] = [];
+  const service = new ProductSemanticsService(
+    {
+      dataProduct: {
+        updateMany: ({ where, data }: { where: Row; data: Row }) => {
+          if (where.semanticsDraftVersion !== row.semanticsDraftVersion) {
+            return Promise.resolve({ count: 0 });
+          }
+          const draft =
+            data.semanticsDraft && 'semantics' in data.semanticsDraft
+              ? (JSON.parse(JSON.stringify(data.semanticsDraft)) as Row)
+              : null;
+          Object.assign(row, data, { semanticsDraft: draft });
+          return Promise.resolve({ count: 1 });
+        },
+      },
+      dataProductVersion: {
+        findMany: () =>
+          Promise.resolve([
+            {
+              version: '2.0.0',
+              status: 'served',
+              semanticsSnapshot: PUBLISHED,
+            },
+            ...(options.versions ?? []),
+          ]),
+        findFirst: ({ where }: { where: { version: string } }) =>
+          Promise.resolve(
+            where.version === '1.0.0'
+              ? {
+                  id: 'v1',
+                  status: 'served',
+                  semanticsSnapshot: PUBLISHED,
+                  portsSnapshot: {
+                    outputPorts: [
+                      {
+                        id: 'orders',
+                        portName: 'orders',
+                        columns: columns('id', 'amount'),
+                      },
+                    ],
+                  },
+                }
+              : null,
+          ),
+      },
+    } as never,
+    {
+      findProductOrThrow: () => Promise.resolve(row),
+      editableProduct: () =>
+        Promise.resolve({ row, person: { actorRef: 'user:olga' } }),
+      optionalPerson: () => undefined,
+      mayEditProduct: () => Promise.resolve(false),
+      recordAudit: () => undefined,
+      releaseSemantics: (_: unknown, __: unknown, input: Row) => {
+        released.push(input);
+        row.currentVersion = '3.0.0';
+        row.semantics = input.semantics;
+        return Promise.resolve('3.0.0');
+      },
+    } as never,
+    {
+      catalog: () =>
+        Promise.resolve({
+          sources: [
+            {
+              tables: (row.outputPorts as Row[]).map((entry) => ({
+                assetId: entry.backingAssetId,
+                canQuery: true,
+                ...(entry.id === 'orders' && options.masks
+                  ? { masks: options.masks }
+                  : {}),
+                ...(options.rowFilter ? { rowFilter: {} } : {}),
+              })),
+            },
+          ],
+        }),
+    } as never,
+    {
+      runMetrics: (input: Row, refused?: Row) => {
+        asked.push({ ...input, refused });
+        return Promise.resolve({ view: { id: 'run-1' } });
+      },
+      runAndRead: (sql: string) => {
+        queries.push(sql);
+        const answer = {
+          rows: 10,
+          empty: 0,
+          different: 10,
+          hashed: 10,
+          matched: 10,
+          ...options.counts,
+        };
+        return Promise.resolve({ run: { status: 'SUCCESS' }, rows: [answer] });
+      },
+      checkMetrics: (input: Row) => {
+        asked.push(input);
+        return Promise.resolve(
+          options.metrics ?? {
+            run: {
+              status: 'SUCCESS',
+              metricQuery: {
+                columns: [{ name: 'revenue', of: 'orders.revenue' }],
+              },
+            },
+            row: { revenue: '12.50' },
+            explained: [
+              {
+                metric: 'orders.revenue',
+                sql: 'SUM(amount)',
+                uses: [
+                  { table: 'orders', column: 'amount', as: 'amount' },
+                  { table: 'orders', column: 'id', as: 'key' },
+                ],
+              },
+            ],
+          },
+        );
+      },
+    } as never,
+    {
+      resolve: () =>
+        Promise.resolve({ ports: [{ inputs: [], described: [] }] }),
+    } as never,
+  );
+  const checked = async () => {
+    await service.check('dp-1', row.semanticsDraftVersion as number);
+    for (let i = 0; i < 50; i += 1) {
+      const draft = await service.draft('dp-1');
+      if (draft.check?.status !== 'running') return draft;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    throw new Error('the check did not end');
+  };
+  return { service, row, asked, released, queries, checked };
+}
+
+const cheaper = (): ProductSemantics => {
+  const semantics = structuredClone(PUBLISHED);
+  semantics.metrics[0].unit = 'EUR';
+  return semantics;
+};
+
+describe('a question', () => {
+  it('goes to the worker with the tables it needs and no others', async () => {
+    const h = setup();
+    await h.service.query('dp-1', { metrics: ['revenue'] });
+    expect(h.asked[0]).toMatchObject({
+      version: '2.0.0',
+      tables: ['products.sales.orders'],
+      metricQuery: { metrics: ['orders.revenue'] },
+    });
+    await h.service.query('dp-1', {
+      metrics: ['orders.revenue'],
+      groupBy: [{ column: 'shops.region' }],
+    });
+    expect(h.asked[1].tables).toEqual([
+      'products.sales.orders',
+      'products.sales.shops',
+    ]);
+  });
+
+  it('with an unknown name is refused in the caller’s words', async () => {
+    const h = setup();
+    await h.service.query('dp-1', { metrics: ['profit'] });
+    await h.service.query('dp-1', {
+      metrics: ['revenue'],
+      filters: [{ column: 'people.age', op: 'gt', values: [3] }],
+    });
+    expect(h.asked.map((entry) => entry.refused)).toMatchObject([
+      { code: 'metric_not_found', details: { name: 'profit' } },
+      { code: 'metric_not_found', details: { name: 'people.age' } },
+    ]);
+  });
+
+  it('about an old version reads its kept tables', async () => {
+    const h = setup({
+      oldPorts: [
+        {
+          id: 'copy',
+          portName: 'orders_v1_0_0',
+          versionId: 'v1',
+          backingAssetId: 'asset-copy',
+          columns: [],
+        },
+      ],
+    });
+    await h.service.query('dp-1', { metrics: ['revenue'], version: '1.0.0' });
+    expect(h.asked[0]).toMatchObject({
+      version: '1.0.0',
+      tables: ['products.sales.orders_v1_0_0'],
+      metricQuery: { model: { tables: [{ name: 'orders' }] } },
+    });
+    await expect(
+      setup().service.query('dp-1', { metrics: ['revenue'], version: '1.0.0' }),
+    ).rejects.toMatchObject({ response: { code: 'VERSION_RETIRED' } });
+  });
+});
+
+describe('what a reader sees', () => {
+  it('hides how a metric is worked out, and the column, when one is hidden', async () => {
+    const h = setup({ masks: [{ column: 'amount', action: 'hide' }] });
+    const seen = await h.service.metrics('dp-1');
+    expect(seen.metrics[0]).toMatchObject({
+      label: 'Revenue',
+      calculation: null,
+      sql: null,
+      readiness: { state: 'refused', code: 'metric_hidden_column' },
+    });
+    expect(JSON.stringify(seen)).not.toContain('amount');
+  });
+
+  it('shows everything else in clear', async () => {
+    const seen = await setup().service.metrics('dp-1');
+    expect(seen.metrics[0]).toMatchObject({
+      reference: 'orders.revenue',
+      sql: 'SUM(amount)',
+      readiness: { state: 'ready' },
+    });
+    expect(seen.metrics[0].splitBy.sort()).toEqual(['orders', 'shops']);
+  });
+
+  it('takes a hash of spoiled values for spoiled', () => {
+    const port = openPort(
+      {
+        masks: [
+          { column: 'a', action: 'mask', mask: 'hash' },
+          { column: 'b', action: 'mask', mask: 'redact' },
+          { column: 'c', action: 'hide' },
+        ],
+      },
+      ['a', 'c'].map((column) => ({ column, action: 'mask', mask: 'null' })),
+    );
+    expect(['a', 'b', 'c', 'd'].map(port.stateOf)).toEqual([
+      'null',
+      'redact',
+      'hidden',
+      'clear',
+    ]);
+  });
+});
+
+describe('the draft', () => {
+  it('is published once it was checked, with what the check found', async () => {
+    const h = setup({ draft: cheaper() });
+    await expect(
+      h.service.publish('dp-1', { draftVersion: 3 }),
+    ).rejects.toMatchObject({ response: { code: 'METRICS_NOT_CHECKED' } });
+    const draft = await h.checked();
+    expect(draft.check).toMatchObject({
+      status: 'passed',
+      current: true,
+      metrics: [{ id: 'm', value: '12.50', valueHidden: false }],
+    });
+    expect(draft.next).toMatchObject({ version: '3.0.0', bump: 'major' });
+    await h.service.publish('dp-1', { draftVersion: 3 });
+    expect(h.released[0].semantics.metrics[0]).toMatchObject({
+      unit: 'EUR',
+      sql: 'SUM(amount)',
+      uses: PUBLISHED.metrics[0].uses,
+    });
+    expect((await h.service.draft('dp-1')).hasDraft).toBe(false);
+  });
+
+  it('needs a new check once a table or the draft changed', async () => {
+    const h = setup({ draft: cheaper() });
+    await h.checked();
+    h.row.outputPorts[0].revision = 2;
+    await expect(
+      h.service.publish('dp-1', { draftVersion: 3 }),
+    ).rejects.toMatchObject({ response: { code: 'METRICS_NOT_CHECKED' } });
+    h.row.outputPorts[0].revision = 1;
+    await h.service.saveDraft('dp-1', {
+      draftVersion: 3,
+      semantics: cheaper() as never,
+    });
+    expect((await h.service.draft('dp-1')).check?.current).toBe(false);
+    await expect(
+      h.service.saveDraft('dp-1', { draftVersion: 3, semantics: {} }),
+    ).rejects.toMatchObject({ response: { code: 'DRAFT_CHANGED' } });
+  });
+
+  it.each([
+    ['served', null],
+    // Nobody can read that one any more: it can be published again.
+    ['retired', '4.0.0'],
+  ])('that equals a %s version', async (status, next) => {
+    const { service } = setup({
+      draft: cheaper(),
+      versions: [{ version: '3.0.0', status, semanticsSnapshot: cheaper() }],
+    });
+    expect((await service.draft('dp-1')).next?.version ?? null).toBe(next);
+  });
+
+  it('shows the values of a check only to who ran it', async () => {
+    const h = setup({ draft: cheaper() });
+    await h.checked();
+    h.row.semanticsDraft.check.by = 'user:someone';
+    expect((await h.service.draft('dp-1')).check?.metrics).toEqual([
+      { id: 'm', sql: 'SUM(amount)', value: null, valueHidden: true },
+    ]);
+  });
+
+  it.each([
+    ['key_not_unique', { counts: { different: 9 } }],
+    ['key_empty', { counts: { empty: 1, different: 9, hashed: 9 } }],
+    ['link_no_match', { counts: { matched: 0 } }],
+    ['needs_all_rows', { rowFilter: true }],
+    [
+      'needs_clear',
+      { masks: [{ column: 'id', action: 'mask', mask: 'hash' }] },
+    ],
+    [
+      'needs_clear',
+      {
+        metrics: { run: { status: 'ERROR', error: { code: 'metric_masked' } } },
+      },
+    ],
+    [
+      'calculation',
+      {
+        metrics: {
+          run: { status: 'ERROR', error: { code: 'metric_formula' } },
+        },
+      },
+    ],
+  ])('is not published with %s', async (code, options) => {
+    const h = setup({ draft: cheaper(), ...options });
+    const { check } = await h.checked();
+    expect(check?.status).toBe('failed');
+    expect(check?.problems.map((problem) => problem.code)).toContain(code);
+    await expect(
+      h.service.publish('dp-1', { draftVersion: 3 }),
+    ).rejects.toMatchObject({ response: { code: 'METRICS_NOT_CHECKED' } });
+  });
+
+  it('accepts a key that meets another when hashed, and says so', async () => {
+    const h = setup({ draft: cheaper(), counts: { hashed: 9 } });
+    const { check } = await h.checked();
+    expect(check?.status).toBe('passed');
+    expect(check?.tables.every((table) => !table.hashSafe)).toBe(true);
+    expect(check?.links).toEqual([
+      { id: 'l', rows: 10, matched: 10, hashSafe: false },
+    ]);
+  });
+
+  it('asks nothing while names are missing', async () => {
+    const draft = cheaper();
+    draft.metrics[0].name = 'Not a name';
+    const h = setup({ draft });
+    expect((await h.checked()).check?.status).toBe('failed');
+    expect(h.queries).toEqual([]);
+  });
+});
+
+describe('the queries of a check', () => {
+  const table = {
+    columns: [
+      { name: 'id', type: 'INTEGER' },
+      { name: 'Na"me', type: 'VARCHAR' },
+    ],
+    sqlName: ['products', 'sales', 'orders'] as [string, string, string],
+  };
+
+  it('count keys as they are and as the hash mask takes them', () => {
+    const sql = keyCounts(table, ['id', 'Na"me']);
+    expect(sql).toContain('count(DISTINCT (t."id", t."Na""me"))');
+    expect(sql).toContain(
+      '(CAST(t."id" AS VARCHAR), lower(trim(CAST(t."Na""me" AS VARCHAR))))',
+    );
+    expect(sql).toContain('FROM products.sales.orders AS t');
+  });
+
+  it('count the rows a link finds', () => {
+    const sql = linkCounts(table, table, {
+      fromColumns: ['id'],
+      toColumns: ['id'],
+    });
+    expect(sql).toContain('ON a."id" = b."id"');
+    expect(sql).toContain('WHERE a."id" IS NOT NULL');
+  });
+});
+
+it('suggests a count and sums of amounts, not of numbers that name things', () => {
+  const type = 'INTEGER';
+  expect(
+    firstMetrics(
+      {
+        id: 'p',
+        portName: 'order_lines',
+        displayName: 'Order lines',
+        columns: [
+          { name: 'line_id', type },
+          { name: 'year', type },
+          { name: 'netAmount', type: 'DOUBLE' },
+          { name: 'status', type: 'VARCHAR' },
+          { name: 'shop', type },
+        ],
+      },
+      ['shop'],
+    ).map(({ name, label }) => [name, label]),
+  ).toEqual([
+    ['order_lines_count', 'Order lines'],
+    ['net_amount', 'Net amount'],
+  ]);
+});

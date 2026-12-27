@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+import json
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +14,7 @@ pytest.importorskip("duckdb")
 pytest.importorskip("yaml")
 
 from src.query.gate import TableName, validate
-from src.query.runner import run_query
+from src.query.runner import _meta_header, run_query
 
 from . import metric_shop as shop
 
@@ -419,3 +422,29 @@ def test_export_a_metric(folder: Path) -> None:
     payload, result = run_query({**request, "exportFormat": "csv", "maxRows": 1000})
     assert payload["status"] == "success", payload
     assert result.arrow.decode().splitlines()[0] == "region,net_revenue"
+
+
+def test_the_owner_is_told_what_a_metric_is_made_of(folder: Path) -> None:
+    payload, _ = ask(folder, {"metrics": ["return_rate"]}, model={"explain": True})
+    (told,) = payload["metric"]["explained"]
+    assert told["metric"] == "return_rate"
+    assert {(u["table"], u["column"], u["as"]) for u in told["uses"]} == {
+        ("returns", "amount", "amount"),
+        ("order_lines", "net_amount", "amount"),
+        ("returns", "return_id", "key"),
+        ("order_lines", "order_line_id", "key"),
+    }
+
+
+def test_a_reader_is_not(folder: Path) -> None:
+    payload, _ = ask(folder, {"metrics": ["return_rate"]})
+    assert "explained" not in payload["metric"]
+
+
+def test_long_details_fit_into_a_header() -> None:
+    short, long = {"sql": "SELECT 1"}, {"sql": "SELECT sum(net_amount) FROM t " * 1_000}
+    assert json.loads(base64.b64decode(_meta_header(short))) == short
+    header = _meta_header(long)
+    assert header.startswith("z:")
+    assert len(header) < 4_096
+    assert json.loads(zlib.decompress(base64.b64decode(header[2:]))) == long

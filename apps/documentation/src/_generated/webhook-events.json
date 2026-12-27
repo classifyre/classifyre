@@ -696,6 +696,22 @@
           }
         },
         {
+          "type": "data_product.metrics_published",
+          "description": "Metrics of a Data Product were published. `main` is false while the version is served next to the main one.",
+          "viewCapability": "data_product.view",
+          "subjectType": "data_product",
+          "example": {
+            "version": "1.2.0",
+            "main": true,
+            "metrics": [
+              {
+                "name": "net_revenue",
+                "label": "Net revenue"
+              }
+            ]
+          }
+        },
+        {
           "type": "data_product.certified",
           "description": "A Data Product passed the Certification Gate and was certified.",
           "viewCapability": "data_product.view",

@@ -67,6 +67,7 @@
       "data_product.consent_requested": "Godkännande begärt för en tabell",
       "data_product.consent_decided": "Beslut om en tabell i en dataprodukt",
       "data_product.version_published": "Version av dataprodukt publicerad",
+      "data_product.metrics_published": "Nyckeltal i dataprodukt publicerade",
       "data_product.certified": "Dataprodukt certifierad",
       "data_product.retired": "Dataprodukt avvecklad",
       "data_product.output_port_added": "Utdataport tillagd i dataprodukt",
