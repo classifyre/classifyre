@@ -60,6 +60,7 @@
       "test_run": "Code testen",
       "list_metrics": "Listet Kennzahlen",
       "query_metrics": "Berechnet Kennzahlen",
+      "get_business_objects": "Liest Geschäftsobjekte",
       "check_metrics": "Berechnet die vorgeschlagenen Kennzahlen"
     },
     "dataProduct": {
@@ -6738,6 +6739,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Kennzahlen von einem Programm gelesen",
+        "list": "Liste der Kennzahlen von einem Programm gelesen"
+      },
       "governance": {
         "update": "Governance-Angaben bearbeitet",
         "status": {

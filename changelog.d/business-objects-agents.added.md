@@ -1,0 +1,1 @@
+AI agents now know your business objects: what a Customer or an Order line is, how they belong together, and which tables hold them. They can propose new ones too, which wait in the review queue until a person accepts them. New guides explain metrics, business objects, and how to take metrics over from dbt.

@@ -525,6 +525,8 @@ docs/NotificationsApi.md
 docs/NotificationsControllerDeleteNotification200Response.md
 docs/NotificationsControllerMarkAllRead200Response.md
 docs/OdpsExportDto.md
+docs/OssieApi.md
+docs/OssieDiagnosticDto.md
 docs/OssieExportDto.md
 docs/OssieFileDto.md
 docs/OssieFileKind.md
@@ -532,6 +534,11 @@ docs/OssieFormat.md
 docs/OssieImportDto.md
 docs/OssieImportReportDto.md
 docs/OssieLeftOutDto.md
+docs/OssieModelLeftOutDto.md
+docs/OssieModelListDto.md
+docs/OssieModelSummaryDto.md
+docs/OssieServerConfigDto.md
+docs/OssieValidationDto.md
 docs/OutputPortDraftDto.md
 docs/OutputPortPreviewDto.md
 docs/OutputPortSampleQueryDto.md
@@ -930,6 +937,7 @@ src/apis/MaintenanceApi.ts
 src/apis/NamespacesApi.ts
 src/apis/NotebooksApi.ts
 src/apis/NotificationsApi.ts
+src/apis/OssieApi.ts
 src/apis/PlatformApi.ts
 src/apis/RunnersApi.ts
 src/apis/SQLConnectionsApi.ts
@@ -1436,6 +1444,7 @@ src/models/NotificationTopic.ts
 src/models/NotificationsControllerDeleteNotification200Response.ts
 src/models/NotificationsControllerMarkAllRead200Response.ts
 src/models/OdpsExportDto.ts
+src/models/OssieDiagnosticDto.ts
 src/models/OssieExportDto.ts
 src/models/OssieFileDto.ts
 src/models/OssieFileKind.ts
@@ -1443,6 +1452,11 @@ src/models/OssieFormat.ts
 src/models/OssieImportDto.ts
 src/models/OssieImportReportDto.ts
 src/models/OssieLeftOutDto.ts
+src/models/OssieModelLeftOutDto.ts
+src/models/OssieModelListDto.ts
+src/models/OssieModelSummaryDto.ts
+src/models/OssieServerConfigDto.ts
+src/models/OssieValidationDto.ts
 src/models/OutputPortDraftDto.ts
 src/models/OutputPortPreviewDto.ts
 src/models/OutputPortSampleQueryDto.ts

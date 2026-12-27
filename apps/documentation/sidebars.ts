@@ -166,7 +166,9 @@ const sidebars: SidebarsConfig = {
         "data-products/external-data-products",
         "data-products/governance-and-trust",
         "data-products/consuming-and-versioning",
+        "data-products/metrics",
         "data-products/odps-and-contracts",
+        "data-products/ossie",
       ],
     },
     {

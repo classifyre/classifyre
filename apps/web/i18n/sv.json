@@ -60,6 +60,7 @@
       "test_run": "Testar koden",
       "list_metrics": "Listar nyckeltal",
       "query_metrics": "Beräknar nyckeltal",
+      "get_business_objects": "Läser affärsobjekt",
       "check_metrics": "Beräknar de föreslagna nyckeltalen"
     },
     "dataProduct": {
@@ -6738,6 +6739,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Nyckeltal lästa av ett program",
+        "list": "Lista över nyckeltal läst av ett program"
+      },
       "governance": {
         "update": "Governance-uppgifter ändrade",
         "status": {

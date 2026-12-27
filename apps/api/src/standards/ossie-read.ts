@@ -273,14 +273,17 @@ export function readPlainYaml(text: string): unknown {
   return plain(document.contents);
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const size = (value: unknown): number =>
   Array.isArray(value) ? value.length : 0;
 
 /** Counted before the schema looks at every entry. */
-function assertCountable(kind: OssieKind, document: Record<string, unknown>) {
+export function assertCountable(
+  kind: OssieKind,
+  document: Record<string, unknown>,
+) {
   const datasets = Array.isArray(document.datasets) ? document.datasets : [];
   const concepts = Array.isArray(document.concepts) ? document.concepts : [];
   const most = Math.max(

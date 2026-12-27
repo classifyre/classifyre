@@ -19,6 +19,8 @@ import {
 } from './product-semantics.controller';
 import { ProductSemanticsService } from './product-semantics.service';
 import { ProductExportService } from './product-export.service';
+import { OssieApiController } from './ossie-api.controller';
+import { OssieApiService } from './ossie-api.service';
 import { ProductImportService } from './product-import.service';
 import { WorkflowPortsService } from './workflow-ports.service';
 
@@ -28,6 +30,7 @@ import { WorkflowPortsService } from './workflow-ports.service';
     HeldObjectsController,
     DataProductsController,
     ProductSemanticsController,
+    OssieApiController,
   ],
   providers: [
     PrismaService,
@@ -40,6 +43,7 @@ import { WorkflowPortsService } from './workflow-ports.service';
     ProductSemanticsService,
     ProductExportService,
     ProductImportService,
+    OssieApiService,
     // Leaf services, re-provided as EmbeddingModule does: importing AppModule
     // here would be a cycle.
     AiClientService,

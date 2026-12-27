@@ -52,6 +52,7 @@ export { WorkflowRunKind } from "./generated/src/models/WorkflowRunKind";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 export { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
 export { GlossaryApi } from "./generated/src/apis/GlossaryApi";
+export { OssieApi } from "./generated/src/apis/OssieApi";
 export { NotebooksApi } from "./generated/src/apis/NotebooksApi";
 export { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 export { GovernanceApi } from "./generated/src/apis/GovernanceApi";
@@ -705,6 +706,7 @@ export type {
   MetricTableDto,
   ProductMetricDto,
   ProductMetricsDto,
+  OssieDiagnosticDto,
   OssieExportDto,
   OssieFileDto,
   OssieImportDto,
@@ -715,6 +717,11 @@ export type {
   OssieFileKind,
   OssieFormat,
   OssieLeftOutDto,
+  OssieModelLeftOutDto,
+  OssieModelListDto,
+  OssieModelSummaryDto,
+  OssieServerConfigDto,
+  OssieValidationDto,
   PublishSemanticsDto,
   ApplyMetricsProposalDto,
   CreateGlossaryPropertyDto,

@@ -1,0 +1,103 @@
+---
+title: Metrics and business objects as files (Apache Ossie)
+sidebar_label: Files & API (Apache Ossie)
+description: Export and import metrics and business objects as Apache Ossie files, bring metrics from dbt, and read published metrics over the read-only Ossie REST API (beta).
+keywords:
+  - Apache Ossie
+  - semantic model export
+  - dbt metrics import
+  - ossie-dbt
+  - semantic layer interchange
+  - Ossie REST API
+---
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Metrics and business objects as files
+
+[Apache Ossie](https://github.com/apache/ossie) is an open format for metrics and what they are about. Classifyre writes and reads version **0.3.0.dev0**, so that a definition can be kept in Git, compared, or taken to another tool. The format is still being developed by its project; a new version of it may need a new version of Classifyre.
+
+| File | What is in it | Where it goes out | Where it comes in |
+| --- | --- | --- | --- |
+| **Metrics** (`<name>.semantic_model.yaml`) | Tables, keys, links and metrics of one Data Product | Data Product → **Standard files** | **Metrics** tab → **⋯** → **Import** |
+| **Business objects** (`<name>.ontology.yaml`) | [Business objects](/how-it-works/glossary/#business-objects), value types and their properties | Data Product → **Standard files**, or the glossary → **Import / export** | Glossary → **Import / export** |
+| **Mapping** (`<name>.mapping.yaml`) | Which column holds which property | Data Product → **Standard files** | **Metrics** tab, together with the metrics |
+
+---
+
+## Take files out
+
+**Standard files** on a Data Product shows each file to copy or download, or all of them with the [ODPS and ODCS files](/data-products/odps-and-contracts/) in one ZIP. The same files come from `GET /<workspace>/data-products/:id/ossie`.
+
+- A table in the file is a **published output port** at its SQL address, never a table behind it.
+- You only find in it what you may see. What is left out is **counted, not named**.
+- Drafts, terms that are not approved, masks and row rules of single people are never in a file.
+- Some tools still read only the older format 0.1.1. For those, choose **Ossie 0.1.1 (for dbt and Snowflake)** under **Format**; it has the metrics alone.
+
+<Callout type="warning">
+**A copy is one-way, and it leaves your masks behind.** A tool that calculates these metrics itself reads the data with its own rights. Masks, row rules and the read log apply when the question goes through Classifyre: in the app, over REST, over a [SQL connection](/sql-connections/) or with an AI agent.
+</Callout>
+
+---
+
+## Bring files in
+
+An import always has two steps. **Check** writes nothing. It says for every part whether it is **new**, **changed**, **the same**, **not taken over** or **has to be rewritten**, and why. **Import as draft** then puts the rest into the draft:
+
+- **Metrics** land in the draft of the Data Product. Readers see nothing until you check and publish it.
+- **Business objects** and their properties land in the review queue of the glossary, also when you may approve them yourself.
+- Every table of the file belongs to an output port you have. What cannot be matched by its address or name, you choose or leave out. An import never adds a table or a source, and never grants access.
+- Formulas written for one particular system are shown and marked **Has to be rewritten**. They are not translated behind your back.
+- Rules in a file, and what other tools noted for themselves, are kept and exported again. Classifyre does not run them.
+
+A file has at most 5 MB, 200 metrics or 2,000 business objects and value types.
+
+### Metrics from dbt
+
+Metrics of the dbt Semantic Layer come over with the converter of the Ossie project:
+
+```text
+dbt project ──ossie-dbt──► Ossie file ──import──► draft in Classifyre
+```
+
+1. Let dbt write its description of the metrics:
+
+   ```bash
+   dbt parse
+   ```
+
+2. Convert it. The converter is not published as a package yet, so take it from its repository:
+
+   ```bash
+   uvx --from "apache-ossie-dbt @ git+https://github.com/apache/ossie-converters#subdirectory=dbt" \
+     ossie-dbt msi-to-ossie -i target/semantic_manifest.json -o shop.semantic_model.yaml --model-name shop
+   ```
+
+3. On the **Metrics** tab of the Data Product that serves these tables, choose **Import**, then **Check**. Say which output port each dbt model is.
+
+Use `semantic_manifest.json`. dbt also writes `osi_document.json`, but in the older format 0.1.1, which Classifyre does not read from other tools. dbt metrics that have no counterpart in Ossie, such as conversion metrics, are reported by the converter.
+
+---
+
+## Read metrics over the Ossie API (beta)
+
+Programs that speak the [REST API of Apache Ossie](https://github.com/apache/ossie/tree/main/rest) can read your published metrics without a file. Its address is the one of the workspace followed by `/ossie`:
+
+```bash
+curl -s "https://<your-host>/api/<workspace>/ossie/v1/models" -H "Authorization: Bearer $TOKEN"
+```
+
+| Method & path | Answers |
+| --- | --- |
+| `GET /ossie/config` | What this API supports |
+| `GET /ossie/v1/models` | One model per Data Product with metrics you may see. `page_size`, `page_token` and `name_contains` narrow the list |
+| `GET /ossie/v1/models/:name` | The model, under the short name of the Data Product, from its main version |
+| `POST /ossie/v1/validate` | What is wrong with a model you send. Nothing is stored |
+
+- It needs the same token as the rest of the REST API, and `data_product.view`. A model holds what you may see, as an exported file does; the list says how much is `left_out`.
+- Models come as `application/vnd.ossie+json; version="0.3"`, in JSON. `Ossie-Entity-Version` changes whenever what you may read changes, also through a mask. Send it back in `If-None-Match` and an unchanged model answers `304`.
+- Every model somebody reads is in the **Activity** of the workspace.
+- The API only reads. `POST`, `PUT` and `DELETE` on models answer `405`: publishing metrics stays a step of a person.
+- Errors are `application/problem+json`.
+
+Both the API of the Ossie project and this one are **beta**: paths and fields may still change with it.

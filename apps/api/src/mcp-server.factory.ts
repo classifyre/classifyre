@@ -98,6 +98,7 @@ import {
 } from './correlation/correlation.constants';
 import { CaseActivityType, CaseThreadKind } from '@prisma/client';
 import { EmbeddingService } from './embedding/embedding.service';
+import { GlossaryModelService } from './glossary/glossary-model.service';
 import { GlossaryService } from './glossary/glossary.service';
 import { GlossaryRelationsService } from './glossary/glossary-relations.service';
 import { GlossaryImportExportService } from './glossary/glossary-import-export.service';
@@ -314,6 +315,14 @@ function toolAuthor(): string {
   return currentActorRef() ?? 'mcp';
 }
 
+/** What the caller may do; undefined where nobody asked, as in specs. */
+function currentCapabilities(): ReadonlySet<Capability> | undefined {
+  const cls = ClsServiceManager.getClsService();
+  return cls.isActive()
+    ? cls.get<ReadonlySet<Capability> | undefined>(CLS_CAPABILITIES)
+    : undefined;
+}
+
 /** The `id` of the object a tool returned as JSON text, if any. */
 function createdIdOf(result: unknown): string | null {
   const content = (result as { content?: { type?: string; text?: string }[] })
@@ -524,6 +533,7 @@ export class McpServerFactoryService {
     @Optional() private readonly notifications?: NotificationsService,
     @Optional() private readonly productSemantics?: ProductSemanticsService,
     @Optional() private readonly productExport?: ProductExportService,
+    @Optional() private readonly glossaryModel?: GlossaryModelService,
   ) {}
 
   /**
@@ -1203,6 +1213,13 @@ export class McpServerFactoryService {
         proposals: this.glossaryProposals,
         suggestions: this.semanticSuggestions,
         map: this.semanticMap,
+        model: this.glossaryModel,
+        // Somebody who may not see Data Products is not told which tables
+        // there are.
+        heldObjects: async () =>
+          currentCapabilities()?.has('data_product.view') === false
+            ? []
+            : ((await this.productSemantics?.heldObjects()) ?? []),
       },
       {
         json: jsonResult,
@@ -2343,10 +2360,7 @@ export class McpServerFactoryService {
      */
     const assertMayWriteCode = (schema: unknown) => {
       if (!isCodeDetectorSchema(schema)) return;
-      const cls = ClsServiceManager.getClsService();
-      const capabilities = cls.isActive()
-        ? cls.get<ReadonlySet<Capability> | undefined>(CLS_CAPABILITIES)
-        : undefined;
+      const capabilities = currentCapabilities();
       if (capabilities && !capabilities.has('code.author')) {
         throw new Error(
           'Writing a CODE_DETECTOR (code) detector needs the code.author ' +

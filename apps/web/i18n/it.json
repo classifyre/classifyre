@@ -60,6 +60,7 @@
       "test_run": "Test del codice",
       "list_metrics": "Elenco delle metriche",
       "query_metrics": "Calcolo delle metriche",
+      "get_business_objects": "Lettura degli oggetti di business",
       "check_metrics": "Calcolo delle metriche proposte"
     },
     "dataProduct": {
@@ -6738,6 +6739,10 @@
       "agent": "Agente"
     },
     "ops": {
+      "ossie": {
+        "read": "Metriche lette da un programma",
+        "list": "Elenco delle metriche letto da un programma"
+      },
       "governance": {
         "update": "Dettagli di governance modificati",
         "status": {

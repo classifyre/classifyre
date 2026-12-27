@@ -6246,6 +6246,7 @@
       "description": "The shared vocabulary of concepts and entities: list, look up and curate terms, schemes and relations; bind detector outputs to meaning; read the semantic links (Meaning) derived from findings; review proposals and see the semantic map.",
       "operations": [
         "List and look up concepts and entities, schemes and relations",
+        "Read business objects, their properties and the tables that hold them; propose new ones",
         "Curate terms, schemes and relations; import and export CSV or SKOS",
         "Bind detector outputs and metadata fields to meaning; install packs",
         "Read what a finding, asset or concept means, and link by hand",
@@ -7284,6 +7285,7 @@
                 "TERM",
                 "ALIAS",
                 "RELATION",
+                "PROPERTY",
                 "BINDING",
                 "LINK",
                 "TERM_REF"
@@ -7309,7 +7311,7 @@
         {
           "name": "decide_glossary_proposal",
           "title": "Decide Glossary Proposal",
-          "description": "Accept, edit and accept, dismiss, dismiss forever, or skip one proposal. Operator level: every kind.",
+          "description": "Accept, edit and accept, dismiss, dismiss forever, or skip one proposal. Operator level: every kind, except that a person decides about business objects and their properties.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -7404,6 +7406,69 @@
               "name": "limit",
               "type": "integer",
               "required": false
+            }
+          ]
+        },
+        {
+          "name": "get_business_objects",
+          "title": "Get Business Objects",
+          "description": "The things the business works with, such as customers and orders: their properties, how they belong together, and which tables of Data Products hold them. Use it before writing SQL to learn what a table is about and how tables link.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "term",
+              "type": "string",
+              "required": false,
+              "description": "Key, id or name of one business object."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "required": false,
+              "description": "Words in the name, the definition or a property."
+            },
+            {
+              "name": "schemeKey",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "propose_business_object",
+          "title": "Propose Business Object",
+          "description": "Propose a business object with its properties, or more properties for one that is there. Look with get_business_objects first. Nothing is in force until a person accepts it in the review queue.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "term",
+              "type": "string",
+              "required": true,
+              "description": "The name people use, in the singular: \"Customer\"."
+            },
+            {
+              "name": "definition",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "schemeKey",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "properties",
+              "type": "object[]",
+              "required": true
             }
           ]
         }

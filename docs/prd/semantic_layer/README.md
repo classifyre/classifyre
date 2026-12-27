@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 8 of 9 are built (2026-12-27), see §10 |
+| **Status** | Built: all nine phases (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -378,3 +378,22 @@ MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/d
 | Reasons in the report of the glossary are still English, as before; those of the metrics import are translated | They come from the API as sentences. Codes for them are a change of their own |
 
 `development/metrics-lab/import_check.py` imports, approves and exports the example files on the running stack, sends hostile files, and checks that a forbidden function comes no further than the check. `model_check.py import import-glossary` walks through both dialogs.
+
+### Phase 9: read-only Ossie API, two agent tools, guides (2026-12-27)
+
+`apps/api/src/data-products/ossie-api.*`, `standards/ossie-check.ts` (what `validate` answers), `semantic/business-objects-mcp.ts`, guides `apps/documentation/docs/data-products/metrics.mdx`, `ossie.mdx` and *Business objects* in `how-it-works/glossary.mdx`.
+
+| Decision | Why |
+| --- | --- |
+| A model is the document of the export, with the same rights; the list adds `left_out`, a field of our own | One builder, one rule about what may be named (R9). Upstream allows further fields |
+| `Ossie-Entity-Version` is the version of the product and a hash of what is served | A mask or an approved term changes the model without a new version. With the version alone somebody would keep an old copy |
+| Who sees none of a product's metrics gets 404 for it, not an empty model | It would only tell that there is something |
+| Reads are recorded as `ossie.read` and `ossie.list`. An answer of 304 or to `HEAD` hands nothing out and is not | The log says who took what along |
+| `config` asks for a token too, although upstream allows it without | Every address below a workspace does |
+| `validate` checks the schema, names used twice, and keys and links that lead nowhere; it warns that SQL was not read | SQL is checked where it is run: in the draft of a Data Product |
+| A body of another kind than JSON answers 415 without `problem+json` | The web server refuses it before our code sees it. The status is right |
+| `get_business_objects` needs `glossary.view`, so a pure data consumer does not get it | As in the PRD. They see which table holds what on the Metrics tab |
+| No tool of an agent approves a business object any more: not `decide_glossary_proposal`, not `upsert_glossary_term` | R7. Both write as an operator for ordinary words, which would have been a way around the review |
+| The guide installs `ossie-dbt` from its repository | It is not on PyPI (checked 2026-12-27). dbt 1.12's own `osi_document.json` is 0.1.1 and is not read |
+
+`development/metrics-lab/rest_check.py` generates a client from upstream's `rest/openapi.yaml` and reads models with it as each kind of reader; `agent_check.py objects` does the same for the two tools. Not tried with a real model: whether an agent asked for "net revenue by region" picks `query_metrics` by itself (`agent_ask.py` needs a signed-in `claude`).

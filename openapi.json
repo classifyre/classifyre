@@ -20527,6 +20527,164 @@
         ]
       }
     },
+    "/ossie/config": {
+      "get": {
+        "operationId": "OssieApiController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieServerConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What this Ossie API supports (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/models": {
+      "get": {
+        "operationId": "OssieApiController_list",
+        "parameters": [
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page_token",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name_contains",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieModelListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One model per Data Product with metrics you may see (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/models/{name}": {
+      "get": {
+        "operationId": "OssieApiController_model",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The model, without what you may not see.",
+            "content": {
+              "application/vnd.ossie+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The published metrics of a Data Product as an Ossie model (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
+    "/ossie/v1/validate": {
+      "post": {
+        "operationId": "OssieApiController_validate",
+        "parameters": [
+          {
+            "name": "content-type",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The document, as JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieValidationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What is wrong with an Ossie model; nothing is stored (beta)",
+        "tags": [
+          "ossie"
+        ]
+      }
+    },
     "/runner-limits": {
       "get": {
         "operationId": "DeploymentSettingsController_get",
@@ -54216,6 +54374,175 @@
           "holds",
           "links",
           "metrics"
+        ]
+      },
+      "OssieServerConfigDto": {
+        "type": "object",
+        "properties": {
+          "api_versions": {
+            "example": [
+              "v1"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spec_versions": {
+            "example": [
+              "0.3.0.dev0"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media_types": {
+            "example": [
+              "application/vnd.ossie+json"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "features": {
+            "example": [
+              "models",
+              "validate"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "api_versions",
+          "spec_versions",
+          "media_types",
+          "features"
+        ]
+      },
+      "OssieModelLeftOutDto": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "number"
+          },
+          "columns": {
+            "type": "number"
+          },
+          "links": {
+            "type": "number"
+          },
+          "metrics": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tables",
+          "columns",
+          "links",
+          "metrics"
+        ]
+      },
+      "OssieModelSummaryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The short name of the Data Product."
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of Ossie, not of the Data Product."
+          },
+          "entity_version": {
+            "type": "string",
+            "description": "Changes whenever what you may read of the model changes."
+          },
+          "left_out": {
+            "description": "Only in Classifyre: how much is left out because you may not see it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OssieModelLeftOutDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "entity_version",
+          "left_out"
+        ]
+      },
+      "OssieModelListDto": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieModelSummaryDto"
+            }
+          },
+          "next_page_token": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "models",
+          "next_page_token"
+        ]
+      },
+      "OssieDiagnosticDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "JSON Pointer into the document."
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "OssieValidationDto": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "description": "False when there are errors."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieDiagnosticDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieDiagnosticDto"
+            }
+          }
+        },
+        "required": [
+          "valid",
+          "errors",
+          "warnings"
         ]
       },
       "RunnerLimitDto": {

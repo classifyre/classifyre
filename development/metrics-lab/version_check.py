@@ -36,8 +36,6 @@ def number(version: str | None = None) -> list[tuple[Any, ...]]:
     return rows or [(str(run["error"]),)]
 
 
-total = trial.sql(COLM, "SELECT sum(net_amount) FROM {p}.order_lines")
-paid = trial.sql(COLM, "SELECT sum(net_amount) FROM {p}.order_lines WHERE status = 'paid'")
 port = next(p for p in details()["outputPorts"] if p["portName"] == "order_lines")
 FULL = "SELECT * FROM shop.shop.order_lines"
 
@@ -49,6 +47,8 @@ trial.save(base)
 if trial.draft()["next"]:
     released(base, makeMain=True)
 first = details()["currentVersion"]
+total = trial.sql(COLM, "SELECT sum(net_amount) FROM {p}.order_lines")
+paid = trial.sql(COLM, "SELECT sum(net_amount) FROM {p}.order_lines WHERE status = 'paid'")
 ok("the main version counts all lines", same(number(), total), number())
 
 suggested = owner.get(f"data-products/{trial.id}/semantics/suggestions")

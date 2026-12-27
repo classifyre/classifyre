@@ -60,6 +60,7 @@
       "test_run": "Testowanie kodu",
       "list_metrics": "Wyszukiwanie wskaźników",
       "query_metrics": "Obliczanie wskaźników",
+      "get_business_objects": "Odczytywanie obiektów biznesowych",
       "check_metrics": "Obliczanie proponowanych wskaźników"
     },
     "dataProduct": {
@@ -6738,6 +6739,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Program odczytał wskaźniki",
+        "list": "Program odczytał listę wskaźników"
+      },
       "governance": {
         "update": "Edytowano dane governance",
         "status": {

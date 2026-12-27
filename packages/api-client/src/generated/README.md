@@ -455,6 +455,10 @@ All URIs are relative to *http://localhost*
 *NotificationsApi* | [**notificationsControllerSetFollow**](docs/NotificationsApi.md#notificationscontrollersetfollow) | **PUT** /notifications/follows/{type}/{id} | Follow or mute something
 *NotificationsApi* | [**notificationsControllerSetImportant**](docs/NotificationsApi.md#notificationscontrollersetimportant) | **PATCH** /notifications/{id}/important | Set notification importance
 *NotificationsApi* | [**notificationsControllerSetPreference**](docs/NotificationsApi.md#notificationscontrollersetpreference) | **PUT** /notifications/preferences/{kind} | Switch a kind of notification on or off for you
+*OssieApi* | [**ossieApiControllerConfig**](docs/OssieApi.md#ossieapicontrollerconfig) | **GET** /ossie/config | What this Ossie API supports (beta)
+*OssieApi* | [**ossieApiControllerList**](docs/OssieApi.md#ossieapicontrollerlist) | **GET** /ossie/v1/models | One model per Data Product with metrics you may see (beta)
+*OssieApi* | [**ossieApiControllerModel**](docs/OssieApi.md#ossieapicontrollermodel) | **GET** /ossie/v1/models/{name} | The published metrics of a Data Product as an Ossie model (beta)
+*OssieApi* | [**ossieApiControllerValidate**](docs/OssieApi.md#ossieapicontrollervalidate) | **POST** /ossie/v1/validate | What is wrong with an Ossie model; nothing is stored (beta)
 *PlatformApi* | [**platformControllerMe**](docs/PlatformApi.md#platformcontrollerme) | **GET** /platform/me | Whether the caller is an operator (403 when not)
 *PlatformApi* | [**platformControllerRemove**](docs/PlatformApi.md#platformcontrollerremove) | **DELETE** /platform/tenants/{tenantId} | Remove a tenant whose organization was deleted
 *PlatformApi* | [**platformControllerResume**](docs/PlatformApi.md#platformcontrollerresume) | **POST** /platform/tenants/{tenantId}/resume | Resume a suspended tenant
@@ -1118,6 +1122,7 @@ All URIs are relative to *http://localhost*
 - [NotificationsControllerDeleteNotification200Response](docs/NotificationsControllerDeleteNotification200Response.md)
 - [NotificationsControllerMarkAllRead200Response](docs/NotificationsControllerMarkAllRead200Response.md)
 - [OdpsExportDto](docs/OdpsExportDto.md)
+- [OssieDiagnosticDto](docs/OssieDiagnosticDto.md)
 - [OssieExportDto](docs/OssieExportDto.md)
 - [OssieFileDto](docs/OssieFileDto.md)
 - [OssieFileKind](docs/OssieFileKind.md)
@@ -1125,6 +1130,11 @@ All URIs are relative to *http://localhost*
 - [OssieImportDto](docs/OssieImportDto.md)
 - [OssieImportReportDto](docs/OssieImportReportDto.md)
 - [OssieLeftOutDto](docs/OssieLeftOutDto.md)
+- [OssieModelLeftOutDto](docs/OssieModelLeftOutDto.md)
+- [OssieModelListDto](docs/OssieModelListDto.md)
+- [OssieModelSummaryDto](docs/OssieModelSummaryDto.md)
+- [OssieServerConfigDto](docs/OssieServerConfigDto.md)
+- [OssieValidationDto](docs/OssieValidationDto.md)
 - [OutputPortDraftDto](docs/OutputPortDraftDto.md)
 - [OutputPortPreviewDto](docs/OutputPortPreviewDto.md)
 - [OutputPortSampleQueryDto](docs/OutputPortSampleQueryDto.md)

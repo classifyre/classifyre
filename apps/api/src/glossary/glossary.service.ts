@@ -128,6 +128,9 @@ const LEXICAL_FETCH_CAP = 200;
 
 const MAX_DEFINITION = 10_000;
 
+/** Who writes when an AI agent uses the glossary tools over MCP. */
+export const MCP_ACTOR = 'mcp';
+
 type TermWithScheme = GlossaryTerm & { scheme?: GlossaryScheme | null };
 
 /**
@@ -659,6 +662,11 @@ export class GlossaryService {
       status = 'DEPRECATED';
     } else {
       status = 'APPROVED';
+    }
+    // The older glossary tools of agents write as an operator does, but a
+    // business object is approved by a person (semantic_layer R7).
+    if (input.author === MCP_ACTOR && existing?.modelKind) {
+      status = existing.status;
     }
     const approver = input.author ?? input.origin.toLowerCase();
     const modelKind =

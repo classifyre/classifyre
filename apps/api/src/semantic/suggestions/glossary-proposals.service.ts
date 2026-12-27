@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, SemanticSuggestion } from '@prisma/client';
 import { PrismaService } from '../../prisma.service';
-import { GlossaryService } from '../../glossary/glossary.service';
+import { GlossaryService, MCP_ACTOR } from '../../glossary/glossary.service';
 import { GlossaryRelationsService } from '../../glossary/glossary-relations.service';
 import { GlossaryModelService } from '../../glossary/glossary-model.service';
 import { readsAs } from '../../glossary/glossary-model';
@@ -625,6 +625,14 @@ export class GlossaryProposalsService {
     decision: ProposalDecision,
     actor: Actor,
   ) {
+    if (
+      actor.name === MCP_ACTOR &&
+      (await this.glossary.resolve(termId))?.modelKind
+    ) {
+      throw new ForbiddenException(
+        'A person decides about business objects, in the review queue of the glossary.',
+      );
+    }
     if (decision === 'accept' || decision === 'edit')
       return this.glossary.approve(termId, actor.name);
     // DRAFT ──reject──▶ deleted (deletion remembered).

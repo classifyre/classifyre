@@ -1,6 +1,6 @@
-"""Metrics as an AI agent meets them: found, asked and proposed over MCP.
+"""Metrics and business objects as an AI agent meets them, over MCP.
 
-    ./run.sh agent_check.py [shop_numbers file_numbers]
+    ./run.sh agent_check.py [shop_numbers file_numbers objects]
 
 Every call goes through `/mcp` with a token of one person, so with their rights.
 The draft of the owner is put back at the end.
@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from api_check import Product, failed, ok
-from lab import COLM, EDDA, NOOR, PETRA, SLUG, TILO
+from lab import COLM, EDDA, NOOR, PETRA, SIGNE, SLUG, TILO
 from sc import Api, Assistant
 
 
@@ -105,8 +105,59 @@ def proposes(slug: str) -> None:
         Api(TILO, SLUG).call("DELETE", f"data-products/{product.id}/semantics/draft?draftVersion={after['draftVersion']}")
 
 
+def objects() -> None:
+    """Business objects (03 §6): read by everybody, proposed by who may edit the glossary, approved by people."""
+    admin = Api(SIGNE, SLUG)
+
+    def forget() -> None:
+        found = admin.raw("GET", "glossary/terms/supplier-of-agents")
+        if found.status_code == 200:
+            admin.call("DELETE", f"glossary/{found.json()['id']}")
+    forget()
+    with agent(TILO) as tilo:
+        customer = tilo.do("get_business_objects", term="customer")["businessObjects"][0]
+        ok("an agent learns what a customer is", customer["key"] == "customer" and customer["properties"], customer)
+        ok("and where customers are", any(t["table"].endswith(".customers") and t["columns"] for t in customer["tables"]), customer["tables"])
+        lines = tilo.do("get_business_objects", query="order line")["businessObjects"][0]
+        ok("and how they belong together", any(p.get("isObject") for p in lines["properties"]), lines["properties"])
+    with agent(COLM) as colm:
+        refused, why = colm.try_("get_business_objects")
+        ok("who may not open the glossary gets none", refused and "glossary.view" in str(why), why)
+        refused, why = colm.try_("propose_business_object", term="Thing", properties=[{"label": "Number", "baseType": "TEXT"}])
+        ok("and proposes none", refused and "glossary.edit" in str(why), why)
+    try:
+        with agent(SIGNE) as signe:
+            answer = signe.do("propose_business_object", term="Supplier of agents", definition="Somebody we buy from.", properties=[
+                {"label": "Supplier number", "baseType": "TEXT", "identifies": True},
+                {"label": "Main customer", "valueTerm": "customer", "reading": "{object} mostly serves {value}"}])
+            ok("an object is proposed with its properties", len(answer["proposed"]) == 2 and "review queue" in answer["next"], answer)
+            term = admin.get(f"glossary/terms/{answer['key']}")
+            ok("as a draft", term["status"] == "DRAFT" and term["origin"] == "AGENT", term)
+            queue = signe.do("list_glossary_proposals", kind="TERM", take=200)["items"]
+            waiting = next(q for q in queue if q["id"] == f"draft:{term['id']}")
+            refused, why = signe.try_("decide_glossary_proposal", kind="TERM", id=waiting["id"], decision="accept")
+            ok("an agent does not approve it", refused and "A person decides" in str(why), why)
+            signe.try_("upsert_glossary_term", id=term["id"], term="Supplier of agents", definition="Somebody we buy from.")
+            ok("nor by saving it", admin.get(f"glossary/terms/{answer['key']}")["status"] == "DRAFT")
+            more = signe.do("propose_business_object", term="customer", properties=[
+                {"label": "Agent segment", "baseType": "TEXT"}, {"label": "Again", "name": customer["properties"][0]["name"], "baseType": "TEXT"}])
+            ok("more for one that is there, the known one refused", more["proposed"] == ["Agent segment"] and len(more["refused"]) == 1, more)
+            queued = signe.do("list_glossary_proposals", kind="PROPERTY", take=200)["items"]
+            one = next(q for q in queued if "Agent segment" in str(q))
+            refused, why = signe.try_("decide_glossary_proposal", kind="PROPERTY", id=one["id"], decision="accept")
+            ok("and an agent does not approve that", refused, why)
+        admin.post("glossary/proposals/decide", {"kind": "PROPERTY", "id": one["id"], "decision": "dismiss"})
+        admin.post("glossary/proposals/decide", {"kind": "TERM", "id": waiting["id"], "decision": "accept"})
+        ok("a person does", admin.get(f"glossary/terms/{answer['key']}")["status"] == "APPROVED")
+    finally:
+        forget()
+
+
 if __name__ == "__main__":
-    for one in sys.argv[1:] or ["shop_numbers", "file_numbers"]:
+    for one in sys.argv[1:] or ["shop_numbers", "file_numbers", "objects"]:
+        if one == "objects":
+            objects()
+            continue
         reads(one)
         proposes(one)
     print(f"\n{len(failed)} failed" if failed else "\nall ok")

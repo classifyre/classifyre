@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { GlossaryService } from '../glossary/glossary.service';
+import { type GlossaryService, MCP_ACTOR } from '../glossary/glossary.service';
 import type { GlossaryRelationsService } from '../glossary/glossary-relations.service';
 import type { GlossaryImportExportService } from '../glossary/glossary-import-export.service';
 import type { BindingsService } from './bindings/bindings.service';
@@ -11,6 +11,12 @@ import type { FindInTextService } from './find-in-text/find-in-text.service';
 import type { GlossaryProposalsService } from './suggestions/glossary-proposals.service';
 import type { SemanticSuggestionsService } from './suggestions/semantic-suggestions.service';
 import type { SemanticMapService } from './map/semantic-map.service';
+import {
+  type BusinessObjectDeps,
+  businessObjectSchemas,
+  getBusinessObjects,
+  proposeBusinessObject,
+} from './business-objects-mcp';
 
 /** The MCP tools of the `glossary` group (SL1 R14, SL2 §12, SL3 R8, SL4 §11, SL5). */
 export const SEMANTIC_MCP_TOOL_NAMES = [
@@ -45,6 +51,8 @@ export const SEMANTIC_MCP_TOOL_NAMES = [
   'refresh_glossary_suggestions',
   'glossary_suggestion_stats',
   'get_semantic_map',
+  'get_business_objects',
+  'propose_business_object',
 ] as const;
 
 export interface SemanticMcpDeps {
@@ -59,6 +67,8 @@ export interface SemanticMcpDeps {
   proposals: GlossaryProposalsService;
   suggestions: SemanticSuggestionsService;
   map: SemanticMapService;
+  model?: BusinessObjectDeps['model'];
+  heldObjects?: BusinessObjectDeps['heldObjects'];
 }
 
 export interface SemanticMcpHelpers {
@@ -303,7 +313,15 @@ const schemas = {
   unlink_term: z.strictObject({ referenceId: z.string() }),
   list_glossary_proposals: z.strictObject({
     kind: z
-      .enum(['TERM', 'ALIAS', 'RELATION', 'BINDING', 'LINK', 'TERM_REF'])
+      .enum([
+        'TERM',
+        'ALIAS',
+        'RELATION',
+        'PROPERTY',
+        'BINDING',
+        'LINK',
+        'TERM_REF',
+      ])
       .optional(),
     minScore: z.number().min(0).max(1).optional(),
     take: z.number().int().min(1).max(200).optional(),
@@ -328,11 +346,10 @@ const schemas = {
   get_semantic_map: z.strictObject({
     limit: z.number().int().min(1).max(100).optional(),
   }),
+  ...businessObjectSchemas,
 } satisfies Record<(typeof SEMANTIC_MCP_TOOL_NAMES)[number], z.ZodTypeAny>;
 
 type Args<K extends keyof typeof schemas> = z.infer<(typeof schemas)[K]>;
-
-const MCP_ACTOR = 'mcp';
 
 /** Register the glossary group's tools. MCP writes are operator-level. */
 export function registerSemanticMcpTools(
@@ -358,6 +375,21 @@ export function registerSemanticMcpTools(
   };
   const termId = async (ref: string) =>
     (await deps.glossary.resolveOrThrow(ref)).id;
+
+  tool(
+    'get_business_objects',
+    'Get Business Objects',
+    'The things the business works with, such as customers and orders: their properties, how they belong together, and which tables of Data Products hold them. Use it before writing SQL to learn what a table is about and how tables link.',
+    READ,
+    (args) => getBusinessObjects(deps, args),
+  );
+  tool(
+    'propose_business_object',
+    'Propose Business Object',
+    'Propose a business object with its properties, or more properties for one that is there. Look with get_business_objects first. Nothing is in force until a person accepts it in the review queue.',
+    WRITE,
+    (args) => proposeBusinessObject(deps, args, MCP_ACTOR),
+  );
 
   // ── Terms, schemes, relations (SL1) ────────────────────────────────────
 
@@ -693,7 +725,7 @@ export function registerSemanticMcpTools(
   tool(
     'decide_glossary_proposal',
     'Decide Glossary Proposal',
-    'Accept, edit and accept, dismiss, dismiss forever, or skip one proposal. Operator level: every kind.',
+    'Accept, edit and accept, dismiss, dismiss forever, or skip one proposal. Operator level: every kind, except that a person decides about business objects and their properties.',
     WRITE,
     (args) =>
       deps.proposals.decide({

@@ -205,8 +205,9 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
       'list_glossary_terms',
       'get_glossary_term',
       'list_glossary_schemes',
+      'get_business_objects',
     ],
-    writeTools: [],
+    writeTools: ['propose_business_object'],
   },
 ];
 

@@ -1,4 +1,7 @@
-import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
+import Ajv2020, {
+  type ErrorObject,
+  type ValidateFunction,
+} from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import { explainSchemaError, portableYaml } from './bitol';
 import keywords from './ossie-keywords.json';
@@ -12,6 +15,7 @@ import ontologySchema from './ossie-ontology-0.3.0.dev0.schema.json';
  * official schemas have against one, and how one is written.
  */
 export const OSSIE_VERSION = '0.3.0.dev0';
+export const OSSIE_MEDIA_TYPE = 'application/vnd.ossie+json';
 /** What dbt and Snowflake still read (checked in December 2026). */
 export const OSSIE_OLD_VERSION = '0.1.1';
 export const OSSIE_VENDOR = 'CLASSIFYRE';
@@ -256,15 +260,22 @@ function validator(schema: object): ValidateFunction {
 export const isAbsoluteIri = (text: string): boolean =>
   /^[a-z][a-z0-9+.-]*:[^\s<>"{}|\\^`]+$/i.test(text);
 
-function problemsOf(schema: object, document: unknown): string[] {
+const errorsOf = (schema: object, document: unknown): ErrorObject[] => {
   const validate = validator(schema);
-  if (validate(document)) return [];
-  return [...new Set((validate.errors ?? []).map(explainSchemaError))];
-}
+  return validate(document) ? [] : (validate.errors ?? []);
+};
+
+const problemsOf = (schema: object, document: unknown): string[] => [
+  ...new Set(errorsOf(schema, document).map(explainSchemaError)),
+];
 
 /** What the official schema has against a semantic model; [] when valid. */
 export const ossieModelProblems = (document: unknown): string[] =>
   problemsOf(coreSchema, document);
+
+/** The same with the place of each, for a program. */
+export const ossieModelErrors = (document: unknown): ErrorObject[] =>
+  errorsOf(coreSchema, document);
 
 export const ossieOntologyProblems = (document: unknown): string[] =>
   problemsOf(ontologySchema, document);

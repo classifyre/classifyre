@@ -60,6 +60,7 @@
       "test_run": "Test du code",
       "list_metrics": "Liste des indicateurs",
       "query_metrics": "Calcul des indicateurs",
+      "get_business_objects": "Lecture des objets métier",
       "check_metrics": "Calcul des indicateurs proposés"
     },
     "dataProduct": {
@@ -6738,6 +6739,10 @@
       "agent": "Agent"
     },
     "ops": {
+      "ossie": {
+        "read": "Indicateurs lus par un programme",
+        "list": "Liste des indicateurs lue par un programme"
+      },
       "governance": {
         "update": "Informations de gouvernance modifiées",
         "status": {

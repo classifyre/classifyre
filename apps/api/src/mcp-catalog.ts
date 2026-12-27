@@ -391,6 +391,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     toolNames: [...SEMANTIC_MCP_TOOL_NAMES],
     operations: [
       'List and look up concepts and entities, schemes and relations',
+      'Read business objects, their properties and the tables that hold them; propose new ones',
       'Curate terms, schemes and relations; import and export CSV or SKOS',
       'Bind detector outputs and metadata fields to meaning; install packs',
       'Read what a finding, asset or concept means, and link by hand',

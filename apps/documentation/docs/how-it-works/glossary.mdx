@@ -140,6 +140,37 @@ Besides its name, a term has three kinds of labels:
 Single letters and short abbreviations belong in hidden aliases — as an alias,
 `E` would match half the corpus.
 
+## Business objects
+
+A concept can say more than what a word means. A **business object** is a kind of
+thing your data is about, with **properties**: a *Customer* has a number and a
+region, an *Order line* belongs to a customer. A **value type** is what a
+property holds, such as *Customer number*.
+
+Choose **What it is** when you add or edit a concept:
+
+| What it is | For example |
+|---|---|
+| **Word** | *Force majeure*: a term with a meaning |
+| **Business object** | *Customer*: a kind of thing with properties |
+| **Value type** | *Customer number*: what a property holds |
+
+- The **Properties** tab of a term lists what is known about every one of them,
+  how each property reads (*Order line belongs to Customer*), and which tables
+  hold the object.
+- A business object can only be approved once a property **tells one from
+  another**, such as a number. Until then it is a draft.
+- A narrower business object has the properties of its broader one.
+- **Model**, the third view of the map, draws business objects and how they
+  belong together, or lists them in sentences.
+- A Data Product says which of its tables **holds** which object, under
+  **Metrics → Tables and keys**. Classifyre suggests it from the terms your
+  columns already have.
+
+Agents read business objects with `get_business_objects`, including the tables
+that hold them, as far as you may see those. With `propose_business_object` they
+propose new ones. Only a person approves them, in the review queue.
+
 ## Schemes and relations
 
 A **scheme** is a controlled vocabulary: the legal forms of a register, the
@@ -333,7 +364,9 @@ documents, terms or aliases — those stay yours.
 
 ## Import and export
 
-Import and export CSV or SKOS (JSON-LD), with a dry run first. Derived data —
+Import and export CSV or SKOS (JSON-LD), with a dry run first. Business objects
+are imported and exported as [Apache Ossie files](/data-products/ossie/), and always
+arrive as drafts. Derived data —
 the vocabulary inventory, semantic links, pending suggestions and the map — is
 rebuilt after an import. In Settings →
 Cleanup the curated glossary is protected, and the derived datasets can be

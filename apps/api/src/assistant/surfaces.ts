@@ -209,6 +209,7 @@ export const assistantSurfaces: Record<
       'query_data',
       'get_data_product',
       'lookup_glossary',
+      'get_business_objects',
     ],
     uiActions: ['set_product_metrics'],
     knowledge: METRICS_KNOWLEDGE,

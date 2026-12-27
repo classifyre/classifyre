@@ -78,3 +78,11 @@ before and after:
 ./run.sh import_check.py
 uv run -q --with playwright --with httpx --with pyarrow python model_check.py import import-glossary
 ```
+
+The read-only Ossie API, called by a client generated from upstream's
+`rest/openapi.yaml`, and business objects over MCP:
+
+```bash
+./run.sh rest_check.py
+./run.sh agent_check.py objects
+```

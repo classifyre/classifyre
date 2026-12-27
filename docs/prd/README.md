@@ -55,7 +55,7 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [DQ2 · Sovereign Data Quality evolution](data_quality/README.md) | [DQ-0](data_quality/phase-0-trustworthy-results-and-odcs-conformance.md) built, 2026-12-23; the rest approved for implementation (6 phases: [DQ-1](data_quality/phase-1-durable-execution-and-provenance.md)–[DQ-6](data_quality/phase-6-suites-cross-table-circuit-breakers-and-ai-suggester.md)), 2026-12-16 |
 | [WF · Workflows](WF-workflows.md) | In progress, approved 2026-12-23 |
 | [NT · Personal notifications and email](NT-notifications.md) | Built 2026-12-27 |
-| [OSI · Metrics and business objects with Apache Ossie](semantic_layer/README.md) | In progress since 2026-12-27; nine phases, one commit each ([as built](semantic_layer/README.md#10-as-built)) |
+| [OSI · Metrics and business objects with Apache Ossie](semantic_layer/README.md) | Built 2026-12-27 on `feat/ossie-metrics`, not released; nine phases, one commit each ([as built](semantic_layer/README.md#10-as-built)) |
 | All others | Proposed, 2026-09-30 |
 
 Update this table as PRDs move to *Accepted*, *In progress* and *Shipped*.

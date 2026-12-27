@@ -231,39 +231,69 @@ export class ProductSemanticsService {
     version?: string,
   ): Promise<{ product: OssieProduct; seesAll: boolean }> {
     const row = await this.products.findProductOrThrow(productId);
+    const [exported] = await this.exportable([row], version);
+    return exported;
+  }
+
+  /** The same of the main version of every product the caller sees that has metrics. */
+  async allForExport(): Promise<{ id: string; product: OssieProduct }[]> {
+    const rows = (await this.withSemantics()).filter(
+      (row) => parseSemantics(row.semantics).metrics.length > 0,
+    );
+    const exported = await this.exportable(rows);
+    return exported.map(({ product }, at) => ({ id: rows[at].id, product }));
+  }
+
+  private async exportable(
+    rows: Awaited<ReturnType<DataProductsService['findProductOrThrow']>>[],
+    version?: string,
+  ): Promise<{ product: OssieProduct; seesAll: boolean }[]> {
     const person = this.products.optionalPerson();
-    const [target, seesAll] = await Promise.all([
-      this.target(row, version),
-      person ? this.products.mayEditProduct(row, person) : false,
-    ]);
-    const { semantics, ports } = target;
-    const [access, objects, termKeys] = await Promise.all([
-      seesAll ? new Map<string, PortAccess>() : this.accessTo(ports),
-      this.objectsOf(semantics),
-      this.glossary.approvedKeys(
-        semantics.metrics.flatMap(({ termId }) => termId ?? []),
+    const [targets, mayEdit] = await Promise.all([
+      Promise.all(rows.map((row) => this.target(row, version))),
+      Promise.all(
+        rows.map(
+          async (row) =>
+            person !== undefined &&
+            (await this.products.mayEditProduct(row, person)),
+        ),
       ),
     ]);
-    const about = new Map(row.outputPorts.map((port) => [port.id, port]));
-    return {
-      seesAll,
-      product: {
-        slug: row.slug,
-        description: row.description ?? '',
-        version: target.version,
-        guidance: parseGuidance(row.context),
-        semantics,
-        objects,
-        termKeys,
-        ports: ports.map((port) => ({
-          ...port,
-          description: port.description,
-          guidance: parseGuidance(about.get(port.id)?.context),
-        })),
-        sees: (portId, column) =>
-          seesAll || seesColumn(access.get(portId), column),
-      },
-    };
+    const semantics = targets.map((target) => target.semantics);
+    const [access, objects, termKeys] = await Promise.all([
+      this.accessTo(
+        targets.flatMap(({ ports }, at) => (mayEdit[at] ? [] : ports)),
+      ),
+      this.objectsOf(...semantics),
+      this.glossary.approvedKeys(
+        semantics.flatMap(({ metrics }) =>
+          metrics.flatMap(({ termId }) => termId ?? []),
+        ),
+      ),
+    ]);
+    return rows.map((row, at) => {
+      const seesAll = mayEdit[at];
+      const about = new Map(row.outputPorts.map((port) => [port.id, port]));
+      return {
+        seesAll,
+        product: {
+          slug: row.slug,
+          description: row.description ?? '',
+          version: targets[at].version,
+          guidance: parseGuidance(row.context),
+          semantics: semantics[at],
+          objects,
+          termKeys,
+          ports: targets[at].ports.map((port) => ({
+            ...port,
+            description: port.description,
+            guidance: parseGuidance(about.get(port.id)?.context),
+          })),
+          sees: (portId, column) =>
+            seesAll || seesColumn(access.get(portId), column),
+        },
+      };
+    });
   }
 
   private withSemantics() {

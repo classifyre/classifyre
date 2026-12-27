@@ -1,6 +1,6 @@
 import { GlossaryModelService } from './glossary-model.service';
 import { GlossaryRelationsService } from './glossary-relations.service';
-import { GlossaryService } from './glossary.service';
+import { GlossaryService, MCP_ACTOR } from './glossary.service';
 
 type Row = Record<string, any>;
 
@@ -229,6 +229,27 @@ describe('a business object', () => {
       { name: 'number', required: true, readsAs: 'Customer has Number' },
       { name: 'name', required: false, from: null },
     ]);
+  });
+
+  it('is not approved by an agent that saves it over MCP (R7)', async () => {
+    const h = setup();
+    const proposed = await h.save({
+      term: 'Customer',
+      modelKind: 'OBJECT',
+      properties: [h.number],
+      origin: 'AGENT',
+      author: MCP_ACTOR,
+    });
+    expect(proposed.status).toBe('DRAFT');
+    const again = { term: 'Customer', definition: 'Somebody who buys.' };
+    expect((await h.save({ ...again, author: MCP_ACTOR })).status).toBe(
+      'DRAFT',
+    );
+    // An ordinary word is, as ever; and a person approves the object.
+    expect((await h.save({ term: 'Margin', author: MCP_ACTOR })).status).toBe(
+      'APPROVED',
+    );
+    expect((await h.save(again)).status).toBe('APPROVED');
   });
 
   it('without that is a draft, and cannot be approved (B1)', async () => {
