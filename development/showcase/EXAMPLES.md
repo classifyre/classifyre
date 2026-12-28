@@ -113,6 +113,7 @@ setup/iam.sh                                    # people and groups
 ./run.sh examples.py sql outside                # or single steps
 ONLY=sql_05,workflow_07 ./run.sh examples.py sql workflows   # or single products
 RERUN=1 ONLY=workflow_07 ./run.sh examples.py workflows      # run a workflow again
+./run.sh examples.py results                      # after that: clear names of shops and articles in the new results
 ./run.sh examples.py check                      # every table, every example query, every refusal
 ```
 

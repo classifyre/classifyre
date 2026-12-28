@@ -185,6 +185,8 @@ NOT_PEOPLE = {
     "finance.reporting.open_payables": ["supplier_name"], f"{x.MARTS}.supplier_spend": ["supplier_name"],
     f"{x.MARTS}.cost_center_actuals": ["cost_center_name"],
 }
+# The same names in the results of workflows, where the detectors look again; average_order is an amount.
+HARMLESS = {"product_name", "store_name", "cost_center_name", "supplier_name", "supplier_name_as_typed", "country", "average_order"}
 CONTRACT, DUTY = {"legalBasis": "CONTRACT"}, {"legalBasis": "LEGAL_OBLIGATION"}
 TABLES: dict[str, tuple[str, dict[str, str]]] = {
     f"{x.SHOP}.customers": ("One row per customer of the shops and the web shop.", {**CONTRACT, "retention": "Three years after the last order"}),
@@ -554,6 +556,27 @@ CONNECTIONS = {
 }
 
 
+def _hidden_harmless() -> dict[str, list[str]]:
+    """Results of workflows that still hide the name of a shop, an article or a supplier."""
+    return {name: hidden for name, table in ws.platform.tables().items() if name.startswith(("workflow_", "spark_", "products."))
+            if (hidden := [c["name"] for c in table["columns"] if c.get("mask") and c["name"] in HARMLESS])}
+
+
+def results() -> None:
+    """A workflow's owner owns its results, and clears in them the names that are no people. The products follow:
+    a product can only be stricter than its source, never looser."""
+    hidden, tables = _hidden_harmless(), ws.platform.tables()
+    for product in (p for p in x.EVERY if p.notebook):
+        api = ws.as_(product.owner)
+        flow = next((w for w in api.get("workflows") if w["name"] == product.name), None)
+        for name, columns in hidden.items():
+            if not flow or name.startswith("products.") or tables[name]["sourceId"] != flow["sourceId"]:
+                continue
+            for column in columns:
+                api.call("PUT", f"assets/{tables[name]['assetId']}/columns/{column}", {**PUBLIC, "reviewClassification": True})
+                print(f"  {product.owner} clears {name}.{column}")
+
+
 def connections() -> None:
     """Personal SQL logins that reach a few products and nothing else. The passwords go to out/, which git ignores."""
     (HERE.parent / "out").mkdir(exist_ok=True)
@@ -604,6 +627,7 @@ def check() -> None:
     chosen = [p for p in x.EVERY if not wanted or any(o in p.slug for o in wanted)]
     products = {p.slug: dp.find(p.slug) for p in chosen}
     expect(all(products.values()), "all products exist", [s for s, found in products.items() if not found])
+    expect(not _hidden_harmless(), "no result hides the name of a shop, an article or a supplier", _hidden_harmless())
     # Who may read a product may read every version of it that has an address.
     rights = {(g["subjectId"], str(g["scopeId"]).split("/")[-1]) for g in ws.admin.get("access/grants")
               if g["roleKey"] == "data-reader" and g["scopeType"] == "asset"}
@@ -651,5 +675,5 @@ def check() -> None:
 
 
 if __name__ == "__main__":
-    steps(globals(), ["create", "sources", "places", "govern", "quality", "words", "sql", "outside", "workflows", "spark", "metrics", "badges",
+    steps(globals(), ["create", "sources", "places", "govern", "quality", "words", "sql", "outside", "workflows", "spark", "results", "metrics", "badges",
                       "access", "connections", "publish", "check"])
