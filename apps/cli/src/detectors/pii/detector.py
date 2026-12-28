@@ -839,6 +839,15 @@ class PIIDetector(BaseDetector):
         flush_cell()
         return [cell for cell in cells if cell.value]
 
+    @staticmethod
+    def _is_decimal_places(value: str, start: int) -> bool:
+        """Whether a match that starts at *start* only covers the digits after the
+        point of a number. An average such as 1234.91891891891 has the digits of a
+        national id there, checksum and all, by pure chance."""
+        return bool(re.fullmatch(r"[-+]?\d+\.\d+(?:[eE][-+]?\d+)?", value)) and start > value.index(
+            "."
+        )
+
     def _should_keep_tabular_result(
         self, *, cell: _TabularCell, entity_type: str, matched_content: str
     ) -> bool:
@@ -915,6 +924,8 @@ class PIIDetector(BaseDetector):
                 if end <= start:
                     continue
                 cell = column_cells[index]
+                if self._is_decimal_places(text[value_start:value_end], start - value_start):
+                    continue
                 matched_content = text[start:end]
                 if not matched_content.strip() or not self._should_keep_tabular_result(
                     cell=cell,

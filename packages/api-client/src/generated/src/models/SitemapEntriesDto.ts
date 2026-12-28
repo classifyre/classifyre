@@ -65,7 +65,8 @@ export const SitemapEntriesDtoTypeEnum = {
     Inquiry: 'inquiry',
     Detector: 'detector',
     Scan: 'scan',
-    Term: 'term'
+    Term: 'term',
+    Product: 'product'
 } as const;
 export type SitemapEntriesDtoTypeEnum = typeof SitemapEntriesDtoTypeEnum[keyof typeof SitemapEntriesDtoTypeEnum];
 

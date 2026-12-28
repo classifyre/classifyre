@@ -134,6 +134,7 @@ export const SitemapControllerGetEntriesTypeEnum = {
     Inquiry: 'inquiry',
     Detector: 'detector',
     Scan: 'scan',
-    Term: 'term'
+    Term: 'term',
+    Product: 'product'
 } as const;
 export type SitemapControllerGetEntriesTypeEnum = typeof SitemapControllerGetEntriesTypeEnum[keyof typeof SitemapControllerGetEntriesTypeEnum];

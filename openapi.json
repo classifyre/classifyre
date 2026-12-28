@@ -9461,7 +9461,8 @@
                 "inquiry",
                 "detector",
                 "scan",
-                "term"
+                "term",
+                "product"
               ],
               "type": "string"
             }
@@ -36808,7 +36809,8 @@
               "inquiry",
               "detector",
               "scan",
-              "term"
+              "term",
+              "product"
             ]
           },
           "total": {
@@ -36887,7 +36889,8 @@
               "inquiry",
               "detector",
               "scan",
-              "term"
+              "term",
+              "product"
             ]
           },
           "chunk": {

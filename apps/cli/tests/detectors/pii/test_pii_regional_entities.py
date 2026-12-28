@@ -68,3 +68,26 @@ async def test_regional_entity_produces_a_finding(entity: str, content: str):
 
     found = {result.finding_type for result in results}
     assert entity in found, f"Expected {entity} in findings, got {sorted(found)}"
+
+
+async def _in_column(column: str, *values: str) -> set[str]:
+    rows = "\n".join(f"row_{n}:\n  {column}: {value}" for n, value in enumerate(values, start=1))
+    found = await PIIDetector().detect(rows)
+    return {(result.finding_type, result.matched_content) for result in found}
+
+
+@requires_presidio
+@pytest.mark.asyncio
+async def test_decimal_places_are_never_an_identifier():
+    """The digits after the point of an average pass a checksum by chance."""
+    averages = ("1234.91891891891", "87.30324675324675", "512.42710843373493", "9.80882352941")
+    assert await _in_column("average_order", *averages) == set()
+
+
+@requires_presidio
+@pytest.mark.asyncio
+async def test_an_identifier_alone_in_the_same_column_is_still_found():
+    """The rule is about decimal places, not about columns of numbers."""
+    assert ("CREDIT_CARD", "4111111111111111") in await _in_column(
+        "average_order", "4111111111111111"
+    )
