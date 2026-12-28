@@ -67,7 +67,7 @@
           "1": "name → restringido · oculto para analistas",
           "2": "duración 30 días ≤ máximo de 90 días"
         },
-        "sqlHead": "Resultado SQL en vivo como Lukas (aplicado por el motor):",
+        "sqlHead": "Consulta en vivo como Lukas (reglas aplicadas por el motor):",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 filas · 2 fuentes unidas · email con hash"
   },
   "shareDemo": {
-    "title": "Productos de datos · SQL en vivo y tablas externas",
+    "title": "Productos de datos · Consultas en vivo y tablas creadas fuera",
     "tabs": {
-      "liveSql": "SQL en vivo · Lienzo visual",
+      "liveSql": "Consulta en vivo · lienzo",
       "external": "Creado fuera · dbt / Databricks"
     },
     "columnsOnly": "bloqueada · solo columnas",
@@ -332,7 +332,7 @@
     "maskedTag": "con hash",
     "restrictedTag": "restringida · bloqueada",
     "filterTag": "= 'paid'",
-    "sqlTape": "SQL en vivo · generado desde el lienzo",
+    "sqlTape": "Consulta en vivo · desde el lienzo",
     "routed": "Visto bueno del propietario · caduca en 90 días",
     "audience": "Audiencia · Ventas regionales",
     "floor": "Mínimo estricto: c.email con hash · national_id con bloqueo total en SQL y linaje",

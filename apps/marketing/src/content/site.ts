@@ -22,6 +22,7 @@ export const en = {
         "sovereign data governance",
         "open source data product platform",
         "governed data products",
+        "semantic layer",
         "Bitol ODPS v1.1",
         "ODCS v3.2 enforcement",
         "data access governance",
@@ -85,6 +86,7 @@ export const en = {
   menu: {
     product: "Product",
     dataProducts: "Data Products",
+    semanticLayer: "Semantic Layer and Ontology",
     access: "Data Access Governance",
     automated: "Approve-by-Exception Governance",
     crm: "CRM Data Governance",
@@ -115,7 +117,7 @@ export const en = {
     casesSidebar: "Case files",
   },
   schema: {
-    site: "Sovereign data governance & Data Products platform (Apache-2.0): enforce Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across Live SQL and dbt/Databricks/Spark tables for Power BI, Excel, SQL, and MCP AI agents.",
+    site: "Sovereign data governance & Data Products platform (Apache-2.0): Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over live queries, Python and Spark workflows and dbt/Databricks tables, for Power BI, Excel, SQL, and MCP AI agents.",
     siteLong:
       "Sovereign data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
     organization:
@@ -124,13 +126,14 @@ export const en = {
     softwareName: "Classifyre – Sovereign Data Governance Platform",
     softwareCategory: "Sovereign Data Governance Platform",
     software:
-      "Apache-2.0 open-source sovereign data governance and Data Products platform: enforces Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across 40+ sources, Live SQL and dbt/Databricks/Spark tables, Power BI, Excel, SQL, and AI agents over MCP.",
+      "Apache-2.0 open-source sovereign data governance and Data Products platform: Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over 40+ sources, with masks and row rules applied to every query from Power BI, Excel, SQL, and AI agents over MCP.",
     features: [
       "Integrates with existing systems (40+ databases, Iceberg, Delta, Parquet, dbt/Databricks/Spark, cloud storage) and existing IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "Flexible detection: built-in PII and secret packs, column-level lineage, and custom business detectors from regex to local AI models and LLMs",
       "Group-based access control with time-bound owner sign-off, approve-by-exception agents, and row-level filtering",
       "Unbreakable strict-floor column masking (redacted, last four, hashed pseudonymisation, empty, hidden) and hard-blocked Restricted fields across SQL and lineage",
-      "Unified Data Products storefront for Live SQL (up to 8 sources) and externally built dbt, Databricks, Spark, and Airflow tables with 5-hop lineage, self-suspending certification, and zero-downtime v2 versioning",
+      "Data Products built four ways (live query, Python workflow, workflow on Spark, or a table dbt, Databricks or Airflow builds) with owner approval, versions, and certification that is suspended when a check fails",
+      "Semantic layer and ontology: metrics and business objects defined once, with access rights applied, imported and exported as Apache Ossie files",
       "Governed Power BI, Excel, Tableau, psql, and ODBC access plus MCP context contracts for Claude, ChatGPT, and Copilot under signed-in user permissions",
       "Native Bitol ODPS v1.1.0 Data Product manifests and ODCS v3.2.0 Data Contracts enforced at runtime with full SQL table read audit logging",
       "100% open source under Apache-2.0 for Docker, Kubernetes, and OpenShift",
@@ -186,7 +189,7 @@ export const en = {
   og: {
     kicker: "Sovereign Data Governance Platform",
     home: "Control who sees what.\nEnforced on every query.",
-    dataProducts: "Data Products That\nEnforce Themselves.",
+    dataProducts: "Four ways to build\na Data Product.",
     incident: "When sensitive data leaks,\ntrace it fast.",
   },
   categories: {
@@ -223,7 +226,7 @@ export const en = {
     "Data Products": {
       label: "Data Products",
       description:
-        "Products with an owner, versions and consent: one SQL address for BI tools and AI agents, from live SQL to dbt marts.",
+        "Products with an owner, versions and consent: one SQL address for BI tools and AI agents, built with SQL, Python, Spark or dbt.",
     },
   },
 };

@@ -91,6 +91,17 @@ export const docs = {
     "https://docs.classifyre.com/data-products/consuming-and-versioning/",
   dataProductsStandards:
     "https://docs.classifyre.com/data-products/odps-and-contracts/",
+  dataProductsWorkflow:
+    "https://docs.classifyre.com/data-products/workflow-data-products/",
+  semanticLayer: "https://docs.classifyre.com/semantic-layer/",
+  firstMetric: "https://docs.classifyre.com/semantic-layer/first-metric/",
+  metrics: "https://docs.classifyre.com/semantic-layer/metrics/",
+  ontology: "https://docs.classifyre.com/semantic-layer/ontology/",
+  businessObjects:
+    "https://docs.classifyre.com/semantic-layer/business-objects/",
+  metricsForAgents: "https://docs.classifyre.com/semantic-layer/ai-agents/",
+  ossie: "https://docs.classifyre.com/semantic-layer/apache-ossie/",
+  ossieFiles: "https://docs.classifyre.com/semantic-layer/ossie-files-and-api/",
   dataQuery: "https://docs.classifyre.com/data-query/",
   masking: "https://docs.classifyre.com/data-query/#masked-and-hidden-columns",
   rowFilters: "https://docs.classifyre.com/data-query/#filtered-rows",
@@ -113,6 +124,7 @@ export const docs = {
 export const routes = {
   home: "/",
   dataProducts: "/data-products",
+  semanticLayer: "/semantic-layer",
   get: "/get",
   sources: "/sources",
   support: "/support",

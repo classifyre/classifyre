@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Elige un paso",
-    "sceneLabel": "Un producto de datos se fabrica en una línea de producción: una lata dibujada con luz que se llena con dos tablas, se sella bajo una campana de acero y se conecta a Power BI, SQL y un agente de IA.",
+    "sceneLabel": "La vida de un producto de datos en una línea de producción: una lata dibujada con luz se llena con dos tablas, se sella bajo una campana de acero y se conecta a Power BI, SQL y un agente de IA. Una segunda versión se coloca a su lado y la primera se va.",
     "proposal": "Se buscan: 5 columnas",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "El propietario acepta"
+    "agreed": "El propietario acepta",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Hasta el 31 de marzo"
+    }
   },
   "versus": {
     "fits": "¿Cuál encaja contigo?",
@@ -571,9 +576,6 @@
   "docs": "Leer la documentación",
   "products": {
     "short": "Un producto de datos es un dataset con propietario, contrato y reglas que se cumplen. Los equipos lo encuentran, piden acceso y lo usan en Power BI, con SQL o a través de un agente de IA.",
-    "buildLabel": "Elige cómo se crea",
-    "live": "Únelo aquí, con SQL",
-    "external": "Conserva tu tabla de dbt o Databricks",
     "guaranteesLabel": "Elige qué quieres saber",
     "guarantees": {
       "0": "¿Puede alguien quitar una máscara?",
@@ -581,12 +583,6 @@
       "2": "¿Sigue siendo fiable hoy?",
       "3": "¿Qué se rompe si lo cambiamos?",
       "4": "¿Cómo lo usa un agente de IA?"
-    },
-    "steps": {
-      "0": "Un boceto",
-      "1": "Lleno y acordado",
-      "2": "Sellado",
-      "3": "Abierto a quien tiene permiso"
     },
     "marks": {
       "full": "Sí",

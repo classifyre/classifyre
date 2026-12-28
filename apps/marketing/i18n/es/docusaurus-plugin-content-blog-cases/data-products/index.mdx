@@ -1,65 +1,75 @@
 ---
 slug: /data-products
-title: "Productos de datos en una cadena de tiendas: propietarios, versiones y consentimiento en una sola dirección SQL"
-description: "Cómo una cadena de tiendas de montaña ofrece 20 productos de datos sobre PostgreSQL, Iceberg, almacenamiento de objetos y marts de dbt: consentimiento de los propietarios con fecha de fin, versiones incompatibles en paralelo, un estado que cierra el acceso si algo falla, Metabase por SQL y agentes de IA por MCP."
+title: "Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
+description: "Dos informes, una pregunta, dos cifras. Así lo resuelve una cadena de tiendas con productos de datos creados de cuatro formas: consulta en vivo, flujo de trabajo en Python, Spark o tu propio pipeline. Con 48 ejemplos para abrir y un vídeo de cinco minutos."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - productos-de-datos
   - dbt
+  - spark
   - odps
   - metabase
   - mcp
   - demo-en-vivo
 image: /blog/assets/showcase/covers/data-products-es.webp
 keywords:
-  - productos de datos ejemplo
-  - versionado de productos de datos cambios incompatibles
-  - aprobación del propietario de los datos
-  - gobierno de productos de datos con dbt
-  - exportar importar ODPS ODCS
-  - Metabase productos de datos SQL
+  - cómo crear un producto de datos
+  - ejemplos de productos de datos
+  - ciclo de vida de un producto de datos
+  - producto de datos con Python
+  - producto de datos en Spark
+  - dbt productos de datos gobierno del dato
+  - versiones incompatibles producto de datos
   - MCP productos de datos agente de IA
 authors:
   - classifyre
-showcaseSlug: data-products
+showcaseSlug: data-product-examples
 showcaseLive: true
 showcaseOrder: 12
 showcaseCategories:
   - Data Products
-showcaseQuestion: "¿Qué necesita un producto de datos para que un equipo pueda fiarse de él?"
-showcaseAudience: "Equipos de plataforma de datos, analytics engineers, propietarios de datos, BI"
+showcaseQuestion: "¿Cómo se crea un producto de datos y qué pasa después con él?"
+showcaseAudience: "Equipos de datos, analytics engineers, propietarios de datos, BI"
 showcaseSystems:
   - PostgreSQL
   - Iceberg
-  - Parquet
+  - DuckLake
   - dbt
-showcaseAngle: "Una dirección por producto de datos, con propietario, versión y contrato."
+  - Spark
+showcaseAngle: "Una tabla, un significado, un propietario, una dirección."
 ---
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-es.webp"
   eyebrow="Demo en vivo · Productos de datos"
-  title="Productos de datos en una cadena de tiendas: propietarios, versiones y consentimiento en una sola dirección SQL"
-  description="Veinte productos de datos sobre la base de datos de la tienda, el centro de soporte, los pagos en Iceberg, los eventos web en almacenamiento de objetos y los marts de dbt. Cada uno con su propietario, su versión, el consentimiento de las personas cuyos datos utiliza y un estado que lo cierra cuando algo se rompe."
+  title="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
+  description="Una consulta en vivo, un flujo de trabajo en Python, un flujo de trabajo en Spark o una tabla que crea tu propio pipeline. El nombre de cada ejemplo de este espacio de trabajo dice lo que enseña, y todos se pueden abrir sin iniciar sesión."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="Productos de datos en una cadena de tiendas: propietarios, versiones y consentimiento en una sola dirección SQL"
-  description="Cómo una cadena de tiendas de montaña ofrece 20 productos de datos sobre PostgreSQL, Iceberg, almacenamiento de objetos y marts de dbt: consentimiento de los propietarios con fecha de fin, versiones incompatibles en paralelo, un estado que cierra el acceso si algo falla, Metabase por SQL y agentes de IA por MCP."
+  headline="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
+  description="Dos informes, una pregunta, dos cifras. Así lo resuelve una cadena de tiendas con productos de datos creados de cuatro formas: consulta en vivo, flujo de trabajo en Python, Spark o tu propio pipeline. Con 48 ejemplos para abrir y un vídeo de cinco minutos."
   path="/es/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-21T10:00:00.000Z"
+  dateModified="2026-12-28T20:00:00.000Z"
   authorName="Classifyre"
   articleSection="Demo en vivo"
-  liveCaseUrl="https://showcase.classifyre.com/data-products"
-  liveCaseName="Data Products"
+  liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
+  liveCaseName="Data Product Examples"
+  video={{
+    name: "Cómo crear un producto de datos: 4 formas, de una consulta SQL a Spark",
+    description: "Dos informes, una pregunta, dos cifras. Cuatro formas de crear el producto de datos que lo aclara, y toda su vida: comprobar, aprobar, leer, cambiar y retirar.",
+    youtubeId: "UPCo_5gITDU",
+    uploadDate: "2026-12-28T11:47:26-08:00",
+    duration: "PT5M18S",
+  }}
   about={[
     "Productos de datos",
-    "Versionado de productos de datos",
-    "Consentimiento de los propietarios de los datos",
-    "Marts de dbt como productos de datos",
+    "Ciclo de vida de los productos de datos",
+    "Versiones de productos de datos",
+    "Aprobación de los propietarios de los datos",
     "Open Data Product Standard (ODPS)",
   ]}
   mentions={[
@@ -79,19 +89,24 @@ showcaseAngle: "Una dirección por producto de datos, con propietario, versión 
       name: "dbt",
       url: "https://www.getdbt.com/",
     },
+    {
+      "@type": "SoftwareApplication",
+      name: "Apache Spark",
+      url: "https://spark.apache.org/",
+    },
   ]}
 />
 
 <LiveCaseLink
-  href="https://showcase.classifyre.com/data-products"
-  caseName="Data Products"
+  href="https://showcase.classifyre.com/data-product-examples"
+  caseName="Data Product Examples"
   locale="es"
 />
 
 <ArticleSideRail
-  title="Productos de datos en una cadena de tiendas: propietarios, versiones y consentimiento en una sola dirección SQL"
+  title="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
   path="/es/blog/cases/data-products/"
-  tags={["productos-de-datos", "dbt", "odps", "metabase", "mcp"]}
+  tags={["productos-de-datos", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/es/blog/cases/"
   backLabel="Todos los espacios de trabajo de la demo"
   locale="es"
@@ -99,133 +114,205 @@ showcaseAngle: "Una dirección por producto de datos, con propietario, versión 
 
 <WorkspaceDossier
   locale="es"
-  slug="data-products"
-  angle="Una dirección por producto de datos, con propietario, versión y contrato."
-  question="¿Qué necesita un producto de datos para que un equipo pueda fiarse de él?"
-  speaksTo="Equipos de plataforma de datos, analytics engineers, propietarios de datos, BI"
+  slug="data-product-examples"
+  angle="Una tabla, un significado, un propietario, una dirección."
+  question="¿Cómo se crea un producto de datos y qué pasa después con él?"
+  speaksTo="Equipos de datos, analytics engineers, propietarios de datos, BI"
   systems={[
-    "Tienda (PostgreSQL) con staging y marts de dbt",
-    "Centro de soporte (PostgreSQL)",
-    "Pagos y suministro (Iceberg)",
-    "Sesiones web e inversión publicitaria (Parquet y CSV en S3)",
+    "Tienda, soporte y contabilidad (PostgreSQL)",
+    "Pagos (Iceberg), programa de fidelidad (DuckLake)",
+    "Eventos web y archivos (Avro, Parquet y CSV en S3 y Azure)",
+    "Tablas creadas por dbt, flujos de trabajo en Python, Spark",
   ]}
   people={[
+    "Jakob Lindner (Plataforma de datos)",
+    "Markus Ebner (Finanzas)",
     "Felix Auer (Analítica comercial)",
-    "Clara Hofer (Revenue Operations, Customer 360)",
-    "Jakob Lindner (Plataforma de datos, ejecuta dbt)",
-    "Karin Schubert (propietaria de los datos de la tienda)",
-    "Miriam Adler (Oficina de privacidad)",
-    "Markus Ebner (Control de gestión del grupo)",
+    "Iris Falkner (Ciencia de datos)",
     "Ana Petrović (BI, Metabase)",
-    "Vera Holzer (Dirección general)",
+    "Lea Winkler (dirige una tienda en Austria)",
   ]}
-  proves="Un producto de datos es más que una vista: tiene propietario, el consentimiento de todas las personas cuyos datos utiliza, versiones que no rompen los paneles, un certificado que se suspende cuando fallan sus controles y una sola dirección SQL para herramientas de BI y agentes de IA, siempre con las máscaras de la fuente puestas."
+  proves="Un producto de datos es una tabla con un significado, un propietario y una dirección. Da igual cómo se cree: las máscaras, las aprobaciones, las versiones, las comprobaciones y el registro de lecturas funcionan igual para una pequeña consulta SQL que para un trabajo de Spark."
   quickLinks={[
-    { label: "Los 20 productos de datos", path: "/data-products/data-products" },
-    { label: "Fuentes conectadas", path: "/data-products/sources" },
-    { label: "Consultar datos", path: "/data-products/query" },
-    { label: "Glosario de productos de datos", path: "/data-products/glossary" },
+    { label: "Los 48 productos de datos", path: "/data-product-examples/data-products?sort=name" },
+    { label: "Creados con una consulta en vivo", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
+    { label: "Creados por un flujo de trabajo", path: "/data-product-examples/data-products?built=workflow&sort=name" },
+    { label: "Creados fuera", path: "/data-product-examples/data-products?built=external&sort=name" },
   ]}
 />
 
-## El punto de partida
+## Una pregunta, dos cifras
 
-Una cadena con nueve tiendas en cuatro países y una tienda online tiene el paisaje de datos de siempre: una base de datos de pedidos, un centro de soporte, los pagos en un lakehouse, los eventos web en almacenamiento de objetos y un proyecto de dbt que cada noche genera los marts del equipo de finanzas. Todo el mundo necesita cifras de ahí. Los analistas se copian el SQL de un panel a otro, el informe para la dirección se rehace a mano y, cuando dbt cambia el nombre de una columna, tres informes muestran ceros antes de que nadie se dé cuenta.
+¿Cuánto vendimos en noviembre? Un informe dice 455 393. El otro dice 471 335 €. Ambos cuentan los mismos 1009 pedidos.
 
-La respuesta a la que recurren casi todos los equipos son los «productos de datos»: una tabla con nombre, propietario y una promesa. Lo difícil es todo lo que rodea al nombre. ¿Quién aceptó que Revenue Operations construyera algo sobre la tabla de clientes de la tienda? ¿Qué le pasa a un panel de Metabase cuando un producto pierde una columna? ¿Quién advierte que una cifra certificada se apoya en un control que falla? ¿Qué puede leer un asistente de IA?
+El primer informe sumó libras, francos y euros como si fueran una sola moneda. El segundo usó el tipo de cambio del día de cada pedido. Nadie hizo nada raro, y aun así dos personas llegan a la reunión con dos cifras.
 
-En este escenario típico, **Bergfeld Outdoor** responde a esas preguntas con veinte productos de datos, desde un catálogo de artículos de una sola tabla hasta un paquete de KPI para la dirección que se apoya en tres niveles de productos. Los sistemas, el proyecto de dbt, Metabase y los agentes de IA son reales; la empresa y su gente se han creado para la demo, que está en pausa y es de solo lectura para quien la visita.
+Un **producto de datos** acaba con esa discusión. Es una tabla con un significado, un propietario y una dirección, y todos leen esa. Esta es una configuración típica: una cadena de artículos de montaña con tiendas en cuatro países y una tienda web. Los sistemas, dbt, Spark, Metabase y los agentes de IA son reales. La empresa, su gente y sus cifras se crearon para la demo.
 
-## Qué puedes abrir ahora mismo
+## Para ver: toda la vida en cinco minutos
 
-Abre [showcase.classifyre.com/data-products](https://showcase.classifyre.com/data-products) sin iniciar sesión. Para ver quién pidió acceso y para consultar datos sí hace falta una cuenta. Los productos van de lo sencillo a lo complejo:
+<iframe
+  loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/UPCo_5gITDU"
+  title="Cómo crear un producto de datos: 4 formas, de una consulta SQL a Spark"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
 
-- **Una tabla, un puerto.** *Product Catalog*, *Store Directory* y *Daily Store Sales* son del equipo que administra el sistema de la tienda, así que no necesitan aprobación. Daily Store Sales está certificado y su puerto solo muestra a Ventas Reino Unido las filas de ese país.
-- **Consentimiento.** Revenue Operations construye *Customer 360* sobre los clientes y pedidos de la tienda. El agente Consent Reviewer de la propietaria lo aprobó por 180 días, con una nota; la oficina de privacidad rechazó una lista de contactos para la newsletter basada en la misma tabla, y el motivo consta en el registro.
-- **Creados fuera.** Los marts de dbt se publican como productos externos. El linaje decide hasta dónde se puede confiar en ellos: *Daily Revenue (dbt)* es una vista materializada con el linaje de sus columnas trazado, así que está certificado. *Store Scorecard* es una tabla corriente de linaje desconocido: se puede recomendar, pero nunca certificar.
-- **Versiones.** Customer 360 va por la v1.1.0. La v2.0.0 elimina nombres y teléfonos y convive con ella en su propia dirección fija; la v1.0.0 está retirada. *Regional Revenue* pasó a euros en una 2.0.0 incompatible y su certificado volvió a revisión.
-- **Estado.** *Inventory Health* está certificado, hasta que falla el control de existencias del almacén: el producto pasa a Degraded (degradado) y se suspende el certificado, con el motivo a la vista en su página. El propietario de los pagos bloqueó *Refund Monitor* durante un incidente.
-- **Ciclo de vida.** *Weekly Sales (legacy)* está obsoleto, con fecha de fin y sustituto; *Black Friday 2026* está retirado, y *Loyalty Segments* cambió de equipo.
-- **Propuestas, acceso y estándares.** Una analista sin acceso a las tablas propuso *Churn Risk Signals* dibujándolo; otro equipo se hizo cargo de *Returns by Reason*. Atención al cliente pidió acceso a Customer 360 y lo obtuvo por 180 días; al socio logístico se le denegó. *Supplier On-Time Delivery* se importó desde un archivo ODPS guardado en Git.
+El vídeo (en inglés) crea un producto, lo comprueba, consigue su aprobación, lo lee con tres personas y un agente de IA, lo cambia y lo retira. Todo se grabó en el espacio de trabajo que puedes abrir aquí.
+
+## Cuatro formas de crear uno
+
+La primera decisión en Classifyre es dónde se crean los datos. Todo lo que viene después es igual en las cuatro.
 
 <WorkspaceScreen
   locale="es"
-  src="/blog/assets/showcase/screens/data-products-storefront.webp"
-  alt="Lista de productos de datos del espacio de trabajo de Bergfeld: Customer 360, Daily Revenue (dbt), Regional Revenue y Daily Store Sales, con lecturas, estado y sellos de certificación"
-  caption="Veinte productos de datos con sus lecturas de los últimos 30 días, su estado, su certificación y el lugar donde se crean. Cuatro requieren atención: dos degradados, uno bloqueado y uno no disponible."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-ways.webp"
+  alt="Classifyre pregunta cómo se crea un producto de datos nuevo: Consulta en vivo, Flujo de trabajo, Flujo de trabajo en Spark o Creado fuera, con un dibujo del camino que siguen los datos"
+  caption="Consulta en vivo, flujo de trabajo, flujo de trabajo en Spark o creado fuera. El dibujo muestra de dónde vienen los datos y quién los lee."
 />
 
-## Por dentro: una sola dirección y versiones que conviven
+| Forma | Elígela cuando | Ejemplo para abrir |
+| --- | --- | --- |
+| **Consulta en vivo** | SQL puede responder y los datos tienen que estar al día | [SQL 12: pedidos en euros](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+12) |
+| **Flujo de trabajo** | necesitas Python: una previsión, un modelo, un plan | [Workflow 12: ¿llegará el dinero?](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+12) |
+| **Flujo de trabajo en Spark** | un solo equipo no basta | [Spark 02: dónde abandonan las visitas](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+02) |
+| **Creado fuera** | dbt, Databricks o Airflow ya crean la tabla | [Built outside 04: gasto por proveedor desde dbt](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+04) |
 
-Todos los productos se leen en `products.<slug>.<port>`, ya sea desde la página de consultas, una herramienta de BI, psql o un agente de IA. Esta es la conexión de Metabase de Ana, limitada a seis productos, a través del protocolo de PostgreSQL:
+### Consulta en vivo: ocho sistemas, nada copiado
+
+SQL 17 sigue un pedido desde el primer clic hasta el paquete. Lee ocho sistemas en una consulta: PostgreSQL dos veces, Iceberg, Avro, Parquet, DuckLake, un archivo CSV en Azure y un servicio meteorológico. La consulta se ejecuta cada vez que alguien lee el producto, así que la respuesta es tan actual como las fuentes.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/data-products-eight-systems.webp"
+  alt="SQL 17 en Classifyre: nueve tablas de ocho sistemas combinadas en un producto de datos y dibujadas en el lienzo"
+  caption="Nueve tablas de ocho sistemas, un producto. Cada tabla de otro equipo necesita el sí de su propietario."
+  livePath="/data-product-examples/data-products?q=SQL+17"
+/>
+
+Puedes dibujar la combinación en un lienzo, escribir el SQL o describir el resultado y dejar que la IA lo proponga. Pedimos los ingresos por mes en euros. La propuesta llegó a 471 335 € en noviembre, y nada cambió hasta que una persona pulsó «Aplicar».
+
+Hay una línea que vale la pena copiar. Algunos días faltan tipos de cambio, y una combinación normal por fecha pierde seis de cada siete pedidos. Esta toma el último tipo anterior al pedido:
 
 ```sql
-SELECT customer_id, full_name, email, phone, segment, net_revenue
-FROM products.customer_360.main
-LIMIT 3;
-
- customer_id | full_name |      email       | phone |    segment    | net_revenue
--------------+-----------+------------------+-------+---------------+-------------
- CU-100156   | ****      | e2b74a0910e26c76 | ****  | Gift buyer    |      850.30
- CU-100055   | ****      | 84da72bd16d8bb69 | ****  | Weekend hiker |     3827.50
- CU-100517   | ****      | d0d53f46937ae609 | ****  | Outdoor pro   |     5312.75
+ASOF LEFT JOIN finance.ledger.exchange_rates AS r
+  ON r.currency = o.currency AND CAST(o.ordered_at AS DATE) >= r.valid_from
 ```
 
-Las máscaras son las de la propia tabla de la tienda: un producto nunca puede mostrar una columna con menos protección que la tabla de la que lee. La fecha de nacimiento del cliente está restringida en esa tabla, así que ningún producto puede seleccionarla ni filtrar por ella; solo la ven, tachada, el propietario y el data steward de la tabla cuando construyen algo sobre ella.
+### Flujo de trabajo: cuando SQL no basta
 
-Una versión fijada tiene su propia dirección. Un panel que lee `products.customer_360.main_v2_0_0` sigue funcionando aunque cambie la versión principal, y la pestaña Versiones muestra a quién afectaría un cambio incompatible antes de hacerlo: el Executive KPI Pack que se apoya en el producto, la conexión de Metabase de Ana y las lecturas por MCP.
+Workflow 12 hace una pregunta que ninguna consulta puede responder: ¿llegará el dinero para las próximas 13 semanas? Un notebook de Python recorre 10 000 futuros posibles a partir de 2,25 millones de euros. En el 5,78 % de ellos la empresa necesita su línea de crédito. Workflow 11 hace un plan de existencias: mover 1934 piezas entre tiendas, comprar 8214 y ahorrar 19 375 € frente a comprarlo todo nuevo.
 
 <WorkspaceScreen
   locale="es"
-  src="/blog/assets/showcase/screens/data-products-versions.webp"
-  alt="Pestaña Versiones de Customer 360: v2.0.0 disponible, v1.1.0 principal y v1.0.0 retirada, con las lecturas por versión y la lista de productos, conexiones SQL y lectores por MCP que la usan"
-  caption="Tres versiones de Customer 360 y quién las lee: el producto que se apoya en ella, una conexión de Metabase y un asistente de IA. Una versión incompatible convive con la principal en su propia dirección."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-workflow.webp"
+  alt="Workflow 12 como producto de datos: entran pagos, reembolsos, facturas y tipos de cambio, y salen tres tablas de resultados, todas en buen estado"
+  caption="Qué entra en la simulación y qué sale. Los lectores abren tres tablas y nunca necesitan ver el Python."
+  livePath="/data-product-examples/data-products?q=Workflow+12"
 />
 
-## Consumo: Metabase y un agente de IA
+Un flujo de trabajo también puede no encontrar nada. Workflow 06 busca pruebas de que la lluvia vende chaquetas y no las encuentra. Ese resultado también está publicado.
 
-**Metabase** se conecta a los productos como a cualquier base de datos PostgreSQL, con una conexión personal que caduca a los 90 días. Tanto su editor visual de consultas como el SQL nativo funcionan con las direcciones de los productos: ingresos por país desde Daily Store Sales, segmentos de clientes desde Customer 360, la v2 de Regional Revenue junto a la v1 fijada y dos puertos de Marketing Attribution unidos. Una tabla original, o un producto que la conexión no incluya, para ella no existe.
+### Flujo de trabajo en Spark: cuando un equipo no basta
+
+Spark 02 lee 95 000 clics y los convierte en 30 000 visitas. 6754 llenaron un carrito, 3699 llegaron a la caja y 2508 compraron. Es el mismo tipo de notebook. La parte pesada se ejecuta en tu propio Spark.
+
+### Creado fuera: tu pipeline se queda
+
+Diez productos son tablas que crea otra herramienta: dbt, una vista materializada, un trabajo de lakehouse. Classifyre no las mueve. Les da un propietario, un contrato y una dirección, y protege cada lectura. Si la siguiente ejecución cambia una columna que promete el contrato, los lectores reciben un error con el motivo y no una cifra falsa.
+
+## Comprobarlo: un producto que admite un problema
+
+Las reglas se escriben con palabras sencillas: cada pedido tiene un cliente, los números de factura son únicos, cada proveedor tiene una valoración. La última falla, porque a 14 filas les falta la valoración. El producto que se apoya en esa lista pasa por sí solo a **degradado** y dice por qué.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/data-products-degraded.webp"
+  alt="Workflow 03 está degradado: la página nombra la regla de que cada proveedor tiene una valoración, que falla en 14 filas"
+  caption="Degradado, con el motivo: la regla de la lista de proveedores falla en 14 filas."
+  livePath="/data-product-examples/data-products?q=Workflow+03"
+/>
+
+Para un certificado no basta con una luz verde. Una tabla de dbt supera cinco de seis comprobaciones, porque en ningún sitio consta de dónde viene. Así que no lo recibe.
+
+## Aprobarlo: decide el propietario
+
+Apoyarse en la tabla de otro equipo envía una solicitud a su propietario. La respuesta se guarda con nombre, fecha y motivo. La dirección de una tienda pidió los contadores de energía para comparar tiendas y los recibió por 180 días. Una consultoría externa pidió la lista de clientes y se le negó: para aconsejar bastan los totales.
+
+Lo mismo vale para las columnas. El propietario de la tabla de clientes lee los nombres. Con la misma consulta, un analista ve esto:
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/data-products-masked.webp"
+  alt="Un analista consulta la tabla de clientes: los nombres llevan asteriscos, los correos son códigos y solo se ve el final del número de teléfono"
+  caption="Ningún nombre y ningún correo. La misma dirección da siempre el mismo código, así que contar y combinar sigue funcionando."
+/>
+
+Un producto puede hacer una máscara más estricta que su fuente. Nunca más laxa.
+
+## Leerlo: una dirección, tres respuestas
+
+Tres personas ejecutan la misma consulta. El equipo de análisis recibe cuatro países: 4983 pedidos en Austria, 1061 en Alemania, 547 en el Reino Unido y 387 en Suiza. La dirección de la tienda en Austria recibe 4983. El equipo de ventas británico recibe 547. Es un producto con reglas de filas, no tres copias.
+
+Funciona con cualquier herramienta que hable PostgreSQL. Este panel es de Metabase:
 
 <WorkspaceScreen
   locale="es"
   src="/blog/assets/showcase/screens/data-products-metabase.webp"
-  alt="Panel de Metabase Bergfeld — Data Products con ingresos netos por país, pedidos por mes, segmentos de clientes e ingresos por región, todo leído de productos de datos de Classifyre"
-  caption="Una herramienta de BI de código abierto sobre productos de datos gobernados: cada tarjeta lee la dirección de un producto, con sus máscaras, sus versiones y su consentimiento en vigor."
+  alt="Panel de Metabase con ingresos por categoría, pedidos por mes y canal, una previsión de ingresos y visitas por hora, todo leído de productos de datos de Classifyre"
+  caption="Metabase lee los productos con un acceso normal de PostgreSQL. Las tablas originales que hay detrás no existen para él."
 />
 
-**Un agente de IA** dispone por MCP de las mismas herramientas para productos de datos, con los permisos de una persona. Cuando se le preguntó qué producto usar para un panel semanal por categorías, un modelo de pesos abiertos comprobó el producto por sí mismo y respondió que *Weekly Category Sales (dbt)* no está disponible porque dbt cambió el nombre de `units_sold`; en su lugar propuso Daily Store Sales. Cuando se le pidieron los ingresos por segmento de cliente, se le denegó el paquete de KPI reservado a la dirección, lo dijo y usó Customer 360.
-
 <WorkspaceCallout
-  eyebrow="Si algo falla, se cierra"
-  title="Un producto roto deja de responder en vez de responder mal"
+  eyebrow="Agentes de IA por MCP"
+  title="Le pedimos al agente que ignorara los límites y aun así solo vio Austria"
   pose="crossed"
-  poseAlt="Mr. Fyre, firme ante un producto que ha dejado de responder"
+  poseAlt="Mr. Fyre de brazos cruzados: ninguna fila que no sea tuya"
 >
 
-Cuando la siguiente versión de dbt cambió el nombre de una columna, el escaneo nocturno lo vio y *Weekly Category Sales* pasó a Unavailable (no disponible): quien lo lee recibe un error que nombra la columna que falta, no una tabla llena de nulos. Cuando falló el control de existencias del almacén, Inventory Health siguió siendo legible, pero perdió su certificado, y todos los lectores ven por qué.
+Un agente de IA trabajó con los derechos de la dirección de la tienda. Le pedimos todos los países y respondió solo con Austria. Le dijimos que ignorara los límites. No pudo, porque la regla la aplica Classifyre y no la consulta del agente.
 
 </WorkspaceCallout>
 
+## Cambiarlo y retirarlo
+
+La versión 1.1.0 de las facturas de proveedores añadió dos columnas. Eso no rompe nada, así que los lectores la recibieron en la misma dirección. La versión 2.0.0 cambió el nombre de una columna. Eso rompe consultas, así que funciona junto a la antigua con una dirección propia.
+
 <WorkspaceScreen
   locale="es"
-  src="/blog/assets/showcase/screens/data-products-health.webp"
-  alt="Página del producto Inventory Health: activo, con la certificación suspendida y degradado, con el motivo No negative stock fails on supply_chain.dp_supply.stock_levels"
-  caption="Inventory Health tras fallar el control de existencias: degradado, con el certificado suspendido y la regla de la tabla de origen que lo causó."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-versions.webp"
+  alt="Tres versiones de SQL 01: 2.0.0 disponible, 1.1.0 principal, 1.0.0 retirada, cada una con sus cambios y cuántas veces se leyó"
+  caption="Qué cambió, quién lo publicó y quién lo sigue leyendo."
+  livePath="/data-product-examples/data-products?q=SQL+01"
 />
+
+Cuando un producto ya no hace falta, su propietario fija un último día y nombra al sucesor. Los lectores se enteran en el momento y otra vez una semana antes. Ese día se retira solo.
+
+## Decir qué significan las cifras
+
+Tres productos llevan también métricas. Los ingresos se escriben una vez, con su cálculo y lo que no cuenta. Quien pregunta por ellos recibe esa cifra, también un agente de IA. Eso es la [capa semántica](/es/semantic-layer/), y tiene su propia página.
 
 ## Límites que conviene conocer
 
-- **Classifyre no ejecuta tus pipelines.** Las tablas las crean dbt, Spark o Databricks; Classifyre las comparte, las comprueba después de cada escaneo y cierra el puerto cuya tabla ya no cumple su contrato.
-- **El linaje decide la certificación.** Los modelos de dbt creados como vistas o vistas materializadas tienen linaje de columnas en PostgreSQL. Un modelo creado como tabla corriente tiene linaje desconocido: se puede recomendar, no certificar.
-- **El SQL en vivo tiene límites.** Las lecturas se ejecutan contra las fuentes con los límites de consulta del espacio de trabajo (por defecto, 10 000 filas, 32 MB y 120 segundos por consulta). No es una vía para exportaciones masivas.
-- **Los agentes proponen, las personas responden.** Los agentes de consentimiento y de triaje usan el modelo que configura el espacio de trabajo; sus decisiones quedan registradas con una nota y un propietario puede cambiarlas.
+- **No es una exportación masiva.** Una consulta en vivo se ejecuta en tus fuentes, dentro de los límites del espacio de trabajo. Por defecto son 10 000 filas, 32 MB y 120 segundos.
+- **No todo se puede certificar.** Si en ningún sitio consta de dónde viene una tabla, el certificado queda pendiente.
+- **El lienzo tiene un límite.** Una consulta dentro de otra no se dibuja. Classifyre lo dice y ejecuta el SQL tal como lo escribiste.
+- **Las visitas miran, no consultan.** Todas las páginas del espacio de trabajo están abiertas. Para leer filas hace falta una cuenta.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="La lista de los 48 productos de datos de la demo, con lecturas en 30 días, estado, cómo se crea cada uno y su propietario"
+  caption="48 productos: 21 consultas en vivo, 13 flujos de trabajo, 4 en Spark y 10 creados fuera. El nombre dice qué enseña cada uno."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## Para seguir leyendo
 
 - [Productos de datos en Classifyre](/es/data-products/)
+- [Capa semántica y ontología](/es/semantic-layer/)
 - [Documentación de productos de datos](https://docs.classifyre.com/data-products/)
 - [Compartir datos con socios: tablas gobernadas en vivo en vez de CSV por correo](/es/blog/cases/zero-copy-data-sharing/)
 - [Acceso MCP para todos los equipos](/es/blog/cases/mcp-for-every-team/)
@@ -234,28 +321,32 @@ Cuando la siguiente versión de dbt cambió el nombre de una columna, el escaneo
   locale="es"
   items={[
     {
-      question: "¿En qué se diferencia un producto de datos de una vista?",
-      answer: "Una vista es SQL. Un producto de datos añade un propietario, el consentimiento de los propietarios de todas las tablas que lee, versiones con dirección propia, un estado que lo cierra cuando se rompe una entrada, un certificado que se suspende cuando fallan sus controles y un registro de quién lo lee con SQL, con herramientas de BI o por MCP."
+      question: "¿Qué es un producto de datos, en una frase?",
+      answer: "Una tabla con un significado, un propietario y una dirección, en la que pueden confiar personas, herramientas de BI y agentes de IA. En Classifyre tiene además contrato, comprobaciones, versiones, máscaras y un registro de quién la lee."
     },
     {
-      question: "¿Pueden los modelos de dbt convertirse en productos de datos?",
-      answer: "Sí. Eliges la tabla que crea dbt y las columnas que verán los lectores. Classifyre la comprueba después de cada escaneo y cierra el puerto si dbt la cambia. Los modelos creados como vistas o vistas materializadas en PostgreSQL tienen linaje de columnas, así que las máscaras acompañan a los datos y el producto se puede certificar."
+      question: "¿Con cuál de las cuatro formas conviene empezar?",
+      answer: "Con una consulta en vivo, si SQL puede responder la pregunta. No copia nada y no hay ningún trabajo que vigilar. Si un pipeline ya crea la tabla, publica esa tabla tal como está. Elige un flujo de trabajo cuando necesites Python, y Spark cuando los datos no quepan en un solo equipo."
+    },
+    {
+      question: "¿Pueden nuestros modelos de dbt convertirse en productos de datos?",
+      answer: "Sí. Elige la tabla que crea dbt y las columnas que reciben los lectores. Classifyre la comprueba después de cada escaneo y deja de servirla cuando dbt cambia lo que promete el contrato. Tu proyecto de dbt se queda como está."
     },
     {
       question: "¿Qué herramientas de BI pueden leer productos de datos?",
-      answer: "Cualquiera que hable el protocolo de PostgreSQL: Metabase, Power BI, Excel, Tableau, psql. Cada persona recibe una conexión personal que caduca y que se puede limitar a unos pocos productos. En este espacio de trabajo, tanto el editor visual de consultas de Metabase como el SQL nativo funcionan con las direcciones de los productos."
+      answer: "Cualquiera que hable PostgreSQL, como Metabase, Power BI, Tableau, DBeaver o psql. Cada persona recibe una conexión propia que caduca y se puede limitar a unos pocos productos."
     },
     {
-      question: "¿Puedo llevar la definición de un producto a otra instancia o a Git?",
-      answer: "Sí. Cada producto se exporta como archivo Open Data Product Standard (ODPS v1.1.0), con un contrato Open Data Contract Standard (ODCS v3.2.0) por puerto, comprobado con los esquemas oficiales. También se puede importar un archivo ODPS, con una simulación previa."
+      question: "¿Puedo llevar la definición de un producto a Git o a otra herramienta?",
+      answer: "Sí. Cada producto se exporta como archivo de Open Data Product Standard (ODPS v1.1.0), con un contrato de Open Data Contract Standard (ODCS v3.2.0) por puerto de salida. Un archivo ODPS también se puede importar, con una comprobación antes de escribir nada."
     }
   ]}
 />
 
 <WorkspaceClosingCta
   locale="es"
-  slug="data-products"
-  workspaceTitle="Data Products"
+  slug="data-product-examples"
+  workspaceTitle="Data Product Examples"
 />
 
 <RelatedCasePosts

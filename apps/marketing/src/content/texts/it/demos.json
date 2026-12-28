@@ -67,7 +67,7 @@
           "1": "name → Restricted · nascosta agli analisti",
           "2": "durata 30 giorni ≤ limite della policy di 90 giorni"
         },
-        "sqlHead": "Risultato SQL live come Lukas (regole applicate dal motore):",
+        "sqlHead": "Query live come Lukas (regole applicate dal motore):",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 righe · 2 sorgenti unite · email con hash"
   },
   "shareDemo": {
-    "title": "Data product · Live SQL e tabelle esterne",
+    "title": "Data product · Query live e tabelle create altrove",
     "tabs": {
-      "liveSql": "Live SQL · Canvas visuale",
+      "liveSql": "Query live · canvas",
       "external": "Creato altrove · dbt / Databricks"
     },
     "columnsOnly": "bloccata · solo colonne",
@@ -332,7 +332,7 @@
     "maskedTag": "hash",
     "restrictedTag": "Restricted · bloccata",
     "filterTag": "= 'paid'",
-    "sqlTape": "Live SQL · generato dal canvas",
+    "sqlTape": "Query live · dal canvas",
     "routed": "Approvazione dell’owner · scade dopo 90 giorni",
     "audience": "Destinatari · Vendite di area",
     "floor": "Livello minimo vincolante: c.email con hash · national_id bloccata del tutto in SQL e nel lineage",

@@ -24,6 +24,7 @@ export function DemoPanel({
   items,
   create,
   holdMs = 3800,
+  firstMs,
   below,
   note,
   wide = false,
@@ -38,6 +39,8 @@ export function DemoPanel({
     options: MachineOptions,
   ) => Promise<Machine>;
   holdMs?: number;
+  /** The first one stays this long; by default only a moment. */
+  firstMs?: number;
   /** Something that goes with the setting, between machine and words. */
   below?: (state: number) => ReactNode;
   note?: string;
@@ -48,6 +51,7 @@ export function DemoPanel({
   const { box, at, auto, calm, runs, hold, toggle, choose } = useRounds(
     items.length,
     holdMs,
+    firstMs,
   );
   const { i18n } = useDocusaurusContext();
   const words = getHome(siteLocale(i18n.currentLocale)).chain;

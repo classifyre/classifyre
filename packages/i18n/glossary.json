@@ -2905,6 +2905,73 @@
       }
     },
     {
+      "term": "semantic layer",
+      "match": "\\bsemantic layers?\\b",
+      "note": "The place that says what data means: metrics and business objects. German keeps the English word, as data teams do.",
+      "say": {
+        "de": "Semantic Layer",
+        "es": "capa semántica",
+        "it": "livello semantico",
+        "fr": "couche sémantique",
+        "sv": "semantiskt lager",
+        "pl": "warstwa semantyczna"
+      },
+      "accept": {
+        "de": [
+          "semantic layer",
+          "semantische schicht"
+        ],
+        "es": [
+          "capas? semántica"
+        ],
+        "it": [
+          "livell[oi] semantic"
+        ],
+        "fr": [
+          "couches? sémantique"
+        ],
+        "sv": [
+          "semantisk\\p{L}* lag"
+        ],
+        "pl": [
+          "warstw\\p{L}* semantyczn"
+        ]
+      }
+    },
+    {
+      "term": "ontology",
+      "match": "\\bontolog(y|ies)\\b",
+      "note": "The business objects and how they belong together.",
+      "say": {
+        "de": "Ontologie",
+        "es": "ontología",
+        "it": "ontologia",
+        "fr": "ontologie",
+        "sv": "ontologi",
+        "pl": "ontologia"
+      },
+      "accept": {
+        "de": [
+          "ontologie"
+        ],
+        "es": [
+          "ontología"
+        ],
+        "it": [
+          "ontologi"
+        ],
+        "fr": [
+          "ontologie"
+        ],
+        "sv": [
+          "ontologi"
+        ],
+        "pl": [
+          "ontologi"
+        ]
+      }
+    },
+    {
       "term": "value type",
       "match": "\\bvalue types?\\b",
       "note": "What a property of a business object holds, with a meaning of its own, such as Customer number.",
@@ -3139,7 +3206,15 @@
     "Codex",
     "Copilot Studio",
     "GitHub Copilot",
-    "Claude Code"
+    "Claude Code",
+    "Apache Ossie",
+    "Ossie",
+    "Open Semantic Interchange",
+    "Cube",
+    "Microsoft Fabric",
+    "Unity Ontology",
+    "Palantir Foundry",
+    "Apache Gravitino"
   ],
   "names": [
     "Purview Data Governance",
@@ -3150,7 +3225,9 @@
     "Failed Scan Auto-Fixer",
     "FAILED SCAN AUTO-FIXER",
     "Finding Spike Triage",
-    "Data Product Proposal Triage"
+    "Data Product Proposal Triage",
+    "Metric views",
+    "Metric Views"
   ],
   "identical": {
     "de": [
@@ -3321,7 +3398,8 @@
       "Variable",
       "Header",
       "EUR",
-      "REST"
+      "REST",
+      "In Foundry"
     ],
     "es": [
       "1 detector",
@@ -3394,7 +3472,9 @@
       "xoxb",
       "Variable",
       "EUR",
-      "REST"
+      "REST",
+      "Open source",
+      "Experimental"
     ],
     "it": [
       "1 workspace",
@@ -3533,7 +3613,11 @@
       "Output",
       "EUR",
       "REST",
-      "Formula"
+      "Formula",
+      "In Foundry",
+      "Open source",
+      "In Snowflake",
+      "In Databricks"
     ],
     "fr": [
       "1 minute",
@@ -3696,7 +3780,8 @@
       "Variable",
       "EUR",
       "REST",
-      "Simple"
+      "Simple",
+      "Open source"
     ],
     "sv": [
       "123456789:AA…",
@@ -3980,7 +4065,6 @@
       "site.menu.automated": "The page's German name is the phrase people search for.",
       "topics.topics.automated-data-governance.name": "The page's German name is the phrase people search for.",
       "topics.topics.automated-data-governance.keywords.1": "The page's German name is the phrase people search for.",
-      "data-products.standards.lede": "Open Data Product Standard is a name.",
       "topics.topics.automated-data-governance.detail.paragraphs.0": "Agent templates have English names in the product.",
       "topics.topics.automated-data-governance.faq.2.a": "Agent templates have English names in the product.",
       "demos.agentsDemo.reuse.ruleStrip": "Agent templates have English names in the product.",
@@ -4025,7 +4109,7 @@
       "home.chain.tables.1.name": "Support cases are \"tickets\", not cases in the app.",
       "home.cases.items.0.name": "Support cases are \"tickets\", not cases in the app.",
       "site.menu.automated": "\"Gouvernance par exception\", after \"management par exception\".",
-      "landing.faq.items.11.linkLabel": "\"Gouvernance par exception\", after \"management par exception\".",
+      "landing.faq.items.12.linkLabel": "\"Gouvernance par exception\", after \"management par exception\".",
       "site.pages.home.keywords.1": "What people type into a search engine.",
       "landing.faq.items.2.a": "Microsoft Purview Data Governance is a name.",
       "errors.validation.assetsArray": "\"assets\" is the name of the field.",
@@ -4052,10 +4136,10 @@
       "home.layer.features.1.link": "\"Behörighetsstyrning\" is the established term people search for.",
       "findingTags.9": "\"sanctioned entity\" is a company here.",
       "site.menu.automated": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
-      "home.layer.features.3.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "home.layer.features.4.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
       "home.agents.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
       "landing.faq.items.1.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
-      "landing.faq.items.11.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "landing.faq.items.12.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
       "errors.validation.assetsArray": "\"assets\" is the name of the field.",
       "demos.agentsDemo.access.risky.request": "Name of a role.",
       "topics.topics.automated-data-governance.name": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
@@ -4076,16 +4160,15 @@
       "errors.validation.assetsArray": "\"assets\" is the name of the field.",
       "dataQuery.tabs.ariaLabel": "\"Query workspace\" is a part of the page, not a Classifyre workspace.",
       "demos.agentsDemo.access.risky.request": "Name of a role.",
-      "site.pages.home.keywords.5": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "site.pages.home.keywords.6": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
       "site.menu.access": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
       "site.menu.automated": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
       "home.layer.features.1.link": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
-      "home.layer.features.3.link": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
-      "landing.faq.items.11.linkLabel": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
+      "home.layer.features.4.link": "The headline says it as \"rutyna dla agenta, wyjątki dla człowieka\".",
+      "landing.faq.items.12.linkLabel": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",
       "posters.masks.kinds.0.clear": "The verb is \"odpytywać\".",
       "posters.scrub.label": "A support case of the customer (\"zgłoszenie\"), not a case in the app.",
       "posters.scrub.field": "A support case of the customer (\"zgłoszenie\"), not a case in the app.",
-      "data-products.comparison.rows.1.cells.2.label": "The noun \"maska\".",
       "get.openshift.snippets.1.say": "Names a tag, a panel or a command as it is written there.",
       "sources.capabilities.items.3.hrefLabel": "The verb is \"odpytywać\".",
       "topics.topics.data-access-governance.name": "Polish says \"kontrola dostępu do danych\"; a title is shortened.",

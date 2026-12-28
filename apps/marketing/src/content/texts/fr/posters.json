@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Choisir une étape",
-    "sceneLabel": "Un produit de données sur sa chaîne de fabrication : une boîte de conserve dessinée en traits de lumière, remplie à partir de deux tables, scellée sous une cloche en acier, puis reliée à Power BI, à SQL et à un agent IA.",
+    "sceneLabel": "La vie d’un produit de données sur une ligne de production : une boîte dessinée en lumière est remplie par deux tables, scellée sous une cloche d’acier et reliée à Power BI, SQL et un agent IA. Une deuxième version vient se placer à côté, et la première s’en va.",
     "proposal": "Besoin : 5 colonnes",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "Accord du propriétaire"
+    "agreed": "Accord du propriétaire",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Fin le 31 mars"
+    }
   },
   "versus": {
     "fits": "Lequel vous convient ?",
@@ -571,9 +576,6 @@
   "docs": "Lire la documentation",
   "products": {
     "short": "Un produit de données, c’est un jeu de données avec un propriétaire, un contrat et des règles qui tiennent. Les équipes le trouvent, le demandent et l’utilisent dans Power BI, en SQL ou avec un agent IA.",
-    "buildLabel": "Choisir comment le construire",
-    "live": "Joindre les tables ici, en SQL",
-    "external": "Garder votre table dbt ou Databricks",
     "guaranteesLabel": "Choisir ce que vous voulez savoir",
     "guarantees": {
       "0": "Quelqu’un peut-il enlever un masque ?",
@@ -581,12 +583,6 @@
       "2": "Est-il encore bon aujourd’hui ?",
       "3": "Que casse-t-on en le modifiant ?",
       "4": "Comment un agent IA l’utilise-t-il ?"
-    },
-    "steps": {
-      "0": "Un croquis",
-      "1": "Rempli, avec accord",
-      "2": "Scellé",
-      "3": "Ouvert à toutes les personnes autorisées"
     },
     "marks": {
       "full": "Oui",

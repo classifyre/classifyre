@@ -67,7 +67,7 @@
           "1": "name → restreint · caché aux analystes",
           "2": "durée de 30 j ≤ plafond de 90 j"
         },
-        "sqlHead": "Résultat SQL en direct pour Lukas (imposé par le moteur) :",
+        "sqlHead": "Requête en direct en tant que Lukas (règles appliquées par le moteur) :",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 lignes · 2 sources jointes · e-mail haché"
   },
   "shareDemo": {
-    "title": "Produits de données · SQL direct et tables externes",
+    "title": "Produits de données · Requêtes en direct et tables construites ailleurs",
     "tabs": {
-      "liveSql": "SQL direct · Canevas visuel",
+      "liveSql": "Requête en direct · canevas",
       "external": "Construit ailleurs · dbt / Databricks"
     },
     "columnsOnly": "verrouillé · colonnes seulement",
@@ -332,7 +332,7 @@
     "maskedTag": "haché",
     "restrictedTag": "restreint · bloqué",
     "filterTag": "= 'paid'",
-    "sqlTape": "SQL direct · généré depuis le canevas",
+    "sqlTape": "Requête en direct · depuis le canevas",
     "routed": "Accord du propriétaire · expire dans 90 j",
     "audience": "Destinataires · Ventes régionales",
     "floor": "Minimum strict : c.email haché · national_id totalement bloqué, en SQL et dans le lineage",

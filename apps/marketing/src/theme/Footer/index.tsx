@@ -51,6 +51,10 @@ export default function Footer() {
               label: getSite(locale).menu.dataProducts,
               href: pagePath(locale, "/data-products/"),
             },
+            {
+              label: getSite(locale).menu.semanticLayer,
+              href: pagePath(locale, "/semantic-layer/"),
+            },
             ...governanceTopicLinks(locale),
           ],
         }}

@@ -471,13 +471,14 @@ const rack = {
 const making = {
   label: "Choose a step",
   sceneLabel:
-    "A Data Product being made on a production line: a tin drawn in light, then filled from two tables, sealed under a steel bell, and connected to Power BI, SQL and an AI agent.",
+    "The life of a Data Product on a production line: a tin drawn in light, then filled from two tables, sealed under a steel bell, and connected to Power BI, SQL and an AI agent. A second version comes to stand beside it, and the first one leaves.",
   proposal: "Wanted: 5 columns",
   tables: [
     { name: "orders", source: "PostgreSQL" },
     { name: "accounts", source: "Salesforce" },
   ],
   agreed: "Owner agrees",
+  versions: { old: "1.0", next: "2.0", ends: "Ends 31 March" },
 } as const;
 
 const versus = {
@@ -517,9 +518,6 @@ const topics: Record<TopicId, string> = {
 const products = {
   short:
     "A Data Product is a dataset with an owner, a contract and rules that hold. Teams find it, ask for it, and use it in Power BI, in SQL or through an AI agent.",
-  buildLabel: "Choose how it is built",
-  live: "Join it here, with SQL",
-  external: "Keep your dbt or Databricks table",
   guaranteesLabel: "Choose what you want to know",
   guarantees: [
     "Can someone take a mask off?",
@@ -527,12 +525,6 @@ const products = {
     "Is it still good today?",
     "What breaks if we change it?",
     "How does an AI agent use it?",
-  ],
-  steps: [
-    "A sketch",
-    "Filled, and agreed",
-    "Sealed",
-    "Opened by everyone allowed",
   ],
   marks: { full: "Yes", partial: "In part", missing: "No" },
 } as const;

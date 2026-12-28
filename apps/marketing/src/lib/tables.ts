@@ -10,6 +10,7 @@ type Table = Omit<
 >;
 
 const contract = "ODCS v3.2";
+const metrics = "Ossie";
 
 /** A table's label after each station of the line. */
 export function lineTables(locale: Locale): {
@@ -59,6 +60,7 @@ export function tinSides(locale: Locale, index: number): TinSide[] {
           ? [
               { key: chain.owner, value: table.owner },
               { key: chain.contract, value: contract },
+              { key: chain.metrics, value: metrics },
             ]
           : n === 2
             ? table.access

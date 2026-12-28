@@ -1973,19 +1973,48 @@
   }
 }
 
-.dp-way {
-  margin-top: 1.5rem;
-}
-
-.dp-way[data-off],
 .dp-answer[data-off] {
   display: none;
 }
 
-.dp-way > div:last-child > p {
-  max-width: 42rem;
-  margin: 0 0 1.25rem;
-  line-height: 1.6;
+/* What a way is good for, beside the path the data takes. */
+.dp-way {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 4rem);
+}
+
+.dp-way > * {
+  min-width: 0;
+}
+
+.dp-when {
+  display: grid;
+  gap: 0;
+  margin: 1.25rem 0 0;
+}
+
+.dp-when > div {
+  display: grid;
+  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  padding: 0.7rem 0;
+  border-top: 3px solid currentColor;
+}
+
+.dp-when dt {
+  font-weight: 700;
+}
+
+.dp-when dt a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.dp-when dd {
+  margin: 0;
+  line-height: 1.5;
 }
 
 .dp-picture {
@@ -2001,19 +2030,78 @@
 @media (min-width: 640px) {
   .dp-picture {
     display: flex;
-    margin-bottom: 2rem;
   }
 }
 
 @media (min-width: 1100px) {
-  .dp-way:not([data-off]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: center;
+  .dp-way {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
   }
-  .dp-picture {
-    margin: 0;
+}
+
+/* Two answers to one question, as large as the mistake. */
+.dp-numbers {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 6rem);
+  margin: 1.5rem 0 2rem;
+}
+
+.dp-numbers figcaption {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dp-numbers p {
+  margin: 0;
+}
+
+.dp-numbers :is(s, b) {
+  display: block;
+  font-family: var(--font-hero);
+  font-size: clamp(5.5rem, 17vw, 14rem);
+  font-weight: 400;
+  line-height: 0.92;
+  text-decoration: none;
+}
+
+.dp-numbers s {
+  position: relative;
+  width: fit-content;
+  opacity: 0.55;
+}
+
+.dp-numbers s::after {
+  content: "";
+  position: absolute;
+  top: 48%;
+  right: -2%;
+  left: -2%;
+  height: 0.09em;
+  background: currentColor;
+}
+
+.dp-numbers b {
+  color: var(--accent);
+}
+
+[data-theme="dark"] .dp-numbers b {
+  color: #3f6b00;
+}
+
+.dp-numbers span {
+  display: block;
+  max-width: 24rem;
+  margin-top: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 760px) {
+  .dp-numbers {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .dp-numbers figcaption {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2094,8 +2182,13 @@
   color: var(--accent);
 }
 
-[data-theme="dark"] .dp-cell[data-level="full"] b {
+[data-theme="dark"] .dp-cell[data-level="full"] b,
+.pb[data-tone="paper"] .dp-cell[data-level="full"] b {
   color: #3f6b00;
+}
+
+[data-theme="dark"] .pb[data-tone="paper"] .dp-cell[data-level="full"] b {
+  color: var(--accent);
 }
 
 #comparison .tp-table th,
@@ -2144,4 +2237,147 @@
   --ink: #fff;
   --over: #fff;
   --over-ink: #0a0a0a;
+}
+
+/* ── Semantic layer ─────────────────────────────────────────────── */
+
+.sl-terms {
+  display: grid;
+  gap: 0 clamp(2rem, 5vw, 6rem);
+  margin: 1.5rem 0 1.25rem;
+}
+
+.sl-terms > div {
+  padding: 1.1rem 0 1.6rem;
+  border-top: 3px solid currentColor;
+}
+
+.sl-terms dt {
+  font-family: var(--font-hero);
+  font-size: clamp(2.1rem, 3.4vw, 3.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.sl-terms dd {
+  max-width: 34rem;
+  margin: 0.6rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.sl-rights figure {
+  margin: 2rem 0 0;
+}
+
+.sl-rights img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #0a0a0a;
+}
+
+.sl-rights figcaption {
+  margin-top: 0.6rem;
+}
+
+/* Four files on top of each other, as they belong together. */
+.pb-h3.sl-stack-title {
+  margin-top: 2.5rem;
+}
+
+.sl-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 60rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-stack li {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  align-items: center;
+  padding: 0.7rem 1.1rem;
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+.sl-stack li:nth-child(n + 3) {
+  background: #b7ff00;
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+.sl-stack b {
+  font-family: var(--font-hero);
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.sl-steps {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 4rem);
+  margin: 1.5rem 0 2.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.sl-steps li {
+  padding-top: 1rem;
+  border-top: 3px solid currentColor;
+  counter-increment: step;
+}
+
+.sl-steps li::before {
+  content: counter(step);
+  font-family: var(--font-hero);
+  font-size: 4.5rem;
+  line-height: 0.9;
+}
+
+.sl-steps h3 {
+  margin: 0.6rem 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sl-steps p {
+  max-width: 28rem;
+  margin: 0;
+  line-height: 1.55;
+}
+
+@media (min-width: 760px) {
+  .sl-terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sl-stack li {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+  .sl-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .sl-rights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .sl-rights figure {
+    margin: 0;
+  }
+  .sl-rights .tp-points > li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
 }

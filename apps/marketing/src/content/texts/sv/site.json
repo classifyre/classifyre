@@ -7,12 +7,13 @@
         "0": "data governance digital suveränitet",
         "1": "plattform för dataprodukter öppen källkod",
         "2": "dataprodukter data governance",
-        "3": "Bitol ODPS v1.1",
-        "4": "ODCS v3.2 datakontrakt",
-        "5": "behörighetsstyrning data governance",
-        "6": "data governance på egna servrar",
-        "7": "säkerhet på radnivå",
-        "8": "dynamisk datamaskering"
+        "3": "semantiskt lager",
+        "4": "Bitol ODPS v1.1",
+        "5": "ODCS v3.2 datakontrakt",
+        "6": "behörighetsstyrning data governance",
+        "7": "data governance på egna servrar",
+        "8": "säkerhet på radnivå",
+        "9": "dynamisk datamaskering"
       },
       "howTo": "Så blir en tabell en dataprodukt"
     },
@@ -60,6 +61,7 @@
   "menu": {
     "product": "Produkt",
     "dataProducts": "Dataprodukter",
+    "semanticLayer": "Semantiskt lager och ontologi",
     "access": "Behörighetsstyrning för data",
     "automated": "Governance med undantagsgranskning",
     "crm": "Data governance för CRM",
@@ -87,22 +89,23 @@
     "casesSidebar": "Praktikfall"
   },
   "schema": {
-    "site": "Plattform för data governance och dataprodukter med digital suveränitet (Apache-2.0): dataprodukter enligt Bitol ODPS v1.1 och datakontrakt enligt ODCS v3.2 upprätthålls i varje fråga, för Live SQL och tabeller från dbt/Databricks/Spark, i Power BI, Excel, SQL och AI-agenter via MCP.",
+    "site": "Suverän plattform för data governance och dataprodukter (Apache-2.0): dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över live-frågor, arbetsflöden i Python och på Spark och tabeller från dbt eller Databricks, för Power BI, Excel, SQL och AI-agenter via MCP.",
     "siteLong": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, maskera rader och kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
     "organization": "Classifyre utvecklar en plattform för data governance med digital suveränitet under Apache-2.0. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen.",
     "blog": "Produktnyheter, tekniska anteckningar, installationsråd och artiklar om hur detektorerna är byggda, från Classifyre.",
     "softwareName": "Classifyre – plattform för data governance med digital suveränitet",
     "softwareCategory": "Plattform för data governance med digital suveränitet",
-    "software": "Plattform med öppen källkod (Apache-2.0) för data governance och dataprodukter med digital suveränitet: dataprodukter enligt Bitol ODPS v1.1 och datakontrakt enligt ODCS v3.2 upprätthålls i varje fråga, för över 40 källor, Live SQL och tabeller från dbt/Databricks/Spark, i Power BI, Excel, SQL och AI-agenter via MCP.",
+    "software": "Suverän plattform med öppen källkod (Apache-2.0) för data governance och dataprodukter: dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över fler än 40 källor, med masker och radregler i varje fråga från Power BI, Excel, SQL och AI-agenter via MCP.",
     "features": {
       "0": "Fungerar med befintliga system (över 40 databaser, Iceberg, Delta, Parquet, dbt/Databricks/Spark, molnlagring) och befintlig IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Flexibel upptäckt: inbyggda detektorer för personuppgifter och hemligheter, lineage på kolumnnivå och egna detektorer för verksamheten, från regex till lokala AI-modeller och LLM:er",
       "2": "Gruppbaserad åtkomststyrning med tidsbegränsade godkännanden från ägaren, agenter med undantagsgranskning och filtrering på radnivå",
       "3": "Kolumnmaskering med en lägstanivå som inte går att kringgå (helt maskerad, fyra sista, hashad pseudonymisering, tom, dold) och Restricted-fält som är helt spärrade i SQL och lineage",
-      "4": "En gemensam katalog för dataprodukter från Live SQL (upp till 8 källor) och tabeller byggda i dbt, Databricks, Spark och Airflow, med lineage i 5 steg, certifiering som dras in av sig själv och ny v2 utan avbrott",
-      "5": "Styrd åtkomst från Power BI, Excel, Tableau, psql och ODBC plus MCP-kontextkontrakt för Claude, ChatGPT och Copilot, med den inloggade användarens rättigheter",
-      "6": "Inbyggda manifest för dataprodukter enligt Bitol ODPS v1.1.0 och datakontrakt enligt ODCS v3.2.0 som upprätthålls vid körning, med fullständig logg över tabelläsningar i SQL",
-      "7": "100 % öppen källkod under Apache-2.0 för Docker, Kubernetes och OpenShift"
+      "4": "Dataprodukter byggda på fyra sätt (live-fråga, arbetsflöde i Python, arbetsflöde på Spark eller en tabell som dbt, Databricks eller Airflow bygger), med ägarnas godkännande, versioner och ett certifikat som pausas när en kontroll misslyckas",
+      "5": "Semantiskt lager och ontologi: nyckeltal och affärsobjekt som definieras en gång, med åtkomsträttigheter, och importeras och exporteras som Apache Ossie-filer",
+      "6": "Styrd åtkomst från Power BI, Excel, Tableau, psql och ODBC plus MCP-kontextkontrakt för Claude, ChatGPT och Copilot, med den inloggade användarens rättigheter",
+      "7": "Inbyggda manifest för dataprodukter enligt Bitol ODPS v1.1.0 och datakontrakt enligt ODCS v3.2.0 som upprätthålls vid körning, med fullständig logg över tabelläsningar i SQL",
+      "8": "100 % öppen källkod under Apache-2.0 för Docker, Kubernetes och OpenShift"
     },
     "about": "Om Classifyre",
     "contact": "Support och anpassad driftsättning av Classifyre"
@@ -152,7 +155,7 @@
   "og": {
     "kicker": "Data governance med digital suveränitet",
     "home": "Bestäm vem som ser vad.\nDet gäller i varje fråga.",
-    "dataProducts": "Dataprodukter som\nhåller sina regler.",
+    "dataProducts": "Fyra sätt att bygga\nen dataprodukt.",
     "incident": "När känsliga data läcker,\nspåra det snabbt."
   },
   "categories": {
@@ -182,7 +185,7 @@
     },
     "Data Products": {
       "label": "Dataprodukter",
-      "description": "Produkter med ägare, versioner och samtycke: en SQL-adress för BI-verktyg och AI-agenter, från Live SQL till marts i dbt."
+      "description": "Produkter med ägare, versioner och godkännande: en enda SQL-adress för BI-verktyg och AI-agenter, byggda med SQL, Python, Spark eller dbt."
     }
   }
 }

@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Assemble des produits de données",
-        "say": "Des jeux de données avec un propriétaire, un contrat et une version, dans un seul catalogue où l’on demande ses accès.",
+        "say": "Des jeux de données avec un propriétaire, un contrat et une version. Construits avec SQL, Python ou Spark, ou par le pipeline que vous avez déjà.",
         "link": "Produits de données"
       },
       "3": {
+        "name": "Dit ce que les chiffres veulent dire",
+        "say": "Chiffre d’affaires, taux de remboursement, client actif : définis une fois, et identiques dans chaque rapport et pour chaque agent IA.",
+        "link": "Couche sémantique"
+      },
+      "4": {
         "name": "Fait travailler des agents",
         "say": "Ils répondent aux demandes sans risque et réparent les scans en échec. Le reste vous revient.",
         "link": "Approbation par exception"
       },
-      "4": {
+      "5": {
         "name": "Sait qui a lu quoi",
         "say": "Qui, quelle table, quel outil, à quelle heure. En cas de fuite, vous partez de faits.",
         "link": "Réponse aux incidents"
@@ -309,6 +314,7 @@
     },
     "owner": "Propriétaire",
     "contract": "Contrat",
+    "metrics": "Indicateurs",
     "tablesLabel": "Table sur la chaîne",
     "seal": "Certifié",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Produit de données",
         "title": "Il reçoit un nom, un contrat et un sceau.",
-        "say": "Une ou plusieurs tables, jointes en SQL ou construites avec dbt. Si les données ne sont plus à jour, le sceau tombe de lui-même.",
+        "say": "Construit avec SQL, Python, Spark ou dbt. Si les données vieillissent, le sceau tombe tout seul.",
         "facts": {
           "0": "Les propriétaires des tables donnent leur accord avant toute lecture",
-          "1": "Les nouvelles versions cohabitent avec l’ancienne"
+          "1": "Ses chiffres sont définis une fois, pour tout le monde"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "Non, il propose seulement",
     "sensitive": "{{n}} sur {{all}}",
     "asks": {
+      "metric": "Quel est notre taux de remboursement ?",
+      "metricAnswer": "5,8 %",
+      "metricNote": "Calculé comme l’équipe Finance l’a défini. Pas deviné.",
       "summary": "{{t}} : un résumé de la semaine",
       "summaryAnswer": "Le voici",
       "summaryNote": "Lu avec les droits de Lena. C’est dans le journal.",

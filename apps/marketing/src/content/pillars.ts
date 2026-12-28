@@ -43,8 +43,8 @@ export const en = {
     },
     {
       marker: "05 · Governed Data Products",
-      title: "Live SQL & external pipeline Data Products",
-      body: "Propose, claim, and publish Data Products from live cross-source SQL or dbt, Databricks, and Spark tables — with time-bound owner sign-off, unbreakable mask floors, zero-downtime v2 versioning, and Bitol ODPS v1.1 + ODCS v3.2.",
+      title: "Data Products and what their numbers mean",
+      body: "Build Data Products with a live query, a Python workflow, Spark, or a table dbt or Databricks already builds, with owner approval, masks that stay on, and versions side by side. Define metrics and business objects once, and take everything along as ODPS, ODCS and Apache Ossie files.",
       href: "/data-products/",
       hrefLabel: "Explore Data Products",
     },

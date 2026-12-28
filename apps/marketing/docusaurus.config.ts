@@ -85,7 +85,8 @@ for (const locale of LOCALES) {
   }
 }
 for (const locale of LOCALES)
-  contentLastmod.set(pagePath(locale, "/data-products/"), "2026-12-21");
+  for (const page of ["/data-products/", "/semantic-layer/"])
+    contentLastmod.set(pagePath(locale, page), "2026-12-28");
 {
   const changelog = path.resolve(__dirname, "../../CHANGELOG.md");
   const newest = fs.existsSync(changelog)
@@ -103,6 +104,7 @@ const UNLISTED = /^\/(?:search|download|404)(?:\/|\.html|$)/;
 
 const MAIN_PAGES = new Set([
   "/data-products/",
+  "/semantic-layer/",
   "/blog/",
   "/blog/cases/",
   ...topicSlugs.map((topic) => `/${topic.en}/`),
@@ -232,7 +234,11 @@ const config: Config = {
           routeBasePath: "/",
         },
         theme: {
-          customCss: ["./src/css/custom.css"],
+          customCss: [
+            "./src/css/custom.css",
+            // The letters only Polish needs; the others do not load them.
+            ...(currentLocale === "pl" ? ["./src/css/latin-ext.css"] : []),
+          ],
         },
         sitemap: {
           lastmod: "datetime",
@@ -389,6 +395,7 @@ const config: Config = {
           { from: "/download", to: "/get/" },
           { from: "/shared-datasets", to: "/data-products/" },
           { from: "/data-requests", to: "/data-products/" },
+          { from: "/ontology", to: "/semantic-layer/" },
           ...(currentLocale === "de"
             ? [{ from: "/datenprodukte", to: "/data-products/" }]
             : []),
@@ -453,6 +460,10 @@ const config: Config = {
             {
               label: words.menu.dataProducts,
               to: "/data-products/",
+            },
+            {
+              label: words.menu.semanticLayer,
+              to: "/semantic-layer/",
             },
             {
               label: words.menu.access,

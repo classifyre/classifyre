@@ -173,31 +173,33 @@ export function WorkspaceScreen({
   src: string;
   alt: string;
   caption: string;
-  livePath: string;
+  /** Left out for a picture of another tool, or of a page that needs an account. */
+  livePath?: string;
   locale?: Locale;
 }) {
   const locale = useLocale(given);
   const words = getSite(locale).workspace;
-  const href = `${SHOWCASE_ORIGIN}${livePath}`;
   return (
     <figure className="not-prose my-8 overflow-hidden rounded-[6px] border-2 border-foreground/85 bg-card shadow-[4px_4px_0_0_#0a0a0a] dark:border-white/25 dark:shadow-[4px_4px_0_0_rgba(183,255,0,0.45)]">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-foreground/85 bg-[#0a0a0a] px-4 py-2 text-white dark:border-white/20">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="size-2 shrink-0 rounded-full bg-[#b7ff00]" />
-          <span className="truncate font-mono text-[11px] text-white/80">
-            showcase.classifyre.com{livePath}
-          </span>
+      {livePath ? (
+        <div className="flex items-center justify-between gap-3 border-b-2 border-foreground/85 bg-[#0a0a0a] px-4 py-2 text-white dark:border-white/20">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="size-2 shrink-0 rounded-full bg-[#b7ff00]" />
+            <span className="truncate font-mono text-[11px] text-white/80">
+              showcase.classifyre.com{livePath}
+            </span>
+          </div>
+          <a
+            href={`${SHOWCASE_ORIGIN}${livePath}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#b7ff00] no-underline hover:underline"
+          >
+            {words.open}
+            <ExternalLink className="size-3" aria-hidden="true" />
+          </a>
         </div>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#b7ff00] no-underline hover:underline"
-        >
-          {words.open}
-          <ExternalLink className="size-3" aria-hidden="true" />
-        </a>
-      </div>
+      ) : null}
 
       <div className="bg-[#f5f5f5]">
         <img

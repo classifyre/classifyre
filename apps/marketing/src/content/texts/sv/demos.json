@@ -67,7 +67,7 @@
           "1": "name → Restricted · dold för analytiker",
           "2": "varaktighet 30 d ≤ policyns tak på 90 d"
         },
-        "sqlHead": "Live SQL-resultat som Lukas (reglerna gäller i motorn):",
+        "sqlHead": "Live-fråga som Lukas (motorn tillämpar reglerna):",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 rader · 2 källor sammankopplade · epost hashad"
   },
   "shareDemo": {
-    "title": "Dataprodukter · Live SQL och externa tabeller",
+    "title": "Dataprodukter · Live-frågor och tabeller byggda på annat håll",
     "tabs": {
-      "liveSql": "Live SQL · Visuell rityta",
+      "liveSql": "Live-fråga · rityta",
       "external": "Byggd på annat håll · dbt / Databricks"
     },
     "columnsOnly": "låst · bara kolumner",
@@ -332,7 +332,7 @@
     "maskedTag": "hashad",
     "restrictedTag": "Restricted · spärrad",
     "filterTag": "= 'paid'",
-    "sqlTape": "Live SQL · skapad från ritytan",
+    "sqlTape": "Live-fråga · från ritytan",
     "routed": "Ägaren har godkänt · går ut om 90 dagar",
     "audience": "Målgrupp · Regional försäljning",
     "floor": "Strikt lägstanivå: c.email hashad · national_id helt spärrad i SQL och lineage",

@@ -142,7 +142,7 @@ const PICTURE_GRID =
 
 function ColumnLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-1.5 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+    <p className="mb-1.5 text-[10px] leading-tight font-medium uppercase tracking-[0.12em] text-muted-foreground">
       {children}
     </p>
   );
@@ -239,7 +239,7 @@ function Core({
               className="flex items-center gap-2 rounded-[3px] border border-white/12 bg-white/[0.04] px-2 py-1 text-[11px]"
             >
               <GuardIcon className="size-3 shrink-0 text-accent" />
-              <span className="min-w-0 truncate">{label}</span>
+              <span className="min-w-0 leading-tight">{label}</span>
               {redacted ? (
                 <span
                   aria-hidden
@@ -434,7 +434,7 @@ export function WorkflowBuildPicture({
         >
           <p className="flex items-center gap-1.5 px-1 pb-2 text-[11px] font-semibold">
             <NotebookPen className="size-3.5 shrink-0" aria-hidden />
-            <span className="min-w-0 truncate">{workflow.title}</span>
+            <span className="min-w-0 leading-tight">{workflow.title}</span>
           </p>
           <ol className="space-y-1">
             {steps.map(([StepIcon, label], index) => (

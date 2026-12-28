@@ -246,7 +246,7 @@
       clamp(3rem, 6vw, 7rem) minmax(0, 1fr);
     gap: 0;
     /* The tallest state, so that the page below never moves. */
-    min-height: 35rem;
+    min-height: 39.4rem;
   }
   .ly-sources {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -261,7 +261,7 @@
   .ly-lines {
     display: block;
     width: 100%;
-    height: 34rem;
+    height: 38.4rem;
     overflow: visible;
   }
   .ly-lines path {

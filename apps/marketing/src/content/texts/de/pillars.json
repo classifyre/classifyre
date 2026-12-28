@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Geregelte Datenprodukte",
-      "title": "Datenprodukte aus Live-SQL & externen Pipelines",
-      "body": "Schlagen Sie Datenprodukte vor, bauen Sie sie per Live-SQL oder binden Sie dbt-, Databricks- und Spark-Tabellen an – mit befristeter Eigentümerfreigabe, unabschwächbaren Masken, sicherem v2-Versioning und Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Datenprodukte und was ihre Zahlen bedeuten",
+      "body": "Bauen Sie Datenprodukte mit einer Live-Abfrage, einem Python-Workflow, Spark oder einer Tabelle, die dbt oder Databricks schon baut, mit Genehmigung der Eigentümer, Masken, die bleiben, und Versionen nebeneinander. Definieren Sie Kennzahlen und Geschäftsobjekte einmal und nehmen Sie alles als ODPS-, ODCS- und Apache-Ossie-Dateien mit.",
       "hrefLabel": "Datenprodukte entdecken"
     },
     "5": {

@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Data product governati",
-      "title": "Data product da SQL live e pipeline esterne",
-      "body": "Proponi, prendi in carico e pubblica data product da SQL live su più sorgenti o da tabelle dbt, Databricks e Spark, con approvazione a tempo degli owner, maschere minime che nessuno può allentare, passaggio alla v2 senza interruzioni e Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Data product e cosa significano i loro numeri",
+      "body": "Crea data product con una query live, un workflow in Python, Spark o una tabella che dbt o Databricks creano già, con l’approvazione degli owner, maschere che restano e versioni fianco a fianco. Definisci metriche e oggetti di business una volta e porta via tutto come file ODPS, ODCS e Apache Ossie.",
       "hrefLabel": "Esplora i data product"
     },
     "5": {

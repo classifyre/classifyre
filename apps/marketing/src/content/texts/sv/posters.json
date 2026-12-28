@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Välj ett steg",
-    "sceneLabel": "En dataprodukt blir till på en produktionslinje: en konservburk tecknad i ljus, som fylls från två tabeller, förseglas under en stålklocka och kopplas till Power BI, SQL och en AI-agent.",
+    "sceneLabel": "En dataprodukts liv på en produktionslinje: en burk som först bara är ritad av ljus fylls från två tabeller, förseglas under en stålklocka och kopplas till Power BI, SQL och en AI-agent. En andra version ställer sig bredvid, och den första går.",
     "proposal": "Önskas: 5 kolumner",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "Ägaren säger ja"
+    "agreed": "Ägaren säger ja",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Slutar 31 mars"
+    }
   },
   "versus": {
     "fits": "Vilket passar dig?",
@@ -571,9 +576,6 @@
   "docs": "Läs dokumentationen",
   "products": {
     "short": "En dataprodukt är ett dataset med ägare, kontrakt och regler som håller. Team hittar den, begär åtkomst och använder den i Power BI, i SQL eller via en AI-agent.",
-    "buildLabel": "Välj hur den byggs",
-    "live": "Sätt ihop den här, med SQL",
-    "external": "Behåll din tabell i dbt eller Databricks",
     "guaranteesLabel": "Välj vad du vill veta",
     "guarantees": {
       "0": "Kan någon ta bort en maskering?",
@@ -581,12 +583,6 @@
       "2": "Är den fortfarande bra i dag?",
       "3": "Vad går sönder om vi ändrar den?",
       "4": "Hur använder en AI-agent den?"
-    },
-    "steps": {
-      "0": "En skiss",
-      "1": "Fylld, och godkänd",
-      "2": "Förseglad",
-      "3": "Öppen för alla som får"
     },
     "marks": {
       "full": "Ja",

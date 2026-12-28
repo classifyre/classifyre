@@ -7,12 +7,13 @@
         "0": "souveräne Data Governance",
         "1": "Open Source Datenprodukt Plattform",
         "2": "DSGVO-konforme Datenprodukte",
-        "3": "Bitol ODPS v1.1",
-        "4": "ODCS v3.2",
-        "5": "Berechtigungskonzept Data Governance",
-        "6": "Data Governance selbst hosten",
-        "7": "Self-Hosted",
-        "8": "dynamische Datenmaskierung"
+        "3": "Semantic Layer",
+        "4": "Bitol ODPS v1.1",
+        "5": "ODCS v3.2",
+        "6": "Berechtigungskonzept Data Governance",
+        "7": "Data Governance selbst hosten",
+        "8": "Self-Hosted",
+        "9": "dynamische Datenmaskierung"
       },
       "howTo": "So wird aus einer Tabelle ein Datenprodukt"
     },
@@ -60,6 +61,7 @@
   "menu": {
     "product": "Produkt",
     "dataProducts": "Datenprodukte",
+    "semanticLayer": "Semantic Layer und Ontologie",
     "access": "Berechtigungskonzept umsetzen",
     "automated": "Automatisierte Data Governance",
     "crm": "CRM-Datenzugriff steuern",
@@ -87,22 +89,23 @@
     "casesSidebar": "Fallakten"
   },
   "schema": {
-    "site": "Souveräne Plattform für Data Governance und Datenprodukte (Apache-2.0): Live-SQL und Tabellen aus dbt, Databricks oder Spark als versionierte Datenprodukte mit Bitol ODPS v1.1 & ODCS v3.2 durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP.",
+    "site": "Souveräne Plattform für Data Governance und Datenprodukte (Apache-2.0): Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über Live-Abfragen, Workflows in Python und auf Spark und Tabellen aus dbt oder Databricks, für Power BI, Excel, SQL und KI-Agenten über MCP.",
     "siteLong": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel protokollieren.",
     "organization": "Classifyre entwickelt eine souveräne Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit.",
     "blog": "Produkt-Updates, Engineering-Notizen, Deployment-Anleitungen und Detektor-Designs von Classifyre.",
     "softwareName": "Classifyre – Souveräne Data-Governance-Plattform",
     "softwareCategory": "Souveräne Data-Governance-Plattform",
-    "software": "Souveräne Open-Source-Plattform für Data Governance und Datenprodukte (Apache-2.0): Live-SQL und externe Tabellen aus dbt, Databricks oder Spark als versionierte Datenprodukte mit Bitol ODPS v1.1 & ODCS v3.2 zur Laufzeit durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP.",
+    "software": "Souveräne Open-Source-Plattform (Apache-2.0) für Data Governance und Datenprodukte: Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über mehr als 40 Quellen. Masken und Zeilenregeln gelten bei jeder Abfrage aus Power BI, Excel, SQL und von KI-Agenten über MCP.",
     "features": {
       "0": "Integration mit bestehenden Systemen (40+ Datenbanken, Iceberg, Delta, Parquet, dbt/Databricks/Spark, Cloud-Speicher) und bestehendem IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Flexible Detektoren: PII, Secrets, Spalten-Lineage und eigene Geschäftsregeln von Regex bis zu lokalen KI-Modellen und LLMs",
       "2": "Gruppenbasierte Zugriffssteuerung mit befristeten Freigaben, Zustimmung der Eigentümer und Zeilenfiltern",
       "3": "Unabschwächbare Spaltenmaskierung (geschwärzt, letzte vier, gehasht, leer, ausgeblendet) und hart gesperrte Restricted-Felder über SQL und Lineage",
-      "4": "Live-SQL- und externe Datenprodukte (dbt, Databricks, Spark) mit 5-Hop-Lineage, sich selbst prüfender Zertifizierung und unterbrechungsfreiem v2-Versioning",
-      "5": "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff sowie MCP-Kontextverträge für KI-Agenten (Claude, ChatGPT, Copilot)",
-      "6": "Native Datenprodukt-Manifeste nach Bitol ODPS v1.1.0 und Datenverträge nach ODCS v3.2.0 sowie lückenloses SQL-Leseprotokoll",
-      "7": "100 % Open Source unter Apache-2.0 für Docker, Kubernetes und OpenShift"
+      "4": "Datenprodukte auf vier Wegen (Live-Abfrage, Python-Workflow, Workflow auf Spark oder eine Tabelle aus dbt, Databricks oder Airflow), mit Genehmigung der Eigentümer, Versionen und einem Zertifikat, das ausgesetzt wird, sobald eine Prüfung fehlschlägt",
+      "5": "Semantic Layer und Ontologie: Kennzahlen und Geschäftsobjekte einmal definiert, mit Zugriffsrechten, als Apache-Ossie-Dateien importiert und exportiert",
+      "6": "Direkter SQL-, Power-BI-, Excel-, Tableau- und ODBC-Zugriff sowie MCP-Kontextverträge für KI-Agenten (Claude, ChatGPT, Copilot)",
+      "7": "Native Datenprodukt-Manifeste nach Bitol ODPS v1.1.0 und Datenverträge nach ODCS v3.2.0 sowie lückenloses SQL-Leseprotokoll",
+      "8": "100 % Open Source unter Apache-2.0 für Docker, Kubernetes und OpenShift"
     },
     "about": "Über Classifyre",
     "contact": "Classifyre Support & individuelle Anpassung"
@@ -152,7 +155,7 @@
   "og": {
     "kicker": "Souveräne Data-Governance-Plattform",
     "home": "Klare Datenregeln.\nDurchgesetzt bei jeder Abfrage.",
-    "dataProducts": "Datenprodukte, die\nsich selbst durchsetzen.",
+    "dataProducts": "Vier Wege zum\nDatenprodukt.",
     "incident": "Wenn sensible Daten abfließen,\nschnell aufklären."
   },
   "categories": {
@@ -182,7 +185,7 @@
     },
     "Data Products": {
       "label": "Datenprodukte",
-      "description": "Produkte mit Eigentümer, Versionen und Zustimmung: eine SQL-Adresse für BI-Tools und KI-Agenten, von Live-SQL bis zu dbt-Marts."
+      "description": "Produkte mit Eigentümern, Versionen und Genehmigung: eine SQL-Adresse für BI-Tools und KI-Agenten, gebaut mit SQL, Python, Spark oder dbt."
     }
   }
 }

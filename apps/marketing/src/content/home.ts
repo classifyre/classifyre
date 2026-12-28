@@ -42,9 +42,15 @@ const layer = {
     },
     {
       name: "Packs Data Products",
-      say: "Datasets with an owner, a contract and a version, in one catalogue where people ask for access.",
+      say: "Datasets with an owner, a contract and a version. Built with SQL, Python or Spark, or by the pipeline you have.",
       link: "Data Products",
       href: "/data-products",
+    },
+    {
+      name: "Says what numbers mean",
+      say: "Revenue, refund rate, active customer: defined once, and the same for every report and every AI agent.",
+      link: "Semantic layer",
+      href: "/semantic-layer",
     },
     {
       name: "Puts agents to work",
@@ -183,6 +189,7 @@ const chain = {
   ],
   owner: "Owner",
   contract: "Contract",
+  metrics: "Metrics",
   tablesLabel: "Table on the line",
   seal: "Certified",
   stations: [
@@ -213,10 +220,10 @@ const chain = {
     {
       name: "Data Product",
       title: "It gets a name, a contract and a seal.",
-      say: "One table or several, joined with SQL or built in dbt. If the data goes stale, the seal comes off by itself.",
+      say: "Built with SQL, Python or Spark, or by dbt. If the data goes stale, the seal comes off by itself.",
       facts: [
         "Table owners agree before anyone reads",
-        "New versions run beside the old one",
+        "Its numbers are defined once, for everybody",
       ],
     },
     {
@@ -263,6 +270,9 @@ const agents = {
   off: "No, it only suggests",
   sensitive: phrase<[n: number, all: number]>(["n", "all"], "{{n}} of {{all}}"),
   asks: {
+    metric: "What is our refund rate?",
+    metricAnswer: "5.8 %",
+    metricNote: "Calculated the way Finance defined it. No guessing.",
     summary: phrase<[t: string]>(["t"], "Summarise {{t}} for this week"),
     summaryAnswer: "Here you go",
     summaryNote: "Read with Lena’s rights. The log says so.",

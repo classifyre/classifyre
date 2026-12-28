@@ -67,7 +67,7 @@
           "1": "name → Restricted · für Analysten verborgen",
           "2": "Laufzeit 30 Tage ≤ 90-Tage-Grenze"
         },
-        "sqlHead": "Live-SQL-Ergebnis als Lukas (Engine-erzwungen):",
+        "sqlHead": "Live-Abfrage als Lukas (von der Engine erzwungen):",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 Zeilen · 2 Quellen verknüpft · E-Mail gehasht"
   },
   "shareDemo": {
-    "title": "Datenprodukte · Live-SQL & externe Tabellen",
+    "title": "Datenprodukte · Live-Abfragen und anderswo gebaute Tabellen",
     "tabs": {
-      "liveSql": "Live-SQL · Arbeitsfläche",
+      "liveSql": "Live-Abfrage · Arbeitsfläche",
       "external": "Built elsewhere · dbt / Databricks"
     },
     "columnsOnly": "gesperrt · nur Spalten",
@@ -332,7 +332,7 @@
     "maskedTag": "gehasht",
     "restrictedTag": "restricted · gesperrt",
     "filterTag": "= 'paid'",
-    "sqlTape": "Live-SQL · aus der Arbeitsfläche erzeugt",
+    "sqlTape": "Live-Abfrage · aus der Arbeitsfläche",
     "routed": "Eigentümerfreigabe · 90 Tage",
     "audience": "Zielgruppe · Vertrieb Regionen",
     "floor": "Strikte Untergrenze: c.email gehasht · national_id über SQL & Lineage gesperrt",

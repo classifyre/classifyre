@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Productos de datos gobernados",
-      "title": "Productos de datos con SQL en vivo y pipelines externos",
-      "body": "Propón, asume y publica productos de datos a partir de SQL en vivo entre fuentes o de tablas de dbt, Databricks y Spark, con visto bueno del propietario por tiempo limitado, un mínimo de enmascaramiento que nadie puede rebajar, paso a v2 sin interrupciones y Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Productos de datos y qué significan sus cifras",
+      "body": "Crea productos de datos con una consulta en vivo, un flujo de trabajo en Python, Spark o una tabla que dbt o Databricks ya crean, con aprobación de los propietarios, máscaras que se mantienen y versiones en paralelo. Define métricas y objetos de negocio una vez y llévatelo todo en archivos ODPS, ODCS y Apache Ossie.",
       "hrefLabel": "Explorar productos de datos"
     },
     "5": {

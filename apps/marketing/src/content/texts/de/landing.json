@@ -6,7 +6,7 @@
     "titleA": "Erkennen. Steuern.",
     "titleBLead": "Sicher",
     "titleBHighlight": "nutzen.",
-    "lede": "Datenqualität und revisionssichere, selbstprüfende Datenprodukte auf Ihren eigenen Servern: Classifyre verbindet sich direkt mit Ihren Datenbanken, CRMs, Lakehouses und dbt-/Databricks-Gold-Tabellen und setzt Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2 live für Power BI, Excel, SQL und KI-Agenten via MCP durch – DSGVO-, EU-AI-Act- und EU-Data-Act-konform, ohne Microsoft-Fabric-Zwang.",
+    "lede": "Classifyre verbindet sich direkt mit Ihren Datenbanken, Lakehouses, Dateiablagen und Ihrem Verzeichnis. Aus Live-Abfragen, Workflows in Python und auf Spark und den Tabellen, die dbt oder Databricks schon bauen, werden Datenprodukte mit Eigentümer, Vertrag und Version. Kennzahlen sind einmal definiert, für Berichte ebenso wie für KI-Agenten. Alles lässt sich in offenen Formaten mitnehmen: ODPS v1.1 und ODCS v3.2 (Linux Foundation / Bitol) und Apache Ossie. Die Menschen arbeiten weiter mit Power BI, Excel und SQL, KI-Agenten verbinden sich über MCP mit einem persönlichen Token.",
     "longer": "Die längere Antwort",
     "ctaPrimary": "Open Source einsetzen",
     "ctaSecondary": "Frage stellen",
@@ -22,11 +22,11 @@
       },
       "2": {
         "label": "Datenlandschaft",
-        "value": "41 Konnektoren + Python-SDK · Kopiefrei"
+        "value": "41 Konnektoren + Python SDK"
       },
       "3": {
         "label": "Aus Österreich",
-        "value": "Digitale Souveränität · LF / Bitol"
+        "value": "ODPS v1.1 · ODCS v3.2 · Apache Ossie"
       }
     }
   },
@@ -111,11 +111,11 @@
   "spotlight": {
     "marker": "Datenprodukt-Katalog",
     "title": "Einblick in den echten Datenprodukt-Katalog.",
-    "lede": "Ein durchsuchbarer Katalog, in dem Fachbereiche, Data Engineers und KI-Assistenten zertifizierte Datenprodukte finden – egal ob live in SQL gebaut oder in dbt, Databricks bzw. Spark materialisiert.",
+    "lede": "Ein Katalog, in dem Analyse, Technik und KI-Assistenten verlässliche Daten finden, ob Live-Abfrage, Workflow oder eine Tabelle aus dbt oder Databricks.",
     "points": {
-      "0": "Eine geregelte SQL-Adresse (products.<slug>.<port>) für Live-SQL- und externe Pipeline-Tabellen.",
-      "1": "Live-Zustand, 30-Tage-Nutzungskurven, Abkündigungshinweise und sich selbst prüfende Certified-Siegel.",
-      "2": "Native Bitol ODPS v1.1 + ODCS v3.2 Dateien und maschinenlesbarer KI-Kontext für MCP eingebaut."
+      "0": "Eine geregelte SQL-Adresse (products.<slug>.<port>) für jedes Produkt, egal wie es gebaut ist.",
+      "1": "Zustand, Lesezugriffe der letzten 30 Tage, Enddaten und ein Zertifikat, das ausgesetzt wird, sobald eine Prüfung fehlschlägt.",
+      "2": "Standarddateien zum Mitnehmen: ODPS v1.1, ODCS v3.2 und Apache Ossie für die Kennzahlen."
     },
     "ctaPrimary": "Datenprodukte entdecken",
     "ctaDocs": "Dokumentation lesen",
@@ -127,7 +127,7 @@
       "3": "ODPS v1.1"
     },
     "imageAlt": "Classifyre-Katalog der Datenprodukte mit Regional Revenue (zertifiziert, in Ordnung, v2.0.0), Daily Revenue Mart (anderswo gebaut, empfohlen), EU Retention Cohort (vorgeschlagen) und Legacy Regional Pipeline mit Abkündigungshinweis",
-    "caption": "Live-SQL- und extern gebaute Datenprodukte Seite an Seite in Classifyre geregelt – mit Vertrauensstatus, Live-Zustand, Nutzungskurven und Auslaufhinweisen."
+    "caption": "Datenprodukte nebeneinander, mit Abzeichen, Zustand, Nutzung und Enddatum."
   },
   "tin": {
     "title": "Jedes Dataset bekommt ein Etikett.",
@@ -269,7 +269,7 @@
     "items": {
       "0": {
         "q": "Was ist Classifyre?",
-        "a": "Classifyre ist Open-Source-Software für Data Governance (Apache-2.0), die Sie mit Docker, Kubernetes oder OpenShift auf eigenen Servern betreiben. Sie durchsucht Datenbanken, Lakehouses, Dateispeicher und Geschäftsanwendungen nach Personendaten und Zugangsdaten, maskiert sensible Spalten während der Abfrage, packt Tabellen in Datenprodukte mit Eigentümer und Vertrag und protokolliert jeden Lesezugriff. Gearbeitet wird weiter mit Power BI, Excel oder SQL, und KI-Assistenten verbinden sich über MCP."
+        "a": "Classifyre ist Open-Source-Software für Data Governance (Apache-2.0), die Sie auf eigenen Servern mit Docker, Kubernetes oder OpenShift betreiben. Sie scannt Datenbanken, Lakehouses, Dateiablagen und Geschäftsanwendungen nach personenbezogenen Daten und Secrets, maskiert sensible Spalten, während eine Abfrage läuft, packt Tabellen in Datenprodukte mit Eigentümer und Vertrag, definiert Kennzahlen einmal für alle und protokolliert jeden Lesezugriff. Power BI, Excel und SQL bleiben, wie sie sind, und KI-Assistenten verbinden sich über MCP."
       },
       "1": {
         "q": "Können wir Claude, ChatGPT oder einen eigenen KI-Agenten mit unseren Daten verbinden?",
@@ -278,7 +278,7 @@
       },
       "2": {
         "q": "Was unterscheidet Classifyre von proprietären Systemen wie Microsoft Purview, Immuta oder Unity Catalog?",
-        "a": "Proprietäre Lösungen binden Governance oft an eine einzelne Cloud-Plattform (wie Unity Catalog an Databricks oder Microsoft Fabric OneLake) oder verlangen hohe kommerzielle Lizenzen und SaaS-Abhängigkeiten. Wichtig für 2027: Microsoft Purview Data Governance (Unified Catalog & Data Map) wird zum 12. November 2027 eingestellt – neue Konten sind bereits gesperrt (Microsoft 365 Security/Compliance ist davon nicht betroffen). Für hybride SQL-Server- und Power-BI-Landschaften bietet Classifyre den Fabric-freien 100-%-Apache-2.0-Ausstieg auf eigener Infrastruktur über 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen), mit Live-Maskierung, Datenprodukten nach Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2, persönlichen MCP-Tokens und Audit-Log.",
+        "a": "Geschlossene Plattformen binden Governance entweder an eine einzige Cloud (Unity Catalog an Databricks, Microsoft Fabric an OneLake) oder verlangen teure Lizenzen und SaaS-Dienste. Dazu kommt: Microsoft Purview Data Governance (Unified Catalog und Data Map) wird am 12. November 2027 eingestellt, neue Konten sind schon jetzt gesperrt (Microsoft 365 Security/Compliance ist nicht betroffen). Wer SQL Server und Power BI hybrid betreibt, sucht deshalb einen Ausweg ohne Fabric. Classifyre ist zu 100 % Open Source unter Apache-2.0, läuft auf Ihrer eigenen Infrastruktur mit 41 eingebauten Konnektoren plus Python SDK (42 Quellentypen) und vereint Erkennung, Maskierung zur Laufzeit, Zugriff über SQL und BI, Datenprodukte und Kennzahlen in offenen Formaten (ODPS v1.1, ODCS v3.2, Apache Ossie), MCP mit persönlichem Token und ein Prüfprotokoll in einer transparenten Plattform.",
         "linkLabel": "Mit Microsoft Purview vergleichen"
       },
       "3": {
@@ -291,30 +291,35 @@
       },
       "5": {
         "q": "Wie können Teams geregelte Datenprodukte vorschlagen, bauen und veröffentlichen?",
-        "a": "Jede Person kann ein Datenprodukt auf der visuellen Arbeitsfläche (Spalten sichtbar, ohne Rohzeilen) oder per MCP vorschlagen. Ein Datenteam übernimmt den Vorschlag und verbindet entweder bis zu 8 Systeme live per SQL – unterstützt vom KI-Chat auf der Arbeitsfläche – oder bindet fertige Gold-Tabellen aus dbt, Databricks, Spark oder Airflow mit expliziter Spaltenwahl und automatischer 5-Hop-Lineage an. Eigentümer der Quelltabellen genehmigen befristet (oder delegieren sichere maskierte Fälle nach dem Ausnahmeprinzip an einen Agenten), Quellmasken gelten als unabschwächbare Untergrenze, v2-Schemaänderungen laufen parallel bis zur Umschaltung, und jedes Datenprodukt exportiert als Bitol ODPS v1.1 + ODCS v3.2.",
+        "a": "Alle können auf einer Arbeitsfläche (mit Spaltennamen, ohne Zeilen) oder über MCP ein Datenprodukt vorschlagen. Ein Team übernimmt den Vorschlag und baut es auf einem von vier Wegen: als Live-Abfrage über bis zu 8 Quellen, gezeichnet oder von der KI vorgeschlagen, als Workflow in Python, als Workflow auf Spark oder aus einer Tabelle, die dbt, Databricks oder Airflow schon baut. Die Eigentümer der vorgelagerten Tabellen genehmigen die Nutzung auf Zeit (oder überlassen sichere, maskierte Fälle einem Agenten mit Approve-by-Exception). Masken der Quelle gelten als feste Untergrenze weiter, eine inkompatible Version 2 läuft neben der alten, bis sie zur Hauptversion wird, und jedes Datenprodukt lässt sich als Bitol ODPS v1.1 + ODCS v3.2 exportieren.",
         "linkLabel": "Datenprodukte entdecken"
       },
       "6": {
+        "q": "Hat Classifyre einen Semantic Layer?",
+        "a": "Ja. Sie definieren eine Kennzahl wie den Nettoumsatz einmal auf einem Datenprodukt. Menschen, Berichte und KI-Agenten bekommen dieselbe Berechnung, jeweils mit den eigenen Zugriffsrechten. Geschäftsobjekte wie Kunde oder Filiale bilden die Ontologie: Sie sagen, worum es in den Daten geht und in welchen Tabellen es steht. Beides lässt sich als Apache-Ossie-Datei importieren und exportieren, dem offenen Format für semantische Modelle.",
+        "linkLabel": "Semantic Layer und Ontologie"
+      },
+      "7": {
         "q": "Welche Detektoren sind enthalten – und können wir eigene Geschäftsregeln erkennen?",
         "a": "Classifyre bringt fertige Pakete für personenbezogene Daten (inkl. AT/DE/CH-, EU- und internationaler Kennungen) sowie Secrets mit. Darüber hinaus erstellen Sie eigene fachspezifische Detektoren – von schnellen Regex- und Python-Regeln über schlanke lokale CPU-KI-Modelle (Zero-Shot-Extraktion, Text- und Bildklassifikation) bis zu Entscheidungsmodellen und privaten LLMs."
       },
-      "7": {
+      "8": {
         "q": "Wie verbinden sich Power BI, Excel, SQL und ODBC-Werkzeuge?",
         "a": "Classifyre bietet einen TLS-verschlüsselten, PostgreSQL-kompatiblen Endpunkt. Jede Person erstellt ihre eigene, befristete und widerrufbare Verbindung für Power BI, Excel, Tableau, DBeaver oder beliebige ODBC/JDBC-Clients – ganz ohne geteilte Datenbankpasswörter. Jede Abfrage setzt Zeilenfilter und Spaltenmasken durch und protokolliert Zugriff samt Werkzeug."
       },
-      "8": {
-        "q": "Gibt es eine kostenpflichtige Enterprise-Edition oder ist wirklich alles Open Source?",
-        "a": "Alle Funktionen stehen unter Apache-2.0 im offenen Quellcode: SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-SQL- und externe Datenprodukte, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, Audit-Log und Helm-Chart. Wir sperren keine Sicherheitsfunktionen hinter einer Enterprise-Lizenz und betreiben kein Mehrmandanten-SaaS. Sie betreiben es selbst – mit Ihrem eigenen Team oder dem Integrator, mit dem Sie bereits arbeiten."
-      },
       "9": {
+        "q": "Gibt es eine kostenpflichtige Enterprise-Edition oder ist wirklich alles Open Source?",
+        "a": "Alles ist Open Source unter Apache-2.0: SSO, Rollen, Zeilenfilter, dynamische Maskierung, das SQL/BI-Gateway, Datenprodukte, Workflows, Kennzahlen und Geschäftsobjekte, Dateien nach ODPS, ODCS und Apache Ossie, das Prüfprotokoll und das Helm-Chart. Wir verstecken keine Sicherheitsfunktionen in einer Enterprise-Ausgabe und bieten kein SaaS für mehrere Mandanten an. Sie betreiben es selbst, mit Ihrem eigenen Team oder dem Dienstleister, mit dem Sie ohnehin arbeiten."
+      },
+      "10": {
         "q": "Wo läuft Classifyre – verlassen Daten jemals unsere Infrastruktur?",
         "a": "Classifyre läuft vollständig auf Ihrer eigenen Infrastruktur – lokal mit Docker zur Evaluierung oder produktiv auf Kubernetes und OpenShift, On-Premises, im eigenen Rechenzentrum oder in Ihrer Cloud (AWS, Azure, Google Cloud). Wenn Sie optional einen externen KI-Dienst anbinden, verlassen die dorthin gesendeten Daten Ihre Umgebung; ein komplett abgeschotteter Offline-Betrieb ist ebenfalls möglich."
       },
-      "10": {
+      "11": {
         "q": "Wie unterscheidet sich Classifyre von Delta Sharing oder OpenSharing?",
         "a": "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem Datenprodukt, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet. Beide arbeiten auch zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle, sodass der Empfänger eines Shares ihn auf personenbezogene Daten prüfen, maskieren und unter eigenen Regeln abfragen kann."
       },
-      "11": {
+      "12": {
         "q": "Wie skaliert Data Governance bei Hunderten Datenprodukten und KI-Anfragen?",
         "a": "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche automatisierte Agenten mit den Live-Rechten ihres Eigentümers können routinemäßige maskierte Zugriffsanfragen sowie sichere maskierte Eigentümerfreigaben für Datenprodukte auf Basis harter DuckDB-Masken und Zeilenfilter automatisch genehmigen und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Wird ein neues Datenprodukt vorgeschlagen, prüfen Agenten zuerst bestehende zertifizierte Produkte, damit Teams Live-Ports wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Datenprodukte und legt eine Empfehlung im Dashboard ab – zuerst im rein lesenden Probelauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
         "linkLabel": "Data Governance mit automatischer Genehmigung"

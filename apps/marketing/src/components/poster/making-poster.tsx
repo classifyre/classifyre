@@ -5,7 +5,7 @@ import type { Locale } from "@site/src/lib/locale";
 import { tinSides } from "@site/src/lib/tables";
 import { DemoPanel } from "@site/src/components/poster/demo-panel";
 
-/** The four steps of a Data Product, happening to one tin. */
+/** The life of a Data Product, happening to one tin. */
 export function MakingPoster({
   locale,
   steps,
@@ -41,6 +41,7 @@ export function MakingPoster({
                 seal: getLandingCopy(locale).tin.seal,
                 screens: chain.screens,
                 question: chain.question,
+                versions: copy.versions,
               },
               options,
             );

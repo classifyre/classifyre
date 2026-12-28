@@ -71,6 +71,24 @@
         "source ~/.nvm/nvm.sh && nvm use 22 >/dev/null && bun run --cwd apps/studio-hyperframes studio ReuseCheck --no-open --port 3124"
       ],
       "port": 3124
+    },
+    {
+      "name": "marketing",
+      "runtimeExecutable": "zsh",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/marketing && bunx docusaurus start --locale en --port 3015 --host 0.0.0.0 --no-open"
+      ],
+      "port": 3015
+    },
+    {
+      "name": "marketing-de",
+      "runtimeExecutable": "zsh",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/marketing && bunx docusaurus start --locale de --port 3016 --host 0.0.0.0 --no-open"
+      ],
+      "port": 3016
     }
   ]
 }

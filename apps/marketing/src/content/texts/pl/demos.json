@@ -67,7 +67,7 @@
           "1": "name → zastrzeżone · ukryte przed analitykami",
           "2": "czas 30 dni ≤ limit 90 dni"
         },
-        "sqlHead": "Wynik Live SQL dla Lukasa (reguły egzekwuje silnik):",
+        "sqlHead": "Zapytanie na żywo jako Lukas (reguły stosuje silnik):",
         "sqlRows": {
           "0": {
             "2": "DE",
@@ -321,9 +321,9 @@
     "rows": "3 wiersze · połączone 2 źródła · e-mail jako hash"
   },
   "shareDemo": {
-    "title": "Produkty danych · Live SQL i tabele zewnętrzne",
+    "title": "Produkty danych · Zapytania na żywo i tabele zbudowane gdzie indziej",
     "tabs": {
-      "liveSql": "Live SQL · kanwa",
+      "liveSql": "Zapytanie na żywo · kanwa",
       "external": "Zbudowany gdzie indziej · dbt / Databricks"
     },
     "columnsOnly": "zablokowana · tylko kolumny",
@@ -332,7 +332,7 @@
     "maskedTag": "hash",
     "restrictedTag": "zastrzeżona · blokada",
     "filterTag": "= 'paid'",
-    "sqlTape": "Live SQL · wygenerowany z kanwy",
+    "sqlTape": "Zapytanie na żywo · z kanwy",
     "routed": "Zgoda właściciela · wygasa po 90 dniach",
     "audience": "Odbiorcy · Sprzedaż regionalna",
     "floor": "Nieobniżalne minimum: c.email jako hash · national_id zablokowane w SQL i lineage",

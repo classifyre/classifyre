@@ -85,7 +85,7 @@ export const en = {
           "name → restricted · hidden from analysts",
           "duration 30d ≤ 90d policy ceiling",
         ],
-        sqlHead: "Live SQL result as Lukas (engine-enforced):",
+        sqlHead: "Live query as Lukas (engine-enforced):",
         sqlRows: [
           ["1", "e8c91a4f7b02c11d", "DE", "— hidden"],
           ["2", "3f74b29e0a61d8e5", "DE", "— hidden"],
@@ -278,9 +278,9 @@ export const en = {
     rows: "3 rows · 2 sources joined · email hashed",
   },
   shareDemo: {
-    title: "Data Products · Live SQL & External Tables",
+    title: "Data Products · Live queries and tables built elsewhere",
     tabs: {
-      liveSql: "Live SQL · Visual Canvas",
+      liveSql: "Live query · canvas",
       external: "Built Elsewhere · dbt / Databricks",
     },
     columnsOnly: "locked · columns only",
@@ -290,7 +290,7 @@ export const en = {
     maskedTag: "hashed",
     restrictedTag: "restricted · blocked",
     filterTag: "= 'paid'",
-    sqlTape: "Live SQL · generated from canvas",
+    sqlTape: "Live query · from the canvas",
     routed: "Owner sign-off · 90d expiry",
     audience: "Audience · Regional sales",
     floor:

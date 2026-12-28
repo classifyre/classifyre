@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Packt Datenprodukte",
-        "say": "Datasets mit Eigentümer, Vertrag und Version, in einem Katalog, in dem man Zugriff anfragt.",
+        "say": "Datasets mit Eigentümer, Vertrag und Version. Gebaut mit SQL, Python oder Spark oder von der Pipeline, die Sie schon haben.",
         "link": "Datenprodukte"
       },
       "3": {
+        "name": "Sagt, was Zahlen bedeuten",
+        "say": "Umsatz, Retourenquote, aktive Kundschaft: einmal definiert und gleich in jedem Bericht und für jeden KI-Agenten.",
+        "link": "Semantic Layer"
+      },
+      "4": {
         "name": "Lässt Agenten arbeiten",
         "say": "Sie beantworten harmlose Anfragen und reparieren gescheiterte Scans. Der Rest kommt zu Ihnen.",
         "link": "So genehmigen Agenten Routinefälle"
       },
-      "4": {
+      "5": {
         "name": "Merkt sich, wer was las",
         "say": "Person, Tabelle, Werkzeug und Zeit. Wenn etwas nach außen gelangt, beginnen Sie mit Fakten.",
         "link": "Vorfallbearbeitung"
@@ -309,6 +314,7 @@
     },
     "owner": "Eigentümer",
     "contract": "Vertrag",
+    "metrics": "Kennzahlen",
     "tablesLabel": "Tabelle auf dem Band",
     "seal": "Zertifiziert",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Datenprodukt",
         "title": "Es bekommt Namen, Vertrag und Siegel.",
-        "say": "Eine Tabelle oder mehrere, mit SQL verbunden oder in dbt gebaut. Veralten die Daten, geht das Siegel von selbst ab.",
+        "say": "Gebaut mit SQL, Python, Spark oder dbt. Veralten die Daten, fällt das Siegel von selbst ab.",
         "facts": {
           "0": "Die Eigentümer der Tabellen stimmen vorher zu",
-          "1": "Neue Versionen laufen neben der alten"
+          "1": "Seine Zahlen sind einmal definiert, für alle"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "Nein, er schlägt nur vor",
     "sensitive": "{{n}} von {{all}}",
     "asks": {
+      "metric": "Wie hoch ist unsere Retourenquote?",
+      "metricAnswer": "5,8 %",
+      "metricNote": "So gerechnet, wie es die Finanzabteilung festgelegt hat. Nicht geraten.",
       "summary": "Fasse {{t}} dieser Woche zusammen",
       "summaryAnswer": "Bitte sehr",
       "summaryNote": "Mit Lenas Rechten gelesen. So steht es im Protokoll.",

@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Produits de données gouvernés",
-      "title": "Des produits de données en SQL direct ou issus de pipelines externes",
-      "body": "Proposez, prenez en charge et publiez des produits de données à partir de SQL en direct sur plusieurs sources ou de tables dbt, Databricks et Spark : accord des propriétaires limité dans le temps, masquage minimal inviolable, passage en v2 sans interruption et Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Des produits de données, et le sens de leurs chiffres",
+      "body": "Construisez des produits de données avec une requête en direct, un workflow Python, Spark ou une table que dbt ou Databricks construit déjà, avec l’approbation des propriétaires, des masques qui restent et des versions côte à côte. Définissez indicateurs et objets métier une fois et emportez le tout en fichiers ODPS, ODCS et Apache Ossie.",
       "hrefLabel": "Découvrir les produits de données"
     },
     "5": {

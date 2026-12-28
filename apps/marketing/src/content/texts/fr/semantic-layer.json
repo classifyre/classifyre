@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "title": "Couche sémantique et ontologie : open source, avec Apache Ossie",
+    "description": "Ce que sont une couche sémantique et une ontologie, et à quoi elles servent : un chiffre convenu pour les personnes, les rapports et les agents IA, avec les droits d’accès de chacun. Open source.",
+    "keywords": {
+      "0": "couche sémantique",
+      "1": "qu’est-ce qu’une couche sémantique",
+      "2": "ontologie pour les données d’entreprise",
+      "3": "couche sémantique open source",
+      "4": "Apache Ossie",
+      "5": "Open Semantic Interchange",
+      "6": "indicateurs gouvernés",
+      "7": "couche sémantique pour agents IA",
+      "8": "comparatif de couches sémantiques",
+      "9": "définition des indicateurs"
+    },
+    "breadcrumb": "Couche sémantique",
+    "ogTitle": "Un mot.\nUn chiffre."
+  },
+  "hero": {
+    "h1": "Couche sémantique : un mot, un chiffre.",
+    "short": "Deux personnes demandent le taux de remboursement et obtiennent deux réponses. Une couche sémantique dit une fois ce que le mot veut dire, et tout le monde obtient le même chiffre : personnes, rapports et agents IA.",
+    "showcase": "Ouvrir les indicateurs en direct",
+    "longer": "Une couche sémantique est l’endroit où une entreprise écrit ce que ses chiffres veulent dire et comment ils se calculent. Une ontologie ajoute de quoi parlent ces chiffres : clients, commandes, magasins, et leurs liens. Dans Classifyre, les deux font partie de la plateforme open source qui décide aussi qui peut lire quelle ligne et quelle colonne. Une réponse n’est donc pas seulement la même pour tous. Elle est aussi autorisée.",
+    "label": "Choisissez ce qui se passe",
+    "sceneLabel": "Deux compteurs d’acier répondent à la même question, le taux de remboursement. L’un affiche 14,9 pour cent, l’autre 5,8. Entre eux descend une fiche avec la définition, et les deux tournent jusqu’à 5,8 pour cent. Puis un rideau ferme l’un d’eux, car la personne qui lit n’a pas le droit de voir les montants. À la fin, la définition part en fichier vers Snowflake, Databricks et Power BI.",
+    "question": "Taux de remboursement ?",
+    "askers": {
+      "0": "Agent IA",
+      "1": "Rapport"
+    },
+    "card": {
+      "title": "Taux de remboursement",
+      "formula": "Remboursements ÷ chiffre d’affaires",
+      "rule": "Chaque remboursement compte une fois",
+      "owner": "Propriétaire : Finance"
+    },
+    "masked": {
+      "title": "Aucun chiffre",
+      "why": "Montants masqués pour vous"
+    },
+    "states": {
+      "0": {
+        "name": "Deux réponses",
+        "say": "Mêmes tables, même question. L’agent a joint les remboursements aux lignes de commande : une commande de trois articles compte donc son remboursement trois fois. Rien dans les tables ne dit que c’est faux."
+      },
+      "1": {
+        "name": "Une définition",
+        "say": "Quelqu’un qui sait écrit l’indicateur une fois : remboursements divisés par chiffre d’affaires, chaque remboursement compté une fois. Dès lors, quiconque demande obtient ce calcul."
+      },
+      "2": {
+        "name": "Vos droits comptent",
+        "say": "La personne qui ouvre ce rapport n’a pas le droit de voir les montants. Une somme de valeurs masquées ressemblerait à un chiffre et serait fausse : Classifyre n’en donne donc aucun et dit pourquoi."
+      },
+      "3": {
+        "name": "Elle peut voyager",
+        "say": "La définition est un fichier dans un format ouvert, Apache Ossie. Nous avons exporté neuf indicateurs : les neuf sont arrivés dans Snowflake, sept dans Databricks et cinq dans Power BI."
+      }
+    },
+    "arrives": {
+      "0": "9 sur 9",
+      "1": "7 sur 9",
+      "2": "5 sur 9"
+    }
+  },
+  "terms": {
+    "title": "Quatre mots, sans brouillard.",
+    "lede": "On les entend dans chaque projet d’IA. Ils ne veulent dire que cela.",
+    "items": {
+      "0": {
+        "term": "Couche sémantique",
+        "body": "L’endroit qui dit ce que vos données veulent dire, assez précisément pour calculer avec. Il se trouve entre les tables et tous ceux qui demandent."
+      },
+      "1": {
+        "term": "Indicateur",
+        "body": "Un chiffre avec son calcul, son unité et son propriétaire. Le chiffre d’affaires net est la somme des lignes de commande payées, en euros, sans les commandes annulées."
+      },
+      "2": {
+        "term": "Ontologie",
+        "body": "Les choses dont parle votre activité, et leurs liens. Une commande appartient à un client. On reconnaît un client à son numéro."
+      },
+      "3": {
+        "term": "Objet métier",
+        "body": "C’est ainsi que Classifyre appelle une chose de l’ontologie, comme Client ou Magasin. Il est dans le glossaire et sait quelles tables le contiennent."
+      }
+    },
+    "link": "Qu’est-ce qu’une ontologie ?"
+  },
+  "ontology": {
+    "title": "De quelle Autriche parlez-vous ?",
+    "lede": "Demandez les ventes en Autriche, et il y a deux bonnes réponses. Les clients qui y vivent ont acheté pour 1,4 million d’euros. Les magasins qui s’y trouvent ont vendu pour 2,4 millions. Une ontologie connaît la différence entre un client et un magasin.",
+    "label": "Choisir une étape",
+    "sceneLabel": "Trois disques d’acier, Client, Commande et Magasin, reliés par des tiges : une commande est passée par un client et vendue dans un magasin. En dessous, les systèmes qui les contiennent. Si l’Autriche est accrochée au client, la réponse est 1,4 million d’euros. Si elle est accrochée au magasin, c’est 2,4 millions.",
+    "objects": {
+      "customer": "Client",
+      "order": "Commande",
+      "shop": "Magasin",
+      "placed": "passée par",
+      "sold": "vendue dans",
+      "place": "Autriche"
+    },
+    "amounts": {
+      "0": "1,4 M€",
+      "1": "2,4 M€"
+    },
+    "states": {
+      "0": {
+        "name": "Les choses",
+        "say": "Trois objets métier et deux liens. C’est déjà une ontologie, et cela suffit pour commencer."
+      },
+      "1": {
+        "name": "Où elles se trouvent",
+        "say": "Chaque objet sait quelles tables le contiennent. Un agent trouve la bonne par le sens, sans deviner parmi quarante noms de colonnes."
+      },
+      "2": {
+        "name": "Clients en Autriche",
+        "say": "Le pays est accroché au client. Le chemin va du client à la commande : 1,4 million d’euros."
+      },
+      "3": {
+        "name": "Magasins en Autriche",
+        "say": "Le pays est accroché au magasin. Le chemin va du magasin à la commande : 2,4 millions d’euros, car la boutique en ligne appartient aussi à l’Autriche."
+      }
+    },
+    "docs": "Les objets métier dans la documentation"
+  },
+  "rights": {
+    "title": "Le bon chiffre pour la bonne personne.",
+    "lede": "La plupart des couches sémantiques savent calculer. Classifyre sait aussi qui demande.",
+    "items": {
+      "0": {
+        "title": "Votre accès s’applique",
+        "body": "Un indicateur se calcule à partir des lignes et des colonnes que vous pouvez lire. Cela vaut dans l’application, via REST et quand un agent IA demande pour vous."
+      },
+      "1": {
+        "title": "Masqué ne veut pas dire zéro",
+        "body": "Si un montant est masqué pour vous, vous recevez la raison et un moyen de demander l’accès. Vous ne recevez jamais un chiffre qui a seulement l’air juste."
+      },
+      "2": {
+        "title": "Une partie est annoncée comme telle",
+        "body": "Si vous ne pouvez voir qu’une région, la réponse dit qu’elle porte sur les lignes que vous pouvez lire."
+      },
+      "3": {
+        "title": "Chaque réponse est journalisée",
+        "body": "Qui a demandé, quand, avec quelle version de l’indicateur et avec quel SQL."
+      }
+    },
+    "imageAlt": "Un indicateur dans Classifyre dont la colonne des montants est masquée pour la personne qui lit. La page explique pourquoi il n’y a pas de chiffre et ce que l’on peut faire.",
+    "caption": "Aucun chiffre, et la raison."
+  },
+  "agents": {
+    "title": "Un agent IA est toujours sûr de lui. Faites en sorte qu’il ait raison.",
+    "lede": "Quand on ne sait pas, on demande à un collègue. Un agent choisit un calcul et paraît tout aussi sûr quand il se trompe.",
+    "columns": {
+      "1": "Il écrit son propre SQL",
+      "2": "Il utilise votre indicateur"
+    },
+    "rows": {
+      "0": {
+        "aspect": "Quelles commandes comptent ?",
+        "cells": {
+          "0": "Il décide, et le dit rarement",
+          "1": "La définition le dit"
+        }
+      },
+      "1": {
+        "aspect": "Comment joindre les tables ?",
+        "cells": {
+          "0": "Deviné d’après les noms",
+          "1": "Avec des clés vérifiées"
+        }
+      },
+      "2": {
+        "aspect": "Un montant masqué",
+        "cells": {
+          "0": "Peut finir dans une somme",
+          "1": "Pas de chiffre, mais la raison"
+        }
+      },
+      "3": {
+        "aspect": "Deux personnes demandent",
+        "cells": {
+          "0": "Peut-être deux réponses",
+          "1": "Un calcul, à chacun ses lignes"
+        }
+      },
+      "4": {
+        "aspect": "Qui décide du sens ?",
+        "cells": {
+          "0": "Le modèle",
+          "1": "Les agents proposent, un humain publie"
+        }
+      }
+    },
+    "note": "Fonctionne avec Claude, ChatGPT, Copilot, Cursor et tout autre agent qui parle MCP.",
+    "docs": "Des indicateurs pour les agents IA"
+  },
+  "ossie": {
+    "title": "Apache Ossie : vos définitions restent les vôtres.",
+    "lede": "Chaque outil de BI et chaque warehouse a son propre endroit pour les indicateurs. Si vous en changez, vous les réécrivez. Apache Ossie (incubating) est un format de fichier ouvert fait pour eux, appelé auparavant Open Semantic Interchange (OSI). Classifyre le lit et l’écrit.",
+    "factsTitle": "Où en est Classifyre",
+    "facts": {
+      "0": {
+        "stat": "3 fichiers",
+        "label": "Les trois parties.",
+        "detail": "Les indicateurs, l’ontologie et la correspondance qui dit ce que contient chaque colonne. En entrée et en sortie."
+      },
+      "1": {
+        "stat": "66 sur 66",
+        "label": "Le compilateur du projet.",
+        "detail": "Classifyre calcule les indicateurs avec lui et réussit tous les cas de test du projet."
+      },
+      "2": {
+        "stat": "0.3",
+        "label": "Le brouillon actuel.",
+        "detail": "Classifyre lit et écrit 0.3.0.dev0, et exporte 0.1.1 pour les outils qui ne connaissent que la version précédente."
+      }
+    },
+    "stackTitle": "Quatre fichiers ouverts, un produit de données",
+    "stack": {
+      "0": {
+        "name": "ODPS",
+        "say": "Quel est ce produit, et à qui est-il ?"
+      },
+      "1": {
+        "name": "ODCS",
+        "say": "Quelles colonnes a-t-il, et de quelle qualité ?"
+      },
+      "2": {
+        "name": "Ossie : indicateurs",
+        "say": "Comment ses chiffres se calculent-ils ?"
+      },
+      "3": {
+        "name": "Ossie : ontologie",
+        "say": "De quelles choses parle-t-il ?"
+      }
+    },
+    "docs": "Qu’est-ce qu’Apache Ossie ?",
+    "files": "Fichiers et API Ossie",
+    "note": "Classifyre est un projet indépendant et ne fait pas partie d’Apache Ossie. Un fichier exporté est une définition, pas une autorisation : un outil qui calcule de son côté lit les données avec ses propres droits."
+  },
+  "comparison": {
+    "title": "Qui définit le sens, et où.",
+    "lede": "Toutes le font bien entre leurs propres murs. La question est de savoir ce qui se passe quand vos données vivent dans plusieurs d’entre elles.",
+    "columns": {
+      "0": "Plateforme",
+      "1": "Open source",
+      "2": "Calcule les indicateurs",
+      "3": "Ontologie",
+      "4": "Droits sur le chiffre",
+      "5": "Apache Ossie"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, en entier"
+          },
+          "1": {
+            "label": "Sur plus de 40 types de sources"
+          },
+          "2": {
+            "label": "Objets métier et leurs tables"
+          },
+          "3": {
+            "label": "Masques, règles de lignes ou la raison"
+          },
+          "4": {
+            "label": "Lit et écrit 0.3"
+          }
+        }
+      },
+      "1": {
+        "vendor": "dbt",
+        "cells": {
+          "0": {
+            "label": "MetricFlow ouvert, service payant"
+          },
+          "1": {
+            "label": "Dans votre warehouse"
+          },
+          "2": {
+            "label": "N’en fait pas partie"
+          },
+          "3": {
+            "label": "Ceux du compte du warehouse"
+          },
+          "4": {
+            "label": "Écrit 0.1.1"
+          }
+        }
+      },
+      "2": {
+        "vendor": "Cube",
+        "cells": {
+          "0": {
+            "label": "Cœur ouvert, cloud payant"
+          },
+          "1": {
+            "label": "Dans son propre service"
+          },
+          "2": {
+            "label": "N’en fait pas partie"
+          },
+          "3": {
+            "label": "Écrits dans le modèle"
+          },
+          "4": {
+            "label": "Avec un convertisseur"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Power BI · Microsoft Fabric",
+        "cells": {
+          "0": {
+            "label": "Fermé"
+          },
+          "1": {
+            "label": "Dans Power BI et Fabric"
+          },
+          "2": {
+            "label": "Fabric IQ, en préversion"
+          },
+          "3": {
+            "label": "Règles de lignes dans le modèle"
+          },
+          "4": {
+            "label": "Avec un convertisseur"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Fermé"
+          },
+          "1": {
+            "label": "Dans Snowflake"
+          },
+          "2": {
+            "label": "En préversion"
+          },
+          "3": {
+            "label": "Politiques de Snowflake"
+          },
+          "4": {
+            "label": "Lit et écrit 0.1.1"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Des parties d’Unity Catalog"
+          },
+          "1": {
+            "label": "Dans Databricks"
+          },
+          "2": {
+            "label": "Unity Ontology"
+          },
+          "3": {
+            "label": "Droits d’Unity Catalog"
+          },
+          "4": {
+            "label": "Avec un convertisseur"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Palantir Foundry",
+        "cells": {
+          "0": {
+            "label": "Fermé"
+          },
+          "1": {
+            "label": "Dans Foundry"
+          },
+          "2": {
+            "label": "Objets, liens et actions"
+          },
+          "3": {
+            "label": "Par objet et par propriété"
+          },
+          "4": {
+            "label": "Avec un convertisseur"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Apache Gravitino",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0"
+          },
+          "1": {
+            "label": "Conserve les définitions"
+          },
+          "2": {
+            "label": "Ontologies et correspondances"
+          },
+          "3": {
+            "label": "Expérimental"
+          },
+          "4": {
+            "label": "Lit et écrit"
+          }
+        }
+      },
+      "8": {
+        "vendor": "OpenMetadata · DataHub",
+        "cells": {
+          "0": {
+            "label": "Cœur ouvert, cloud payant"
+          },
+          "1": {
+            "label": "Décrivent, ne calculent pas"
+          },
+          "2": {
+            "label": "Glossaire avec relations"
+          },
+          "3": {
+            "label": "Les requêtes passent à côté"
+          },
+          "4": {
+            "label": "DataHub, avec un script"
+          }
+        }
+      }
+    },
+    "footnote": "D’après la documentation publique des éditeurs, décembre 2026. Ce domaine change chaque mois : vérifiez ce qui compte pour vous. Les convertisseurs viennent du projet Apache Ossie. Les noms et marques appartiennent à leurs propriétaires.",
+    "link": "Les plateformes comparées sur les produits de données"
+  },
+  "limits": {
+    "title": "Ce qu’il ne fait pas.",
+    "lede": "Mieux vaut le lire ici que le découvrir au troisième mois.",
+    "items": {
+      "0": {
+        "title": "Ossie est un brouillon",
+        "body": "Le format n’a pas encore de version stable, et les versions ne se lisent pas entre elles. Vos définitions sont stockées dans la base de données de Classifyre : un changement de format ne les modifie donc jamais."
+      },
+      "1": {
+        "title": "Tout n’arrive pas partout",
+        "body": "Les indicateurs qui divisent un total par un autre sont arrivés vides dans Power BI. Quelqu’un doit les écrire à la main. De dbt vers Classifyre, les indicateurs suivent ; dans l’autre sens, seulement les tables."
+      },
+      "2": {
+        "title": "Pas une machine à raisonner",
+        "body": "Classifyre ne déduit pas de nouveaux faits à partir de règles et ne parle pas SPARQL. Les objets métier servent à s’accorder sur les mots et à trouver la bonne table."
+      },
+      "3": {
+        "title": "Un indicateur appartient à un produit de données",
+        "body": "Il peut utiliser toutes les tables de ce produit, mais n’en atteint pas un autre. S’il vous faut un chiffre sur les deux, construisez un produit au-dessus."
+      }
+    }
+  },
+  "start": {
+    "title": "Commencez par un chiffre.",
+    "steps": {
+      "0": {
+        "title": "Prenez celui dont on débat",
+        "body": "Taux de remboursement, clients actifs, chiffre d’affaires net. Pas tous. Un seul."
+      },
+      "1": {
+        "title": "Écrivez ce qui ne compte pas",
+        "body": "Commandes annulées ? Taxes ? Retours ? C’est de là que viennent les deux réponses."
+      },
+      "2": {
+        "title": "Donnez-lui un propriétaire et publiez-le",
+        "body": "Classifyre le calcule une fois avant. Ensuite, tout le monde peut le demander."
+      }
+    },
+    "tutorial": "Votre premier indicateur, pas à pas",
+    "showcase": "Ouvrir les indicateurs en direct",
+    "products": "Produits de données"
+  },
+  "faq": {
+    "title": "Les premières questions.",
+    "items": {
+      "0": {
+        "q": "Qu’est-ce qu’une couche sémantique, en mots simples ?",
+        "a": "C’est l’endroit où une entreprise écrit une fois ce que ses chiffres veulent dire et comment ils se calculent. Rapports, personnes et agents IA utilisent cette définition au lieu d’écrire la leur, et la même question obtient donc la même réponse."
+      },
+      "1": {
+        "q": "Quelle est la différence entre une couche sémantique et une ontologie ?",
+        "a": "L’ontologie dit quelles choses existent et comment elles sont liées : une commande appartient à un client et est vendue dans un magasin. La couche sémantique dit en plus comment se calculent les chiffres à leur sujet. Dans Classifyre, l’ontologie est faite d’objets métier, et les calculs sont des indicateurs sur des produits de données."
+      },
+      "2": {
+        "q": "Faut-il une ontologie avant de définir des indicateurs ?",
+        "a": "Non. Commencez par un indicateur sur un produit de données. Les objets métier aident quand plusieurs tables parlent de la même chose, ou quand un agent IA doit trouver seul la bonne table."
+      },
+      "3": {
+        "q": "Faut-il remplacer dbt, Power BI ou les indicateurs de notre warehouse ?",
+        "a": "Non. Gardez-les. Vous pouvez apporter les indicateurs de dbt dans Classifyre sous forme de fichiers, et exporter les vôtres pour Snowflake, Databricks et Power BI. Ce que vous gagnez dans Classifyre : les droits d’accès et le journal de lecture s’appliquent au chiffre, sur toutes les sources connectées."
+      },
+      "4": {
+        "q": "Qu’est-ce qu’Apache Ossie ?",
+        "a": "Apache Ossie (incubating) est un format de fichier ouvert pour les indicateurs et les ontologies, développé au sein de l’Apache Software Foundation. Il a commencé en 2025 sous le nom d’Open Semantic Interchange (OSI). Les fichiers sont en YAML ou en JSON, et tout outil peut les lire et les écrire. Le format est encore un brouillon."
+      },
+      "5": {
+        "q": "Classifyre est-il compatible avec Apache Ossie ?",
+        "a": "Oui. Classifyre importe et exporte les trois parties de la version 0.3.0.dev0 : le modèle sémantique, l’ontologie et la correspondance entre les deux. Il exporte aussi l’ancienne version 0.1.1 et calcule les indicateurs avec le compilateur du projet Ossie. Des programmes peuvent lire les définitions publiées par une API en lecture seule, qui est en bêta."
+      },
+      "6": {
+        "q": "En quoi une couche sémantique aide-t-elle les agents IA ?",
+        "a": "Un agent sans définitions devine quelles colonnes additionner et comment joindre les tables. Avec une couche sémantique, il cherche l’indicateur, utilise le calcul convenu et le cite. Dans Classifyre, il le fait via MCP avec les droits de la personne qui demande. Il peut proposer des indicateurs, mais seul un humain peut les publier."
+      },
+      "7": {
+        "q": "La couche sémantique fait-elle partie de la version open source ?",
+        "a": "Oui. Indicateurs, objets métier, import et export Ossie, REST et MCP font tous partie de Classifyre sous licence Apache-2.0. Il n’existe pas d’édition payante."
+      }
+    }
+  }
+}

@@ -1,38 +1,135 @@
 {
   "meta": {
-    "title": "Plattform för dataprodukter med öppen källkod (Linux Foundation / Bitol ODPS v1.1 och ODCS v3.2)",
-    "description": "Gör Live SQL över flera källor och befintliga Gold-tabeller i dbt, Databricks eller Snowflake till versionerade dataprodukter, godkända av ägaren, för Power BI, Excel, SQL och AI-agenter via MCP med personlig token. 100 % Apache-2.0, med regler som gäller vid körning.",
+    "title": "Plattform för dataprodukter i öppen källkod: SQL, Python, Spark, dbt",
+    "description": "Bygg en dataprodukt som live-fråga, som arbetsflöde i Python, på din egen Spark eller av tabeller från dbt och Databricks som du redan har. Samma ägare, masker och versioner för alla. Apache-2.0.",
     "keywords": {
       "0": "plattform för dataprodukter öppen källkod",
-      "1": "plattform för dataprodukter",
-      "2": "dataprodukter på egna servrar",
-      "3": "dataprodukter data governance",
-      "4": "Linux Foundation Bitol ODPS v1.1",
-      "5": "ODCS v3.2 datakontrakt",
-      "6": "dbt-modeller som dataprodukter",
-      "7": "Databricks Snowflake dataprodukter governance",
-      "8": "MCP-server för dataprodukter personlig token",
-      "9": "dataprodukter för AI"
+      "1": "skapa en dataprodukt",
+      "2": "en dataprodukts livscykel",
+      "3": "dataprodukter på egna servrar",
+      "4": "dataprodukter data governance",
+      "5": "dbt-modeller som dataprodukter",
+      "6": "dataprodukter med Apache Spark",
+      "7": "dataprodukter med Python",
+      "8": "MCP-server för dataprodukter",
+      "9": "dataprodukt ODPS ODCS"
     },
     "breadcrumb": "Dataprodukter"
   },
   "hero": {
-    "eyebrow": "DATAPRODUKTER ENLIGT ÖPPEN STANDARD · LINUX FOUNDATION / BITOL ODPS v1.1 + ODCS v3.2",
     "h1": "Dataprodukter som håller sina regler.",
-    "lede": "Classifyre är plattformen med 100 % öppen källkod (Apache-2.0) som gör både Live SQL över flera källor och befintliga Gold-tabeller i dbt, Databricks, Snowflake eller Spark till versionerade dataprodukter, godkända av ägaren. Inga pipelines skrivs om, inga dashboards i Power BI går sönder och AI-agenter ansluter via MCP med personlig token, utan att dina data kopieras.",
-    "ctaPrimary": "Installera med Docker eller Helm",
-    "ctaSecondary": "Läs dokumentationen",
-    "ctaDemo": "Se livedemon nedan",
+    "lede": "Classifyre är programvara med öppen källkod (Apache-2.0) som du kör själv. En dataprodukt kan vara en live-fråga över dina databaser, ett arbetsflöde i Python, ett arbetsflöde på din egen Spark eller en tabell som dbt, Databricks eller Snowflake redan bygger. Vad som än fyller den gäller samma godkännanden, masker, radregler, versioner och läslogg: i Power BI, i SQL och för AI-agenter.",
     "ctaShowcase": "Öppna arbetsytan live",
     "pillars": {
-      "0": "Reglerna gäller i varje fråga",
-      "1": "Inget skrivs om: dbt · Databricks · Snowflake",
-      "2": "MCP med personlig token (inga statiska nycklar)",
-      "3": "100 % Apache-2.0 · LF / Bitol ODPS v1.1"
+      "0": "Reglerna gäller vid varje läsning",
+      "1": "Fyra sätt att bygga, ett sätt att styra",
+      "2": "AI-agenter läser med rättigheterna hos den som frågar",
+      "3": "Öppna format: ODPS, ODCS och Apache Ossie"
+    }
+  },
+  "ways": {
+    "title": "Fyra sätt att bygga. Ett sätt att styra.",
+    "lede": "SQL om det går. Python när SQL inte räcker. Spark när en maskin inte räcker. Och tabellen du redan har, om någon bygger den.",
+    "label": "Välj hur den byggs",
+    "sceneLabel": "Fyra sätt att fylla samma stålburk. En live-fråga fyller den genom kablar från tre system och tömmer den igen. Ett arbetsflöde är en maskin som kör Python och skjuter ut burken. På Spark går samma maskin på tre tändstift. En burk som byggts på annat håll kommer ur en container och får sin etikett här.",
+    "fresh": "Hur aktuella data är",
+    "take": "Passar bäst för",
+    "example": "I demon",
+    "docs": "Så fungerar det",
+    "items": {
+      "0": {
+        "name": "Live-fråga",
+        "sign": "Ny vid varje läsning",
+        "say": "SQL över dina databaser, lakehouses och CRM-system. Den körs varje gång någon läser och kopierar ingenting. Rita kopplingarna på en rityta, skriv SQL eller fråga den inbyggda AI:n: ritytan och SQL följer varandra.",
+        "fresh": "Lika aktuell som källorna.",
+        "take": "Kopplingar och summor över data som Classifyre redan skannar.",
+        "example": "Beställningar per månad i euro, till dagens kurs. En annan produkt kopplar ihop åtta system i en fråga."
+      },
+      "1": {
+        "name": "Arbetsflöde",
+        "sign": "Ny efter varje körning",
+        "say": "Python bygger tabellen, enligt ett tidsschema eller när du startar det. Det läser dina tabeller med maskerna på, och resultatet kontrolleras för personuppgifter innan någon kan öppna det.",
+        "fresh": "Lika aktuell som den senaste körningen.",
+        "take": "Prognoser, simuleringar och planer: det SQL inte klarar.",
+        "example": "Räcker pengarna? Arbetsflödet simulerar 10 000 versioner av de kommande 13 veckorna. I 5,78 % av dem behövs krediten."
+      },
+      "2": {
+        "name": "Arbetsflöde på Spark",
+        "sign": "Ny efter varje körning",
+        "say": "Samma arbetsflöde, med det tunga arbetet på den Spark du redan kör. En stor tabell går in, en liten kommer ut, och du väljer var den lagras.",
+        "fresh": "Lika aktuell som den senaste körningen.",
+        "take": "Kopplingar och summor över tabeller som är för stora för en enda maskin.",
+        "example": "Var ger besöken upp? 95 000 klick i en webbutik blir en liten tabell: 30 000 besök, 6 754 med varukorg, 2 508 med köp."
+      },
+      "3": {
+        "name": "Byggd på annat håll",
+        "sign": "Ny efter din pipeline",
+        "say": "Bygger dbt, Databricks, Snowflake, Airflow eller en nattlig fil redan tabellen? Behåll det. Du väljer kolumnerna som läsarna får, och Classifyre skyddar varje läsning. Det följer kolumnerna tillbaka till källan och märker när en försvinner.",
+        "fresh": "Lika aktuell som din pipeline.",
+        "take": "Transformationer du redan har i dbt, Databricks eller Snowflake.",
+        "example": "Utgifter per leverantör och månad: dbt fortsätter bygga tabellen, och läsarna får den med ägare, version och masker."
+      }
+    },
+    "film": "Se alla fyra i filmen (5 minuter)",
+    "picture": {
+      "sources": "Dina källor",
+      "liveCore": "Live-fråga",
+      "liveCoreSub": "Kopplar ihop dina tabeller vid varje läsning",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Skyddar varje läsning av tabellen",
+      "guardMasks": "Maskeringen är alltid på",
+      "guardRows": "Radregler",
+      "guardLog": "Varje läsning loggas",
+      "readers": "Vem som läser",
+      "readerWorkbench": "SQL-editorn",
+      "readerAgents": "AI-agenter (MCP)",
+      "pipeline": "Din pipeline",
+      "pipelineTable": "Tabellen den bygger",
+      "liveDescription": "SQL kopplar ihop dina skannade källor vid varje läsning. Masker, radregler och läsloggen används innan något når SQL-verktyget, DBeaver, psql, Power BI, Excel, Tableau eller AI-agenter.",
+      "externalDescription": "Din pipeline, till exempel dbt, Databricks, Snowflake, Spark eller Airflow, bygger en tabell enligt sitt eget tidsschema. Classifyre skyddar varje läsning av tabellen med masker, radregler och läsloggen, för samma läsare."
+    },
+    "flow": {
+      "title": "Ditt arbetsflöde",
+      "read": "Läser alltid maskerat",
+      "run": "Kör din Python",
+      "runSpark": "Körs på din Spark",
+      "check": "Personuppgifter kontrolleras",
+      "table": "Tabellen den bygger",
+      "description": "Ett arbetsflöde läser dina källor med maskerna på, kör din Python och bygger en tabell. Tabellen kontrolleras för personuppgifter innan någon kan öppna den. Classifyre skyddar varje läsning av den, för samma läsare.",
+      "sparkDescription": "Ett arbetsflöde läser dina källor med maskerna på, körs på din egen Spark och bygger en tabell. Tabellen kontrolleras för personuppgifter innan någon kan öppna den. Classifyre skyddar varje läsning av den, för samma läsare."
+    }
+  },
+  "lifecycle": {
+    "title": "Från den första önskan till den sista dagen.",
+    "lede": "Publiceringen är bara halvvägs. Någon måste godkänna en dataprodukt, någon läser den, den ändras, och en dag tar den slut.",
+    "steps": {
+      "0": {
+        "title": "Föreslå",
+        "body": "Alla kan skissa tabellen de behöver: var den kommer ifrån och vilka kolumner den har. Ett datateam plockar upp förslaget."
+      },
+      "1": {
+        "title": "Bygga och godkänna",
+        "body": "Teamet bygger den på ett av de fyra sätten. Ägaren till varje tabell ser vilka kolumner som används och godkänner det för en begränsad tid."
+      },
+      "2": {
+        "title": "Kontrollera och certifiera",
+        "body": "Kvalitet, aktualitet och härkomst kontrolleras innan certifikatet ges. Om en regel senare misslyckas pausas certifikatet av sig självt."
+      },
+      "3": {
+        "title": "Läsa överallt",
+        "body": "En adress för Power BI, Excel, SQL och AI-agenter. Alla får de rader och masker som gäller för dem, och varje läsning finns i loggen."
+      },
+      "4": {
+        "title": "Ändra",
+        "body": "Version 2.0 står bredvid 1.0 tills alla har bytt. Innan du rör något ser du vem som fortfarande läser den gamla."
+      },
+      "5": {
+        "title": "Avveckla",
+        "body": "Den gamla får en sista dag och en efterföljare. Den som läser den får veta det direkt, och en gång till en vecka före. Sedan stänger den av sig själv."
+      }
     }
   },
   "problem": {
-    "marker": "Därför räcker de flesta kataloger inte till",
     "title": "Passiva metadata styr inte en enda fråga.",
     "lede": "De flesta datakataloger och governance-leverantörer säljer passiva metadata: YAML-filer, etiketter ur ordlistan och wikisidor som ingen tillämpar när frågan körs. Standarder som ODCS v3.2 och ODPS v1.1 gör nytta först när plattformen tillämpar dem live.",
     "cards": {
@@ -50,56 +147,9 @@
       }
     }
   },
-  "twoWays": {
-    "marker": "Bygg här eller bygg på annat håll",
-    "title": "Två sätt att bygga. En styrd katalog.",
-    "lede": "Live SQL över flera källor och tabeller från externa pipelines, sida vid sida, med samma lägstanivå för maskering, samma godkännande från ägaren, samma krav för certifiering och samma adresser: products.<slug>.<port>.",
-    "liveSql": {
-      "badge": "BYGGD I CLASSIFYRE · LIVE-FRÅGA",
-      "title": "SQL över flera källor på en visuell rityta, utan att flytta data",
-      "summary": "Koppla ihop upp till 8 databaser, lakehouse och CRM-system live i DuckDB utan att kopiera data. Perfekt för analys över domängränser, snabba prototyper och färdiga vyer för verksamheten.",
-      "bullets": {
-        "0": "Visuell rityta med ER-diagram och kontrakt för resultattabellen, där ändringar i SQL och på ritytan följs åt.",
-        "1": "AI-chatt på ritytan som bara läser, visar ändringar rad för rad och har en Ångra-funktion som överlever en omladdning.",
-        "2": "Förhandsvisa 20 rader live med dina egna rättigheter och maskeringar innan du publicerar.",
-        "3": "Bygg en dataprodukt ovanpå en annan, även ovanpå externa tabeller."
-      }
-    },
-    "external": {
-      "badge": "BYGGD PÅ ANNAT HÅLL · DBT / DATABRICKS / SNOWFLAKE / SPARK / AIRFLOW",
-      "title": "Ta kontroll över befintliga Gold-tabeller utan att skriva om en pipeline",
-      "summary": "Koppla in Gold-tabeller som redan byggs av dbt, Databricks, Snowflake, Spark eller Airflow, med uttryckligt valda kolumner (ingen SELECT *), och tillhandahåll dem i samma katalog.",
-      "bullets": {
-        "0": "Inga pipelines skrivs om: tung ETL får ligga kvar i dbt, Databricks eller Snowflake.",
-        "1": "Automatisk lineage på kolumnnivå i 5 steg leder tillbaka till källtabellerna uppströms, och maskering av personuppgifter och Restricted-spärrar ärvs därifrån.",
-        "2": "Varje timme kontrolleras om schemat har ändrats. Kolumner som försvunnit eller bytt typ flaggas och portarna markeras som otillgängliga, innan dashboards i Power BI går sönder i det tysta.",
-        "3": "Länkar direkt till din dbt-modell, notebook eller ditt Git-kodförråd via metadata enligt Linux Foundation / Bitol ODPS."
-      }
-    },
-    "picture": {
-      "sources": "Dina skannade källor",
-      "liveCore": "Live-fråga",
-      "liveCoreSub": "Kopplar ihop källor vid varje läsning, inga kopior",
-      "guardCore": "Classifyre",
-      "guardCoreSub": "Vaktar varje läsning av din tabell",
-      "guardMasks": "Maskeringen är alltid på",
-      "guardRows": "Radregler per grupp",
-      "guardLog": "Varje läsning loggas",
-      "readers": "Teamens verktyg",
-      "readerWorkbench": "SQL-editorn",
-      "readerAgents": "AI-agenter (MCP)",
-      "pipeline": "Din pipeline",
-      "pipelineTable": "Din Gold-tabell",
-      "liveDescription": "Dina skannade databaser, lakehouse och CRM-system kopplas ihop med en live-fråga vid varje läsning, utan att data kopieras. Maskering, radregler och läsloggen tillämpas innan något når SQL-editorn, DBeaver, psql, Power BI, Excel, Tableau eller AI-agenter.",
-      "externalDescription": "Din pipeline, till exempel dbt, Databricks, Spark eller Airflow, fortsätter att bygga sin Gold-tabell. Classifyre vaktar varje läsning av tabellen med samma maskeringar, radregler och läslogg, för samma verktyg."
-    },
-    "demoCaption": "Växla mellan Live-fråga (visuell rityta för joins) och Byggd på annat håll (Gold-tabell i dbt / Databricks). Båda håller samma lägstanivå för maskering, spärrar Restricted-fält, kräver ägarens godkännande och publiceras under products.<slug>.<port>."
-  },
   "guarantees": {
-    "marker": "De 5 garantierna i produktion",
-    "title": "Governance som gäller vid varje läsning.",
-    "lede": "Varje garanti nedan sitter i Classifyres frågemotor, lineage-graf och MCP-gateway, inte i en presentation eller en manuell checklista.",
-    "jumpLabel": "På den här sidan",
+    "title": "Fem frågor som en tabell inte kan svara på.",
+    "lede": "Hur den än är byggd har en dataprodukt svar på var och en, och Classifyre använder svaret vid varje läsning.",
     "items": {
       "0": {
         "short": "Orubbligt dataskydd",
@@ -156,7 +206,7 @@
         "title": "Redo för AI utan läckta statiska nycklar: MCP med personlig token + kontextkontrakt enligt ODPS",
         "summary": "Säkerhetsgranskningar från 2026 visade att 53 % av alla MCP-servrar bygger på statiska API-nycklar eller delade inloggningsuppgifter för tjänster. Med Classifyre försvinner den risken: varje dataprodukt ger Claude, ChatGPT, Copilot och Cursor verksamhetens instruktioner, förbehåll och aktuell status enligt Linux Foundation / Bitol ODPS v1.1, och bara med den inloggade användarens personliga token.",
         "bullets": {
-          "0": "Med 13 MCP-verktyg för dataprodukter (8 för läsning, 5 för skrivning) hittar assistenter certifierade produkter, läser hela kontexten med förbehåll, förhandsvisar frågor och kontrollerar status och varningar om utfasning automatiskt.",
+          "0": "Med 15 MCP-verktyg för dataprodukter (9 läser, 6 skriver) hittar assistenter certifierade produkter, läser sammanhang och förbehåll, förhandsgranskar frågor och kontrollerar hälsa och slutdatum på egen hand.",
           "1": "Inga statiska API-nycklar och inga delade tjänstkonton: varje assistent loggar in med medarbetarens personliga token och får exakt samma gruppbehörigheter, radfilter och kolumnmaskering.",
           "2": "Samma dialogruta, Anslut ett verktyg, ger personliga TLS-uppgifter för Power BI, Excel, Tableau, DBeaver och psql och hanterar MCP, med en gemensam granskningslogg."
         },
@@ -165,51 +215,35 @@
       }
     }
   },
-  "lifecycle": {
-    "marker": "Arbetsflöde där designen kommer först",
-    "title": "Från idé till certifierad dataprodukt i fyra steg.",
-    "lede": "Ersätt spridda kalkylark och ärendeköer med ett gemensamt arbetsflöde där designen kommer först, för verksamhetsanalytiker, data engineers och dataägare.",
-    "steps": {
-      "0": {
-        "title": "Föreslå",
-        "body": "Vem som helst skissar dataprodukten de behöver (källor + önskade kolumner) på ritytan, utan att se skyddade rader."
-      },
-      "1": {
-        "title": "Bygg och få samtycke",
-        "body": "Ett datateam tar över förslaget, kopplar in en live-fråga eller en tabell i dbt/Databricks och skaffar ett tidsbegränsat godkännande från ägaren (eller ett automatiskt för säker, maskerad användning)."
-      },
-      "2": {
-        "title": "Certifiera och publicera",
-        "body": "När de automatiska kontrollerna av kvalitet, aktualitet och lineage är godkända publiceras produkten på products.<slug>.<port> med ett kontrakt enligt ODPS v1.1 + ODCS v3.2."
-      },
-      "3": {
-        "title": "Använd var som helst",
-        "body": "Analytiker ansluter Power BI, Excel, Tableau eller psql. AI-assistenter hittar den och ställer frågor via en styrd MCP-server."
-      }
-    },
-    "imageAlt": "Dataproduktkatalogen i Classifyre med certifierade produkter från Live-fråga, dbt-tabeller byggda på annat håll, föreslagna utkast och banners om utfasning",
-    "caption": "Dataproduktkatalogen samlar föreslagna utkast, certifierade produkter från Live-fråga, dbt-marts byggda på annat håll och besked om utfasning i en vy."
+  "semantic": {
+    "title": "Samma siffra i varje rapport.",
+    "lede": "En dataprodukt kan bära nyckeltal. Hur återbetalningsgraden räknas ut skrivs en gång, bredvid data. Rapporter, människor och AI-agenter får samma svar, eller en ärlig orsak till att det inte finns något.",
+    "question": "Återbetalningsgrad, från samma tre tabeller",
+    "wrong": "14,9 %",
+    "wrongSay": "En beställning med tre artiklar räknar sin återbetalning tre gånger.",
+    "right": "5,8 %",
+    "rightSay": "Nyckeltalet räknar varje återbetalning en gång.",
+    "cta": "Semantiskt lager och ontologi",
+    "docs": "Nyckeltal i dokumentationen"
   },
   "standards": {
-    "marker": "Öppna standarder utan inlåsning",
-    "title": "Inbyggt stöd för Linux Foundation / Bitol ODPS v1.1.0 och ODCS v3.2.0. 100 % Apache-2.0.",
-    "lede": "Inga metadata inlåsta i egna format och ingen betalvägg för Enterprise. Classifyre bygger på Open Data Product Standard från Linux Foundation AI & Data (Bitol) (ODPS v1.1.0, inte att förväxla med Sitras äldre ODPS-specifikation) och Open Data Contract Standard (ODCS v3.2.0). Exportera kompletta produktmanifest och länkade portkontrakt som ZIP-paket, validera dem i CI eller testkör en import mellan arbetsytor via gränssnittet, REST API eller MCP.",
-    "badge": "Validerat mot de officiella JSON-schemana från Linux Foundation / Bitol",
+    "title": "Tre öppna format. Inget som låser in dig.",
+    "lede": "Det du bygger kan du ta med dig. Produkten, dess kontrakt och dess nyckeltal är enkla filer i öppna format, kontrollerade mot de officiella schemana.",
     "proof": {
       "0": {
-        "stat": "Juli 2026",
-        "label": "Linux Foundation AI & Data",
-        "detail": "Bitol tog steget till fullvärdigt Linux Foundation-projekt, med ansvar för ODPS v1.1 och ODCS v3.2."
+        "stat": "ODPS 1.1",
+        "label": "Produkten.",
+        "detail": "Vem som äger den, vad som går in, vad som kommer ut och hur den används. En standard från Linux Foundation som sköts av projektet Bitol."
       },
       "1": {
-        "stat": "Nivån Adopt",
-        "label": "Thoughtworks Tech Radar (nov. 2026)",
-        "detail": "ODCS placerades på nivån Adopt (vol. 35) som branschstandard för datakontrakt."
+        "stat": "ODCS 3.2",
+        "label": "Dess kontrakt.",
+        "detail": "Kolumner, kvalitet och aktualitet för varje tabell. I Adopt-ringen på Thoughtworks Technology Radar sedan november 2026."
       },
       "2": {
-        "stat": "Över 1 800",
-        "label": "organisationer i 82 länder · Bitols register",
-        "detail": "Verifierad användning hos företag i många branscher i Europa, Nordamerika och Asien–Stillahavsområdet."
+        "stat": "Ossie 0.3",
+        "label": "Dess nyckeltal.",
+        "detail": "Vad siffrorna betyder och hur de räknas ut. Apache Ossie är i inkubation, och formatet är fortfarande ett utkast."
       }
     },
     "odpsTitle": "product.odps.yaml",
@@ -217,172 +251,207 @@
     "odcsTitle": "contracts/customer_orders.odcs.yaml",
     "odcsSummary": "Länkat kontrakt för utdataporten enligt Linux Foundation / Bitol ODCS v3.2.0",
     "highlights": {
-      "0": "100 % öppen källkod under Apache-2.0, med SSO, maskering, dataprodukter, Bitol ODPS/ODCS, 13 MCP-verktyg och Helm-chart för Kubernetes/OpenShift.",
-      "1": "Exportera enskilda YAML-filer eller kompletta ZIP-paket (product.odps.yaml + contracts/<port>.odcs.yaml) från gränssnittet, REST API eller MCP.",
-      "2": "Testkörning av import (POST /data-products/import-odps) validerar mot de officiella JSON-schemana från Linux Foundation / Bitol och lägger portar som inte är godkända som utkast."
+      "0": "Ladda ner en fil eller alla i en ZIP: i appen, via REST eller genom en AI-agent.",
+      "1": "Importera en fil på prov först. Du ser vad som skulle ändras innan något ändras.",
+      "2": "En import ger aldrig någon åtkomst och tar aldrig bort en mask."
     },
-    "deployTitle": "Testa lokalt på 2 minuter. Skala upp på Kubernetes eller OpenShift.",
-    "deployCta": "Installationsguide",
     "docsStandardsCta": "Läs om ODPS och ODCS i dokumentationen"
   },
   "comparison": {
-    "marker": "Regler vid körning eller bara metadata",
-    "title": "Så står sig Classifyre mot andra plattformar för dataprodukter och kataloger.",
-    "lede": "Passiva metadatakataloger och rena orkestreringsverktyg för dataprodukter beskriver YAML-kontrakt utan att själva vara med när frågan körs, och molnleverantörernas egna lösningar tar slut där leverantörens plattform gör det. Classifyre tillämpar Bitol ODPS v1.1 och ODCS v3.2 live vid varje läsning via SQL, BI och MCP.",
+    "title": "Vem gör vad.",
+    "lede": "Molnplattformar gör det mesta av detta innanför sina egna väggar. Kataloger beskriver dina data, men frågorna går förbi dem. Classifyre bygger, skyddar och levererar, över de system du redan har.",
     "columns": {
-      "0": "Plattform / kategori",
+      "0": "Plattform",
       "1": "Öppen källkod",
-      "2": "Bitol ODPS / ODCS",
-      "3": "Maskering i frågan",
-      "4": "Externa tabeller",
-      "5": "Självbevakning och v2",
-      "6": "MCP med personlig token"
-    },
-    "legend": {
-      "full": "Fullt inbyggt stöd",
-      "partial": "Delvis / molnlåst / betalvägg",
-      "missing": "Ingår inte"
+      "2": "Bygger tabellen",
+      "3": "Masker vid varje läsning",
+      "4": "Från godkännande till sista dag",
+      "5": "Nyckeltal",
+      "6": "Öppna format"
     },
     "rows": {
       "0": {
         "vendor": "Classifyre",
-        "subtitle": "Dataprodukter på egna servrar, med regler vid körning",
         "cells": {
           "0": {
-            "label": "100 % Apache-2.0"
+            "label": "Apache-2.0, alltihop"
           },
           "1": {
-            "label": "ODPS 1.1 + ODCS 3.2"
+            "label": "SQL, Python, din Spark, dbt"
           },
           "2": {
-            "label": "Live-fråga + externa"
+            "label": "Över 40 slags källor"
           },
           "3": {
-            "label": "5 steg + koll varje timme"
+            "label": "Godkännande, versioner, slutdatum"
           },
           "4": {
-            "label": "Pausas själv + v2"
+            "label": "Nyckeltal och affärsobjekt"
           },
           "5": {
-            "label": "13 verktyg (egen token)"
+            "label": "ODPS, ODCS, Ossie"
           }
         }
       },
       "1": {
-        "vendor": "Entropy Data · Witboost",
-        "subtitle": "Orkestrering av dataprodukter, bara metadata",
+        "vendor": "Snowflake",
         "cells": {
           "0": {
-            "label": "Bara CLI / stängd"
+            "label": "Stängd"
           },
           "1": {
-            "label": "ODPS / ODCS / DPDS"
+            "label": "I Snowflake"
           },
           "2": {
-            "label": "Ingen fråge- eller maskeringsmotor"
+            "label": "I Snowflake"
           },
           "3": {
-            "label": "Metadata / mallar"
+            "label": "Erbjudanden med åtkomstbegäran"
           },
           "4": {
-            "label": "Poäng / CI-policyer"
+            "label": "Semantiska vyer"
           },
           "5": {
-            "label": "Fjärr-MCP / Market Plane"
+            "label": "Läser Ossie 0.1.1"
           }
         }
       },
       "2": {
-        "vendor": "DataHub · OpenMetadata",
-        "subtitle": "Metadatakataloger med öppen källkod",
+        "vendor": "Databricks",
         "cells": {
           "0": {
-            "label": "Öppen kärna + SaaS"
+            "label": "Delar av Unity Catalog"
           },
           "1": {
-            "label": "Enkelriktad / delvis ODCS"
+            "label": "I Databricks"
           },
           "2": {
-            "label": "Passiv katalog"
+            "label": "Genom Databricks"
           },
           "3": {
-            "label": "Bara metadata"
+            "label": "Domäner, certifierade tabeller"
           },
           "4": {
-            "label": "Bara assertions"
+            "label": "Vyer med nyckeltal"
           },
           "5": {
-            "label": "MCP för katalogen"
+            "label": "Ossie med en konverterare"
           }
         }
       },
       "3": {
-        "vendor": "Collibra · Atlan · Alation",
-        "subtitle": "SaaS-kataloger för storföretag",
+        "vendor": "Microsoft Fabric",
         "cells": {
           "0": {
-            "label": "Stängd SaaS"
+            "label": "Stängd"
           },
           "1": {
-            "label": "Delvis ODCS"
+            "label": "I Fabric"
           },
           "2": {
-            "label": "Pushdown / extra licens"
+            "label": "I OneLake"
           },
           "3": {
-            "label": "Bara metadata"
+            "label": "Domäner, rekommenderade objekt"
           },
           "4": {
-            "label": "Manuell certifiering"
+            "label": "Semantiska modeller i Power BI"
           },
           "5": {
-            "label": "MCP från 2026"
+            "label": "Ossie med en konverterare"
           }
         }
       },
       "4": {
-        "vendor": "Fabric OneLake · Unity Catalog",
-        "subtitle": "Molnleverantörernas egna lösningar (Purview Gov. avvecklas nov. 2027)",
+        "vendor": "DataHub · OpenMetadata",
         "cells": {
           "0": {
-            "label": "Stängd / delvis öppen"
+            "label": "Öppen kärna, betalt moln"
           },
           "1": {
-            "label": "Egna format / DQX"
+            "label": "Beskriver, bygger inte"
           },
           "2": {
-            "label": "Bara egen plattform"
+            "label": "Frågor går förbi dem"
           },
           "3": {
-            "label": "Ett moln / federerat"
+            "label": "Ägare, kontrakt, tester"
           },
           "4": {
-            "label": "Förhandsversion / molnbunden"
+            "label": "Listade, inte beräknade"
           },
           "5": {
-            "label": "Inbyggt i plattformen"
+            "label": "ODCS till viss del"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Collibra · Atlan · Alation",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Beskriver, bygger inte"
+          },
+          "2": {
+            "label": "Skickar regler till vissa datalager"
+          },
+          "3": {
+            "label": "Godkännanden, märken för hand"
+          },
+          "4": {
+            "label": "Listade, inte beräknade"
+          },
+          "5": {
+            "label": "ODCS till viss del"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Entropy Data · Witboost",
+        "cells": {
+          "0": {
+            "label": "Ett öppet kommandoradsverktyg"
+          },
+          "1": {
+            "label": "Mallar för din plattform"
+          },
+          "2": {
+            "label": "Frågor går förbi dem"
+          },
+          "3": {
+            "label": "Kontrakt och godkännanden"
+          },
+          "4": {
+            "label": "Beskrivna i kontraktet"
+          },
+          "5": {
+            "label": "ODPS och ODCS"
           }
         }
       }
     },
-    "footnote": "Bygger på leverantörernas offentliga dokumentation från 2026 och oberoende granskningar av ODCS/ODPS. Microsoft Purview Data Governance (Unified Catalog och Data Map) avvecklas den 12 november 2027.",
+    "footnote": "Från leverantörernas offentliga dokumentation, december 2026. Produkter ändras: kontrollera det som är viktigt för dig. Nya konton för Microsoft Purview Data Governance går inte längre att skapa, och tjänsten läggs ner den 12 november 2027.",
     "links": {
       "0": {
-        "label": "Alternativ till Microsoft Purview (nov. 2027)"
+        "label": "Vem definierar nyckeltal, och hur"
       },
       "1": {
+        "label": "Alternativ till Microsoft Purview (nov. 2027)"
+      },
+      "2": {
         "label": "DataHub, OpenMetadata och Classifyre jämförda"
       }
     }
   },
   "boundaries": {
-    "marker": "Ärligt om gränserna",
     "title": "Vad dataprodukter i Classifyre gör, och vad de inte gör.",
     "lede": "Tydliga gränser i arkitekturen sparar veckor av gissningar i en POC. Här är exakt var Classifyre sitter i din miljö.",
     "items": {
       "0": {
-        "title": "Interaktiv BI, rapportering och AI, inte batch-ETL på många terabyte",
-        "body": "Dataprodukter med live-fråga körs i tillståndslösa DuckDB-workers för interaktiva frågor från BI, SQL och AI. Låt tung batch-ETL på många terabyte ligga kvar i dbt, Databricks eller Spark, och ta sedan kontroll över den färdiga Gold-tabellen som en extern dataprodukt."
+        "title": "En live-fråga är inget batchjobb",
+        "body": "Den är gjord för rapporter, SQL och AI-agenter. Att bygga om terabyte varje natt är ett jobb för ett arbetsflöde på din egen Spark, för dbt eller för Databricks. Classifyre skyddar sedan tabellen som kommer ut."
       },
       "1": {
         "title": "En spärr stoppar all läsning via Classifyre",
@@ -399,50 +468,53 @@
     }
   },
   "faq": {
-    "marker": "Frågor inför valet",
     "title": "Raka svar till datachefer, arkitekter och dataskyddsombud.",
     "items": {
       "0": {
-        "q": "Vad är skillnaden mellan en styrd tabell och en dataprodukt i Classifyre?",
-        "a": "En styrd tabell (en styrd tillgång) kopplar ägare, klassningar, radfilter, kolumnmaskering och ett kontrakt enligt ODCS v3.2 till en enda rå källtabell. En dataprodukt paketerar en eller flera styrda tabeller, antingen sammanfogade live i SQL eller byggda externt i dbt/Databricks/Spark, i en versionerad utdataport med ett namn som verksamheten förstår på products.<slug>.<port>. Den har tidsbegränsat samtycke från ägarna uppströms, ärver maskeringen som en strikt lägstanivå, bevakar sin egen certifiering, visar vilka som berörs av en ändring och har ett ODPS v1.1-manifest med AI-kontext."
+        "q": "Vilket av de fyra sätten ska vi välja?",
+        "a": "Välj en live-fråga om SQL kan svara på frågan: den är alltid lika aktuell som källan och kopierar ingenting. Välj ”Byggd på annat håll” om dbt, Databricks, Snowflake eller en annan pipeline redan bygger tabellen. Välj ett arbetsflöde när SQL inte räcker, för en prognos, en simulering eller en plan. Och ett arbetsflöde på Spark när tabellerna är för stora för en maskin. Du väljer en gång per dataprodukt, och en dataprodukt kan bygga på en annan."
       },
       "1": {
+        "q": "Vad är skillnaden mellan en dataprodukt och ett semantiskt lager?",
+        "a": "En dataprodukt är tabellen som andra får använda, med ägare, kontrakt och regler för åtkomst. Det semantiska lagret säger vad siffrorna i den betyder: hur intäkter räknas och vem som räknas som kund. I Classifyre sitter nyckeltalen direkt på en dataprodukt, så definitionen och reglerna för att läsa den finns på samma ställe."
+      },
+      "2": {
+        "q": "Vad är skillnaden mellan en styrd tabell och en dataprodukt i Classifyre?",
+        "a": "En styrd tabell får ägare, klassificeringar, radfilter, kolumnmasker och ett ODCS v3.2-kontrakt på en enda källtabell. En dataprodukt samlar en eller flera styrda tabeller, fyllda av en live-fråga, ett arbetsflöde i Python, din egen Spark eller en pipeline du redan har, i en versionerad utdataport med begripligt namn på products.<slug>.<port>. Till det kommer tidsbegränsat godkännande från ägarna uppströms, ärvda masker som en fast lägstanivå, en certifiering som pausar sig själv, en översikt över vem en ändring berör och ett ODPS v1.1-manifest med sammanhang för AI."
+      },
+      "3": {
         "q": "Måste vi flytta från dbt, Databricks, Spark eller Airflow?",
         "a": "Nej. Fortsätt att bygga tunga transformationer i dbt, Databricks, Spark eller Airflow. Koppla in valfri skannad Gold-tabell som en extern dataprodukt (”Byggd på annat håll”) med uttryckligt valda kolumner. Classifyre följer lineage på kolumnnivå upp till 5 steg tillbaka till källorna uppströms, ärver maskeringar och Restricted-lås automatiskt, kontrollerar varje timme om schemat har ändrats och tillhandahåller tabellen i samma katalog som produkter med live-fråga."
       },
-      "2": {
+      "4": {
         "q": "Hur tillämpar Classifyre Bitol ODPS v1.1 och ODCS v3.2 vid körning?",
         "a": "YAML är inte bara passiv dokumentation här. Classifyre skapar varje produktmanifest enligt ODPS v1.1.0 och varje länkat kontrakt för utdataportar enligt ODCS v3.2.0 direkt från arbetsytans aktuella läge, och tillämpar kolumnmaskering, Restricted-spärrar, radfilter, kvalitetsregler och krav på aktualitet i sin DuckDB-frågemotor och MCP-gateway vid varje läsning. Varje export valideras mot de officiella JSON-schemana från Linux Foundation / Bitol."
       },
-      "3": {
+      "5": {
         "q": "Hur kan AI-agenter som Claude, ChatGPT och Copilot ställa frågor mot dataprodukter på ett säkert sätt via MCP?",
-        "a": "Varje användare ansluter sin AI-assistent med en personlig MCP-token (inga delade tjänstkonton). Assistenten hittar certifierade dataprodukter med 13 inbyggda MCP-verktyg, läser strukturerade ODPS-instruktioner, förbehåll, aktuell status och certifiering, och kör SQL strikt inom den inloggade användarens gruppbehörigheter, radfilter och kolumnmaskering. Varje läsning loggas i kanalen MCP."
+        "a": "Varje person ansluter sin AI-assistent med en personlig MCP-token, utan delade tjänstekonton. Assistenten hittar certifierade dataprodukter med 15 inbyggda MCP-verktyg, läser ODPS-sammanhanget med instruktioner och förbehåll, aktuell hälsa och certifikat, och kör SQL bara med den personens grupprättigheter, radfilter och kolumnmasker. Varje läsning loggas under kanalen MCP."
       },
-      "4": {
+      "6": {
         "q": "Vad händer när data uppströms blir inaktuella eller en extern tabell byter schema?",
         "a": "Status kontrolleras efter varje skanning, när en data steward ändrar en maskering och en gång i timmen. Om en tabell uppströms inte klarar en kontroll av aktualitet eller kvalitet får dataprodukterna nedströms automatiskt statusen Försämrad, och märket ändras till Certifierad · pausad (det kommer tillbaka när felet är åtgärdat). Om en extern tabell tappar en kopplad kolumn, om kolumnen byter typ eller om den leder tillbaka till en kolumn som nyss blivit Restricted, blir porten Otillgänglig tills felet är åtgärdat eller produkten publiceras på nytt."
       },
-      "5": {
+      "7": {
         "q": "Hur hindrar versionerna brytande ändringar från att slå ut dashboards i Power BI?",
         "a": "Innan en brytande ändring publiceras öppnar den som publicerar panelen Vem använder den här och ser varje anslutning från Power BI och SQL, varje MCP-läsare och varje dataprodukt nedströms under de senaste 30 dagarna. När v2.0.0 publiceras är v1.0.0 fortfarande Main som standard, och v2 finns parallellt på products.<slug>.<port>_v2_0_0. När teamen nedströms har kontrollerat v2 görs den till Main med ett klick, och v1 får ett slutdatum (upp till 2 år fram)."
       },
-      "6": {
+      "8": {
         "q": "Hur skalar ägarnas samtycke utan att data stewards drunknar i ärenden?",
         "a": "Ägarna till tabellerna uppströms ser exakt vilka kolumner som begärs, ärvd lägstanivå för maskering, ansvarigt team och vilka grupper som ska använda produkten på ett och samma kort, och godkänner med ett slutdatum (90 dagar till 2 år). Små ändringar kräver aldrig en ny fråga. Bara nya kolumner, ett passerat slutdatum eller byte av ansvarigt team gör att ägaren måste godkänna igen. Rutinmässiga samtycken för maskerade data kan lämnas till agenten Data Product Consent Reviewer inom 6 fasta gränser i API:et, så att människor bara granskar undantagen med omaskerade eller känsliga data."
       },
-      "7": {
+      "9": {
         "q": "Finns det en betalvägg för Enterprise, eller är alla funktioner för dataprodukter öppen källkod?",
-        "a": "Allt för dataprodukter är 100 % öppen källkod under Apache-2.0, utan avgift per användare: den visuella ritytan för live-fråga, AI-chatten på ritytan, externa dataprodukter (dbt/Databricks/Spark), maskering med strikt lägstanivå, spärrade Restricted-kolumner, ägarens samtycke, agenter med undantagsgranskning som kan godkänna rutinfall, säker versionering, export och import av Bitol ODPS v1.1 och ODCS v3.2, gateway för SQL och BI, MCP-server och Helm-chart för Kubernetes/OpenShift."
+        "a": "Allt som rör dataprodukter är 100 % öppen källkod under Apache-2.0, utan kostnad per användare: live-frågor, arbetsflöden i Python och på Spark, tabeller byggda på annat håll, den visuella ritytan med AI-chatt, nyckeltal och affärsobjekt, masker som fast lägstanivå, spärrade kolumner, ägarnas godkännande, agenter som godkänner undantagsvis, säkra versioner, export och import enligt Bitol ODPS v1.1 och ODCS v3.2, gateway för SQL och BI, MCP-server och Helm-chartet för Kubernetes och OpenShift."
       }
     }
   },
   "bottomCta": {
-    "marker": "Redo att köras i din egen infrastruktur",
     "title": "Ta kontroll över dataprodukter där dina data redan finns.",
-    "lede": "Testa lokalt med ett enda Docker-kommando, läs hela handboken om dataprodukter på 7 sidor eller fråga våra utvecklare om din miljö med dbt, Databricks, Snowflake, Power BI eller MCP.",
-    "primary": "Installera Classifyre",
     "secondary": "Läs dokumentationen om dataprodukter",
-    "tertiary": "Ställ en fråga",
     "showcase": "Öppna arbetsytan live",
     "caseStudy": "Läs praktikfallet"
   }

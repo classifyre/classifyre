@@ -17,8 +17,8 @@ import { localized, phrase } from "@site/src/content/localized";
  * that integrates with the tools an organisation already runs (existing ETL,
  * dbt, Databricks, IAM, databases, lakehouses, and BI tools). Connect known or
  * custom sources, detect PII and business-specific signals, enforce group
- * access plus row and column masking, package Live SQL and externally built
- * tables into versioned, open-standard Data Products (Bitol ODPS v1.1 + ODCS
+ * access plus row and column masking, package live queries, workflows and
+ * tables built elsewhere into versioned, open-standard Data Products (Bitol ODPS v1.1 + ODCS
  * v3.2), and serve Power BI, Excel, SQL, and MCP AI agents with every table
  * read logged.
  */
@@ -30,7 +30,7 @@ const enHero = {
   titleA: "Find it. Govern it.",
   titleBLead: "Use it",
   titleBHighlight: "safely.",
-  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — turning live cross-source SQL and existing dbt, Databricks, or Spark Gold tables into versioned, contract-enforced Data Products (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2) for Power BI, Excel, SQL, and personal-token AI agents over MCP with zero pipeline rewrites and no data copying.",
+  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory, and turns live queries, Python and Spark workflows, and the tables dbt or Databricks already build into Data Products with an owner, a contract and a version. Metrics are defined once, for reports and AI agents alike. Everything leaves in open formats: ODPS v1.1 and ODCS v3.2 (Linux Foundation / Bitol) and Apache Ossie. People keep using Power BI, Excel and SQL, and AI agents connect over MCP with a personal token.",
   longer: "The longer answer",
   ctaPrimary: "Deploy open source",
   ctaSecondary: "Ask a question",
@@ -38,8 +38,8 @@ const enHero = {
   proofBar: [
     { label: "Licence", value: "100% Apache-2.0 open source" },
     { label: "Infrastructure", value: "Docker, Kubernetes & OpenShift" },
-    { label: "Data estate", value: "41 connectors + Python SDK · Zero copy" },
-    { label: "Open standards", value: "LF / Bitol ODPS v1.1 · ODCS v3.2" },
+    { label: "Data estate", value: "41 connectors + Python SDK" },
+    { label: "Open standards", value: "ODPS v1.1 · ODCS v3.2 · Apache Ossie" },
   ],
 } as const;
 
@@ -128,11 +128,11 @@ const enSheet = {
 const enSpotlight = {
   marker: "Data Products Storefront",
   title: "Inside the real Data Products storefront.",
-  lede: "One searchable catalog where analysts, data engineers, and AI assistants find certified metrics — whether built live in SQL or materialized in dbt, Databricks, or Spark.",
+  lede: "One catalog where analysts, engineers and AI assistants find data they can rely on, whether it is a live query, a workflow, or a table dbt or Databricks builds.",
   points: [
-    "One governed SQL address (products.<slug>.<port>) across Live SQL and Built-elsewhere tables.",
-    "Live health indicators, 30-day usage sparklines, deprecation banners, and self-policing Certified badges.",
-    "Native Bitol ODPS v1.1 + ODCS v3.2 manifests and machine-readable AI context ready for MCP.",
+    "One governed SQL address (products.<slug>.<port>) for every product, however it is built.",
+    "Health, reads in the last 30 days, end dates, and a Certified badge that is suspended when a check fails.",
+    "Standard files to take along: ODPS v1.1, ODCS v3.2 and Apache Ossie for the metrics.",
   ],
   ctaPrimary: "Explore Data Products",
   ctaDocs: "Read the docs",
@@ -141,7 +141,7 @@ const enSpotlight = {
   imageAlt:
     "Classifyre Data Products storefront showing Regional Revenue (Certified, Healthy, v2.0.0), Daily Revenue Mart (Built elsewhere, Promoted), EU Retention Cohort (Proposed), and Legacy Regional Pipeline with deprecation sunset banner",
   caption:
-    "Live SQL and externally built Data Products governed side by side in Classifyre — showing trust badges, live health, usage trends, and sunset notices.",
+    "Data Products side by side, with their badges, health, use and end dates.",
 } as const;
 
 /* ── The tin (Data Products) ─────────────────────────────────────────────── */
@@ -244,7 +244,7 @@ const enFaq = {
   items: [
     {
       q: "What is Classifyre?",
-      a: "Classifyre is open-source data governance software (Apache-2.0) that you run on your own servers with Docker, Kubernetes or OpenShift. It scans databases, lakehouses, file stores and business apps for personal data and secrets, masks the sensitive columns while a query runs, packs tables into Data Products with an owner and a contract, and logs every read. People keep using Power BI, Excel or SQL, and AI assistants connect over MCP.",
+      a: "Classifyre is open-source data governance software (Apache-2.0) that you run on your own servers with Docker, Kubernetes or OpenShift. It scans databases, lakehouses, file stores and business apps for personal data and secrets, masks the sensitive columns while a query runs, packs tables into Data Products with an owner and a contract, defines metrics once for everybody, and logs every read. People keep using Power BI, Excel or SQL, and AI assistants connect over MCP.",
     },
     {
       q: "Can we connect Claude, ChatGPT or our own AI agent to our data?",
@@ -254,7 +254,7 @@ const enFaq = {
     },
     {
       q: "What makes Classifyre different from closed-source tools like Microsoft Purview, Immuta, or Unity Catalog?",
-      a: "Closed-source platforms either lock governance to a single cloud (such as Unity Catalog to Databricks or Microsoft Fabric OneLake) or require costly commercial licences and SaaS dependencies. Notably, Microsoft Purview Data Governance (Unified Catalog and Data Map) retires on 12 November 2027 with new accounts blocked now (Microsoft 365 Security/Compliance is unaffected), leaving hybrid SQL Server and Power BI shops looking for a Fabric-free exit ramp. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 41 built-in connectors plus a Custom Python SDK (42 source types), and unifies discovery, runtime masking, SQL/BI access, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, personal-token MCP, and audit logging in one transparent platform.",
+      a: "Closed-source platforms either lock governance to a single cloud (such as Unity Catalog to Databricks or Microsoft Fabric OneLake) or require costly commercial licences and SaaS dependencies. Notably, Microsoft Purview Data Governance (Unified Catalog and Data Map) retires on 12 November 2027 with new accounts blocked now (Microsoft 365 Security/Compliance is unaffected), leaving hybrid SQL Server and Power BI shops looking for a Fabric-free exit ramp. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 41 built-in connectors plus a Custom Python SDK (42 source types), and unifies discovery, runtime masking, SQL/BI access, Data Products and metrics in open formats (ODPS v1.1, ODCS v3.2, Apache Ossie), personal-token MCP, and audit logging in one transparent platform.",
       href: "/microsoft-purview-alternative/",
       linkLabel: "Compare with Microsoft Purview",
     },
@@ -268,9 +268,15 @@ const enFaq = {
     },
     {
       q: "How do teams propose, build, and publish governed Data Products?",
-      a: "Anyone can propose a Data Product on a visual canvas (seeing column names without raw rows) or via MCP. A publishing team claims it and either joins up to 8 sources live in SQL — assisted by an in-app AI canvas chat — or binds an existing Gold table built in dbt, Databricks, Spark, or Airflow with explicit columns and automatic 5-hop lineage. Upstream table owners grant time-bound approval (or delegate safe masked use to an Approve-by-Exception agent), source masks carry over as an unbreakable floor, breaking v2 changes run side-by-side until promoted, and every Data Product exports as Bitol ODPS v1.1 + ODCS v3.2.",
+      a: "Anyone can propose a Data Product on a visual canvas (seeing column names without raw rows) or via MCP. A publishing team claims it and builds it one of four ways: as a live query over up to 8 sources, drawn on the canvas or proposed by AI; as a workflow in Python; as a workflow on Spark; or by taking a table that dbt, Databricks or Airflow already builds. Upstream table owners grant time-bound approval (or delegate safe masked use to an Approve-by-Exception agent), source masks carry over as an unbreakable floor, breaking v2 changes run side-by-side until promoted, and every Data Product exports as Bitol ODPS v1.1 + ODCS v3.2.",
       href: "/data-products/",
       linkLabel: "Explore Data Products",
+    },
+    {
+      q: "Does Classifyre have a semantic layer?",
+      a: "Yes. You define a metric such as net revenue once on a Data Product, and people, reports and AI agents get the same calculation, each with their own access rights. Business objects such as Customer or Shop form the ontology: they say what the data is about and which tables hold it. Both can be imported and exported as Apache Ossie files, the open format for semantic models.",
+      href: "/semantic-layer/",
+      linkLabel: "Semantic layer and ontology",
     },
     {
       q: "What detectors are included, and can we detect business-specific data?",
@@ -282,7 +288,7 @@ const enFaq = {
     },
     {
       q: "Is there a separate Enterprise edition, or is everything truly open source?",
-      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL and External Data Products, Bitol ODPS v1.1 & ODCS v3.2 export/import, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
+      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Data Products, workflows, metrics and business objects, ODPS, ODCS and Apache Ossie files, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
     },
     {
       q: "Where does Classifyre run? Does data ever leave our environment?",

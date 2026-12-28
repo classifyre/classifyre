@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Pakuje produkty danych",
-        "say": "Zbiory danych z właścicielem, kontraktem i wersją, w jednym katalogu, w którym można poprosić o dostęp.",
+        "say": "Zbiory danych z właścicielem, kontraktem i wersją. Zbudowane w SQL, Pythonie lub Sparku albo przez pipeline, który już masz.",
         "link": "Produkty danych"
       },
       "3": {
+        "name": "Mówi, co znaczą liczby",
+        "say": "Przychód, wskaźnik zwrotów, aktywny klient: zdefiniowane raz i takie same w każdym raporcie i dla każdego agenta AI.",
+        "link": "Warstwa semantyczna"
+      },
+      "4": {
         "name": "Daje pracę agentom",
         "say": "Odpowiadają na proste wnioski i naprawiają nieudane skany. Reszta trafia do ciebie.",
         "link": "Rutyna dla agenta, wyjątki dla człowieka"
       },
-      "4": {
+      "5": {
         "name": "Pamięta, kto co czytał",
         "say": "Osoba, tabela, narzędzie i czas. Gdy coś wycieknie, zaczynasz od faktów.",
         "link": "Reakcja na incydenty"
@@ -309,6 +314,7 @@
     },
     "owner": "Właściciel",
     "contract": "Kontrakt",
+    "metrics": "Wskaźniki",
     "tablesLabel": "Tabela na taśmie",
     "seal": "Certyfikowany",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Produkt danych",
         "title": "Dostaje nazwę, kontrakt i pieczęć.",
-        "say": "Jedna tabela lub kilka, połączonych w SQL albo zbudowanych w dbt. Gdy dane przestają być aktualne, pieczęć znika sama.",
+        "say": "Zbudowany w SQL, Pythonie, Sparku lub dbt. Gdy dane się zestarzeją, pieczęć sama odpada.",
         "facts": {
           "0": "Właściciele tabel wyrażają zgodę, zanim ktokolwiek je odczyta",
-          "1": "Nowe wersje działają obok starej"
+          "1": "Jego liczby są zdefiniowane raz, dla wszystkich"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "Nie, tylko proponuje",
     "sensitive": "{{n}} z {{all}}",
     "asks": {
+      "metric": "Jaki mamy wskaźnik zwrotów?",
+      "metricAnswer": "5,8%",
+      "metricNote": "Policzone tak, jak ustalił dział finansów. Bez zgadywania.",
       "summary": "Podsumuj {{t}} z tego tygodnia",
       "summaryAnswer": "Gotowe",
       "summaryNote": "Odczyt z uprawnieniami Leny. Tak zapisano w logu.",

@@ -139,7 +139,7 @@ export function LayerPoster({ locale }: { locale: Locale }) {
 /** Four lines into the slab in use, or out of it. */
 function Lines({ at, out }: { at: number; out?: boolean }) {
   // In step with the row heights in poster-home.css.
-  const y = 17 + at * 12.9;
+  const y = 15.1 + at * 11.4;
   return (
     <svg
       className="ly-lines"
@@ -149,7 +149,7 @@ function Lines({ at, out }: { at: number; out?: boolean }) {
       data-out={out ? "" : undefined}
     >
       {Array.from({ length: 4 }, (_, n) => {
-        const far = 15.6 + n * 17;
+        const far = 13.8 + n * 15.06;
         const [a, b] = out ? [y, far] : [far, y];
         const d = `M0 ${a}C50 ${a} 50 ${b} 100 ${b}`;
         return (

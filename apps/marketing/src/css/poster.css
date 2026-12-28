@@ -318,11 +318,8 @@
 
 .po-tab span {
   display: block;
-  overflow: hidden;
   font-size: 0.8125rem;
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (hover: hover) {
@@ -669,6 +666,13 @@
 }
 
 /* ── The first screen on a phone: three bands ───────────────────── */
+
+/* The Polish words are the longest: "Korzystaj bezpiecznie." */
+@media (max-width: 639px) {
+  :lang(pl) .po-panel-head h2 {
+    font-size: 2.75rem;
+  }
+}
 
 @media (max-width: 999px) {
   .po-find,

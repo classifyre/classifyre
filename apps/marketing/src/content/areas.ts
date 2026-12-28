@@ -11,6 +11,7 @@ import { en as pillars } from "./pillars";
 import { en as posters } from "./posters";
 import { en as releaseNotes } from "./release-notes";
 import { en as security } from "./security";
+import { en as semanticLayer } from "./semantic-layer";
 import { en as site } from "./site";
 import { en as sources } from "./sources";
 import { en as support } from "./support";
@@ -28,6 +29,7 @@ const AREAS = {
   landing,
   posters,
   "data-products": dataProducts,
+  "semantic-layer": semanticLayer,
   get,
   sources,
   support,

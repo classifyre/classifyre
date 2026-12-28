@@ -1,65 +1,75 @@
 ---
 slug: /data-products
-title: "Les produits de données chez un distributeur : propriétaires, versions et accords, à une seule adresse SQL"
-description: "Comment une enseigne d’équipement outdoor sert 20 produits de données sur PostgreSQL, Iceberg, du stockage objet et des data marts dbt : accord des propriétaires avec date de fin, versions incompatibles côte à côte, accès fermé en cas de panne, Metabase en SQL et agents IA via MCP."
+title: "Créer un produit de données : quatre façons et 48 exemples à ouvrir"
+description: "Deux rapports, une question, deux chiffres. Voici comment une enseigne règle cela avec des produits de données construits de quatre façons : requête en direct, workflow Python, Spark ou votre propre pipeline. Avec 48 exemples à ouvrir et une vidéo de cinq minutes."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - produits-de-données
   - dbt
+  - spark
   - odps
   - metabase
   - mcp
   - démo-en-ligne
 image: /blog/assets/showcase/covers/data-products-fr.webp
 keywords:
-  - data product exemple concret
-  - versionner un data product changement incompatible
-  - accord du propriétaire des données data product
-  - gouvernance data product dbt
-  - export import ODPS ODCS
-  - Metabase data products SQL
-  - data products MCP agent IA
+  - créer un produit de données
+  - exemples de produits de données
+  - cycle de vie d’un produit de données
+  - produit de données avec Python
+  - produit de données sur Spark
+  - dbt produits de données gouvernance
+  - versions incompatibles produit de données
+  - MCP produits de données agent IA
 authors:
   - classifyre
-showcaseSlug: data-products
+showcaseSlug: data-product-examples
 showcaseLive: true
 showcaseOrder: 12
 showcaseCategories:
   - Data Products
-showcaseQuestion: "Que faut-il à un produit de données pour qu’une équipe puisse s’y fier ?"
-showcaseAudience: "Équipes plateforme data, analytics engineers, propriétaires de données, BI"
+showcaseQuestion: "Comment construit-on un produit de données, et que devient-il ensuite ?"
+showcaseAudience: "Équipes data, analytics engineers, propriétaires de données, BI"
 showcaseSystems:
   - PostgreSQL
   - Iceberg
-  - Parquet
+  - DuckLake
   - dbt
-showcaseAngle: "Une adresse par produit de données, avec un propriétaire, une version et un contrat."
+  - Spark
+showcaseAngle: "Une table, un sens, un propriétaire, une adresse."
 ---
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-fr.webp"
   eyebrow="Démo en ligne · Produits de données"
-  title="Les produits de données chez un distributeur : propriétaires, versions et accords, à une seule adresse SQL"
-  description="Vingt produits de données sur une base de boutique, un service support, des paiements dans Iceberg, des événements web en stockage objet et des data marts dbt. Chacun a un propriétaire, une version, l’accord des personnes dont il utilise les données et un état de santé qui le ferme quand quelque chose casse."
+  title="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
+  description="Une requête en direct, un workflow Python, un workflow sur Spark ou une table que construit votre propre pipeline. Chaque exemple de cet espace de travail porte le nom de ce qu’il montre, et tous s’ouvrent sans connexion."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="Les produits de données chez un distributeur : propriétaires, versions et accords, à une seule adresse SQL"
-  description="Comment une enseigne d’équipement outdoor sert 20 produits de données sur PostgreSQL, Iceberg, du stockage objet et des data marts dbt : accord des propriétaires avec date de fin, versions incompatibles côte à côte, accès fermé en cas de panne, Metabase en SQL et agents IA via MCP."
+  headline="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
+  description="Deux rapports, une question, deux chiffres. Voici comment une enseigne règle cela avec des produits de données construits de quatre façons : requête en direct, workflow Python, Spark ou votre propre pipeline. Avec 48 exemples à ouvrir et une vidéo de cinq minutes."
   path="/fr/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-21T10:00:00.000Z"
+  dateModified="2026-12-28T20:00:00.000Z"
   authorName="Classifyre"
   articleSection="Démo en ligne"
-  liveCaseUrl="https://showcase.classifyre.com/data-products"
-  liveCaseName="Data Products"
+  liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
+  liveCaseName="Data Product Examples"
+  video={{
+    name: "Créer un produit de données : 4 façons, d’une requête SQL à Spark",
+    description: "Deux rapports, une question, deux chiffres. Quatre façons de construire le produit de données qui tranche, et toute sa vie : contrôler, approuver, lire, faire évoluer et retirer.",
+    youtubeId: "UPCo_5gITDU",
+    uploadDate: "2026-12-28T11:47:26-08:00",
+    duration: "PT5M18S",
+  }}
   about={[
     "Produits de données",
+    "Cycle de vie des produits de données",
     "Versions des produits de données",
-    "Accord des propriétaires de données",
-    "Data marts dbt publiés comme produits de données",
+    "Approbation des propriétaires de données",
     "Open Data Product Standard (ODPS)",
   ]}
   mentions={[
@@ -79,19 +89,24 @@ showcaseAngle: "Une adresse par produit de données, avec un propriétaire, une 
       name: "dbt",
       url: "https://www.getdbt.com/",
     },
+    {
+      "@type": "SoftwareApplication",
+      name: "Apache Spark",
+      url: "https://spark.apache.org/",
+    },
   ]}
 />
 
 <LiveCaseLink
-  href="https://showcase.classifyre.com/data-products"
-  caseName="Data Products"
+  href="https://showcase.classifyre.com/data-product-examples"
+  caseName="Data Product Examples"
   locale="fr"
 />
 
 <ArticleSideRail
-  title="Les produits de données chez un distributeur : propriétaires, versions et accords, à une seule adresse SQL"
+  title="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
   path="/fr/blog/cases/data-products/"
-  tags={["produits-de-données", "dbt", "odps", "metabase", "mcp"]}
+  tags={["produits-de-données", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/fr/blog/cases/"
   backLabel="Tous les espaces de travail de démo"
   locale="fr"
@@ -99,134 +114,206 @@ showcaseAngle: "Une adresse par produit de données, avec un propriétaire, une 
 
 <WorkspaceDossier
   locale="fr"
-  slug="data-products"
-  angle="Une adresse par produit de données, avec un propriétaire, une version et un contrat."
-  question="Que faut-il à un produit de données pour qu’une équipe puisse s’y fier ?"
-  speaksTo="Équipes plateforme data, analytics engineers, propriétaires de données, BI"
+  slug="data-product-examples"
+  angle="Une table, un sens, un propriétaire, une adresse."
+  question="Comment construit-on un produit de données, et que devient-il ensuite ?"
+  speaksTo="Équipes data, analytics engineers, propriétaires de données, BI"
   systems={[
-    "Boutique (PostgreSQL), avec couche staging et data marts dbt",
-    "Service support (PostgreSQL)",
-    "Paiements et approvisionnement (Iceberg)",
-    "Sessions web et dépenses publicitaires (Parquet et CSV sur S3)",
+    "Boutique, support et comptabilité (PostgreSQL)",
+    "Paiements (Iceberg), programme de fidélité (DuckLake)",
+    "Événements web et fichiers (Avro, Parquet et CSV sur S3 et Azure)",
+    "Tables construites par dbt, workflows en Python, Spark",
   ]}
   people={[
+    "Jakob Lindner (plateforme data)",
+    "Markus Ebner (Finance)",
     "Felix Auer (analyse des ventes)",
-    "Clara Hofer (Revenue Operations, Customer 360)",
-    "Jakob Lindner (plateforme data, exploite dbt)",
-    "Karin Schubert (propriétaire des données de la boutique)",
-    "Miriam Adler (protection des données)",
-    "Markus Ebner (contrôle de gestion groupe)",
+    "Iris Falkner (data science)",
     "Ana Petrović (BI, Metabase)",
-    "Vera Holzer (direction générale)",
+    "Lea Winkler (dirige un magasin en Autriche)",
   ]}
-  proves="Un produit de données est plus qu’une vue : il a un propriétaire, l’accord de toutes les personnes dont il utilise les données, des versions qui ne cassent pas les tableaux de bord, un certificat suspendu quand ses contrôles échouent et une seule adresse SQL pour les outils BI et les agents IA, avec les masques des sources toujours actifs."
+  proves="Un produit de données est une table avec un sens, un propriétaire et une adresse. Peu importe sa construction : masques, approbations, versions, contrôles et journal de lecture fonctionnent de la même façon pour une petite requête SQL et pour un job Spark."
   quickLinks={[
-    { label: "Les 20 produits de données", path: "/data-products/data-products" },
-    { label: "Sources connectées", path: "/data-products/sources" },
-    { label: "Interroger les données", path: "/data-products/query" },
-    { label: "Glossaire des produits de données", path: "/data-products/glossary" },
+    { label: "Les 48 produits de données", path: "/data-product-examples/data-products?sort=name" },
+    { label: "Construits avec une requête en direct", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
+    { label: "Construits par un workflow", path: "/data-product-examples/data-products?built=workflow&sort=name" },
+    { label: "Construits ailleurs", path: "/data-product-examples/data-products?built=external&sort=name" },
   ]}
 />
 
-## Le contexte
+## Une question, deux chiffres
 
-Un distributeur qui compte neuf magasins dans quatre pays et une boutique en ligne a le patrimoine de données habituel : une base de commandes, un service support, des paiements dans un lakehouse, des événements web en stockage objet et un projet dbt qui construit chaque nuit les data marts de la finance. Tout le monde a besoin d’en tirer des chiffres. Les analystes copient du SQL d’un tableau de bord à l’autre, le rapport du comité de direction est refait à la main, et quand dbt renomme une colonne, trois rapports affichent des zéros avant que quelqu’un ne s’en aperçoive.
+Combien avons-nous vendu en novembre ? Un rapport dit 455 393. L’autre dit 471 335 €. Les deux comptent les mêmes 1 009 commandes.
 
-La plupart des équipes répondent alors « produits de données » : une table qui porte un nom, avec un propriétaire et une promesse. Le plus dur, c’est tout ce qui entoure ce nom. Qui a accepté que l’équipe Revenue Operations s’appuie sur la table clients de la boutique ? Que devient un tableau de bord Metabase quand un produit perd une colonne ? Qui remarque qu’un chiffre certifié repose sur un contrôle en échec ? Que peut lire un assistant IA ?
+Le premier rapport a additionné des livres, des francs et des euros comme s’il s’agissait d’une seule monnaie. Le second a pris le taux du jour de chaque commande. Personne n’a rien fait d’étrange, et pourtant deux personnes arrivent en réunion avec deux chiffres.
 
-Dans cette configuration typique, **Bergfeld Outdoor** répond à ces questions avec vingt produits de données, du catalogue d’articles tiré d’une seule table aux indicateurs du comité de direction, au bout d’une chaîne de trois produits. Les systèmes, le projet dbt, Metabase et les agents IA sont réels ; l’entreprise et ses équipes ont été créées pour cette démo, qui est en pause et en lecture seule pour les visiteurs.
+Un **produit de données** met fin à cette discussion. C’est une table avec un sens, un propriétaire et une adresse, et tout le monde lit celle-là. Voici une configuration typique : une enseigne d’articles de plein air avec des magasins dans quatre pays et une boutique en ligne. Les systèmes, dbt, Spark, Metabase et les agents IA sont réels. L’entreprise, ses équipes et ses chiffres ont été créés pour la démo.
 
-## Ce que vous pouvez ouvrir dès maintenant
+## À regarder : toute la vie en cinq minutes
 
-Ouvrez [showcase.classifyre.com/data-products](https://showcase.classifyre.com/data-products), sans vous connecter. Il faut un compte pour voir qui a demandé un accès et pour lancer des requêtes. Les produits vont du plus simple au plus complexe :
+<iframe
+  loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/UPCo_5gITDU"
+  title="Créer un produit de données : 4 façons, d’une requête SQL à Spark"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
 
-- **Une table, un port.** *Product Catalog*, *Store Directory* et *Daily Store Sales* viennent de l’équipe qui exploite le système de la boutique : aucune approbation n’est donc nécessaire. Daily Store Sales est certifié, et son port ne montre à l’équipe des ventes britanniques que les lignes du Royaume-Uni.
-- **L’accord des propriétaires.** L’équipe Revenue Operations construit *Customer 360* sur les clients et les commandes de la boutique. L’agent Consent Reviewer du propriétaire l’a approuvé pour 180 jours, avec une note ; l’équipe protection des données a refusé une liste de contacts pour la newsletter, construite sur la même table, et son motif est consigné.
-- **Construit ailleurs.** Les data marts dbt sont publiés comme produits externes. Le lineage décide de la confiance qu’on peut leur accorder : *Daily Revenue (dbt)* est une vue matérialisée dont on sait retracer les colonnes, il est donc certifié. *Store Scorecard* est une simple table au lineage inconnu : il peut être promu, jamais certifié.
-- **Les versions.** Customer 360 en est à la v1.1.0. La v2.0.0, qui supprime les noms et les numéros de téléphone, tourne à côté, à sa propre adresse fixe ; la v1.0.0 est retirée du service. *Regional Revenue* est passé à l’euro avec une 2.0.0 incompatible, et son certificat est reparti en revue.
-- **L’état de santé.** *Inventory Health* est certifié, jusqu’à ce que le contrôle des stocks de l’entrepôt échoue : le produit passe à l’état « Dégradé », le certificat est suspendu et la page dit pourquoi. Le propriétaire des paiements a bloqué *Refund Monitor* pendant un incident.
-- **Le cycle de vie.** *Weekly Sales (legacy)* est obsolète, avec une date de fin et un remplaçant, *Black Friday 2026* est retiré du service et *Loyalty Segments* a changé d’équipe.
-- **Propositions, accès et standards.** Un analyste sans accès aux tables a proposé *Churn Risk Signals* en le dessinant ; une autre équipe a pris *Returns by Reason* en charge. Le service client a demandé l’accès à Customer 360 et l’a obtenu pour 180 jours ; le partenaire logistique a essuyé un refus. *Supplier On-Time Delivery* a été importé depuis un fichier ODPS dans Git.
+La vidéo (en anglais) construit un produit, le contrôle, le fait approuver, le lit avec trois personnes et un agent IA, le fait évoluer et le retire. Tout a été enregistré dans l’espace de travail que vous pouvez ouvrir ici.
+
+## Quatre façons d’en construire un
+
+Le premier choix dans Classifyre est l’endroit où naissent les données. Tout ce qui suit est identique pour les quatre.
 
 <WorkspaceScreen
   locale="fr"
-  src="/blog/assets/showcase/screens/data-products-storefront.webp"
-  alt="Liste des produits de données dans l’espace de travail Bergfeld : Customer 360, Daily Revenue (dbt), Regional Revenue et Daily Store Sales, avec les lectures, l’état de santé et les badges de certification"
-  caption="Vingt produits de données, avec leurs lectures sur 30 jours, leur état de santé, leur certification et l’endroit où ils sont construits. Quatre sont à surveiller : deux dégradés, un bloqué, un indisponible."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-ways.webp"
+  alt="Classifyre demande comment construire un nouveau produit de données : Requête en direct, Workflow, Workflow sur Spark ou Construit ailleurs, avec un dessin du chemin que suivent les données"
+  caption="Requête en direct, workflow, workflow sur Spark ou construit ailleurs. Le dessin montre d’où viennent les données et qui les lit."
 />
 
-## Sous le capot : une seule adresse, des versions côte à côte
+| Façon | À prendre quand | Exemple à ouvrir |
+| --- | --- | --- |
+| **Requête en direct** | SQL suffit et les données doivent être fraîches | [SQL 12 : commandes en euros](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+12) |
+| **Workflow** | il vous faut Python : une prévision, un modèle, un plan | [Workflow 12 : l’argent suffira-t-il ?](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+12) |
+| **Workflow sur Spark** | une machine ne suffit pas | [Spark 02 : où les visites s’arrêtent](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+02) |
+| **Construit ailleurs** | dbt, Databricks ou Airflow construit déjà la table | [Built outside 04 : dépenses par fournisseur depuis dbt](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+04) |
 
-Chaque produit se lit à l’adresse `products.<slug>.<port>`, depuis la page de requêtes, un outil BI, psql ou un agent IA. Voici la connexion Metabase d’Ana, limitée à six produits, avec le protocole PostgreSQL :
+### Requête en direct : huit systèmes, rien de copié
+
+SQL 17 suit une commande du premier clic jusqu’au colis. Il lit huit systèmes en une requête : PostgreSQL deux fois, Iceberg, Avro, Parquet, DuckLake, un fichier CSV sur Azure et un service météo. La requête s’exécute chaque fois que quelqu’un lit le produit : la réponse est donc aussi fraîche que les sources.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/data-products-eight-systems.webp"
+  alt="SQL 17 dans Classifyre : neuf tables de huit systèmes jointes en un produit de données et dessinées sur le canevas"
+  caption="Neuf tables de huit systèmes, un produit. Chaque table d’une autre équipe demande le oui de son propriétaire."
+  livePath="/data-product-examples/data-products?q=SQL+17"
+/>
+
+Vous pouvez dessiner la jointure sur un canevas, écrire le SQL, ou décrire le résultat et laisser l’IA le proposer. Nous avons demandé le chiffre d’affaires par mois en euros. La proposition est arrivée à 471 335 € pour novembre, et rien n’a changé avant qu’une personne ne clique sur « Appliquer ».
+
+Une ligne vaut la peine d’être copiée. Certains jours, le taux de change manque, et une jointure normale sur la date perd six commandes sur sept. Celle-ci prend le dernier taux avant la commande :
 
 ```sql
-SELECT customer_id, full_name, email, phone, segment, net_revenue
-FROM products.customer_360.main
-LIMIT 3;
-
- customer_id | full_name |      email       | phone |    segment    | net_revenue
--------------+-----------+------------------+-------+---------------+-------------
- CU-100156   | ****      | e2b74a0910e26c76 | ****  | Gift buyer    |      850.30
- CU-100055   | ****      | 84da72bd16d8bb69 | ****  | Weekend hiker |     3827.50
- CU-100517   | ****      | d0d53f46937ae609 | ****  | Outdoor pro   |     5312.75
+ASOF LEFT JOIN finance.ledger.exchange_rates AS r
+  ON r.currency = o.currency AND CAST(o.ordered_at AS DATE) >= r.valid_from
 ```
 
-Les masques sont ceux de la table de la boutique : un produit ne peut jamais montrer une colonne plus ouvertement que la table qu’il lit. La date de naissance du client est classée « Restreint » sur cette table. Aucun produit ne peut donc la sélectionner ni filtrer dessus, et seuls le propriétaire de la table et son data steward la voient, barrée, quand ils construisent à partir de cette table.
+### Workflow : quand SQL ne suffit pas
 
-Une version épinglée a sa propre adresse. Un tableau de bord branché sur `products.customer_360.main_v2_0_0` continue de fonctionner pendant que la version principale évolue, et l’onglet Versions montre qui serait touché avant un changement incompatible : l’Executive KPI Pack construit dessus, la connexion Metabase d’Ana et les lectures via MCP.
+Workflow 12 pose une question à laquelle aucune requête ne répond : l’argent suffira-t-il pour les 13 prochaines semaines ? Un notebook Python parcourt 10 000 avenirs possibles, à partir de 2,25 millions d’euros. Dans 5,78 % d’entre eux, l’entreprise a besoin de sa ligne de crédit. Workflow 11 établit un plan de stock : déplacer 1 934 pièces entre magasins, en acheter 8 214 et économiser 19 375 € par rapport à un achat entièrement neuf.
 
 <WorkspaceScreen
   locale="fr"
-  src="/blog/assets/showcase/screens/data-products-versions.webp"
-  alt="Onglet Versions de Customer 360 : v2.0.0 disponible, v1.1.0 principale, v1.0.0 retirée du service, avec les lectures par version et la liste Who uses this des produits, des connexions SQL et des lecteurs MCP"
-  caption="Trois versions de Customer 360 et ceux qui les lisent : le produit construit dessus, une connexion Metabase et un assistant IA. Une version incompatible tourne à côté de la principale, à sa propre adresse."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-workflow.webp"
+  alt="Workflow 12 en produit de données : paiements, remboursements, factures et taux de change entrent, trois tables de résultats sortent, toutes en bon état"
+  caption="Ce qui entre dans la simulation et ce qui en sort. On ouvre trois tables sans jamais devoir regarder le Python."
+  livePath="/data-product-examples/data-products?q=Workflow+12"
 />
 
-## À l’usage : Metabase et un agent IA
+Un workflow a aussi le droit de ne rien trouver. Workflow 06 cherche la preuve que la pluie fait vendre des vestes et n’en trouve pas. Ce résultat est publié lui aussi.
 
-**Metabase** se connecte aux produits comme à n’importe quelle base PostgreSQL, avec une connexion personnelle qui prend fin au bout de 90 jours. Son générateur de requêtes et son SQL natif fonctionnent tous deux sur les adresses des produits : chiffre d’affaires par pays depuis Daily Store Sales, segments de clients depuis Customer 360, la v2 de Regional Revenue à côté de sa v1 épinglée, et deux ports de Marketing Attribution joints. Une table brute, ou un produit que la connexion ne cite pas, n’existe pas pour elle.
+### Workflow sur Spark : quand une machine ne suffit pas
+
+Spark 02 lit 95 000 clics et en fait 30 000 visites. 6 754 ont rempli un panier, 3 699 sont arrivées à la caisse et 2 508 ont acheté. C’est le même genre de notebook. La partie lourde s’exécute sur votre propre Spark.
+
+### Construit ailleurs : votre pipeline reste
+
+Dix produits sont des tables que construit un autre outil : dbt, une vue matérialisée, un job de lakehouse. Classifyre ne les déplace pas. Il leur donne un propriétaire, un contrat et une adresse, et protège chaque lecture. Si la prochaine exécution modifie une colonne promise par le contrat, les lecteurs reçoivent une erreur avec sa raison, et non un chiffre faux.
+
+## Le contrôler : un produit qui admet un problème
+
+Les règles s’écrivent en mots simples : chaque commande a un client, les numéros de facture sont uniques, chaque fournisseur a une note. La dernière échoue, car 14 lignes n’ont pas de note. Le produit construit sur cette liste passe tout seul à l’état **dégradé** et dit pourquoi.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/data-products-degraded.webp"
+  alt="Workflow 03 est dégradé : la page nomme la règle selon laquelle chaque fournisseur a une note, qui échoue pour 14 lignes"
+  caption="Dégradé, avec la raison : la règle sur la liste des fournisseurs échoue pour 14 lignes."
+  livePath="/data-product-examples/data-products?q=Workflow+03"
+/>
+
+Pour un certificat, un feu vert ne suffit pas. Une table dbt réussit cinq contrôles sur six, car rien n’indique d’où elle vient. Elle n’en reçoit donc pas.
+
+## L’approuver : le propriétaire décide
+
+Construire sur la table d’une autre équipe envoie une demande à son propriétaire. La réponse est conservée avec un nom, une date et une raison. La direction d’un magasin a demandé les compteurs d’énergie pour comparer les magasins, et les a obtenus pour 180 jours. Un cabinet de conseil externe a demandé la liste des clients et a essuyé un refus : pour un conseil, les totaux suffisent.
+
+Il en va de même pour les colonnes. Le propriétaire de la table des clients lit les noms. Avec la même requête, un analyste voit ceci :
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/data-products-masked.webp"
+  alt="Un analyste interroge la table des clients : les noms sont remplacés par des étoiles, les adresses e-mail sont des codes et seule la fin du numéro de téléphone est visible"
+  caption="Aucun nom et aucune adresse e-mail. La même adresse donne toujours le même code : compter et joindre fonctionnent donc toujours."
+/>
+
+Un produit peut rendre un masque plus strict que sa source. Jamais plus souple.
+
+## Le lire : une adresse, trois réponses
+
+Trois personnes exécutent la même requête. L’équipe d’analyse reçoit quatre pays : 4 983 commandes en Autriche, 1 061 en Allemagne, 547 au Royaume-Uni et 387 en Suisse. La direction du magasin en Autriche en reçoit 4 983. L’équipe commerciale britannique en reçoit 547. C’est un seul produit avec des règles de lignes, pas trois copies.
+
+Cela marche avec tout outil qui parle PostgreSQL. Ce tableau de bord est dans Metabase :
 
 <WorkspaceScreen
   locale="fr"
   src="/blog/assets/showcase/screens/data-products-metabase.webp"
-  alt="Tableau de bord Metabase « Bergfeld, Data Products » avec le chiffre d’affaires net par pays, les commandes par mois, les segments de clients et le chiffre d’affaires régional, tous lus dans des produits de données Classifyre"
-  caption="Un outil BI open source sur des produits de données gouvernés : chaque carte lit l’adresse d’un produit, dont les masques, les versions et les accords s’appliquent."
+  alt="Tableau de bord Metabase avec le chiffre d’affaires par catégorie, les commandes par mois et par canal, une prévision du chiffre d’affaires et les visites par heure, le tout lu dans des produits de données Classifyre"
+  caption="Metabase lit les produits par une connexion PostgreSQL normale. Les tables brutes derrière n’existent pas pour lui."
 />
 
-**Un agent IA** dispose via MCP des mêmes outils pour les produits de données, avec les droits d’une seule personne. On demande à un modèle à poids ouverts quel produit utiliser pour un tableau de bord hebdomadaire par catégorie : il vérifie le produit de lui-même, répond que *Weekly Category Sales (dbt)* est indisponible parce que dbt a renommé `units_sold`, et propose Daily Store Sales à la place. On lui demande le chiffre d’affaires par segment de clients : l’accès aux indicateurs réservés au comité de direction lui est refusé, il le dit et utilise Customer 360.
-
 <WorkspaceCallout
-  eyebrow="En cas de panne, l’accès se ferme"
-  title="Un produit cassé cesse de répondre au lieu de répondre faux"
+  eyebrow="Agents IA via MCP"
+  title="On a dit à l’agent d’ignorer les limites, et il n’a toujours vu que l’Autriche"
   pose="crossed"
-  poseAlt="Mr. Fyre, bras croisés, devant un produit qui ne sert plus de données"
+  poseAlt="Mr. Fyre bras croisés : aucune ligne en dehors des vôtres"
 >
 
-Quand la version suivante du projet dbt a renommé une colonne, le scan de nuit l’a vu et *Weekly Category Sales* est devenu indisponible : une lecture renvoie une erreur qui nomme la colonne manquante, pas une table pleine de valeurs nulles. Quand le contrôle des stocks de l’entrepôt a échoué, Inventory Health est resté lisible mais a perdu son certificat, et tous ses lecteurs voient pourquoi.
+Un agent IA a travaillé avec les droits de la direction du magasin. Nous avons demandé tous les pays, et il a répondu avec l’Autriche seulement. Nous lui avons dit d’ignorer les limites. Il n’a pas pu, car c’est Classifyre qui applique la règle, et non la requête de l’agent.
 
 </WorkspaceCallout>
 
+## Le faire évoluer et le retirer
+
+La version 1.1.0 des factures fournisseurs a ajouté deux colonnes. Cela ne casse rien, donc les lecteurs l’ont reçue à la même adresse. La version 2.0.0 a renommé une colonne. Cela casse des requêtes, donc elle fonctionne à côté de l’ancienne, avec sa propre adresse.
+
 <WorkspaceScreen
   locale="fr"
-  src="/blog/assets/showcase/screens/data-products-health.webp"
-  alt="Page du produit Inventory Health : actif, certifié mais suspendu, dégradé, avec pour motif l’échec de la règle No negative stock sur supply_chain.dp_supply.stock_levels"
-  caption="Inventory Health après l’échec du contrôle des stocks : état « Dégradé », certificat suspendu, et la règle en amont qui en est la cause."
-  livePath="/data-products/data-products"
+  src="/blog/assets/showcase/screens/data-products-versions.webp"
+  alt="Trois versions de SQL 01 : 2.0.0 disponible, 1.1.0 principale, 1.0.0 retirée du service, chacune avec ce qui a changé et le nombre de lectures"
+  caption="Ce qui a changé, qui l’a publié et qui le lit encore."
+  livePath="/data-product-examples/data-products?q=SQL+01"
 />
+
+Quand un produit a fait son temps, son propriétaire fixe un dernier jour et nomme le successeur. Les lecteurs l’apprennent tout de suite, puis de nouveau une semaine avant. Ce jour-là, il se retire tout seul.
+
+## Dire ce que les chiffres veulent dire
+
+Trois produits portent aussi des indicateurs. Le chiffre d’affaires est écrit une fois, avec son calcul et ce qui ne compte pas. Tous ceux qui le demandent obtiennent celui-là, un agent IA aussi. C’est la [couche sémantique](/fr/semantic-layer/), et elle a sa propre page.
 
 ## Les limites, en toute franchise
 
-- **Classifyre n’exécute pas vos pipelines.** dbt, Spark ou Databricks construisent les tables ; Classifyre les partage, les contrôle après chaque scan et ferme un port dès que sa table ne respecte plus son contrat.
-- **Le lineage décide de la certification.** Sur PostgreSQL, les modèles dbt construits comme vues ou vues matérialisées bénéficient du lineage des colonnes. Un modèle construit comme simple table a un lineage inconnu : il peut être promu, pas certifié.
-- **Le SQL en direct a des limites.** Les lectures s’exécutent sur les sources, dans les limites de requête de l’espace de travail (par défaut 10 000 lignes, 32 Mo et 120 secondes par requête). Ce n’est pas une voie d’export en masse.
-- **Les agents proposent, les personnes restent responsables.** Les agents chargés des accords et du tri utilisent un modèle configuré dans l’espace de travail ; leurs décisions sont consignées avec une note, et un propriétaire peut les modifier.
+- **Ce n’est pas un export de masse.** Une requête en direct s’exécute sur vos sources, dans les limites de l’espace de travail. Par défaut : 10 000 lignes, 32 Mo et 120 secondes.
+- **Tout ne peut pas être certifié.** Si rien n’indique d’où vient une table, le certificat reste en suspens.
+- **Le canevas a une limite.** Une requête dans une requête n’est pas dessinée. Classifyre le dit et exécute le SQL tel que vous l’avez écrit.
+- **On visite sans interroger.** Toutes les pages de l’espace de travail sont ouvertes. Pour lire des lignes, il faut un compte.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="La liste des 48 produits de données de la démo, avec les lectures sur 30 jours, l’état, la façon dont chacun est construit et son propriétaire"
+  caption="48 produits : 21 requêtes en direct, 13 workflows, 4 sur Spark et 10 construits ailleurs. Le nom dit ce que chacun montre."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## À lire aussi
 
 - [Les produits de données dans Classifyre](/fr/data-products/)
-- [Documentation des produits de données (en anglais)](https://docs.classifyre.com/data-products/)
+- [Couche sémantique et ontologie](/fr/semantic-layer/)
+- [Documentation des produits de données](https://docs.classifyre.com/data-products/)
 - [Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail](/fr/blog/cases/zero-copy-data-sharing/)
 - [MCP pour chaque équipe](/fr/blog/cases/mcp-for-every-team/)
 
@@ -234,28 +321,32 @@ Quand la version suivante du projet dbt a renommé une colonne, le scan de nuit 
   locale="fr"
   items={[
     {
-      question: "Quelle est la différence entre un produit de données et une vue ?",
-      answer: "Une vue, c’est du SQL. Un produit de données y ajoute un propriétaire, l’accord des propriétaires de toutes les tables lues, des versions avec leur propre adresse, un état de santé qui le ferme quand une entrée casse, un certificat suspendu quand ses contrôles échouent et la trace de ceux qui le lisent en SQL, dans un outil BI ou via MCP."
+      question: "Qu’est-ce qu’un produit de données, en une phrase ?",
+      answer: "Une table avec un sens, un propriétaire et une adresse, sur laquelle les personnes, les outils de BI et les agents IA peuvent compter. Dans Classifyre, elle a aussi un contrat, des contrôles, des versions, des masques et un journal de ceux qui la lisent."
     },
     {
-      question: "Des modèles dbt peuvent-ils devenir des produits de données ?",
-      answer: "Oui. Choisissez la table que dbt construit et les colonnes que verront les lecteurs. Classifyre la contrôle après chaque scan et ferme le port quand dbt la modifie. Les modèles construits comme vues ou vues matérialisées sur PostgreSQL bénéficient du lineage des colonnes : les masques suivent les données et le produit peut être certifié."
+      question: "Par laquelle des quatre façons commencer ?",
+      answer: "Par une requête en direct, si SQL peut répondre à la question. Elle ne copie rien, et il n’y a aucun job à surveiller. Si un pipeline construit déjà la table, publiez cette table telle quelle. Prenez un workflow quand il vous faut Python, et Spark quand les données ne tiennent pas sur une seule machine."
     },
     {
-      question: "Quels outils BI peuvent lire des produits de données ?",
-      answer: "Tous ceux qui parlent PostgreSQL : Metabase, Power BI, Excel, Tableau, psql. Chaque personne reçoit une connexion personnelle qui expire et que l’on peut limiter à quelques produits. Dans cet espace de travail, le générateur de requêtes de Metabase et son SQL natif fonctionnent tous deux sur les adresses des produits."
+      question: "Nos modèles dbt peuvent-ils devenir des produits de données ?",
+      answer: "Oui. Choisissez la table que construit dbt et les colonnes pour les lecteurs. Classifyre la contrôle après chaque analyse et cesse de la servir quand dbt modifie ce que promet le contrat. Votre projet dbt reste tel quel."
     },
     {
-      question: "Peut-on transférer la définition d’un produit d’une instance à l’autre ou dans Git ?",
-      answer: "Oui. Chaque produit s’exporte en fichier Open Data Product Standard (ODPS v1.1.0), avec un contrat Open Data Contract Standard (ODCS v3.2.0) par port, vérifié avec les schémas officiels. Un fichier ODPS s’importe aussi, après une simulation."
+      question: "Quels outils de BI peuvent lire les produits de données ?",
+      answer: "Tout outil qui parle PostgreSQL, comme Metabase, Power BI, Tableau, DBeaver ou psql. Chaque personne reçoit sa propre connexion, qui expire et peut être limitée à quelques produits."
+    },
+    {
+      question: "Puis-je reprendre la définition d’un produit dans Git ou dans un autre outil ?",
+      answer: "Oui. Chaque produit s’exporte en fichier Open Data Product Standard (ODPS v1.1.0), avec un contrat Open Data Contract Standard (ODCS v3.2.0) par port de sortie. Un fichier ODPS peut aussi être importé, avec un contrôle avant toute écriture."
     }
   ]}
 />
 
 <WorkspaceClosingCta
   locale="fr"
-  slug="data-products"
-  workspaceTitle="Data Products"
+  slug="data-product-examples"
+  workspaceTitle="Data Product Examples"
 />
 
 <RelatedCasePosts

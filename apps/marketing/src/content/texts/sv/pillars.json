@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Styrda dataprodukter",
-      "title": "Dataprodukter från Live SQL och externa pipelines",
-      "body": "Föreslå, ta över och publicera dataprodukter från Live SQL över flera källor eller tabeller i dbt, Databricks och Spark. Ägaren godkänner för en begränsad tid, maskeringen har en lägstanivå som inte går att kringgå, v2 införs utan avbrott och allt följer Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Dataprodukter, och vad siffrorna betyder",
+      "body": "Bygg dataprodukter med en live-fråga, ett arbetsflöde i Python, Spark eller en tabell som dbt eller Databricks redan bygger, med ägarnas godkännande, masker som stannar kvar och versioner sida vid sida. Definiera nyckeltal och affärsobjekt en gång och ta med allt som ODPS-, ODCS- och Apache Ossie-filer.",
       "hrefLabel": "Utforska dataprodukter"
     },
     "5": {

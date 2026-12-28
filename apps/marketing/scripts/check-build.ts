@@ -1,6 +1,7 @@
 /**
  * Checks the finished site in `build/`: every page names itself and all its
- * translations, and each of those exists and points back.
+ * translations, and each of those exists and points back. Every font and
+ * picture a stylesheet asks for exists too.
  * Run after a build: `bun scripts/check-build.ts`.
  */
 import fs from "node:fs";
@@ -111,6 +112,17 @@ for (const locale of LOCALES)
   for (const file of ["llms.txt", "rss.xml", "sitemap.xml"])
     if (!fs.existsSync(path.join(build, localePrefix(locale), file)))
       problems.push(`${localePrefix(locale)}/${file} is missing`);
+
+for (const locale of LOCALES) {
+  const styles = path.join(build, localePrefix(locale), "assets", "css");
+  for (const file of fs.readdirSync(styles)) {
+    if (!file.endsWith(".css")) continue;
+    const css = fs.readFileSync(path.join(styles, file), "utf8");
+    for (const [, url] of css.matchAll(/url\(["']?(\/[^)"'?#]+)/g))
+      if (!url!.startsWith("//") && !fs.existsSync(path.join(build, url!)))
+        problems.push(`${locale} ${file}: ${url} does not exist`);
+  }
+}
 
 console.log(`${listed.size} pages checked, ${problems.length} problem(s)`);
 if (problems.length > 0) {

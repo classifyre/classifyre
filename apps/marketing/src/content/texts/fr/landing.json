@@ -6,7 +6,7 @@
     "titleA": "Détecter. Gouverner.",
     "titleBLead": "Utiliser",
     "titleBHighlight": "en sécurité.",
-    "lede": "Classifyre se connecte directement à vos bases de données, vos lakehouses, vos espaces de fichiers et votre annuaire. À partir de requêtes SQL en direct sur plusieurs sources ou de vos tables Gold existantes (dbt, Databricks, Spark), il crée des produits de données versionnés dont le contrat est appliqué (Linux Foundation / Bitol ODPS v1.1 et ODCS v3.2). Power BI, Excel, SQL et les agents IA connectés via MCP avec un token personnel y accèdent, sans réécrire un seul pipeline ni copier de données.",
+    "lede": "Classifyre se connecte directement à vos bases de données, lakehouses, espaces de fichiers et à votre annuaire. Il transforme des requêtes en direct, des workflows en Python et sur Spark et les tables que dbt ou Databricks construisent déjà en produits de données avec un propriétaire, un contrat et une version. Les indicateurs sont définis une fois, pour les rapports comme pour les agents IA. Tout ressort dans des formats ouverts : ODPS v1.1 et ODCS v3.2 (Linux Foundation / Bitol) et Apache Ossie. Vos équipes gardent Power BI, Excel et SQL, et les agents IA se connectent via MCP avec un token personnel.",
     "longer": "La réponse détaillée",
     "ctaPrimary": "Déployer en open source",
     "ctaSecondary": "Poser une question",
@@ -22,11 +22,11 @@
       },
       "2": {
         "label": "Patrimoine de données",
-        "value": "41 connecteurs + SDK Python · Zéro copie"
+        "value": "41 connecteurs + SDK Python"
       },
       "3": {
         "label": "Standards ouverts",
-        "value": "LF / Bitol ODPS v1.1 · ODCS v3.2"
+        "value": "ODPS v1.1 · ODCS v3.2 · Apache Ossie"
       }
     }
   },
@@ -111,11 +111,11 @@
   "spotlight": {
     "marker": "Catalogue des produits de données",
     "title": "Le vrai catalogue des produits de données.",
-    "lede": "Un catalogue unique, avec recherche, où analystes, data engineers et assistants IA trouvent des indicateurs certifiés, qu’ils soient calculés en direct en SQL ou matérialisés dans dbt, Databricks ou Spark.",
+    "lede": "Un seul catalogue où analystes, ingénieurs et assistants IA trouvent des données fiables, qu’il s’agisse d’une requête en direct, d’un workflow ou d’une table construite par dbt ou Databricks.",
     "points": {
-      "0": "Une seule adresse SQL gouvernée (products.<slug>.<port>) pour les tables en SQL direct et pour celles construites ailleurs.",
-      "1": "État de santé en direct, courbes d’utilisation sur 30 jours, bandeaux d’obsolescence et badges « Certifié » qui se contrôlent eux-mêmes.",
-      "2": "Manifestes natifs Bitol ODPS v1.1 + ODCS v3.2 et contexte lisible par l’IA, prêts pour MCP."
+      "0": "Une seule adresse SQL gouvernée (products.<slug>.<port>) pour chaque produit, quelle que soit sa construction.",
+      "1": "État, lectures des 30 derniers jours, dates de fin et certificat suspendu dès qu’un contrôle échoue.",
+      "2": "Des fichiers standard à emporter : ODPS v1.1, ODCS v3.2 et Apache Ossie pour les indicateurs."
     },
     "ctaPrimary": "Découvrir les produits de données",
     "ctaDocs": "Lire la documentation",
@@ -127,7 +127,7 @@
       "3": "ODPS v1.1"
     },
     "imageAlt": "Catalogue des produits de données de Classifyre avec Regional Revenue (certifié, en bon état, v2.0.0), Daily Revenue Mart (construit ailleurs, promu), EU Retention Cohort (proposé) et Legacy Regional Pipeline avec un bandeau annonçant sa fin de vie",
-    "caption": "Produits de données en SQL direct et produits construits ailleurs, gouvernés côte à côte dans Classifyre : badges de confiance, état en direct, tendances d’utilisation et avis de fin de vie."
+    "caption": "Des produits de données côte à côte, avec leurs badges, leur état, leur usage et leur date de fin."
   },
   "tin": {
     "title": "Chaque jeu de données a son étiquette.",
@@ -269,7 +269,7 @@
     "items": {
       "0": {
         "q": "Qu’est-ce que Classifyre ?",
-        "a": "Classifyre est un logiciel open source de gouvernance des données (Apache-2.0), que vous exploitez sur vos propres serveurs avec Docker, Kubernetes ou OpenShift. Il scanne bases de données, lakehouses, espaces de fichiers et applications métier à la recherche de données personnelles et de secrets, masque les colonnes sensibles pendant la requête, réunit des tables en produits de données dotés d’un propriétaire et d’un contrat, et journalise chaque lecture. Vos équipes continuent d’utiliser Power BI, Excel ou SQL, et les assistants IA se connectent via MCP."
+        "a": "Classifyre est un logiciel open source de gouvernance des données (Apache-2.0) que vous exécutez sur vos propres serveurs avec Docker, Kubernetes ou OpenShift. Il analyse bases de données, lakehouses, espaces de fichiers et applications métier à la recherche de données personnelles et de secrets, masque les colonnes sensibles pendant l’exécution de la requête, réunit les tables en produits de données avec un propriétaire et un contrat, définit les indicateurs une fois pour tout le monde et journalise chaque lecture. Vos équipes gardent Power BI, Excel ou SQL, et les assistants IA se connectent via MCP."
       },
       "1": {
         "q": "Peut-on connecter Claude, ChatGPT ou notre propre agent IA à nos données ?",
@@ -278,7 +278,7 @@
       },
       "2": {
         "q": "Qu’est-ce qui distingue Classifyre d’outils propriétaires comme Microsoft Purview, Immuta ou Unity Catalog ?",
-        "a": "Les plateformes propriétaires enferment la gouvernance dans un seul cloud (Unity Catalog dans Databricks, ou Microsoft Fabric OneLake) ou imposent des licences commerciales coûteuses et une dépendance au SaaS. Point important : Microsoft Purview Data Governance (Unified Catalog et Data Map) s’arrête le 12 novembre 2027 et n’accepte déjà plus de nouveaux comptes (Microsoft 365 Security/Compliance n’est pas concerné). Les organisations qui combinent SQL Server hybride et Power BI cherchent donc une porte de sortie sans Fabric. Classifyre est 100 % open source sous Apache-2.0 et fonctionne sur votre propre infrastructure, avec 41 connecteurs intégrés et un SDK Python pour les vôtres (42 types de sources). Il réunit détection, masquage à l’exécution, accès SQL/BI, produits de données Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2, MCP avec token personnel et journal d’audit dans une seule plateforme transparente.",
+        "a": "Les plateformes fermées lient la gouvernance à un seul cloud (Unity Catalog à Databricks, Microsoft Fabric à OneLake) ou exigent des licences coûteuses et des dépendances SaaS. De plus, Microsoft Purview Data Governance (Unified Catalog et Data Map) s’arrête le 12 novembre 2027 et n’accepte déjà plus de nouveaux comptes (Microsoft 365 Security/Compliance n’est pas concerné) : les équipes hybrides avec SQL Server et Power BI cherchent donc une sortie sans Fabric. Classifyre est 100 % open source sous licence Apache-2.0, s’exécute sur votre propre infrastructure avec 41 connecteurs intégrés et un SDK Python (42 types de sources), et réunit dans une seule plateforme transparente la détection, le masquage à chaque requête, l’accès SQL et BI, les produits de données et les indicateurs dans des formats ouverts (ODPS v1.1, ODCS v3.2, Apache Ossie), MCP avec token personnel et le journal d’audit.",
         "linkLabel": "Comparer avec Microsoft Purview"
       },
       "3": {
@@ -291,30 +291,35 @@
       },
       "5": {
         "q": "Comment les équipes proposent-elles, construisent-elles et publient-elles des produits de données gouvernés ?",
-        "a": "Tout le monde peut proposer un produit de données sur un canevas visuel (on y voit les noms des colonnes, pas les lignes brutes) ou via MCP. Une équipe de publication prend la proposition en charge. Soit elle joint jusqu’à 8 sources en direct en SQL, avec l’aide du chat IA du canevas, soit elle rattache une table Gold existante construite avec dbt, Databricks, Spark ou Airflow, en choisissant explicitement les colonnes et avec un lineage automatique sur 5 niveaux. Les propriétaires des tables en amont donnent une approbation limitée dans le temps (ou délèguent les usages masqués sans risque à un agent d’approbation par exception). Les masques des sources restent un minimum que personne ne peut abaisser, les changements incompatibles d’une v2 tournent en parallèle jusqu’à sa promotion, et chaque produit de données s’exporte en Bitol ODPS v1.1 + ODCS v3.2.",
+        "a": "Tout le monde peut proposer un produit de données sur un canevas visuel (avec les noms de colonnes, sans voir les lignes) ou via MCP. Une équipe prend la proposition et le construit de l’une des quatre façons : en requête en direct sur 8 sources au plus, dessinée sur le canevas ou proposée par l’IA ; en workflow Python ; en workflow sur Spark ; ou à partir d’une table que dbt, Databricks ou Airflow construisent déjà. Les propriétaires des tables en amont donnent une approbation à durée limitée (ou confient les usages masqués et sûrs à un agent qui approuve par exception), les masques de la source restent un minimum que personne ne peut abaisser, une version 2 incompatible cohabite avec l’ancienne jusqu’à devenir la principale, et chaque produit de données s’exporte en Bitol ODPS v1.1 + ODCS v3.2.",
         "linkLabel": "Découvrir les produits de données"
       },
       "6": {
+        "q": "Classifyre a-t-il une couche sémantique ?",
+        "a": "Oui. Vous définissez un indicateur, comme le chiffre d’affaires net, une seule fois sur un produit de données, et les personnes, les rapports et les agents IA obtiennent le même calcul, chacun avec ses propres droits d’accès. Les objets métier, comme Client ou Magasin, forment l’ontologie : ils disent de quoi parlent les données et quelles tables les contiennent. Les deux s’importent et s’exportent en fichiers Apache Ossie, le format ouvert des modèles sémantiques.",
+        "linkLabel": "Couche sémantique et ontologie"
+      },
+      "7": {
         "q": "Quels détecteurs sont inclus, et peut-on détecter des données propres à notre métier ?",
         "a": "Classifyre est livré avec des détecteurs prêts à l’emploi pour les données personnelles (dont les identifiants européens, américains et internationaux) et les secrets. Vous pouvez aussi définir des détecteurs personnalisés pour votre métier : regex rapides, contrôles en Python, modèles d’IA légers sur CPU pour l’extraction et la classification zero-shot, modèles de décision et LLM privés."
       },
-      "7": {
+      "8": {
         "q": "Comment les équipes connectent-elles Power BI, Excel, SQL et les outils ODBC ?",
         "a": "Classifyre fournit un endpoint compatible PostgreSQL, chiffré en TLS. Chaque personne crée sa propre connexion, qui expire et peut être révoquée, pour Power BI, Excel, Tableau, DBeaver ou tout outil ODBC/JDBC. Plus aucun mot de passe de base de données partagé. Chaque requête applique les filtres de lignes et les masques de colonnes de cette personne, et la lecture est journalisée avec le nom de l’outil."
       },
-      "8": {
-        "q": "Existe-t-il une édition Enterprise à part, ou tout est-il vraiment open source ?",
-        "a": "Tout est open source sous Apache-2.0 : SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données en SQL direct ou externes, export et import Bitol ODPS v1.1 et ODCS v3.2, journal d’audit et chart Helm. Aucune fonction de sécurité n’est réservée à une offre Enterprise, et nous ne proposons pas de SaaS multi-tenant. Vous l’exploitez vous-même, avec votre propre équipe ou l’intégrateur avec lequel vous travaillez déjà."
-      },
       "9": {
+        "q": "Existe-t-il une édition Enterprise à part, ou tout est-il vraiment open source ?",
+        "a": "Tout est open source sous licence Apache-2.0 : SSO, rôles, filtres de lignes, masquage dynamique, passerelle SQL/BI, produits de données, workflows, indicateurs et objets métier, fichiers ODPS, ODCS et Apache Ossie, journal d’audit et chart Helm. Nous ne réservons aucune fonction de sécurité à une édition Enterprise et ne proposons pas de SaaS multi-tenant. Vous l’exploitez vous-même, avec votre équipe ou l’intégrateur avec lequel vous travaillez déjà."
+      },
+      "10": {
         "q": "Où tourne Classifyre ? Des données quittent-elles notre environnement ?",
         "a": "Classifyre fonctionne entièrement sur votre propre infrastructure : en local avec Docker pour l’évaluer, ou en production sur Kubernetes et OpenShift, que ce soit sur site, dans un centre de données privé ou dans votre compte AWS, Azure ou Google Cloud. Si vous connectez un service d’IA externe, ce qui est facultatif, ce que vous lui envoyez quitte votre environnement. Les déploiements hors ligne et totalement isolés du réseau (air gap) sont également pris en charge."
       },
-      "10": {
+      "11": {
         "q": "Comment Classifyre se compare-t-il à Delta Sharing ou OpenSharing ?",
         "a": "Delta Sharing et OpenSharing délivrent des URL présignées ou des identifiants de stockage temporaires : des jobs Spark ou Python externes téléchargent ainsi des fichiers Parquet directement depuis le stockage objet, et c’est le destinataire qui paie le calcul. C’est efficace pour des transferts en masse de plusieurs téraoctets, mais le protocole ne connaît ni filtres de lignes ni masquage de colonnes (Databricks refuse de partager directement des tables masquées ou filtrées par ligne), et le serveur de référence OpenSharing auto-hébergé est encore jeune et limité à Delta. Classifyre se place sur le chemin de la requête : il lit sur place, sans les copier, Delta, Iceberg, Parquet, les tables Delta de Databricks, PostgreSQL, MySQL, SQL Server et les CRM. Il impose à chaque requête et à chaque produit de données le masquage automatique des données personnelles et des filtres de lignes qui, en cas de doute, ne laissent rien passer. Il sert Power BI, Excel, Tableau, ODBC et les agents IA en MCP via TLS, et enregistre chaque lecture de table en SQL. Le tout 100 % Apache-2.0 et auto-hébergé. Les deux se combinent aussi : à partir de la v0.9.23, Classifyre lit les partages Delta comme une source. Le destinataire d’un partage peut donc y chercher des données personnelles, le masquer et l’interroger selon ses propres règles."
       },
-      "11": {
+      "12": {
         "q": "Comment la gouvernance tient-elle avec des centaines de produits de données et de demandes d’IA ?",
         "a": "Classifyre remplace les files de tickets traitées à la main par une gouvernance par exception. Des agents automatisés personnels, strictement limités aux droits actuels de leur propriétaire, peuvent approuver d’eux-mêmes les demandes courantes d’accès masqué, ainsi que les demandes d’accord sans risque adressées aux propriétaires pour des produits de données masqués. Les masques et les filtres de lignes sont imposés par le moteur DuckDB, et les demandes en clair ou « Restreint » remontent à un propriétaire humain. Quand quelqu’un propose un produit de données, les agents vérifient d’abord les produits certifiés existants, pour que les équipes réutilisent les ports en service au lieu de multiplier les copies. Quand une source tombe en panne ou qu’une règle de qualité ODCS échoue, les agents effectuent un tri non destructif, remontent jusqu’aux produits de données touchés en aval et déposent une synthèse à relire sur votre tableau de bord. Ils démarrent en simulation, en lecture seule, chaque action est journalisée dans le canal Agent, et ils n’écrivent jamais dans les bases sources.",
         "linkLabel": "Voir la gouvernance par exception"

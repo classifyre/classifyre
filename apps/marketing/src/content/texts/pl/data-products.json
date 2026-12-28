@@ -1,38 +1,135 @@
 {
   "meta": {
-    "title": "Platforma produktów danych open source (Linux Foundation / Bitol ODPS v1.1 i ODCS v3.2)",
-    "description": "Zamień zapytania SQL na żywo do wielu źródeł i gotowe tabele Gold z dbt, Databricks lub Snowflake w wersjonowane produkty danych zatwierdzone przez właścicieli, dla Power BI, Excela, SQL i agentów AI z osobistym tokenem MCP. W 100% Apache-2.0, z regułami egzekwowanymi na bieżąco.",
+    "title": "Platforma open source dla produktów danych: SQL, Python, Spark, dbt",
+    "description": "Zbuduj produkt danych jako zapytanie na żywo, workflow w Pythonie, na własnym Sparku albo z tabel dbt i Databricks, które już masz. Ci sami właściciele, maski i wersje dla każdego. Apache-2.0.",
     "keywords": {
       "0": "platforma produktów danych open source",
-      "1": "platforma produktów danych",
-      "2": "produkty danych self-hosted",
-      "3": "produkty danych pod kontrolą reguł",
-      "4": "Linux Foundation Bitol ODPS v1.1",
-      "5": "egzekwowanie ODCS v3.2",
-      "6": "modele dbt jako produkty danych",
-      "7": "data governance produktów danych Databricks Snowflake",
-      "8": "serwer MCP z osobistym tokenem dla produktów danych",
-      "9": "produkty danych gotowe na AI"
+      "1": "jak stworzyć produkt danych",
+      "2": "cykl życia produktu danych",
+      "3": "produkty danych self-hosted",
+      "4": "produkty danych data governance",
+      "5": "modele dbt jako produkty danych",
+      "6": "produkty danych z Apache Spark",
+      "7": "produkty danych w Pythonie",
+      "8": "serwer MCP dla produktów danych",
+      "9": "produkt danych ODPS ODCS"
     },
     "breadcrumb": "Produkty danych"
   },
   "hero": {
-    "eyebrow": "PRODUKTY DANYCH W OTWARTYM STANDARDZIE · LINUX FOUNDATION / BITOL ODPS v1.1 + ODCS v3.2",
     "h1": "Produkty danych, które same pilnują reguł.",
-    "lede": "Classifyre to platforma open source, w 100% na licencji Apache-2.0. Zapytania SQL na żywo do wielu źródeł oraz gotowe tabele Gold z dbt, Databricks, Snowflake lub Spark zamienia w wersjonowane produkty danych zatwierdzone przez właścicieli. Bez przepisywania pipeline’ów, bez zepsutych dashboardów w Power BI i bez kopiowania danych, a agenci AI łączą się przez MCP z osobistym tokenem.",
-    "ctaPrimary": "Wdróż przez Dockera lub Helm",
-    "ctaSecondary": "Czytaj dokumentację",
-    "ctaDemo": "Zobacz demo na żywo poniżej",
+    "lede": "Classifyre to oprogramowanie open source (Apache-2.0), które uruchamiasz samodzielnie. Produkt danych może być zapytaniem na żywo do twoich baz, workflow w Pythonie, workflow na twoim Sparku albo tabelą, którą dbt, Databricks lub Snowflake już buduje. Cokolwiek go napełnia, obowiązują te same zatwierdzenia, maski, reguły wierszy, wersje i dziennik odczytów: w Power BI, w SQL i dla agentów AI.",
     "ctaShowcase": "Otwórz obszar roboczy na żywo",
     "pillars": {
-      "0": "Reguły działają w chwili zapytania",
-      "1": "Bez przepisywania: dbt · Databricks · Snowflake",
-      "2": "MCP z osobistym tokenem (bez stałych kluczy)",
-      "3": "100% Apache-2.0 · LF / Bitol ODPS v1.1"
+      "0": "Reguły działają przy każdym odczycie",
+      "1": "Cztery sposoby budowania, jeden sposób kontroli",
+      "2": "Agenci AI czytają z prawami osoby, która pyta",
+      "3": "Otwarte formaty: ODPS, ODCS i Apache Ossie"
+    }
+  },
+  "ways": {
+    "title": "Cztery sposoby budowania. Jeden sposób kontroli.",
+    "lede": "SQL, jeśli się da. Python, gdy SQL nie wystarcza. Spark, gdy jedna maszyna nie wystarcza. I tabela, którą już masz, jeśli ktoś ją buduje.",
+    "label": "Wybierz sposób budowy",
+    "sceneLabel": "Cztery sposoby na napełnienie tej samej stalowej puszki. Zapytanie na żywo napełnia ją kablami z trzech systemów i znów opróżnia. Workflow to maszyna, która wykonuje Pythona i wypycha puszkę. Na Sparku ta sama maszyna pracuje na trzech świecach zapłonowych. Puszka zbudowana gdzie indziej wyjeżdża z kontenera i tu dostaje etykietę.",
+    "fresh": "Aktualność",
+    "take": "Najlepsze do",
+    "example": "W wersji pokazowej",
+    "docs": "Jak to działa",
+    "items": {
+      "0": {
+        "name": "Zapytanie na żywo",
+        "sign": "Nowe przy każdym odczycie",
+        "say": "SQL na twoich bazach danych, lakehouse’ach i systemach CRM. Działa za każdym razem, gdy ktoś czyta, i niczego nie kopiuje. Narysuj złączenia na kanwie, napisz SQL albo zapytaj wbudowaną AI: rysunek i SQL podążają za sobą.",
+        "fresh": "Tak aktualne jak źródła.",
+        "take": "Złączenia i sumy na danych, które Classifyre już skanuje.",
+        "example": "Zamówienia na miesiąc w euro, po kursie z danego dnia. Inny produkt łączy osiem systemów w jednym zapytaniu."
+      },
+      "1": {
+        "name": "Workflow",
+        "sign": "Nowe po każdym uruchomieniu",
+        "say": "Python buduje tabelę, według harmonogramu albo gdy go uruchomisz. Czyta twoje tabele z założonymi maskami, a wynik jest sprawdzany pod kątem danych osobowych, zanim ktokolwiek go otworzy.",
+        "fresh": "Tak aktualne jak ostatnie uruchomienie.",
+        "take": "Prognozy, symulacje i plany: to, czego SQL nie potrafi.",
+        "example": "Czy wystarczy pieniędzy? Workflow symuluje 10 000 wersji najbliższych 13 tygodni. W 5,78% z nich potrzebna jest linia kredytowa."
+      },
+      "2": {
+        "name": "Workflow na Sparku",
+        "sign": "Nowe po każdym uruchomieniu",
+        "say": "Ten sam workflow, a ciężką pracę wykonuje Spark, którego już masz. Duża tabela wchodzi, mała wychodzi, a ty wybierasz, gdzie jest przechowywana.",
+        "fresh": "Tak aktualne jak ostatnie uruchomienie.",
+        "take": "Złączenia i sumy na tabelach za dużych dla jednej maszyny.",
+        "example": "Gdzie kończą się wizyty? Z 95 000 kliknięć sklepu internetowego powstaje mała tabela: 30 000 wizyt, 6754 z koszykiem, 2508 z zakupem."
+      },
+      "3": {
+        "name": "Spoza Classifyre",
+        "sign": "Nowe po twoim pipeline",
+        "say": "Tabelę buduje już dbt, Databricks, Snowflake, Airflow albo nocny plik? Zostaw to tak. Wybierasz kolumny, które inni dostaną, a Classifyre chroni każdy odczyt. Śledzi kolumny aż do źródła i zauważa, gdy któraś zniknie.",
+        "fresh": "Tak aktualne jak twój pipeline.",
+        "take": "Przekształcenia, które już masz w dbt, Databricks lub Snowflake.",
+        "example": "Wydatki na dostawcę i miesiąc: dbt dalej buduje tabelę, a odbiorcy dostają ją z właścicielem, wersją i maskami."
+      }
+    },
+    "film": "Zobacz wszystkie cztery w filmie (5 minut)",
+    "picture": {
+      "sources": "Twoje źródła",
+      "liveCore": "Zapytanie na żywo",
+      "liveCoreSub": "Łączy twoje tabele przy każdym odczycie",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Chroni każdy odczyt tabeli",
+      "guardMasks": "Maski zostają",
+      "guardRows": "Reguły wierszy",
+      "guardLog": "Każdy odczyt w logu",
+      "readers": "Kto czyta",
+      "readerWorkbench": "Edytor SQL",
+      "readerAgents": "Agenci AI (MCP)",
+      "pipeline": "Twój pipeline",
+      "pipelineTable": "Tabela, którą buduje",
+      "liveDescription": "SQL łączy twoje przeskanowane źródła przy każdym odczycie. Maski, reguły wierszy i dziennik odczytów działają, zanim cokolwiek dotrze do edytora SQL, DBeavera, psql, Power BI, Excela, Tableau lub agentów AI.",
+      "externalDescription": "Twój pipeline, na przykład dbt, Databricks, Snowflake, Spark lub Airflow, buduje tabelę według własnego harmonogramu. Classifyre chroni każdy odczyt tej tabeli maskami, regułami wierszy i dziennikiem odczytów, dla tych samych odbiorców."
+    },
+    "flow": {
+      "title": "Twój workflow",
+      "read": "Zawsze czyta z maskami",
+      "run": "Wykonuje twój Python",
+      "runSpark": "Działa na twoim Sparku",
+      "check": "Sprawdzone dane osobowe",
+      "table": "Tabela, którą buduje",
+      "description": "Workflow czyta twoje źródła z założonymi maskami, wykonuje twój Python i buduje tabelę. Tabela jest sprawdzana pod kątem danych osobowych, zanim ktokolwiek ją otworzy. Classifyre chroni każdy jej odczyt, dla tych samych odbiorców.",
+      "sparkDescription": "Workflow czyta twoje źródła z założonymi maskami, działa na twoim Sparku i buduje tabelę. Tabela jest sprawdzana pod kątem danych osobowych, zanim ktokolwiek ją otworzy. Classifyre chroni każdy jej odczyt, dla tych samych odbiorców."
+    }
+  },
+  "lifecycle": {
+    "title": "Od pierwszego życzenia do ostatniego dnia.",
+    "lede": "Publikacja to dopiero połowa drogi. Ktoś musi zatwierdzić produkt danych, ktoś go czyta, on się zmienia i pewnego dnia się kończy.",
+    "steps": {
+      "0": {
+        "title": "Zaproponuj",
+        "body": "Każdy może naszkicować tabelę, której potrzebuje: skąd pochodzi i jakie ma kolumny. Zespół danych podejmuje propozycję."
+      },
+      "1": {
+        "title": "Budowanie i zatwierdzanie",
+        "body": "Zespół buduje go na jeden z czterech sposobów. Właściciel każdej tabeli widzi, które kolumny są używane, i zatwierdza to na określony czas."
+      },
+      "2": {
+        "title": "Sprawdzanie i certyfikat",
+        "body": "Jakość, aktualność i pochodzenie są sprawdzane przed wydaniem certyfikatu. Jeśli później jakaś reguła się nie powiedzie, certyfikat sam się zawiesza."
+      },
+      "3": {
+        "title": "Odczyt wszędzie",
+        "body": "Jeden adres dla Power BI, Excela, SQL i agentów AI. Każda osoba dostaje wiersze i maski, które jej dotyczą, a każdy odczyt trafia do dziennika."
+      },
+      "4": {
+        "title": "Zmiana",
+        "body": "Wersja 2.0 stoi obok 1.0, aż wszyscy przejdą na nową. Zanim cokolwiek ruszysz, widzisz, kto jeszcze czyta starą."
+      },
+      "5": {
+        "title": "Wycofanie",
+        "body": "Stara wersja dostaje ostatni dzień i następcę. Osoby, które ją czytają, dowiadują się od razu i jeszcze raz tydzień wcześniej. Potem zamyka się sama."
+      }
     }
   },
   "problem": {
-    "marker": "Dlaczego większość katalogów zawodzi",
     "title": "Pasywne metadane nie kontrolują ani jednego zapytania.",
     "lede": "Większość dostawców katalogów i narzędzi do data governance sprzedaje pasywne metadane: pliki YAML, etykiety z glosariusza i strony wiki, których w chwili zapytania nikt nie egzekwuje. Standardy takie jak ODCS v3.2 i ODPS v1.1 dają korzyść dopiero wtedy, gdy platforma wykonuje je na żywo.",
     "cards": {
@@ -50,56 +147,9 @@
       }
     }
   },
-  "twoWays": {
-    "marker": "Zbudowane tutaj albo gdzie indziej",
-    "title": "Dwa sposoby budowy. Jeden katalog, te same reguły.",
-    "lede": "Łącz zapytania SQL na żywo do wielu źródeł i tabele zmaterializowane w zewnętrznych pipeline’ach. Obok siebie obowiązuje je dokładnie ten sam minimalny poziom maskowania, ta sama zgoda właściciela, te same warunki certyfikacji i ten sam adres products.<slug>.<port>.",
-    "liveSql": {
-      "badge": "ZBUDOWANE W CLASSIFYRE · ZAPYTANIE NA ŻYWO",
-      "title": "SQL do wielu źródeł i wizualna kanwa, bez przenoszenia danych",
-      "summary": "Łącz na żywo w DuckDB do 8 baz danych, lakehouse’ów i systemów CRM, bez kopiowania danych. Dobre do analiz między domenami, szybkich prototypów i przygotowanych widoków biznesowych.",
-      "bullets": {
-        "0": "Wizualna kanwa z modelem ER i kontraktem tabeli wynikowej, zsynchronizowana w obie strony z edytorem SQL.",
-        "1": "Czat AI na kanwie, tylko do odczytu, z różnicami wiersz po wierszu i cofaniem, które działa także po przeładowaniu strony.",
-        "2": "Podgląd 20 wierszy na żywo przed publikacją, z twoimi uprawnieniami i maskami.",
-        "3": "Buduj jeden produkt danych na drugim, także na tabelach zewnętrznych."
-      }
-    },
-    "external": {
-      "badge": "ZBUDOWANE GDZIE INDZIEJ · DBT / DATABRICKS / SNOWFLAKE / SPARK / AIRFLOW",
-      "title": "Data governance dla gotowych tabel Gold, bez przepisywania pipeline’ów",
-      "summary": "Podepnij tabele Gold zmaterializowane już w dbt, Databricks, Snowflake, Spark lub Airflow, z jawnym wyborem kolumn (bez SELECT *), i udostępnij je w tym samym katalogu.",
-      "bullets": {
-        "0": "Bez przepisywania pipeline’ów: ciężki ETL zostaje w dbt, Databricks lub Snowflake.",
-        "1": "Automatyczny lineage na poziomie kolumn, na 5 kroków wstecz do tabel źródłowych, dziedziczy maski danych osobowych i blokady pól Zastrzeżone.",
-        "2": "Cogodzinna kontrola schematu wykrywa usunięte kolumny i zmienione typy i oznacza porty jako niedostępne, zanim dashboardy w Power BI po cichu przestaną działać.",
-        "3": "Bezpośredni link do modelu dbt, notebooka lub repozytorium Git w metadanych Linux Foundation / Bitol ODPS."
-      }
-    },
-    "picture": {
-      "sources": "Twoje przeskanowane źródła",
-      "liveCore": "Zapytanie na żywo",
-      "liveCoreSub": "Łączy źródła przy każdym odczycie, bez kopii",
-      "guardCore": "Classifyre",
-      "guardCoreSub": "Chroni każdy odczyt twojej tabeli",
-      "guardMasks": "Maski zostają",
-      "guardRows": "Reguły wierszy dla każdej grupy",
-      "guardLog": "Każdy odczyt w logu",
-      "readers": "Narzędzia twoich zespołów",
-      "readerWorkbench": "Edytor SQL",
-      "readerAgents": "Agenci AI (MCP)",
-      "pipeline": "Twój pipeline",
-      "pipelineTable": "Twoja tabela Gold",
-      "liveDescription": "Twoje przeskanowane bazy danych, lakehouse’y i systemy CRM są przy każdym odczycie łączone zapytaniem na żywo, bez kopiowania danych. Maski, reguły wierszy i log odczytów działają, zanim cokolwiek trafi do edytora SQL, DBeaver, psql, Power BI, Excela, Tableau lub agentów AI.",
-      "externalDescription": "Twój pipeline, na przykład dbt, Databricks, Spark lub Airflow, nadal buduje swoją tabelę Gold. Classifyre chroni każdy odczyt tej tabeli tymi samymi maskami, regułami wierszy i logiem odczytów, dla tych samych narzędzi."
-    },
-    "demoCaption": "Przełączaj między Zapytaniem na żywo (wizualna kanwa z joinami) a „Zbudowany gdzie indziej” (tabela Gold z dbt / Databricks). W obu wariantach obowiązuje ścisły minimalny poziom maskowania, blokada pól Zastrzeżone i zgoda właściciela, a publikacja trafia pod products.<slug>.<port>."
-  },
   "guarantees": {
-    "marker": "5 gwarancji na produkcji",
-    "title": "Data governance, które działa przy każdym odczycie.",
-    "lede": "Każda z poniższych gwarancji działa wewnątrz silnika zapytań, grafu lineage i bramy MCP w Classifyre. Nie na slajdach i nie na ręcznych listach kontrolnych.",
-    "jumpLabel": "Na tej stronie",
+    "title": "Pięć pytań, na które tabela nie odpowie.",
+    "lede": "Niezależnie od tego, jak powstał, produkt danych ma odpowiedź na każde z nich, a Classifyre stosuje ją przy każdym odczycie.",
     "items": {
       "0": {
         "short": "Prywatność nie do obejścia",
@@ -156,7 +206,7 @@
         "title": "Gotowe na AI bez wycieków stałych kluczy: MCP z osobistym tokenem i kontekst ODPS",
         "summary": "Audyty bezpieczeństwa z 2026 roku wykazały, że 53% serwerów MCP opiera się na stałych kluczach API lub wspólnych danych logowania do usług. Classifyre usuwa to ryzyko: każdy produkt danych przekazuje do Claude, ChatGPT, Copilota i Cursora instrukcje biznesowe, zastrzeżenia i stan na żywo w standardzie Linux Foundation / Bitol ODPS v1.1, zawsze z osobistym tokenem zalogowanej osoby.",
         "bullets": {
-          "0": "13 narzędzi MCP dla produktów danych (8 do odczytu, 5 do zapisu). Asystenci sami znajdują certyfikowane produkty, czytają pełny kontekst i zastrzeżenia, podglądają zapytania oraz sprawdzają stan i ostrzeżenia o wycofaniu.",
+          "0": "Dzięki 15 narzędziom MCP dla produktów danych (9 do odczytu, 6 do zapisu) asystenci znajdują certyfikowane produkty, czytają kontekst i zastrzeżenia, podglądają zapytania i sami sprawdzają kondycję oraz datę końcową.",
           "1": "Żadnych stałych kluczy API ani wspólnych kont serwisowych: każdy asystent loguje się osobistym tokenem pracownika i przejmuje dokładnie jego uprawnienia z grup, filtry wierszy i maski kolumn.",
           "2": "To samo okno „Podłącz narzędzie” wydaje osobiste dane logowania z TLS dla Power BI, Excela, Tableau, DBeaver i psql, a obok nich dostęp przez MCP. Wszystko trafia do jednego logu audytowego."
         },
@@ -165,51 +215,35 @@
       }
     }
   },
-  "lifecycle": {
-    "marker": "Najpierw projekt",
-    "title": "Od pomysłu do certyfikowanego produktu danych. W czterech krokach.",
-    "lede": "Zamiast wniosków rozsypanych po arkuszach i doraźnych kolejek zgłoszeń: jeden proces, który zaczyna się od projektu i jest wspólny dla analityków biznesowych, inżynierów i właścicieli danych.",
-    "steps": {
-      "0": {
-        "title": "Zaproponuj",
-        "body": "Każdy może naszkicować na kanwie produkt danych, którego potrzebuje (wejścia i oczekiwane kolumny), nie widząc zastrzeżonych wierszy."
-      },
-      "1": {
-        "title": "Zbuduj i uzgodnij",
-        "body": "Zespół danych przejmuje propozycję, podłącza zapytanie na żywo albo tabelę z dbt lub Databricks i uzyskuje czasową zgodę właściciela. Bezpieczne użycie z maskowaniem może zostać zatwierdzone automatycznie."
-      },
-      "2": {
-        "title": "Certyfikuj i opublikuj",
-        "body": "Po zaliczeniu automatycznych kontroli jakości, aktualności i lineage produkt jest dostępny pod adresem products.<slug>.<port>, z kontraktem ODPS v1.1 + ODCS v3.2."
-      },
-      "3": {
-        "title": "Korzystaj wszędzie",
-        "body": "Analitycy łączą się z Power BI, Excela, Tableau lub psql, a asystenci AI znajdują produkt i odpytują go przez jeden serwer MCP, z tymi samymi regułami."
-      }
-    },
-    "imageAlt": "Katalog produktów danych Classifyre: certyfikowane produkty z zapytaniem na żywo, tabele z dbt zbudowane gdzie indziej, zaproponowane wersje robocze i ostrzeżenia o wycofywaniu",
-    "caption": "Katalog produktów danych łączy w jednym widoku zaproponowane wersje robocze, certyfikowane produkty z zapytaniem na żywo, tabele z dbt zbudowane gdzie indziej i informacje o wycofaniu."
+  "semantic": {
+    "title": "Ta sama liczba w każdym raporcie.",
+    "lede": "Produkt danych może zawierać wskaźniki. Sposób liczenia wskaźnika zwrotów jest zapisany raz, obok danych. Raporty, ludzie i agenci AI dostają tę samą odpowiedź albo uczciwy powód, dlaczego jej nie ma.",
+    "question": "Wskaźnik zwrotów, z tych samych trzech tabel",
+    "wrong": "14,9%",
+    "wrongSay": "Zamówienie z trzema artykułami liczy swój zwrot trzy razy.",
+    "right": "5,8%",
+    "rightSay": "Wskaźnik liczy każdy zwrot raz.",
+    "cta": "Warstwa semantyczna i ontologia",
+    "docs": "Wskaźniki w dokumentacji"
   },
   "standards": {
-    "marker": "Otwarte standardy, bez uzależnienia od dostawcy",
-    "title": "Natywne Linux Foundation / Bitol ODPS v1.1.0 i ODCS v3.2.0. W 100% Apache-2.0.",
-    "lede": "Bez zamkniętego formatu metadanych i bez funkcji ukrytych za płatną edycją. Classifyre implementuje standardy Linux Foundation AI & Data (Bitol): Open Data Product Standard (ODPS v1.1.0, nie mylić ze starszą specyfikacją ODPS od Sitra) i Open Data Contract Standard (ODCS v3.2.0). Możesz eksportować pełne manifesty produktów z powiązanymi kontraktami portów jako paczki ZIP, walidować je w CI albo próbnie importować między obszarami roboczymi przez interfejs, REST API lub MCP.",
-    "badge": "Sprawdzone z oficjalnymi schematami JSON Linux Foundation / Bitol",
+    "title": "Trzy otwarte formaty. Nic, co cię zamyka.",
+    "lede": "To, co zbudujesz, możesz zabrać ze sobą. Produkt, jego kontrakty i wskaźniki to proste pliki w otwartych formatach, sprawdzane oficjalnymi schematami.",
     "proof": {
       "0": {
-        "stat": "Lipiec 2026",
-        "label": "Linux Foundation AI & Data",
-        "detail": "Bitol uzyskał status dojrzałego projektu Linux Foundation, który opiekuje się ODPS v1.1 i ODCS v3.2."
+        "stat": "ODPS 1.1",
+        "label": "Produkt.",
+        "detail": "Kto jest właścicielem, co wchodzi, co wychodzi i jak z niego korzystać. Standard Linux Foundation, prowadzony przez projekt Bitol."
       },
       "1": {
-        "stat": "Pierścień Adopt",
-        "label": "Thoughtworks Tech Radar (listopad 2026)",
-        "detail": "ODCS trafił do pierścienia Adopt (Vol. 35) jako standard branżowy kontraktów danych."
+        "stat": "ODCS 3.2",
+        "label": "Jego kontrakty.",
+        "detail": "Kolumny, jakość i aktualność każdej tabeli. Od listopada 2026 w pierścieniu Adopt na Thoughtworks Technology Radar."
       },
       "2": {
-        "stat": "Ponad 1800 organizacji",
-        "label": "82 kraje · rejestr Bitol",
-        "detail": "Potwierdzone użycie w firmach z wielu branż w Europie, Ameryce Północnej i regionie APAC."
+        "stat": "Ossie 0.3",
+        "label": "Jego wskaźniki.",
+        "detail": "Co znaczą liczby i jak się je liczy. Apache Ossie jest w inkubatorze, a format to nadal wersja robocza."
       }
     },
     "odpsTitle": "product.odps.yaml",
@@ -217,172 +251,207 @@
     "odcsTitle": "contracts/customer_orders.odcs.yaml",
     "odcsSummary": "Powiązany kontrakt portu wyjściowego w standardzie Linux Foundation / Bitol ODCS v3.2.0",
     "highlights": {
-      "0": "100% open source na licencji Apache-2.0, a w tym SSO, maskowanie, produkty danych, Bitol ODPS/ODCS, 13 narzędzi MCP i chart Helm dla Kubernetes/OpenShift.",
-      "1": "Eksport pojedynczych plików YAML lub całych paczek ZIP (product.odps.yaml + contracts/<port>.odcs.yaml) z interfejsu, przez REST API lub MCP.",
-      "2": "Import próbny (POST /data-products/import-odps) sprawdza pliki z oficjalnymi schematami JSON Linux Foundation / Bitol, a niezatwierdzone porty bezpiecznie zapisuje jako wersje robocze."
+      "0": "Pobierz jeden plik albo wszystkie w ZIP: w aplikacji, przez REST albo przez agenta AI.",
+      "1": "Najpierw zaimportuj plik na próbę. Widzisz, co by się zmieniło, zanim cokolwiek się zmieni.",
+      "2": "Import nigdy nie daje nikomu dostępu i nigdy nie zdejmuje maski."
     },
-    "deployTitle": "Sprawdź lokalnie w 2 minuty. Skaluj na Kubernetes lub OpenShift.",
-    "deployCta": "Instrukcja wdrożenia",
     "docsStandardsCta": "Czytaj dokumentację ODPS i ODCS"
   },
   "comparison": {
-    "marker": "Reguły w chwili zapytania czy tylko metadane",
-    "title": "Classifyre a platformy produktów danych i katalogi.",
-    "lede": "Pasywne katalogi metadanych i czyste orkiestratory produktów danych opisują kontrakty w YAML, ale nie stoją na drodze zapytania, a rozwiązania chmurowe kończą się na granicy jednego dostawcy. Classifyre egzekwuje Bitol ODPS v1.1 i ODCS v3.2 na żywo przy każdym odczycie przez SQL, BI i MCP.",
+    "title": "Kto co robi.",
+    "lede": "Platformy chmurowe robią większość tego we własnych murach. Katalogi opisują twoje dane, ale zapytania idą obok nich. Classifyre buduje, chroni i udostępnia, nad systemami, które już masz.",
     "columns": {
-      "0": "Platforma / kategoria",
-      "1": "Open source",
-      "2": "Bitol ODPS / ODCS",
-      "3": "Maskowanie w chwili zapytania",
-      "4": "Tabele zewnętrzne",
-      "5": "Samokontrola i v2",
-      "6": "MCP z osobistym tokenem"
-    },
-    "legend": {
-      "full": "Pełna funkcja natywna",
-      "partial": "Częściowo / tylko w chmurze / płatne",
-      "missing": "Brak"
+      "0": "Platforma",
+      "1": "Otwarty kod",
+      "2": "Buduje tabelę",
+      "3": "Maski przy każdym odczycie",
+      "4": "Od zatwierdzenia do ostatniego dnia",
+      "5": "Wskaźniki",
+      "6": "Otwarte formaty"
     },
     "rows": {
       "0": {
         "vendor": "Classifyre",
-        "subtitle": "Produkty danych self-hosted, egzekwowane na żywo",
         "cells": {
           "0": {
-            "label": "100% Apache-2.0"
+            "label": "Apache-2.0, w całości"
           },
           "1": {
-            "label": "ODPS 1.1 + ODCS 3.2"
+            "label": "SQL, Python, twój Spark, dbt"
           },
           "2": {
-            "label": "Zapytanie na żywo + zewnętrzne"
+            "label": "Na ponad 40 rodzajach źródeł"
           },
           "3": {
-            "label": "5 kroków + kontrola co godzinę"
+            "label": "Zatwierdzenie, wersje, data końcowa"
           },
           "4": {
-            "label": "Samo się zawiesza + v2"
+            "label": "Wskaźniki i obiekty biznesowe"
           },
           "5": {
-            "label": "13 narzędzi (token osoby)"
+            "label": "ODPS, ODCS, Ossie"
           }
         }
       },
       "1": {
-        "vendor": "Entropy Data · Witboost",
-        "subtitle": "Orkiestratory produktów danych, tylko metadane",
+        "vendor": "Snowflake",
         "cells": {
           "0": {
-            "label": "Tylko CLI / zamknięte"
+            "label": "Zamknięty"
           },
           "1": {
-            "label": "ODPS / ODCS / DPDS"
+            "label": "Wewnątrz Snowflake"
           },
           "2": {
-            "label": "Bez silnika zapytań i masek"
+            "label": "Wewnątrz Snowflake"
           },
           "3": {
-            "label": "Metadane / szablony"
+            "label": "Oferty z wnioskiem o dostęp"
           },
           "4": {
-            "label": "Oceny / polityki CI"
+            "label": "Widoki semantyczne"
           },
           "5": {
-            "label": "Zdalne / Market Plane"
+            "label": "Czyta Ossie 0.1.1"
           }
         }
       },
       "2": {
-        "vendor": "DataHub · OpenMetadata",
-        "subtitle": "Katalogi metadanych open source",
+        "vendor": "Databricks",
         "cells": {
           "0": {
-            "label": "Rdzeń OSS + SaaS"
+            "label": "Części Unity Catalog"
           },
           "1": {
-            "label": "Jednokierunkowe / część ODCS"
+            "label": "Wewnątrz Databricks"
           },
           "2": {
-            "label": "Pasywny katalog"
+            "label": "Przez Databricks"
           },
           "3": {
-            "label": "Tylko metadane"
+            "label": "Domeny, certyfikowane tabele"
           },
           "4": {
-            "label": "Tylko asercje"
+            "label": "Widoki wskaźników"
           },
           "5": {
-            "label": "MCP katalogu"
+            "label": "Ossie z konwerterem"
           }
         }
       },
       "3": {
-        "vendor": "Collibra · Atlan · Alation",
-        "subtitle": "Katalogi SaaS dla dużych firm",
+        "vendor": "Microsoft Fabric",
         "cells": {
           "0": {
-            "label": "Zamknięty SaaS"
+            "label": "Zamknięty"
           },
           "1": {
-            "label": "Część ODCS"
+            "label": "Wewnątrz Fabric"
           },
           "2": {
-            "label": "Pushdown / osobna licencja"
+            "label": "Wewnątrz OneLake"
           },
           "3": {
-            "label": "Tylko metadane"
+            "label": "Domeny, polecane elementy"
           },
           "4": {
-            "label": "Certyfikaty ręczne"
+            "label": "Modele semantyczne Power BI"
           },
           "5": {
-            "label": "MCP od 2026"
+            "label": "Ossie z konwerterem"
           }
         }
       },
       "4": {
-        "vendor": "Fabric OneLake · Unity Catalog",
-        "subtitle": "Zamknięte w jednej chmurze (Purview Gov. kończy się w listopadzie 2027)",
+        "vendor": "DataHub · OpenMetadata",
         "cells": {
           "0": {
-            "label": "Zamknięte / część OSS"
+            "label": "Otwarty rdzeń, płatna chmura"
           },
           "1": {
-            "label": "Własnościowe / DQX"
+            "label": "Opisują, nie budują"
           },
           "2": {
-            "label": "Tylko jeden dostawca"
+            "label": "Zapytania idą obok nich"
           },
           "3": {
-            "label": "Jedna chmura / federacja"
+            "label": "Właściciele, kontrakty, testy"
           },
           "4": {
-            "label": "Preview / tylko w chmurze"
+            "label": "Wymienione, nie liczone"
           },
           "5": {
-            "label": "Natywne dla platformy"
+            "label": "ODCS częściowo"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Collibra · Atlan · Alation",
+        "cells": {
+          "0": {
+            "label": "Zamknięty"
+          },
+          "1": {
+            "label": "Opisują, nie budują"
+          },
+          "2": {
+            "label": "Przekazują reguły do niektórych hurtowni"
+          },
+          "3": {
+            "label": "Zatwierdzenia, odznaki ręcznie"
+          },
+          "4": {
+            "label": "Wymienione, nie liczone"
+          },
+          "5": {
+            "label": "ODCS częściowo"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Entropy Data · Witboost",
+        "cells": {
+          "0": {
+            "label": "Otwarte narzędzie wiersza poleceń"
+          },
+          "1": {
+            "label": "Szablony dla twojej platformy"
+          },
+          "2": {
+            "label": "Zapytania idą obok nich"
+          },
+          "3": {
+            "label": "Kontrakty i zatwierdzenia"
+          },
+          "4": {
+            "label": "Opisane w kontrakcie"
+          },
+          "5": {
+            "label": "ODPS i ODCS"
           }
         }
       }
     },
-    "footnote": "Na podstawie publicznej dokumentacji dostawców z 2026 roku i niezależnych audytów ODCS/ODPS. Microsoft Purview Data Governance (Unified Catalog i Data Map) kończy działanie 12 listopada 2027.",
+    "footnote": "Na podstawie publicznej dokumentacji dostawców, grudzień 2026. Produkty się zmieniają: sprawdź to, co jest dla ciebie ważne. Nowych kont Microsoft Purview Data Governance nie można już zakładać, a usługa kończy działanie 12 listopada 2027.",
     "links": {
       "0": {
-        "label": "Alternatywa dla Microsoft Purview (listopad 2027)"
+        "label": "Kto i jak definiuje wskaźniki"
       },
       "1": {
+        "label": "Alternatywa dla Microsoft Purview (listopad 2027)"
+      },
+      "2": {
         "label": "DataHub, OpenMetadata i Classifyre: porównanie"
       }
     }
   },
   "boundaries": {
-    "marker": "Uczciwe granice",
     "title": "Co produkty danych w Classifyre robią, a czego nie.",
     "lede": "Jasne granice architektury oszczędzają tygodnie zgadywania w PoC. Oto dokładne miejsce Classifyre w twoim środowisku.",
     "items": {
       "0": {
-        "title": "Interaktywne BI, raporty i AI, a nie wielki wsadowy ETL",
-        "body": "Produkty danych z zapytaniem na żywo działają w bezstanowych workerach DuckDB i obsługują interaktywne zapytania z BI, SQL i AI. Ciężki, wieloterabajtowy ETL zostaw w dbt, Databricks lub Spark, a zmaterializowaną tabelę Gold podepnij jako zewnętrzny produkt danych."
+        "title": "Zapytanie na żywo to nie zadanie wsadowe",
+        "body": "Jest dla raportów, SQL i agentów AI. Przeliczanie terabajtów co noc to praca dla workflow na twoim Sparku, dla dbt lub Databricks. Classifyre chroni potem tabelę, która z tego powstaje."
       },
       "1": {
         "title": "Blokada zatrzymuje odczyty przez Classifyre",
@@ -399,50 +468,53 @@
     }
   },
   "faq": {
-    "marker": "Pytania przed wdrożeniem",
     "title": "Konkretne odpowiedzi dla szefów danych, architektów i inspektorów ochrony danych.",
     "items": {
       "0": {
-        "q": "Czym różni się w Classifyre kontrolowana tabela od produktu danych?",
-        "a": "Kontrolowana tabela to jedna surowa tabela źródłowa z właścicielem, klasyfikacjami, filtrami wierszy, maskami kolumn i kontraktem ODCS v3.2. Produkt danych pakuje jedną lub kilka takich tabel, połączonych na żywo w SQL albo zbudowanych na zewnątrz w dbt/Databricks/Spark, w wersjonowany port wyjściowy z nazwą biznesową pod adresem products.<slug>.<port>. Do tego dochodzą czasowa zgoda właściciela źródła, dziedziczenie masek jako nieobniżalnego minimum, certyfikacja, która sama się pilnuje, podgląd skutków zmian i manifest ODPS v1.1 z kontekstem dla AI."
+        "q": "Który z czterech sposobów wybrać?",
+        "a": "Wybierz zapytanie na żywo, jeśli SQL potrafi odpowiedzieć na pytanie: jest zawsze tak aktualne jak źródło i niczego nie kopiuje. Wybierz „Zbudowany gdzie indziej”, jeśli dbt, Databricks, Snowflake albo inny pipeline już buduje tabelę. Wybierz workflow, gdy SQL nie wystarcza, na prognozę, symulację albo plan. A workflow na Sparku, gdy tabele są za duże dla jednej maszyny. Wybierasz raz dla każdego produktu danych, a jeden produkt danych może opierać się na innym."
       },
       "1": {
+        "q": "Czym różni się produkt danych od warstwy semantycznej?",
+        "a": "Produkt danych to tabela, z której inni mogą korzystać, z właścicielem, kontraktem i regułami dostępu. Warstwa semantyczna mówi, co znaczą liczby w tej tabeli: jak liczy się przychód i kto liczy się jako klient. W Classifyre wskaźniki są bezpośrednio na produkcie danych, więc definicja i reguły jej odczytu są w jednym miejscu."
+      },
+      "2": {
+        "q": "Czym różni się w Classifyre kontrolowana tabela od produktu danych?",
+        "a": "Kontrolowana tabela dodaje właściciela, klasyfikacje, filtry wierszy, maski kolumn i kontrakt ODCS v3.2 do jednej tabeli źródłowej. Produkt danych łączy jedną lub więcej takich tabel, napełnianych zapytaniem na żywo, workflow w Pythonie, twoim Sparkiem albo pipeline’em, który już masz, w wersjonowany port wyjściowy o zrozumiałej nazwie pod adresem products.<slug>.<port>. Do tego dochodzą: zatwierdzenie właścicieli źródeł na określony czas, odziedziczone maski jako twarde minimum, certyfikat, który sam się zawiesza, widok tego, kogo dotknie zmiana, oraz manifest ODPS v1.1 z kontekstem dla AI."
+      },
+      "3": {
         "q": "Czy musimy zrezygnować z dbt, Databricks, Spark lub Airflow?",
         "a": "Nie. Ciężkie transformacje nadal budujesz w dbt, Databricks, Spark lub Airflow. Każdą przeskanowaną tabelę Gold możesz podpiąć jako zewnętrzny produkt danych („Zbudowany gdzie indziej”) z jawnym wyborem kolumn. Classifyre śledzi lineage na poziomie kolumn do 5 kroków wstecz do źródeł upstream, sam dziedziczy maskowanie i blokady pól Zastrzeżone, co godzinę sprawdza zmiany schematu i udostępnia tabelę w tym samym katalogu co produkty z zapytaniem na żywo."
       },
-      "2": {
+      "4": {
         "q": "Jak Classifyre egzekwuje Bitol ODPS v1.1 i ODCS v3.2 na bieżąco?",
         "a": "YAML nie jest tu pasywną dokumentacją. Classifyre generuje każdy manifest produktu ODPS v1.1.0 i powiązany kontrakt portu wyjściowego ODCS v3.2.0 wprost z bieżącego stanu obszaru roboczego, a maski kolumn, blokady pól Zastrzeżone, filtry wierszy, reguły jakości i cele aktualności wykonuje w silniku zapytań DuckDB i bramie MCP przy każdym odczycie. Każdy eksport jest zgodny z oficjalnymi schematami JSON Linux Foundation Bitol."
       },
-      "3": {
+      "5": {
         "q": "Jak agenci AI, tacy jak Claude, ChatGPT i Copilot, bezpiecznie odpytują produkty danych przez MCP?",
-        "a": "Każda osoba łączy swojego asystenta AI osobistym tokenem MCP (bez wspólnych kont serwisowych). Asystent znajduje certyfikowane produkty danych za pomocą 13 wbudowanych narzędzi MCP, czyta uporządkowany kontekst ODPS: instrukcje, zastrzeżenia, stan na żywo i status certyfikacji, a SQL wykonuje wyłącznie z uprawnieniami grup, filtrami wierszy i maskami kolumn zalogowanej osoby. Każdy odczyt trafia do logu w kanale MCP."
+        "a": "Każda osoba łączy swojego asystenta AI osobistym tokenem MCP, bez wspólnych kont serwisowych. Asystent znajduje certyfikowane produkty danych za pomocą 15 wbudowanych narzędzi MCP, czyta kontekst ODPS z instrukcjami i zastrzeżeniami, bieżącą kondycję i certyfikat, a SQL wykonuje tylko z uprawnieniami grupowymi, filtrami wierszy i maskami kolumn tej osoby. Każdy odczyt trafia do dziennika w kanale MCP."
       },
-      "4": {
+      "6": {
         "q": "Co się dzieje, gdy dane źródłowe przestają być aktualne albo zewnętrzna tabela zmienia schemat?",
         "a": "Stan jest sprawdzany po każdym skanie, po zmianie maski przez data stewarda i co godzinę. Gdy tabela źródłowa nie przejdzie kontroli aktualności lub jakości, zależne produkty danych same przechodzą w stan „Z problemami”, a znaczek „Certyfikowany” zmienia się na „Certyfikowany · zawieszony” i po naprawie wraca. Gdy z tabeli zewnętrznej zniknie podpięta kolumna, zmieni się jej typ albo prowadzi ona do kolumny, która właśnie stała się Zastrzeżona, port przechodzi w stan „Niedostępny” do czasu naprawy lub ponownej publikacji."
       },
-      "5": {
+      "7": {
         "q": "Jak bezpieczne wersjonowanie chroni dashboardy w Power BI przed niezgodnymi zmianami?",
         "a": "Przed publikacją niezgodnej zmiany otwierasz panel „Kto z tego korzysta” i widzisz każde połączenie Power BI/SQL, każdego odbiorcę MCP i każdy zależny produkt danych z ostatnich 30 dni. Po publikacji v2.0.0 wersją główną domyślnie pozostaje v1.0.0, a v2 działa obok pod adresem products.<slug>.<port>_v2_0_0. Gdy zespoły sprawdzą v2, jednym kliknięciem przełączasz ją na główną i planujesz wycofanie v1 (do 2 lat)."
       },
-      "6": {
+      "8": {
         "q": "Jak zbierać zgody właścicieli, nie zasypując data stewardów zgłoszeniami?",
         "a": "Właściciele tabel źródłowych widzą na jednej karcie dokładne kolumny, odziedziczony minimalny poziom maskowania, odpowiedzialny zespół i grupy odbiorców, a zatwierdzają z datą końcową (od 90 dni do 2 lat). Drobne zmiany nie wywołują nowego pytania. Ponownej zgody wymagają tylko nowe kolumny, upływ terminu i przejście produktu do innego zespołu. Rutynowe wnioski o zgodę na dane z maskami możesz przekazać agentowi Data Product Consent Reviewer, który działa w 6 twardych granicach zapisanych w API. Człowiekowi zostają wyjątki: dane jawne i wrażliwe."
       },
-      "7": {
+      "9": {
         "q": "Czy jest płatna edycja Enterprise, czy wszystkie funkcje produktów danych są open source?",
-        "a": "Wszystko, co dotyczy produktów danych, jest w 100% open source na licencji Apache-2.0, bez opłat za użytkownika: wizualna kanwa zapytań na żywo, czat AI na kanwie, zewnętrzne produkty danych (dbt/Databricks/Spark), nieobniżalne minimum maskowania, blokada kolumn Zastrzeżone, zgody właścicieli, agenci zatwierdzający rutynę, bezpieczne wersjonowanie, eksport i import Bitol ODPS v1.1 i ODCS v3.2, brama SQL/BI, serwer MCP oraz chart Helm dla Kubernetes/OpenShift."
+        "a": "Wszystko, co dotyczy produktów danych, jest w 100% open source na licencji Apache-2.0, bez opłat za użytkownika: zapytania na żywo, workflow w Pythonie i na Sparku, tabele zbudowane gdzie indziej, wizualna kanwa z czatem AI, wskaźniki i obiekty biznesowe, maski jako twarde minimum, blokada kolumn zastrzeżonych, zatwierdzanie przez właścicieli, agenci zatwierdzający z prawem sprzeciwu, bezpieczne wersje, eksport i import Bitol ODPS v1.1 i ODCS v3.2, brama SQL/BI, serwer MCP i chart Helm dla Kubernetesa i OpenShift."
       }
     }
   },
   "bottomCta": {
-    "marker": "Gotowe do pracy w twojej infrastrukturze",
     "title": "Produkty danych pod kontrolą, tam gdzie dane już są.",
-    "lede": "Sprawdź lokalnie jednym poleceniem Dockera, przeczytaj pełny, siedmiostronicowy podręcznik produktów danych albo zapytaj naszych inżynierów o swoje środowisko: dbt, Databricks, Snowflake, Power BI lub MCP.",
-    "primary": "Wdróż, to open source",
     "secondary": "Czytaj o produktach danych",
-    "tertiary": "Zadaj pytanie",
     "showcase": "Otwórz obszar roboczy na żywo",
     "caseStudy": "Czytaj studium przypadku"
   }

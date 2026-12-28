@@ -164,6 +164,10 @@
       -1 * max(var(--gutter), (100vw - 100rem) / 2 + var(--gutter))
     );
   }
+  /* Two lines above it are fewer than elsewhere: the rest is for the hall. */
+  .dm-ways .mc-wide {
+    height: clamp(20rem, calc(100svh - 27rem), 38rem);
+  }
   .dm-say p {
     font-size: 1.1875rem;
   }
@@ -202,6 +206,10 @@
   /* By height too: the machine and its words belong on the first screen. */
   .tp-hero .sr-head h1 {
     font-size: clamp(2.7rem, min(5.4vw, 6.9vh), 6.4rem);
+  }
+  /* Few words: two big lines beside the text. */
+  .tp-hero .sr-head h1[data-short] {
+    font-size: clamp(3rem, min(6.4vw, 10.2vh), 8rem);
   }
   .tp-hero .sr-head h1[data-long] {
     font-size: clamp(2.6rem, min(4.4vw, 6.1vh), 5rem);

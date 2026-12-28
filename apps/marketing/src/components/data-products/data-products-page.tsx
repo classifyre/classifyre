@@ -2,12 +2,6 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import {
-  ExternalBuildPicture,
-  LiveBuildPicture,
-  exampleBuildSources,
-} from "@workspace/ui/components/data-product-build-picture";
-
-import {
   SAMPLE_ODCS_YAML,
   SAMPLE_ODPS_YAML,
   getDataProductsCopy,
@@ -30,29 +24,26 @@ import { RunPoster } from "@site/src/components/poster/run-poster";
 import { SlabButton } from "@site/src/components/poster/slab-button";
 import { SpecTable } from "@site/src/components/poster/spec-table";
 import { TinPoster } from "@site/src/components/poster/tin-poster";
+import { WaysPoster } from "@site/src/components/poster/ways-poster";
 
 /**
- * `/data-products/` (EN) and `/de/data-products/` (DE): the tin, how one is
- * made, the two ways to build it, five questions it has to answer, its open
- * format, how others compare, and what it does not do.
+ * `/data-products/`: the tin, the four ways to fill it, its life from the
+ * first wish to the last day, five questions it has to answer, the metrics it
+ * carries, its open formats, how others compare, and what it does not do.
  *
  * SEO & GEO crawlability guarantee: every guarantee, both YAML manifests, the
  * boundaries and all FAQs are in the static HTML, folded or not, so Google
  * and `llms-rehype.ts` capture the copy verbatim.
  */
 
-/** On the website every source is shown as scanned and well. */
-const EXAMPLE_SOURCES = exampleBuildSources("ok");
-
 export function DataProductsPage({ locale }: { locale: Locale }) {
   const copy = getDataProductsCopy(locale);
   const words = getPosters(locale);
-  const [build, setBuild] = React.useState(0);
   const [asked, setAsked] = React.useState(0);
   const home = withLocalePrefix(locale, routes.home);
   const homeHref = home === "/" ? "/" : `${home}/`;
   // The workspace of the case study: public and read-only.
-  const showcaseHref = showcaseUrlFor(locale, "/data-products");
+  const showcaseHref = showcaseUrlFor(locale, "/data-product-examples");
   const caseHref = `${withLocalePrefix(locale, "/blog/cases/data-products")}/`;
 
   return (
@@ -61,7 +52,7 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
       <noscript>
         <style>
           {
-            ".po-side-say[data-off],.dp-way[data-off],.dp-answer[data-off]{display:block !important}"
+            ".po-side-say[data-off],.dp-answer[data-off]{display:block !important}"
           }
         </style>
       </noscript>
@@ -98,7 +89,17 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
           }}
         />
 
-        <Band titleId="dp-lifecycle-title" tone="ink">
+        <Band id="ways" titleId="dp-ways-title" tone="ink">
+          <BandHead
+            id="dp-ways-title"
+            title={copy.ways.title}
+            lede={copy.ways.lede}
+          />
+          <WaysPoster locale={locale} copy={copy.ways} />
+          <TextLink href={caseHref}>{copy.ways.film}</TextLink>
+        </Band>
+
+        <Band id="lifecycle" titleId="dp-lifecycle-title">
           <BandHead
             id="dp-lifecycle-title"
             title={copy.lifecycle.title}
@@ -107,59 +108,13 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
           <MakingPoster locale={locale} steps={copy.lifecycle.steps} />
         </Band>
 
-        <Band titleId="dp-problem-title">
+        <Band titleId="dp-problem-title" tone="ink">
           <BandHead
             id="dp-problem-title"
             title={copy.problem.title}
             lede={copy.problem.lede}
           />
           <Points items={copy.problem.cards} />
-        </Band>
-
-        <Band id="two-ways" titleId="dp-two-ways-title" tone="ink">
-          <BandHead
-            id="dp-two-ways-title"
-            title={copy.twoWays.title}
-            lede={copy.twoWays.lede}
-          />
-          <Choices
-            label={words.products.buildLabel}
-            items={[
-              { id: 0, name: words.products.live },
-              { id: 1, name: words.products.external },
-            ]}
-            value={build}
-            onChange={setBuild}
-          />
-          {[
-            {
-              block: copy.twoWays.liveSql,
-              picture: (
-                <LiveBuildPicture
-                  labels={copy.twoWays.picture}
-                  sources={EXAMPLE_SOURCES}
-                />
-              ),
-            },
-            {
-              block: copy.twoWays.external,
-              picture: <ExternalBuildPicture labels={copy.twoWays.picture} />,
-            },
-          ].map(({ block, picture }, index) => (
-            <div
-              key={block.title}
-              className="dp-way"
-              data-off={index === build ? undefined : ""}
-            >
-              {/* The way data reaches readers, drawn as the app draws it. */}
-              <div className="dp-picture dark">{picture}</div>
-              <div>
-                <h3 className="pb-h3">{block.title}</h3>
-                <p>{block.summary}</p>
-                <Ticks items={block.bullets} />
-              </div>
-            </div>
-          ))}
         </Band>
 
         <Band titleId="dp-guarantees-title" tone="accent">
@@ -202,6 +157,26 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
                 </article>
               ))}
             </div>
+          </div>
+        </Band>
+
+        <Band id="metrics" titleId="dp-metrics-title" tone="ink">
+          <BandHead
+            id="dp-metrics-title"
+            title={copy.semantic.title}
+            lede={copy.semantic.lede}
+          />
+          <Numbers copy={copy.semantic} />
+          <div className="po-actions">
+            <SlabButton
+              href={`${withLocalePrefix(locale, routes.semanticLayer)}/`}
+              tone="accent"
+            >
+              {copy.semantic.cta}
+            </SlabButton>
+            <SlabButton href={docs.metrics} tone="line" external>
+              {copy.semantic.docs}
+            </SlabButton>
           </div>
         </Band>
 
@@ -333,6 +308,27 @@ function Ticks({ items }: { items: readonly string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One question and the two numbers people get for it. */
+function Numbers({
+  copy,
+}: {
+  copy: ReturnType<typeof getDataProductsCopy>["semantic"];
+}) {
+  return (
+    <figure className="dp-numbers">
+      <figcaption>{copy.question}</figcaption>
+      <p data-wrong="">
+        <s>{copy.wrong}</s>
+        <span>{copy.wrongSay}</span>
+      </p>
+      <p>
+        <b>{copy.right}</b>
+        <span>{copy.rightSay}</span>
+      </p>
+    </figure>
   );
 }
 

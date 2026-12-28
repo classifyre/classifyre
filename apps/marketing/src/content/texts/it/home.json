@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Confeziona i data product",
-        "say": "Dataset con un owner, un data contract e una versione, in un unico catalogo da cui chiedere l’accesso.",
+        "say": "Dataset con un owner, un contratto e una versione. Creati con SQL, Python o Spark, o dalla pipeline che hai già.",
         "link": "Data product"
       },
       "3": {
+        "name": "Dice cosa significano i numeri",
+        "say": "Ricavi, tasso di rimborso, cliente attivo: definiti una volta, e uguali in ogni report e per ogni agente AI.",
+        "link": "Livello semantico"
+      },
+      "4": {
         "name": "Mette al lavoro gli agenti",
         "say": "Rispondono alle richieste innocue e sistemano le scansioni fallite. Il resto arriva a te.",
         "link": "Approvazione per eccezioni"
       },
-      "4": {
+      "5": {
         "name": "Ricorda chi ha letto cosa",
         "say": "Persona, tabella, strumento e ora. Se qualcosa trapela, parti dai fatti.",
         "link": "Gestione degli incidenti"
@@ -309,6 +314,7 @@
     },
     "owner": "Owner",
     "contract": "Data contract",
+    "metrics": "Metriche",
     "tablesLabel": "Tabella sulla linea",
     "seal": "Certificato",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Data product",
         "title": "Riceve un nome, un data contract e un sigillo.",
-        "say": "Una o più tabelle, unite in SQL o costruite in dbt. Se i dati non sono più freschi, il sigillo si stacca da solo.",
+        "say": "Creato con SQL, Python, Spark o dbt. Se i dati invecchiano, il sigillo si stacca da solo.",
         "facts": {
           "0": "Nessuno legge senza l’ok degli owner delle tabelle",
-          "1": "Le nuove versioni convivono con la vecchia"
+          "1": "I suoi numeri sono definiti una volta, per tutti"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "No, propone e basta",
     "sensitive": "{{n}} su {{all}}",
     "asks": {
+      "metric": "Qual è il nostro tasso di rimborso?",
+      "metricAnswer": "5,8%",
+      "metricNote": "Calcolato come l’ha definito il team Finance. Senza tirare a indovinare.",
       "summary": "Riassumi {{t}} di questa settimana",
       "summaryAnswer": "Ecco qui",
       "summaryNote": "Letto con i permessi di Lena. È scritto nel log.",

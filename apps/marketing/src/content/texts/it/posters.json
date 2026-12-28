@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Scegli un passaggio",
-    "sceneLabel": "Un data product che nasce su una linea di produzione: una latta disegnata con la luce, poi riempita da due tabelle, sigillata sotto una campana d’acciaio e collegata a Power BI, SQL e un agente AI.",
+    "sceneLabel": "La vita di un data product su una linea di produzione: una latta disegnata con la luce viene riempita da due tabelle, sigillata sotto una campana d’acciaio e collegata a Power BI, SQL e un agente AI. Una seconda versione le si mette accanto, e la prima se ne va.",
     "proposal": "Servono: 5 colonne",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "L’owner è d’accordo"
+    "agreed": "L’owner è d’accordo",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Fino al 31 marzo"
+    }
   },
   "versus": {
     "fits": "Quale fa per te?",
@@ -571,9 +576,6 @@
   "docs": "Leggi la documentazione",
   "products": {
     "short": "Un data product è un dataset con un owner, un data contract e regole che valgono davvero. I team lo trovano, chiedono l’accesso e lo usano in Power BI, in SQL o tramite un agente AI.",
-    "buildLabel": "Scegli come viene creato",
-    "live": "Uniscilo qui, in SQL",
-    "external": "Tieni la tua tabella dbt o Databricks",
     "guaranteesLabel": "Scegli cosa vuoi sapere",
     "guarantees": {
       "0": "Qualcuno può togliere una maschera?",
@@ -581,12 +583,6 @@
       "2": "È ancora affidabile oggi?",
       "3": "Cosa si rompe se lo cambiamo?",
       "4": "Come lo usa un agente AI?"
-    },
-    "steps": {
-      "0": "Uno schizzo",
-      "1": "Riempito e approvato",
-      "2": "Sigillato",
-      "3": "Aperto a chi è autorizzato"
     },
     "marks": {
       "full": "Sì",

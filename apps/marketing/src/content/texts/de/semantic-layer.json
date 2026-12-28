@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "title": "Semantic Layer und Ontologie: Open Source, mit Apache Ossie",
+    "description": "Was ein Semantic Layer und eine Ontologie sind und was sie bringen: eine vereinbarte Zahl für Menschen, Berichte und KI-Agenten, mit den Zugriffsrechten jeder Person. Open Source.",
+    "keywords": {
+      "0": "Semantic Layer",
+      "1": "was ist ein Semantic Layer (semantische Schicht)",
+      "2": "Ontologie für Unternehmensdaten",
+      "3": "Semantic Layer Open Source",
+      "4": "Apache Ossie",
+      "5": "Open Semantic Interchange",
+      "6": "geregelte Kennzahlen",
+      "7": "Semantic Layer für KI-Agenten",
+      "8": "Semantic Layer Vergleich",
+      "9": "Kennzahlen definieren"
+    },
+    "breadcrumb": "Semantic Layer",
+    "ogTitle": "Ein Wort.\nEine Zahl."
+  },
+  "hero": {
+    "h1": "Semantic Layer: ein Wort, eine Zahl.",
+    "short": "Zwei fragen nach der Retourenquote und bekommen zwei Antworten. Ein Semantic Layer legt einmal fest, was das Wort bedeutet, und alle bekommen dieselbe Zahl: Menschen, Berichte und KI-Agenten.",
+    "showcase": "Kennzahlen live ansehen",
+    "longer": "Ein Semantic Layer (semantische Schicht) ist der Ort, an dem ein Unternehmen aufschreibt, was seine Zahlen bedeuten und wie sie berechnet werden. Eine Ontologie ergänzt, worum es dabei geht: Kunden, Bestellungen, Filialen und wie sie zusammengehören. In Classifyre ist beides Teil der Open-Source-Plattform, die auch regelt, wer welche Zeile und Spalte lesen darf. So ist eine Antwort nicht nur für alle gleich. Sie ist auch erlaubt.",
+    "label": "Wählen Sie, was passiert",
+    "sceneLabel": "Zwei Zählwerke aus Stahl beantworten dieselbe Frage nach der Retourenquote. Eines zeigt 14,9 Prozent, das andere 5,8. Zwischen ihnen kommt eine Karte mit der Definition herunter, und beide rollen auf 5,8 Prozent. Dann schließt sich vor einem ein Rollladen, weil die lesende Person die Beträge nicht sehen darf. Am Ende geht die Definition als Datei zu Snowflake, Databricks und Power BI.",
+    "question": "Retourenquote?",
+    "askers": {
+      "0": "KI-Agent",
+      "1": "Bericht"
+    },
+    "card": {
+      "title": "Retourenquote",
+      "formula": "Erstattungen ÷ Umsatz",
+      "rule": "Jede Erstattung zählt einmal",
+      "owner": "Eigentümer: Finanzen"
+    },
+    "masked": {
+      "title": "Keine Zahl",
+      "why": "Beträge sind für Sie maskiert"
+    },
+    "states": {
+      "0": {
+        "name": "Zwei Antworten",
+        "say": "Dieselben Tabellen, dieselbe Frage. Der Agent hat Erstattungen mit Bestellzeilen verknüpft. So zählt eine Bestellung mit drei Artikeln ihre Erstattung dreimal. In den Tabellen steht nirgends, dass das falsch ist."
+      },
+      "1": {
+        "name": "Eine Definition",
+        "say": "Jemand, der sich auskennt, schreibt die Kennzahl einmal auf: Erstattungen geteilt durch Umsatz, jede Erstattung einmal gezählt. Ab dann bekommen alle, die fragen, genau diese Berechnung."
+      },
+      "2": {
+        "name": "Ihre Rechte zählen",
+        "say": "Wer diesen Bericht öffnet, darf die Beträge nicht sehen. Eine Summe aus maskierten Werten sähe aus wie eine Zahl und wäre falsch. Classifyre gibt deshalb keine aus und sagt, warum."
+      },
+      "3": {
+        "name": "Sie kann reisen",
+        "say": "Die Definition ist eine Datei in einem offenen Format, Apache Ossie. Wir haben neun Kennzahlen exportiert: Bei Snowflake kamen alle neun an, bei Databricks sieben, bei Power BI fünf."
+      }
+    },
+    "arrives": {
+      "0": "9 von 9",
+      "1": "7 von 9",
+      "2": "5 von 9"
+    }
+  },
+  "terms": {
+    "title": "Vier Wörter, ohne Nebel.",
+    "lede": "Sie fallen in jedem KI-Projekt. Mehr steckt nicht dahinter.",
+    "items": {
+      "0": {
+        "term": "Semantic Layer",
+        "body": "Der Ort, an dem steht, was Ihre Daten bedeuten, genau genug, um damit zu rechnen. Er liegt zwischen den Tabellen und allen, die fragen."
+      },
+      "1": {
+        "term": "Kennzahl",
+        "body": "Eine Zahl mit Berechnung, Einheit und Eigentümer. Nettoumsatz ist die Summe der bezahlten Bestellzeilen in Euro, ohne stornierte Bestellungen."
+      },
+      "2": {
+        "term": "Ontologie",
+        "body": "Die Dinge, um die es in Ihrem Geschäft geht, und wie sie zusammengehören. Eine Bestellung gehört zu einem Kunden. Kunden unterscheidet man an ihrer Nummer."
+      },
+      "3": {
+        "term": "Geschäftsobjekt",
+        "body": "So nennt Classifyre ein Ding in der Ontologie, etwa Kunde oder Filiale. Es steht im Glossar und weiß, in welchen Tabellen es vorkommt."
+      }
+    },
+    "link": "Was ist eine Ontologie?"
+  },
+  "ontology": {
+    "title": "Welches Österreich meinen Sie?",
+    "lede": "Fragen Sie nach dem Umsatz in Österreich, gibt es zwei richtige Antworten. Kunden, die dort wohnen, kauften für 1,4 Millionen Euro. Filialen dort verkauften für 2,4 Millionen. Eine Ontologie kennt den Unterschied zwischen einem Kunden und einer Filiale.",
+    "label": "Einen Schritt wählen",
+    "sceneLabel": "Drei Stahlscheiben, Kunde, Bestellung und Filiale, mit Stangen verbunden: Eine Bestellung wird von einem Kunden aufgegeben und in einer Filiale verkauft. Darunter stehen die Systeme, in denen sie liegen. Hängt Österreich am Kunden, ist die Antwort 1,4 Millionen Euro. Hängt es an der Filiale, sind es 2,4 Millionen.",
+    "objects": {
+      "customer": "Kunde",
+      "order": "Bestellung",
+      "shop": "Filiale",
+      "placed": "bestellt von",
+      "sold": "verkauft in",
+      "place": "Österreich"
+    },
+    "amounts": {
+      "0": "1,4 Mio. €",
+      "1": "2,4 Mio. €"
+    },
+    "states": {
+      "0": {
+        "name": "Die Dinge",
+        "say": "Drei Geschäftsobjekte und zwei Verbindungen. Das ist schon eine Ontologie, und für den Anfang reicht sie."
+      },
+      "1": {
+        "name": "Wo sie stehen",
+        "say": "Jedes Objekt weiß, in welchen Tabellen es steht. Ein Agent findet die richtige über die Bedeutung und muss nicht aus vierzig Spaltennamen raten."
+      },
+      "2": {
+        "name": "Kunden in Österreich",
+        "say": "Das Land hängt am Kunden. Der Weg führt vom Kunden zur Bestellung: 1,4 Millionen Euro."
+      },
+      "3": {
+        "name": "Filialen in Österreich",
+        "say": "Das Land hängt an der Filiale. Der Weg führt von der Filiale zur Bestellung: 2,4 Millionen Euro, denn auch der Webshop gehört zu Österreich."
+      }
+    },
+    "docs": "Geschäftsobjekte in der Dokumentation"
+  },
+  "rights": {
+    "title": "Die richtige Zahl für die richtige Person.",
+    "lede": "Die meisten Semantic Layer können rechnen. Classifyre weiß auch, wer fragt.",
+    "items": {
+      "0": {
+        "title": "Ihr Zugriff gilt",
+        "body": "Eine Kennzahl wird aus den Zeilen und Spalten berechnet, die Sie lesen dürfen. Das gilt in der App, über REST und wenn ein KI-Agent für Sie fragt."
+      },
+      "1": {
+        "title": "Maskiert ist nicht null",
+        "body": "Ist ein Betrag für Sie maskiert, bekommen Sie den Grund und einen Weg, Zugriff anzufragen. Sie bekommen nie eine Zahl, die nur richtig aussieht."
+      },
+      "2": {
+        "title": "Ein Teil heißt auch so",
+        "body": "Dürfen Sie nur eine Region sehen, steht bei der Antwort, dass sie sich auf Ihre Zeilen bezieht."
+      },
+      "3": {
+        "title": "Jede Antwort steht im Protokoll",
+        "body": "Wer gefragt hat, wann, mit welcher Version der Kennzahl und mit welchem SQL dahinter."
+      }
+    },
+    "imageAlt": "Eine Kennzahl in Classifyre, deren Betragsspalte für die lesende Person maskiert ist. Die Seite sagt, warum es keine Zahl gibt und was man tun kann.",
+    "caption": "Keine Zahl, und der Grund dafür."
+  },
+  "agents": {
+    "title": "Ein KI-Agent ist immer sicher. Sorgen Sie dafür, dass er recht hat.",
+    "lede": "Wer etwas nicht weiß, fragt im Team nach. Ein Agent nimmt irgendeine Berechnung und klingt genauso sicher, wenn sie falsch ist.",
+    "columns": {
+      "1": "Er schreibt eigenes SQL",
+      "2": "Er nimmt Ihre Kennzahl"
+    },
+    "rows": {
+      "0": {
+        "aspect": "Welche Bestellungen zählen?",
+        "cells": {
+          "0": "Er entscheidet und sagt es selten",
+          "1": "Das steht in der Definition"
+        }
+      },
+      "1": {
+        "aspect": "Wie gehören die Tabellen zusammen?",
+        "cells": {
+          "0": "Aus Spaltennamen geraten",
+          "1": "Über geprüfte Schlüssel"
+        }
+      },
+      "2": {
+        "aspect": "Ein maskierter Betrag",
+        "cells": {
+          "0": "Landet womöglich in einer Summe",
+          "1": "Keine Zahl, dafür der Grund"
+        }
+      },
+      "3": {
+        "aspect": "Zwei fragen",
+        "cells": {
+          "0": "Vielleicht zwei Antworten",
+          "1": "Eine Berechnung, jeweils eigene Zeilen"
+        }
+      },
+      "4": {
+        "aspect": "Wer legt die Bedeutung fest?",
+        "cells": {
+          "0": "Das Modell",
+          "1": "Agenten schlagen vor, ein Mensch veröffentlicht"
+        }
+      }
+    },
+    "note": "Funktioniert mit Claude, ChatGPT, Copilot, Cursor und jedem anderen Agenten, der MCP spricht.",
+    "docs": "Kennzahlen für KI-Agenten"
+  },
+  "ossie": {
+    "title": "Apache Ossie: Ihre Definitionen bleiben Ihre.",
+    "lede": "Jedes BI-Tool und jedes Warehouse hat einen eigenen Ort für Kennzahlen. Wer wechselt, schreibt sie neu. Apache Ossie (incubating) ist ein offenes Dateiformat dafür und hieß früher Open Semantic Interchange (OSI). Classifyre liest und schreibt es.",
+    "factsTitle": "Wie gut Classifyre dazu passt",
+    "facts": {
+      "0": {
+        "stat": "3 Dateien",
+        "label": "Alle drei Teile.",
+        "detail": "Kennzahlen, die Ontologie und die Zuordnung, welche Spalte was enthält. Hinein und hinaus."
+      },
+      "1": {
+        "stat": "66 von 66",
+        "label": "Der Compiler des Projekts.",
+        "detail": "Classifyre berechnet Kennzahlen damit und besteht dabei alle Testfälle des Projekts."
+      },
+      "2": {
+        "stat": "0.3",
+        "label": "Der aktuelle Entwurf.",
+        "detail": "Classifyre liest und schreibt 0.3.0.dev0 und exportiert 0.1.1 für Tools, die nur die ältere Fassung kennen."
+      }
+    },
+    "stackTitle": "Vier offene Dateien, ein Datenprodukt",
+    "stack": {
+      "0": {
+        "name": "ODPS",
+        "say": "Was ist das für ein Produkt, und wem gehört es?"
+      },
+      "1": {
+        "name": "ODCS",
+        "say": "Welche Spalten hat es, und wie gut sind sie?"
+      },
+      "2": {
+        "name": "Ossie: Kennzahlen",
+        "say": "Wie werden seine Zahlen berechnet?"
+      },
+      "3": {
+        "name": "Ossie: Ontologie",
+        "say": "Um welche Dinge geht es?"
+      }
+    },
+    "docs": "Was ist Apache Ossie?",
+    "files": "Ossie-Dateien und API",
+    "note": "Classifyre ist ein unabhängiges Projekt und kein Teil von Apache Ossie. Eine exportierte Datei ist eine Definition, keine Berechtigung: Ein Tool, das selbst rechnet, liest die Daten mit seinen eigenen Rechten."
+  },
+  "comparison": {
+    "title": "Wer legt Bedeutung fest, und wo.",
+    "lede": "Sie alle machen das gut, solange Ihre Daten bei ihnen liegen. Die Frage ist, was passiert, wenn sie auf mehrere verteilt sind.",
+    "columns": {
+      "0": "Plattform",
+      "1": "Open Source",
+      "2": "Berechnet Kennzahlen",
+      "3": "Ontologie",
+      "4": "Rechte auf die Zahl",
+      "5": "Apache Ossie"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, alles davon"
+          },
+          "1": {
+            "label": "Über 40 Arten von Quellen"
+          },
+          "2": {
+            "label": "Geschäftsobjekte und ihre Tabellen"
+          },
+          "3": {
+            "label": "Masken, Zeilenregeln oder der Grund"
+          },
+          "4": {
+            "label": "Liest und schreibt 0.3"
+          }
+        }
+      },
+      "1": {
+        "vendor": "dbt",
+        "cells": {
+          "0": {
+            "label": "MetricFlow offen, Dienst bezahlt"
+          },
+          "1": {
+            "label": "In Ihrem Warehouse"
+          },
+          "2": {
+            "label": "Nicht enthalten"
+          },
+          "3": {
+            "label": "Die des Warehouse-Logins"
+          },
+          "4": {
+            "label": "Schreibt 0.1.1"
+          }
+        }
+      },
+      "2": {
+        "vendor": "Cube",
+        "cells": {
+          "0": {
+            "label": "Kern offen, Cloud bezahlt"
+          },
+          "1": {
+            "label": "In einem eigenen Dienst"
+          },
+          "2": {
+            "label": "Nicht enthalten"
+          },
+          "3": {
+            "label": "Im Modell geschrieben"
+          },
+          "4": {
+            "label": "Mit einem Konverter"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Power BI · Microsoft Fabric",
+        "cells": {
+          "0": {
+            "label": "Geschlossen"
+          },
+          "1": {
+            "label": "In Power BI und Fabric"
+          },
+          "2": {
+            "label": "Fabric IQ, als Vorschau"
+          },
+          "3": {
+            "label": "Zeilenregeln im Modell"
+          },
+          "4": {
+            "label": "Mit einem Konverter"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Geschlossen"
+          },
+          "1": {
+            "label": "In Snowflake"
+          },
+          "2": {
+            "label": "Als Vorschau"
+          },
+          "3": {
+            "label": "Richtlinien von Snowflake"
+          },
+          "4": {
+            "label": "Liest und schreibt 0.1.1"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Teile von Unity Catalog"
+          },
+          "1": {
+            "label": "In Databricks"
+          },
+          "2": {
+            "label": "Unity Ontology"
+          },
+          "3": {
+            "label": "Rechte aus Unity Catalog"
+          },
+          "4": {
+            "label": "Mit einem Konverter"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Palantir Foundry",
+        "cells": {
+          "0": {
+            "label": "Geschlossen"
+          },
+          "1": {
+            "label": "In Foundry"
+          },
+          "2": {
+            "label": "Objekte, Verbindungen, Aktionen"
+          },
+          "3": {
+            "label": "Pro Objekt und Eigenschaft"
+          },
+          "4": {
+            "label": "Mit einem Konverter"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Apache Gravitino",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0"
+          },
+          "1": {
+            "label": "Bewahrt die Definitionen auf"
+          },
+          "2": {
+            "label": "Ontologien und Zuordnungen"
+          },
+          "3": {
+            "label": "Experimentell"
+          },
+          "4": {
+            "label": "Liest und schreibt"
+          }
+        }
+      },
+      "8": {
+        "vendor": "OpenMetadata · DataHub",
+        "cells": {
+          "0": {
+            "label": "Offener Kern, bezahlte Cloud"
+          },
+          "1": {
+            "label": "Beschreiben, rechnen nicht"
+          },
+          "2": {
+            "label": "Glossar mit Beziehungen"
+          },
+          "3": {
+            "label": "Abfragen laufen daran vorbei"
+          },
+          "4": {
+            "label": "DataHub, mit einem Skript"
+          }
+        }
+      }
+    },
+    "footnote": "Nach der öffentlichen Dokumentation der Anbieter, Dezember 2026. Hier ändert sich jeden Monat etwas: Prüfen Sie, was Ihnen wichtig ist. Die Konverter gehören zum Projekt Apache Ossie. Namen und Marken gehören ihren Eigentümern.",
+    "link": "Die Plattformen im Vergleich bei Datenprodukten"
+  },
+  "limits": {
+    "title": "Was es nicht tut.",
+    "lede": "Besser, Sie lesen es hier als nach drei Monaten.",
+    "items": {
+      "0": {
+        "title": "Ossie ist ein Entwurf",
+        "body": "Das Format hat noch keine stabile Ausgabe, und die Versionen lesen einander nicht. Ihre Definitionen liegen in der Datenbank von Classifyre. Ändert sich das Format, ändern sie sich nicht."
+      },
+      "1": {
+        "title": "Nicht alles kommt überall an",
+        "body": "Kennzahlen, die eine Summe durch eine andere teilen, kamen in Power BI leer an. Die muss jemand von Hand schreiben. Von dbt zu Classifyre kommen Kennzahlen mit, in die andere Richtung nur Tabellen."
+      },
+      "2": {
+        "title": "Keine Schlussfolgerungen",
+        "body": "Classifyre leitet aus Regeln keine neuen Fakten ab und spricht kein SPARQL. Geschäftsobjekte sind dafür da, sich auf Wörter zu einigen und die richtige Tabelle zu finden."
+      },
+      "3": {
+        "title": "Eine Kennzahl gehört zu einem Datenprodukt",
+        "body": "Sie kann jede Tabelle dieses Produkts verwenden, greift aber nicht auf ein anderes zu. Brauchen Sie eine Zahl über beide, bauen Sie ein Produkt darauf."
+      }
+    }
+  },
+  "start": {
+    "title": "Fangen Sie mit einer Zahl an.",
+    "steps": {
+      "0": {
+        "title": "Nehmen Sie die, über die gestritten wird",
+        "body": "Retourenquote, aktive Kundschaft, Nettoumsatz. Nicht alle. Eine."
+      },
+      "1": {
+        "title": "Schreiben Sie auf, was nicht zählt",
+        "body": "Stornierte Bestellungen? Steuer? Retouren? Daher kommen die zwei Antworten."
+      },
+      "2": {
+        "title": "Geben Sie ihr Eigentümer und veröffentlichen Sie sie",
+        "body": "Classifyre rechnet sie vorher einmal durch. Danach können alle nach ihr fragen."
+      }
+    },
+    "tutorial": "Ihre erste Kennzahl, Schritt für Schritt",
+    "showcase": "Kennzahlen live ansehen",
+    "products": "Datenprodukte"
+  },
+  "faq": {
+    "title": "Was zuerst gefragt wird.",
+    "items": {
+      "0": {
+        "q": "Was ist ein Semantic Layer, einfach erklärt?",
+        "a": "Der Ort, an dem ein Unternehmen einmal aufschreibt, was seine Zahlen bedeuten und wie sie berechnet werden. Berichte, Menschen und KI-Agenten verwenden diese Definition, statt eine eigene zu schreiben. Dieselbe Frage bekommt so dieselbe Antwort."
+      },
+      "1": {
+        "q": "Was ist der Unterschied zwischen Semantic Layer und Ontologie?",
+        "a": "Die Ontologie sagt, welche Dinge es gibt und wie sie zusammengehören: Eine Bestellung gehört zu einem Kunden und wird in einer Filiale verkauft. Der Semantic Layer sagt außerdem, wie Zahlen darüber berechnet werden. In Classifyre besteht die Ontologie aus Geschäftsobjekten, und die Berechnungen sind Kennzahlen auf Datenprodukten."
+      },
+      "2": {
+        "q": "Brauchen wir eine Ontologie, bevor wir Kennzahlen definieren?",
+        "a": "Nein. Fangen Sie mit einer Kennzahl auf einem Datenprodukt an. Geschäftsobjekte helfen, wenn mehrere Tabellen vom selben Ding handeln oder wenn ein KI-Agent die richtige Tabelle selbst finden soll."
+      },
+      "3": {
+        "q": "Müssen wir dbt, Power BI oder die Kennzahlen in unserem Warehouse ersetzen?",
+        "a": "Nein. Behalten Sie sie. Kennzahlen aus dbt holen Sie als Dateien nach Classifyre, und Ihre eigenen exportieren Sie für Snowflake, Databricks und Power BI. Neu in Classifyre ist, dass Zugriffsrechte und Leseprotokoll auch für die Zahl gelten, über alle verbundenen Quellen."
+      },
+      "4": {
+        "q": "Was ist Apache Ossie?",
+        "a": "Apache Ossie (incubating) ist ein offenes Dateiformat für Kennzahlen und Ontologien, entwickelt bei der Apache Software Foundation. Es begann 2025 als Open Semantic Interchange (OSI). Die Dateien sind YAML oder JSON, und jedes Tool darf sie lesen und schreiben. Das Format ist noch ein Entwurf."
+      },
+      "5": {
+        "q": "Ist Classifyre mit Apache Ossie kompatibel?",
+        "a": "Ja. Classifyre importiert und exportiert alle drei Teile der Version 0.3.0.dev0: das semantische Modell, die Ontologie und die Zuordnung zwischen beiden. Es exportiert auch die ältere Version 0.1.1 und berechnet Kennzahlen mit dem Compiler des Ossie-Projekts. Programme lesen veröffentlichte Definitionen über eine API nur zum Lesen, die noch in der Beta ist."
+      },
+      "6": {
+        "q": "Wie hilft ein Semantic Layer KI-Agenten?",
+        "a": "Ein Agent ohne Definitionen rät, welche Spalten er addiert und wie Tabellen zusammengehören. Mit einem Semantic Layer schlägt er die Kennzahl nach, nimmt die vereinbarte Berechnung und nennt sie. In Classifyre geschieht das über MCP, mit den Rechten der Person, die fragt. Er kann Kennzahlen vorschlagen, veröffentlichen kann sie nur ein Mensch."
+      },
+      "7": {
+        "q": "Gehört der Semantic Layer zur Open-Source-Version?",
+        "a": "Ja. Kennzahlen, Geschäftsobjekte, Import und Export mit Ossie, REST und MCP gehören alle zu Classifyre unter Apache-2.0. Eine kostenpflichtige Ausgabe gibt es nicht."
+      }
+    }
+  }
+}

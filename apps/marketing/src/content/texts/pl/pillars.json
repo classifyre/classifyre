@@ -29,8 +29,8 @@
     },
     "4": {
       "marker": "05 · Produkty danych pod kontrolą reguł",
-      "title": "Produkty danych z Live SQL i zewnętrznych pipeline’ów",
-      "body": "Proponuj, przejmuj i publikuj produkty danych z SQL na żywo na wielu źródłach albo z tabel dbt, Databricks i Spark. Ze zgodą właściciela na czas określony, maskami, których nie da się osłabić, wersją v2 bez przestoju oraz standardami Bitol ODPS v1.1 + ODCS v3.2.",
+      "title": "Produkty danych i znaczenie ich liczb",
+      "body": "Buduj produkty danych z zapytaniem na żywo, workflow w Pythonie, Sparkiem albo tabelą, którą dbt lub Databricks już buduje, z zatwierdzeniem właścicieli, maskami, które zostają, i wersjami obok siebie. Zdefiniuj wskaźniki i obiekty biznesowe raz i zabierz wszystko jako pliki ODPS, ODCS i Apache Ossie.",
       "hrefLabel": "Poznaj produkty danych"
     },
     "5": {

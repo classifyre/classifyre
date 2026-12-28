@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Paketerar dataprodukter",
-        "say": "Dataset med ägare, kontrakt och version, i en katalog där man begär åtkomst.",
+        "say": "Dataset med ägare, kontrakt och version. Byggda med SQL, Python eller Spark, eller av den pipeline du redan har.",
         "link": "Dataprodukter"
       },
       "3": {
+        "name": "Säger vad siffrorna betyder",
+        "say": "Intäkter, återbetalningsgrad, aktiv kund: definieras en gång och är lika i varje rapport och för varje AI-agent.",
+        "link": "Semantiskt lager"
+      },
+      "4": {
         "name": "Sätter agenter i arbete",
         "say": "De svarar på ofarliga begäranden och åtgärdar misslyckade skanningar. Resten går till dig.",
         "link": "Så fungerar undantagsgranskning"
       },
-      "4": {
+      "5": {
         "name": "Minns vem som läste vad",
         "say": "Person, tabell, verktyg och tid. När något läcker utgår du från fakta.",
         "link": "Incidenthantering"
@@ -309,6 +314,7 @@
     },
     "owner": "Ägare",
     "contract": "Kontrakt",
+    "metrics": "Nyckeltal",
     "tablesLabel": "Tabell på bandet",
     "seal": "Certifierad",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Dataprodukt",
         "title": "Den får namn, kontrakt och sigill.",
-        "say": "En tabell eller flera, sammanfogade med SQL eller byggda i dbt. Om innehållet blir inaktuellt lossnar sigillet av sig självt.",
+        "say": "Byggd med SQL, Python, Spark eller dbt. Blir data gamla ramlar sigillet av av sig självt.",
         "facts": {
           "0": "Tabellernas ägare godkänner innan någon läser",
-          "1": "Nya versioner körs parallellt med den gamla"
+          "1": "Siffrorna definieras en gång, för alla"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "Nej, den ger bara förslag",
     "sensitive": "{{n}} av {{all}}",
     "asks": {
+      "metric": "Vad är vår återbetalningsgrad?",
+      "metricAnswer": "5,8 %",
+      "metricNote": "Räknat som ekonomiavdelningen har bestämt. Inte gissat.",
       "summary": "Sammanfatta {{t}} för den här veckan",
       "summaryAnswer": "Varsågod",
       "summaryNote": "Läst med Lenas rättigheter. Det står i loggen.",

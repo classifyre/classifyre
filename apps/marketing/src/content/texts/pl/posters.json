@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Wybierz krok",
-    "sceneLabel": "Produkt danych powstaje na linii produkcyjnej: puszka narysowana światłem, potem napełniona z dwóch tabel, zapieczętowana pod stalowym kloszem i podłączona do Power BI, SQL i agenta AI.",
+    "sceneLabel": "Życie produktu danych na linii produkcyjnej: puszka narysowana światłem napełnia się z dwóch tabel, zostaje zaplombowana pod stalowym kloszem i podłączona do Power BI, SQL i agenta AI. Druga wersja staje obok, a pierwsza odchodzi.",
     "proposal": "Potrzebne: 5 kolumn",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "Właściciel się zgadza"
+    "agreed": "Właściciel się zgadza",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Koniec 31 marca"
+    }
   },
   "versus": {
     "fits": "Co pasuje do ciebie?",
@@ -571,9 +576,6 @@
   "docs": "Czytaj dokumentację",
   "products": {
     "short": "Produkt danych to zbiór danych z właścicielem, kontraktem i regułami, które naprawdę działają. Zespoły go znajdują, wnioskują o dostęp i korzystają z niego w Power BI, SQL lub przez agenta AI.",
-    "buildLabel": "Wybierz sposób budowy",
-    "live": "Połącz tu, w SQL",
-    "external": "Zostaw tabelę w dbt lub Databricks",
     "guaranteesLabel": "Wybierz, co chcesz wiedzieć",
     "guarantees": {
       "0": "Czy ktoś może zdjąć maskę?",
@@ -581,12 +583,6 @@
       "2": "Czy dziś nadal jest dobry?",
       "3": "Co się zepsuje, gdy go zmienimy?",
       "4": "Jak używa go agent AI?"
-    },
-    "steps": {
-      "0": "Szkic",
-      "1": "Napełniony i uzgodniony",
-      "2": "Zapieczętowany",
-      "3": "Otwarty dla wszystkich uprawnionych"
     },
     "marks": {
       "full": "Tak",

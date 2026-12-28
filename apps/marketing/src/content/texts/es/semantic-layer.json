@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "title": "Capa semántica y ontología: open source, con Apache Ossie",
+    "description": "Qué son una capa semántica y una ontología, y para qué sirven: una cifra acordada para personas, informes y agentes de IA, con los derechos de acceso de cada cual. Open source.",
+    "keywords": {
+      "0": "capa semántica",
+      "1": "qué es una capa semántica",
+      "2": "ontología para datos de empresa",
+      "3": "capa semántica open source",
+      "4": "Apache Ossie",
+      "5": "Open Semantic Interchange",
+      "6": "métricas controladas",
+      "7": "capa semántica para agentes de IA",
+      "8": "comparativa de capas semánticas",
+      "9": "definición de métricas"
+    },
+    "breadcrumb": "Capa semántica",
+    "ogTitle": "Una palabra.\nUna cifra."
+  },
+  "hero": {
+    "h1": "Capa semántica: una palabra, una cifra.",
+    "short": "Dos personas preguntan por la tasa de reembolso y reciben dos respuestas. Una capa semántica dice una vez qué significa la palabra, y todos reciben la misma cifra: personas, informes y agentes de IA.",
+    "showcase": "Abrir las métricas en vivo",
+    "longer": "Una capa semántica es el lugar donde una empresa escribe qué significan sus cifras y cómo se calculan. Una ontología añade de qué tratan esas cifras: clientes, pedidos, tiendas, y cómo se relacionan. En Classifyre ambas forman parte de la plataforma open source que también decide quién puede leer cada fila y cada columna. Así, una respuesta no solo es la misma para todos. También está permitida.",
+    "label": "Elige qué pasa",
+    "sceneLabel": "Dos contadores de acero responden a la misma pregunta, la tasa de reembolso. Uno marca 14,9 por ciento, el otro 5,8. Entre ellos baja una ficha con la definición y ambos giran hasta 5,8 por ciento. Después una persiana cierra uno de ellos, porque quien lo lee no puede ver los importes. Al final la definición sale como archivo hacia Snowflake, Databricks y Power BI.",
+    "question": "¿Tasa de reembolso?",
+    "askers": {
+      "0": "Agente de IA",
+      "1": "Informe"
+    },
+    "card": {
+      "title": "Tasa de reembolso",
+      "formula": "Reembolsos ÷ ingresos",
+      "rule": "Cada reembolso cuenta una vez",
+      "owner": "Propietario: Finanzas"
+    },
+    "masked": {
+      "title": "Sin cifra",
+      "why": "Importes enmascarados para ti"
+    },
+    "states": {
+      "0": {
+        "name": "Dos respuestas",
+        "say": "Las mismas tablas, la misma pregunta. El agente combinó los reembolsos con las líneas de pedido, así que un pedido con tres artículos cuenta su reembolso tres veces. Nada en las tablas dice que eso está mal."
+      },
+      "1": {
+        "name": "Una definición",
+        "say": "Alguien que lo sabe escribe la métrica una vez: reembolsos divididos por ingresos, cada reembolso contado una vez. Desde ese momento, quien pregunta recibe ese cálculo."
+      },
+      "2": {
+        "name": "Tus derechos cuentan",
+        "say": "Quien abre este informe no puede ver los importes. Una suma de valores enmascarados parecería una cifra y sería falsa, así que Classifyre no da ninguna y dice por qué."
+      },
+      "3": {
+        "name": "Se puede ir",
+        "say": "La definición es un archivo en un formato abierto, Apache Ossie. Exportamos nueve métricas: a Snowflake llegaron las nueve, a Databricks siete y a Power BI cinco."
+      }
+    },
+    "arrives": {
+      "0": "9 de 9",
+      "1": "7 de 9",
+      "2": "5 de 9"
+    }
+  },
+  "terms": {
+    "title": "Cuatro palabras, sin niebla.",
+    "lede": "Aparecen en cada proyecto de IA. Solo significan esto.",
+    "items": {
+      "0": {
+        "term": "Capa semántica",
+        "body": "El lugar que dice qué significan tus datos, con la precisión necesaria para calcular con ellos. Está entre las tablas y todos los que preguntan."
+      },
+      "1": {
+        "term": "Métrica",
+        "body": "Una cifra con su cálculo, su unidad y su propietario. Los ingresos netos son la suma de las líneas de pedido pagadas, en euros, sin los pedidos cancelados."
+      },
+      "2": {
+        "term": "Ontología",
+        "body": "Las cosas de las que trata tu negocio y cómo se relacionan. Un pedido pertenece a un cliente. A un cliente se le distingue por un número."
+      },
+      "3": {
+        "term": "Objeto de negocio",
+        "body": "Así llama Classifyre a una cosa de la ontología, como Cliente o Tienda. Vive en el glosario y sabe qué tablas la contienen."
+      }
+    },
+    "link": "¿Qué es una ontología?"
+  },
+  "ontology": {
+    "title": "¿Qué Austria quieres decir?",
+    "lede": "Pregunta por las ventas en Austria y hay dos respuestas correctas. Los clientes que viven allí compraron por 1,4 millones de euros. Las tiendas de allí vendieron por 2,4 millones. Una ontología conoce la diferencia entre un cliente y una tienda.",
+    "label": "Elige un paso",
+    "sceneLabel": "Tres discos de acero, Cliente, Pedido y Tienda, unidos por barras: un pedido lo hace un cliente y se vende en una tienda. Debajo están los sistemas que los contienen. Si Austria cuelga del cliente, la respuesta es 1,4 millones de euros. Si cuelga de la tienda, son 2,4 millones.",
+    "objects": {
+      "customer": "Cliente",
+      "order": "Pedido",
+      "shop": "Tienda",
+      "placed": "hecho por",
+      "sold": "vendido en",
+      "place": "Austria"
+    },
+    "amounts": {
+      "0": "1,4 M €",
+      "1": "2,4 M €"
+    },
+    "states": {
+      "0": {
+        "name": "Las cosas",
+        "say": "Tres objetos de negocio y dos conexiones. Eso ya es una ontología, y basta para empezar."
+      },
+      "1": {
+        "name": "Dónde están",
+        "say": "Cada objeto sabe qué tablas lo contienen. Un agente encuentra la correcta por el significado y no tiene que adivinar entre cuarenta nombres de columna."
+      },
+      "2": {
+        "name": "Clientes en Austria",
+        "say": "El país cuelga del cliente. El camino va del cliente al pedido: 1,4 millones de euros."
+      },
+      "3": {
+        "name": "Tiendas en Austria",
+        "say": "El país cuelga de la tienda. El camino va de la tienda al pedido: 2,4 millones de euros, porque la tienda web también pertenece a Austria."
+      }
+    },
+    "docs": "Objetos de negocio en la documentación"
+  },
+  "rights": {
+    "title": "La cifra correcta para la persona correcta.",
+    "lede": "La mayoría de las capas semánticas saben calcular. Classifyre también sabe quién pregunta.",
+    "items": {
+      "0": {
+        "title": "Se aplica tu acceso",
+        "body": "Una métrica se calcula con las filas y columnas que puedes leer. Vale en la app, por REST y cuando un agente de IA pregunta por ti."
+      },
+      "1": {
+        "title": "Enmascarado no es cero",
+        "body": "Si un importe está enmascarado para ti, recibes el motivo y una forma de pedir acceso. Nunca recibes una cifra que solo parece correcta."
+      },
+      "2": {
+        "title": "Una parte se llama parte",
+        "body": "Si solo puedes ver una región, la respuesta dice que se refiere a las filas que puedes leer."
+      },
+      "3": {
+        "title": "Cada respuesta queda registrada",
+        "body": "Quién preguntó, cuándo, con qué versión de la métrica y con qué SQL detrás."
+      }
+    },
+    "imageAlt": "Una métrica en Classifyre con la columna de importes enmascarada para quien la lee. La página explica por qué no hay cifra y qué se puede hacer.",
+    "caption": "Sin cifra, y el motivo."
+  },
+  "agents": {
+    "title": "Un agente de IA siempre está seguro. Haz que acierte.",
+    "lede": "Quien no sabe algo pregunta a un colega. Un agente elige un cálculo y suena igual de seguro cuando se equivoca.",
+    "columns": {
+      "1": "Escribe su propio SQL",
+      "2": "Usa tu métrica"
+    },
+    "rows": {
+      "0": {
+        "aspect": "¿Qué pedidos cuentan?",
+        "cells": {
+          "0": "Lo decide y casi nunca lo dice",
+          "1": "Lo dice la definición"
+        }
+      },
+      "1": {
+        "aspect": "¿Cómo se combinan las tablas?",
+        "cells": {
+          "0": "Lo adivina por los nombres",
+          "1": "Con claves comprobadas"
+        }
+      },
+      "2": {
+        "aspect": "Un importe enmascarado",
+        "cells": {
+          "0": "Puede acabar en una suma",
+          "1": "Sin cifra, pero con el motivo"
+        }
+      },
+      "3": {
+        "aspect": "Preguntan dos personas",
+        "cells": {
+          "0": "Quizá dos respuestas",
+          "1": "Un cálculo, cada cual sus filas"
+        }
+      },
+      "4": {
+        "aspect": "¿Quién decide qué significa?",
+        "cells": {
+          "0": "El modelo",
+          "1": "Los agentes proponen, una persona publica"
+        }
+      }
+    },
+    "note": "Funciona con Claude, ChatGPT, Copilot, Cursor y cualquier otro agente que hable MCP.",
+    "docs": "Métricas para agentes de IA"
+  },
+  "ossie": {
+    "title": "Apache Ossie: tus definiciones siguen siendo tuyas.",
+    "lede": "Cada herramienta de BI y cada warehouse tiene su propio lugar para las métricas. Si cambias, las escribes de nuevo. Apache Ossie (incubating) es un formato de archivo abierto para ellas, antes llamado Open Semantic Interchange (OSI). Classifyre lo lee y lo escribe.",
+    "factsTitle": "Qué tal encaja Classifyre",
+    "facts": {
+      "0": {
+        "stat": "3 archivos",
+        "label": "Las tres partes.",
+        "detail": "Las métricas, la ontología y el mapa que dice qué contiene cada columna. De entrada y de salida."
+      },
+      "1": {
+        "stat": "66 de 66",
+        "label": "El compilador del proyecto.",
+        "detail": "Classifyre calcula las métricas con él y supera todos los casos de prueba del proyecto."
+      },
+      "2": {
+        "stat": "0.3",
+        "label": "El borrador actual.",
+        "detail": "Classifyre lee y escribe 0.3.0.dev0, y exporta 0.1.1 para herramientas que solo conocen la versión anterior."
+      }
+    },
+    "stackTitle": "Cuatro archivos abiertos, un producto de datos",
+    "stack": {
+      "0": {
+        "name": "ODPS",
+        "say": "¿Qué producto es y de quién?"
+      },
+      "1": {
+        "name": "ODCS",
+        "say": "¿Qué columnas tiene y qué calidad?"
+      },
+      "2": {
+        "name": "Ossie: métricas",
+        "say": "¿Cómo se calculan sus cifras?"
+      },
+      "3": {
+        "name": "Ossie: ontología",
+        "say": "¿De qué cosas trata?"
+      }
+    },
+    "docs": "¿Qué es Apache Ossie?",
+    "files": "Archivos y API de Ossie",
+    "note": "Classifyre es un proyecto independiente y no forma parte de Apache Ossie. Un archivo exportado es una definición, no un permiso: una herramienta que calcula por su cuenta lee los datos con sus propios derechos."
+  },
+  "comparison": {
+    "title": "Quién define el significado, y dónde.",
+    "lede": "Todas lo hacen bien dentro de sus propios muros. La cuestión es qué pasa cuando tus datos viven en más de una.",
+    "columns": {
+      "0": "Plataforma",
+      "1": "Open source",
+      "2": "Calcula métricas",
+      "3": "Ontología",
+      "4": "Derechos sobre la cifra",
+      "5": "Apache Ossie"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, todo"
+          },
+          "1": {
+            "label": "Sobre más de 40 tipos de fuentes"
+          },
+          "2": {
+            "label": "Objetos de negocio y sus tablas"
+          },
+          "3": {
+            "label": "Máscaras, reglas de filas o el motivo"
+          },
+          "4": {
+            "label": "Lee y escribe 0.3"
+          }
+        }
+      },
+      "1": {
+        "vendor": "dbt",
+        "cells": {
+          "0": {
+            "label": "MetricFlow abierto, servicio de pago"
+          },
+          "1": {
+            "label": "En tu warehouse"
+          },
+          "2": {
+            "label": "No forma parte"
+          },
+          "3": {
+            "label": "Los del usuario del warehouse"
+          },
+          "4": {
+            "label": "Escribe 0.1.1"
+          }
+        }
+      },
+      "2": {
+        "vendor": "Cube",
+        "cells": {
+          "0": {
+            "label": "Núcleo abierto, nube de pago"
+          },
+          "1": {
+            "label": "En su propio servicio"
+          },
+          "2": {
+            "label": "No forma parte"
+          },
+          "3": {
+            "label": "Escritos en el modelo"
+          },
+          "4": {
+            "label": "Con un conversor"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Power BI · Microsoft Fabric",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "En Power BI y Fabric"
+          },
+          "2": {
+            "label": "Fabric IQ, en vista previa"
+          },
+          "3": {
+            "label": "Reglas de filas en el modelo"
+          },
+          "4": {
+            "label": "Con un conversor"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "En Snowflake"
+          },
+          "2": {
+            "label": "En vista previa"
+          },
+          "3": {
+            "label": "Políticas de Snowflake"
+          },
+          "4": {
+            "label": "Lee y escribe 0.1.1"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Partes de Unity Catalog"
+          },
+          "1": {
+            "label": "En Databricks"
+          },
+          "2": {
+            "label": "Unity Ontology"
+          },
+          "3": {
+            "label": "Derechos de Unity Catalog"
+          },
+          "4": {
+            "label": "Con un conversor"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Palantir Foundry",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "En Foundry"
+          },
+          "2": {
+            "label": "Objetos, relaciones y acciones"
+          },
+          "3": {
+            "label": "Por objeto y propiedad"
+          },
+          "4": {
+            "label": "Con un conversor"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Apache Gravitino",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0"
+          },
+          "1": {
+            "label": "Guarda las definiciones"
+          },
+          "2": {
+            "label": "Ontologías y correspondencias"
+          },
+          "3": {
+            "label": "Experimental"
+          },
+          "4": {
+            "label": "Lee y escribe"
+          }
+        }
+      },
+      "8": {
+        "vendor": "OpenMetadata · DataHub",
+        "cells": {
+          "0": {
+            "label": "Núcleo abierto, nube de pago"
+          },
+          "1": {
+            "label": "Describen, no calculan"
+          },
+          "2": {
+            "label": "Glosario con relaciones"
+          },
+          "3": {
+            "label": "Las consultas no pasan por ellos"
+          },
+          "4": {
+            "label": "DataHub, con un script"
+          }
+        }
+      }
+    },
+    "footnote": "Según la documentación pública de los fabricantes, diciembre de 2026. Este campo cambia cada mes: comprueba lo que te importa. Los conversores son del proyecto Apache Ossie. Los nombres y marcas son de sus propietarios.",
+    "link": "Comparativa de plataformas para productos de datos"
+  },
+  "limits": {
+    "title": "Lo que no hace.",
+    "lede": "Mejor leerlo aquí que descubrirlo al tercer mes.",
+    "items": {
+      "0": {
+        "title": "Ossie es un borrador",
+        "body": "El formato todavía no tiene una versión estable, y las versiones no se leen entre sí. Tus definiciones se guardan en la base de datos de Classifyre, así que un cambio de formato nunca las cambia."
+      },
+      "1": {
+        "title": "No todo llega a todas partes",
+        "body": "Las métricas que dividen un total entre otro llegaron vacías a Power BI. Alguien tiene que escribirlas a mano. De dbt a Classifyre las métricas vienen incluidas; en el otro sentido, solo las tablas."
+      },
+      "2": {
+        "title": "No es una máquina de razonar",
+        "body": "Classifyre no deduce hechos nuevos a partir de reglas ni habla SPARQL. Los objetos de negocio sirven para acordar las palabras y encontrar la tabla correcta."
+      },
+      "3": {
+        "title": "Una métrica pertenece a un producto de datos",
+        "body": "Puede usar todas las tablas de ese producto, pero no llega a otro. Si necesitas una cifra entre dos, crea un producto encima de ambos."
+      }
+    }
+  },
+  "start": {
+    "title": "Empieza con una cifra.",
+    "steps": {
+      "0": {
+        "title": "Elige la que se discute",
+        "body": "Tasa de reembolso, clientes activos, ingresos netos. No todas. Una."
+      },
+      "1": {
+        "title": "Escribe qué no cuenta",
+        "body": "¿Pedidos cancelados? ¿Impuestos? ¿Devoluciones? De ahí salen las dos respuestas."
+      },
+      "2": {
+        "title": "Dale un propietario y publícala",
+        "body": "Classifyre la calcula una vez antes. Después cualquiera puede preguntar por ella."
+      }
+    },
+    "tutorial": "Tu primera métrica, paso a paso",
+    "showcase": "Abrir las métricas en vivo",
+    "products": "Productos de datos"
+  },
+  "faq": {
+    "title": "Lo que se pregunta primero.",
+    "items": {
+      "0": {
+        "q": "¿Qué es una capa semántica, en palabras sencillas?",
+        "a": "Es el lugar donde una empresa escribe una vez qué significan sus cifras y cómo se calculan. Informes, personas y agentes de IA usan esa definición en lugar de escribir la suya, y así la misma pregunta recibe la misma respuesta."
+      },
+      "1": {
+        "q": "¿Qué diferencia hay entre una capa semántica y una ontología?",
+        "a": "La ontología dice qué cosas existen y cómo se relacionan: un pedido pertenece a un cliente y se vende en una tienda. La capa semántica dice además cómo se calculan las cifras sobre ellas. En Classifyre, la ontología se compone de objetos de negocio, y los cálculos son métricas en productos de datos."
+      },
+      "2": {
+        "q": "¿Necesitamos una ontología antes de definir métricas?",
+        "a": "No. Empieza con una métrica en un producto de datos. Los objetos de negocio ayudan cuando varias tablas hablan de lo mismo o cuando un agente de IA tiene que encontrar la tabla correcta por sí solo."
+      },
+      "3": {
+        "q": "¿Tenemos que sustituir dbt, Power BI o las métricas de nuestro warehouse?",
+        "a": "No. Consérvalos. Puedes traer métricas de dbt a Classifyre como archivos y exportar las tuyas para Snowflake, Databricks y Power BI. Lo que ganas en Classifyre es que los derechos de acceso y el registro de lecturas se aplican a la cifra, en todas las fuentes conectadas."
+      },
+      "4": {
+        "q": "¿Qué es Apache Ossie?",
+        "a": "Apache Ossie (incubating) es un formato de archivo abierto para métricas y ontologías, desarrollado en la Apache Software Foundation. Empezó en 2025 como Open Semantic Interchange (OSI). Los archivos son YAML o JSON, y cualquier herramienta puede leerlos y escribirlos. El formato todavía es un borrador."
+      },
+      "5": {
+        "q": "¿Es Classifyre compatible con Apache Ossie?",
+        "a": "Sí. Classifyre importa y exporta las tres partes de la versión 0.3.0.dev0: el modelo semántico, la ontología y la correspondencia entre ambos. También exporta la versión anterior, 0.1.1, y calcula las métricas con el compilador del proyecto Ossie. Los programas pueden leer las definiciones publicadas con una API de solo lectura, que está en beta."
+      },
+      "6": {
+        "q": "¿Cómo ayuda una capa semántica a los agentes de IA?",
+        "a": "Un agente sin definiciones adivina qué columnas sumar y cómo combinar las tablas. Con una capa semántica busca la métrica, usa el cálculo acordado y la nombra. En Classifyre lo hace por MCP con los derechos de la persona que pregunta. Puede proponer métricas, pero solo una persona puede publicarlas."
+      },
+      "7": {
+        "q": "¿La capa semántica forma parte de la versión open source?",
+        "a": "Sí. Las métricas, los objetos de negocio, la importación y exportación de Ossie, REST y MCP forman parte de Classifyre con licencia Apache-2.0. No hay edición de pago."
+      }
+    }
+  }
+}

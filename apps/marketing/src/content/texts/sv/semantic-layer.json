@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "title": "Semantiskt lager och ontologi: öppen källkod med Apache Ossie",
+    "description": "Vad ett semantiskt lager och en ontologi är och vad de ger dig: en överenskommen siffra för människor, rapporter och AI-agenter, med vars och ens åtkomsträttigheter. Öppen källkod.",
+    "keywords": {
+      "0": "semantiskt lager",
+      "1": "vad är ett semantiskt lager",
+      "2": "ontologi för företagsdata",
+      "3": "semantiskt lager öppen källkod",
+      "4": "Apache Ossie",
+      "5": "Open Semantic Interchange",
+      "6": "styrda nyckeltal",
+      "7": "semantiskt lager för AI-agenter",
+      "8": "jämförelse av semantiska lager",
+      "9": "definiera nyckeltal"
+    },
+    "breadcrumb": "Semantiskt lager",
+    "ogTitle": "Ett ord.\nEn siffra."
+  },
+  "hero": {
+    "h1": "Semantiskt lager: ett ord, en siffra.",
+    "short": "Två personer frågar efter återbetalningsgraden och får två svar. Ett semantiskt lager säger en gång vad ordet betyder, och alla får samma siffra: människor, rapporter och AI-agenter.",
+    "showcase": "Öppna nyckeltalen live",
+    "longer": "Ett semantiskt lager är platsen där ett företag skriver ner vad siffrorna betyder och hur de räknas ut. En ontologi lägger till vad siffrorna handlar om: kunder, beställningar, butiker och hur de hör ihop. I Classifyre är båda en del av plattformen med öppen källkod, som också avgör vem som får läsa vilken rad och kolumn. Därför är ett svar inte bara lika för alla. Det är också tillåtet.",
+    "label": "Välj vad som händer",
+    "sceneLabel": "Två räkneverk av stål svarar på samma fråga, återbetalningsgraden. Det ena visar 14,9 procent, det andra 5,8. Mellan dem sänks ett kort med definitionen, och båda rullar till 5,8 procent. Sedan stänger en jalusi det ena, eftersom den som läser inte får se beloppen. Till sist går definitionen som fil till Snowflake, Databricks och Power BI.",
+    "question": "Återbetalningsgrad?",
+    "askers": {
+      "0": "AI-agent",
+      "1": "Rapport"
+    },
+    "card": {
+      "title": "Återbetalningsgrad",
+      "formula": "Återbetalningar ÷ intäkter",
+      "rule": "Varje återbetalning räknas en gång",
+      "owner": "Ägare: Ekonomi"
+    },
+    "masked": {
+      "title": "Ingen siffra",
+      "why": "Beloppen är maskerade för dig"
+    },
+    "states": {
+      "0": {
+        "name": "Två svar",
+        "say": "Samma tabeller, samma fråga. Agenten kopplade återbetalningar till beställningsrader, så en beställning med tre artiklar räknar sin återbetalning tre gånger. Ingenting i tabellerna säger att det är fel."
+      },
+      "1": {
+        "name": "En definition",
+        "say": "Någon som vet skriver nyckeltalet en gång: återbetalningar delat med intäkter, varje återbetalning räknad en gång. Från och med då får alla som frågar den beräkningen."
+      },
+      "2": {
+        "name": "Dina rättigheter räknas",
+        "say": "Den som öppnar den här rapporten får inte se beloppen. En summa av maskerade värden skulle se ut som en siffra och vara fel, så Classifyre ger ingen och säger varför."
+      },
+      "3": {
+        "name": "Den kan flytta",
+        "say": "Definitionen är en fil i ett öppet format, Apache Ossie. Vi exporterade nio nyckeltal: alla nio kom fram till Snowflake, sju till Databricks och fem till Power BI."
+      }
+    },
+    "arrives": {
+      "0": "9 av 9",
+      "1": "7 av 9",
+      "2": "5 av 9"
+    }
+  },
+  "terms": {
+    "title": "Fyra ord, utan dimma.",
+    "lede": "De dyker upp i varje AI-projekt. Det här är allt de betyder.",
+    "items": {
+      "0": {
+        "term": "Semantiskt lager",
+        "body": "Platsen som säger vad dina data betyder, tillräckligt exakt för att räkna med. Den ligger mellan tabellerna och alla som frågar."
+      },
+      "1": {
+        "term": "Nyckeltal",
+        "body": "En siffra med beräkning, enhet och ägare. Nettointäkter är summan av betalda beställningsrader i euro, utan annullerade beställningar."
+      },
+      "2": {
+        "term": "Ontologi",
+        "body": "Det som din verksamhet handlar om, och hur det hör ihop. En beställning hör till en kund. Kunder känns igen på sitt nummer."
+      },
+      "3": {
+        "term": "Affärsobjekt",
+        "body": "Så kallar Classifyre en sak i ontologin, till exempel Kund eller Butik. Det finns i ordlistan och vet vilka tabeller som innehåller det."
+      }
+    },
+    "link": "Vad är en ontologi?"
+  },
+  "ontology": {
+    "title": "Vilket Österrike menar du?",
+    "lede": "Fråga efter försäljningen i Österrike, och det finns två rätta svar. Kunder som bor där köpte för 1,4 miljoner euro. Butiker där sålde för 2,4 miljoner. En ontologi känner skillnaden mellan en kund och en butik.",
+    "label": "Välj ett steg",
+    "sceneLabel": "Tre stålskivor, Kund, Beställning och Butik, som sitter ihop med stänger: en beställning läggs av en kund och säljs i en butik. Under dem står systemen som innehåller dem. Hänger Österrike på kunden är svaret 1,4 miljoner euro. Hänger det på butiken är det 2,4 miljoner.",
+    "objects": {
+      "customer": "Kund",
+      "order": "Beställning",
+      "shop": "Butik",
+      "placed": "lagd av",
+      "sold": "såld i",
+      "place": "Österrike"
+    },
+    "amounts": {
+      "0": "1,4 mn €",
+      "1": "2,4 mn €"
+    },
+    "states": {
+      "0": {
+        "name": "Sakerna",
+        "say": "Tre affärsobjekt och två kopplingar. Det är redan en ontologi, och det räcker för att börja."
+      },
+      "1": {
+        "name": "Var de finns",
+        "say": "Varje objekt vet vilka tabeller som innehåller det. En agent hittar rätt tabell genom betydelsen och slipper gissa bland fyrtio kolumnnamn."
+      },
+      "2": {
+        "name": "Kunder i Österrike",
+        "say": "Landet hänger på kunden. Vägen går från kunden till beställningen: 1,4 miljoner euro."
+      },
+      "3": {
+        "name": "Butiker i Österrike",
+        "say": "Landet hänger på butiken. Vägen går från butiken till beställningen: 2,4 miljoner euro, för webbutiken hör också till Österrike."
+      }
+    },
+    "docs": "Affärsobjekt i dokumentationen"
+  },
+  "rights": {
+    "title": "Rätt siffra till rätt person.",
+    "lede": "De flesta semantiska lager kan räkna. Classifyre vet också vem som frågar.",
+    "items": {
+      "0": {
+        "title": "Din åtkomst gäller",
+        "body": "Ett nyckeltal räknas på de rader och kolumner du får läsa. Det gäller i appen, via REST och när en AI-agent frågar åt dig."
+      },
+      "1": {
+        "title": "Maskerat är inte noll",
+        "body": "Är ett belopp maskerat för dig får du orsaken och ett sätt att begära åtkomst. Du får aldrig en siffra som bara ser rätt ut."
+      },
+      "2": {
+        "title": "En del kallas en del",
+        "body": "Får du bara se en region står det i svaret att det gäller raderna du får läsa."
+      },
+      "3": {
+        "title": "Varje svar loggas",
+        "body": "Vem som frågade, när, med vilken version av nyckeltalet och med vilken SQL."
+      }
+    },
+    "imageAlt": "Ett nyckeltal i Classifyre där beloppskolumnen är maskerad för den som läser. Sidan säger varför det inte finns någon siffra och vad man kan göra.",
+    "caption": "Ingen siffra, och orsaken."
+  },
+  "agents": {
+    "title": "En AI-agent är alltid säker. Se till att den har rätt.",
+    "lede": "Den som inte vet frågar en kollega. En agent väljer en beräkning och låter precis lika säker när den har fel.",
+    "columns": {
+      "1": "Den skriver egen SQL",
+      "2": "Den använder ditt nyckeltal"
+    },
+    "rows": {
+      "0": {
+        "aspect": "Vilka beställningar räknas?",
+        "cells": {
+          "0": "Den bestämmer, och säger det sällan",
+          "1": "Det står i definitionen"
+        }
+      },
+      "1": {
+        "aspect": "Hur hör tabellerna ihop?",
+        "cells": {
+          "0": "Gissat från namnen",
+          "1": "Med kontrollerade nycklar"
+        }
+      },
+      "2": {
+        "aspect": "Ett maskerat belopp",
+        "cells": {
+          "0": "Kan hamna i en summa",
+          "1": "Ingen siffra, men orsaken"
+        }
+      },
+      "3": {
+        "aspect": "Två personer frågar",
+        "cells": {
+          "0": "Kanske två svar",
+          "1": "En beräkning, var och en sina rader"
+        }
+      },
+      "4": {
+        "aspect": "Vem bestämmer vad det betyder?",
+        "cells": {
+          "0": "Modellen",
+          "1": "Agenter föreslår, en människa publicerar"
+        }
+      }
+    },
+    "note": "Fungerar med Claude, ChatGPT, Copilot, Cursor och alla andra agenter som talar MCP.",
+    "docs": "Nyckeltal för AI-agenter"
+  },
+  "ossie": {
+    "title": "Apache Ossie: dina definitioner förblir dina.",
+    "lede": "Varje BI-verktyg och varje datalager har sin egen plats för nyckeltal. Byter du skriver du dem på nytt. Apache Ossie (incubating) är ett öppet filformat för dem, tidigare kallat Open Semantic Interchange (OSI). Classifyre läser och skriver det.",
+    "factsTitle": "Hur väl Classifyre passar in",
+    "facts": {
+      "0": {
+        "stat": "3 filer",
+        "label": "Alla tre delarna.",
+        "detail": "Nyckeltalen, ontologin och kartan som säger vad varje kolumn innehåller. In och ut."
+      },
+      "1": {
+        "stat": "66 av 66",
+        "label": "Projektets egen kompilator.",
+        "detail": "Classifyre räknar nyckeltal med den och klarar alla projektets testfall."
+      },
+      "2": {
+        "stat": "0.3",
+        "label": "Det aktuella utkastet.",
+        "detail": "Classifyre läser och skriver 0.3.0.dev0, och exporterar 0.1.1 för verktyg som bara kan den äldre versionen."
+      }
+    },
+    "stackTitle": "Fyra öppna filer, en dataprodukt",
+    "stack": {
+      "0": {
+        "name": "ODPS",
+        "say": "Vad är det för produkt, och vem äger den?"
+      },
+      "1": {
+        "name": "ODCS",
+        "say": "Vilka kolumner har den, och hur bra är de?"
+      },
+      "2": {
+        "name": "Ossie: nyckeltal",
+        "say": "Hur räknas dess siffror ut?"
+      },
+      "3": {
+        "name": "Ossie: ontologi",
+        "say": "Vilka saker handlar den om?"
+      }
+    },
+    "docs": "Vad är Apache Ossie?",
+    "files": "Ossie-filer och API",
+    "note": "Classifyre är ett oberoende projekt och ingen del av Apache Ossie. En exporterad fil är en definition, inte en behörighet: ett verktyg som räknar själv läser data med sina egna rättigheter."
+  },
+  "comparison": {
+    "title": "Vem definierar betydelsen, och var.",
+    "lede": "Alla gör det bra innanför sina egna väggar. Frågan är vad som händer när dina data finns i fler än en.",
+    "columns": {
+      "0": "Plattform",
+      "1": "Öppen källkod",
+      "2": "Räknar ut nyckeltal",
+      "3": "Ontologi",
+      "4": "Rättigheter på siffran",
+      "5": "Apache Ossie"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, alltihop"
+          },
+          "1": {
+            "label": "Över 40 slags källor"
+          },
+          "2": {
+            "label": "Affärsobjekt och deras tabeller"
+          },
+          "3": {
+            "label": "Masker, radregler eller orsaken"
+          },
+          "4": {
+            "label": "Läser och skriver 0.3"
+          }
+        }
+      },
+      "1": {
+        "vendor": "dbt",
+        "cells": {
+          "0": {
+            "label": "MetricFlow öppet, tjänsten betald"
+          },
+          "1": {
+            "label": "I ditt datalager"
+          },
+          "2": {
+            "label": "Ingår inte"
+          },
+          "3": {
+            "label": "Datalagerkontots egna"
+          },
+          "4": {
+            "label": "Skriver 0.1.1"
+          }
+        }
+      },
+      "2": {
+        "vendor": "Cube",
+        "cells": {
+          "0": {
+            "label": "Öppen kärna, betalt moln"
+          },
+          "1": {
+            "label": "I en egen tjänst"
+          },
+          "2": {
+            "label": "Ingår inte"
+          },
+          "3": {
+            "label": "Skrivna i modellen"
+          },
+          "4": {
+            "label": "Med en konverterare"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Power BI · Microsoft Fabric",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "I Power BI och Fabric"
+          },
+          "2": {
+            "label": "Fabric IQ, i förhandsversion"
+          },
+          "3": {
+            "label": "Radregler i modellen"
+          },
+          "4": {
+            "label": "Med en konverterare"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "I Snowflake"
+          },
+          "2": {
+            "label": "I förhandsversion"
+          },
+          "3": {
+            "label": "Snowflakes policyer"
+          },
+          "4": {
+            "label": "Läser och skriver 0.1.1"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Delar av Unity Catalog"
+          },
+          "1": {
+            "label": "I Databricks"
+          },
+          "2": {
+            "label": "Unity Ontology"
+          },
+          "3": {
+            "label": "Rättigheter från Unity Catalog"
+          },
+          "4": {
+            "label": "Med en konverterare"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Palantir Foundry",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "I Foundry"
+          },
+          "2": {
+            "label": "Objekt, länkar och åtgärder"
+          },
+          "3": {
+            "label": "Per objekt och egenskap"
+          },
+          "4": {
+            "label": "Med en konverterare"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Apache Gravitino",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0"
+          },
+          "1": {
+            "label": "Förvarar definitionerna"
+          },
+          "2": {
+            "label": "Ontologier och mappningar"
+          },
+          "3": {
+            "label": "Experimentellt"
+          },
+          "4": {
+            "label": "Läser och skriver"
+          }
+        }
+      },
+      "8": {
+        "vendor": "OpenMetadata · DataHub",
+        "cells": {
+          "0": {
+            "label": "Öppen kärna, betalt moln"
+          },
+          "1": {
+            "label": "Beskriver, räknar inte"
+          },
+          "2": {
+            "label": "Ordlista med relationer"
+          },
+          "3": {
+            "label": "Frågor går förbi dem"
+          },
+          "4": {
+            "label": "DataHub, med ett skript"
+          }
+        }
+      }
+    },
+    "footnote": "Från leverantörernas offentliga dokumentation, december 2026. Området ändras varje månad: kontrollera det som är viktigt för dig. Konverterarna kommer från projektet Apache Ossie. Namn och varumärken tillhör sina ägare.",
+    "link": "Plattformarna jämförda på dataprodukter"
+  },
+  "limits": {
+    "title": "Det här gör det inte.",
+    "lede": "Bättre att läsa det här än att upptäcka det i månad tre.",
+    "items": {
+      "0": {
+        "title": "Ossie är ett utkast",
+        "body": "Formatet har ännu ingen stabil version, och versionerna kan inte läsa varandra. Dina definitioner ligger i Classifyres databas, så ett ändrat format ändrar dem aldrig."
+      },
+      "1": {
+        "title": "Allt kommer inte fram överallt",
+        "body": "Nyckeltal som delar en summa med en annan kom fram tomma i Power BI. Någon måste skriva dem för hand. Från dbt till Classifyre följer nyckeltalen med, åt andra hållet bara tabellerna."
+      },
+      "2": {
+        "title": "Ingen slutledningsmaskin",
+        "body": "Classifyre härleder inga nya fakta ur regler och talar inte SPARQL. Affärsobjekten finns för att enas om ord och hitta rätt tabell."
+      },
+      "3": {
+        "title": "Ett nyckeltal hör till en dataprodukt",
+        "body": "Det kan använda alla tabeller i den produkten, men når inte in i en annan. Behöver du en siffra över båda bygger du en produkt ovanpå dem."
+      }
+    }
+  },
+  "start": {
+    "title": "Börja med en siffra.",
+    "steps": {
+      "0": {
+        "title": "Välj den ni tvistar om",
+        "body": "Återbetalningsgrad, aktiva kunder, nettointäkter. Inte alla. En."
+      },
+      "1": {
+        "title": "Skriv vad som inte räknas",
+        "body": "Annullerade beställningar? Skatt? Returer? Det är där de två svaren kommer ifrån."
+      },
+      "2": {
+        "title": "Ge den en ägare och publicera den",
+        "body": "Classifyre räknar ut den en gång först. Sedan kan alla fråga efter den."
+      }
+    },
+    "tutorial": "Ditt första nyckeltal, steg för steg",
+    "showcase": "Öppna nyckeltalen live",
+    "products": "Dataprodukter"
+  },
+  "faq": {
+    "title": "Det folk frågar först.",
+    "items": {
+      "0": {
+        "q": "Vad är ett semantiskt lager, enkelt förklarat?",
+        "a": "Platsen där ett företag en gång skriver ner vad siffrorna betyder och hur de räknas ut. Rapporter, människor och AI-agenter använder den definitionen i stället för att skriva en egen, så samma fråga får samma svar."
+      },
+      "1": {
+        "q": "Vad är skillnaden mellan ett semantiskt lager och en ontologi?",
+        "a": "Ontologin säger vilka saker som finns och hur de hör ihop: en beställning hör till en kund och säljs i en butik. Det semantiska lagret säger också hur siffrorna om dem räknas ut. I Classifyre består ontologin av affärsobjekt, och beräkningarna är nyckeltal på dataprodukter."
+      },
+      "2": {
+        "q": "Behöver vi en ontologi innan vi definierar nyckeltal?",
+        "a": "Nej. Börja med ett nyckeltal på en dataprodukt. Affärsobjekt hjälper när flera tabeller handlar om samma sak, eller när en AI-agent ska hitta rätt tabell på egen hand."
+      },
+      "3": {
+        "q": "Måste vi byta ut dbt, Power BI eller nyckeltalen i vårt datalager?",
+        "a": "Nej. Behåll dem. Du kan ta in nyckeltal från dbt i Classifyre som filer och exportera dina egna till Snowflake, Databricks och Power BI. Det du får i Classifyre är att åtkomsträttigheter och läsloggen gäller för siffran, över alla anslutna källor."
+      },
+      "4": {
+        "q": "Vad är Apache Ossie?",
+        "a": "Apache Ossie (incubating) är ett öppet filformat för nyckeltal och ontologier, utvecklat hos Apache Software Foundation. Det började 2025 som Open Semantic Interchange (OSI). Filerna är YAML eller JSON, och alla verktyg får läsa och skriva dem. Formatet är fortfarande ett utkast."
+      },
+      "5": {
+        "q": "Är Classifyre kompatibelt med Apache Ossie?",
+        "a": "Ja. Classifyre importerar och exporterar alla tre delarna av version 0.3.0.dev0: den semantiska modellen, ontologin och mappningen mellan dem. Det exporterar också den äldre versionen 0.1.1 och räknar ut nyckeltal med Ossie-projektets kompilator. Program kan läsa publicerade definitioner via ett API som bara läser och som är i beta."
+      },
+      "6": {
+        "q": "Hur hjälper ett semantiskt lager AI-agenter?",
+        "a": "En agent utan definitioner gissar vilka kolumner som ska summeras och hur tabellerna hör ihop. Med ett semantiskt lager slår den upp nyckeltalet, använder den överenskomna beräkningen och nämner den. I Classifyre gör den det via MCP med rättigheterna hos den som frågar. Den kan föreslå nyckeltal, men bara en människa kan publicera dem."
+      },
+      "7": {
+        "q": "Ingår det semantiska lagret i versionen med öppen källkod?",
+        "a": "Ja. Nyckeltal, affärsobjekt, import och export med Ossie, REST och MCP är alla en del av Classifyre under Apache-2.0. Det finns ingen betald utgåva."
+      }
+    }
+  }
+}

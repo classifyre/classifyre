@@ -7,12 +7,13 @@
         "0": "data governance e sovranità dei dati",
         "1": "piattaforma data product open source",
         "2": "data product governati",
-        "3": "Bitol ODPS v1.1",
-        "4": "data contract ODCS v3.2",
-        "5": "governance degli accessi ai dati",
-        "6": "data governance self-hosted",
-        "7": "sicurezza a livello di riga",
-        "8": "mascheramento dinamico dei dati"
+        "3": "livello semantico",
+        "4": "Bitol ODPS v1.1",
+        "5": "data contract ODCS v3.2",
+        "6": "governance degli accessi ai dati",
+        "7": "data governance self-hosted",
+        "8": "sicurezza a livello di riga",
+        "9": "mascheramento dinamico dei dati"
       },
       "howTo": "Come una tabella diventa un data product"
     },
@@ -60,6 +61,7 @@
   "menu": {
     "product": "Prodotto",
     "dataProducts": "Data product",
+    "semanticLayer": "Livello semantico e ontologia",
     "access": "Governance degli accessi ai dati",
     "automated": "Governance con approvazione per eccezioni",
     "crm": "Data governance per il CRM",
@@ -87,22 +89,23 @@
     "casesSidebar": "Casi"
   },
   "schema": {
-    "site": "Piattaforma sovrana di data governance e data product (Apache-2.0): applica in fase di query i data product Bitol ODPS v1.1 e i data contract ODCS v3.2, su Live SQL e tabelle dbt/Databricks/Spark, per Power BI, Excel, SQL e agenti AI via MCP.",
+    "site": "Piattaforma sovrana di data governance e data product (Apache-2.0): data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su query live, workflow in Python e su Spark e tabelle di dbt o Databricks, per Power BI, Excel, SQL e agenti AI via MCP.",
     "siteLong": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e serve SQL, Power BI ed Excel con un audit log completo.",
     "organization": "Classifyre sviluppa una piattaforma di data governance sovrana con licenza Apache-2.0. Nata in Austria secondo gli standard europei di privacy e sicurezza, è usata da organizzazioni in Europa, in Nord America e nel resto del mondo.",
     "blog": "Novità di prodotto, note tecniche, guide all’installazione e approfondimenti sulla progettazione dei rilevatori, da Classifyre.",
     "softwareName": "Classifyre – Piattaforma di data governance sovrana",
     "softwareCategory": "Piattaforma di data governance sovrana",
-    "software": "Piattaforma sovrana e open source (Apache-2.0) di data governance e data product: applica in fase di query i data product Bitol ODPS v1.1 e i data contract ODCS v3.2 su oltre 40 sorgenti, Live SQL e tabelle dbt/Databricks/Spark, per Power BI, Excel, SQL e agenti AI via MCP.",
+    "software": "Piattaforma sovrana e open source (Apache-2.0) di data governance e data product: data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su oltre 40 sorgenti, con maschere e regole di riga in ogni query di Power BI, Excel, SQL e degli agenti AI via MCP.",
     "features": {
       "0": "Si integra con i sistemi esistenti (oltre 40 database, Iceberg, Delta, Parquet, dbt/Databricks/Spark, cloud storage) e con l’IAM esistente (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Rilevamento flessibile: pacchetti integrati per dati personali e secret, lineage a livello di colonna e rilevatori personalizzati per il business, dalle regex ai modelli AI locali e agli LLM",
       "2": "Controllo degli accessi per gruppi, con approvazione a tempo degli owner, agenti che approvano per eccezioni e filtri a livello di riga",
       "3": "Mascheramento delle colonne con un livello minimo non aggirabile (contenuto rimosso, ultime quattro, pseudonimizzazione con hash, vuoto, nascosto) e campi Restricted bloccati del tutto in SQL e nel lineage",
-      "4": "Un unico catalogo di data product per Live SQL (fino a 8 sorgenti) e tabelle create altrove con dbt, Databricks, Spark e Airflow, con lineage fino a 5 passaggi, certificazione che si sospende da sola e passaggio alla v2 senza interruzioni",
-      "5": "Accesso governato da Power BI, Excel, Tableau, psql e ODBC, più contesto via MCP per Claude, ChatGPT e Copilot con i permessi dell’utente che ha effettuato l’accesso",
-      "6": "Manifest nativi dei data product Bitol ODPS v1.1.0 e data contract ODCS v3.2.0 applicati a runtime, con audit log completo delle letture di tabella via SQL",
-      "7": "100% open source con licenza Apache-2.0, per Docker, Kubernetes e OpenShift"
+      "4": "Data product creati in quattro modi (query live, workflow in Python, workflow su Spark o una tabella creata da dbt, Databricks o Airflow), con approvazione degli owner, versioni e un certificato che viene sospeso quando un controllo fallisce",
+      "5": "Livello semantico e ontologia: metriche e oggetti di business definiti una volta, con i diritti di accesso applicati, importati ed esportati come file Apache Ossie",
+      "6": "Accesso governato da Power BI, Excel, Tableau, psql e ODBC, più contesto via MCP per Claude, ChatGPT e Copilot con i permessi dell’utente che ha effettuato l’accesso",
+      "7": "Manifest nativi dei data product Bitol ODPS v1.1.0 e data contract ODCS v3.2.0 applicati a runtime, con audit log completo delle letture di tabella via SQL",
+      "8": "100% open source con licenza Apache-2.0, per Docker, Kubernetes e OpenShift"
     },
     "about": "Informazioni su Classifyre",
     "contact": "Supporto Classifyre e installazioni su misura"
@@ -152,7 +155,7 @@
   "og": {
     "kicker": "Piattaforma di data governance sovrana",
     "home": "Decidi chi vede cosa.\nE vale per ogni query.",
-    "dataProducts": "Data product che fanno\nrispettare le loro regole.",
+    "dataProducts": "Quattro modi per creare\nun data product.",
     "incident": "Se trapelano dati sensibili,\nricostruisci subito i fatti."
   },
   "categories": {
@@ -182,7 +185,7 @@
     },
     "Data Products": {
       "label": "Data product",
-      "description": "Prodotti con un owner, versioni e consenso: un unico indirizzo SQL per strumenti di BI e agenti AI, dal Live SQL ai data mart dbt."
+      "description": "Prodotti con owner, versioni e approvazione: un solo indirizzo SQL per strumenti di BI e agenti AI, creati con SQL, Python, Spark o dbt."
     }
   }
 }

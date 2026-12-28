@@ -33,15 +33,20 @@
       },
       "2": {
         "name": "Crea productos de datos",
-        "say": "Datasets con propietario, contrato y versión, en un catálogo donde se solicita el acceso.",
+        "say": "Datasets con propietario, contrato y versión. Creados con SQL, Python o Spark, o por el pipeline que ya tienes.",
         "link": "Productos de datos"
       },
       "3": {
+        "name": "Dice qué significan las cifras",
+        "say": "Ingresos, tasa de reembolso, cliente activo: se definen una vez y son iguales en cada informe y para cada agente de IA.",
+        "link": "Capa semántica"
+      },
+      "4": {
         "name": "Pone agentes a trabajar",
         "say": "Responden a las solicitudes inofensivas y reparan los escaneos fallidos. El resto te llega a ti.",
         "link": "Aprobación por excepción"
       },
-      "4": {
+      "5": {
         "name": "Recuerda quién leyó qué",
         "say": "Persona, tabla, herramienta y hora. Si algo se filtra, partes de hechos.",
         "link": "Respuesta a incidentes"
@@ -309,6 +314,7 @@
     },
     "owner": "Propietario",
     "contract": "Contrato",
+    "metrics": "Métricas",
     "tablesLabel": "Tabla en la línea",
     "seal": "Certificado",
     "stations": {
@@ -342,10 +348,10 @@
       "3": {
         "name": "Producto de datos",
         "title": "Recibe un nombre, un contrato y un sello.",
-        "say": "Una tabla o varias, unidas con SQL o creadas en dbt. Si los datos se quedan desactualizados, el sello se despega solo.",
+        "say": "Creado con SQL, Python, Spark o dbt. Si los datos se quedan viejos, el sello se cae solo.",
         "facts": {
           "0": "Los propietarios de las tablas dan antes su visto bueno",
-          "1": "Las versiones nuevas conviven con la anterior"
+          "1": "Sus cifras se definen una vez, para todos"
         }
       },
       "4": {
@@ -393,6 +399,9 @@
     "off": "No, solo propone",
     "sensitive": "{{n}} de {{all}}",
     "asks": {
+      "metric": "¿Cuál es nuestra tasa de reembolso?",
+      "metricAnswer": "5,8 %",
+      "metricNote": "Calculada como la definió Finanzas. Sin adivinar.",
       "summary": "Haz el resumen semanal de {{t}}",
       "summaryAnswer": "Aquí lo tienes",
       "summaryNote": "Leído con los permisos de Lena. Así consta en el registro.",

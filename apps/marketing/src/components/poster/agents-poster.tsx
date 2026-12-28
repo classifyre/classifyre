@@ -32,6 +32,12 @@ export function AgentsPoster({ locale }: { locale: Locale }) {
     const cards: Card[][] = [
       [
         {
+          ask: asks.metric,
+          answer: asks.metricAnswer,
+          note: asks.metricNote,
+          kind: "ok",
+        },
+        {
           ask: asks.summary(name),
           answer: asks.summaryAnswer,
           note: asks.summaryNote,

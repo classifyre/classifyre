@@ -533,7 +533,7 @@
   },
   "making": {
     "label": "Einen Schritt wählen",
-    "sceneLabel": "Ein Datenprodukt entsteht am Band: eine Dose aus Licht, dann aus zwei Tabellen gefüllt, unter einer Stahlglocke versiegelt und mit Power BI, SQL und einem KI-Agenten verbunden.",
+    "sceneLabel": "Das Leben eines Datenprodukts auf einer Fertigungslinie: Eine Dose, erst nur aus Licht gezeichnet, wird aus zwei Tabellen gefüllt, unter einer Stahlglocke versiegelt und mit Power BI, SQL und einem KI-Agenten verbunden. Eine zweite Version stellt sich daneben, und die erste geht.",
     "proposal": "Gesucht: 5 Spalten",
     "tables": {
       "0": {
@@ -545,7 +545,12 @@
         "source": "Salesforce"
       }
     },
-    "agreed": "Eigentümer stimmt zu"
+    "agreed": "Eigentümer stimmt zu",
+    "versions": {
+      "old": "1.0",
+      "next": "2.0",
+      "ends": "Endet am 31. März"
+    }
   },
   "versus": {
     "fits": "Was passt zu Ihnen?",
@@ -571,9 +576,6 @@
   "docs": "Zur Dokumentation",
   "products": {
     "short": "Ein Datenprodukt ist ein Dataset mit Eigentümer, Vertrag und Regeln, die halten. Teams finden es, fragen es an und nutzen es in Power BI, in SQL oder über einen KI-Agenten.",
-    "buildLabel": "Wählen, wie es gebaut wird",
-    "live": "Hier verbinden, mit SQL",
-    "external": "Ihre dbt- oder Databricks-Tabelle behalten",
     "guaranteesLabel": "Wählen, was Sie wissen möchten",
     "guarantees": {
       "0": "Kann jemand eine Maske entfernen?",
@@ -581,12 +583,6 @@
       "2": "Ist es heute noch gut?",
       "3": "Was bricht, wenn wir es ändern?",
       "4": "Wie nutzt es ein KI-Agent?"
-    },
-    "steps": {
-      "0": "Eine Skizze",
-      "1": "Gefüllt und abgestimmt",
-      "2": "Versiegelt",
-      "3": "Offen für alle Berechtigten"
     },
     "marks": {
       "full": "Ja",
