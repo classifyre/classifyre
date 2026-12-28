@@ -5,6 +5,20 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.2] - 2026-12-28
+
+### Added
+
+- The website now has a page on the semantic layer and ontology: what they are, how metrics keep to access rights, and how Classifyre works with Apache Ossie. The Data Products page explains all four ways to build a Data Product, in all seven languages.
+
+### Changed
+
+- The showcase article on Data Products opens the current public workspace again, with new screenshots and a five-minute film.
+
+### Fixed
+
+- The Polish website shows Polish letters in the right typeface, and its headlines fit on a phone.
+
 ## [1.3.1] - 2026-12-28
 
 ### Added

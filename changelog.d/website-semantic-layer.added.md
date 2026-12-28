@@ -1,1 +1,0 @@
-The website now has a page on the semantic layer and ontology: what they are, how metrics keep to access rights, and how Classifyre works with Apache Ossie. The Data Products page explains all four ways to build a Data Product, in all seven languages.
