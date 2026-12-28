@@ -1,1 +1,0 @@
-Averages and rates are no longer mistaken for identity or card numbers. The digits after the point of a number such as 1234.91891891891 could pass the checksum of a national ID by chance, and the whole column was then masked.

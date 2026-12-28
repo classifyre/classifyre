@@ -5,6 +5,24 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.1] - 2026-12-28
+
+### Added
+
+- Data Products of a public workspace can be found by search engines: each has its own title, description and readable address, and the sitemap lists every active one.
+- The Runs tab of a workflow has the logs of every earlier run: what each cell printed, how long it took, and where it failed. Only the person a run ran as sees them.
+
+### Fixed
+
+- A Data Product page no longer tells search engines that it is the same page as the list of all Data Products, and sharing that list shows a proper title and description.
+- Averages and rates are no longer mistaken for identity or card numbers. The digits after the point of a number such as 1234.91891891891 could pass the checksum of a national ID by chance, and the whole column was then masked.
+- Metrics imported from other tools, such as dbt, now show the table they read. The list said "Several tables" even when a metric used only one.
+- Metrics exported as Apache Ossie files now work with the official converters for Snowflake and Databricks. The converters used to stop at the way the file named its tables.
+- PostgreSQL sources know the primary keys of their tables again when the login may only read. The canvas now also suggests a link when a column has the name of the other table's key, such as an article number.
+- Scans of large tables with a match in almost every row finish much sooner: each finding is now sent once instead of again with every later one.
+- The activity of a workflow names your own detectors instead of showing their ids, and the test of a bucket no longer says "0 files" when only results of workflows are in it.
+- A column of a workflow's result no longer gets its old mask back after a later check found nothing in it.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added
