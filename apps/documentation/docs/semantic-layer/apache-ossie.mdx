@@ -40,9 +40,7 @@ version: 0.3.0.dev0
 name: orders
 datasets:
   - name: order_lines
-    source:
-      kind: table
-      identifier: [products, orders, order_lines]
+    source: products.orders.order_lines
     primary_key: [order_line_id]
     description: One row per order line.
     fields:

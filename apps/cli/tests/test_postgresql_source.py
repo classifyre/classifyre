@@ -805,3 +805,27 @@ def test_no_table_is_listed_when_the_chunks_are_not_known(monkeypatch: pytest.Mo
     monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _Connection())
     with pytest.raises(RuntimeError, match="permission denied"):
         source._list_tables_for_database("app")
+
+
+def test_primary_keys_are_known_to_a_login_that_may_only_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # information_schema.table_constraints is empty for such a login.
+    class _Cursor(_CatalogCursor):
+        def execute(self, query: str, params: Any = None) -> None:
+            super().execute(query, params)
+            if "information_schema.table_constraints" in query:
+                self._rows = []
+            elif "pg_constraint" in query and "'p'" in query:
+                assert params == ("shop", "orders")
+                self._rows = [("order_id",)]
+
+    class _Connection(_DummyConnection):
+        def cursor(self) -> _Cursor:  # type: ignore[override]
+            return _Cursor()
+
+    source = PostgreSQLSource(_recipe())
+    monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _Connection())
+
+    orders = source._list_tables_for_database("app")[0]
+    assert source._get_primary_key_columns(orders) == ["order_id"]

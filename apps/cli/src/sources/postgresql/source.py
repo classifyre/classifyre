@@ -284,6 +284,29 @@ class PostgreSQLSource(BaseTabularSource):
 
         return databases if databases else [maintenance_database]
 
+    # ── Primary keys (PostgreSQL uses pg_constraint) ─────────────────────
+
+    def _query_primary_key_columns(self, table_ref: TableRef) -> list[str]:
+        """information_schema shows keys only to those who may write to a table, and a login
+        for scans should only read."""
+        conn = self._get_cached_connection(table_ref.database)
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT att.attname
+                FROM pg_constraint AS pk
+                JOIN pg_class     AS tbl ON tbl.oid = pk.conrelid
+                JOIN pg_namespace AS ns  ON ns.oid  = tbl.relnamespace
+                JOIN LATERAL unnest(pk.conkey) WITH ORDINALITY AS k(attnum, ord) ON TRUE
+                JOIN pg_attribute AS att
+                  ON att.attrelid = pk.conrelid AND att.attnum = k.attnum
+                WHERE pk.contype = 'p' AND ns.nspname = %s AND tbl.relname = %s
+                ORDER BY k.ord
+                """,
+                (table_ref.schema, table_ref.table),
+            )
+            return [row[0] for row in cursor.fetchall() if isinstance(row[0], str)]
+
     # ── Foreign key links (PostgreSQL uses pg_constraint) ────────────────
 
     # ── Cross-system identity ────────────────────────────────────────────

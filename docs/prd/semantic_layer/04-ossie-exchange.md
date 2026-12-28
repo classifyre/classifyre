@@ -33,7 +33,7 @@ As ODCS and ODPS are today (`apps/api/src/standards/`):
 
 | In Classifyre | In the file |
 | --- | --- |
-| port | dataset, source `{kind: table, identifier: [products, slug, port]}` |
+| port | dataset, source `products.slug.port` (a string: the official converters for Snowflake, Databricks and dbt stop at the object form) |
 | column type | `datatype`; what does not fit becomes `Opaque` |
 | label, description | `display_name`, `description` |
 | simple calculation | its SQL |

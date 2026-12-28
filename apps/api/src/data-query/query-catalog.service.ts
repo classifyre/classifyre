@@ -727,12 +727,17 @@ export class QueryCatalogService {
     );
   }
 
-  /** Each column's effective classification on these tables (a steward's, else derived). */
+  /**
+   * Each column's effective classification on these tables (a steward's, else derived).
+   * `asScanned`: what a workflow's run that was just scanned holds, without
+   * what the result it replaces was published as.
+   */
   async classificationsOf(
     assetIds: readonly string[],
+    asScanned = false,
   ): Promise<Map<string, Map<string, Classification>>> {
     const [derived, notes] = await Promise.all([
-      this.derivedClassifications(),
+      this.derivedClassifications(asScanned),
       this.prisma.assetColumnAnnotation.findMany({
         where: {
           assetId: { in: [...assetIds] },
@@ -761,15 +766,20 @@ export class QueryCatalogService {
    * column or about the whole table (`protectedColumns`);
    * and what a notebook declares its SQL tables' columns hold (QC §5.8).
    */
-  private async derivedClassifications(): Promise<
-    Map<string, Map<string, Classification>>
-  > {
+  private async derivedClassifications(
+    asScanned = false,
+  ): Promise<Map<string, Map<string, Classification>>> {
     const key = this.schema() ?? '';
     const { at: listedAt, tables, published } = await this.tables();
     const hit = this.classified.get(key);
     // Not with a newer table list: a finding about a whole table has to
     // cover the columns that list adds.
-    if (hit && hit.listedAt === listedAt && Date.now() - hit.at < CACHE_MS) {
+    if (
+      !asScanned &&
+      hit &&
+      hit.listedAt === listedAt &&
+      Date.now() - hit.at < CACHE_MS
+    ) {
       return hit.byAsset;
     }
     const rows = await this.prisma.$queryRaw<
@@ -858,6 +868,7 @@ export class QueryCatalogService {
         put(asset.id, name, classification);
       }
     }
+    if (asScanned) return byAsset;
     // A workflow's published result while a newer one is checked or was
     // refused: the findings may be the newer file's, so what this one was
     // classified as when it was published stays (docs/prd/WF-workflows.md).

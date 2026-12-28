@@ -115,6 +115,7 @@ Someone's own Python that reads tables they may query and builds new ones.
 
 - **Has:** a notebook, inputs, outputs (assets), each drawn on a canvas of its own, runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket, database or catalog of an S3, PostgreSQL or Databricks source; asked once it has an output. **Builds:** at most one Data Product; **Make it a Data Product** on its page starts one or adds to one (`make-data-product.tsx`)
 - **Tables:** the canvas of an output writes the cell that builds it, until somebody edits that cell; then it only offers to replace it. Inputs come from the canvases, more can be added below. Columns are optional; once set, every run is checked against them. A workflow may have no tables at all
+- **A run:** status · in use · when, and who started it · how long · ran as · version · rows written or why it failed · **Logs**: what each cell printed, only for the person it ran as (`workflow-run-log.tsx`)
 - **A version:** note or what changed · version number · who, and through which agent · when. Every save is one; a run names the version it ran
 - **Fields:** name · what it builds · last run · schedule · owner · updated
 - **Below its name:** who it runs as · what it runs on · its results: assets, findings, connections (`workflow-facts.tsx`)

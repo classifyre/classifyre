@@ -134,10 +134,18 @@ export class WorkflowScanService {
       },
     });
     const after = await this.settings(id);
+    const titles = await this.titles([
+      ...before.customDetectors,
+      ...after.customDetectors,
+    ]);
     this.audit.describe(id, {
       entityName: workflow.name,
       changes: [
-        { field: 'detectors', from: names(before), to: names(after) },
+        {
+          field: 'detectors',
+          from: names(before, titles),
+          to: names(after, titles),
+        },
         { field: 'rows scanned', from: rows(before), to: rows(after) },
         {
           field: 'detector settings',
@@ -163,6 +171,16 @@ export class WorkflowScanService {
     return { runnerId: runner.id };
   }
 
+  /** What people call their own detectors; one that is gone keeps its id. */
+  private async titles(ids: string[]): Promise<Map<string, string>> {
+    if (!ids.length) return new Map();
+    const found = await this.prisma.customDetector.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, name: true },
+    });
+    return new Map(found.map(({ id, name }) => [id, name]));
+  }
+
   private async byId(id: string): Promise<Workflow> {
     const workflow = await this.prisma.workflow.findUnique({ where: { id } });
     if (!workflow) throw new NotFoundException('There is no such workflow.');
@@ -180,12 +198,12 @@ export class WorkflowScanService {
   }
 }
 
-const names = (scan: WorkflowScanDto) =>
+const names = (scan: WorkflowScanDto, titles: Map<string, string>) =>
   [
     ...(scan.detectors as unknown as Detector[])
       .filter((detector) => detector.enabled !== false)
       .map((detector) => detector.type),
-    ...scan.customDetectors,
+    ...scan.customDetectors.map((id) => titles.get(id) ?? id),
   ].join(', ');
 
 /** Detectors that stayed on with other settings; the settings can be long. */

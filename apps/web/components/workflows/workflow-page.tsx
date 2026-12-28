@@ -525,6 +525,11 @@ function WorkflowEditor({
             refreshKey={
               run?.kind === WorkflowRunKind.Run ? `${run.id}:${run.status}` : ""
             }
+            logsOf={workflow.mine ? workflow.owner.ref : null}
+            cellNumber={(cellId) => {
+              const index = draft.cells.findIndex(({ id }) => id === cellId);
+              return index < 0 ? null : index + 1;
+            }}
             onOpenVersion={showVersion}
           />
         </TabsContent>

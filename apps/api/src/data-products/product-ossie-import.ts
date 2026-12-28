@@ -771,7 +771,14 @@ function planMetrics(
   );
 
   for (const entry of all) {
-    const { metric, dataset, home } = entry;
+    const { metric, dataset } = entry;
+    const name = names.get(entry)!;
+    const now = currentByName.get(name);
+    // Other tools write every metric next to the tables, also one of one table.
+    const home =
+      entry.home === null && now?.table !== null
+        ? onlyTableOf(metric.expression.sql, homes)
+        : entry.home;
     const label = textOf(metric.display_name);
     const report = (
       action: ImportAction,
@@ -803,8 +810,6 @@ function planMetrics(
       report('left_out', [written.problem]);
       continue;
     }
-    const name = names.get(entry)!;
-    const now = currentByName.get(name);
     const { own, kept } = split(metric.nonportable_extensions);
     const notes: ImportItem['notes'] = [
       ...(written.problem ? [written.problem] : []),
@@ -874,6 +879,21 @@ function planMetrics(
     }
     report(action, notes, wanted.label);
   }
+}
+
+/** The one table a calculation names, if it names no other and no metric. */
+function onlyTableOf(
+  sql: string | undefined,
+  homes: ReadonlyMap<string, Home>,
+): Home | null {
+  if (!sql || sql.search(AGG) >= 0) return null;
+  const named = new Set<string | null>();
+  mapNames(sql, (_, table) => {
+    named.add(table === null ? null : lower(table));
+    return null;
+  });
+  const [table] = named;
+  return named.size === 1 && table ? (homes.get(table) ?? null) : null;
 }
 
 const READ_DIALECTS = new Set<string>([DUCKDB_DIALECT, OWN_DIALECT]);

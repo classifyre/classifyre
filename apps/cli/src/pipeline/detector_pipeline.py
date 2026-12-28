@@ -671,13 +671,17 @@ class DetectorPipeline:
         findings_flush_size: int = 50,
         outcome_sink: dict[tuple[DetectorType, str | None], DetectorOutcome] | None = None,
     ) -> tuple[list[DetectionResult], list[DetectorType], int, list[str], list[str]]:
-        """Concurrent page processing with periodic flush of accumulated findings."""
+        """Concurrent page processing with periodic flush of the findings made since the last one.
+
+        A flush carries only what is new: sending everything again each time makes a table with a
+        match in every row cost the square of its rows.
+        """
         findings: list[DetectionResult] = []
         detector_types_run: list[DetectorType] = []
         warnings: list[str] = []
         errors: list[str] = []
         content_size = 0
-        unflushed_count = 0
+        flushed_count = 0
         page_index = 0
 
         pending_tasks: set[
@@ -718,7 +722,7 @@ class DetectorPipeline:
             return page_findings, page_types, page_errors, page_content, page_num
 
         async def _collect_done_and_flush(min_findings: int = 1) -> None:
-            nonlocal detector_types_run, unflushed_count
+            nonlocal detector_types_run, flushed_count
             done = {t for t in pending_tasks if t.done()}
             for task in done:
                 pending_tasks.discard(task)
@@ -735,17 +739,17 @@ class DetectorPipeline:
                     detector_types_run,
                     page_types,
                 )
-                unflushed_count += len(page_findings)
 
-            if unflushed_count >= min_findings and unflushed_count > 0:
+            unflushed = findings[flushed_count:]
+            if len(unflushed) >= max(min_findings, 1):
                 logger.debug(
                     "  %s flushing %d findings (%d total)",
                     asset.name,
-                    unflushed_count,
+                    len(unflushed),
                     len(findings),
                 )
-                await on_findings_flushed(list(findings))
-                unflushed_count = 0
+                await on_findings_flushed(unflushed)
+                flushed_count += len(unflushed)
 
         max_pending = max(2, self._worker_pool.max_workers * 2 if self._worker_pool else 4)
 

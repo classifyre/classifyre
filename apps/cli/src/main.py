@@ -939,7 +939,12 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                                 if hasattr(sink, "update_asset_status"):
                                     await sink.update_asset_status(asset_hash, "PROCESSING")
 
-                                async def _on_findings_flushed(partial: list[Any]) -> None:
+                                # What was sent so far, for the counts shown while the asset is read.
+                                sent: list[Any] = []
+
+                                async def _on_findings_flushed(
+                                    partial: list[Any], sent: list[Any] = sent
+                                ) -> None:
                                     stub_payload = _asset_to_payload(asset)
                                     stub_payload["findings"] = [
                                         f.model_dump(mode="json", exclude_none=True)
@@ -948,10 +953,9 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                                         for f in partial
                                     ]
                                     await sink.emit_batch([stub_payload], skip_findings=False)
+                                    sent.extend(partial)
                                     if hasattr(sink, "update_asset_status"):
-                                        f_total, f_by_sev, f_by_det = _compute_findings_counts(
-                                            partial
-                                        )
+                                        f_total, f_by_sev, f_by_det = _compute_findings_counts(sent)
                                         await sink.update_asset_status(
                                             asset_hash,
                                             "PROCESSING",

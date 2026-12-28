@@ -66,6 +66,8 @@ The result is a table like any other: it has columns, lineage and quality checks
 
 **The canvas writes one cell per table**, the one that starts with `# From the canvas`. Change the canvas and the cell follows. Edit the cell yourself and it is yours: the canvas leaves it alone and offers **Replace the cell**, in case you want its version back.
 
+**Look back at any run.** The **Runs** tab lists every run with its version, how long it took and the rows it wrote. **Logs** shows what each cell printed and where a run failed. Only the person a run ran as sees them, because a cell can print rows.
+
 **Fix the columns, if others rely on them.** Add descriptions and types to the result, and every run is checked against them. If a column is missing or has another type, the run fails, says which one, and readers keep the previous table. Leave it out, and the table has whatever columns your code writes.
 
 ---
@@ -164,7 +166,7 @@ Running a cell runs the ones above it too, in a fresh process.
 | `ctx.spark_read("orders")`, `ctx.spark`                    | An input as a Spark DataFrame, and the Spark session. See [run on Spark](#run-on-spark).                                       |
 | `ctx.log("…")`, `ctx.inputs`, `ctx.outputs`, `ctx.is_test` | A line in the run's output, the declared names, and whether this is a test.                                                    |
 
-Add other Python packages, pandas and polars included, under **Packages** in the notebook.
+Add other Python packages, pandas and polars included, under **Packages** in **Settings**.
 
 ---
 

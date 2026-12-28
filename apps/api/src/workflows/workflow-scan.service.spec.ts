@@ -17,6 +17,10 @@ describe('how results are scanned', () => {
               storagePlaceId: storage && 'p1',
             }),
         },
+        customDetector: {
+          findMany: () =>
+            Promise.resolve([{ id: 'det-1', name: 'Order number' }]),
+        },
         storagePlace: {
           findUnique: () => Promise.resolve({ source: storage }),
         },
@@ -80,14 +84,14 @@ describe('how results are scanned', () => {
     const { service, stored, describeEvent } = build();
     const saved = await service.save('w1', {
       detectors: [{ type: 'YARA', enabled: true }],
-      customDetectors: ['det-1'],
+      customDetectors: ['det-1', 'det-gone'],
       rows: null,
     });
     expect(saved.rows).toBeNull();
     expect(stored.config).toMatchObject({
       type: 'WORKFLOW',
       sampling: { strategy: 'ALL' },
-      custom_detectors: ['det-1'],
+      custom_detectors: ['det-1', 'det-gone'],
     });
     expect(describeEvent).toHaveBeenCalledWith('w1', {
       entityName: 'Revenue',
@@ -95,7 +99,7 @@ describe('how results are scanned', () => {
         {
           field: 'detectors',
           from: 'PII, SECRETS',
-          to: 'PII, SECRETS, YARA, det-1',
+          to: 'PII, SECRETS, YARA, Order number, det-gone',
         },
         { field: 'rows scanned', from: '200', to: 'all' },
       ],

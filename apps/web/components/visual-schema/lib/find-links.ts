@@ -5,10 +5,7 @@ import type {
   VisualQueryJoinOrigin,
   VisualQueryTable,
 } from "@workspace/schemas/visual-query";
-import type {
-  QueryCatalog,
-  QueryCatalogTable,
-} from "@/lib/data-query";
+import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import { indexCatalogByAsset } from "./catalog-helpers";
 import { linkKey } from "./link-key";
 
@@ -40,12 +37,18 @@ function singularize(word: string): string {
   return lower;
 }
 
-function tableLeafName(table: VisualQueryTable, catalogTable?: QueryCatalogTable): string {
-  const raw = catalogTable?.table || table.sqlName.split(".").pop() || table.sqlName;
+function tableLeafName(
+  table: VisualQueryTable,
+  catalogTable?: QueryCatalogTable,
+): string {
+  const raw =
+    catalogTable?.table || table.sqlName.split(".").pop() || table.sqlName;
   return raw.toLowerCase();
 }
 
-function typeFamily(rawType?: string | null): "int" | "uuid" | "string" | "other" {
+function typeFamily(
+  rawType?: string | null,
+): "int" | "uuid" | "string" | "other" {
   if (!rawType) return "other";
   const t = rawType.trim().toLowerCase().split("(")[0]?.trim() ?? "";
   if (
@@ -88,7 +91,10 @@ function typesCompatible(a?: string | null, b?: string | null): boolean {
   if (fa === "other" || fb === "other") return true;
   if (fa === fb) return true;
   // UUIDs are often stored as VARCHAR in lakehouse / CSV exports
-  if ((fa === "uuid" && fb === "string") || (fa === "string" && fb === "uuid")) {
+  if (
+    (fa === "uuid" && fb === "string") ||
+    (fa === "string" && fb === "uuid")
+  ) {
     return true;
   }
   return false;
@@ -99,7 +105,9 @@ function resolvePrimaryKeyColumn(
 ): { name: string; type: string } | null {
   const pks = targetCatalog.columns.filter((c) => c.isPrimaryKey);
   if (pks.length === 1) return pks[0]!;
-  const idCol = targetCatalog.columns.find((c) => c.name.toLowerCase() === "id");
+  const idCol = targetCatalog.columns.find(
+    (c) => c.name.toLowerCase() === "id",
+  );
   if (idCol) return idCol;
   const leaf = singularize(targetCatalog.table || targetCatalog.name);
   const namedId = targetCatalog.columns.find(
@@ -108,11 +116,30 @@ function resolvePrimaryKeyColumn(
   return namedId ?? null;
 }
 
+/** Keys whose name says nothing about the table: the same name elsewhere is no hint. */
+const VAGUE_KEYS = new Set([
+  "id",
+  "key",
+  "code",
+  "name",
+  "number",
+  "no",
+  "uuid",
+]);
+
+/** The one declared key of a table, when its name is telling. */
+function tellingKey(table: QueryCatalogTable): string | null {
+  const keys = table.columns.filter((column) => column.isPrimaryKey);
+  const name = keys.length === 1 ? keys[0]!.name.toLowerCase() : null;
+  return name && !VAGUE_KEYS.has(name) ? name : null;
+}
+
 /**
  * Discover candidate join links across placed tables (3-tier priority):
  * 1. Exact column-level catalog FOREIGN_KEY relations (origin: "fk")
  * 2. Table-level catalog FOREIGN_KEY hints resolved against visible columns (origin: "fk")
- * 3. High-confidence `<target_singular>_id` -> `target.<pk|id>` naming/type heuristics (origin: "inferred")
+ * 3. High-confidence `<target_singular>_id` -> `target.<pk|id>` naming/type heuristics, and a column
+ *    called like the other table's declared key, such as `sku` (origin: "inferred")
  *
  * Security invariant: ONLY ever inspects columns present in the caller's post-mask
  * `catalog.sources[].tables[].columns`. Never references hidden/restricted columns.
@@ -178,7 +205,9 @@ export function findLinks(
             right: { tableId: tt.id, column: matchedTo.name },
             cardinality: rel.cardinality ?? "N-1",
             origin: "fk",
-            ...(rel.constraintName ? { constraintName: rel.constraintName } : {}),
+            ...(rel.constraintName
+              ? { constraintName: rel.constraintName }
+              : {}),
           });
         }
       }
@@ -240,6 +269,9 @@ export function findLinks(
         `${targetLeaf}_id`,
         `${targetSingular}id`,
       ]);
+      const key = tellingKey(targetCat);
+      // Two tables with the same key may just as well hold different things.
+      if (key && key !== tellingKey(sourceCat)) wantedNames.add(key);
 
       for (const col of sourceCat.columns) {
         const lower = col.name.toLowerCase();

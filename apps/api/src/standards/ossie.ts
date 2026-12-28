@@ -73,9 +73,11 @@ export interface OssieMetric {
   nonportable_extensions?: OssieExtension[];
 }
 
+export type OssieSource = string | { kind: 'table'; identifier: string[] };
+
 export interface OssieDataset {
   name: string;
-  source: { kind: 'table'; identifier: string[] };
+  source: OssieSource;
   primary_key?: string[];
   description?: string;
   ai_context?: OssieAiContext;
@@ -168,6 +170,17 @@ export const ossieName = (name: string): string =>
   /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !KEYWORDS.has(name.toLowerCase())
     ? name
     : `"${name.replace(/"/g, '""')}"`;
+
+/**
+ * A table by its address. The specification allows a string and a list of
+ * parts, but the official converters for Snowflake, Databricks and dbt stop at
+ * the list. Only a part with a dot or a quote in it, which readers of the
+ * string would take apart, still needs the list.
+ */
+export const ossieSource = (parts: readonly string[]): OssieSource =>
+  parts.some((part) => /[."]/.test(part))
+    ? { kind: 'table', identifier: [...parts] }
+    : parts.map(ossieName).join('.');
 
 const SQL_PARTS =
   /'(?:[^']|'')*'|"(?:[^"]|"")*"|[\p{L}_][\p{L}\p{N}_$]*|\s+|./gsu;
@@ -505,7 +518,10 @@ export function toOssie011(model: OssieModel): Record<string, unknown> {
         ...(model.ai_context ? { ai_context: model.ai_context } : {}),
         datasets: [...datasets.values()].map((dataset) => ({
           name: dataset.name,
-          source: dataset.source.identifier.join('.'),
+          source:
+            typeof dataset.source === 'string'
+              ? dataset.source
+              : dataset.source.identifier.join('.'),
           ...(dataset.primary_key ? { primary_key: dataset.primary_key } : {}),
           ...(dataset.description ? { description: dataset.description } : {}),
           ...(dataset.ai_context ? { ai_context: dataset.ai_context } : {}),

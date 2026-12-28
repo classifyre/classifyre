@@ -89,7 +89,12 @@ const CATALOG: QueryCatalog = {
           queryable: true,
           canQuery: true,
           columns: [
-            { name: "account_ref", type: "BIGINT", isPrimaryKey: true, nullable: false },
+            {
+              name: "account_ref",
+              type: "BIGINT",
+              isPrimaryKey: true,
+              nullable: false,
+            },
           ],
         },
       ],
@@ -124,7 +129,12 @@ const CATALOG: QueryCatalog = {
 };
 
 describe("findLinks", () => {
-  const tCustomers = makeTable("t1", "a-customers", "shop.public.customers", "c");
+  const tCustomers = makeTable(
+    "t1",
+    "a-customers",
+    "shop.public.customers",
+    "c",
+  );
   const tOrders = makeTable("t2", "a-orders", "shop.public.orders", "o");
   const tProducts = makeTable("t3", "a-products", "shop.public.products", "p");
   const tAccounts = makeTable("t4", "a-accounts", "shop.public.accounts", "a");
@@ -164,6 +174,60 @@ describe("findLinks", () => {
     );
     expect(links).toHaveLength(3);
     expect(JSON.stringify(links)).not.toContain("hidden_secret_id");
+  });
+
+  it("links a column called like the declared key of the other table, unless the name is vague", () => {
+    const table = (assetId: string, name: string, columns: object[]) => ({
+      ...CATALOG.sources[0]!.tables[0]!,
+      assetId,
+      name,
+      table: name,
+      sqlName: `shop.public.${name}`,
+      columns,
+    });
+    const catalog = {
+      ...CATALOG,
+      relations: [],
+      sources: [
+        {
+          ...CATALOG.sources[0]!,
+          tables: [
+            table("a-articles", "articles", [
+              { name: "sku", type: "text", isPrimaryKey: true },
+            ]),
+            table("a-prices", "prices", [
+              { name: "sku", type: "text", isPrimaryKey: true },
+            ]),
+            table("a-clicks", "clicks", [
+              { name: "sku", type: "string" },
+              { name: "code", type: "string" },
+            ]),
+            table("a-coupons", "coupons", [
+              { name: "code", type: "text", isPrimaryKey: true },
+            ]),
+          ],
+        },
+      ],
+    } as QueryCatalog;
+    const place = (name: string) =>
+      makeTable(name, `a-${name}`, `shop.public.${name}`, name);
+    expect(
+      findLinks(
+        [place("clicks"), place("articles"), place("coupons")],
+        [],
+        catalog,
+      ),
+    ).toEqual([
+      {
+        left: { tableId: "clicks", column: "sku" },
+        right: { tableId: "articles", column: "sku" },
+        cardinality: "N-1",
+        origin: "inferred",
+      },
+    ]);
+    expect(
+      findLinks([place("prices"), place("articles")], [], catalog),
+    ).toEqual([]);
   });
 
   it("avoids duplicating existing joins in either direction and skips self-joins", () => {

@@ -184,7 +184,8 @@ export function StoragePicker({
                 aria-hidden
               />
               {t(`storage.${containerKind}.ok`)}
-              {storage.passed.files !== undefined &&
+              {/* None says little: what Classifyre keeps there is not counted. */}
+              {!!storage.passed.files &&
                 ` · ${t(
                   storage.passed.files >= 100
                     ? "storage.filesMany"

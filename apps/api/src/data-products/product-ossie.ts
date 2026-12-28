@@ -7,6 +7,7 @@ import {
   ossieExpression,
   ossieName,
   ossieReference,
+  ossieSource,
   type OssieAiContext,
   type OssieConceptMapping,
   type OssieDataset,
@@ -175,7 +176,7 @@ export function buildOssieModel(product: OssieProduct): {
     const words = glossaryWords(table?.holds ?? null, product.objects);
     const dataset: OssieDataset = {
       name: port.portName,
-      source: { kind: 'table', identifier: [...port.sqlName] },
+      source: ossieSource(port.sqlName),
       ...(key.length && key.every((name) => name && sees(port.id, name))
         ? { primary_key: key as string[] }
         : {}),

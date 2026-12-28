@@ -1,0 +1,1 @@
+PostgreSQL sources know the primary keys of their tables again when the login may only read. The canvas now also suggests a link when a column has the name of the other table's key, such as an article number.

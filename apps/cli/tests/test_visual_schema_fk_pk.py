@@ -437,7 +437,7 @@ class TestSqlConnectorForeignKeyDetails:
 
         class _CountingCursor(_FakeCursor):
             def execute(self, sql: str, params: Any = None) -> None:
-                if "pg_constraint" in sql:
+                if "fk.contype = 'f'" in sql:
                     fk_queries.append(sql)
                 super().execute(sql, params)
 

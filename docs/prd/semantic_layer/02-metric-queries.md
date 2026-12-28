@@ -35,7 +35,7 @@ New folder `apps/cli/src/query/semantic/`:
 - `scripts/update-ossie.sh <commit>` fetches those files, the JSON Schemas and the compliance cases, and rewrites the import paths. Nobody edits the copies by hand; `ruff` and `mypy` skip the folder.
 - **Why copy:** the packages are not on PyPI, and an install from git would break offline and air-gapped installations. When a release exists, the folder becomes a dependency.
 - **Dependencies:** the lock file already has `duckdb` 2.0.1, `sqlglot` 30.41 and `pydantic` 2.13. `ost` asks for sqlglot ≥ 30.34 and DuckDB ≥ 2.0, so the lower bounds in `pyproject.toml` (`>=25`, `>=1.1`) go up. The copied loader also needs PyYAML, which `pyproject.toml` does not name; add it to a query group.
-- `ost` reads a dataset's source only as a string (`products.orders.order_lines`). The object form `{kind: table, identifier: […]}` crashes it. So: the string inside, the object form in exported files.
+- `ost` reads a dataset's source only as a string (`products.orders.order_lines`). The object form `{kind: table, identifier: […]}` crashes it. So: the string inside, and since 2026-12-28 in exported files too, because upstream's converters read nothing else.
 
 `run()` in `session.py` gets one new first step: if the request has a `metricQuery`, `request.sql` becomes the compiled SQL. Everything after that line is as today.
 

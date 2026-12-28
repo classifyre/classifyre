@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import {
   api,
   WorkflowRunKind,
@@ -30,6 +31,7 @@ import { workflowScanPath } from "@/lib/scan-path";
 import { isRunOver } from "@/lib/workflows";
 import { LoadFailed } from "@/components/load-failed";
 import { WorkflowRunBadge } from "./workflow-run-badge";
+import { WorkflowRunLog } from "./workflow-run-log";
 
 const REFRESH_MS = 5000;
 
@@ -37,10 +39,15 @@ const REFRESH_MS = 5000;
 export function WorkflowRunList({
   workflowId,
   refreshKey,
+  logsOf,
+  cellNumber,
   onOpenVersion,
 }: {
   workflowId: string;
   refreshKey: string;
+  /** Whose runs show what their cells printed: only the reader's own do. */
+  logsOf: string | null;
+  cellNumber: (cellId: string) => number | null;
   onOpenVersion: (revision: number) => void;
 }) {
   const { t } = useTranslation();
@@ -49,6 +56,7 @@ export function WorkflowRunList({
   const [runs, setRuns] = React.useState<WorkflowRunDto[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
+  const [opened, setOpened] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let alive = true;
@@ -110,71 +118,100 @@ export function WorkflowRunList({
         </DataTableHeader>
         <TableBody>
           {runs.map((run) => (
-            <TableRow key={run.id}>
-              <TableCell className="align-top">
-                <div className="flex items-center gap-2">
-                  <WorkflowRunBadge status={run.status} />
-                  {run.published && (
-                    <Badge variant="outline" className="rounded-[4px]">
-                      {t("workflows.runs.live")}
-                    </Badge>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell className="align-top text-xs">
-                <span className="block">
-                  {formatDate(run.startedAt ?? run.createdAt)}
-                </span>
-                <ActorChip
-                  actorRef={run.triggeredBy}
-                  className="text-muted-foreground"
-                />
-              </TableCell>
-              <TableCell className="align-top text-xs">
-                {run.startedAt && run.finishedAt
-                  ? duration(
-                      new Date(run.finishedAt).getTime() -
-                        new Date(run.startedAt).getTime(),
-                    )
-                  : "—"}
-              </TableCell>
-              <TableCell className="align-top text-xs">
-                {run.runAs.displayName}
-              </TableCell>
-              <TableCell className="align-top text-xs">
-                <button
-                  type="button"
-                  className="underline underline-offset-2"
-                  onClick={() => onOpenVersion(run.revision)}
-                >
-                  {t("workflows.versions.number", { version: run.revision })}
-                </button>
-              </TableCell>
-              <TableCell className="max-w-[460px] whitespace-normal align-top text-xs">
-                {run.error ? (
-                  <span className="text-destructive">{run.error.message}</span>
-                ) : (
-                  <span className="font-mono">
-                    {run.outputs
-                      .map((output) =>
-                        t("workflows.runs.rows", {
-                          name: output.name,
-                          count: output.rowCount.toLocaleString(),
-                        }),
-                      )
-                      .join(", ") || "—"}
+            <React.Fragment key={run.id}>
+              <TableRow>
+                <TableCell className="align-top">
+                  <div className="flex items-center gap-2">
+                    <WorkflowRunBadge status={run.status} />
+                    {run.published && (
+                      <Badge variant="outline" className="rounded-[4px]">
+                        {t("workflows.runs.live")}
+                      </Badge>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell className="align-top text-xs">
+                  <span className="block">
+                    {formatDate(run.startedAt ?? run.createdAt)}
                   </span>
-                )}
-                {run.runnerId && run.kind === WorkflowRunKind.Run && (
-                  <Link
-                    href={href(workflowScanPath(workflowId, run.runnerId))}
-                    className="ml-2 underline"
+                  <ActorChip
+                    actorRef={run.triggeredBy}
+                    className="text-muted-foreground"
+                  />
+                </TableCell>
+                <TableCell className="align-top text-xs">
+                  {run.startedAt && run.finishedAt
+                    ? duration(
+                        new Date(run.finishedAt).getTime() -
+                          new Date(run.startedAt).getTime(),
+                      )
+                    : "—"}
+                </TableCell>
+                <TableCell className="align-top text-xs">
+                  {run.runAs.displayName}
+                </TableCell>
+                <TableCell className="align-top text-xs">
+                  <button
+                    type="button"
+                    className="underline underline-offset-2"
+                    onClick={() => onOpenVersion(run.revision)}
                   >
-                    {t("workflows.runs.check")}
-                  </Link>
-                )}
-              </TableCell>
-            </TableRow>
+                    {t("workflows.versions.number", { version: run.revision })}
+                  </button>
+                </TableCell>
+                <TableCell className="max-w-[460px] whitespace-normal align-top text-xs">
+                  {run.error ? (
+                    <span className="text-destructive">
+                      {run.error.message}
+                    </span>
+                  ) : (
+                    <span className="font-mono">
+                      {run.outputs
+                        .map((output) =>
+                          t("workflows.runs.rows", {
+                            name: output.name,
+                            count: output.rowCount.toLocaleString(),
+                          }),
+                        )
+                        .join(", ") || "—"}
+                    </span>
+                  )}
+                  {run.runnerId && run.kind === WorkflowRunKind.Run && (
+                    <Link
+                      href={href(workflowScanPath(workflowId, run.runnerId))}
+                      className="ml-2 underline"
+                    >
+                      {t("workflows.runs.check")}
+                    </Link>
+                  )}
+                  {run.runAs.ref === logsOf && isRunOver(run.status) && (
+                    <button
+                      type="button"
+                      className="ml-2 inline-flex items-center gap-0.5 underline underline-offset-2"
+                      aria-expanded={opened === run.id}
+                      data-testid="workflow-run-logs"
+                      onClick={() =>
+                        setOpened((id) => (id === run.id ? null : run.id))
+                      }
+                    >
+                      {opened === run.id ? (
+                        <ChevronDown className="size-3" aria-hidden />
+                      ) : (
+                        <ChevronRight className="size-3" aria-hidden />
+                      )}
+                      {t("scans.tabLogs")}
+                    </button>
+                  )}
+                </TableCell>
+              </TableRow>
+              {opened === run.id && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={6} className="whitespace-normal">
+                    <WorkflowRunLog runId={run.id} cellNumber={cellNumber} />
+                  </TableCell>
+                </TableRow>
+              )}
+            </React.Fragment>
           ))}
         </TableBody>
       </Table>

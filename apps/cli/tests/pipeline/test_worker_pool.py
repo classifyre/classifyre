@@ -385,8 +385,12 @@ async def test_streaming_flush_fires_at_threshold() -> None:
     assert len(result.findings) == 10
     # With 10 findings and flush size 4, should flush at least once
     assert len(flush_payloads) >= 1
-    # Each flush payload is a snapshot of accumulated findings so far
-    for payload in flush_payloads:
+    # Each finding is sent once: a flush never repeats what an earlier one carried
+    assert [id(f) for payload in flush_payloads for f in payload] == [
+        id(f) for f in result.findings
+    ]
+    # Only the last flush may be smaller than the threshold
+    for payload in flush_payloads[:-1]:
         assert len(payload) >= 4
 
 

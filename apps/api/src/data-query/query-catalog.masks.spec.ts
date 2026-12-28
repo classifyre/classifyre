@@ -170,6 +170,39 @@ async function table(svc: QueryCatalogService) {
 }
 
 describe('QueryCatalogService column masks', () => {
+  it('keeps the masks of a published result while the next one is checked, but does not hand them on', async () => {
+    const file = {
+      name: 'deliveries',
+      key: 'runs/1/deliveries',
+      classes: { country: 'personal' },
+    };
+    const { svc } = service({
+      table: { ...TABLE, location: { kind: 'result', key: file.key } },
+    });
+    const listed = await svc.tables();
+    jest.spyOn(svc, 'tables').mockResolvedValue({
+      ...listed,
+      published: new Map([
+        [
+          's-1',
+          {
+            ...PUBLISHED,
+            outputs: new Map([[file.name, file]]),
+            scannedAgain: true,
+          },
+        ],
+      ]) as never,
+    });
+    const country = async (asScanned?: boolean) =>
+      (await svc.classificationsOf(['a-1'], asScanned))
+        .get('a-1')
+        ?.get('country');
+    expect(await country()).toBe('personal');
+    // Nothing was found in the new rows, so the new result is not personal.
+    expect(await country(true)).toBeUndefined();
+    expect(await country()).toBe('personal');
+  });
+
   it('masks personal data and hides secrets by default', async () => {
     const { svc } = service({});
     const t = await table(svc);

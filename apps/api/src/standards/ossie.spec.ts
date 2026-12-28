@@ -12,6 +12,7 @@ import {
   ossieOldModelProblems,
   ossieOntologyProblems,
   ossieReference,
+  ossieSource,
   serializeOssie,
   toOssie011,
   withReferences,
@@ -19,6 +20,27 @@ import {
 } from './ossie';
 
 const MODEL = buildOssieModel(ORDERS).document!;
+
+describe('the address of a table', () => {
+  it('is one string, which every official converter reads', () => {
+    expect(ossieSource(['products', 'orders', 'order_lines'])).toBe(
+      'products.orders.order_lines',
+    );
+    expect(MODEL.datasets.map(({ source }) => typeof source)).toEqual(
+      MODEL.datasets.map(() => 'string'),
+    );
+  });
+
+  it('quotes a word SQL needs, and lists parts a string cannot keep apart', () => {
+    expect(ossieSource(['products', 'orders', 'select'])).toBe(
+      'products.orders."select"',
+    );
+    expect(ossieSource(['a.b', 't'])).toEqual({
+      kind: 'table',
+      identifier: ['a.b', 't'],
+    });
+  });
+});
 
 /** One table with these metrics, in the older shape: name → its SQL. */
 function oldSql(

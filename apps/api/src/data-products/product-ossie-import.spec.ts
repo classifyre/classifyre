@@ -364,6 +364,40 @@ describe('files of other tools', () => {
     ).toContain('formula_missing');
   });
 
+  it('gives a metric next to the tables the one table it reads', () => {
+    const metrics = [
+      { name: 'units', expression: { sql: 'SUM(Orders.revenue)' } },
+      {
+        name: 'per_day',
+        expression: { sql: '(SUM(Orders.revenue)) / COUNT(Orders.day)' },
+      },
+      { name: 'both', expression: { sql: 'AGG(Orders.TotalRevenue) * 2' } },
+    ];
+    const dbt: ReadModel = {
+      ...foreign,
+      relationships: [],
+      metrics,
+    };
+    const first = plan({
+      model: dbt,
+      mapping: null,
+      choices: { Orders: 'lines', suppliers: null },
+    }).semantics.metrics;
+    const of = (name: string) => first.find((one) => one.name === name)!;
+    expect(of('units')).toMatchObject({
+      table: 'lines',
+      calculation: { kind: 'simple', aggregation: 'sum', column: 'net_amount' },
+    });
+    expect(first.at(-2)).toMatchObject({
+      table: 'lines',
+      calculation: {
+        kind: 'formula',
+        sql: '(SUM(net_amount)) / COUNT(order_date)',
+      },
+    });
+    expect(of('both').table).toBeNull();
+  });
+
   it('keeps what other tools said, for those who see every column', () => {
     const { semantics } = run({ Orders: 'lines' });
     const metrics = parseSemantics({

@@ -81,7 +81,10 @@ export class WorkflowPublisher {
         message: `The check did not see ${lost.map((file) => file.name).join(', ')}, so nothing was published.`,
       };
     }
-    const classes = await this.catalog.classificationsOf([...assetOf.values()]);
+    const classes = await this.catalog.classificationsOf(
+      [...assetOf.values()],
+      true,
+    );
     const outputs = files.map((file) => ({
       ...file,
       classes: Object.fromEntries(classes.get(assetOf.get(file.name)!) ?? []),

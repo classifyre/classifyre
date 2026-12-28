@@ -7,9 +7,7 @@ ai_context:
   instructions: Amounts are net, in euros.
 datasets:
   - name: order_lines
-    source:
-      kind: table
-      identifier: [products, orders, order_lines]
+    source: products.orders.order_lines
     primary_key: [order_line_id]
     description: One row per order line.
     fields:
@@ -44,9 +42,7 @@ datasets:
           - vendor_name: CLASSIFYRE
             data: { unit: EUR, term: net-revenue }
   - name: returns
-    source:
-      kind: table
-      identifier: [products, orders, returns]
+    source: products.orders.returns
     primary_key: [return_id]
     description: One row per returned order line.
     fields:
@@ -67,9 +63,7 @@ datasets:
         extended_metadata:
           desired_direction: lower_is_better
   - name: customers
-    source:
-      kind: table
-      identifier: [products, orders, customers]
+    source: products.orders.customers
     primary_key: [customer_id]
     description: One row per customer.
     fields:
