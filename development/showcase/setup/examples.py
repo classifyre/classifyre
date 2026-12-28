@@ -22,10 +22,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
+from secrets import token_urlsafe
 
 import dataproducts as dp
 import examples_products as x
@@ -96,11 +98,27 @@ def sources() -> None:
     ws.sources(_bodies(), only=os.environ.get("ONLY"))
 
 
+def _analytics() -> dict:
+    """A PostgreSQL database that holds nothing but results of workflows, with a login that may write there and nowhere
+    else. Each time it gets a new password, which only the server and the source know."""
+    password = token_urlsafe(24)
+    sql = f"""
+SELECT 'CREATE ROLE classifyre_results LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'classifyre_results') \\gexec
+ALTER ROLE classifyre_results PASSWORD '{password}';
+SELECT 'CREATE DATABASE dp_analytics OWNER classifyre_results' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'dp_analytics') \\gexec
+"""
+    subprocess.run(["kubectl", "-n", SIDE, "exec", "-i", "deploy/postgres", "--", "psql", "-q", "-U", "postgres", "-v", "ON_ERROR_STOP=1"],
+                   input=sql, text=True, check=True, stdout=subprocess.DEVNULL)
+    body = postgres("Analytics", "dp_analytics")
+    body["config"]["masked"] = {"username": "classifyre_results", "password": password}
+    return body
+
+
 def places() -> None:
     """Where workflows keep their results, and the Spark they may run on. Neither is scanned."""
-    ws.sources([files("Results")], scan=False)
+    ws.sources([files("Results"), _analytics()], scan=False)
     have = {s["name"]: s["id"] for s in ws.platform.get("sources")}
-    print("results are kept in", keep_files(ws.platform, have["Results"]))
+    print("results are kept in", keep_files(ws.platform, have["Results"]), "and", keep_files(ws.platform, have["Analytics"], "dp_analytics"))
     spark = spark_source()
     if spark:
         ws.sources([spark], scan=False)
@@ -430,7 +448,7 @@ def _workflow(p: x.Product) -> tuple[dict, bool]:
     found = next((w for w in api.get("workflows") if w["name"] == p.name), None)
     flow = api.get(f"workflows/{found['id']}") if found else api.post("workflows", {"name": p.name, "description": p.text[:500]})
     cells = cells_of(p.notebook)
-    place = keep_files(ws.platform, _source("Results"))
+    place = keep_files(ws.platform, _source(p.results), "dp_analytics" if p.results == "Analytics" else None)
     whole = {"cells": cells, "inputs": [{"name": n, "assetId": ws.asset(t)} for n, t in p.inputs.items()], "packages": list(p.packages),
              "outputs": [{"name": port.name, "description": port.row} for port in p.ports], "variables": p.variables,
              "storagePlaceId": place, "engineSourceId": _source("Spark") if p.notebook.startswith("s") else None}
@@ -441,10 +459,20 @@ def _workflow(p: x.Product) -> tuple[dict, bool]:
         reading = next(n for n, c in enumerate(cells) if c["type"] == "code") + 1
         flow = api.call("PATCH", f"workflows/{flow['id']}", {**whole, "cells": cells[:reading], "outputs": [], "revision": flow["revision"],
                                                              "note": "Read the tables and look at them"})
-    api.call("PUT", f"workflows/{flow['id']}/scan", {"detectors": EUROPE, "customDetectors": [], "rows": 1000})
+    api.call("PUT", f"workflows/{flow['id']}/scan", {"detectors": EUROPE, "customDetectors": [_detectors()[key] for key in p.detectors],
+                                                       "rows": None if p.detectors else 1000})
     note = "Write the results" if not found else "Bring the notebook up to date"
     flow = api.call("PATCH", f"workflows/{flow['id']}", {**whole, "revision": flow["revision"], "note": note})
     return flow, True
+
+
+def _detectors() -> dict[str, str]:
+    """Our own detectors by key. Made or brought up to date when a workflow uses them."""
+    have = {d["key"]: d["id"] for d in ws.platform.get("custom-detectors?includeInactive=true")}
+    for body in x.DETECTORS:
+        have[body["key"]] = (ws.platform.call("PATCH", f"custom-detectors/{have[body['key']]}", body) if body["key"] in have
+                             else ws.platform.post("custom-detectors", body))["id"]
+    return have
 
 
 def _source(name: str) -> str:
@@ -507,15 +535,53 @@ def _build_metrics(p: x.Product) -> None:
         model = make({t["name"]: t["id"] for t in draft["tables"]})
         if p.slug.startswith("metrics_03"):
             model = _holds({t["name"]: t["id"] for t in draft["tables"]}, model)
-        draft = api.call("PUT", f"{path}/draft", {"draftVersion": draft["draftVersion"], "semantics": model})
-        draft = api.post(f"{path}/check", {"draftVersion": draft["draftVersion"]})
-        while draft["check"]["status"] == "running":
-            time.sleep(1)
-            draft = api.get(f"{path}/draft")
-        if draft["check"]["status"] != "passed":
-            raise dp.ApiError(0, str(draft["check"]["problems"]), p.slug)
-        print("  " + ", ".join(f"{m['id']}={m['value']}" for m in draft["check"]["metrics"]))
-        api.post(f"{path}/publish", {"draftVersion": draft["draftVersion"], "changeSummary": why, "makeMain": True})
+        _publish_metrics(p, path, draft, model, why)
+
+
+def _publish_metrics(p: x.Product, path: str, draft: dict, model: dict, why: str) -> None:
+    """Saves the metrics as a draft, checks every number, and publishes them as a version."""
+    api = ws.as_(p.owner)
+    draft = api.call("PUT", f"{path}/draft", {"draftVersion": draft["draftVersion"], "semantics": model})
+    draft = api.post(f"{path}/check", {"draftVersion": draft["draftVersion"]})
+    while draft["check"]["status"] == "running":
+        time.sleep(1)
+        draft = api.get(f"{path}/draft")
+    if draft["check"]["status"] != "passed":
+        raise dp.ApiError(0, str(draft["check"]["problems"]), p.slug)
+    print("  " + ", ".join(f"{m['id']}={m['value']}" for m in draft["check"]["metrics"]))
+    api.post(f"{path}/publish", {"draftVersion": draft["draftVersion"], "changeSummary": why, "makeMain": True})
+
+
+def imports() -> None:
+    """Two Apache Ossie files of others: business partners as SAP names them, and three metrics of a dbt project."""
+    text = (HERE / "ossie/sap_business_partner.ontology.yaml").read_text()
+    done = ws.admin.post("glossary/import", {"format": "ossie", "content": text, "dryRun": False})
+    print(f"  SAP business partner: {done['counts']['create']} terms are new")
+    for scheme in ws.admin.get("glossary/schemes"):
+        if scheme["name"] == "Sap business partner":
+            ws.admin.call("PATCH", f"glossary/schemes/{scheme['id']}", {"name": "SAP business partner"})
+    model = ws.admin.get("glossary/model")
+    for one in model["valueTypes"] + model["objects"]:
+        if one["status"] == "DRAFT":
+            ws.admin.post(f"glossary/{one['id']}/approve", {})
+    for one in ws.admin.get("glossary/model")["objects"]:
+        for own in one["properties"]:
+            if own["status"] == "DRAFT":
+                ws.admin.post("glossary/proposals/decide", {"kind": "PROPERTY", "id": f"draft:{own['id']}", "decision": "accept"})
+
+    star = next(p for p in x.METRICS if p.slug.startswith("metrics_03"))
+    api, path = ws.as_(star.owner), f"data-products/{dp.find(star.slug)['id']}/semantics"
+    draft = api.get(f"{path}/draft")
+    if any(m["name"] == "units_sold" for m in draft["semantics"]["metrics"]):
+        print("  the metrics from dbt are there")
+        return
+    file = {"name": "shop.semantic_model.yaml", "content": (HERE / "ossie/shop.semantic_model.yaml").read_text()}
+    api.post(f"{path}/import", {"draftVersion": draft["draftVersion"], "files": [file], "apply": True})
+    draft = api.get(f"{path}/draft")
+    model = draft["semantics"]
+    next(m for m in model["metrics"] if m["name"] == "pieces_per_order")["decimals"] = 2
+    _publish_metrics(star, path, draft, model,
+                     "Adds units sold, orders and pieces per order, imported from a dbt project as an Apache Ossie file.")
 
 
 def badges() -> None:
@@ -675,5 +741,5 @@ def check() -> None:
 
 
 if __name__ == "__main__":
-    steps(globals(), ["create", "sources", "places", "govern", "quality", "words", "sql", "outside", "workflows", "spark", "results", "metrics", "badges",
+    steps(globals(), ["create", "sources", "places", "govern", "quality", "words", "sql", "outside", "workflows", "spark", "results", "metrics", "imports", "badges",
                       "access", "connections", "publish", "check"])

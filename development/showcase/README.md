@@ -21,7 +21,7 @@ are real services with test data.
 | Lakehouse & Database Governance | `lakehouse.py` | one catalog over table formats, databases and cloud |
 | Personal Data in Every File Type | `formats.py` | one file share in over forty formats, findings and SQL |
 | Data Products | `dataproducts.py` | a retailer's Data Products, simple to complex: consent, dbt, versions, health, BI and AI agents ([DATA-PRODUCTS.md](DATA-PRODUCTS.md)) |
-| Data Product Examples | `examples.py` | 46 Data Products from a simple SELECT to Spark, each one explained: SQL, dbt, table formats, Python workflows, metrics ([EXAMPLES.md](EXAMPLES.md)) |
+| Data Product Examples | `examples.py` | 48 Data Products from a simple SELECT to Spark, each one explained: SQL, dbt, table formats, Python workflows, metrics ([EXAMPLES.md](EXAMPLES.md)) |
 
 ## Made to grow
 

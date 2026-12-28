@@ -1,12 +1,14 @@
 image: apache/spark:4.3.0-python3
 proxyImage: nginx:1.29-alpine
-# Two tasks at a time in a 1.5 GB heap: enough for the largest table a workflow
-# sends (1 GB), small enough for a laptop that runs the whole stack.
-master: local[2]
-heap: 1536m
+# Only for the smoke tests, so as small as Spark starts and runs a small workflow:
+# one task at a time, small tables. Raise all of these to try large ones.
+master: local[1]
+heap: 640m
 # Network buffers, outside the heap. Both have to fit under the limit below, with
-# about 400 MB for Java itself.
-buffers: 512m
+# about 300 MB for Java itself.
+buffers: 128m
+# Spark's web page: jobs, stages and SQL plans of the runs. It has no sign-in, see README.md.
+ui: true
 resources:
-  requests: {cpu: 100m, memory: 512Mi}
-  limits: {memory: 2560Mi}
+  requests: {cpu: 50m, memory: 384Mi}
+  limits: {memory: 1152Mi}

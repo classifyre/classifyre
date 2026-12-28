@@ -21,7 +21,7 @@ import metabase_setup as mb
 
 mb.CONN = json.loads((mb.OUT / "examples-connections.json").read_text())
 mb.DB_NAME = "Data Product Examples (Classifyre, Ana's login)"
-DASHBOARD = "Bergfeld: sales, visits and forecast"
+DASHBOARD = "Sales, visits and forecast"
 
 
 def tables_of(db: int, wanted: int) -> dict[str, dict[str, Any]]:

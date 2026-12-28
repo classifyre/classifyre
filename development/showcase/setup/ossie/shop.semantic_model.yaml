@@ -1,0 +1,60 @@
+version: 0.3.0.dev0
+name: shop
+datasets:
+- name: sales
+  source: '"shop"."main"."sales"'
+  primary_key:
+  - line
+  description: One row per article in an order.
+  fields:
+  - name: line
+    expression:
+      sql: line_id
+  - name: customer
+    expression:
+      sql: customer_id
+  - name: order_date
+    expression:
+      sql: order_date
+    dimension:
+      is_time: true
+  - name: units
+    expression:
+      sql: quantity
+  - name: orders
+    expression:
+      sql: order_id
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: order_date
+metrics:
+- name: pieces_per_order
+  expression:
+    sql: (SUM(sales.units)) / NULLIF(COUNT(DISTINCT sales.orders), 0)
+  display_name: Pieces per order
+  description: How many pieces an order has on average.
+- name: orders
+  expression:
+    sql: COUNT(DISTINCT sales.orders)
+  display_name: Orders
+  description: How many different orders.
+- name: units_sold
+  expression:
+    sql: SUM(sales.units)
+  display_name: Units sold
+  description: Pieces sold, without cancelled orders.
+nonportable_extensions:
+- vendor_name: DBT
+  data:
+    time_spines:
+    - node_relation:
+        alias: time_spine
+        schema_name: main
+        database: shop
+        relation_name: '"shop"."main"."time_spine"'
+      primary_column:
+        name: date_day
+        time_granularity: day
+      custom_granularities: []

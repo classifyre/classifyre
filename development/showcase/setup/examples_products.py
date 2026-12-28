@@ -67,6 +67,10 @@ class Product:
     """Built by a workflow: the file in workflows/ (its ports are the results it writes)."""
     inputs: dict[str, str] = field(default_factory=dict)
     packages: tuple[str, ...] = ()
+    detectors: tuple[str, ...] = ()
+    """Keys of DETECTORS that check the results, besides the built-in ones."""
+    results: str = "Results"
+    """The source its tables are kept in."""
     variables: dict[str, str] = field(default_factory=dict)
     semantics: list[tuple[str, Callable[[dict[str, str]], dict[str, Any]]]] = field(default_factory=list)
     """Metrics: what changed, and the model for the ids of the ports. One version each."""
@@ -780,7 +784,7 @@ WORKFLOWS: list[Product] = [
             "Our bank balance for the next 13 weeks in 10,000 possible futures. Each one draws weeks, late payments, bills and exchange "
             "rates from what really happened. Built like this because a plan with one number per week is always wrong, and nobody knows "
             "by how much. This one says how likely it is that we need the credit line, and what drives it. "
-            "Next: Spark 01, for data that does not fit on one machine.",
+            "Next: Workflow 13 checks its own results.",
             [result("balance_bands", "Balance per week", "One row per week: the balance in bad, normal and good cases.",
                     ("Week by week", first("balance_bands", "week"))),
              result("summary", "Summary", "One row: the chance that we need the credit line.", ("The short answer", "SELECT * FROM {p}.summary")),
@@ -791,6 +795,25 @@ WORKFLOWS: list[Product] = [
                     "exchange_rates": f"{LEDGER}.exchange_rates"},
             variables={"runs": "10000", "opening_balance": "2250000", "credit_line_from": "0", "monthly_wages": "95000"},
             readers=("/executive-office", "/finance", "/finance/group-controlling")),
+    Product("workflow_13_courier_working_days", "Workflow 13 · Working Days: Which Courier Is Slow?", JAKOB, ["Sales", "Customers"],
+            "One row per parcel: how many working days it took, whether that was late, and what the customer wrote. The scans of the couriers "
+            "are files in S3; orders, customers and complaints are in PostgreSQL. Built like this because weekends and public holidays are "
+            "no delay, and a small Python library knows them for every country. Two detectors of our own check the result before anyone can "
+            "read it: is there an order number in every row, and does a customer's name hide in a complaint? The tables are kept in "
+            "PostgreSQL. Next: Spark 01, for data that does not fit on one machine.",
+            [result("deliveries", "Deliveries", "One row per parcel.",
+                    ("Late parcels", "SELECT courier, country, working_days FROM {p}.deliveries WHERE late ORDER BY working_days DESC LIMIT 20")),
+             result("couriers", "Couriers", "One row per courier.", ("The slowest first", first("couriers", "working_days DESC")))],
+            ["workflow", "cross-source-join"], ("workflow", "python", "detectors", "postgresql", "avro"), fresh="When it runs",
+            notebook="w13_courier_working_days", packages=("holidays==0.111",), detectors=("order_number", "customer_introduces_themselves"), results="Analytics",
+            inputs={"courier_scans": f"{AVRO}.courier_scans", "orders": f"{SHOP}.orders", "customers": f"{SHOP}.customers", "tickets": f"{SUPPORT}.tickets"}),
+]
+DETECTORS: list[dict[str, Any]] = [  # patterns of our own; the second one masks the column it finds something in
+    {"key": "order_number", "name": "Order number", "description": "Our order numbers: OR- and six digits.",
+     "pipelineSchema": {"type": "REGEX", "patterns": {"Order number": {"pattern": r"\bOR-\d{6}\b", "description": "OR- and six digits"}}}},
+    {"key": "customer_introduces_themselves", "name": "Customer says who they are", "description": "A sentence such as: I am Anna Example.",
+     "columnClassification": "personal", "pipelineSchema": {"type": "REGEX", "patterns": {"Name in a sentence": {
+         "pattern": r"\bI am [A-Z]\w+ [A-Z]\w+", "description": "I am, then a first and a last name"}}}},
 ]
 
 
@@ -815,13 +838,21 @@ SPARK: list[Product] = [
             "What tells a buyer from a visitor, before anything is in the cart. Spark joins clicks (Delta), orders (PostgreSQL) and "
             "loyalty tiers (DuckLake) into one row per visit; scikit-learn trains on them. Built like this because each tool does what "
             "it is good at. The second table checks the model on visits it has never seen: 0.5 is guessing, 1.0 would be too good to be "
-            "true. Next: Metrics 01, where numbers get a fixed meaning.",
+            "true. Next: Spark 04 joins two systems.",
             [result("what_matters", "What matters", "One row per input of the model.", ("What matters", first("what_matters", "importance DESC"))),
              result("model_check", "How good is it?", "One row per tenth of the visits, from unlikely to likely buyers.",
                     ("Expected against real", first("model_check", "tenth")))],
             ["spark", "classification-model"], ("spark", "machine learning", "advanced"), fresh="When it runs", notebook="s03_spark_ml_next_purchase",
             inputs={"clicks": CLICKS, "orders": f"{SHOP}.orders", "tiers": f"{LOYALTY}.member_tiers"}, packages=("scikit-learn==1.10.0",),
             limits=("Not for showing different prices to different people.",)),
+    Product("spark_04_left_in_basket", "Spark 04 · Join: What Is Left in the Basket?", JAKOB, ["Marketing", "Sales"],
+            "One row per article: how often it was put in a basket and never paid for, and what that was worth at list price. The clicks are a "
+            "Delta table in S3, the prices are in PostgreSQL. Built like this to show a join on Spark: the canvas suggests it and writes "
+            "the first code, Spark does the work and keeps nothing, and the result is one Parquet file in our own bucket. "
+            "Next: Metrics 01, where numbers get a fixed meaning.",
+            [result("left_in_basket", "Left in the basket", "One row per article.", ("What it was worth", first("left_in_basket", "value_left DESC")))],
+            ["spark", "inner-join"], ("spark", "sql", "delta", "postgresql", "web"), fresh="When it runs", notebook="s04_spark_left_in_basket",
+            inputs={"clicks": CLICKS, "products": f"{SHOP}.products"}),
 ]
 
 

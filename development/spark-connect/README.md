@@ -10,7 +10,7 @@ cannot: TLS, and a token.
 | Address (in the cluster) | `spark-connect.classifyre-dev.svc:443`                                    |
 | Spark version            | `4.3.0` (`values.yaml`)                                                   |
 | Token, CA certificate    | made by Helm on the first install and kept, in the Secret `spark-connect` |
-| Size                     | two tasks at a time, 1.5 GB heap, 512 MB requested, 2.5 GB at most        |
+| Size                     | smoke tests only: one task at a time, 640 MB heap, 1.1 GB at most        |
 
 To add it as a source, take the token and the certificate from the Secret:
 
@@ -22,6 +22,13 @@ kubectl -n classifyre-dev get secret spark-connect -o jsonpath='{.data.ca\.crt}'
 The smoke test does the same by itself: `scripts/smoke/seed.sh` hands both to
 `apps/e2e/tests/smoke.spec.ts`, which adds the source, tries a wrong token and
 runs a workflow on it.
+
+Spark's web page shows what ran: jobs, stages, SQL plans. It has no sign-in, so it
+listens inside the pod only. Open it at http://localhost:4040 with
+
+```bash
+kubectl -n classifyre-dev port-forward deploy/spark-connect 4040
+```
 
 For a new token and certificate, delete the Secret and let Skaffold deploy
 again. Sources that use the old ones then need the new ones.

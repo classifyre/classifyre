@@ -1,6 +1,6 @@
 # Data Product Examples
 
-The workspace `data-product-examples`: 46 Data Products of one outdoor retailer, from a
+The workspace `data-product-examples`: 48 Data Products of one outdoor retailer, from a
 one-table `SELECT` to a model trained on Spark. Each name says what it is, each description
 says what one row is, **why it is built like this** and which one to open next. It stands
 beside the older workspace `data-products`, which tells one story (consent, versions, health)
@@ -87,6 +87,7 @@ Avro, JSON lines and CSV, DuckLake, Azure Blob, and a weather web service read b
 | Workflow 10 · Network Analysis: Bought Together                  | 2      | one per table | iris.falkner  |
 | Workflow 11 · Optimisation: The Cheapest Way to Fill the Shelves | 3      | one per table | iris.falkner  |
 | Workflow 12 · Monte Carlo Simulation: Will the Money Last?       | 3      | one per table | iris.falkner  |
+| Workflow 13 · Working Days: Which Courier Is Slow?               | 2      | one per table | jakob.lindner |
 
 ### Workflows on Spark
 
@@ -95,6 +96,7 @@ Avro, JSON lines and CSV, DuckLake, Azure Blob, and a weather web service read b
 | Spark 01 · First Job: Visits per Day             | 1      | one per table | jakob.lindner |
 | Spark 02 · Spark SQL: Where Visitors Give Up     | 2      | one per table | jakob.lindner |
 | Spark 03 · Spark and scikit-learn: Who Will Buy? | 2      | one per table | iris.falkner  |
+| Spark 04 · Join: What Is Left in the Basket?     | 1      | one per table | jakob.lindner |
 
 ### Metrics
 
@@ -103,6 +105,10 @@ Avro, JSON lines and CSV, DuckLake, Azure Blob, and a weather web service read b
 | Metrics 01 · One Table: Sales Numbers                  | 1      | one per change of the metrics | felix.auer   |
 | Metrics 02 · Formulas: Budget Used and Days Until Paid | 3      | one per change of the metrics | markus.ebner |
 | Metrics 03 · Star Model: The Whole Retail Business     | 7      | one per change of the metrics | felix.auer   |
+
+Two things come from files of other tools, in the format of Apache Ossie (`setup/ossie/`, step
+`imports`): the business objects around an SAP business partner, an example of the Ossie project,
+and three metrics of a dbt project (units sold, orders, pieces per order), now part of Metrics 03.
 
 ## Build it
 

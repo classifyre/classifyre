@@ -111,7 +111,9 @@ function tighten(take: string, file: string, cap: number) {
     return [[start + kept / 2, end - kept / 2]];
   });
   const drop = cuts
-    .map(([from = 0, to = 0]) => `between(t,${from.toFixed(3)},${to.toFixed(3)})`)
+    .map(
+      ([from = 0, to = 0]) => `between(t,${from.toFixed(3)},${to.toFixed(3)})`,
+    )
     .join("+");
   execFileSync("ffmpeg", [
     "-y",
@@ -141,9 +143,24 @@ function seconds(file: string): number {
   return Number(out.toString().trim());
 }
 
-async function speak(text: string, file: string, token: string) {
+/** A line takes a few seconds. A request that hangs is given up and sent again. */
+async function speak(text: string, file: string, token: string, left = 2) {
+  try {
+    await speakOnce(text, file, token);
+  } catch (error) {
+    if (
+      left === 0 ||
+      !(error instanceof Error && error.name === "TimeoutError")
+    )
+      throw error;
+    await speak(text, file, token, left - 1);
+  }
+}
+
+async function speakOnce(text: string, file: string, token: string) {
   const response = await fetch("https://openrouter.ai/api/v1/audio/speech", {
     method: "POST",
+    signal: AbortSignal.timeout(60_000),
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",

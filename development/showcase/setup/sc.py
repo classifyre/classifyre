@@ -279,11 +279,11 @@ def files(name: str = "Files") -> dict[str, Any]:
                   detectors=[])
 
 
-def keep_files(api: Api, source_id: str) -> str:
-    """Lets workflows keep results in it, and tests its bucket. Returns the place to name
+def keep_files(api: Api, source_id: str, container: str | None = None) -> str:
+    """Lets workflows keep results in it, and tests its bucket or database. Returns the place to name
     (`storagePlaceId`) in a workflow or an upload source."""
     api.call("PUT", f"sources/{source_id}/workflow-storage", {"enabled": True})
-    place = api.post("storage/places", {"sourceId": source_id, "container": secrets()["filesBucket"]})
+    place = api.post("storage/places", {"sourceId": source_id, "container": container or secrets()["filesBucket"]})
     while (state := api.get(f"storage/places/{place['id']}")["test"])["status"] == "RUNNING":
         time.sleep(1)
     if state["status"] != "SUCCESS":

@@ -95,11 +95,20 @@ spec:
             # Java allows as much again for network buffers outside the heap,
             # and the container was killed for it after a few large tables.
             - --driver-java-options
-            - -XX:MaxDirectMemorySize={{ .Values.buffers }}
+            - -XX:MaxDirectMemorySize={{ .Values.buffers }} -XX:+UseSerialGC
             - --conf
             - spark.connect.grpc.binding.address=127.0.0.1
             - --conf
-            - spark.ui.enabled=false
+            - spark.ui.enabled={{ .Values.ui }}
+            # The page keeps its history on the heap, so only a little of it.
+            - --conf
+            - spark.ui.retainedJobs=50
+            - --conf
+            - spark.ui.retainedStages=50
+            - --conf
+            - spark.sql.ui.retainedExecutions=30
+            - --conf
+            - spark.sql.shuffle.partitions=1
             - spark-internal
           startupProbe:
             exec:
@@ -115,6 +124,8 @@ spec:
           env:
             # Keeps the C library from holding on to freed memory per thread.
             - {name: MALLOC_ARENA_MAX, value: "2"}
+            # Spark's web page has no sign-in: only `kubectl port-forward` reaches it.
+            - {name: SPARK_LOCAL_IP, value: "127.0.0.1"}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
         - name: tls
