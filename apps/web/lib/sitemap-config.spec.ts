@@ -158,6 +158,9 @@ describe("sitemap-config", () => {
       expect(entityUrl(base, "acme", "term", "accommodation-and-food")).toBe(
         `${base}/acme/glossary/terms/accommodation-and-food/`,
       );
+      expect(entityUrl(base, "acme", "product", "supplier_invoices")).toBe(
+        `${base}/acme/data-products/supplier_invoices/`,
+      );
       expect(appUrl(base, "acme", "/glossary?tab=entities")).toBe(
         `${base}/acme/glossary/?tab=entities`,
       );

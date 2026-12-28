@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Data Products",
-      "description": "Find, query and build governed Data Products."
+      "description": "Find, query and build governed Data Products.",
+      "ogTitle": "Data Products | Classifyre",
+      "ogDescription": "Governed tables with an owner, a description, versions and sample queries. Find one, ask for access, query it."
+    },
+    "dataProductDetail": {
+      "title": "Data Product",
+      "description": "One Data Product: what it holds, who owns it, its versions, its tables and how to query them.",
+      "ogTitle": "Data Product | Classifyre",
+      "ogDescription": "What one Data Product holds, who owns it, its versions and sample queries.",
+      "titleWithEntity": "{{name}} — Data Product",
+      "descriptionWithEntity": "{{name}} — what this Data Product holds, who owns it, its versions and how to query it."
     },
     "workflows": {
       "title": "Workflows — Build Tables with Code",

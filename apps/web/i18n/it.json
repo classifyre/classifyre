@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Data product",
-      "description": "Trova, interroga e crea data product governati."
+      "description": "Trova, interroga e crea data product governati.",
+      "ogTitle": "Data product | Classifyre",
+      "ogDescription": "Tabelle governate con owner, descrizione, versioni e query di esempio. Trovane una, richiedi l’accesso e interrogala."
+    },
+    "dataProductDetail": {
+      "title": "Data product",
+      "description": "Un data product: cosa contiene, di chi è, le sue versioni, le sue tabelle e come interrogarle.",
+      "ogTitle": "Data product | Classifyre",
+      "ogDescription": "Cosa contiene un data product, di chi è, le sue versioni e le query di esempio.",
+      "titleWithEntity": "{{name}}: data product",
+      "descriptionWithEntity": "{{name}}: cosa contiene questo data product, di chi è, le sue versioni e come interrogarlo."
     },
     "workflows": {
       "title": "Workflow: crea tabelle con il codice",

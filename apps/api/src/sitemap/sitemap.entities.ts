@@ -19,6 +19,7 @@ export const SITEMAP_ENTITY_TYPES = [
   'detector',
   'scan',
   'term',
+  'product',
 ] as const;
 
 export type SitemapEntityType = (typeof SITEMAP_ENTITY_TYPES)[number];
@@ -94,6 +95,15 @@ export const SITEMAP_ENTITIES: Record<SitemapEntityType, SitemapEntityConfig> =
       orderBy: 'created_at, id',
       identity: 'key',
       where: "status <> 'DEPRECATED'",
+    },
+    // Addressed by slug. A draft or a proposal is unfinished, and a retired
+    // product answers nobody: neither is worth finding.
+    product: {
+      table: 'data_products',
+      lastModified: 'updated_at',
+      orderBy: 'created_at, id',
+      identity: 'slug',
+      where: "lifecycle_status IN ('active', 'deprecated')",
     },
   };
 

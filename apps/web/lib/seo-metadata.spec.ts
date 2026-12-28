@@ -160,6 +160,25 @@ describe("seo metadata", () => {
       expect(unresolved.title).not.toContain("abc");
     });
 
+    it("prefers the text the owner wrote for readers", async () => {
+      const meta = await entityMetadata(
+        "en",
+        "seo.dataProductDetail",
+        "Supplier Invoices",
+        { namespaceSlug: "acme", path: "/data-products/supplier_invoices" },
+        "One row per supplier invoice.",
+      );
+
+      expect(absoluteTitle(meta)).toBe(
+        "Supplier Invoices — Data Product | Classifyre",
+      );
+      expect(meta.description).toBe("One row per supplier invoice.");
+      // Its own address, not the list's: else no product is ever indexed.
+      expect(meta.alternates?.canonical).toBe(
+        `${BASE}/acme/data-products/supplier_invoices/`,
+      );
+    });
+
     it("translates the entity template", async () => {
       const en = await entityMetadata("en", "seo.sourceDetail", "Wiki", {});
       const de = await entityMetadata("de", "seo.sourceDetail", "Wiki", {});

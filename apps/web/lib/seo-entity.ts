@@ -142,6 +142,52 @@ async function getJson(
   return null;
 }
 
+/** What a Data Product page says about itself to a search engine. */
+export interface SeoDataProduct {
+  name: string;
+  /** Readable and unique, so it is the address worth indexing, not the id. */
+  slug: string;
+  /** The first sentences of its description; null when it has none. */
+  summary: string | null;
+}
+
+/** Search engines cut a description after about this many characters. */
+const SUMMARY_LENGTH = 160;
+
+/** The whole sentences that fit; a long first sentence is cut at a word. */
+function summaryOf(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/\s+/g, " ").trim();
+  if (text.length <= SUMMARY_LENGTH) return text || null;
+  const head = text.slice(0, SUMMARY_LENGTH);
+  const sentence = Math.max(
+    head.lastIndexOf(". "),
+    head.lastIndexOf("! "),
+    head.lastIndexOf("? "),
+  );
+  if (sentence >= SUMMARY_LENGTH / 2) return head.slice(0, sentence + 1);
+  return `${head.slice(0, head.lastIndexOf(" ")).replace(/[,;:–—-]+$/, "")}…`;
+}
+
+/**
+ * A Data Product by id or slug, or null when it cannot be read cheaply. Asked
+ * without a sign-in: only a public workspace answers.
+ */
+export async function seoDataProduct(
+  namespaceSlug: string | undefined,
+  idOrSlug: string | undefined,
+): Promise<SeoDataProduct | null> {
+  if (!namespaceSlug || !idOrSlug) return null;
+  const body = await getJson(
+    namespaceSlug,
+    `/data-products/${encodeURIComponent(idOrSlug)}`,
+  );
+  const name = usableName(body?.["name"], idOrSlug);
+  const slug = body?.["slug"];
+  if (!name || typeof slug !== "string" || !slug) return null;
+  return { name, slug, summary: summaryOf(body?.["description"]) };
+}
+
 /**
  * The display name of one entity, or null when it cannot be resolved cheaply.
  *

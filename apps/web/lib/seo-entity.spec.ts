@@ -3,7 +3,7 @@
  * never with the detected secret itself.
  */
 
-import { seoEntityName } from "./seo-entity";
+import { seoDataProduct, seoEntityName } from "./seo-entity";
 
 function mockFindingBody(body: Record<string, unknown>): void {
   global.fetch = jest.fn().mockResolvedValue({
@@ -101,5 +101,51 @@ describe("seoEntityName finding", () => {
       .mockRejectedValue(new Error("upstream down")) as unknown as typeof fetch;
 
     await expect(seoEntityName("finding", "acme", "f-1")).resolves.toBeNull();
+  });
+});
+
+describe("seoDataProduct", () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it("gives the name, the readable address and whole sentences", async () => {
+    const first =
+      "One row per supplier invoice, straight from the ledger, with the names of the columns written out.";
+    mockFindingBody({
+      name: "Supplier Invoices",
+      slug: "supplier_invoices",
+      description: `${first}\n\nThis second sentence would not fit into what a search engine shows any more.`,
+    });
+
+    await expect(seoDataProduct("acme", "p-1")).resolves.toEqual({
+      name: "Supplier Invoices",
+      slug: "supplier_invoices",
+      summary: first,
+    });
+  });
+
+  it("cuts one long sentence at a word", async () => {
+    mockFindingBody({
+      name: "Orders",
+      slug: "orders",
+      description: "word ".repeat(60),
+    });
+
+    const summary = (await seoDataProduct("acme", "p-1"))?.summary;
+    expect(summary).toMatch(/word…$/);
+    expect(summary?.length).toBeLessThanOrEqual(160);
+  });
+
+  it("has no summary without a description, and nothing without a product", async () => {
+    mockFindingBody({ name: "Orders", slug: "orders", description: " " });
+    expect((await seoDataProduct("acme", "p-1"))?.summary).toBeNull();
+
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: false }) as unknown as typeof fetch;
+    await expect(seoDataProduct("acme", "p-1")).resolves.toBeNull();
   });
 });

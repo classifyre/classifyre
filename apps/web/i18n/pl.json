@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Produkty danych",
-      "description": "Znajduj, odpytuj i twórz kontrolowane produkty danych."
+      "description": "Znajduj, odpytuj i twórz kontrolowane produkty danych.",
+      "ogTitle": "Produkty danych | Classifyre",
+      "ogDescription": "Kontrolowane tabele z właścicielem, opisem, wersjami i przykładowymi zapytaniami. Znajdź produkt, poproś o dostęp, odpytaj go."
+    },
+    "dataProductDetail": {
+      "title": "Produkt danych",
+      "description": "Jeden produkt danych: co zawiera, do kogo należy, jego wersje, tabele i sposób ich odpytywania.",
+      "ogTitle": "Produkt danych | Classifyre",
+      "ogDescription": "Co zawiera produkt danych, do kogo należy, jego wersje i przykładowe zapytania.",
+      "titleWithEntity": "{{name}} – produkt danych",
+      "descriptionWithEntity": "{{name}} – co zawiera ten produkt danych, do kogo należy, jego wersje i jak go odpytać."
     },
     "workflows": {
       "title": "Workflowy – twórz tabele za pomocą kodu",

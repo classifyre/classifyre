@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Datenprodukte",
-      "description": "Geregelte Datenprodukte finden, abfragen und bauen."
+      "description": "Geregelte Datenprodukte finden, abfragen und bauen.",
+      "ogTitle": "Datenprodukte | Classifyre",
+      "ogDescription": "Geregelte Tabellen mit Eigentümer, Beschreibung, Versionen und Beispielabfragen. Datenprodukt finden, Zugriff anfragen, abfragen."
+    },
+    "dataProductDetail": {
+      "title": "Datenprodukt",
+      "description": "Ein Datenprodukt: was es enthält, wem es gehört, seine Versionen, seine Tabellen und wie man sie abfragt.",
+      "ogTitle": "Datenprodukt | Classifyre",
+      "ogDescription": "Was ein Datenprodukt enthält, wem es gehört, seine Versionen und Beispielabfragen.",
+      "titleWithEntity": "{{name}} – Datenprodukt",
+      "descriptionWithEntity": "{{name}} – was dieses Datenprodukt enthält, wem es gehört, seine Versionen und wie man es abfragt."
     },
     "workflows": {
       "title": "Workflows – Tabellen mit eigenem Code erstellen",

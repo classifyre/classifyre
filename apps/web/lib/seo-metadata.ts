@@ -214,12 +214,16 @@ export async function sectionMetadata(
  * The `*WithEntity` templates take exactly one placeholder, `{{name}}`; see
  * `lib/i18n-keys.spec.ts`, which fails the build if a template asks for a
  * placeholder this function does not supply.
+ *
+ * `summary` replaces the templated description where the entity has a text
+ * its owner wrote for readers (a Data Product).
  */
 export async function entityMetadata(
   locale: Locale,
   key: string,
   entityName: string | null,
   location: PageLocation = {},
+  summary: string | null = null,
 ): Promise<Metadata> {
   if (!entityName) return sectionMetadata(locale, key, location);
 
@@ -227,9 +231,9 @@ export async function entityMetadata(
   const title = translateFor(locale, `${key}.titleWithEntity`, {
     name: entityName,
   });
-  const description = translateFor(locale, `${key}.descriptionWithEntity`, {
-    name: entityName,
-  });
+  const description =
+    summary ??
+    translateFor(locale, `${key}.descriptionWithEntity`, { name: entityName });
   const siteName = translateFor(locale, "app.name");
   const suffixed = `${title} | ${siteName}`;
 

@@ -30,6 +30,7 @@ export const SITEMAP_ENTITY_TYPES = [
   "detector",
   "scan",
   "term",
+  "product",
 ] as const;
 
 export type SitemapEntityType = (typeof SITEMAP_ENTITY_TYPES)[number];
@@ -93,6 +94,13 @@ const ENTITY_CONFIG: Record<SitemapEntityType, EntitySitemapConfig> = {
     changeFrequency: "weekly",
     priority: 0.5,
   },
+  // Data Products are what a public workspace is visited for. The API's `id`
+  // is the slug, which the page's canonical address uses too.
+  product: {
+    path: (id) => `/data-products/${encodeURIComponent(id)}`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
 };
 
 const GLOSSARY_TAB_PATHS = GLOSSARY_TABS.filter(
@@ -114,6 +122,7 @@ export const NAMESPACE_STATIC_PATHS: ReadonlyArray<{
   priority: number;
 }> = [
   { path: "", changeFrequency: "daily", priority: 0.9 },
+  { path: "/data-products", changeFrequency: "daily", priority: 0.9 },
   { path: "/sources", changeFrequency: "daily", priority: 0.8 },
   { path: "/assets", changeFrequency: "daily", priority: 0.8 },
   { path: "/findings", changeFrequency: "daily", priority: 0.8 },

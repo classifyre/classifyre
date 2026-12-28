@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Productos de datos",
-      "description": "Encuentra, consulta y crea productos de datos gobernados."
+      "description": "Encuentra, consulta y crea productos de datos gobernados.",
+      "ogTitle": "Productos de datos | Classifyre",
+      "ogDescription": "Tablas gobernadas con propietario, descripción, versiones y consultas de ejemplo. Encuentra una, solicita acceso y consúltala."
+    },
+    "dataProductDetail": {
+      "title": "Producto de datos",
+      "description": "Un producto de datos: qué contiene, de quién es, sus versiones, sus tablas y cómo consultarlas.",
+      "ogTitle": "Producto de datos | Classifyre",
+      "ogDescription": "Qué contiene un producto de datos, de quién es, sus versiones y consultas de ejemplo.",
+      "titleWithEntity": "{{name}}: producto de datos",
+      "descriptionWithEntity": "{{name}}: qué contiene este producto de datos, de quién es, sus versiones y cómo consultarlo."
     },
     "workflows": {
       "title": "Flujos de trabajo: crea tablas con código",

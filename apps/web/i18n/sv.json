@@ -6373,7 +6373,17 @@
     },
     "dataProducts": {
       "title": "Dataprodukter",
-      "description": "Hitta, ställ frågor mot och bygg styrda dataprodukter."
+      "description": "Hitta, ställ frågor mot och bygg styrda dataprodukter.",
+      "ogTitle": "Dataprodukter | Classifyre",
+      "ogDescription": "Styrda tabeller med ägare, beskrivning, versioner och exempelfrågor. Hitta en, begär åtkomst, ställ frågor mot den."
+    },
+    "dataProductDetail": {
+      "title": "Dataprodukt",
+      "description": "En dataprodukt: vad den innehåller, vem som äger den, dess versioner, dess tabeller och hur du ställer frågor mot dem.",
+      "ogTitle": "Dataprodukt | Classifyre",
+      "ogDescription": "Vad en dataprodukt innehåller, vem som äger den, dess versioner och exempelfrågor.",
+      "titleWithEntity": "{{name}} – dataprodukt",
+      "descriptionWithEntity": "{{name}} – vad den här dataprodukten innehåller, vem som äger den, dess versioner och hur du ställer frågor mot den."
     },
     "workflows": {
       "title": "Arbetsflöden – bygg tabeller med kod",
