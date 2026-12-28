@@ -40,8 +40,11 @@ COVERS: dict[str, tuple[str, str, list[tuple[list[str], str, str, str]]]] = {
          "Read, transcribed, scanned", "Findings & SQL", "stop")]),
     "data-products": ("Data Products", "Company numbers with an owner, versions and a contract", [
         (["Shop & dbt marts", "Payments", "Web events"], "Owners approve, columns masked", "BI tools & AI agents", "ok")]),
+    "data-product-examples": ("Data Products", "Learn Data Products from SELECT to Spark", [
+        (["SQL", "dbt", "Iceberg", "Delta", "Python", "Spark", "Joins", "Views", "Forecasts", "ML", "Metrics", "APIs"],
+         "Built and explained", "46 products to open", "ok")]),
 }
-GRID = ("open-lakehouse-multi-source", "file-formats")
+GRID = ("open-lakehouse-multi-source", "file-formats", "data-product-examples")
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=League+Gothic&family=Archivo+Black&family=JetBrains+Mono:wght@700&display=block');
 *{box-sizing:border-box;margin:0}

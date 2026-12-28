@@ -29,7 +29,10 @@ PASSWORD = os.environ.get("SHOWCASE_PASSWORD", "Showcase-Local-2026")
 KIT = Path(__file__).resolve().parent.parent
 LOOPS = KIT.parents[1] / "apps/marketing/static/blog/assets/showcase/covers"
 
-ADMIN, PLATFORM, STEWARD, SECURITY = "helena.brandt", "jakob.lindner", "miriam.adler", "stefan.reiter"
+# Who creates and administers the workspaces: Helena, or the tenant admin you name (dev stack: admin / admin).
+ADMIN = os.environ.get("SHOWCASE_ADMIN", "helena.brandt")
+ADMIN_PASSWORD = os.environ.get("SHOWCASE_ADMIN_PASSWORD", PASSWORD)
+PLATFORM, STEWARD, SECURITY = "jakob.lindner", "miriam.adler", "stefan.reiter"
 PEOPLE = (ADMIN, PLATFORM, STEWARD, SECURITY, "clara.hofer", "nina.vogel", "oliver.grant", "markus.ebner",
           "paul.steiner", "katharina.lang", "emily.hart", "sofia.marino", "david.okafor", "lena.brunner",
           "thomas.gruber", "ana.petrovic", "isabel.moreno", "erik.solberg", "ruth.keller", "yusuf.demir")
@@ -70,7 +73,7 @@ def token(username: str) -> str:
         return cached[0]
     response = httpx.post(
         f"{KC}/realms/classifyre/protocol/openid-connect/token", timeout=60,
-        data={"client_id": "lab-cli", "username": username, "password": PASSWORD, "grant_type": "password",
+        data={"client_id": "lab-cli", "username": username, "password": ADMIN_PASSWORD if username == ADMIN else PASSWORD, "grant_type": "password",
               "scope": f"openid organization:{ORG}"})
     response.raise_for_status()
     body = response.json()
@@ -280,7 +283,7 @@ def keep_files(api: Api, source_id: str) -> str:
     """Lets workflows keep results in it, and tests its bucket. Returns the place to name
     (`storagePlaceId`) in a workflow or an upload source."""
     api.call("PUT", f"sources/{source_id}/workflow-storage", {"enabled": True})
-    place = api.post("storage/places", {"sourceId": source_id, "bucket": secrets()["filesBucket"]})
+    place = api.post("storage/places", {"sourceId": source_id, "container": secrets()["filesBucket"]})
     while (state := api.get(f"storage/places/{place['id']}")["test"])["status"] == "RUNNING":
         time.sleep(1)
     if state["status"] != "SUCCESS":
@@ -377,8 +380,9 @@ class Workspace:
             name = body["name"]
             # Once a week, spread over Sunday night: the showcase shares a small server.
             slot = zlib.crc32(f"{self.slug}/{name}".encode()) % 300
-            body = {**body, "scheduleEnabled": True, "scheduleCron": f"{slot % 60} {slot // 60} * * 0",
-                    "scheduleTimezone": "Europe/Vienna"}
+            if body["type"] != "SPARK_CONNECT":  # runs workflows: there is nothing to scan
+                body = {**body, "scheduleEnabled": True, "scheduleCron": f"{slot % 60} {slot // 60} * * 0",
+                        "scheduleTimezone": "Europe/Vienna"}
             if only and only.lower() not in name.lower():
                 continue
             if name in have:

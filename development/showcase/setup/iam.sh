@@ -88,6 +88,9 @@ COMMERCE=$(group "" commerce-analytics)
 MARKETING=$(group "" marketing-analytics)
 SUPPLY=$(group "" supply-chain)
 EXEC=$(group "" executive-office)
+SCIENCE=$(group "" data-science)
+STORES=$(group "" store-managers)
+CONSULTING=$(group "" external-consulting)
 
 echo "organization $ORG_ALIAS: $ORG"
 user helena.brandt Helena Brandt "$ADMINS" "$GOVERNANCE"
@@ -117,4 +120,7 @@ user felix.auer Felix Auer "$COMMERCE"
 user maja.lindqvist Maja Lindqvist "$MARKETING"
 user tobias.hagen Tobias Hagen "$SUPPLY"
 user vera.holzer Vera Holzer "$EXEC"
+user iris.falkner Iris Falkner "$SCIENCE"
+user lea.winkler Lea Winkler "$STORES"
+user pavel.dvorak Pavel Dvorak "$CONSULTING"
 EOF

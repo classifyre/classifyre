@@ -35,7 +35,7 @@ ICEBERG, PG = f"http://iceberg.{NS}.svc:8181", f"postgres.{NS}.svc"
 S3, REGION, BUCKET = ENV["b2Endpoint"], ENV["b2Region"], ENV["b2Bucket"]
 ADMIN = {"aws_access_key_id": ENV["b2MaintainKeyId"], "aws_secret_access_key": ENV["b2MaintainKey"]}
 WORKSPACES = ("crm", "exception", "entities", "sharing", "assistants", "leaks", "workscouncil", "suppliers", "lakehouse",
-              "teams", "formats", "dataproducts")
+              "teams", "formats", "dataproducts", "examples")
 # Each site's catalogs keep their files under their own prefix (chart: objectStorage.catalogPrefix).
 PREFIX = ENV.get("b2CatalogPrefix", "")
 WAREHOUSE, LAKE_FOLDER, DUCKLAKE_FOLDER = "lakehouse", f"{PREFIX}iceberg-warehouse", f"{PREFIX}ducklake-files"
@@ -175,25 +175,29 @@ def iceberg(namespace: str, tables: dict[str, list[dict[str, Any]]]) -> None:
         print(f"iceberg   {namespace}.{table}: {len(rows)}")
 
 
-def ducklake(schema: str, tables: dict[str, list[dict[str, Any]]]) -> None:
+def ducklake(name: str, tables: dict[str, list[dict[str, Any]]]) -> None:
+    """``schema``, or ``catalog.schema`` for a lake of its own: its database and its folder in the bucket."""
     import duckdb
-    make_database("ducklake")
-    bucket(DUCKLAKE_FOLDER)
-    with connect("ducklake").cursor() as cur:
+    catalog, _, schema = name.rpartition(".")
+    folder = f"{PREFIX}{catalog.replace('_', '-')}-files" if catalog else DUCKLAKE_FOLDER
+    catalog = catalog or "ducklake"
+    make_database(catalog)
+    bucket(folder)
+    with connect(catalog).cursor() as cur:
         cur.execute("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public")
     db = duckdb.connect()
     db.execute("INSTALL ducklake; INSTALL postgres; INSTALL httpfs; LOAD httpfs")
     db.execute(f"CREATE SECRET (TYPE s3, KEY_ID '{ADMIN['aws_access_key_id']}', SECRET '{ADMIN['aws_secret_access_key']}', "
                f"ENDPOINT '{S3.removeprefix('https://')}', URL_STYLE 'path', REGION '{REGION}')")
-    db.execute(f"ATTACH 'ducklake:postgres:dbname=ducklake host={PG} user=postgres password={ENV['postgresAdmin']}' "
-               f"AS lake (DATA_PATH 's3://{BUCKET}/{DUCKLAKE_FOLDER}/')")
+    db.execute(f"ATTACH 'ducklake:postgres:dbname={catalog} host={PG} user=postgres password={ENV['postgresAdmin']}' "
+               f"AS lake (DATA_PATH 's3://{BUCKET}/{folder}/')")
     db.execute(f"CREATE SCHEMA lake.{schema}")
     for table, rows in tables.items():
         content = pa.Table.from_pylist(rows)
         db.execute(f"CREATE TABLE lake.{schema}.{table} AS SELECT * FROM content")
         print(f"ducklake  {schema}.{table}: {len(rows)}")
     db.close()
-    with connect("ducklake").cursor() as cur:
+    with connect(catalog).cursor() as cur:
         cur.execute("GRANT USAGE ON SCHEMA public TO classifyre_reader; "
                     "GRANT SELECT ON ALL TABLES IN SCHEMA public TO classifyre_reader")
 
@@ -239,6 +243,11 @@ def load(workspace: str) -> None:
     for kind, write in (("postgres", postgres), ("iceberg", iceberg), ("ducklake", ducklake), ("azure", azure)):
         for name, content in data.get(kind, {}).items():
             write(name, content)
+    for name, statements in data.get("after", {}).items():  # what a database team adds to its own tables
+        with connect(name).cursor() as cur:
+            for statement in statements:
+                cur.execute(statement)
+        print(f"postgres  {name}: {len(statements)} statements more")
     if "dbt" in data:  # models built on the tables just written, as the data team's pipeline would
         import dbt_run
         dbt_run.run(data["dbt"]["project"], data["dbt"]["database"], ["build"])

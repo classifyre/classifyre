@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: ledger
+    schema: ledger
+    tables:
+      - name: accounts
+      - name: cost_centers
+      - name: suppliers
+      - name: invoices
+      - name: budgets
+      - name: exchange_rates

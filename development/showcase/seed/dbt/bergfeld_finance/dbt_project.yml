@@ -1,0 +1,25 @@
+# The finance models of Bergfeld Outdoor, built in the ledger's database
+# (dp_finance) after seeding. One of each way dbt can store a model:
+#
+#   view               staging: nothing stored, read live
+#   table              marts.monthly_close: rebuilt as a whole
+#   incremental        marts.supplier_spend: only new months are added
+#   materialized_view  marts.cost_center_actuals: Postgres keeps its SQL, so
+#                      Classifyre reads where every column comes from
+name: bergfeld_finance
+version: "1.0.0"
+config-version: 2
+profile: bergfeld_finance
+model-paths: ["models"]
+macro-paths: ["macros"]
+clean-targets: ["target"]
+models:
+  bergfeld_finance:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+on-run-end:
+  - "GRANT USAGE ON SCHEMA staging, marts TO classifyre_reader"
+  - "GRANT SELECT ON ALL TABLES IN SCHEMA staging, marts TO classifyre_reader"

@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: cost_center_actuals
+    description: Spend in euros per cost center, account and month.
+    columns:
+      - name: spend_eur
+        data_tests: [not_null]
+  - name: monthly_close
+    description: Spend against budget per cost center and month.
+    columns:
+      - name: budget_eur
+        data_tests: [not_null]
+  - name: supplier_spend
+    description: Spend in euros per supplier and month.
+    columns:
+      - name: supplier_id
+        data_tests: [not_null]

@@ -1,0 +1,10802 @@
+[
+ {
+  "city": "Wien",
+  "day": "2026-12-11",
+  "celsius": 3.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-10",
+  "celsius": 1.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-09",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-08",
+  "celsius": 2.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-07",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-06",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-05",
+  "celsius": -1.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-04",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-03",
+  "celsius": 9.4,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-02",
+  "celsius": 7.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-12-01",
+  "celsius": 6.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-30",
+  "celsius": 10.4,
+  "rain_mm": 8.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-29",
+  "celsius": 5.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-28",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-27",
+  "celsius": 4.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-26",
+  "celsius": 8.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-25",
+  "celsius": 6.0,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-24",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-23",
+  "celsius": 7.6,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-22",
+  "celsius": 5.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-21",
+  "celsius": 12.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-20",
+  "celsius": 5.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-19",
+  "celsius": 7.5,
+  "rain_mm": 10.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-18",
+  "celsius": 7.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-17",
+  "celsius": 8.7,
+  "rain_mm": 4.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-16",
+  "celsius": 4.5,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-15",
+  "celsius": 6.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-14",
+  "celsius": 8.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-13",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-12",
+  "celsius": 5.7,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-11",
+  "celsius": 10.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-10",
+  "celsius": 10.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-09",
+  "celsius": 7.7,
+  "rain_mm": 5.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-08",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-07",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-06",
+  "celsius": 6.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-05",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-04",
+  "celsius": 11.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-03",
+  "celsius": 13.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-02",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-11-01",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-31",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-30",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-29",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-28",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-27",
+  "celsius": 13.2,
+  "rain_mm": 17.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-26",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-25",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-24",
+  "celsius": 10.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-23",
+  "celsius": 8.6,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-22",
+  "celsius": 10.2,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-21",
+  "celsius": 10.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-20",
+  "celsius": 9.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-19",
+  "celsius": 14.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-18",
+  "celsius": 14.1,
+  "rain_mm": 17.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-17",
+  "celsius": 9.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-16",
+  "celsius": 12.2,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-15",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-14",
+  "celsius": 15.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-13",
+  "celsius": 11.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-12",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-11",
+  "celsius": 11.9,
+  "rain_mm": 15.4
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-10",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-09",
+  "celsius": 14.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-08",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-07",
+  "celsius": 12.9,
+  "rain_mm": 11.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-06",
+  "celsius": 12.2,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-05",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-04",
+  "celsius": 16.9,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-03",
+  "celsius": 15.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-02",
+  "celsius": 21.2,
+  "rain_mm": 8.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-10-01",
+  "celsius": 7.2,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-30",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-29",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-28",
+  "celsius": 12.0,
+  "rain_mm": 13.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-27",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-26",
+  "celsius": 15.2,
+  "rain_mm": 11.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-25",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-24",
+  "celsius": 11.1,
+  "rain_mm": 4.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-23",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-22",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-21",
+  "celsius": 12.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-20",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-19",
+  "celsius": 15.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-18",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-17",
+  "celsius": 18.6,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-16",
+  "celsius": 16.6,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-15",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-14",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-13",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-12",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-11",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-10",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-09",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-08",
+  "celsius": 17.7,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-07",
+  "celsius": 18.8,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-06",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-05",
+  "celsius": 23.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-04",
+  "celsius": 21.9,
+  "rain_mm": 15.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-03",
+  "celsius": 12.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-02",
+  "celsius": 17.1,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-09-01",
+  "celsius": 21.3,
+  "rain_mm": 4.4
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-31",
+  "celsius": 17.2,
+  "rain_mm": 7.9
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-30",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-29",
+  "celsius": 20.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-28",
+  "celsius": 21.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-27",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-26",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-25",
+  "celsius": 19.4,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-24",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-23",
+  "celsius": 19.4,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-22",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-21",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-20",
+  "celsius": 24.0,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-19",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-18",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-17",
+  "celsius": 20.2,
+  "rain_mm": 11.8
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-16",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-15",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-14",
+  "celsius": 23.6,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-13",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-12",
+  "celsius": 21.1,
+  "rain_mm": 6.4
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-11",
+  "celsius": 19.1,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-10",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-09",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-08",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-07",
+  "celsius": 21.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-06",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-05",
+  "celsius": 24.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-04",
+  "celsius": 22.4,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-03",
+  "celsius": 24.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-02",
+  "celsius": 22.6,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-08-01",
+  "celsius": 21.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-31",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-30",
+  "celsius": 18.1,
+  "rain_mm": 12.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-29",
+  "celsius": 23.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-28",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-27",
+  "celsius": 19.1,
+  "rain_mm": 14.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-26",
+  "celsius": 23.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-25",
+  "celsius": 22.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-24",
+  "celsius": 22.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-23",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-22",
+  "celsius": 19.8,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-21",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-20",
+  "celsius": 16.0,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-19",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-18",
+  "celsius": 26.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-17",
+  "celsius": 22.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-16",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-15",
+  "celsius": 24.6,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-14",
+  "celsius": 21.8,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-13",
+  "celsius": 20.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-12",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-11",
+  "celsius": 26.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-10",
+  "celsius": 22.0,
+  "rain_mm": 18.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-09",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-08",
+  "celsius": 23.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-07",
+  "celsius": 21.6,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-06",
+  "celsius": 21.7,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-05",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-04",
+  "celsius": 20.8,
+  "rain_mm": 5.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-03",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-02",
+  "celsius": 23.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-07-01",
+  "celsius": 25.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-30",
+  "celsius": 20.4,
+  "rain_mm": 4.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-29",
+  "celsius": 27.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-28",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-27",
+  "celsius": 20.2,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-26",
+  "celsius": 16.2,
+  "rain_mm": 12.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-25",
+  "celsius": 23.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-24",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-23",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-22",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-21",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-20",
+  "celsius": 24.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-19",
+  "celsius": 16.2,
+  "rain_mm": 14.9
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-18",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-17",
+  "celsius": 17.4,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-16",
+  "celsius": 22.2,
+  "rain_mm": 16.2
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-15",
+  "celsius": 23.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-14",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-13",
+  "celsius": 21.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-12",
+  "celsius": 15.7,
+  "rain_mm": 6.9
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-11",
+  "celsius": 20.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-10",
+  "celsius": 20.0,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-09",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-08",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-07",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-06",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-05",
+  "celsius": 19.6,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-04",
+  "celsius": 17.9,
+  "rain_mm": 5.3
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-03",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-02",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-06-01",
+  "celsius": 24.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-31",
+  "celsius": 7.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-30",
+  "celsius": 14.9,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-29",
+  "celsius": 11.4,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-28",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-27",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Wien",
+  "day": "2026-05-26",
+  "celsius": 16.8,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-11",
+  "celsius": 4.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-10",
+  "celsius": 1.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-09",
+  "celsius": 3.3,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-08",
+  "celsius": 2.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-07",
+  "celsius": 0.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-06",
+  "celsius": -0.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-05",
+  "celsius": 1.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-04",
+  "celsius": 6.0,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-03",
+  "celsius": 4.1,
+  "rain_mm": 8.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-02",
+  "celsius": 4.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-12-01",
+  "celsius": 0.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-30",
+  "celsius": 3.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-29",
+  "celsius": 3.8,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-28",
+  "celsius": 4.9,
+  "rain_mm": 26.9
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-27",
+  "celsius": 8.1,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-26",
+  "celsius": -3.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-25",
+  "celsius": 4.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-24",
+  "celsius": -0.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-23",
+  "celsius": 5.5,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-22",
+  "celsius": 4.5,
+  "rain_mm": 6.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-21",
+  "celsius": 1.9,
+  "rain_mm": 14.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-20",
+  "celsius": 1.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-19",
+  "celsius": 6.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-18",
+  "celsius": 1.7,
+  "rain_mm": 5.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-17",
+  "celsius": 2.5,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-16",
+  "celsius": 7.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-15",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-14",
+  "celsius": 3.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-13",
+  "celsius": 7.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-12",
+  "celsius": 2.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-11",
+  "celsius": 4.0,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-10",
+  "celsius": 3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-09",
+  "celsius": 5.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-08",
+  "celsius": 5.9,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-07",
+  "celsius": 1.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-06",
+  "celsius": 5.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-05",
+  "celsius": 4.8,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-04",
+  "celsius": 5.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-03",
+  "celsius": 2.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-02",
+  "celsius": 7.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-11-01",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-31",
+  "celsius": 7.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-30",
+  "celsius": 10.1,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-29",
+  "celsius": 4.2,
+  "rain_mm": 5.4
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-28",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-27",
+  "celsius": 11.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-26",
+  "celsius": 8.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-25",
+  "celsius": 7.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-24",
+  "celsius": 5.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-23",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-22",
+  "celsius": 4.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-21",
+  "celsius": 8.0,
+  "rain_mm": 2.9
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-20",
+  "celsius": 9.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-19",
+  "celsius": 10.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-18",
+  "celsius": 13.3,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-17",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-16",
+  "celsius": 0.8,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-15",
+  "celsius": 4.6,
+  "rain_mm": 5.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-14",
+  "celsius": 8.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-13",
+  "celsius": 8.0,
+  "rain_mm": 10.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-12",
+  "celsius": 11.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-11",
+  "celsius": 9.2,
+  "rain_mm": 19.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-10",
+  "celsius": 7.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-09",
+  "celsius": 11.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-08",
+  "celsius": 9.6,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-07",
+  "celsius": 10.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-06",
+  "celsius": 11.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-05",
+  "celsius": 8.8,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-04",
+  "celsius": 9.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-03",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-02",
+  "celsius": 11.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-10-01",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-30",
+  "celsius": 12.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-29",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-28",
+  "celsius": 17.5,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-27",
+  "celsius": 12.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-26",
+  "celsius": 10.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-25",
+  "celsius": 10.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-24",
+  "celsius": 15.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-23",
+  "celsius": 12.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-22",
+  "celsius": 8.7,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-21",
+  "celsius": 11.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-20",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-19",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-18",
+  "celsius": 12.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-17",
+  "celsius": 13.7,
+  "rain_mm": 4.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-16",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-15",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-14",
+  "celsius": 15.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-13",
+  "celsius": 10.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-12",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-11",
+  "celsius": 16.0,
+  "rain_mm": 0.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-10",
+  "celsius": 17.2,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-09",
+  "celsius": 14.3,
+  "rain_mm": 8.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-08",
+  "celsius": 18.9,
+  "rain_mm": 11.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-07",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-06",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-05",
+  "celsius": 16.1,
+  "rain_mm": 8.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-04",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-03",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-02",
+  "celsius": 14.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-09-01",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-31",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-30",
+  "celsius": 12.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-29",
+  "celsius": 14.6,
+  "rain_mm": 6.9
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-28",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-27",
+  "celsius": 10.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-26",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-25",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-24",
+  "celsius": 16.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-23",
+  "celsius": 19.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-22",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-21",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-20",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-19",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-18",
+  "celsius": 23.0,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-17",
+  "celsius": 17.9,
+  "rain_mm": 6.4
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-16",
+  "celsius": 12.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-15",
+  "celsius": 24.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-14",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-13",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-12",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-11",
+  "celsius": 15.5,
+  "rain_mm": 10.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-10",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-09",
+  "celsius": 16.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-08",
+  "celsius": 19.4,
+  "rain_mm": 4.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-07",
+  "celsius": 21.0,
+  "rain_mm": 0.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-06",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-05",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-04",
+  "celsius": 18.2,
+  "rain_mm": 13.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-03",
+  "celsius": 17.7,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-02",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-08-01",
+  "celsius": 21.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-31",
+  "celsius": 19.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-30",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-29",
+  "celsius": 22.6,
+  "rain_mm": 8.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-28",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-27",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-26",
+  "celsius": 14.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-25",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-24",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-23",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-22",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-21",
+  "celsius": 15.4,
+  "rain_mm": 0.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-20",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-19",
+  "celsius": 22.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-18",
+  "celsius": 15.6,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-17",
+  "celsius": 15.3,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-16",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-15",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-14",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-13",
+  "celsius": 18.8,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-12",
+  "celsius": 16.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-11",
+  "celsius": 19.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-10",
+  "celsius": 17.8,
+  "rain_mm": 12.7
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-09",
+  "celsius": 15.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-08",
+  "celsius": 17.5,
+  "rain_mm": 19.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-07",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-06",
+  "celsius": 14.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-05",
+  "celsius": 19.5,
+  "rain_mm": 6.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-04",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-03",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-02",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-07-01",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-30",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-29",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-28",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-27",
+  "celsius": 16.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-26",
+  "celsius": 16.7,
+  "rain_mm": 17.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-25",
+  "celsius": 19.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-24",
+  "celsius": 12.4,
+  "rain_mm": 3.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-23",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-22",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-21",
+  "celsius": 19.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-20",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-19",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-18",
+  "celsius": 16.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-17",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-16",
+  "celsius": 19.3,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-15",
+  "celsius": 18.3,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-14",
+  "celsius": 14.7,
+  "rain_mm": 10.3
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-13",
+  "celsius": 23.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-12",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-11",
+  "celsius": 11.0,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-10",
+  "celsius": 12.9,
+  "rain_mm": 18.1
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-09",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-08",
+  "celsius": 16.5,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-07",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-06",
+  "celsius": 15.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-05",
+  "celsius": 13.4,
+  "rain_mm": 9.5
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-04",
+  "celsius": 17.7,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-03",
+  "celsius": 13.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-02",
+  "celsius": 17.3,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-06-01",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-31",
+  "celsius": 11.6,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-30",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-29",
+  "celsius": 12.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-28",
+  "celsius": 16.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-27",
+  "celsius": 10.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Innsbruck",
+  "day": "2026-05-26",
+  "celsius": 19.0,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-11",
+  "celsius": 6.5,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-10",
+  "celsius": -0.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-09",
+  "celsius": 9.1,
+  "rain_mm": 18.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-08",
+  "celsius": 3.1,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-07",
+  "celsius": 1.2,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-06",
+  "celsius": 2.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-05",
+  "celsius": 3.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-04",
+  "celsius": 4.3,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-03",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-02",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-12-01",
+  "celsius": 6.6,
+  "rain_mm": 6.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-30",
+  "celsius": -2.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-29",
+  "celsius": 2.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-28",
+  "celsius": 5.9,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-27",
+  "celsius": 9.1,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-26",
+  "celsius": -1.0,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-25",
+  "celsius": 9.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-24",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-23",
+  "celsius": 4.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-22",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-21",
+  "celsius": 6.5,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-20",
+  "celsius": 3.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-19",
+  "celsius": 6.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-18",
+  "celsius": 8.0,
+  "rain_mm": 17.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-17",
+  "celsius": 3.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-16",
+  "celsius": 8.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-15",
+  "celsius": 6.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-14",
+  "celsius": 6.8,
+  "rain_mm": 6.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-13",
+  "celsius": 8.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-12",
+  "celsius": 5.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-11",
+  "celsius": 9.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-10",
+  "celsius": 7.5,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-09",
+  "celsius": 13.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-08",
+  "celsius": 8.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-07",
+  "celsius": 9.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-06",
+  "celsius": 0.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-05",
+  "celsius": 7.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-04",
+  "celsius": 6.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-03",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-02",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-11-01",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-31",
+  "celsius": 6.8,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-30",
+  "celsius": 10.0,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-29",
+  "celsius": 4.8,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-28",
+  "celsius": 10.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-27",
+  "celsius": 9.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-26",
+  "celsius": 9.3,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-25",
+  "celsius": 14.3,
+  "rain_mm": 9.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-24",
+  "celsius": 5.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-23",
+  "celsius": 10.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-22",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-21",
+  "celsius": 9.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-20",
+  "celsius": 10.2,
+  "rain_mm": 4.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-19",
+  "celsius": 7.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-18",
+  "celsius": 8.8,
+  "rain_mm": 8.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-17",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-16",
+  "celsius": 7.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-15",
+  "celsius": 11.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-14",
+  "celsius": 6.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-13",
+  "celsius": 9.0,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-12",
+  "celsius": 8.1,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-11",
+  "celsius": 14.1,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-10",
+  "celsius": 11.4,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-09",
+  "celsius": 12.3,
+  "rain_mm": 17.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-08",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-07",
+  "celsius": 17.1,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-06",
+  "celsius": 12.1,
+  "rain_mm": 4.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-05",
+  "celsius": 11.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-04",
+  "celsius": 14.0,
+  "rain_mm": 5.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-03",
+  "celsius": 11.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-02",
+  "celsius": 12.6,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-10-01",
+  "celsius": 12.7,
+  "rain_mm": 10.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-30",
+  "celsius": 15.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-29",
+  "celsius": 15.7,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-28",
+  "celsius": 16.4,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-27",
+  "celsius": 10.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-26",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-25",
+  "celsius": 19.0,
+  "rain_mm": 12.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-24",
+  "celsius": 14.1,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-23",
+  "celsius": 14.3,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-22",
+  "celsius": 14.7,
+  "rain_mm": 10.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-21",
+  "celsius": 12.9,
+  "rain_mm": 25.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-20",
+  "celsius": 14.4,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-19",
+  "celsius": 14.9,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-18",
+  "celsius": 11.9,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-17",
+  "celsius": 14.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-16",
+  "celsius": 9.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-15",
+  "celsius": 13.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-14",
+  "celsius": 15.6,
+  "rain_mm": 7.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-13",
+  "celsius": 14.5,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-12",
+  "celsius": 14.7,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-11",
+  "celsius": 15.2,
+  "rain_mm": 8.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-10",
+  "celsius": 16.3,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-09",
+  "celsius": 19.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-08",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-07",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-06",
+  "celsius": 15.1,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-05",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-04",
+  "celsius": 12.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-03",
+  "celsius": 15.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-02",
+  "celsius": 19.1,
+  "rain_mm": 28.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-09-01",
+  "celsius": 21.0,
+  "rain_mm": 9.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-31",
+  "celsius": 13.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-30",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-29",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-28",
+  "celsius": 19.8,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-27",
+  "celsius": 19.8,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-26",
+  "celsius": 15.2,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-25",
+  "celsius": 13.1,
+  "rain_mm": 21.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-24",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-23",
+  "celsius": 19.5,
+  "rain_mm": 12.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-22",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-21",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-20",
+  "celsius": 18.1,
+  "rain_mm": 6.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-19",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-18",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-17",
+  "celsius": 15.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-16",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-15",
+  "celsius": 16.2,
+  "rain_mm": 11.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-14",
+  "celsius": 11.4,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-13",
+  "celsius": 21.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-12",
+  "celsius": 17.3,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-11",
+  "celsius": 16.8,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-10",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-09",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-08",
+  "celsius": 22.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-07",
+  "celsius": 16.2,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-06",
+  "celsius": 17.2,
+  "rain_mm": 10.7
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-05",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-04",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-03",
+  "celsius": 13.4,
+  "rain_mm": 6.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-02",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-08-01",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-31",
+  "celsius": 17.0,
+  "rain_mm": 6.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-30",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-29",
+  "celsius": 16.0,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-28",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-27",
+  "celsius": 22.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-26",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-25",
+  "celsius": 22.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-24",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-23",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-22",
+  "celsius": 22.7,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-21",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-20",
+  "celsius": 20.4,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-19",
+  "celsius": 21.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-18",
+  "celsius": 23.4,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-17",
+  "celsius": 19.5,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-16",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-15",
+  "celsius": 15.1,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-14",
+  "celsius": 16.0,
+  "rain_mm": 34.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-13",
+  "celsius": 20.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-12",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-11",
+  "celsius": 17.8,
+  "rain_mm": 8.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-10",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-09",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-08",
+  "celsius": 18.0,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-07",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-06",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-05",
+  "celsius": 20.9,
+  "rain_mm": 11.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-04",
+  "celsius": 18.7,
+  "rain_mm": 23.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-03",
+  "celsius": 18.4,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-02",
+  "celsius": 21.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-07-01",
+  "celsius": 17.8,
+  "rain_mm": 11.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-30",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-29",
+  "celsius": 16.6,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-28",
+  "celsius": 14.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-27",
+  "celsius": 21.4,
+  "rain_mm": 7.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-26",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-25",
+  "celsius": 16.3,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-24",
+  "celsius": 19.6,
+  "rain_mm": 7.2
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-23",
+  "celsius": 17.1,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-22",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-21",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-20",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-19",
+  "celsius": 24.0,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-18",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-17",
+  "celsius": 17.8,
+  "rain_mm": 10.6
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-16",
+  "celsius": 16.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-15",
+  "celsius": 16.9,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-14",
+  "celsius": 19.3,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-13",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-12",
+  "celsius": 22.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-11",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-10",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-09",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-08",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-07",
+  "celsius": 14.9,
+  "rain_mm": 9.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-06",
+  "celsius": 21.1,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-05",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-04",
+  "celsius": 14.4,
+  "rain_mm": 3.3
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-03",
+  "celsius": 16.1,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-02",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-06-01",
+  "celsius": 15.2,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-31",
+  "celsius": 15.7,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-30",
+  "celsius": 13.4,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-29",
+  "celsius": 12.2,
+  "rain_mm": 10.9
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-28",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-27",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Salzburg",
+  "day": "2026-05-26",
+  "celsius": 14.8,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "München",
+  "day": "2026-12-11",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-10",
+  "celsius": 2.5,
+  "rain_mm": 14.7
+ },
+ {
+  "city": "München",
+  "day": "2026-12-09",
+  "celsius": 3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-08",
+  "celsius": 5.0,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "München",
+  "day": "2026-12-07",
+  "celsius": 6.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-06",
+  "celsius": 3.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-05",
+  "celsius": 5.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-04",
+  "celsius": 2.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-03",
+  "celsius": 2.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-02",
+  "celsius": 3.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-12-01",
+  "celsius": 7.7,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "München",
+  "day": "2026-11-30",
+  "celsius": 2.6,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "München",
+  "day": "2026-11-29",
+  "celsius": 3.8,
+  "rain_mm": 7.1
+ },
+ {
+  "city": "München",
+  "day": "2026-11-28",
+  "celsius": 3.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-27",
+  "celsius": 4.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-26",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-25",
+  "celsius": 1.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-24",
+  "celsius": 5.3,
+  "rain_mm": 5.8
+ },
+ {
+  "city": "München",
+  "day": "2026-11-23",
+  "celsius": -0.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-22",
+  "celsius": 5.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-21",
+  "celsius": 7.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-20",
+  "celsius": 0.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-19",
+  "celsius": 2.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-18",
+  "celsius": 5.9,
+  "rain_mm": 9.4
+ },
+ {
+  "city": "München",
+  "day": "2026-11-17",
+  "celsius": 1.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-16",
+  "celsius": 7.2,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "München",
+  "day": "2026-11-15",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-14",
+  "celsius": 6.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-13",
+  "celsius": 0.6,
+  "rain_mm": 6.4
+ },
+ {
+  "city": "München",
+  "day": "2026-11-12",
+  "celsius": 4.7,
+  "rain_mm": 6.9
+ },
+ {
+  "city": "München",
+  "day": "2026-11-11",
+  "celsius": 9.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-10",
+  "celsius": 5.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-09",
+  "celsius": 7.8,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "München",
+  "day": "2026-11-08",
+  "celsius": 9.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-07",
+  "celsius": 6.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-06",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-05",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-04",
+  "celsius": 7.0,
+  "rain_mm": 11.6
+ },
+ {
+  "city": "München",
+  "day": "2026-11-03",
+  "celsius": 5.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-11-02",
+  "celsius": 9.8,
+  "rain_mm": 8.8
+ },
+ {
+  "city": "München",
+  "day": "2026-11-01",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-31",
+  "celsius": 4.6,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "München",
+  "day": "2026-10-30",
+  "celsius": 10.0,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "München",
+  "day": "2026-10-29",
+  "celsius": 11.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-28",
+  "celsius": 3.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-27",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-26",
+  "celsius": 10.8,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "München",
+  "day": "2026-10-25",
+  "celsius": 8.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-24",
+  "celsius": 10.1,
+  "rain_mm": 13.4
+ },
+ {
+  "city": "München",
+  "day": "2026-10-23",
+  "celsius": 9.2,
+  "rain_mm": 19.2
+ },
+ {
+  "city": "München",
+  "day": "2026-10-22",
+  "celsius": 1.8,
+  "rain_mm": 8.3
+ },
+ {
+  "city": "München",
+  "day": "2026-10-21",
+  "celsius": 6.4,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "München",
+  "day": "2026-10-20",
+  "celsius": 8.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-19",
+  "celsius": 10.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-18",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-17",
+  "celsius": 10.1,
+  "rain_mm": 20.4
+ },
+ {
+  "city": "München",
+  "day": "2026-10-16",
+  "celsius": 8.4,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "München",
+  "day": "2026-10-15",
+  "celsius": 5.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-14",
+  "celsius": 12.1,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-13",
+  "celsius": 8.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-12",
+  "celsius": 11.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-11",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-10",
+  "celsius": 13.0,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "München",
+  "day": "2026-10-09",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-08",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-07",
+  "celsius": 12.7,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "München",
+  "day": "2026-10-06",
+  "celsius": 11.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-05",
+  "celsius": 8.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-04",
+  "celsius": 14.8,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "München",
+  "day": "2026-10-03",
+  "celsius": 14.5,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "München",
+  "day": "2026-10-02",
+  "celsius": 12.1,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "München",
+  "day": "2026-10-01",
+  "celsius": 18.4,
+  "rain_mm": 2.9
+ },
+ {
+  "city": "München",
+  "day": "2026-09-30",
+  "celsius": 12.1,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "München",
+  "day": "2026-09-29",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-28",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-27",
+  "celsius": 11.2,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "München",
+  "day": "2026-09-26",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-25",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-24",
+  "celsius": 13.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-23",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-22",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-21",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-20",
+  "celsius": 12.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-19",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-18",
+  "celsius": 8.9,
+  "rain_mm": 9.4
+ },
+ {
+  "city": "München",
+  "day": "2026-09-17",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-16",
+  "celsius": 13.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-15",
+  "celsius": 12.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-14",
+  "celsius": 16.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-13",
+  "celsius": 10.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-12",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-11",
+  "celsius": 18.1,
+  "rain_mm": 13.6
+ },
+ {
+  "city": "München",
+  "day": "2026-09-10",
+  "celsius": 18.6,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-09",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-08",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-07",
+  "celsius": 19.2,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "München",
+  "day": "2026-09-06",
+  "celsius": 19.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-05",
+  "celsius": 12.5,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "München",
+  "day": "2026-09-04",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-03",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-02",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-09-01",
+  "celsius": 14.8,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "München",
+  "day": "2026-08-31",
+  "celsius": 11.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-30",
+  "celsius": 17.5,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "München",
+  "day": "2026-08-29",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-28",
+  "celsius": 12.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-27",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-26",
+  "celsius": 15.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-25",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-24",
+  "celsius": 12.9,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-23",
+  "celsius": 19.5,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "München",
+  "day": "2026-08-22",
+  "celsius": 16.0,
+  "rain_mm": 13.9
+ },
+ {
+  "city": "München",
+  "day": "2026-08-21",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-20",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-19",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-18",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-17",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-16",
+  "celsius": 15.8,
+  "rain_mm": 10.5
+ },
+ {
+  "city": "München",
+  "day": "2026-08-15",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-14",
+  "celsius": 22.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-13",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-12",
+  "celsius": 24.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-11",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-10",
+  "celsius": 21.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-09",
+  "celsius": 24.2,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "München",
+  "day": "2026-08-08",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-07",
+  "celsius": 18.6,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "München",
+  "day": "2026-08-06",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-05",
+  "celsius": 17.0,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "München",
+  "day": "2026-08-04",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-03",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-08-02",
+  "celsius": 15.3,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "München",
+  "day": "2026-08-01",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-31",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-30",
+  "celsius": 17.4,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "München",
+  "day": "2026-07-29",
+  "celsius": 18.1,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "München",
+  "day": "2026-07-28",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-27",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-26",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-25",
+  "celsius": 22.8,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "München",
+  "day": "2026-07-24",
+  "celsius": 19.8,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "München",
+  "day": "2026-07-23",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-22",
+  "celsius": 21.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-21",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-20",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-19",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-18",
+  "celsius": 19.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-17",
+  "celsius": 20.3,
+  "rain_mm": 8.9
+ },
+ {
+  "city": "München",
+  "day": "2026-07-16",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-15",
+  "celsius": 18.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-14",
+  "celsius": 23.7,
+  "rain_mm": 12.2
+ },
+ {
+  "city": "München",
+  "day": "2026-07-13",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-12",
+  "celsius": 18.2,
+  "rain_mm": 10.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-11",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-10",
+  "celsius": 18.3,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "München",
+  "day": "2026-07-09",
+  "celsius": 18.3,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "München",
+  "day": "2026-07-08",
+  "celsius": 16.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-07",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-06",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-05",
+  "celsius": 20.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-04",
+  "celsius": 19.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-03",
+  "celsius": 21.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-02",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-07-01",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-30",
+  "celsius": 19.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-29",
+  "celsius": 18.9,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "München",
+  "day": "2026-06-28",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-27",
+  "celsius": 22.8,
+  "rain_mm": 6.9
+ },
+ {
+  "city": "München",
+  "day": "2026-06-26",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-25",
+  "celsius": 12.3,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "München",
+  "day": "2026-06-24",
+  "celsius": 19.1,
+  "rain_mm": 16.2
+ },
+ {
+  "city": "München",
+  "day": "2026-06-23",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-22",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-21",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-20",
+  "celsius": 24.1,
+  "rain_mm": 24.5
+ },
+ {
+  "city": "München",
+  "day": "2026-06-19",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-18",
+  "celsius": 14.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-17",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-16",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-15",
+  "celsius": 15.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-14",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-13",
+  "celsius": 16.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-12",
+  "celsius": 12.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-11",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-10",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-09",
+  "celsius": 16.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-08",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-07",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-06",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-05",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-04",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-03",
+  "celsius": 14.6,
+  "rain_mm": 8.8
+ },
+ {
+  "city": "München",
+  "day": "2026-06-02",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-06-01",
+  "celsius": 19.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-31",
+  "celsius": 26.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-30",
+  "celsius": 14.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-29",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-28",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-27",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "München",
+  "day": "2026-05-26",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-11",
+  "celsius": -1.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-10",
+  "celsius": 2.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-09",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-08",
+  "celsius": 6.6,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-07",
+  "celsius": 2.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-06",
+  "celsius": -0.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-05",
+  "celsius": 6.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-04",
+  "celsius": 5.9,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-03",
+  "celsius": 2.8,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-02",
+  "celsius": 3.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-12-01",
+  "celsius": 4.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-30",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-29",
+  "celsius": 8.5,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-28",
+  "celsius": 5.2,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-27",
+  "celsius": 7.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-26",
+  "celsius": 7.6,
+  "rain_mm": 3.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-25",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-24",
+  "celsius": 4.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-23",
+  "celsius": 2.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-22",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-21",
+  "celsius": 8.0,
+  "rain_mm": 5.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-20",
+  "celsius": 4.3,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-19",
+  "celsius": 5.1,
+  "rain_mm": 14.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-18",
+  "celsius": 3.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-17",
+  "celsius": 7.7,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-16",
+  "celsius": 0.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-15",
+  "celsius": 7.8,
+  "rain_mm": 13.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-14",
+  "celsius": 5.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-13",
+  "celsius": 7.8,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-12",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-11",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-10",
+  "celsius": 7.4,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-09",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-08",
+  "celsius": 8.3,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-07",
+  "celsius": 10.4,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-06",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-05",
+  "celsius": 3.7,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-04",
+  "celsius": 8.2,
+  "rain_mm": 7.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-03",
+  "celsius": 7.9,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-02",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-11-01",
+  "celsius": 12.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-31",
+  "celsius": 7.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-30",
+  "celsius": 11.4,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-29",
+  "celsius": 6.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-28",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-27",
+  "celsius": 10.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-26",
+  "celsius": 10.0,
+  "rain_mm": 10.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-25",
+  "celsius": 12.8,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-24",
+  "celsius": 2.7,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-23",
+  "celsius": 9.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-22",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-21",
+  "celsius": 6.7,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-20",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-19",
+  "celsius": 13.8,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-18",
+  "celsius": 8.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-17",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-16",
+  "celsius": 8.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-15",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-14",
+  "celsius": 10.5,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-13",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-12",
+  "celsius": 11.9,
+  "rain_mm": 8.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-11",
+  "celsius": 13.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-10",
+  "celsius": 14.6,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-09",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-08",
+  "celsius": 8.6,
+  "rain_mm": 4.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-07",
+  "celsius": 11.0,
+  "rain_mm": 15.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-06",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-05",
+  "celsius": 8.2,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-04",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-03",
+  "celsius": 10.2,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-02",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-10-01",
+  "celsius": 13.1,
+  "rain_mm": 11.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-30",
+  "celsius": 9.8,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-29",
+  "celsius": 18.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-28",
+  "celsius": 12.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-27",
+  "celsius": 13.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-26",
+  "celsius": 12.4,
+  "rain_mm": 8.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-25",
+  "celsius": 22.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-24",
+  "celsius": 22.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-23",
+  "celsius": 11.9,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-22",
+  "celsius": 14.5,
+  "rain_mm": 7.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-21",
+  "celsius": 18.3,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-20",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-19",
+  "celsius": 12.9,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-18",
+  "celsius": 18.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-17",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-16",
+  "celsius": 12.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-15",
+  "celsius": 11.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-14",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-13",
+  "celsius": 14.0,
+  "rain_mm": 19.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-12",
+  "celsius": 13.4,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-11",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-10",
+  "celsius": 18.2,
+  "rain_mm": 7.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-09",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-08",
+  "celsius": 19.2,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-07",
+  "celsius": 17.4,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-06",
+  "celsius": 17.7,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-05",
+  "celsius": 13.9,
+  "rain_mm": 12.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-04",
+  "celsius": 14.3,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-03",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-02",
+  "celsius": 18.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-09-01",
+  "celsius": 14.4,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-31",
+  "celsius": 14.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-30",
+  "celsius": 11.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-29",
+  "celsius": 18.0,
+  "rain_mm": 6.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-28",
+  "celsius": 13.1,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-27",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-26",
+  "celsius": 16.9,
+  "rain_mm": 9.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-25",
+  "celsius": 18.6,
+  "rain_mm": 11.8
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-24",
+  "celsius": 19.6,
+  "rain_mm": 6.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-23",
+  "celsius": 19.3,
+  "rain_mm": 5.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-22",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-21",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-20",
+  "celsius": 18.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-19",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-18",
+  "celsius": 22.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-17",
+  "celsius": 18.6,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-16",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-15",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-14",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-13",
+  "celsius": 17.4,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-12",
+  "celsius": 22.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-11",
+  "celsius": 20.1,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-10",
+  "celsius": 18.2,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-09",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-08",
+  "celsius": 16.9,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-07",
+  "celsius": 17.0,
+  "rain_mm": 16.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-06",
+  "celsius": 19.7,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-05",
+  "celsius": 18.9,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-04",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-03",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-02",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-08-01",
+  "celsius": 20.9,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-31",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-30",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-29",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-28",
+  "celsius": 19.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-27",
+  "celsius": 18.3,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-26",
+  "celsius": 21.0,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-25",
+  "celsius": 24.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-24",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-23",
+  "celsius": 19.1,
+  "rain_mm": 7.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-22",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-21",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-20",
+  "celsius": 20.5,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-19",
+  "celsius": 21.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-18",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-17",
+  "celsius": 15.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-16",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-15",
+  "celsius": 18.4,
+  "rain_mm": 11.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-14",
+  "celsius": 17.5,
+  "rain_mm": 7.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-13",
+  "celsius": 20.5,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-12",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-11",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-10",
+  "celsius": 23.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-09",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-08",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-07",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-06",
+  "celsius": 21.7,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-05",
+  "celsius": 18.3,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-04",
+  "celsius": 17.4,
+  "rain_mm": 10.9
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-03",
+  "celsius": 15.9,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-02",
+  "celsius": 13.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-07-01",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-30",
+  "celsius": 19.9,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-29",
+  "celsius": 16.2,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-28",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-27",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-26",
+  "celsius": 23.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-25",
+  "celsius": 17.6,
+  "rain_mm": 14.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-24",
+  "celsius": 18.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-23",
+  "celsius": 18.3,
+  "rain_mm": 12.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-22",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-21",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-20",
+  "celsius": 15.4,
+  "rain_mm": 10.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-19",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-18",
+  "celsius": 19.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-17",
+  "celsius": 21.6,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-16",
+  "celsius": 19.7,
+  "rain_mm": 21.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-15",
+  "celsius": 17.6,
+  "rain_mm": 12.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-14",
+  "celsius": 20.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-13",
+  "celsius": 16.3,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-12",
+  "celsius": 15.6,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-11",
+  "celsius": 17.5,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-10",
+  "celsius": 17.6,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-09",
+  "celsius": 18.8,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-08",
+  "celsius": 15.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-07",
+  "celsius": 23.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-06",
+  "celsius": 20.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-05",
+  "celsius": 14.6,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-04",
+  "celsius": 16.7,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-03",
+  "celsius": 12.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-02",
+  "celsius": 18.7,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-06-01",
+  "celsius": 13.8,
+  "rain_mm": 8.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-31",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-30",
+  "celsius": 14.8,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-29",
+  "celsius": 11.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-28",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-27",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Hamburg",
+  "day": "2026-05-26",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-11",
+  "celsius": 9.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-10",
+  "celsius": 3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-09",
+  "celsius": -0.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-08",
+  "celsius": 4.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-07",
+  "celsius": 5.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-06",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-05",
+  "celsius": 4.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-04",
+  "celsius": -1.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-03",
+  "celsius": 7.4,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-02",
+  "celsius": 7.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-12-01",
+  "celsius": -0.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-30",
+  "celsius": 2.3,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-29",
+  "celsius": 3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-28",
+  "celsius": 5.4,
+  "rain_mm": 7.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-27",
+  "celsius": 7.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-26",
+  "celsius": 6.3,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-25",
+  "celsius": 4.5,
+  "rain_mm": 17.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-24",
+  "celsius": 1.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-23",
+  "celsius": 4.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-22",
+  "celsius": 6.2,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-21",
+  "celsius": 6.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-20",
+  "celsius": 7.5,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-19",
+  "celsius": 2.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-18",
+  "celsius": 2.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-17",
+  "celsius": 7.4,
+  "rain_mm": 6.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-16",
+  "celsius": 9.7,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-15",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-14",
+  "celsius": 10.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-13",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-12",
+  "celsius": 10.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-11",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-10",
+  "celsius": 4.1,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-09",
+  "celsius": 4.8,
+  "rain_mm": 9.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-08",
+  "celsius": 8.4,
+  "rain_mm": 4.1
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-07",
+  "celsius": 9.1,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-06",
+  "celsius": 5.4,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-05",
+  "celsius": 12.3,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-04",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-03",
+  "celsius": 11.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-02",
+  "celsius": 10.7,
+  "rain_mm": 5.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-11-01",
+  "celsius": 6.4,
+  "rain_mm": 9.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-31",
+  "celsius": 8.9,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-30",
+  "celsius": 9.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-29",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-28",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-27",
+  "celsius": 8.1,
+  "rain_mm": 7.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-26",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-25",
+  "celsius": 10.4,
+  "rain_mm": 15.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-24",
+  "celsius": 7.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-23",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-22",
+  "celsius": 12.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-21",
+  "celsius": 6.5,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-20",
+  "celsius": 10.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-19",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-18",
+  "celsius": 9.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-17",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-16",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-15",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-14",
+  "celsius": 10.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-13",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-12",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-11",
+  "celsius": 12.8,
+  "rain_mm": 21.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-10",
+  "celsius": 13.7,
+  "rain_mm": 6.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-09",
+  "celsius": 12.1,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-08",
+  "celsius": 10.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-07",
+  "celsius": 20.0,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-06",
+  "celsius": 12.5,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-05",
+  "celsius": 8.6,
+  "rain_mm": 8.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-04",
+  "celsius": 12.3,
+  "rain_mm": 9.8
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-03",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-02",
+  "celsius": 19.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-10-01",
+  "celsius": 10.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-30",
+  "celsius": 11.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-29",
+  "celsius": 10.2,
+  "rain_mm": 25.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-28",
+  "celsius": 12.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-27",
+  "celsius": 16.3,
+  "rain_mm": 4.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-26",
+  "celsius": 11.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-25",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-24",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-23",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-22",
+  "celsius": 12.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-21",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-20",
+  "celsius": 14.8,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-19",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-18",
+  "celsius": 18.7,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-17",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-16",
+  "celsius": 16.9,
+  "rain_mm": 5.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-15",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-14",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-13",
+  "celsius": 15.3,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-12",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-11",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-10",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-09",
+  "celsius": 13.5,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-08",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-07",
+  "celsius": 21.2,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-06",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-05",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-04",
+  "celsius": 15.1,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-03",
+  "celsius": 23.5,
+  "rain_mm": 4.1
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-02",
+  "celsius": 11.6,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-09-01",
+  "celsius": 20.4,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-31",
+  "celsius": 23.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-30",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-29",
+  "celsius": 14.9,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-28",
+  "celsius": 21.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-27",
+  "celsius": 13.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-26",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-25",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-24",
+  "celsius": 17.2,
+  "rain_mm": 4.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-23",
+  "celsius": 12.4,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-22",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-21",
+  "celsius": 19.3,
+  "rain_mm": 4.1
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-20",
+  "celsius": 12.8,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-19",
+  "celsius": 20.7,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-18",
+  "celsius": 14.7,
+  "rain_mm": 3.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-17",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-16",
+  "celsius": 14.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-15",
+  "celsius": 18.1,
+  "rain_mm": 5.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-14",
+  "celsius": 23.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-13",
+  "celsius": 21.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-12",
+  "celsius": 17.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-11",
+  "celsius": 15.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-10",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-09",
+  "celsius": 18.4,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-08",
+  "celsius": 22.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-07",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-06",
+  "celsius": 19.5,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-05",
+  "celsius": 17.5,
+  "rain_mm": 38.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-04",
+  "celsius": 20.1,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-03",
+  "celsius": 16.6,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-02",
+  "celsius": 20.4,
+  "rain_mm": 2.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-08-01",
+  "celsius": 21.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-31",
+  "celsius": 26.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-30",
+  "celsius": 19.5,
+  "rain_mm": 8.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-29",
+  "celsius": 20.2,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-28",
+  "celsius": 23.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-27",
+  "celsius": 21.0,
+  "rain_mm": 6.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-26",
+  "celsius": 20.3,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-25",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-24",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-23",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-22",
+  "celsius": 17.9,
+  "rain_mm": 11.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-21",
+  "celsius": 20.8,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-20",
+  "celsius": 22.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-19",
+  "celsius": 21.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-18",
+  "celsius": 13.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-17",
+  "celsius": 23.0,
+  "rain_mm": 3.3
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-16",
+  "celsius": 21.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-15",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-14",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-13",
+  "celsius": 21.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-12",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-11",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-10",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-09",
+  "celsius": 21.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-08",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-07",
+  "celsius": 22.5,
+  "rain_mm": 7.9
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-06",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-05",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-04",
+  "celsius": 17.7,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-03",
+  "celsius": 18.5,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-02",
+  "celsius": 26.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-07-01",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-30",
+  "celsius": 16.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-29",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-28",
+  "celsius": 21.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-27",
+  "celsius": 23.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-26",
+  "celsius": 18.0,
+  "rain_mm": 8.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-25",
+  "celsius": 11.7,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-24",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-23",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-22",
+  "celsius": 21.5,
+  "rain_mm": 5.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-21",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-20",
+  "celsius": 20.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-19",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-18",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-17",
+  "celsius": 21.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-16",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-15",
+  "celsius": 20.9,
+  "rain_mm": 7.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-14",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-13",
+  "celsius": 19.5,
+  "rain_mm": 2.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-12",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-11",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-10",
+  "celsius": 19.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-09",
+  "celsius": 19.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-08",
+  "celsius": 15.8,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-07",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-06",
+  "celsius": 19.2,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-05",
+  "celsius": 23.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-04",
+  "celsius": 16.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-03",
+  "celsius": 22.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-02",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-06-01",
+  "celsius": 15.9,
+  "rain_mm": 7.7
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-31",
+  "celsius": 19.0,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-30",
+  "celsius": 17.2,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-29",
+  "celsius": 12.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-28",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-27",
+  "celsius": 18.8,
+  "rain_mm": 5.2
+ },
+ {
+  "city": "Berlin",
+  "day": "2026-05-26",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-11",
+  "celsius": 3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-10",
+  "celsius": -3.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-09",
+  "celsius": 1.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-08",
+  "celsius": 1.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-07",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-06",
+  "celsius": 2.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-05",
+  "celsius": -3.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-04",
+  "celsius": 4.3,
+  "rain_mm": 16.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-03",
+  "celsius": 6.7,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-02",
+  "celsius": 1.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-12-01",
+  "celsius": 3.1,
+  "rain_mm": 9.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-30",
+  "celsius": 5.4,
+  "rain_mm": 19.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-29",
+  "celsius": 3.5,
+  "rain_mm": 11.4
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-28",
+  "celsius": 4.8,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-27",
+  "celsius": 5.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-26",
+  "celsius": 3.3,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-25",
+  "celsius": -1.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-24",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-23",
+  "celsius": -0.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-22",
+  "celsius": 5.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-21",
+  "celsius": 7.7,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-20",
+  "celsius": 9.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-19",
+  "celsius": 6.0,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-18",
+  "celsius": 3.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-17",
+  "celsius": 6.6,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-16",
+  "celsius": 10.4,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-15",
+  "celsius": 9.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-14",
+  "celsius": 1.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-13",
+  "celsius": 4.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-12",
+  "celsius": 4.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-11",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-10",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-09",
+  "celsius": 7.0,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-08",
+  "celsius": 5.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-07",
+  "celsius": 9.6,
+  "rain_mm": 22.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-06",
+  "celsius": 7.5,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-05",
+  "celsius": 10.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-04",
+  "celsius": 3.5,
+  "rain_mm": 17.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-03",
+  "celsius": 7.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-02",
+  "celsius": 7.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-11-01",
+  "celsius": 3.3,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-31",
+  "celsius": 7.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-30",
+  "celsius": 5.3,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-29",
+  "celsius": 9.6,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-28",
+  "celsius": 8.9,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-27",
+  "celsius": 7.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-26",
+  "celsius": 9.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-25",
+  "celsius": 6.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-24",
+  "celsius": 8.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-23",
+  "celsius": 8.5,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-22",
+  "celsius": 9.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-21",
+  "celsius": 15.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-20",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-19",
+  "celsius": 10.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-18",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-17",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-16",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-15",
+  "celsius": 8.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-14",
+  "celsius": 9.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-13",
+  "celsius": 10.5,
+  "rain_mm": 15.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-12",
+  "celsius": 13.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-11",
+  "celsius": 7.4,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-10",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-09",
+  "celsius": 10.9,
+  "rain_mm": 7.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-08",
+  "celsius": 11.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-07",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-06",
+  "celsius": 8.6,
+  "rain_mm": 4.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-05",
+  "celsius": 15.3,
+  "rain_mm": 3.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-04",
+  "celsius": 10.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-03",
+  "celsius": 13.0,
+  "rain_mm": 20.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-02",
+  "celsius": 12.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-10-01",
+  "celsius": 14.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-30",
+  "celsius": 10.1,
+  "rain_mm": 6.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-29",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-28",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-27",
+  "celsius": 17.0,
+  "rain_mm": 5.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-26",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-25",
+  "celsius": 17.3,
+  "rain_mm": 19.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-24",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-23",
+  "celsius": 15.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-22",
+  "celsius": 9.1,
+  "rain_mm": 18.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-21",
+  "celsius": 13.5,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-20",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-19",
+  "celsius": 13.3,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-18",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-17",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-16",
+  "celsius": 16.6,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-15",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-14",
+  "celsius": 16.0,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-13",
+  "celsius": 12.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-12",
+  "celsius": 15.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-11",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-10",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-09",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-08",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-07",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-06",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-05",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-04",
+  "celsius": 19.7,
+  "rain_mm": 5.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-03",
+  "celsius": 14.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-02",
+  "celsius": 19.8,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-09-01",
+  "celsius": 17.4,
+  "rain_mm": 22.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-31",
+  "celsius": 16.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-30",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-29",
+  "celsius": 13.5,
+  "rain_mm": 11.4
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-28",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-27",
+  "celsius": 15.8,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-26",
+  "celsius": 11.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-25",
+  "celsius": 14.6,
+  "rain_mm": 8.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-24",
+  "celsius": 16.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-23",
+  "celsius": 17.2,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-22",
+  "celsius": 20.0,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-21",
+  "celsius": 20.1,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-20",
+  "celsius": 18.5,
+  "rain_mm": 0.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-19",
+  "celsius": 15.5,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-18",
+  "celsius": 18.5,
+  "rain_mm": 6.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-17",
+  "celsius": 24.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-16",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-15",
+  "celsius": 25.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-14",
+  "celsius": 18.1,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-13",
+  "celsius": 14.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-12",
+  "celsius": 21.4,
+  "rain_mm": 20.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-11",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-10",
+  "celsius": 21.8,
+  "rain_mm": 5.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-09",
+  "celsius": 16.7,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-08",
+  "celsius": 24.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-07",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-06",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-05",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-04",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-03",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-02",
+  "celsius": 24.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-08-01",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-31",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-30",
+  "celsius": 20.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-29",
+  "celsius": 14.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-28",
+  "celsius": 22.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-27",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-26",
+  "celsius": 24.9,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-25",
+  "celsius": 18.3,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-24",
+  "celsius": 16.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-23",
+  "celsius": 13.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-22",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-21",
+  "celsius": 21.1,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-20",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-19",
+  "celsius": 22.3,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-18",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-17",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-16",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-15",
+  "celsius": 23.8,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-14",
+  "celsius": 19.9,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-13",
+  "celsius": 21.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-12",
+  "celsius": 22.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-11",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-10",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-09",
+  "celsius": 23.0,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-08",
+  "celsius": 21.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-07",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-06",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-05",
+  "celsius": 17.9,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-04",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-03",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-02",
+  "celsius": 17.1,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-07-01",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-30",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-29",
+  "celsius": 19.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-28",
+  "celsius": 18.1,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-27",
+  "celsius": 23.5,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-26",
+  "celsius": 17.5,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-25",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-24",
+  "celsius": 18.2,
+  "rain_mm": 5.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-23",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-22",
+  "celsius": 18.1,
+  "rain_mm": 2.8
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-21",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-20",
+  "celsius": 15.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-19",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-18",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-17",
+  "celsius": 18.7,
+  "rain_mm": 7.2
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-16",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-15",
+  "celsius": 21.0,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-14",
+  "celsius": 16.2,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-13",
+  "celsius": 19.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-12",
+  "celsius": 11.0,
+  "rain_mm": 5.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-11",
+  "celsius": 20.4,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-10",
+  "celsius": 19.2,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-09",
+  "celsius": 21.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-08",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-07",
+  "celsius": 10.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-06",
+  "celsius": 14.5,
+  "rain_mm": 7.5
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-05",
+  "celsius": 14.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-04",
+  "celsius": 14.4,
+  "rain_mm": 6.1
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-03",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-02",
+  "celsius": 14.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-06-01",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-31",
+  "celsius": 19.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-30",
+  "celsius": 18.1,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-29",
+  "celsius": 16.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-28",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-27",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Zürich",
+  "day": "2026-05-26",
+  "celsius": 11.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-11",
+  "celsius": 1.7,
+  "rain_mm": 62.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-10",
+  "celsius": -0.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-09",
+  "celsius": 5.4,
+  "rain_mm": 10.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-08",
+  "celsius": 1.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-07",
+  "celsius": -2.2,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-06",
+  "celsius": 6.6,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-05",
+  "celsius": 7.3,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-04",
+  "celsius": 1.8,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-03",
+  "celsius": 11.9,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-02",
+  "celsius": 1.5,
+  "rain_mm": 12.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-12-01",
+  "celsius": 5.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-30",
+  "celsius": 1.2,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-29",
+  "celsius": 3.0,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-28",
+  "celsius": 3.8,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-27",
+  "celsius": 5.2,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-26",
+  "celsius": 5.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-25",
+  "celsius": 4.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-24",
+  "celsius": 1.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-23",
+  "celsius": 4.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-22",
+  "celsius": 6.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-21",
+  "celsius": 5.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-20",
+  "celsius": 5.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-19",
+  "celsius": 8.4,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-18",
+  "celsius": 0.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-17",
+  "celsius": 4.5,
+  "rain_mm": 7.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-16",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-15",
+  "celsius": 5.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-14",
+  "celsius": 7.1,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-13",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-12",
+  "celsius": 3.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-11",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-10",
+  "celsius": 10.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-09",
+  "celsius": 9.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-08",
+  "celsius": 6.2,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-07",
+  "celsius": 2.9,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-06",
+  "celsius": 10.6,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-05",
+  "celsius": 1.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-04",
+  "celsius": 7.8,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-03",
+  "celsius": 11.2,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-02",
+  "celsius": 7.3,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-11-01",
+  "celsius": 9.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-31",
+  "celsius": 12.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-30",
+  "celsius": 9.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-29",
+  "celsius": 8.2,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-28",
+  "celsius": 9.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-27",
+  "celsius": 8.7,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-26",
+  "celsius": 9.5,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-25",
+  "celsius": 10.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-24",
+  "celsius": 10.4,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-23",
+  "celsius": 11.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-22",
+  "celsius": 16.6,
+  "rain_mm": 11.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-21",
+  "celsius": 14.8,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-20",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-19",
+  "celsius": 12.2,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-18",
+  "celsius": 9.2,
+  "rain_mm": 16.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-17",
+  "celsius": 7.1,
+  "rain_mm": 3.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-16",
+  "celsius": 8.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-15",
+  "celsius": 6.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-14",
+  "celsius": 8.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-13",
+  "celsius": 12.7,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-12",
+  "celsius": 16.7,
+  "rain_mm": 1.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-11",
+  "celsius": 9.6,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-10",
+  "celsius": 12.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-09",
+  "celsius": 13.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-08",
+  "celsius": 16.1,
+  "rain_mm": 7.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-07",
+  "celsius": 11.2,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-06",
+  "celsius": 6.5,
+  "rain_mm": 5.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-05",
+  "celsius": 10.9,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-04",
+  "celsius": 9.3,
+  "rain_mm": 12.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-03",
+  "celsius": 12.8,
+  "rain_mm": 24.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-02",
+  "celsius": 13.4,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-10-01",
+  "celsius": 12.1,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-30",
+  "celsius": 5.9,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-29",
+  "celsius": 10.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-28",
+  "celsius": 8.5,
+  "rain_mm": 2.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-27",
+  "celsius": 8.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-26",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-25",
+  "celsius": 12.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-24",
+  "celsius": 15.8,
+  "rain_mm": 7.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-23",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-22",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-21",
+  "celsius": 12.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-20",
+  "celsius": 8.6,
+  "rain_mm": 9.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-19",
+  "celsius": 13.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-18",
+  "celsius": 16.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-17",
+  "celsius": 13.0,
+  "rain_mm": 7.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-16",
+  "celsius": 17.8,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-15",
+  "celsius": 15.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-14",
+  "celsius": 13.1,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-13",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-12",
+  "celsius": 17.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-11",
+  "celsius": 17.6,
+  "rain_mm": 14.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-10",
+  "celsius": 11.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-09",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-08",
+  "celsius": 21.1,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-07",
+  "celsius": 18.1,
+  "rain_mm": 0.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-06",
+  "celsius": 16.2,
+  "rain_mm": 5.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-05",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-04",
+  "celsius": 14.9,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-03",
+  "celsius": 16.4,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-02",
+  "celsius": 16.2,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-09-01",
+  "celsius": 12.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-31",
+  "celsius": 18.0,
+  "rain_mm": 15.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-30",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-29",
+  "celsius": 17.2,
+  "rain_mm": 17.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-28",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-27",
+  "celsius": 16.4,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-26",
+  "celsius": 18.8,
+  "rain_mm": 12.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-25",
+  "celsius": 20.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-24",
+  "celsius": 18.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-23",
+  "celsius": 18.0,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-22",
+  "celsius": 21.0,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-21",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-20",
+  "celsius": 16.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-19",
+  "celsius": 19.5,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-18",
+  "celsius": 16.1,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-17",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-16",
+  "celsius": 20.4,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-15",
+  "celsius": 18.8,
+  "rain_mm": 8.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-14",
+  "celsius": 15.6,
+  "rain_mm": 11.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-13",
+  "celsius": 20.7,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-12",
+  "celsius": 18.0,
+  "rain_mm": 2.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-11",
+  "celsius": 19.0,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-10",
+  "celsius": 18.4,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-09",
+  "celsius": 20.2,
+  "rain_mm": 14.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-08",
+  "celsius": 15.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-07",
+  "celsius": 21.0,
+  "rain_mm": 6.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-06",
+  "celsius": 23.5,
+  "rain_mm": 11.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-05",
+  "celsius": 28.2,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-04",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-03",
+  "celsius": 19.0,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-02",
+  "celsius": 16.8,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-08-01",
+  "celsius": 20.5,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-31",
+  "celsius": 19.5,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-30",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-29",
+  "celsius": 25.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-28",
+  "celsius": 18.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-27",
+  "celsius": 12.7,
+  "rain_mm": 2.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-26",
+  "celsius": 21.5,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-25",
+  "celsius": 25.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-24",
+  "celsius": 20.9,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-23",
+  "celsius": 22.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-22",
+  "celsius": 13.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-21",
+  "celsius": 20.0,
+  "rain_mm": 16.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-20",
+  "celsius": 19.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-19",
+  "celsius": 16.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-18",
+  "celsius": 16.2,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-17",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-16",
+  "celsius": 18.0,
+  "rain_mm": 10.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-15",
+  "celsius": 15.8,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-14",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-13",
+  "celsius": 18.0,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-12",
+  "celsius": 18.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-11",
+  "celsius": 22.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-10",
+  "celsius": 18.9,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-09",
+  "celsius": 19.4,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-08",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-07",
+  "celsius": 17.0,
+  "rain_mm": 4.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-06",
+  "celsius": 15.9,
+  "rain_mm": 0.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-05",
+  "celsius": 20.8,
+  "rain_mm": 7.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-04",
+  "celsius": 15.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-03",
+  "celsius": 26.2,
+  "rain_mm": 9.8
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-02",
+  "celsius": 19.5,
+  "rain_mm": 9.2
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-07-01",
+  "celsius": 18.2,
+  "rain_mm": 12.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-30",
+  "celsius": 20.5,
+  "rain_mm": 7.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-29",
+  "celsius": 17.9,
+  "rain_mm": 7.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-28",
+  "celsius": 15.7,
+  "rain_mm": 16.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-27",
+  "celsius": 14.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-26",
+  "celsius": 21.4,
+  "rain_mm": 20.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-25",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-24",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-23",
+  "celsius": 23.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-22",
+  "celsius": 16.6,
+  "rain_mm": 11.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-21",
+  "celsius": 19.9,
+  "rain_mm": 11.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-20",
+  "celsius": 16.1,
+  "rain_mm": 11.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-19",
+  "celsius": 19.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-18",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-17",
+  "celsius": 16.7,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-16",
+  "celsius": 21.6,
+  "rain_mm": 2.3
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-15",
+  "celsius": 13.3,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-14",
+  "celsius": 20.8,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-13",
+  "celsius": 14.4,
+  "rain_mm": 26.5
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-12",
+  "celsius": 17.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-11",
+  "celsius": 19.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-10",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-09",
+  "celsius": 17.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-08",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-07",
+  "celsius": 16.4,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-06",
+  "celsius": 15.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-05",
+  "celsius": 20.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-04",
+  "celsius": 14.9,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-03",
+  "celsius": 11.6,
+  "rain_mm": 4.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-02",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-06-01",
+  "celsius": 19.0,
+  "rain_mm": 8.7
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-31",
+  "celsius": 13.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-30",
+  "celsius": 18.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-29",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-28",
+  "celsius": 17.1,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-27",
+  "celsius": 13.5,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "Manchester",
+  "day": "2026-05-26",
+  "celsius": 16.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-12-11",
+  "celsius": 3.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-12-10",
+  "celsius": 2.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-12-09",
+  "celsius": 2.3,
+  "rain_mm": 8.2
+ },
+ {
+  "city": "London",
+  "day": "2026-12-08",
+  "celsius": 6.4,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "London",
+  "day": "2026-12-07",
+  "celsius": 4.2,
+  "rain_mm": 7.1
+ },
+ {
+  "city": "London",
+  "day": "2026-12-06",
+  "celsius": 2.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-12-05",
+  "celsius": 5.7,
+  "rain_mm": 1.4
+ },
+ {
+  "city": "London",
+  "day": "2026-12-04",
+  "celsius": 3.9,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "London",
+  "day": "2026-12-03",
+  "celsius": 5.9,
+  "rain_mm": 6.1
+ },
+ {
+  "city": "London",
+  "day": "2026-12-02",
+  "celsius": -0.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-12-01",
+  "celsius": 9.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-30",
+  "celsius": 4.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-29",
+  "celsius": -0.6,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "London",
+  "day": "2026-11-28",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-27",
+  "celsius": 3.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-26",
+  "celsius": 3.9,
+  "rain_mm": 24.6
+ },
+ {
+  "city": "London",
+  "day": "2026-11-25",
+  "celsius": 3.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-24",
+  "celsius": 5.7,
+  "rain_mm": 13.1
+ },
+ {
+  "city": "London",
+  "day": "2026-11-23",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-22",
+  "celsius": 2.9,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "London",
+  "day": "2026-11-21",
+  "celsius": 3.6,
+  "rain_mm": 9.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-20",
+  "celsius": 2.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-19",
+  "celsius": 6.9,
+  "rain_mm": 6.8
+ },
+ {
+  "city": "London",
+  "day": "2026-11-18",
+  "celsius": 6.7,
+  "rain_mm": 10.7
+ },
+ {
+  "city": "London",
+  "day": "2026-11-17",
+  "celsius": 5.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-16",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-15",
+  "celsius": 10.8,
+  "rain_mm": 3.8
+ },
+ {
+  "city": "London",
+  "day": "2026-11-14",
+  "celsius": 6.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-13",
+  "celsius": 7.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-12",
+  "celsius": 6.1,
+  "rain_mm": 2.9
+ },
+ {
+  "city": "London",
+  "day": "2026-11-11",
+  "celsius": 7.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-10",
+  "celsius": 9.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-09",
+  "celsius": 7.8,
+  "rain_mm": 3.1
+ },
+ {
+  "city": "London",
+  "day": "2026-11-08",
+  "celsius": 8.7,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "London",
+  "day": "2026-11-07",
+  "celsius": 8.2,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "London",
+  "day": "2026-11-06",
+  "celsius": 3.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-05",
+  "celsius": 2.9,
+  "rain_mm": 5.1
+ },
+ {
+  "city": "London",
+  "day": "2026-11-04",
+  "celsius": 9.0,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "London",
+  "day": "2026-11-03",
+  "celsius": 4.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-11-02",
+  "celsius": 8.0,
+  "rain_mm": 7.7
+ },
+ {
+  "city": "London",
+  "day": "2026-11-01",
+  "celsius": 8.0,
+  "rain_mm": 10.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-31",
+  "celsius": 10.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-30",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-29",
+  "celsius": 6.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-28",
+  "celsius": 7.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-27",
+  "celsius": 5.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-26",
+  "celsius": 13.1,
+  "rain_mm": 8.8
+ },
+ {
+  "city": "London",
+  "day": "2026-10-25",
+  "celsius": 9.1,
+  "rain_mm": 14.8
+ },
+ {
+  "city": "London",
+  "day": "2026-10-24",
+  "celsius": 10.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-23",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-22",
+  "celsius": 10.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-21",
+  "celsius": 11.9,
+  "rain_mm": 9.2
+ },
+ {
+  "city": "London",
+  "day": "2026-10-20",
+  "celsius": 9.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-19",
+  "celsius": 8.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-18",
+  "celsius": 9.4,
+  "rain_mm": 8.4
+ },
+ {
+  "city": "London",
+  "day": "2026-10-17",
+  "celsius": 8.2,
+  "rain_mm": 8.7
+ },
+ {
+  "city": "London",
+  "day": "2026-10-16",
+  "celsius": 4.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-15",
+  "celsius": 14.3,
+  "rain_mm": 12.9
+ },
+ {
+  "city": "London",
+  "day": "2026-10-14",
+  "celsius": 10.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-13",
+  "celsius": 11.2,
+  "rain_mm": 1.1
+ },
+ {
+  "city": "London",
+  "day": "2026-10-12",
+  "celsius": 11.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-11",
+  "celsius": 11.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-10",
+  "celsius": 10.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-09",
+  "celsius": 14.1,
+  "rain_mm": 24.5
+ },
+ {
+  "city": "London",
+  "day": "2026-10-08",
+  "celsius": 17.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-07",
+  "celsius": 11.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-06",
+  "celsius": 11.3,
+  "rain_mm": 1.9
+ },
+ {
+  "city": "London",
+  "day": "2026-10-05",
+  "celsius": 12.1,
+  "rain_mm": 3.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-04",
+  "celsius": 9.7,
+  "rain_mm": 5.7
+ },
+ {
+  "city": "London",
+  "day": "2026-10-03",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-10-02",
+  "celsius": 11.6,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "London",
+  "day": "2026-10-01",
+  "celsius": 14.5,
+  "rain_mm": 9.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-30",
+  "celsius": 11.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-29",
+  "celsius": 15.1,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-28",
+  "celsius": 11.7,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "London",
+  "day": "2026-09-27",
+  "celsius": 12.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-26",
+  "celsius": 14.2,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "London",
+  "day": "2026-09-25",
+  "celsius": 18.5,
+  "rain_mm": 2.2
+ },
+ {
+  "city": "London",
+  "day": "2026-09-24",
+  "celsius": 17.2,
+  "rain_mm": 9.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-23",
+  "celsius": 19.9,
+  "rain_mm": 2.7
+ },
+ {
+  "city": "London",
+  "day": "2026-09-22",
+  "celsius": 12.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-21",
+  "celsius": 15.6,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "London",
+  "day": "2026-09-20",
+  "celsius": 13.1,
+  "rain_mm": 0.9
+ },
+ {
+  "city": "London",
+  "day": "2026-09-19",
+  "celsius": 18.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-18",
+  "celsius": 11.4,
+  "rain_mm": 3.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-17",
+  "celsius": 11.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-16",
+  "celsius": 15.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-15",
+  "celsius": 13.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-14",
+  "celsius": 15.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-13",
+  "celsius": 12.0,
+  "rain_mm": 8.6
+ },
+ {
+  "city": "London",
+  "day": "2026-09-12",
+  "celsius": 16.3,
+  "rain_mm": 17.2
+ },
+ {
+  "city": "London",
+  "day": "2026-09-11",
+  "celsius": 17.3,
+  "rain_mm": 3.6
+ },
+ {
+  "city": "London",
+  "day": "2026-09-10",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-09",
+  "celsius": 13.6,
+  "rain_mm": 9.2
+ },
+ {
+  "city": "London",
+  "day": "2026-09-08",
+  "celsius": 19.0,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-07",
+  "celsius": 14.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-06",
+  "celsius": 17.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-05",
+  "celsius": 17.6,
+  "rain_mm": 1.7
+ },
+ {
+  "city": "London",
+  "day": "2026-09-04",
+  "celsius": 17.6,
+  "rain_mm": 1.3
+ },
+ {
+  "city": "London",
+  "day": "2026-09-03",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-09-02",
+  "celsius": 22.3,
+  "rain_mm": 0.4
+ },
+ {
+  "city": "London",
+  "day": "2026-09-01",
+  "celsius": 18.9,
+  "rain_mm": 9.1
+ },
+ {
+  "city": "London",
+  "day": "2026-08-31",
+  "celsius": 13.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-30",
+  "celsius": 20.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-29",
+  "celsius": 14.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-28",
+  "celsius": 20.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-27",
+  "celsius": 21.4,
+  "rain_mm": 1.5
+ },
+ {
+  "city": "London",
+  "day": "2026-08-26",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-25",
+  "celsius": 14.8,
+  "rain_mm": 7.6
+ },
+ {
+  "city": "London",
+  "day": "2026-08-24",
+  "celsius": 18.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-23",
+  "celsius": 21.8,
+  "rain_mm": 1.6
+ },
+ {
+  "city": "London",
+  "day": "2026-08-22",
+  "celsius": 16.7,
+  "rain_mm": 17.1
+ },
+ {
+  "city": "London",
+  "day": "2026-08-21",
+  "celsius": 18.7,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "London",
+  "day": "2026-08-20",
+  "celsius": 14.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-19",
+  "celsius": 20.3,
+  "rain_mm": 1.2
+ },
+ {
+  "city": "London",
+  "day": "2026-08-18",
+  "celsius": 12.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-17",
+  "celsius": 19.8,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "London",
+  "day": "2026-08-16",
+  "celsius": 20.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-15",
+  "celsius": 23.8,
+  "rain_mm": 5.5
+ },
+ {
+  "city": "London",
+  "day": "2026-08-14",
+  "celsius": 19.1,
+  "rain_mm": 3.2
+ },
+ {
+  "city": "London",
+  "day": "2026-08-13",
+  "celsius": 22.2,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "London",
+  "day": "2026-08-12",
+  "celsius": 20.6,
+  "rain_mm": 7.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-11",
+  "celsius": 19.5,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-10",
+  "celsius": 21.5,
+  "rain_mm": 4.2
+ },
+ {
+  "city": "London",
+  "day": "2026-08-09",
+  "celsius": 21.0,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "London",
+  "day": "2026-08-08",
+  "celsius": 20.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-07",
+  "celsius": 23.8,
+  "rain_mm": 6.9
+ },
+ {
+  "city": "London",
+  "day": "2026-08-06",
+  "celsius": 25.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-05",
+  "celsius": 14.2,
+  "rain_mm": 0.8
+ },
+ {
+  "city": "London",
+  "day": "2026-08-04",
+  "celsius": 20.8,
+  "rain_mm": 8.8
+ },
+ {
+  "city": "London",
+  "day": "2026-08-03",
+  "celsius": 22.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-02",
+  "celsius": 22.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-08-01",
+  "celsius": 24.6,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "London",
+  "day": "2026-07-31",
+  "celsius": 17.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-30",
+  "celsius": 19.4,
+  "rain_mm": 2.4
+ },
+ {
+  "city": "London",
+  "day": "2026-07-29",
+  "celsius": 21.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-28",
+  "celsius": 19.6,
+  "rain_mm": 3.4
+ },
+ {
+  "city": "London",
+  "day": "2026-07-27",
+  "celsius": 22.9,
+  "rain_mm": 11.1
+ },
+ {
+  "city": "London",
+  "day": "2026-07-26",
+  "celsius": 19.3,
+  "rain_mm": 5.8
+ },
+ {
+  "city": "London",
+  "day": "2026-07-25",
+  "celsius": 22.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-24",
+  "celsius": 20.9,
+  "rain_mm": 0.6
+ },
+ {
+  "city": "London",
+  "day": "2026-07-23",
+  "celsius": 19.6,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-22",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-21",
+  "celsius": 18.7,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-20",
+  "celsius": 23.3,
+  "rain_mm": 4.5
+ },
+ {
+  "city": "London",
+  "day": "2026-07-19",
+  "celsius": 20.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-18",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-17",
+  "celsius": 15.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-16",
+  "celsius": 19.9,
+  "rain_mm": 12.1
+ },
+ {
+  "city": "London",
+  "day": "2026-07-15",
+  "celsius": 20.9,
+  "rain_mm": 14.3
+ },
+ {
+  "city": "London",
+  "day": "2026-07-14",
+  "celsius": 23.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-13",
+  "celsius": 25.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-12",
+  "celsius": 21.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-11",
+  "celsius": 18.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-10",
+  "celsius": 22.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-09",
+  "celsius": 21.0,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-08",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-07",
+  "celsius": 18.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-06",
+  "celsius": 20.2,
+  "rain_mm": 3.5
+ },
+ {
+  "city": "London",
+  "day": "2026-07-05",
+  "celsius": 20.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-07-04",
+  "celsius": 22.5,
+  "rain_mm": 10.3
+ },
+ {
+  "city": "London",
+  "day": "2026-07-03",
+  "celsius": 20.2,
+  "rain_mm": 22.7
+ },
+ {
+  "city": "London",
+  "day": "2026-07-02",
+  "celsius": 19.8,
+  "rain_mm": 0.3
+ },
+ {
+  "city": "London",
+  "day": "2026-07-01",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-30",
+  "celsius": 16.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-29",
+  "celsius": 13.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-28",
+  "celsius": 18.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-27",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-26",
+  "celsius": 19.1,
+  "rain_mm": 2.5
+ },
+ {
+  "city": "London",
+  "day": "2026-06-25",
+  "celsius": 23.4,
+  "rain_mm": 4.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-24",
+  "celsius": 17.7,
+  "rain_mm": 4.3
+ },
+ {
+  "city": "London",
+  "day": "2026-06-23",
+  "celsius": 17.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-22",
+  "celsius": 20.2,
+  "rain_mm": 7.8
+ },
+ {
+  "city": "London",
+  "day": "2026-06-21",
+  "celsius": 19.5,
+  "rain_mm": 3.9
+ },
+ {
+  "city": "London",
+  "day": "2026-06-20",
+  "celsius": 20.1,
+  "rain_mm": 4.6
+ },
+ {
+  "city": "London",
+  "day": "2026-06-19",
+  "celsius": 14.5,
+  "rain_mm": 15.6
+ },
+ {
+  "city": "London",
+  "day": "2026-06-18",
+  "celsius": 23.6,
+  "rain_mm": 10.1
+ },
+ {
+  "city": "London",
+  "day": "2026-06-17",
+  "celsius": 20.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-16",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-15",
+  "celsius": 20.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-14",
+  "celsius": 17.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-13",
+  "celsius": 20.4,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-12",
+  "celsius": 21.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-11",
+  "celsius": 17.6,
+  "rain_mm": 12.1
+ },
+ {
+  "city": "London",
+  "day": "2026-06-10",
+  "celsius": 22.0,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-09",
+  "celsius": 14.4,
+  "rain_mm": 0.2
+ },
+ {
+  "city": "London",
+  "day": "2026-06-08",
+  "celsius": 20.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-07",
+  "celsius": 21.6,
+  "rain_mm": 12.9
+ },
+ {
+  "city": "London",
+  "day": "2026-06-06",
+  "celsius": 18.2,
+  "rain_mm": 14.7
+ },
+ {
+  "city": "London",
+  "day": "2026-06-05",
+  "celsius": 17.8,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-04",
+  "celsius": 16.3,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-03",
+  "celsius": 14.9,
+  "rain_mm": 2.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-02",
+  "celsius": 19.1,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-06-01",
+  "celsius": 18.2,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-05-31",
+  "celsius": 15.9,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-05-30",
+  "celsius": 19.2,
+  "rain_mm": 1.8
+ },
+ {
+  "city": "London",
+  "day": "2026-05-29",
+  "celsius": 19.1,
+  "rain_mm": 14.4
+ },
+ {
+  "city": "London",
+  "day": "2026-05-28",
+  "celsius": 14.5,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-05-27",
+  "celsius": 18.7,
+  "rain_mm": 0.0
+ },
+ {
+  "city": "London",
+  "day": "2026-05-26",
+  "celsius": 15.2,
+  "rain_mm": 0.0
+ }
+]

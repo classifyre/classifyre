@@ -12,14 +12,18 @@ NS=${NS:-showcase-sources}
 CLI_IMAGE=${CLI_IMAGE:-classifyre/cli:dev-local}
 k() { kubectl -n "$NS" "$@"; }
 
-# The two JSON APIs are files of the chart.
+# The JSON APIs are files of the chart: after a change, ./install.sh serves them.
 PYTHONPATH=seed:../quillmere-payroll/seed uv run -q --with reportlab --with python-docx --with openpyxl python - <<'PY'
-import json, pathlib, entities, suppliers
-for module in (entities, suppliers):
+import json, pathlib, entities, examples, suppliers
+for module in (entities, suppliers, examples):
     for name, content in module.build()["api"].items():
         pathlib.Path("chart/files/api", name).write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n")
 PY
 
+# A pod left running with KEEP=1 ends after a day; it cannot be used again.
+case $(k get pod seed -o jsonpath='{.status.phase}' 2>/dev/null || true) in
+  Succeeded | Failed) k delete pod seed ;;
+esac
 if ! k get pod seed >/dev/null 2>&1; then
   k apply -f - <<YAML
 apiVersion: v1
