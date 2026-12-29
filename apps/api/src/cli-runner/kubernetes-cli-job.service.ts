@@ -143,14 +143,9 @@ export class KubernetesCliJobService {
   /** Cancel a running connection test by deleting its Job (works across replicas when persistedRef is supplied). */
   async cancelTestJob(
     trackingKey: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<boolean> {
-    const tracked = this.runningJobsByRunnerId.get(trackingKey);
-    if (!tracked && !persistedRef?.jobName) {
-      return false;
-    }
-    await this.stopTrackedJob(trackingKey, persistedRef);
-    return true;
+    return this.cancelTrackedJob(trackingKey, persistedRef);
   }
 
   /**
@@ -273,28 +268,20 @@ export class KubernetesCliJobService {
     });
   }
 
-  /** Cancel a running query by deleting its Job (works across pods when persistedRef is given). */
-  async cancelQueryJob(
-    runId: string,
-    persistedRef?: { jobName?: string | null; namespace?: string | null },
-  ): Promise<boolean> {
-    return this.cancelTrackedJob(runId, persistedRef);
+  /** Cancel a running query by deleting its Job. */
+  async cancelQueryJob(runId: string): Promise<boolean> {
+    return this.cancelTrackedJob(runId);
   }
 
   private async cancelTrackedJob(
     trackingKey: string,
     persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<boolean> {
-    const ref =
-      this.runningJobsByRunnerId.get(trackingKey) ??
-      (persistedRef?.jobName
-        ? {
-            jobName: persistedRef.jobName,
-            namespace: persistedRef.namespace || this.namespace,
-          }
-        : undefined);
-    if (!ref) return false;
-    await this.deleteJobBestEffort(ref.namespace, ref.jobName);
+    const tracked = this.runningJobsByRunnerId.get(trackingKey);
+    if (!tracked && !persistedRef?.jobName) {
+      return false;
+    }
+    await this.stopTrackedJob(trackingKey, persistedRef);
     return true;
   }
 
@@ -331,14 +318,14 @@ export class KubernetesCliJobService {
 
   async stopRunnerJob(
     runnerId: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<void> {
     await this.stopTrackedJob(runnerId, persistedRef);
   }
 
   private async stopTrackedJob(
     jobTrackingKey: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<void> {
     await this.ensureKubernetesClients();
     if (!this.batchApi) {

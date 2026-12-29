@@ -26,7 +26,6 @@ const HOP_BY_HOP_HEADERS = new Set([
  */
 const STRIPPED_REQUEST_HEADERS = ["x-classifyre-internal-key"];
 const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
-const UPSTREAM_TIMEOUT_MS = 120_000;
 
 function createTargetUrl(
   baseUrl: string,
@@ -62,10 +61,7 @@ async function proxy(request: NextRequest, context: RouteContext) {
   const bufferedBody =
     hasBody && !canStream ? await request.arrayBuffer() : undefined;
 
-  const signal = AbortSignal.any([
-    request.signal,
-    AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  ]);
+  const signal = request.signal;
 
   for (const baseUrl of candidates) {
     const targetUrl = createTargetUrl(baseUrl, request, path);

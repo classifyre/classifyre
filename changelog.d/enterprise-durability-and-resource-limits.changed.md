@@ -1,1 +1,0 @@
-Readiness probes in Kubernetes and the all-in-one Docker image now check control database connectivity via `/health/ready`, graceful shutdown drains active pools and background workers cleanly, and resource limits for PostgreSQL, Keycloak, DuckDB scans, workers, and the web server are tightened to prevent out-of-memory crashes.

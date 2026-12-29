@@ -275,12 +275,23 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
       max: 2,
     });
     this.tenantPools.set(url, pool);
-    while (this.tenantPools.size > this.maxResidentTenantPools) {
-      const oldestKey = this.tenantPools.keys().next().value;
-      if (oldestKey === undefined) break;
-      const evicted = this.tenantPools.get(oldestKey);
-      this.tenantPools.delete(oldestKey);
-      void evicted?.end().catch(() => undefined);
+    // Only reclaim pools that are completely idle (no checked-out or waiting
+    // clients). Calling pool.end() on an active pool while concurrent queries
+    // are in flight across >maxResidentTenantPools tenants would fail those
+    // queries mid-flight. Idle connections are already closed after 30s by
+    // createPgPool's idleTimeoutMillis.
+    if (this.tenantPools.size > this.maxResidentTenantPools) {
+      for (const [candidateUrl, candidatePool] of this.tenantPools) {
+        if (this.tenantPools.size <= this.maxResidentTenantPools) break;
+        if (candidateUrl === url) continue;
+        if (
+          candidatePool.totalCount === 0 &&
+          candidatePool.waitingCount === 0
+        ) {
+          this.tenantPools.delete(candidateUrl);
+          void candidatePool.end().catch(() => undefined);
+        }
+      }
     }
     return pool;
   }

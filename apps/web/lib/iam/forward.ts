@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { readBoundedBody } from "@/lib/http/bounded-body";
 import {
   allowedIamPath,
   upstreamIamBaseUrl,
@@ -33,32 +34,6 @@ const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
 /** Far above anything the sign-in pages or the console send. */
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const IAM_UPSTREAM_TIMEOUT_MS = 30_000;
-
-async function readBoundedIamBody(
-  request: NextRequest,
-): Promise<Uint8Array | "too_large"> {
-  if (!request.body) return new Uint8Array(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_BODY_BYTES) {
-      await reader.cancel().catch(() => undefined);
-      return "too_large";
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return out;
-}
 
 const APP_COOKIES = new Set([
   SESSION_COOKIE,
@@ -129,7 +104,7 @@ export async function forwardIamRequest(
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   let body: BodyInit | undefined;
   if (hasBody) {
-    const bounded = await readBoundedIamBody(request);
+    const bounded = await readBoundedBody(request, MAX_BODY_BYTES);
     if (bounded === "too_large") {
       return new Response(null, { status: 413 });
     }

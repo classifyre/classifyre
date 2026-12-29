@@ -34,6 +34,10 @@ class _VisionPipelineRunner(BaseRunner):
         self._pil: Any | None = None
         self._load_error: str | None = None
 
+    @property
+    def _effective_model_id(self) -> str:
+        return getattr(self, "_model_id", None) or str(getattr(self._schema, "model", ""))
+
     def _extra_pipeline_kwargs(self) -> dict[str, Any]:
         return {}
 
@@ -50,7 +54,7 @@ class _VisionPipelineRunner(BaseRunner):
             )
             self._pil = require_module("PIL.Image", self._runner_label, ["custom", "detectors"])
             pipeline_kwargs: dict[str, Any] = {
-                "model": self._model_id,
+                "model": self._effective_model_id,
                 "device": schema.device or "cpu",
                 **self._extra_pipeline_kwargs(),
             }
@@ -69,7 +73,7 @@ class _VisionPipelineRunner(BaseRunner):
         except Exception as exc:
             self._load_error = str(exc)
             raise RuntimeError(
-                f"{self._runner_label} model '{self._model_id}' failed to load for "
+                f"{self._runner_label} model '{self._effective_model_id}' failed to load for "
                 f"detector '{self._detector_key}': {exc}"
             ) from exc
 
@@ -118,7 +122,7 @@ class _VisionPipelineRunner(BaseRunner):
                 logger.error(
                     "%s error (model=%s): %s",
                     self._runner_label,
-                    self._model_id,
+                    self._effective_model_id,
                     exc,
                     exc_info=True,
                 )

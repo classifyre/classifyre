@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, OnApplicationShutdown } from '@nestjs/common';
+import { shutdownTracing } from './tracing';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ClsModule } from 'nestjs-cls';
 import { CliBackpressureGuard } from './guards/cli-backpressure.guard';
@@ -319,4 +320,8 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     SitemapService,
   ],
 })
-export class AppModule {}
+export class AppModule implements OnApplicationShutdown {
+  async onApplicationShutdown(): Promise<void> {
+    await shutdownTracing();
+  }
+}

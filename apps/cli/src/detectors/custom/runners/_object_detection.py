@@ -60,7 +60,7 @@ class ObjectDetectionRunner(_VisionPipelineRunner):
                 "box": box,
                 "score": score,
                 "image_size": f"{image.size[0]}x{image.size[1]}",
-                "model": self._model_id,
+                "model": self._effective_model_id,
             }
             if multi_page:
                 metadata["page"] = page_index + 1

@@ -1,0 +1,1 @@
+Default memory, heap, and temporary-disk bounds for Keycloak, PostgreSQL, the web server, and DuckDB scans are tightened across Kubernetes and Docker all-in-one deployments to reduce out-of-memory crashes.

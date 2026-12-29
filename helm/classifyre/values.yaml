@@ -1172,7 +1172,7 @@ worker:
   # exit 139) roughly 40s after boot instead — the cgroup was no longer the
   # binding constraint, the heap cap was, and 1.5 GB of the pod's 3 GB simply
   # went unused. Same 0.75x rule of thumb as the API: 2304 ≈ 0.75 × 3072.
-  maxOldSpaceSizeMb: 1792
+  maxOldSpaceSizeMb: 2304
 
   # -- Total process RSS (MB) for the WORKER pods. Leave empty to derive it
   # from the worker's OWN `resources.limits.memory` (0.875 x), which is almost

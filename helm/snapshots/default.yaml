@@ -2536,9 +2536,9 @@ spec:
             - name: CLASSIFYRE_INTERNAL_API_URL
               value: "http://classifyre-api.default.svc.cluster.local:8000"
             - name: NODE_OPTIONS
-              value: "--max-old-space-size=1792"
+              value: "--max-old-space-size=2304"
             - name: UNDER_PRESSURE_MAX_HEAP_USED_BYTES
-              value: "1597190963"
+              value: "2053531238"
             - name: UNDER_PRESSURE_MAX_RSS_BYTES
               value: "2818572288"
             - name: EMBEDDING_ENABLED

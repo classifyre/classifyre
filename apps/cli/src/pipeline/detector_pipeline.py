@@ -876,17 +876,18 @@ class DetectorPipeline:
                 info = self._get_detector_info(detector)
                 assert info is not None
                 task_via.append("pool")
+                # Do NOT wrap ProcessPoolExecutor futures in asyncio.wait_for:
+                # wait_for counts queue wait time before execution even starts and
+                # cannot cancel a running child process. DetectorBreaker handles
+                # slow/failing detectors cleanly.
                 tasks.append(
                     asyncio.ensure_future(
-                        asyncio.wait_for(
-                            self._worker_pool.run_detector(  # type: ignore[union-attr]
-                                detector_name=info.detector_name,
-                                detector_type=info.detector_type,
-                                config_json=info.config_json,
-                                content=content,
-                                content_type=content_type,
-                            ),
-                            timeout=detector_timeout,
+                        self._worker_pool.run_detector(  # type: ignore[union-attr]
+                            detector_name=info.detector_name,
+                            detector_type=info.detector_type,
+                            config_json=info.config_json,
+                            content=content,
+                            content_type=content_type,
                         )
                     )
                 )
@@ -894,9 +895,8 @@ class DetectorPipeline:
                 task_via.append("local")
                 tasks.append(
                     asyncio.ensure_future(
-                        asyncio.wait_for(
-                            self._run_single_detector(detector, content, content_type),
-                            timeout=detector_timeout,
+                        self._run_single_detector_with_timeout(
+                            detector, content, content_type, detector_timeout
                         )
                     )
                 )
@@ -933,16 +933,17 @@ class DetectorPipeline:
             breaker_key = self._breaker_key_or_default(detector)
             if isinstance(result, Exception):
                 wall_ms = int((time.monotonic() - task_start_times[i]) * 1000)
+                error_detail = str(result).strip() or type(result).__name__
                 logger.error(
                     "  [%s] %s on %s: FAILED in %dms — %s",
                     via,
                     detector_name,
                     loc,
                     wall_ms,
-                    result,
+                    error_detail,
                 )
-                errors.append(f"{detector_name}: {result}")
-                self._record_outcome(outcome_sink, detector, f"{detector_name}: {result}")
+                errors.append(f"{detector_name}: {error_detail}")
+                self._record_outcome(outcome_sink, detector, f"{detector_name}: {error_detail}")
                 tripped = self._breaker.record(
                     breaker_key, detector, detector_name, error=result, elapsed_ms=wall_ms
                 )
@@ -1046,6 +1047,22 @@ class DetectorPipeline:
     ) -> list[DetectionResult]:
         """Run a single detector in-process."""
         return await detector.detect(content, content_type)
+
+    async def _run_single_detector_with_timeout(
+        self,
+        detector: BaseDetector,
+        content: str | bytes,
+        content_type: str,
+        timeout_seconds: float,
+    ) -> list[DetectionResult]:
+        """Run an in-process async detector bounded by *timeout_seconds*."""
+        try:
+            return await asyncio.wait_for(
+                self._run_single_detector(detector, content, content_type),
+                timeout=timeout_seconds,
+            )
+        except TimeoutError as exc:
+            raise TimeoutError(f"timed out after {timeout_seconds:g}s") from exc
 
     def _text_content_type_for_asset(
         self,

@@ -381,12 +381,20 @@ class GitSource(ObjectStorageSourceBase):
             Path(self._workspace.name).chmod(stat.S_IRWXU)
         return Path(self._workspace.name)
 
-    def _write_secret(self, name: str, content: str) -> Path:
+    def _write_private_file(self, name: str, content: str) -> Path:
         path = self._workspace_dir() / name
-        # Nobody else's from the start, not only once it is written.
-        path.touch(mode=stat.S_IRUSR | stat.S_IWUSR)
-        path.write_text(content if content.endswith("\n") else f"{content}\n")
-        path.chmod(stat.S_IRUSR | stat.S_IWUSR)
+        payload = content if content.endswith("\n") else f"{content}\n"
+        # Create atomically with mode 0600 inside the 0700 workspace directory.
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+        except BaseException:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            raise
         return path
 
     def _git_env(self) -> dict[str, str]:
@@ -472,7 +480,9 @@ class GitSource(ObjectStorageSourceBase):
 
         ca_certificate = self._masked_value("ca_certificate_pem")
         if ca_certificate:
-            entries.append(("http.sslCAInfo", str(self._write_secret("ca.pem", ca_certificate))))
+            entries.append(
+                ("http.sslCAInfo", str(self._write_private_file("ca.pem", ca_certificate)))
+            )
 
         if method == "none":
             return entries
@@ -508,8 +518,10 @@ class GitSource(ObjectStorageSourceBase):
                     "Client certificate authentication requires both "
                     "masked.client_certificate_pem and masked.client_key_pem."
                 )
-            entries.append(("http.sslCert", str(self._write_secret("client.pem", certificate))))
-            entries.append(("http.sslKey", str(self._write_secret("client.key", key))))
+            entries.append(
+                ("http.sslCert", str(self._write_private_file("client.pem", certificate)))
+            )
+            entries.append(("http.sslKey", str(self._write_private_file("client.key", key))))
             return entries
 
         if method == "ssh_key":
@@ -536,7 +548,7 @@ class GitSource(ObjectStorageSourceBase):
             raise ValueError(
                 "SSH authentication requires masked.ssh_private_key — an OpenSSH private key."
             )
-        key_path = self._write_secret("id_key", private_key)
+        key_path = self._write_private_file("id_key", private_key)
 
         options = [
             "-o",
@@ -553,7 +565,7 @@ class GitSource(ObjectStorageSourceBase):
         strict = bool(self._auth_option("ssh_strict_host_key_checking", True))
         known_hosts = self._string_or_none(self._auth_option("ssh_known_hosts"))
         if known_hosts:
-            known_hosts_path = self._write_secret("known_hosts", known_hosts)
+            known_hosts_path = self._write_private_file("known_hosts", known_hosts)
             options += ["-o", f"UserKnownHostsFile={known_hosts_path}"]
         else:
             options += ["-o", f"UserKnownHostsFile={os.devnull}"]
@@ -569,13 +581,13 @@ class GitSource(ObjectStorageSourceBase):
 
         passphrase = self._masked_value("ssh_private_key_passphrase")
         if passphrase:
-            # ssh only reads a passphrase from a helper program, never from a
-            # config value, so the passphrase has to become an executable that
-            # prints it. It lives in the 0700 per-run directory and dies with it.
+            # Keep the passphrase in process memory via the child environment
+            # instead of writing it to disk; ssh invokes the helper script which
+            # reads from CLASSIFYRE_SSH_PASSPHRASE.
             askpass = self._workspace_dir() / "askpass"
-            askpass.write_text('#!/bin/sh\ncat "$(dirname "$0")/passphrase"\n')
+            askpass.write_text("#!/bin/sh\nprintf '%s\\n' \"$CLASSIFYRE_SSH_PASSPHRASE\"\n")
             askpass.chmod(stat.S_IRWXU)
-            self._write_secret("passphrase", passphrase)
+            env["CLASSIFYRE_SSH_PASSPHRASE"] = passphrase
             env["SSH_ASKPASS"] = str(askpass)
             env["SSH_ASKPASS_REQUIRE"] = "force"
             env["DISPLAY"] = env.get("DISPLAY", ":0")

@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { readBoundedBody } from "@/lib/http/bounded-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,37 +68,6 @@ function sameOriginCorsHeaders(request: NextRequest): Record<string, string> {
     headers["access-control-allow-origin"] = origin;
   }
   return headers;
-}
-
-async function readBoundedBody(
-  request: NextRequest,
-  maxBytes: number,
-): Promise<Uint8Array | "too_large"> {
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    return "too_large";
-  }
-  if (!request.body) return new Uint8Array(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel().catch(() => undefined);
-      return "too_large";
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return out;
 }
 
 export async function OPTIONS(request: NextRequest) {
