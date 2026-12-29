@@ -169,7 +169,7 @@
 | api.readinessProbe.enabled | bool | `true` | Enable API readiness probe. |
 | api.readinessProbe.failureThreshold | int | `6` | API readiness failure threshold. |
 | api.readinessProbe.initialDelaySeconds | int | `10` | Delay before starting API readiness checks. |
-| api.readinessProbe.path | string | `"/ping"` | HTTP path for API readiness probe. |
+| api.readinessProbe.path | string | `"/health/ready"` | HTTP path for API readiness probe. |
 | api.readinessProbe.periodSeconds | int | `10` | API readiness check period. |
 | api.readinessProbe.timeoutSeconds | int | `3` | API readiness check timeout. |
 | api.replicaCount | int | `2` | Number of API replicas when autoscaling is disabled. |
@@ -187,7 +187,7 @@
 | api.startupProbe.periodSeconds | int | `10` | API startup check period. |
 | api.startupProbe.timeoutSeconds | int | `3` | API startup check timeout. |
 | api.strategy | object | `{}` | API deployment strategy override. |
-| api.terminationGracePeriodSeconds | string | `nil` | API pod termination grace period (seconds). Set to null to use Kubernetes default. |
+| api.terminationGracePeriodSeconds | int | `45` | API pod termination grace period (seconds). Set to null to use Kubernetes default. |
 | api.tolerations | list | `[]` | API scheduling: tolerations. |
 | api.topologySpreadConstraints | list | `[]` | API topology spread constraints. When empty, a default hostname spread is applied. |
 | api.webhooks.deliveryConcurrency | int | `8` | Webhook requests in flight per worker pod (one per webhook at most). |

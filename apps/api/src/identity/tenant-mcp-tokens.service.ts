@@ -2,7 +2,7 @@ import * as crypto from 'node:crypto';
 import {
   Injectable,
   NotFoundException,
-  OnModuleDestroy,
+  OnApplicationShutdown,
   UnauthorizedException,
 } from '@nestjs/common';
 import { createPgPool } from '../db/pg-pool';
@@ -86,7 +86,7 @@ export function bearerToken(header: unknown): string | null {
  * manage which token is decided by the caller; this only stores and checks.
  */
 @Injectable()
-export class TenantMcpTokensService implements OnModuleDestroy {
+export class TenantMcpTokensService implements OnApplicationShutdown {
   private readonly key = resolveApplicationSecretKey();
   private readonly pool = createPgPool('tenant-mcp-tokens', {
     connectionString: publicConnectionString(),
@@ -94,7 +94,7 @@ export class TenantMcpTokensService implements OnModuleDestroy {
     max: 2,
   });
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }
 

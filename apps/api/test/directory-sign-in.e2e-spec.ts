@@ -40,7 +40,7 @@ describe('directory sign-ins in PostgreSQL', () => {
 
   afterAll(async () => {
     process.env.DATABASE_URL = original;
-    await tenancy?.onModuleDestroy();
+    await tenancy?.onApplicationShutdown();
     await db?.end();
     await server.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await server.end();

@@ -33,8 +33,8 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ## Order
 
-1. **This week:** G-10, G-13, G-15, and the easy part of G-14. Small, certain, and the first things an examiner finds.
-2. **Before the next larger customer:** G-05, G-06, G-11, G-12, then G-03.
+1. **This week:** the easy part of G-14. Small, certain, and the first things an examiner finds.
+2. **Before the next larger customer:** G-06, G-11, G-12, then G-03.
 3. **Before more teams work on the API:** G-01, G-20.
 4. **When an installation needs it:** G-02, G-04, G-07, G-08, G-09.
 

@@ -485,24 +485,24 @@ def test_compute_pool_workers_larger_machine(monkeypatch: pytest.MonkeyPatch) ->
 
 
 @pytest.mark.asyncio
-async def test_single_worker_pool_completes_many_tasks_without_hanging(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Regression guard: a 1-worker pool must never deadlock under worker recycling."""
-    monkeypatch.setenv("CLASSIFYRE_WORKER_MAX_TASKS", "5")
+async def test_single_worker_pool_completes_many_tasks_without_hanging() -> None:
+    """Regression guard: concurrent batches on a 1-worker pool must never deadlock."""
     pool = DetectorWorkerPool(max_workers=1, mp_start_method="spawn")
     try:
-        for i in range(25):
-            findings, _pid, _elapsed = await asyncio.wait_for(
+        for batch in range(3):
+            coros = [
                 pool.run_detector(
                     detector_name="secrets",
                     detector_type="SECRETS",
                     config_json="{}",
-                    content=f"task {i} AKIAIOSFODNN7EXAMPLE",
+                    content=f"batch {batch} task {i} AKIAIOSFODNN7EXAMPLE",
                     content_type="text/plain",
-                ),
-                timeout=30.0,
-            )
-            assert len(findings) >= 1
+                )
+                for i in range(8)
+            ]
+            results = await asyncio.wait_for(asyncio.gather(*coros), timeout=30.0)
+            assert len(results) == 8
+            for findings, _pid, _elapsed in results:
+                assert len(findings) >= 1
     finally:
         pool.shutdown()

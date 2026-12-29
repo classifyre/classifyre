@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { createPgPool } from '../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
@@ -105,7 +105,7 @@ const TENANT_TTL_MS = 60_000;
  * person is stored.
  */
 @Injectable()
-export class TenancyService implements OnModuleDestroy {
+export class TenancyService implements OnApplicationShutdown {
   private readonly logger = new Logger(TenancyService.name);
   private readonly pool = createPgPool('tenancy', {
     connectionString: publicConnectionString(),
@@ -117,7 +117,7 @@ export class TenancyService implements OnModuleDestroy {
     { tenant: Tenant | null; expiresAt: number }
   >();
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }
 

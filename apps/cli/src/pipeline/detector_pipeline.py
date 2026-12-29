@@ -869,17 +869,21 @@ class DetectorPipeline:
             runnable_detectors.append(detector)
             task_start_times.append(time.monotonic())
             timeout_raw = os.environ.get("CLASSIFYRE_DETECTOR_TIMEOUT_SEC", "").strip()
-            detector_timeout = (
-                float(timeout_raw) if timeout_raw.isdigit() and int(timeout_raw) > 0 else 300.0
+            # Opt-in per-payload timeout for in-process async detectors (default
+            # None so large link lists are not cut off as a whole; individual
+            # network requests already enforce their own per-request timeouts).
+            detector_timeout: float | None = (
+                float(timeout_raw) if timeout_raw.isdigit() and int(timeout_raw) > 0 else None
             )
             if self._can_use_pool(detector):
                 info = self._get_detector_info(detector)
                 assert info is not None
                 task_via.append("pool")
                 # Do NOT wrap ProcessPoolExecutor futures in asyncio.wait_for:
-                # wait_for counts queue wait time before execution even starts and
-                # cannot cancel a running child process. DetectorBreaker handles
-                # slow/failing detectors cleanly.
+                # wait_for counts queue wait time before execution starts and
+                # cannot terminate a running child process. DetectorBreaker
+                # disables detectors that repeatedly fail or run slowly once
+                # their calls return.
                 tasks.append(
                     asyncio.ensure_future(
                         self._worker_pool.run_detector(  # type: ignore[union-attr]
@@ -893,13 +897,14 @@ class DetectorPipeline:
                 )
             else:
                 task_via.append("local")
-                tasks.append(
-                    asyncio.ensure_future(
-                        self._run_single_detector_with_timeout(
-                            detector, content, content_type, detector_timeout
-                        )
+                coro = (
+                    self._run_single_detector_with_timeout(
+                        detector, content, content_type, detector_timeout
                     )
+                    if detector_timeout is not None
+                    else self._run_single_detector(detector, content, content_type)
                 )
+                tasks.append(asyncio.ensure_future(coro))
 
         if not tasks:
             return [], [], errors

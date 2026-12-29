@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { createPgPool } from '../db/pg-pool';
 import QueryStream from 'pg-query-stream';
@@ -34,7 +34,7 @@ export interface CsvStreamRequest {
  * A small LRU bounds the number of resident pools.
  */
 @Injectable()
-export class PgStreamService implements OnModuleDestroy {
+export class PgStreamService implements OnApplicationShutdown {
   private readonly logger = new Logger(PgStreamService.name);
   /** Insertion-ordered → iteration yields least-recently-used first. */
   private readonly pools = new Map<string, Pool>();
@@ -44,7 +44,7 @@ export class PgStreamService implements OnModuleDestroy {
 
   constructor(private readonly cls: ClsService) {}
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await Promise.all(
       [...this.pools.values()].map((p) => p.end().catch(() => {})),
     );

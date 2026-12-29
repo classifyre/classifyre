@@ -5,7 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleDestroy,
+  OnApplicationShutdown,
   Optional,
 } from '@nestjs/common';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
@@ -66,7 +66,7 @@ export interface PlatformTenant {
  * is inside their workspaces.
  */
 @Injectable()
-export class PlatformService implements OnModuleDestroy {
+export class PlatformService implements OnApplicationShutdown {
   /** The control database, for copies into tenants and their databases. */
   private readonly pool = createPgPool('platform', {
     connectionString: publicConnectionString(),
@@ -84,7 +84,7 @@ export class PlatformService implements OnModuleDestroy {
     private readonly registry?: NamespaceRegistryService,
   ) {}
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }
 

@@ -64,7 +64,7 @@ The Grafana dashboards shipped with the self-hosted stack query for `resource.se
 
 ## Disabling telemetry
 
-Telemetry is **disabled by default** (`telemetry.enabled: false`). No OTEL env vars are injected, and the single env var `TELEMETRY_DISABLED=1` is set instead.
+Telemetry is **opt-in by default** (`telemetry.enabled: false`). Even outside the Helm chart (such as the Docker all-in-one image or local development), the API only initializes OpenTelemetry export when an `OTEL_EXPORTER_OTLP_*_ENDPOINT` is configured or `CLASSIFYRE_TELEMETRY=true` is explicitly set. You can force it off with `TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, or `CLASSIFYRE_TELEMETRY=false`.
 
 ```yaml
 telemetry:

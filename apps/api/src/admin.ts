@@ -274,7 +274,7 @@ async function createWorkspace(
     });
     console.log(`Created ${created.slug} in tenant ${tenant.alias}.`);
   } finally {
-    await registry.onModuleDestroy();
+    await registry.onApplicationShutdown();
   }
 }
 

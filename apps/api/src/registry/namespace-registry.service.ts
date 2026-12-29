@@ -4,7 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleDestroy,
+  OnApplicationShutdown,
   OnModuleInit,
   Optional,
   ServiceUnavailableException,
@@ -172,7 +172,9 @@ export function preferQueued(
  * workers. This service never touches the CLS-scoped tenant Prisma client.
  */
 @Injectable()
-export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
+export class NamespaceRegistryService
+  implements OnModuleInit, OnApplicationShutdown
+{
   private readonly logger = new Logger(NamespaceRegistryService.name);
   private readonly pool = createPgPool('namespace-registry', {
     connectionString: publicConnectionString(),
@@ -228,7 +230,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     await ensureNamespaceRegistry();
   }
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await Promise.all(
       [this.pool, ...this.tenantPools.values()].map((pool) =>
         pool.end().catch(() => undefined),

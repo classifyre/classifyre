@@ -280,24 +280,11 @@ class DetectorWorkerPool:
             threads_per_worker = min(int(threads_env), 16)
         else:
             threads_per_worker = max(1, get_effective_cpu_count() // effective_workers)
-        max_tasks_env = os.environ.get("CLASSIFYRE_WORKER_MAX_TASKS", "").strip()
-        # Python 3.12 ProcessPoolExecutor can deadlock when recycling a 1-worker pool
-        # (and rejects max_tasks_per_child with 'fork'). Keep worker recycling opt-in
-        # and strictly limited to multi-worker non-fork pools.
-        effective_max_tasks: int | None = None
-        if (
-            max_tasks_env.isdigit()
-            and int(max_tasks_env) > 0
-            and effective_workers >= 2
-            and mp_start_method != "fork"
-        ):
-            effective_max_tasks = int(max_tasks_env)
         self._pool = ProcessPoolExecutor(
             max_workers=effective_workers,
             mp_context=ctx,
             initializer=_init_worker,
             initargs=(threads_per_worker, internal_key(), held_tokens()),
-            max_tasks_per_child=effective_max_tasks,
         )
         self._max_workers = effective_workers
         self._mp_start_method = mp_start_method

@@ -242,6 +242,16 @@ silently ended semantic embedding until the app was restarted.
   retired the API for the session because the three timestamps were still
   inside the 10-minute window.
 
+## Runtime resource bounds (environment overrides)
+
+| Env var | Default | Effect |
+| --- | --- | --- |
+| `REGISTRY_MAX_TENANT_POOLS` | `8` | Soft cap on resident tenant `pg.Pool` instances in `NamespaceRegistryService`; idle pools (`totalCount === 0 && waitingCount === 0`) beyond this cap are reclaimed automatically. |
+| `CLASSIFYRE_SCAN_DUCKDB_THREADS` | `min(cpus, 2)` | Thread count for scan-side DuckDB connections (`src/utils/duckdb_engine.py`). |
+| `CLASSIFYRE_SCAN_DUCKDB_MEMORY_LIMIT` | `25%` of cgroup RAM (clamped `256MB`–`2048MB`) | Memory cap for scan-side DuckDB connections. |
+| `CLASSIFYRE_SCAN_DUCKDB_MAX_SPILL` | `2GiB` | Maximum temporary spill size (`max_temp_directory_size`) for scan-side DuckDB connections. |
+| `CLASSIFYRE_DETECTOR_TIMEOUT_SEC` | unset (none) | Optional per-payload timeout in seconds for in-process async detectors (such as `broken_links`); unset by default so large link lists are bounded per request rather than cut off as a whole. |
+
 ## Related
 
 - `docker/entrypoint.sh` — how the all-in-one image sizes the heap, Postgres
