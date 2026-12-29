@@ -5,6 +5,29 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.4] - 2026-12-29
+
+### Added
+
+- The API now exposes a database-backed readiness check at `/health/ready`, used by both the Helm chart and the all-in-one Docker image so traffic waits until the control database is reachable.
+
+### Changed
+
+- OpenTelemetry export is now opt-in and only activates when an OTLP endpoint or `CLASSIFYRE_TELEMETRY=true` is configured.
+- Default memory, heap, and temporary-disk bounds for Keycloak, PostgreSQL, the web server, and DuckDB scans are tightened across Kubernetes and Docker all-in-one deployments to reduce out-of-memory crashes.
+
+### Removed
+
+- The `lxml` and `msgraph-sdk` packages are no longer pre-installed in the default CLI and custom-connector notebook runtime; custom connectors that import them should declare them in their Packages table.
+
+### Fixed
+
+- Kubernetes pod warning events now surface on failed scan jobs instead of being silently dropped when the Events permission was missing.
+
+### Security
+
+- Web proxy endpoints, sample downloads, archive extraction, Git local-root checks, and the broken-links detector now enforce stricter SSRF, archive-size, and header-stripping protections alongside standard HTTP security headers.
+
 ## [1.3.3] - 2026-12-29
 
 ### Added
