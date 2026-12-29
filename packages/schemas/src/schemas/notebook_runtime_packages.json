@@ -30,7 +30,7 @@
     },
     {
       "name": "boto3",
-      "version": "1.45.8",
+      "version": "1.45.10",
       "modules": [
         "boto3"
       ],
@@ -324,7 +324,7 @@
     },
     {
       "name": "pymssql",
-      "version": "2.4.8",
+      "version": "2.6.0",
       "modules": [
         "pymssql"
       ],
@@ -360,7 +360,7 @@
     },
     {
       "name": "pypdfium2",
-      "version": "5.16.0",
+      "version": "5.16.1",
       "modules": [
         "pypdfium2"
       ],
