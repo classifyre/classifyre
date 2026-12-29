@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre su GitHub"
   },
   "footer": {
-    "tagline": "Data governance sovrana",
-    "blurb": "Data governance sovrana end-to-end per i sistemi che usi già. Collega le sorgenti, classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e dai ai team accesso live via SQL, Power BI ed Excel. Ogni lettura di tabella via SQL finisce nel log.",
+    "tagline": "Piattaforma di data governance",
+    "blurb": "Data governance end-to-end per i sistemi che usi già. Collega le sorgenti, classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e dai ai team accesso live via SQL, Power BI ed Excel. Ogni lettura di tabella via SQL finisce nel log.",
     "navHeading": "Navigazione",
     "navHome": "Home",
     "navAbout": "Chi siamo",
@@ -153,11 +153,11 @@
     "language": "Lingua"
   },
   "site": {
-    "title": "Classifyre – Piattaforma di data governance sovrana",
-    "description": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
-    "websiteDescription": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
+    "title": "Classifyre – Piattaforma di data governance",
+    "description": "Piattaforma di data governance per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
+    "websiteDescription": "Piattaforma di data governance per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
     "blogDescription": "Novità di prodotto, note di architettura sulla data governance, guide all’installazione e approfondimenti sui rilevatori di Classifyre.",
-    "orgDescription": "Classifyre sviluppa una piattaforma di data governance sovrana con licenza Apache-2.0. Nasce in Austria secondo gli standard europei di privacy e sicurezza ed è in uso presso organizzazioni in Europa, in Nord America e nel resto del mondo."
+    "orgDescription": "Classifyre sviluppa una piattaforma di data governance con licenza Apache-2.0. Nasce in Austria secondo gli standard europei di privacy e sicurezza ed è in uso presso organizzazioni in Europa, in Nord America e nel resto del mondo."
   },
   "findingTags": [
     "email trapelata",

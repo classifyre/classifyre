@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Home",
-    "chip": "Piattaforma di data governance sovrana",
+    "chip": "Piattaforma di data governance",
     "marks": {
       "points": "Come funziona",
       "detail": "In pratica",
@@ -30,11 +30,11 @@
   "topics": {
     "data-access-governance": {
       "name": "Governance degli accessi ai dati",
-      "metaTitle": "Governance degli accessi ai dati, sovrana e self-hosted",
+      "metaTitle": "Governance degli accessi ai dati, self-hosted",
       "metaDescription": "Controlla chi vede quali tabelle, righe e colonne in oltre 40 sistemi: gruppi della directory, mascheramento a più livelli, accesso SQL/BI governato e audit log verificabile, Apache-2.0.",
       "keywords": {
-        "0": "data governance e sovranità dei dati",
-        "1": "piattaforma di data governance sovrana",
+        "0": "data governance",
+        "1": "piattaforma di data governance",
         "2": "governance degli accessi ai dati",
         "3": "accesso ai dati governato",
         "4": "controllo degli accessi ai dati basato sui ruoli",
@@ -234,7 +234,7 @@
         "title": "Cosa significa in pratica la chiusura di Purview il 12 novembre 2027",
         "paragraphs": {
           "0": "Molte medie e grandi aziende su tecnologia Microsoft hanno adottato Purview Data Map e Unified Catalog per censire istanze SQL Server on-premise, database Azure, Dynamics 365 e ambienti Power BI senza portare tutto in un unico lakehouse cloud. Ora che Microsoft ha bloccato da subito i nuovi account Purview Data Governance e chiuderà il servizio il 12 novembre 2027, questi team devono fare una scelta architetturale concreta, ben prima dell’art. 10 dell’EU AI Act (2 dicembre 2027).",
-          "1": "La destinazione consigliata da Microsoft, cioè Microsoft Fabric OneLake e la governance nativa di Fabric, è interessante se la tua organizzazione è pronta a riunire calcolo, storage e BI nel SaaS Fabric. È molto più difficile da giustificare se il tuo patrimonio dati comprende SQL Server on-premise, PostgreSQL, ERP legacy, bucket AWS/GCP, Salesforce, HubSpot o pipeline dbt/Databricks, oppure se devi rispettare regole severe sulla sovranità europea dei dati e sull’acquisto di software open source.",
+          "1": "La destinazione consigliata da Microsoft, cioè Microsoft Fabric OneLake e la governance nativa di Fabric, è interessante se la tua organizzazione è pronta a riunire calcolo, storage e BI nel SaaS Fabric. È molto più difficile da giustificare se il tuo patrimonio dati comprende SQL Server on-premise, PostgreSQL, ERP legacy, bucket AWS/GCP, Salesforce, HubSpot o pipeline dbt/Databricks, oppure se devi rispettare regole europee severe sulla residenza dei dati e sull’acquisto di software open source.",
           "2": "Classifyre offre ai team ibridi una via d’uscita senza Fabric e senza migrazione. Tieni i gruppi in Entra ID, lasci SQL Server e Power BI dove sono, colleghi 41 sorgenti integrate più connettori Python personalizzati (42 tipi di sorgente), avvii scansioni che cercano 42 tipi di dati personali di 10 giurisdizioni in locale su CPU e pubblichi data product Bitol ODPS v1.1 + ODCS v3.2 versionati per Power BI, Excel, SQL e assistenti AI via MCP con token personale, con un unico audit log self-hosted."
         }
       },
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Sovranità self-hosted (on-premise, VPC Azure, Kubernetes, OpenShift, offline)",
+              "dimension": "Installazione self-hosted (on-premise, VPC Azure, Kubernetes, OpenShift, offline)",
               "them": {
                 "label": "Solo SaaS nel cloud Microsoft"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Punti di forza e limiti, da entrambe le parti",
-          "lede": "Chiariamo cosa resta in Microsoft 365 e cosa passa a un livello di data governance sovrana.",
+          "lede": "Chiariamo cosa resta in Microsoft 365 e cosa passa a un livello di data governance.",
           "themPros": {
             "heading": "Dove Microsoft Purview / Fabric eccelle",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Stai già portando il 100% dei dati analitici, delle pipeline e della BI in Microsoft Fabric OneLake.",
               "1": "La tua esigenza principale è il DLP di documenti ed email in Microsoft 365 e l’etichettatura di riservatezza in SharePoint (che non cambia e resta in M365 Purview).",
-              "2": "Un SaaS multi-tenant nel cloud Microsoft soddisfa i tuoi requisiti di residenza dei dati, budget e sovranità."
+              "2": "Un SaaS multi-tenant nel cloud Microsoft soddisfa i tuoi requisiti di residenza dei dati, budget e controllo."
             }
           },
           "us": {
@@ -593,7 +593,7 @@
                 "detail": "Gli utenti lanciano query da SQL, Power BI, Excel, ODBC, MCP o data product governati, e ogni lettura di tabella via SQL finisce nel log"
               }
             },
-            "takeaway": "Ideale se i dati sono sparsi tra sorgenti eterogenee, on-premise e cloud, se servono open source e sovranità, o una governance unica per BI e data product."
+            "takeaway": "Ideale se i dati sono sparsi tra sorgenti eterogenee, on-premise e cloud, se servono open source e self-hosting, o una governance unica per BI e data product."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100% open source con licenza Apache-2.0: codice interamente verificabile, nessuna licenza per utente e nessuna funzione riservata a piani Enterprise.",
               "1": "Riunisce oltre 40 sorgenti eterogenee (database on-premise, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wiki, sorgenti personalizzate) in un unico livello di mascheramento, filtri di riga e audit.",
               "2": "Unisce pacchetti integrati per dati personali e secret, rilevatori personalizzati per il business (regex, Python, estrazione AI locale su CPU, LLM privati), connessioni personali Power BI/Excel/ODBC e richieste di data product in parole semplici.",
-              "3": "Gira ovunque: Docker, Kubernetes, OpenShift, on-premise air-gapped o nel tuo cloud, con piena sovranità sui dati."
+              "3": "Gira ovunque: Docker, Kubernetes, OpenShift, on-premise air-gapped o nel tuo cloud, con pieno controllo sui tuoi dati."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Scegli Classifyre se…",
             "items": {
               "0": "I tuoi dati sono sparsi tra database on-premise, lake Iceberg/Delta/Parquet, object storage e strumenti SaaS, non in un solo data warehouse cloud.",
-              "1": "Ti serve un software 100% open source (Apache-2.0), senza costi per utente, o una sovranità dei dati rigorosa su Kubernetes/OpenShift o server air-gapped.",
+              "1": "Ti serve un software 100% open source (Apache-2.0), senza costi per utente, o una residenza dei dati rigorosa su Kubernetes/OpenShift o server air-gapped.",
               "2": "Vuoi in un’unica piattaforma self-hosted ricerca dei dati sensibili, rilevatori personalizzati per il business, mascheramento a più livelli, accesso personale da Power BI/Excel/ODBC e data product governati (Query live + dbt/Databricks)."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre vs Unity Catalog",
       "metaTitle": "Classifyre vs Unity Catalog: confronto onesto sulla governance (2026)",
-      "metaDescription": "Confronto tecnico e obiettivo tra Classifyre e Databricks Unity Catalog: governance del lakehouse nativa di Databricks o data governance sovrana per database, Iceberg, Delta e strumenti di BI.",
+      "metaDescription": "Confronto tecnico e obiettivo tra Classifyre e Databricks Unity Catalog: governance del lakehouse nativa di Databricks o data governance per database, Iceberg, Delta e strumenti di BI.",
       "keywords": {
         "0": "alternativa a Unity Catalog",
         "1": "Classifyre vs Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Connessioni personali Power BI, Excel, ODBC e SQL, più data product governati, Query live ed esterni (ODPS v1.1)"
               }
             },
-            "takeaway": "Ideale se il tuo patrimonio dati va oltre Databricks, se ti serve sovranità on-premise / OpenShift / Kubernetes o una governance interamente open source."
+            "takeaway": "Ideale se il tuo patrimonio dati va oltre Databricks, se ti serve un’installazione on-premise / OpenShift / Kubernetes o una governance interamente open source."
           }
         },
         "scorecard": {
@@ -1017,7 +1017,7 @@
               "0": "Indipendente dal fornitore e 100% open source, Apache-2.0: interfaccia completa, SSO, ruoli, mascheramento, gateway SQL/BI, data product (ODPS v1.1 + ODCS v3.2) e audit log inclusi, senza lock-in commerciale.",
               "1": "Governa da un unico posto oltre 40 sorgenti eterogenee: PostgreSQL/MySQL/ODBC on-premise, Iceberg, Delta, Parquet, Databricks, bucket cloud, wiki e documenti non strutturati.",
               "2": "I pacchetti integrati per dati personali e secret e i rilevatori personalizzati per il business (regex, Python, estrazione AI locale su CPU, LLM privati) attivano in automatico il mascheramento delle colonne a più livelli.",
-              "3": "Self-hosted su Docker, Kubernetes o OpenShift, anche in ambienti sovrani completamente offline, in Europa o in Nord America."
+              "3": "Self-hosted su Docker, Kubernetes o OpenShift, anche in ambienti completamente offline, in Europa o in Nord America."
             }
           },
           "usCons": {
@@ -1080,7 +1080,7 @@
             "us": "Nel motore di calcolo di Databricks non è governato; governa SQL, BI, agenti MCP e data product"
           },
           "6": {
-            "aspect": "Installazione e sovranità",
+            "aspect": "Installazione e controllo dei dati",
             "them": "Control plane cloud di Databricks (AWS, Azure, GCP); solo il server OSS minimo si può gestire in autonomia",
             "us": "Intera piattaforma self-hosted su Docker, Kubernetes e OpenShift: on-premise, cloud privato o pubblico; funziona anche offline"
           }

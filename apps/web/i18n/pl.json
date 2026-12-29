@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – suwerenna platforma data governance",
-      "description": "Suwerenna platforma data governance dla twoich baz danych, lakehouse’ów i plików: klasyfikuj wrażliwe dane tam, gdzie są, maskuj wiersze i kolumny według grup, udostępniaj dane przez SQL, Power BI, Excela i agentom AI z pełnym logiem audytu i usuwaj wycieki.",
-      "keywords": "Classifyre, data governance, suwerenna platforma data governance, kontrola dostępu do danych, dynamiczne maskowanie danych, row-level security, wykrywanie danych osobowych, wykrywanie sekretów, produkty danych, data governance self-hosted",
-      "ogTitle": "Classifyre – suwerenna platforma data governance",
-      "ogDescription": "Suwerenne data governance dla twoich baz danych, lakehouse’ów i plików: maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz pełny log audytu na twojej własnej infrastrukturze.",
-      "twitterTitle": "Classifyre – suwerenna platforma data governance",
-      "twitterDescription": "Suwerenna platforma data governance: klasyfikacja na miejscu, maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz incydenty dotyczące wycieków."
+      "title": "Classifyre – platforma data governance",
+      "description": "Platforma data governance dla twoich baz danych, lakehouse’ów i plików: klasyfikuj wrażliwe dane tam, gdzie są, maskuj wiersze i kolumny według grup, udostępniaj dane przez SQL, Power BI, Excela i agentom AI z pełnym logiem audytu i usuwaj wycieki.",
+      "keywords": "Classifyre, data governance, platforma data governance, kontrola dostępu do danych, dynamiczne maskowanie danych, row-level security, wykrywanie danych osobowych, wykrywanie sekretów, produkty danych, data governance self-hosted",
+      "ogTitle": "Classifyre – platforma data governance",
+      "ogDescription": "Data governance dla twoich baz danych, lakehouse’ów i plików: maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz pełny log audytu na twojej własnej infrastrukturze.",
+      "twitterTitle": "Classifyre – platforma data governance",
+      "twitterDescription": "Platforma data governance: klasyfikacja na miejscu, maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz incydenty dotyczące wycieków."
     },
     "workspaces": {
       "title": "Obszary robocze",

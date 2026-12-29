@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre on GitHub"
   },
   "footer": {
-    "tagline": "Sovereign Data Governance",
-    "blurb": "End-to-end sovereign data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every table read with SQL logged.",
+    "tagline": "Data Governance Platform",
+    "blurb": "End-to-end data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every table read with SQL logged.",
     "navHeading": "Navigate",
     "navHome": "Home",
     "navAbout": "About",
@@ -153,11 +153,11 @@
     "language": "Language"
   },
   "site": {
-    "title": "Classifyre – Sovereign Data Governance Platform",
-    "description": "Sovereign data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
-    "websiteDescription": "Sovereign data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
+    "title": "Classifyre – Data Governance Platform",
+    "description": "Data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
+    "websiteDescription": "Data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
     "blogDescription": "Product updates, data governance architecture notes, deployment guides, and detector write-ups from Classifyre.",
-    "orgDescription": "Classifyre develops a sovereign data governance platform under Apache-2.0. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide."
+    "orgDescription": "Classifyre develops a data governance platform under Apache-2.0. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide."
   },
   "findingTags": [
     "leaked email",

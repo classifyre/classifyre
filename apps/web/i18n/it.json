@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – Piattaforma di data governance sovrana",
-      "description": "Piattaforma di data governance sovrana per i database, i lakehouse e i file che hai già: classifica i dati sensibili dove si trovano, applica maschere su righe e colonne per gruppo, serve SQL, Power BI, Excel e agenti AI con un audit log completo e risolve le esposizioni di dati.",
-      "keywords": "Classifyre, data governance sovrana, piattaforma di data governance, governance degli accessi ai dati, mascheramento dinamico dei dati, sicurezza a livello di riga, rilevamento dati personali, ricerca di secret, data product, data governance self-hosted",
-      "ogTitle": "Classifyre – Piattaforma di data governance sovrana",
-      "ogDescription": "Data governance sovrana sui database, i lakehouse e i file che hai già: mascheramento live, accesso governato per SQL, BI e AI e un audit log completo sulla tua infrastruttura.",
-      "twitterTitle": "Classifyre – Piattaforma di data governance sovrana",
-      "twitterDescription": "Data governance sovrana: classificazione dei dati dove si trovano, mascheramento live, accesso governato per SQL, BI e AI, incidenti di fuga di dati."
+      "title": "Classifyre – Piattaforma di data governance",
+      "description": "Piattaforma di data governance per i database, i lakehouse e i file che hai già: classifica i dati sensibili dove si trovano, applica maschere su righe e colonne per gruppo, serve SQL, Power BI, Excel e agenti AI con un audit log completo e risolve le esposizioni di dati.",
+      "keywords": "Classifyre, data governance, piattaforma di data governance, governance degli accessi ai dati, mascheramento dinamico dei dati, sicurezza a livello di riga, rilevamento dati personali, ricerca di secret, data product, data governance self-hosted",
+      "ogTitle": "Classifyre – Piattaforma di data governance",
+      "ogDescription": "Data governance sui database, i lakehouse e i file che hai già: mascheramento live, accesso governato per SQL, BI e AI e un audit log completo sulla tua infrastruttura.",
+      "twitterTitle": "Classifyre – Piattaforma di data governance",
+      "twitterDescription": "Data governance: classificazione dei dati dove si trovano, mascheramento live, accesso governato per SQL, BI e AI, incidenti di fuga di dati."
     },
     "workspaces": {
       "title": "Workspace",

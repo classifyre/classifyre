@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "title": "Classifyre – Piattaforma di data governance sovrana",
+      "title": "Classifyre – Piattaforma di data governance",
       "description": "Data governance open source sui tuoi server: trova i dati personali in database e file e li maschera live in SQL, Power BI, Excel e agenti AI via MCP.",
       "keywords": {
-        "0": "data governance e sovranità dei dati",
+        "0": "data governance",
         "1": "piattaforma data product open source",
         "2": "data product governati",
         "3": "livello semantico",
@@ -50,8 +50,8 @@
       "description": "Cosa è cambiato in ogni release di Classifyre: nuove funzioni, modifiche, correzioni e aggiornamenti di sicurezza, direttamente dal changelog del repository."
     },
     "about": {
-      "title": "Chi siamo – Classifyre, data governance sovrana",
-      "description": "Classifyre è una piattaforma di data governance sovrana, sviluppata in Austria secondo gli standard europei di privacy e sicurezza e usata da organizzazioni in Europa, in Nord America e nel resto del mondo."
+      "title": "Chi siamo – Classifyre, piattaforma di data governance",
+      "description": "Classifyre è una piattaforma di data governance, sviluppata in Austria secondo gli standard europei di privacy e sicurezza e usata da organizzazioni in Europa, in Nord America e nel resto del mondo."
     },
     "cases": {
       "title": "Showcase live e casi – 12 workspace di data governance",
@@ -72,14 +72,14 @@
     "articles": "Articoli",
     "cases": "Showcase live e casi"
   },
-  "tagline": "Piattaforma di data governance sovrana",
-  "llmsTitle": "Classifyre – Piattaforma di data governance sovrana",
+  "tagline": "Piattaforma di data governance",
+  "llmsTitle": "Classifyre – Piattaforma di data governance",
   "feeds": {
     "journal": "Classifyre Journal RSS (IT)",
     "articles": "Articoli di Classifyre",
     "cases": "Casi di Classifyre",
     "combined": "Classifyre Journal (IT)",
-    "combinedDescription": "Guide pratiche su data governance sovrana, controllo degli accessi e mascheramento, e casi concreti da seguire passo passo."
+    "combinedDescription": "Guide pratiche su data governance, controllo degli accessi e mascheramento, e casi concreti da seguire passo passo."
   },
   "blog": {
     "articles": "Articoli",
@@ -89,13 +89,13 @@
     "casesSidebar": "Casi"
   },
   "schema": {
-    "site": "Piattaforma sovrana di data governance e data product (Apache-2.0): data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su query live, workflow in Python e su Spark e tabelle di dbt o Databricks, per Power BI, Excel, SQL e agenti AI via MCP.",
-    "siteLong": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e serve SQL, Power BI ed Excel con un audit log completo.",
-    "organization": "Classifyre sviluppa una piattaforma di data governance sovrana con licenza Apache-2.0. Nata in Austria secondo gli standard europei di privacy e sicurezza, è usata da organizzazioni in Europa, in Nord America e nel resto del mondo.",
+    "site": "Piattaforma di data governance e data product (Apache-2.0): data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su query live, workflow in Python e su Spark e tabelle di dbt o Databricks, per Power BI, Excel, SQL e agenti AI via MCP.",
+    "siteLong": "Piattaforma di data governance per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e serve SQL, Power BI ed Excel con un audit log completo.",
+    "organization": "Classifyre sviluppa una piattaforma di data governance con licenza Apache-2.0. Nata in Austria secondo gli standard europei di privacy e sicurezza, è usata da organizzazioni in Europa, in Nord America e nel resto del mondo.",
     "blog": "Novità di prodotto, note tecniche, guide all’installazione e approfondimenti sulla progettazione dei rilevatori, da Classifyre.",
-    "softwareName": "Classifyre – Piattaforma di data governance sovrana",
-    "softwareCategory": "Piattaforma di data governance sovrana",
-    "software": "Piattaforma sovrana e open source (Apache-2.0) di data governance e data product: data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su oltre 40 sorgenti, con maschere e regole di riga in ogni query di Power BI, Excel, SQL e degli agenti AI via MCP.",
+    "softwareName": "Classifyre – Piattaforma di data governance",
+    "softwareCategory": "Piattaforma di data governance",
+    "software": "Piattaforma open source (Apache-2.0) di data governance e data product: data product (ODPS v1.1, ODCS v3.2) e un livello semantico (Apache Ossie) su oltre 40 sorgenti, con maschere e regole di riga in ogni query di Power BI, Excel, SQL e degli agenti AI via MCP.",
     "features": {
       "0": "Si integra con i sistemi esistenti (oltre 40 database, Iceberg, Delta, Parquet, dbt/Databricks/Spark, cloud storage) e con l’IAM esistente (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Rilevamento flessibile: pacchetti integrati per dati personali e secret, lineage a livello di colonna e rilevatori personalizzati per il business, dalle regex ai modelli AI locali e agli LLM",
@@ -120,7 +120,7 @@
     "governance": "Governance",
     "compare": "Confronti"
   },
-  "brandLine": "Data governance sovrana",
+  "brandLine": "Piattaforma di data governance",
   "notFound": {
     "title": "Pagina non trovata",
     "body": "La pagina che cerchi non esiste o è stata spostata. Prova con la ricerca o torna alla home.",
@@ -153,7 +153,7 @@
     "unity-catalog-alternative": "vs Unity Catalog"
   },
   "og": {
-    "kicker": "Piattaforma di data governance sovrana",
+    "kicker": "Piattaforma di data governance",
     "home": "Decidi chi vede cosa.\nE vale per ogni query.",
     "dataProducts": "Quattro modi per creare\nun data product.",
     "incident": "Quando i dati si fermano,\nvedi che cosa è coinvolto."

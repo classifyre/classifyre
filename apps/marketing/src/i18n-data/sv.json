@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre på GitHub"
   },
   "footer": {
-    "tagline": "Data governance med digital suveränitet",
-    "blurb": "Heltäckande data governance med digital suveränitet för systemen du redan kör. Anslut dina källor, klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera dataprodukter under styrda former och ge teamen direkt åtkomst via SQL, Power BI och Excel. Varje gång en tabell läses med SQL loggas det.",
+    "tagline": "Plattform för data governance",
+    "blurb": "Heltäckande data governance för systemen du redan kör. Anslut dina källor, klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera dataprodukter under styrda former och ge teamen direkt åtkomst via SQL, Power BI och Excel. Varje gång en tabell läses med SQL loggas det.",
     "navHeading": "Navigering",
     "navHome": "Startsida",
     "navAbout": "Om oss",
@@ -153,11 +153,11 @@
     "language": "Språk"
   },
   "site": {
-    "title": "Classifyre – data governance med digital suveränitet",
-    "description": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
-    "websiteDescription": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "title": "Classifyre – plattform för data governance",
+    "description": "Plattform för data governance, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "websiteDescription": "Plattform för data governance, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
     "blogDescription": "Produktnyheter, artiklar om arkitektur för data governance, installationsguider och genomgångar av detektorer från Classifyre.",
-    "orgDescription": "Classifyre utvecklar en plattform för data governance med digital suveränitet, under Apache-2.0. Den är byggd i Österrike enligt europeiska normer för integritet och säkerhet och används av organisationer i Europa, Nordamerika och resten av världen."
+    "orgDescription": "Classifyre utvecklar en plattform för data governance, under Apache-2.0. Den är byggd i Österrike enligt europeiska normer för integritet och säkerhet och används av organisationer i Europa, Nordamerika och resten av världen."
   },
   "findingTags": [
     "läckt e-post",

@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – Plateforme souveraine de gouvernance des données",
-      "description": "Plateforme souveraine de gouvernance des données pour vos bases de données, lakehouses et fichiers existants : classez les données sensibles là où elles se trouvent, masquez lignes et colonnes par groupe, ouvrez l’accès à SQL, Power BI, Excel et aux agents IA avec un journal d’audit complet, et traitez les fuites.",
-      "keywords": "Classifyre, gouvernance des données souveraine, plateforme de gouvernance des données, gouvernance des accès aux données, masquage dynamique des données, sécurité au niveau des lignes, détection de données personnelles, détection de secrets, produits de données, gouvernance des données auto-hébergée",
-      "ogTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
-      "ogDescription": "La gouvernance souveraine de vos bases de données, lakehouses et fichiers existants : masquage à la volée, accès SQL, BI et IA gouverné, journal d’audit complet, sur votre propre infrastructure.",
-      "twitterTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
-      "twitterDescription": "Plateforme souveraine de gouvernance des données : classification à la source, masquage à la volée, accès SQL, BI et IA gouverné, incidents de fuite."
+      "title": "Classifyre – Plateforme de gouvernance des données",
+      "description": "Plateforme de gouvernance des données pour vos bases de données, lakehouses et fichiers existants : classez les données sensibles là où elles se trouvent, masquez lignes et colonnes par groupe, ouvrez l’accès à SQL, Power BI, Excel et aux agents IA avec un journal d’audit complet, et traitez les fuites.",
+      "keywords": "Classifyre, gouvernance des données, plateforme de gouvernance des données, gouvernance des accès aux données, masquage dynamique des données, sécurité au niveau des lignes, détection de données personnelles, détection de secrets, produits de données, gouvernance des données auto-hébergée",
+      "ogTitle": "Classifyre – Plateforme de gouvernance des données",
+      "ogDescription": "La gouvernance de vos bases de données, lakehouses et fichiers existants : masquage à la volée, accès SQL, BI et IA gouverné, journal d’audit complet, sur votre propre infrastructure.",
+      "twitterTitle": "Classifyre – Plateforme de gouvernance des données",
+      "twitterDescription": "Plateforme de gouvernance des données : classification à la source, masquage à la volée, accès SQL, BI et IA gouverné, incidents de fuite."
     },
     "workspaces": {
       "title": "Espaces de travail",

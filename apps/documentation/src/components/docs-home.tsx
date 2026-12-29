@@ -193,7 +193,7 @@ export function DocsHome() {
               aria-hidden="true"
               className="size-1.5 rounded-full bg-accent-ink dark:bg-accent"
             />
-            Classifyre · Sovereign Data Governance Platform
+            Classifyre · Data Governance Platform
           </span>
         </div>
         <h1
@@ -208,7 +208,7 @@ export function DocsHome() {
           </span>
         </h1>
         <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-          Classifyre is a sovereign data governance platform you run on your own
+          Classifyre is a data governance platform you run on your own
           infrastructure. Integrate your existing sources and directory groups,
           detect sensitive and business-specific data, enforce column and row
           masking, publish governed data products, and give teams live SQL,

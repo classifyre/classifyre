@@ -1,6 +1,6 @@
 # Classifyre Kubernetes Deployment Guide
 
-This directory contains the production Helm chart for Classifyre — the Apache-2.0 sovereign data governance and **Data Products** platform (Bitol ODPS v1.1 + ODCS v3.2, in-place masking & RLS, PostgreSQL-compatible SQL gateway, and MCP server):
+This directory contains the production Helm chart for Classifyre — the Apache-2.0 data governance and **Data Products** platform (Bitol ODPS v1.1 + ODCS v3.2, in-place masking & RLS, PostgreSQL-compatible SQL gateway, and MCP server):
 
 - [`helm/classifyre/`](classifyre/README.md) deploys **frontend**, **API / MCP / SQL gateway**, and background **worker** as separate stateless Deployments.
 - Backend creates namespace-scoped Kubernetes Jobs for CLI extraction, detection, and testing.

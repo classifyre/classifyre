@@ -51,7 +51,7 @@ const principles: readonly {
     hrefLabel: "Explore supported sources",
   },
   {
-    marker: "Data sovereignty",
+    marker: "Data control",
     title: "Everything stays on your infrastructure",
     body: "Classifyre is self-hosted software — never a multi-tenant SaaS upload. Run it locally with Docker, on Kubernetes and OpenShift on-premises or in your own cloud — operated by your own team or integrator.",
     href: docs.deployment,
@@ -137,7 +137,7 @@ export default function MadeInEuropePage() {
           }
           lede={
             <>
-              Classifyre is a sovereign data governance platform engineered in
+              Classifyre is a data governance platform engineered in
               Austria to European privacy and security standards, built for
               organisations across Europe, North America, and beyond. We believe
               critical data governance infrastructure should be transparent,

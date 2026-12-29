@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "title": "Classifyre – Plateforme souveraine de gouvernance des données",
+      "title": "Classifyre – Plateforme de gouvernance des données",
       "description": "Gouvernance open source sur vos serveurs : trouvez les données personnelles (bases, fichiers), masquez-les en direct dans SQL, Power BI, Excel et IA (MCP).",
       "keywords": {
-        "0": "gouvernance des données souveraine",
+        "0": "gouvernance des données",
         "1": "plateforme data product open source",
         "2": "produits de données gouvernés",
         "3": "couche sémantique",
@@ -50,8 +50,8 @@
       "description": "Ce qui a changé dans chaque version de Classifyre : nouveautés, modifications, corrections et mises à jour de sécurité, directement depuis le changelog du dépôt."
     },
     "about": {
-      "title": "À propos de Classifyre – Gouvernance souveraine des données",
-      "description": "Classifyre est une plateforme souveraine de gouvernance des données, conçue en Autriche selon les normes européennes de protection des données et de sécurité, et déployée en Europe, en Amérique du Nord et dans le monde entier."
+      "title": "À propos de Classifyre – Plateforme de gouvernance des données",
+      "description": "Classifyre est une plateforme de gouvernance des données, conçue en Autriche selon les normes européennes de protection des données et de sécurité, et déployée en Europe, en Amérique du Nord et dans le monde entier."
     },
     "cases": {
       "title": "Démo en ligne et dossiers – 12 espaces de travail de gouvernance",
@@ -72,14 +72,14 @@
     "articles": "Articles",
     "cases": "Démo en ligne et dossiers"
   },
-  "tagline": "Plateforme souveraine de gouvernance des données",
-  "llmsTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
+  "tagline": "Plateforme de gouvernance des données",
+  "llmsTitle": "Classifyre – Plateforme de gouvernance des données",
   "feeds": {
     "journal": "Flux RSS du journal Classifyre",
     "articles": "Articles de Classifyre",
     "cases": "Dossiers de Classifyre",
     "combined": "Journal Classifyre",
-    "combinedDescription": "Guides pratiques sur la gouvernance souveraine des données, le contrôle d’accès et le masquage, et dossiers traités pas à pas."
+    "combinedDescription": "Guides pratiques sur la gouvernance des données, le contrôle d’accès et le masquage, et dossiers traités pas à pas."
   },
   "blog": {
     "articles": "Articles",
@@ -89,13 +89,13 @@
     "casesSidebar": "Dossiers"
   },
   "schema": {
-    "site": "Plateforme souveraine de gouvernance des données et de produits de données (Apache-2.0) : produits de données (ODPS v1.1, ODCS v3.2) et couche sémantique (Apache Ossie) sur des requêtes en direct, des workflows en Python et sur Spark et des tables de dbt ou Databricks, pour Power BI, Excel, SQL et les agents IA via MCP.",
-    "siteLong": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et ouvrez l’accès en SQL, Power BI et Excel, avec un journal d’audit complet.",
-    "organization": "Classifyre développe une plateforme souveraine de gouvernance des données sous Apache-2.0. Conçue en Autriche selon les normes européennes de protection des données et de sécurité, elle est déployée en Europe, en Amérique du Nord et dans le monde entier.",
+    "site": "Plateforme de gouvernance des données et de produits de données (Apache-2.0) : produits de données (ODPS v1.1, ODCS v3.2) et couche sémantique (Apache Ossie) sur des requêtes en direct, des workflows en Python et sur Spark et des tables de dbt ou Databricks, pour Power BI, Excel, SQL et les agents IA via MCP.",
+    "siteLong": "Plateforme de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et ouvrez l’accès en SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "organization": "Classifyre développe une plateforme de gouvernance des données sous Apache-2.0. Conçue en Autriche selon les normes européennes de protection des données et de sécurité, elle est déployée en Europe, en Amérique du Nord et dans le monde entier.",
     "blog": "Nouveautés du produit, notes techniques, conseils de déploiement et articles sur la conception des détecteurs, par Classifyre.",
-    "softwareName": "Classifyre – Plateforme souveraine de gouvernance des données",
-    "softwareCategory": "Plateforme souveraine de gouvernance des données",
-    "software": "Plateforme souveraine et open source (Apache-2.0) de gouvernance des données et de produits de données : produits de données (ODPS v1.1, ODCS v3.2) et couche sémantique (Apache Ossie) sur plus de 40 sources, avec des masques et des règles de lignes à chaque requête de Power BI, Excel, SQL et des agents IA via MCP.",
+    "softwareName": "Classifyre – Plateforme de gouvernance des données",
+    "softwareCategory": "Plateforme de gouvernance des données",
+    "software": "Plateforme open source (Apache-2.0) de gouvernance des données et de produits de données : produits de données (ODPS v1.1, ODCS v3.2) et couche sémantique (Apache Ossie) sur plus de 40 sources, avec des masques et des règles de lignes à chaque requête de Power BI, Excel, SQL et des agents IA via MCP.",
     "features": {
       "0": "S’intègre aux systèmes existants (plus de 40 bases de données, Iceberg, Delta, Parquet, dbt/Databricks/Spark, stockage cloud) et à l’IAM en place (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Détection flexible : détecteurs prêts à l’emploi pour les données personnelles et les secrets, lineage au niveau des colonnes et détecteurs personnalisés pour votre métier, de la regex aux modèles d’IA locaux et aux LLM",
@@ -120,7 +120,7 @@
     "governance": "Gouvernance",
     "compare": "Comparatifs"
   },
-  "brandLine": "Gouvernance souveraine des données",
+  "brandLine": "Plateforme de gouvernance des données",
   "notFound": {
     "title": "Page introuvable",
     "body": "La page demandée n’existe pas ou a été déplacée. Lancez une recherche ou revenez à l’accueil.",
@@ -153,7 +153,7 @@
     "unity-catalog-alternative": "Face à Unity Catalog"
   },
   "og": {
-    "kicker": "Plateforme souveraine de gouvernance des données",
+    "kicker": "Plateforme de gouvernance des données",
     "home": "Vous décidez qui voit quoi.\nChaque requête s’y tient.",
     "dataProducts": "Quatre façons de construire\nun produit de données.",
     "incident": "Vos données tombent en panne ?\nVoyez ce qui est touché."

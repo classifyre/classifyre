@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre sur GitHub"
   },
   "footer": {
-    "tagline": "Gouvernance souveraine des données",
-    "blurb": "Une gouvernance des données souveraine, de bout en bout, sur les systèmes que vous avez déjà. Connectez vos sources, classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et donnez à vos équipes un accès en direct via SQL, Power BI et Excel. Chaque lecture de table en SQL est journalisée.",
+    "tagline": "Plateforme de gouvernance des données",
+    "blurb": "Une gouvernance des données, de bout en bout, sur les systèmes que vous avez déjà. Connectez vos sources, classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et donnez à vos équipes un accès en direct via SQL, Power BI et Excel. Chaque lecture de table en SQL est journalisée.",
     "navHeading": "Navigation",
     "navHome": "Accueil",
     "navAbout": "À propos",
@@ -153,11 +153,11 @@
     "language": "Langue"
   },
   "site": {
-    "title": "Classifyre – Plateforme souveraine de gouvernance des données",
-    "description": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
-    "websiteDescription": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "title": "Classifyre – Plateforme de gouvernance des données",
+    "description": "Plateforme de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "websiteDescription": "Plateforme de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
     "blogDescription": "Nouveautés du produit, architecture de la gouvernance des données, guides de déploiement et articles sur les détecteurs de Classifyre.",
-    "orgDescription": "Classifyre développe une plateforme souveraine de gouvernance des données sous licence Apache-2.0. Conçue en Autriche selon les standards européens de protection des données et de sécurité, elle est déployée par des organisations en Europe, en Amérique du Nord et dans le reste du monde."
+    "orgDescription": "Classifyre développe une plateforme de gouvernance des données sous licence Apache-2.0. Conçue en Autriche selon les standards européens de protection des données et de sécurité, elle est déployée par des organisations en Europe, en Amérique du Nord et dans le reste du monde."
   },
   "findingTags": [
     "e-mail divulgué",

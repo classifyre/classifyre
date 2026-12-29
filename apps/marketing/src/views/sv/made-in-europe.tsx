@@ -52,7 +52,7 @@ const principles: readonly {
     hrefLabel: "Se vilka källor som stöds",
   },
   {
-    marker: "Datasuveränitet",
+    marker: "Datakontroll",
     title: "Allt stannar i din egen infrastruktur",
     body: "Classifyre är programvara på egna servrar, aldrig en SaaS-tjänst för flera kunder som du laddar upp data till. Kör det lokalt med Docker, på Kubernetes och OpenShift i eget datacenter eller i ditt eget moln, med ditt eget team eller din integratör som sköter driften.",
     href: docs.deployment,
@@ -140,8 +140,8 @@ export default function MadeInEuropePageSv() {
           }
           lede={
             <>
-              Classifyre är en plattform för data governance med digital
-              suveränitet, utvecklad i Österrike enligt europeiska krav på
+              Classifyre är en plattform för data governance,
+              utvecklad i Österrike enligt europeiska krav på
               integritet och säkerhet, för organisationer i Europa, Nordamerika
               och resten av världen. Vi anser att central infrastruktur för data
               governance ska vara transparent, köras på egna servrar och inte

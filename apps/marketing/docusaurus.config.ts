@@ -171,7 +171,7 @@ const config: Config = {
     {
       tagName: "link",
       attributes: {
-        rel: "alternate",
+        rel: "describedby",
         type: "text/plain",
         href: `${prefix}/llms.txt`,
         title: "LLMs.txt",
@@ -427,7 +427,7 @@ const config: Config = {
       {
         name: "keywords",
         content:
-          "sovereign data governance, data access governance, self-hosted data governance, row-level security, dynamic data masking, GDPR, Apache-2.0",
+          "data governance, data access governance, self-hosted data governance, row-level security, dynamic data masking, GDPR, Apache-2.0",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Classifyre" },

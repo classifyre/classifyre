@@ -149,7 +149,7 @@ function transformBlogMdx(rawContent, slug) {
 
 const AUTHORS_YML = `classifyre:
   name: Classifyre Team
-  title: Sovereign Data Governance Engineering
+  title: Data Governance Engineering
   url: https://www.classifyre.com/
   image_url: /clasifyre_icon.png
 `;

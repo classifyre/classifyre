@@ -26,7 +26,7 @@ import { localized, phrase } from "@site/src/content/localized";
 /* ── Hero ───────────────────────────────────────────────────────────────── */
 
 const enHero = {
-  chips: ["Sovereign Data Governance Platform"],
+  chips: ["Data Governance Platform"],
   titleA: "Find it. Govern it.",
   titleBLead: "Use it",
   titleBHighlight: "safely.",

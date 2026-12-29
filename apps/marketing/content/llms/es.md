@@ -1,14 +1,14 @@
-# Classifyre – Plataforma soberana de gobierno del dato y productos de datos
+# Classifyre – Plataforma de gobierno del dato y productos de datos
 
-> Plataforma soberana de gobierno del dato de código abierto (Apache-2.0) que aplica en tiempo de consulta productos de datos Linux Foundation / Bitol ODPS v1.1.0 y contratos de datos ODCS v3.2.0 sobre 41 conectores integrados + Custom Python SDK (42 tipos de fuentes), 42 tipos de datos personales en 10 jurisdicciones, consultas en vivo, flujos de trabajo en Python y en Spark, tablas de dbt, Databricks y Snowflake, métricas y objetos de negocio en archivos Apache Ossie, Power BI, Excel, SQL y agentes de IA con token personal a través de MCP, sin copiar tus datos. Desarrollada en Austria según los estándares europeos de privacidad y seguridad, desplegada en todo el mundo.
+> Plataforma de gobierno del dato de código abierto (Apache-2.0) que aplica en tiempo de consulta productos de datos Linux Foundation / Bitol ODPS v1.1.0 y contratos de datos ODCS v3.2.0 sobre 41 conectores integrados + Custom Python SDK (42 tipos de fuentes), 42 tipos de datos personales en 10 jurisdicciones, consultas en vivo, flujos de trabajo en Python y en Spark, tablas de dbt, Databricks y Snowflake, métricas y objetos de negocio en archivos Apache Ossie, Power BI, Excel, SQL y agentes de IA con token personal a través de MCP, sin copiar tus datos. Desarrollada en Austria según los estándares europeos de privacidad y seguridad, desplegada en todo el mundo.
 
 Todas las páginas de este sitio en Markdown, en un solo archivo: [llms-full.txt](https://www.classifyre.com/es/llms-full.txt). Cada página también está disponible por separado en Markdown: añade `.md` a su ruta sin la barra final, por ejemplo <https://www.classifyre.com/es/data-products.md>.
 
-Inglés: [llms.txt (EN)](https://www.classifyre.com/llms.txt)
+Otros idiomas: {{languages}}
 
 ## Resumen
 
-Classifyre es una plataforma soberana de gobierno del dato y productos de datos en tus propios servidores (100 % Apache-2.0) y un gateway de BI e IA que se integra con las bases de datos, lakehouses (Iceberg, Delta, Parquet), pipelines de dbt, Databricks o Spark y el proveedor de identidad que ya utiliza una organización. No existe una edición comercial de pago: SSO, roles, filtros de filas, enmascaramiento dinámico de columnas, bloqueo estricto de columnas restringidas, productos de datos de consulta en vivo y externos, consentimiento del propietario por tiempo limitado, certificación que se vigila sola, versionado seguro en paralelo, exportación e importación Bitol ODPS v1.1.0 y ODCS v3.2.0, gateway de SQL/BI y MCP, registro de auditoría y el chart de Helm para Kubernetes/OpenShift tienen licencia Apache-2.0.
+Classifyre es una plataforma de gobierno del dato y productos de datos en tus propios servidores (100 % Apache-2.0) y un gateway de BI e IA que se integra con las bases de datos, lakehouses (Iceberg, Delta, Parquet), pipelines de dbt, Databricks o Spark y el proveedor de identidad que ya utiliza una organización. No existe una edición comercial de pago: SSO, roles, filtros de filas, enmascaramiento dinámico de columnas, bloqueo estricto de columnas restringidas, productos de datos de consulta en vivo y externos, consentimiento del propietario por tiempo limitado, certificación que se vigila sola, versionado seguro en paralelo, exportación e importación Bitol ODPS v1.1.0 y ODCS v3.2.0, gateway de SQL/BI y MCP, registro de auditoría y el chart de Helm para Kubernetes/OpenShift tienen licencia Apache-2.0.
 
 Las organizaciones operan Classifyre por su cuenta, con su propio equipo o su integrador. Si tienes preguntas sobre una configuración concreta, escríbenos a contact@classifyre.com.
 
@@ -36,7 +36,7 @@ Las organizaciones operan Classifyre por su cuenta, con su propio equipo o su in
 - [Capa semántica y ontología](https://www.classifyre.com/es/semantic-layer/): Qué son una capa semántica y una ontología en palabras sencillas, cómo respetan las métricas los derechos de acceso, por qué las necesitan los agentes de IA, cómo trabaja Classifyre con Apache Ossie (antes Open Semantic Interchange) y una comparativa con dbt, Cube, Power BI, Snowflake, Databricks, Palantir y otros
 - [Cómo crear un producto de datos, con 48 ejemplos en vivo](https://www.classifyre.com/es/blog/cases/data-products/): Artículo de la demo con un vídeo de cinco minutos y un espacio de trabajo público
 - [Classifyre frente a Microsoft Purview](https://www.classifyre.com/es/alternativa-a-microsoft-purview/): Microsoft Purview Data Governance (Unified Catalog y Data Map) se retira el 12 de noviembre de 2027 (M365 Security/Compliance no se ve afectado); alternativa sin Fabric y 100 % Apache-2.0 para SQL Server, Entra ID y Power BI
-- [Inicio](https://www.classifyre.com/es/): Visión general del gobierno del dato soberano de principio a fin
+- [Inicio](https://www.classifyre.com/es/): Visión general del gobierno del dato de principio a fin
 - [Gobernanza del acceso a datos](https://www.classifyre.com/es/gobernanza-del-acceso-a-datos/): Cómo funcionan los grupos de directorio, filtros de filas, enmascaramiento y registros de auditoría
 - [Gobierno del dato automatizado](https://www.classifyre.com/es/gobierno-del-dato-automatizado/): Agentes automatizados con límites para accesos enmascarados rutinarios, revisión de propuestas de productos de datos y vigilancia de calidad
 - [Demo en vivo y casos prácticos](https://www.classifyre.com/es/blog/cases/): Centro interactivo con 12 espacios de trabajo de demostración en vivo y de solo lectura

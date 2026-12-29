@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "title": "Classifyre – Plataforma soberana de gobierno del dato",
+      "title": "Classifyre – Plataforma de gobierno del dato",
       "description": "Gobierno del dato open source en tus servidores: detecta datos personales en bases de datos y archivos, y enmascáralos en SQL, Power BI, Excel e IA por MCP.",
       "keywords": {
-        "0": "gobierno de datos soberano",
+        "0": "gobierno de datos",
         "1": "plataforma de productos de datos open source",
         "2": "gobierno de productos de datos",
         "3": "capa semántica",
@@ -50,8 +50,8 @@
       "description": "Qué ha cambiado en cada versión de Classifyre: funciones nuevas, cambios, correcciones y actualizaciones de seguridad, directamente del changelog del repositorio."
     },
     "about": {
-      "title": "Sobre Classifyre – Plataforma soberana de gobierno del dato",
-      "description": "Classifyre es una plataforma soberana de gobierno del dato desarrollada en Austria según los estándares europeos de privacidad y seguridad. La usan organizaciones de Europa, Norteamérica y el resto del mundo."
+      "title": "Sobre Classifyre – Plataforma de gobierno del dato",
+      "description": "Classifyre es una plataforma de gobierno del dato desarrollada en Austria según los estándares europeos de privacidad y seguridad. La usan organizaciones de Europa, Norteamérica y el resto del mundo."
     },
     "cases": {
       "title": "Demo en vivo y casos: 12 espacios de trabajo de gobierno",
@@ -72,14 +72,14 @@
     "articles": "Artículos",
     "cases": "Demo en vivo y casos"
   },
-  "tagline": "Plataforma soberana de gobierno del dato",
-  "llmsTitle": "Classifyre – Plataforma soberana de gobierno del dato",
+  "tagline": "Plataforma de gobierno del dato",
+  "llmsTitle": "Classifyre – Plataforma de gobierno del dato",
   "feeds": {
     "journal": "RSS de Classifyre Journal",
     "articles": "Artículos de Classifyre",
     "cases": "Casos de Classifyre",
     "combined": "Classifyre Journal (ES)",
-    "combinedDescription": "Guías prácticas sobre gobierno del dato soberano, control de acceso y enmascaramiento, y casos paso a paso."
+    "combinedDescription": "Guías prácticas sobre gobierno del dato, control de acceso y enmascaramiento, y casos paso a paso."
   },
   "blog": {
     "articles": "Artículos",
@@ -89,13 +89,13 @@
     "casesSidebar": "Casos"
   },
   "schema": {
-    "site": "Plataforma soberana de gobierno del dato y productos de datos (Apache-2.0): productos de datos (ODPS v1.1, ODCS v3.2) y una capa semántica (Apache Ossie) sobre consultas en vivo, flujos de trabajo en Python y en Spark y tablas de dbt o Databricks, para Power BI, Excel, SQL y agentes de IA por MCP.",
-    "siteLong": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica los datos sensibles, enmascara filas y columnas por grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
-    "organization": "Classifyre desarrolla una plataforma soberana de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y el resto del mundo.",
+    "site": "Plataforma de gobierno del dato y productos de datos (Apache-2.0): productos de datos (ODPS v1.1, ODCS v3.2) y una capa semántica (Apache Ossie) sobre consultas en vivo, flujos de trabajo en Python y en Spark y tablas de dbt o Databricks, para Power BI, Excel, SQL y agentes de IA por MCP.",
+    "siteLong": "Plataforma de gobierno del dato para los sistemas que ya tienes. Clasifica los datos sensibles, enmascara filas y columnas por grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "organization": "Classifyre desarrolla una plataforma de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y el resto del mundo.",
     "blog": "Novedades del producto, notas de ingeniería, guías de despliegue y artículos sobre el diseño de detectores de Classifyre.",
-    "softwareName": "Classifyre – Plataforma soberana de gobierno del dato",
-    "softwareCategory": "Plataforma soberana de gobierno del dato",
-    "software": "Plataforma soberana y open source (Apache-2.0) de gobierno del dato y productos de datos: productos de datos (ODPS v1.1, ODCS v3.2) y una capa semántica (Apache Ossie) sobre más de 40 fuentes, con máscaras y reglas de filas en cada consulta de Power BI, Excel, SQL y agentes de IA por MCP.",
+    "softwareName": "Classifyre – Plataforma de gobierno del dato",
+    "softwareCategory": "Plataforma de gobierno del dato",
+    "software": "Plataforma open source (Apache-2.0) de gobierno del dato y productos de datos: productos de datos (ODPS v1.1, ODCS v3.2) y una capa semántica (Apache Ossie) sobre más de 40 fuentes, con máscaras y reglas de filas en cada consulta de Power BI, Excel, SQL y agentes de IA por MCP.",
     "features": {
       "0": "Se integra con los sistemas que ya tienes (más de 40 bases de datos, Iceberg, Delta, Parquet, dbt/Databricks/Spark, almacenamiento en la nube) y con tu IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Detección flexible: detectores incluidos de datos personales y secretos, linaje a nivel de columna y detectores propios para tu negocio, desde regex hasta modelos de IA locales y LLM",
@@ -120,7 +120,7 @@
     "governance": "Gobierno del dato",
     "compare": "Comparativas"
   },
-  "brandLine": "Gobierno del dato soberano",
+  "brandLine": "Plataforma de gobierno del dato",
   "notFound": {
     "title": "Página no encontrada",
     "body": "La página que buscas no existe o ha cambiado de sitio. Prueba con el buscador o vuelve al inicio.",
@@ -153,7 +153,7 @@
     "unity-catalog-alternative": "Frente a Unity Catalog"
   },
   "og": {
-    "kicker": "Plataforma soberana de gobierno del dato",
+    "kicker": "Plataforma de gobierno del dato",
     "home": "Decide quién ve qué.\nSe aplica en cada consulta.",
     "dataProducts": "Cuatro formas de crear\nun producto de datos.",
     "incident": "Cuando los datos fallan,\nmira a qué afecta."

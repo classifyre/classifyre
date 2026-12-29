@@ -15,6 +15,7 @@ Turn live cross-source SQL and existing dbt, Databricks, Snowflake, or Spark Gol
 [How It Compares](#how-classifyre-compares)
 
 [![License: Apache 2.0](https://img.shields.io/github/license/classifyre/classifyre?style=flat-square&color=blue)](LICENSE)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre?ref=badge_shield)
 [![Release](https://img.shields.io/github/v/release/classifyre/classifyre?sort=semver&style=flat-square&label=release)](https://github.com/classifyre/classifyre/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/classifyre/classifyre/ci.yml?branch=develop&style=flat-square&label=CI&logo=github)](https://github.com/classifyre/classifyre/actions/workflows/ci.yml)
 [![Artifact Hub](https://img.shields.io/endpoint?style=flat-square&url=https://artifacthub.io/badge/repository/classifyre)](https://artifacthub.io/packages/helm/classifyre/classifyre-core)
@@ -35,7 +36,7 @@ Most data catalogs sell passive metadata — YAML contracts and wiki pages that 
 * **Unbreakable RLS, column masking & hard-blocked fields:** Enforce row filters, strict-floor column masks (redacted, last four, joinable salted hash, empty, hidden — never weakened downstream), and hard-blocked Restricted columns across 41 built-in sources + Custom Python SDK (42 source types) without copying or migrating data.
 * **AI-ready by design (Personal-token MCP + Context Contracts):** Every Data Product ships with machine-readable business context, live health, and certification state in **Linux Foundation / Bitol ODPS v1.1 / ODCS v3.2** format so Claude, ChatGPT, Copilot, and Cursor query verified metrics via **13 personal-token MCP tools** (no shared static API keys) under the signed-in user's real Entra ID, Okta, Active Directory, or Keycloak permissions.
 * **Live BI & spreadsheet access:** Connect Power BI, Excel, Tableau, Metabase, DBeaver, and standard ODBC/PostgreSQL clients directly to governed tables and Certified Data Products over personal, expiring TLS credentials without breaking analyst workflows.
-* **Open standards & sovereign control:** Native **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** import/export, 42 built-in PII types across 10 jurisdictions plus local secret/AI detection (regex, Python, local CPU AI, private LLMs), and 100% **Apache-2.0** self-hosted deployment on Docker, Kubernetes, or OpenShift — zero paywalled governance tiers. Built in Austria to European privacy and security standards (GDPR, EU AI Act Art. 10, EU Data Act, NIS2).
+* **Open standards & full control:** Native **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** import/export, 42 built-in PII types across 10 jurisdictions plus local secret/AI detection (regex, Python, local CPU AI, private LLMs), and 100% **Apache-2.0** self-hosted deployment on Docker, Kubernetes, or OpenShift — zero paywalled governance tiers. Built in Austria to European privacy and security standards (GDPR, EU AI Act Art. 10, EU Data Act, NIS2).
 
 ## How It Fits Into Your Stack
 

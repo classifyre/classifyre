@@ -1,19 +1,21 @@
 import * as React from "react";
 import { useLocation } from "@docusaurus/router";
-import { Check, Globe } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 
 import { translate } from "@site/src/i18n-data";
 import {
   LOCALE_INFO,
   LOCALES,
   stripLocalePrefix,
-  withLocalePrefix,
+  switchPath,
   writeLocaleCookie,
   type Locale,
 } from "@site/src/lib/locale";
 
 /**
- * Globe dropdown language switcher aligned with apps/web header actions.
+ * Language menu: a globe with a list in the header, a drop-down in the phone
+ * menu. The list is in the HTML also while closed, and its entries are links,
+ * so crawlers find the other languages of a page.
  *
  * Derives active locale from the URL pathname (`stripLocalePrefix`) rather than
  * trusting `i18n.currentLocale` alone — so switching languages always resets
@@ -27,6 +29,7 @@ export default function TopicLocaleSwitcherNavbarItem({
 }) {
   const { pathname, search, hash } = useLocation();
   const [open, setOpen] = React.useState(false);
+  const listId = React.useId();
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const { locale: activeLocale, rest } = stripLocalePrefix(pathname || "/");
@@ -56,9 +59,7 @@ export default function TopicLocaleSwitcherNavbarItem({
     setOpen(false);
     writeLocaleCookie(target);
     if (target === activeLocale) return;
-    const nextPath = withLocalePrefix(target, rest);
-    const normalized = nextPath.endsWith("/") ? nextPath : `${nextPath}/`;
-    window.location.assign(`${normalized}${search}${hash}`);
+    window.location.assign(`${switchPath(target, rest)}${search}${hash}`);
   };
 
   const options = LOCALES.map((id) => ({ id, label: LOCALE_INFO[id].name }));
@@ -66,25 +67,28 @@ export default function TopicLocaleSwitcherNavbarItem({
   if (mobile) {
     return (
       <li className="menu__list-item px-3 py-2">
-        <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          <Globe className="size-3.5" aria-hidden="true" />
-          {translate(activeLocale, "chrome.language")}
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {options.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => selectLocale(opt.id)}
-              className={
-                opt.id === activeLocale
-                  ? "flex-1 cursor-pointer rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-black"
-                  : "flex-1 cursor-pointer rounded-md border border-foreground/15 bg-background px-3 py-1.5 text-xs font-medium text-foreground dark:border-white/15"
-              }
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="relative">
+          <Globe
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          {/* 16px text: iOS zooms into the page for a smaller field. */}
+          <select
+            value={activeLocale}
+            onChange={(event) => selectLocale(event.target.value as Locale)}
+            aria-label={translate(activeLocale, "chrome.language")}
+            className="h-11 w-full cursor-pointer appearance-none rounded-md border border-foreground/15 bg-background pl-10 pr-10 text-base font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/15"
+          >
+            {options.map((opt) => (
+              <option key={opt.id} value={opt.id} lang={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
         </div>
       </li>
     );
@@ -98,8 +102,8 @@ export default function TopicLocaleSwitcherNavbarItem({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={listId}
         aria-label={translate(activeLocale, "chrome.language")}
         title={translate(activeLocale, "chrome.language")}
         className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -107,34 +111,43 @@ export default function TopicLocaleSwitcherNavbarItem({
         <Globe className="size-4" aria-hidden="true" />
       </button>
 
-      {open ? (
-        <ul
-          role="listbox"
-          aria-label={translate(activeLocale, "chrome.language")}
-          className="absolute right-0 top-full z-50 mt-2 min-w-[9.5rem] list-none rounded-lg border border-foreground/15 bg-popover p-1.5 text-popover-foreground shadow-lg dark:border-white/15"
-        >
-          {options.map((opt) => {
-            const selected = opt.id === activeLocale;
-            return (
-              <li key={opt.id} role="option" aria-selected={selected}>
-                <button
-                  type="button"
-                  onClick={() => selectLocale(opt.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border-0 bg-transparent px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  <span>{opt.label}</span>
-                  {selected ? (
-                    <Check
-                      className="size-3.5 text-accent-ink dark:text-accent"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      <ul
+        id={listId}
+        hidden={!open}
+        className="absolute right-0 top-full z-50 mt-2 min-w-[9.5rem] list-none rounded-lg border border-foreground/15 bg-popover p-1.5 text-popover-foreground shadow-lg dark:border-white/15"
+      >
+        {options.map((opt) => {
+          const selected = opt.id === activeLocale;
+          return (
+            <li key={opt.id}>
+              <a
+                href={switchPath(opt.id, rest)}
+                hrefLang={opt.id}
+                lang={opt.id}
+                aria-current={selected ? "true" : undefined}
+                onClick={(event) => {
+                  // A new tab opens the link itself, with the choice remembered.
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) {
+                    writeLocaleCookie(opt.id);
+                    return;
+                  }
+                  event.preventDefault();
+                  selectLocale(opt.id);
+                }}
+                className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-foreground no-underline transition-colors hover:bg-muted hover:text-foreground hover:no-underline"
+              >
+                <span>{opt.label}</span>
+                {selected ? (
+                  <Check
+                    className="size-3.5 text-accent-ink dark:text-accent"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

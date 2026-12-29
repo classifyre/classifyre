@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – data governance med digital suveränitet",
-      "description": "Data governance med digital suveränitet för dina databaser, lakehouse och filer: klassificera känsliga data på plats, maskera rader och kolumner per grupp, ge styrd åtkomst via SQL, Power BI, Excel och AI-agenter med fullständig logg och åtgärda läckor.",
-      "keywords": "Classifyre, data governance digital suveränitet, plattform för data governance, behörighetsstyrning för data, dynamisk datamaskering, säkerhet på radnivå, hitta personuppgifter, skanna efter hemligheter, dataprodukter, data governance på egna servrar",
-      "ogTitle": "Classifyre – data governance med digital suveränitet",
-      "ogDescription": "Data governance med digital suveränitet för dina databaser, lakehouse och filer: maskering i realtid, styrd åtkomst för SQL, BI och AI och en fullständig logg, i din egen infrastruktur.",
-      "twitterTitle": "Classifyre – data governance med digital suveränitet",
-      "twitterDescription": "Plattform för data governance med digital suveränitet: klassificering på plats, maskering i realtid, styrd åtkomst för SQL, BI och AI samt incidenter för läckor."
+      "title": "Classifyre – plattform för data governance",
+      "description": "Data governance för dina databaser, lakehouse och filer: klassificera känsliga data på plats, maskera rader och kolumner per grupp, ge styrd åtkomst via SQL, Power BI, Excel och AI-agenter med fullständig logg och åtgärda läckor.",
+      "keywords": "Classifyre, data governance, plattform för data governance, behörighetsstyrning för data, dynamisk datamaskering, säkerhet på radnivå, hitta personuppgifter, skanna efter hemligheter, dataprodukter, data governance på egna servrar",
+      "ogTitle": "Classifyre – plattform för data governance",
+      "ogDescription": "Data governance för dina databaser, lakehouse och filer: maskering i realtid, styrd åtkomst för SQL, BI och AI och en fullständig logg, i din egen infrastruktur.",
+      "twitterTitle": "Classifyre – plattform för data governance",
+      "twitterDescription": "Plattform för data governance: klassificering på plats, maskering i realtid, styrd åtkomst för SQL, BI och AI samt incidenter för läckor."
     },
     "workspaces": {
       "title": "Arbetsytor",

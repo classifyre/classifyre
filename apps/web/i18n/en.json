@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – Sovereign Data Governance Platform",
-      "description": "Sovereign data governance platform for your existing databases, lakehouses, and files: classify sensitive data in place, enforce row and column masking by group, serve SQL, Power BI, Excel, and AI agents with full audit logging, and resolve leaks.",
-      "keywords": "Classifyre, sovereign data governance, sovereign data governance platform, data access governance, dynamic data masking, row-level security, PII detection, secrets scanning, data products, self-hosted data governance",
-      "ogTitle": "Classifyre – Sovereign Data Governance Platform",
-      "ogDescription": "Sovereign data governance across your existing databases, lakehouses, and files — live masking, governed SQL/BI & AI access, and complete audit logging on your own infrastructure.",
-      "twitterTitle": "Classifyre – Sovereign Data Governance Platform",
-      "twitterDescription": "Sovereign data governance platform for in-place classification, live masking, governed SQL/BI & AI access, and leak incidents."
+      "title": "Classifyre – Data Governance Platform",
+      "description": "Data governance platform for your existing databases, lakehouses, and files: classify sensitive data in place, enforce row and column masking by group, serve SQL, Power BI, Excel, and AI agents with full audit logging, and resolve leaks.",
+      "keywords": "Classifyre, data governance, data governance platform, data access governance, dynamic data masking, row-level security, PII detection, secrets scanning, data products, self-hosted data governance",
+      "ogTitle": "Classifyre – Data Governance Platform",
+      "ogDescription": "Data governance across your existing databases, lakehouses, and files — live masking, governed SQL/BI & AI access, and complete audit logging on your own infrastructure.",
+      "twitterTitle": "Classifyre – Data Governance Platform",
+      "twitterDescription": "Data governance platform for in-place classification, live masking, governed SQL/BI & AI access, and leak incidents."
     },
     "workspaces": {
       "title": "Workspaces",

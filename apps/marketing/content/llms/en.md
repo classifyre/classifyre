@@ -1,14 +1,14 @@
-# Classifyre – Sovereign Data Governance & Data Products Platform
+# Classifyre – Data Governance & Data Products Platform
 
-> Apache-2.0 open-source sovereign data governance platform that enforces Linux Foundation / Bitol ODPS v1.1.0 Data Products and ODCS v3.2.0 Data Contracts at query time across 41 built-in connectors + Custom Python SDK (42 source types), 42 PII types across 10 jurisdictions, live queries, Python and Spark workflows, dbt/Databricks/Snowflake tables, metrics and business objects as Apache Ossie files, Power BI, Excel, SQL, and personal-token AI agents over MCP — without copying your data. Built in Austria to European privacy and security standards, deployed worldwide.
+> Apache-2.0 open-source data governance platform that enforces Linux Foundation / Bitol ODPS v1.1.0 Data Products and ODCS v3.2.0 Data Contracts at query time across 41 built-in connectors + Custom Python SDK (42 source types), 42 PII types across 10 jurisdictions, live queries, Python and Spark workflows, dbt/Databricks/Snowflake tables, metrics and business objects as Apache Ossie files, Power BI, Excel, SQL, and personal-token AI agents over MCP — without copying your data. Built in Austria to European privacy and security standards, deployed worldwide.
 
 Every page of this site as Markdown, in one file: [llms-full.txt](https://www.classifyre.com/llms-full.txt). Each page is also available as Markdown on its own: add `.md` to its path without the trailing slash, e.g. <https://www.classifyre.com/data-products.md>.
 
-German: [llms.txt (DE)](https://www.classifyre.com/de/llms.txt)
+Other languages: {{languages}}
 
 ## Overview
 
-Classifyre is a sovereign, self-hosted data governance and Data Products platform (100% Apache-2.0) and BI/AI gateway that integrates with the databases, lakehouses (Iceberg, Delta, Parquet), dbt/Databricks/Spark pipelines, and identity provider an organisation already operates. There is no gated enterprise edition: SSO, roles, row-level security, dynamic column masking, hard-blocked Restricted columns, Data Products built four ways, metrics and business objects (Apache Ossie import/export), time-bound owner consent, self-policing Certification, safe side-by-side versioning, Bitol ODPS v1.1.0 & ODCS v3.2.0 export/import, SQL/BI & MCP gateway, audit logging, and the Kubernetes/OpenShift Helm chart are all Apache-2.0.
+Classifyre is a self-hosted data governance and Data Products platform (100% Apache-2.0) and BI/AI gateway that integrates with the databases, lakehouses (Iceberg, Delta, Parquet), dbt/Databricks/Spark pipelines, and identity provider an organisation already operates. There is no gated enterprise edition: SSO, roles, row-level security, dynamic column masking, hard-blocked Restricted columns, Data Products built four ways, metrics and business objects (Apache Ossie import/export), time-bound owner consent, self-policing Certification, safe side-by-side versioning, Bitol ODPS v1.1.0 & ODCS v3.2.0 export/import, SQL/BI & MCP gateway, audit logging, and the Kubernetes/OpenShift Helm chart are all Apache-2.0.
 
 Organisations run Classifyre themselves, with their own team or integrator. Questions about a specific setup are welcome at contact@classifyre.com.
 
@@ -36,7 +36,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Semantic Layer and Ontology](https://www.classifyre.com/semantic-layer/): What a semantic layer and an ontology are in plain words, how metrics respect access rights, why AI agents need them, how Classifyre works with Apache Ossie (formerly Open Semantic Interchange), and a comparison with dbt, Cube, Power BI, Snowflake, Databricks, Palantir and others
 - [How to build a Data Product, with 48 live examples](https://www.classifyre.com/blog/cases/data-products/): Showcase post with a five-minute film and a public workspace
 - [Classifyre vs Microsoft Purview](https://www.classifyre.com/microsoft-purview-alternative/): Microsoft Purview Data Governance (Unified Catalog & Data Map) retires 12 Nov 2027 (M365 Security/Compliance unaffected) — Fabric-free, 100% Apache-2.0 exit ramp for SQL Server, Entra ID, and Power BI
-- [Home](https://www.classifyre.com/): End-to-end sovereign data governance overview
+- [Home](https://www.classifyre.com/): End-to-end data governance overview
 - [Data Access Governance](https://www.classifyre.com/data-access-governance/): How directory groups, row filters, masking, and audit logs work
 - [Approve-by-Exception Governance](https://www.classifyre.com/automated-data-governance/): Guarded automated agents for routine masked access, Data Product proposal triage, and quality watchdog workflows
 - [Live Showcase & Case Files](https://www.classifyre.com/blog/cases/): Interactive hub of 12 live, read-only showcase workspaces
@@ -53,7 +53,6 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Support & Contact](https://www.classifyre.com/support/): Self-service resources, GitHub issues, and direct engineering questions (community / no-offer)
 - [About Classifyre](https://www.classifyre.com/made-in-europe/): Built in Austria, European privacy & security standards, global reach
 - [Incidents](https://www.classifyre.com/use-cases/incident-response/): What happens when a source, workflow or Data Product fails: one incident with everything affected, the evidence and the resolution
-- [German site](https://www.classifyre.com/de/) · [Data Products (DE)](https://www.classifyre.com/de/data-products/) · [Sicherheit (DE)](https://www.classifyre.com/de/security/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Automatisierte Data Governance](https://www.classifyre.com/de/automatisierte-data-governance/)
 
 ## Documentation & code
 

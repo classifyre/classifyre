@@ -1,6 +1,6 @@
-# Classifyre – Sovereign Data Governance & Data Products (All-in-One Docker Image)
+# Classifyre – Data Governance & Data Products (All-in-One Docker Image)
 
-Sovereign data governance and enforced Data Products in one container. Classifyre
+Data governance and enforced Data Products in one container. Classifyre
 finds personal data and secrets across the systems you already run, masks them
 automatically inside the query, packages live cross-source SQL and externally
 built tables (dbt, Databricks, Spark) into versioned **Bitol ODPS v1.1 / ODCS

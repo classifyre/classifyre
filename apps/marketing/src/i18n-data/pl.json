@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre na GitHubie"
   },
   "footer": {
-    "tagline": "Suwerenne data governance",
-    "blurb": "Suwerenne data governance dla systemów, które już masz, od początku do końca. Podłącz źródła, sklasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i daj zespołom dostęp na żywo z SQL, Power BI i Excela. Każdy odczyt tabeli przez SQL trafia do logu.",
+    "tagline": "Platforma data governance",
+    "blurb": "Data governance dla systemów, które już masz, od początku do końca. Podłącz źródła, sklasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i daj zespołom dostęp na żywo z SQL, Power BI i Excela. Każdy odczyt tabeli przez SQL trafia do logu.",
     "navHeading": "Nawigacja",
     "navHome": "Strona główna",
     "navAbout": "O nas",
@@ -153,11 +153,11 @@
     "language": "Język"
   },
   "site": {
-    "title": "Classifyre – suwerenna platforma data governance",
-    "description": "Suwerenna platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
-    "websiteDescription": "Suwerenna platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
+    "title": "Classifyre – platforma data governance",
+    "description": "Platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
+    "websiteDescription": "Platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
     "blogDescription": "Nowości w produkcie, architektura data governance, poradniki wdrożeniowe i opisy detektorów od Classifyre.",
-    "orgDescription": "Classifyre rozwija suwerenną platformę data governance na licencji Apache-2.0. Powstaje w Austrii według europejskich standardów prywatności i bezpieczeństwa, a wdrażają ją organizacje w Europie, Ameryce Północnej i na całym świecie."
+    "orgDescription": "Classifyre rozwija platformę data governance na licencji Apache-2.0. Powstaje w Austrii według europejskich standardów prywatności i bezpieczeństwa, a wdrażają ją organizacje w Europie, Ameryce Północnej i na całym świecie."
   },
   "findingTags": [
     "wyciek adresu e-mail",

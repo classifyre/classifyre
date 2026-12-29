@@ -384,40 +384,35 @@
       }
     },
     {
-      "term": "case",
-      "match": "(?<!use[ -])(?<!in )(?<!test )(?<!any )(?<!support )\\bcases?\\b(?![- ]?sensitiv)(?! insensitiv)(?! stud)",
-      "note": "An investigation file that collects evidence. Not \"in this case\".",
+      "term": "incident",
+      "match": "\\bincidents?\\b",
+      "note": "Something went wrong with the data: what is affected, the evidence, and how it was resolved. Was called a case. Not a security term only.",
       "say": {
-        "de": "Fall",
-        "es": "caso",
-        "it": "caso",
-        "fr": "dossier",
-        "sv": "ärende",
-        "pl": "sprawa"
+        "de": "Vorfall",
+        "es": "incidente",
+        "it": "incidente",
+        "fr": "incident",
+        "sv": "incident",
+        "pl": "incydent"
       },
       "accept": {
         "de": [
-          "fall|fäll"
+          "vorfall|vorfäll"
         ],
         "es": [
-          "casos?"
+          "incidentes?"
         ],
         "it": [
-          "cas[oi]"
+          "incident[ei]"
         ],
         "fr": [
-          "dossier"
+          "incidents?"
         ],
         "sv": [
-          "ärende"
+          "incident"
         ],
         "pl": [
-          "spraw"
-        ]
-      },
-      "ban": {
-        "pl": [
-          "[Pp]rzypadek (badania|roboczy)"
+          "incyden"
         ]
       }
     },
@@ -2556,25 +2551,6 @@
       }
     },
     {
-      "term": "sovereign",
-      "match": "\\bsovereign\\b",
-      "note": "Marketing: data stays under the customer’s control.",
-      "say": {
-        "de": "souverän",
-        "es": "soberano",
-        "it": "sovrano",
-        "fr": "souverain",
-        "sv": "suverän",
-        "pl": "suwerenny"
-      },
-      "soft": true,
-      "accept": {
-        "pl": [
-          "suweren"
-        ]
-      }
-    },
-    {
       "term": "endpoint",
       "match": "\\bendpoints?\\b",
       "note": "",
@@ -3514,6 +3490,7 @@
       "custodian",
       "Dashboard",
       "Data contract",
+      "data governance",
       "Data product",
       "Database",
       "DataHub vs OpenMetadata",
@@ -3801,6 +3778,7 @@
       "country",
       "crm.customers · Governance",
       "Data",
+      "data governance",
       "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
       "Dataset",
       "Definition",
@@ -3889,6 +3867,7 @@
       "Cookies",
       "Dashboard",
       "Data governance",
+      "data governance",
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "iban",
       "Lakehouses",

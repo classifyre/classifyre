@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Accueil",
-    "chip": "Plateforme souveraine de gouvernance des données",
+    "chip": "Plateforme de gouvernance des données",
     "marks": {
       "points": "Le principe",
       "detail": "En pratique",
@@ -30,11 +30,11 @@
   "topics": {
     "data-access-governance": {
       "name": "Gouvernance des accès aux données",
-      "metaTitle": "Gouvernance souveraine des accès aux données, auto-hébergée",
+      "metaTitle": "Gouvernance des accès aux données, auto-hébergée",
       "metaDescription": "Imposez qui voit quelles tables, lignes et colonnes dans plus de 40 systèmes : groupes de l’annuaire, masquage à plusieurs niveaux, accès SQL/BI gouverné et journal d’audit, sous Apache-2.0.",
       "keywords": {
-        "0": "gouvernance des données souveraine",
-        "1": "plateforme souveraine de gouvernance des données",
+        "0": "gouvernance des données",
+        "1": "plateforme de gouvernance des données",
         "2": "gouvernance des accès aux données",
         "3": "accès gouverné aux données",
         "4": "contrôle d’accès aux données par rôle (RBAC)",
@@ -234,7 +234,7 @@
         "title": "Ce que change concrètement l’arrêt de Purview le 12 novembre 2027",
         "paragraphs": {
           "0": "Beaucoup d’ETI et d’entreprises de taille moyenne équipées en Microsoft ont adopté Purview Data Map et Unified Catalog pour inventorier leurs instances SQL Server sur site, leurs bases Azure, Dynamics 365 et leur parc Power BI, sans tout replateformer dans un seul lakehouse cloud. Microsoft n’accepte plus de nouveaux comptes Purview Data Governance et arrête le service le 12 novembre 2027 : ces équipes ont maintenant un choix d’architecture concret à faire, bien avant l’article 10 de l’AI Act européen (2 décembre 2027).",
-          "1": "La destination que recommande Microsoft, Microsoft Fabric OneLake et la gouvernance native de Fabric, est convaincante si votre organisation est prête à regrouper calcul, stockage et BI dans le SaaS Fabric. Elle se défend bien moins si votre patrimoine comprend SQL Server sur site, PostgreSQL, d’anciens ERP, des buckets AWS/GCP, Salesforce, HubSpot ou des pipelines dbt/Databricks, ou si des règles strictes de souveraineté européenne des données et d’achat de solutions open source s’appliquent.",
+          "1": "La destination que recommande Microsoft, Microsoft Fabric OneLake et la gouvernance native de Fabric, est convaincante si votre organisation est prête à regrouper calcul, stockage et BI dans le SaaS Fabric. Elle se défend bien moins si votre patrimoine comprend SQL Server sur site, PostgreSQL, d’anciens ERP, des buckets AWS/GCP, Salesforce, HubSpot ou des pipelines dbt/Databricks, ou si des règles européennes strictes de localisation des données et d’achat de solutions open source s’appliquent.",
           "2": "Classifyre offre aux équipes hybrides une porte de sortie sans Fabric ni migration. Vous gardez Entra ID pour les groupes et laissez SQL Server et Power BI où ils sont. Vous connectez 41 sources intégrées et vos propres connecteurs Python (42 types de sources), scannez en local, sur CPU, 42 types de données personnelles de 10 pays et zones, et publiez des produits de données versionnés Bitol ODPS v1.1 + ODCS v3.2 pour Power BI, Excel, SQL et les assistants IA en MCP avec token personnel. Le tout sous un seul journal d’audit auto-hébergé."
         }
       },
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Souveraineté auto-hébergée (sur site, VPC Azure, Kubernetes, OpenShift, hors ligne)",
+              "dimension": "Auto-hébergement (sur site, VPC Azure, Kubernetes, OpenShift, hors ligne)",
               "them": {
                 "label": "SaaS Microsoft Cloud uniquement"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Points forts et vraies limites, des deux côtés",
-          "lede": "Distinguez clairement ce qui reste dans Microsoft 365 et ce qui passe à une couche souveraine de gouvernance des données.",
+          "lede": "Distinguez clairement ce qui reste dans Microsoft 365 et ce qui passe à une couche de gouvernance des données.",
           "themPros": {
             "heading": "Là où Microsoft Purview / Fabric excelle",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Vous regroupez déjà 100 % de vos données analytiques, de vos pipelines et de votre BI dans Microsoft Fabric OneLake.",
               "1": "Votre besoin principal est la DLP des documents et des e-mails Microsoft 365 et l’étiquetage de confidentialité dans SharePoint (non concernés, ils restent dans M365 Purview).",
-              "2": "Un SaaS Microsoft Cloud multi-tenant répond à vos exigences de localisation des données, de budget et de souveraineté."
+              "2": "Un SaaS Microsoft Cloud multi-tenant répond à vos exigences de localisation des données, de budget et de contrôle."
             }
           },
           "us": {
@@ -593,7 +593,7 @@
                 "detail": "Requêtes en SQL, Power BI, Excel, ODBC, MCP ou via des produits de données gouvernés, et chaque table lue en SQL est journalisée"
               }
             },
-            "takeaway": "Le meilleur choix quand les données sont réparties entre des sources hétérogènes, sur site et dans le cloud, quand l’open source ou la souveraineté sont exigés, ou quand il faut une gouvernance commune à la BI et aux produits de données."
+            "takeaway": "Le meilleur choix quand les données sont réparties entre des sources hétérogènes, sur site et dans le cloud, quand l’open source ou l’auto-hébergement sont exigés, ou quand il faut une gouvernance commune à la BI et aux produits de données."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100 % open source sous Apache-2.0 : code entièrement auditable, aucune licence par utilisateur, aucune fonction réservée à une offre Enterprise.",
               "1": "Réunit plus de 40 sources hétérogènes (bases sur site, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wikis, sources personnalisées) sous une même couche de masquage, de filtres de lignes et d’audit.",
               "2": "Combine des détecteurs intégrés de données personnelles et de secrets, des détecteurs métier personnalisés (regex, Python, extraction par IA locale sur CPU, LLM privés), des connexions Power BI/Excel/ODBC personnelles et des demandes de produits de données en langage courant.",
-              "3": "Fonctionne partout (Docker, Kubernetes, OpenShift, sur site en réseau isolé ou dans votre propre cloud), avec une pleine souveraineté sur les données."
+              "3": "Fonctionne partout (Docker, Kubernetes, OpenShift, sur site en réseau isolé ou dans votre propre cloud), avec un contrôle total de vos données."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Choisissez Classifyre si…",
             "items": {
               "0": "Vos données sont réparties entre bases sur site, lacs Iceberg/Delta/Parquet, stockage objet et outils SaaS, et non dans un seul entrepôt cloud.",
-              "1": "Vous avez besoin d’un logiciel 100 % open source (Apache-2.0), sans coût par utilisateur, ou d’une stricte souveraineté des données sur Kubernetes/OpenShift ou sur des serveurs isolés.",
+              "1": "Vous avez besoin d’un logiciel 100 % open source (Apache-2.0), sans coût par utilisateur, ou d’une localisation stricte des données sur Kubernetes/OpenShift ou sur des serveurs isolés.",
               "2": "Vous voulez réunir dans une seule plateforme auto-hébergée la détection, les détecteurs métier personnalisés, le masquage à plusieurs niveaux, l’accès Power BI/Excel/ODBC personnel et les produits de données gouvernés (requête en direct + dbt/Databricks)."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre face à Unity Catalog",
       "metaTitle": "Classifyre ou Unity Catalog : comparatif de gouvernance honnête (2026)",
-      "metaDescription": "Comparaison technique objective de Classifyre et de Databricks Unity Catalog : gouvernance native du lakehouse Databricks, ou gouvernance souveraine de tous vos systèmes, des bases de données à Iceberg, Delta et aux outils BI.",
+      "metaDescription": "Comparaison technique objective de Classifyre et de Databricks Unity Catalog : gouvernance native du lakehouse Databricks, ou gouvernance de tous vos systèmes, des bases de données à Iceberg, Delta et aux outils BI.",
       "keywords": {
         "0": "alternative à Unity Catalog",
         "1": "Classifyre ou Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Connexions Power BI, Excel, ODBC et SQL personnelles, et produits de données gouvernés, par requête en direct ou externes (ODPS v1.1)"
               }
             },
-            "takeaway": "Le meilleur choix quand votre patrimoine dépasse Databricks, quand il faut une souveraineté sur site / OpenShift / Kubernetes, ou une gouvernance entièrement open source."
+            "takeaway": "Le meilleur choix quand votre patrimoine dépasse Databricks, quand il faut un déploiement sur site / OpenShift / Kubernetes, ou une gouvernance entièrement open source."
           }
         },
         "scorecard": {
@@ -1017,7 +1017,7 @@
               "0": "Indépendant des éditeurs et 100 % open source sous Apache-2.0 : interface complète, SSO, rôles, masquage, passerelle SQL/BI, produits de données (ODPS v1.1 + ODCS v3.2) et journaux d’audit inclus, sans dépendance commerciale.",
               "1": "Gouverne au même endroit plus de 40 sources hétérogènes : PostgreSQL/MySQL/ODBC sur site, Iceberg, Delta, Parquet, Databricks, buckets cloud, wikis et documents non structurés.",
               "2": "Les détecteurs intégrés de données personnelles et de secrets, et vos détecteurs métier personnalisés (regex, Python, extraction par IA locale sur CPU, LLM privés), pilotent automatiquement un masquage des colonnes à plusieurs niveaux.",
-              "3": "Auto-hébergé sur Docker, Kubernetes ou OpenShift, y compris dans des environnements souverains et totalement hors ligne, en Europe comme en Amérique du Nord."
+              "3": "Auto-hébergé sur Docker, Kubernetes ou OpenShift, y compris dans des environnements totalement hors ligne, en Europe comme en Amérique du Nord."
             }
           },
           "usCons": {
@@ -1080,7 +1080,7 @@
             "us": "Non gouvernés dans le moteur de Databricks ; Classifyre gouverne SQL, la BI, les agents MCP et les produits de données"
           },
           "6": {
-            "aspect": "Déploiement et souveraineté",
+            "aspect": "Déploiement et contrôle des données",
             "them": "Plan de contrôle dans le cloud Databricks (AWS, Azure, GCP) ; serveur open source minimal à auto-héberger",
             "us": "Toute la plateforme auto-hébergée sur Docker, Kubernetes et OpenShift : sur site, en cloud privé ou public ; fonctionne hors ligne"
           }

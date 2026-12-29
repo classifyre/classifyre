@@ -4,13 +4,16 @@
  *
  * Replaces the generated llms.txt of each locale with the curated one in
  * `content/llms/`, followed by the current list of articles and case files.
- * The generated llms-full.txt and the per-page Markdown files stay.
+ * The generated llms-full.txt and the per-page Markdown files stay; each page
+ * names its Markdown file in its head. robots.txt gets the sitemaps of all
+ * languages.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { getSite } from "../src/content/site";
+import { llmsTxt, markdownPath, robotsTxt } from "../src/lib/crawler-files";
 import { localePrefix, LOCALES } from "../src/lib/locale";
 import { scanPosts } from "../src/plugins/marketing-data-plugin";
 
@@ -90,7 +93,7 @@ for (const locale of LOCALES) {
     path.join(siteDir, "content", "llms", `${locale}.md`),
     "utf8",
   );
-  const llms = `${curated.trimEnd()}\n\n${sections.join("\n\n")}\n`;
+  const llms = `${llmsTxt(curated, locale, origin).trimEnd()}\n\n${sections.join("\n\n")}\n`;
   fs.writeFileSync(path.join(outDir, "llms.txt"), llms);
   console.log(
     `finish-build: ${locale} llms.txt, ${posts.length} posts (${Math.round(llms.length / 1024)} KB)`,
@@ -103,3 +106,42 @@ const preloaded = preloadFonts(buildDir, "/", [
   "league-gothic-latin-400-normal",
 ]);
 console.log(`finish-build: font preloads on ${preloaded} pages`);
+
+// Crawlers read robots.txt at the root only; Docusaurus copies it into every language.
+fs.writeFileSync(
+  path.join(buildDir, "robots.txt"),
+  robotsTxt(
+    fs.readFileSync(path.join(siteDir, "static", "robots.txt"), "utf8"),
+    origin,
+  ),
+);
+for (const locale of LOCALES)
+  if (localePrefix(locale))
+    fs.rmSync(path.join(buildDir, localePrefix(locale), "robots.txt"), {
+      force: true,
+    });
+
+/** Tells assistants where the Markdown copy of a page is (llmstxt.org). */
+function linkMarkdown(): number {
+  let pages = 0;
+  for (const entry of fs.readdirSync(buildDir, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (entry.name !== "index.html") continue;
+    const relative = path.relative(buildDir, entry.parentPath);
+    const markdown = markdownPath(relative ? `/${relative}/` : "/");
+    if (!fs.existsSync(path.join(buildDir, markdown))) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const html = fs.readFileSync(file, "utf8");
+    const link = `<link rel="alternate" type="text/markdown" href="${markdown}">`;
+    if (html.includes(link)) continue;
+    fs.writeFileSync(
+      file,
+      html.replace("</head>", () => `${link}</head>`),
+    );
+    pages++;
+  }
+  return pages;
+}
+console.log(`finish-build: Markdown links on ${linkMarkdown()} pages`);

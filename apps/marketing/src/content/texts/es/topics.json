@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Inicio",
-    "chip": "Plataforma soberana de gobierno del dato",
+    "chip": "Plataforma de gobierno del dato",
     "marks": {
       "points": "Cómo funciona",
       "detail": "En la práctica",
@@ -30,11 +30,11 @@
   "topics": {
     "data-access-governance": {
       "name": "Gobierno del acceso a los datos",
-      "metaTitle": "Gobierno soberano del acceso a los datos, on-premise",
+      "metaTitle": "Gobierno del acceso a los datos, on-premise",
       "metaDescription": "Controla quién ve qué tablas, filas y columnas en más de 40 sistemas: grupos del directorio, enmascaramiento por niveles, acceso SQL y BI gobernado y registros de auditoría verificables con licencia Apache-2.0.",
       "keywords": {
-        "0": "gobierno de datos soberano",
-        "1": "plataforma soberana de gobierno de datos",
+        "0": "gobierno de datos",
+        "1": "plataforma de gobierno de datos",
         "2": "gobierno del acceso a los datos",
         "3": "acceso gobernado a los datos",
         "4": "control de acceso a datos basado en roles",
@@ -234,7 +234,7 @@
         "title": "Qué significa en la práctica la retirada de Purview el 12 de noviembre de 2027",
         "paragraphs": {
           "0": "Muchas empresas medianas y medianas-grandes con tecnología Microsoft adoptaron Purview Data Map y Unified Catalog para inventariar sus SQL Server on-premise, sus bases de datos de Azure, Dynamics 365 y Power BI sin llevarlo todo a un único lakehouse en la nube. Microsoft ya ha bloqueado las cuentas nuevas de gobierno del dato en Purview y retira el servicio el 12 de noviembre de 2027, así que esos equipos tienen que tomar una decisión de arquitectura concreta con bastante antelación al art. 10 del Reglamento de IA de la UE (2 de diciembre de 2027).",
-          "1": "El destino que recomienda Microsoft, Microsoft Fabric OneLake y el gobierno del dato nativo de Fabric, resulta atractivo si tu organización está lista para reunir cómputo, almacenamiento y BI en el SaaS de Fabric. Cuesta mucho más justificarlo si tus datos están repartidos entre SQL Server on-premise, PostgreSQL, ERP antiguos, buckets de AWS o GCP, Salesforce, HubSpot y pipelines de dbt o Databricks, o si tienes que cumplir reglas estrictas de soberanía europea del dato y de contratación de código abierto.",
+          "1": "El destino que recomienda Microsoft, Microsoft Fabric OneLake y el gobierno del dato nativo de Fabric, resulta atractivo si tu organización está lista para reunir cómputo, almacenamiento y BI en el SaaS de Fabric. Cuesta mucho más justificarlo si tus datos están repartidos entre SQL Server on-premise, PostgreSQL, ERP antiguos, buckets de AWS o GCP, Salesforce, HubSpot y pipelines de dbt o Databricks, o si tienes que cumplir reglas europeas estrictas de residencia de los datos y de contratación de código abierto.",
           "2": "Classifyre ofrece a los equipos híbridos una salida sin Fabric y sin migración. Conservas los grupos en Entra ID, dejas SQL Server y Power BI donde están, conectas 41 fuentes incluidas más conectores propios en Python (42 tipos de fuente), escaneas en local, en CPU, 42 tipos de datos personales de 10 jurisdicciones y publicas productos de datos versionados Bitol ODPS v1.1 + ODCS v3.2 para Power BI, Excel, SQL y asistentes de IA por MCP con token personal. Todo con un único registro de auditoría en tus propios servidores."
         }
       },
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Soberanía en tus propios servidores (on-premise, VPC de Azure, Kubernetes, OpenShift, sin conexión)",
+              "dimension": "Instalación en tus propios servidores (on-premise, VPC de Azure, Kubernetes, OpenShift, sin conexión)",
               "them": {
                 "label": "Solo SaaS en la nube de Microsoft"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Puntos fuertes y límites de los dos lados",
-          "lede": "Conviene tener claro qué se queda en Microsoft 365 y qué pasa a una capa soberana de gobierno del dato.",
+          "lede": "Conviene tener claro qué se queda en Microsoft 365 y qué pasa a una capa de gobierno del dato.",
           "themPros": {
             "heading": "Dónde destaca Microsoft Purview / Fabric",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Ya estás reuniendo el 100 % de tus datos analíticos, pipelines y BI en Microsoft Fabric OneLake.",
               "1": "Lo que más necesitas es el DLP de documentos y correo de Microsoft 365 y las etiquetas de confidencialidad de SharePoint (que no se ven afectados y siguen en M365 Purview).",
-              "2": "El SaaS multi-tenant de Microsoft Cloud cumple tus requisitos de residencia de los datos, presupuesto y soberanía."
+              "2": "El SaaS multi-tenant de Microsoft Cloud cumple tus requisitos de residencia de los datos, presupuesto y control."
             }
           },
           "us": {
@@ -593,7 +593,7 @@
                 "detail": "Los usuarios consultan con SQL, Power BI, Excel, ODBC, MCP o productos de datos gobernados, y cada lectura de una tabla con SQL queda registrada"
               }
             },
-            "takeaway": "La mejor opción si tus datos están en fuentes heterogéneas, on-premise y en la nube, si exiges código abierto o soberanía, o si necesitas un gobierno del dato unificado para BI y productos de datos."
+            "takeaway": "La mejor opción si tus datos están en fuentes heterogéneas, on-premise y en la nube, si exiges código abierto o servidores propios, o si necesitas un gobierno del dato unificado para BI y productos de datos."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100 % código abierto con licencia Apache-2.0: todo el código se puede auditar, no hay licencias por usuario ni funciones reservadas a un nivel Enterprise.",
               "1": "Reúne más de 40 fuentes heterogéneas (bases de datos on-premise, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wikis, fuentes propias) en una sola capa de enmascaramiento, filtros de filas y auditoría.",
               "2": "Combina detectores incluidos de datos personales y secretos con detectores propios para tu negocio (regex, Python, extracción con IA en CPU local, LLM privados), conexiones personales para Power BI, Excel y ODBC, y peticiones de productos de datos en lenguaje claro.",
-              "3": "Funciona en cualquier sitio (Docker, Kubernetes, OpenShift, on-premise en redes aisladas o en tu propia nube) y con plena soberanía sobre los datos."
+              "3": "Funciona en cualquier sitio (Docker, Kubernetes, OpenShift, on-premise en redes aisladas o en tu propia nube) y con pleno control sobre tus datos."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Elige Classifyre si…",
             "items": {
               "0": "Tus datos están repartidos entre bases de datos on-premise, lagos Iceberg/Delta/Parquet, almacenamiento de objetos y herramientas SaaS, y no en un solo warehouse en la nube.",
-              "1": "Necesitas software 100 % código abierto (Apache-2.0), sin cuotas por usuario o con soberanía estricta de los datos en Kubernetes/OpenShift o servidores aislados de la red.",
+              "1": "Necesitas software 100 % código abierto (Apache-2.0), sin cuotas por usuario o con residencia estricta de los datos en Kubernetes/OpenShift o servidores aislados de la red.",
               "2": "Quieres detección, detectores propios, enmascaramiento de varios niveles, acceso personal desde Power BI, Excel y ODBC y productos de datos gobernados (consulta en vivo + dbt/Databricks) en una sola plataforma en tus propios servidores."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre frente a Unity Catalog",
       "metaTitle": "Classifyre frente a Unity Catalog: gobierno del dato (2026)",
-      "metaDescription": "Comparación técnica y objetiva de Classifyre y Databricks Unity Catalog: gobierno del dato nativo del lakehouse de Databricks o gobierno del dato soberano para todos los sistemas, con bases de datos, Iceberg, Delta y herramientas de BI.",
+      "metaDescription": "Comparación técnica y objetiva de Classifyre y Databricks Unity Catalog: gobierno del dato nativo del lakehouse de Databricks o gobierno del dato para todos los sistemas, con bases de datos, Iceberg, Delta y herramientas de BI.",
       "keywords": {
         "0": "alternativa a Unity Catalog",
         "1": "Classifyre vs. Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Conexiones personales para Power BI, Excel, ODBC y SQL, además de productos de datos gobernados de consulta en vivo y externos (ODPS v1.1)"
               }
             },
-            "takeaway": "La mejor opción si tus datos van más allá de Databricks, si exiges soberanía on-premise o en OpenShift/Kubernetes, o si necesitas un gobierno del dato completo de código abierto."
+            "takeaway": "La mejor opción si tus datos van más allá de Databricks, si exiges una instalación on-premise o en OpenShift/Kubernetes, o si necesitas un gobierno del dato completo de código abierto."
           }
         },
         "scorecard": {
@@ -1017,7 +1017,7 @@
               "0": "Independiente del proveedor y 100 % código abierto con licencia Apache-2.0: incluye la interfaz completa, SSO, roles, enmascaramiento, gateway de SQL y BI, productos de datos (ODPS v1.1 + ODCS v3.2) y registros de auditoría, sin ataduras comerciales.",
               "1": "Gobierna en un solo lugar más de 40 fuentes heterogéneas: PostgreSQL, MySQL y ODBC on-premise, Iceberg, Delta, Parquet, Databricks, buckets en la nube y wikis y documentos sin estructura.",
               "2": "Los detectores incluidos de datos personales y secretos, junto con los propios de tu negocio (regex, Python, extracción con IA en CPU local, LLM privados), activan automáticamente el enmascaramiento de columnas de varios niveles.",
-              "3": "En tus propios servidores con Docker, Kubernetes u OpenShift, también en entornos soberanos de Europa o Norteamérica totalmente desconectados."
+              "3": "En tus propios servidores con Docker, Kubernetes u OpenShift, también en entornos totalmente desconectados de Europa o Norteamérica."
             }
           },
           "usCons": {
@@ -1080,7 +1080,7 @@
             "us": "Sin acceso gobernado dentro del cómputo de Databricks; gobierna SQL, BI, agentes MCP y productos de datos"
           },
           "6": {
-            "aspect": "Instalación y soberanía",
+            "aspect": "Instalación y control de los datos",
             "them": "Plano de control en la nube de Databricks (AWS, Azure, GCP); el servidor OSS mínimo se puede alojar por cuenta propia",
             "us": "Toda la plataforma en tus propios servidores con Docker, Kubernetes y OpenShift: on-premise, nube privada o nube pública; funciona sin conexión"
           }

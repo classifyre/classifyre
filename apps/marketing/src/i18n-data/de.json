@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre auf GitHub"
   },
   "footer": {
-    "tagline": "Souveräne Data Governance",
-    "blurb": "Durchgängig souveräne Data Governance für die Systeme, die Sie bereits betreiben. Quellen verbinden, sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Teams Live-Zugriff mit SQL, Power BI und Excel geben. Jedes Lesen einer Tabelle per SQL wird protokolliert.",
+    "tagline": "Data-Governance-Plattform",
+    "blurb": "Durchgängig Data Governance für die Systeme, die Sie bereits betreiben. Quellen verbinden, sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Teams Live-Zugriff mit SQL, Power BI und Excel geben. Jedes Lesen einer Tabelle per SQL wird protokolliert.",
     "navHeading": "Navigation",
     "navHome": "Start",
     "navAbout": "Über uns",
@@ -153,11 +153,11 @@
     "language": "Sprache"
   },
   "site": {
-    "title": "Classifyre – Souveräne Data-Governance-Plattform",
-    "description": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Daten für SQL, Power BI und Excel bereitstellen, mit lückenlosem Audit-Protokoll.",
-    "websiteDescription": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Daten für SQL, Power BI und Excel bereitstellen, mit lückenlosem Audit-Protokoll.",
+    "title": "Classifyre – Data-Governance-Plattform",
+    "description": "Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Daten für SQL, Power BI und Excel bereitstellen, mit lückenlosem Audit-Protokoll.",
+    "websiteDescription": "Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, geregelte Datenprodukte veröffentlichen und Daten für SQL, Power BI und Excel bereitstellen, mit lückenlosem Audit-Protokoll.",
     "blogDescription": "Produkt-Updates, Architektur-Artikel zu Data Governance, Deployment-Leitfäden und Detektor-Designs von Classifyre.",
-    "orgDescription": "Classifyre entwickelt eine souveräne Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit."
+    "orgDescription": "Classifyre entwickelt eine Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit."
   },
   "findingTags": [
     "geleakte E-Mail",

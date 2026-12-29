@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre – Souveräne Data-Governance-Plattform",
-      "description": "Souveräne Data-Governance-Plattform für Ihre bestehenden Datenbanken, Lakehouses und Dateien: sensible Daten direkt an der Quelle klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, SQL, Power BI, Excel und KI-Agenten protokolliert bereitstellen und Datenabflüsse klären.",
-      "keywords": "Classifyre, Souveräne Data-Governance-Plattform, Souveräne Data Governance, Berechtigungskonzept, Datenmaskierung, Zeilenfilter, PII-Erkennung, Secrets-Scanning, Datenprodukte, Datensouveränität, On-Premises",
-      "ogTitle": "Classifyre – Souveräne Data-Governance-Plattform",
-      "ogDescription": "Souveräne Data-Governance-Plattform für Ihre bestehenden Datenbanken, Lakehouses und Dateien – Live-Maskierung, geregelter SQL/BI- & KI-Zugriff und lückenlose Protokollierung auf Ihrer eigenen Infrastruktur.",
-      "twitterTitle": "Classifyre – Souveräne Data-Governance-Plattform",
-      "twitterDescription": "Souveräne Data-Governance-Plattform für Klassifizierung an der Quelle, Live-Maskierung, geregelten SQL/BI- & KI-Zugriff und Vorfälle zu Datenabflüssen."
+      "title": "Classifyre – Data-Governance-Plattform",
+      "description": "Data-Governance-Plattform für Ihre bestehenden Datenbanken, Lakehouses und Dateien: sensible Daten direkt an der Quelle klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, SQL, Power BI, Excel und KI-Agenten protokolliert bereitstellen und Datenabflüsse klären.",
+      "keywords": "Classifyre, Data-Governance-Plattform, Data Governance, Berechtigungskonzept, Datenmaskierung, Zeilenfilter, PII-Erkennung, Secrets-Scanning, Datenprodukte, On-Premises",
+      "ogTitle": "Classifyre – Data-Governance-Plattform",
+      "ogDescription": "Data-Governance-Plattform für Ihre bestehenden Datenbanken, Lakehouses und Dateien – Live-Maskierung, geregelter SQL/BI- & KI-Zugriff und lückenlose Protokollierung auf Ihrer eigenen Infrastruktur.",
+      "twitterTitle": "Classifyre – Data-Governance-Plattform",
+      "twitterDescription": "Data-Governance-Plattform für Klassifizierung an der Quelle, Live-Maskierung, geregelten SQL/BI- & KI-Zugriff und Vorfälle zu Datenabflüssen."
     },
     "workspaces": {
       "title": "Arbeitsbereiche",

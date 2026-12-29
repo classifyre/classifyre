@@ -4,7 +4,7 @@ import type { TopicChrome, TopicCopy, TopicId } from "./types";
 
 export const enChrome: TopicChrome = {
   home: "Home",
-  chip: "Sovereign Data Governance Platform",
+  chip: "Data Governance Platform",
   marks: {
     points: "How it works",
     detail: "In practice",
@@ -36,12 +36,12 @@ export const enChrome: TopicChrome = {
 const accessGovernance: TopicCopy = {
   id: "data-access-governance",
   name: "Data access governance",
-  metaTitle: "Sovereign Data Access Governance, Self-Hosted",
+  metaTitle: "Data Access Governance, Self-Hosted",
   metaDescription:
     "Enforce who sees which tables, rows, and columns across 40+ systems: directory groups, multi-level masking, governed SQL/BI access, and verifiable audit logs under Apache-2.0.",
   keywords: [
-    "sovereign data governance",
-    "sovereign data governance platform",
+    "data governance",
+    "data governance platform",
     "data access governance",
     "governed data access",
     "role-based access control for data",
@@ -225,7 +225,7 @@ const immuta: TopicCopy = {
           },
         ],
         takeaway:
-          "Best when data spans heterogeneous on-prem + cloud sources, requires open source / sovereignty, or needs unified BI & data-product governance.",
+          "Best when data spans heterogeneous on-prem + cloud sources, requires open source / self-hosting, or needs unified BI & data-product governance.",
       },
     },
     scorecard: {
@@ -311,7 +311,7 @@ const immuta: TopicCopy = {
           "100% open source under Apache-2.0 — full code auditability, zero per-seat licensing, and no gated enterprise tiers.",
           "Unifies 40+ heterogeneous sources (on-prem DBs, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wikis, custom sources) under one masking, row-filter, and audit layer.",
           "Combines built-in PII/secret packs with custom business detectors (regex, Python, local CPU AI extraction, private LLMs), personal Power BI/Excel/ODBC connections, and plain-language data product requests.",
-          "Runs anywhere — Docker, Kubernetes, OpenShift, air-gapped on-premises, or your own cloud — with full data sovereignty.",
+          "Runs anywhere — Docker, Kubernetes, OpenShift, air-gapped on-premises, or your own cloud — with full control over your data.",
         ],
       },
       usCons: {
@@ -337,7 +337,7 @@ const immuta: TopicCopy = {
         heading: "Choose Classifyre if…",
         items: [
           "Your data spans on-premises databases, Iceberg/Delta/Parquet lakes, object storage, and SaaS tools rather than one cloud warehouse.",
-          "You need 100% open-source software (Apache-2.0), zero per-seat fees, or strict data sovereignty on Kubernetes/OpenShift or air-gapped servers.",
+          "You need 100% open-source software (Apache-2.0), zero per-seat fees, or strict data residency on Kubernetes/OpenShift or air-gapped servers.",
           "You want discovery, custom business detectors, multi-level masking, personal Power BI/Excel/ODBC access, and governed Data Products (Live query + dbt/Databricks) in one self-hosted platform.",
         ],
       },
@@ -443,7 +443,7 @@ const unity: TopicCopy = {
   name: "Classifyre vs Unity Catalog",
   metaTitle: "Classifyre vs Unity Catalog: Honest Governance Comparison (2026)",
   metaDescription:
-    "An objective engineering comparison of Classifyre and Databricks Unity Catalog: Databricks-native lakehouse governance vs. cross-system sovereign data governance across databases, Iceberg, Delta, and BI tools.",
+    "An objective engineering comparison of Classifyre and Databricks Unity Catalog: Databricks-native lakehouse governance vs. cross-system data governance across databases, Iceberg, Delta, and BI tools.",
   keywords: [
     "Unity Catalog alternative",
     "Classifyre vs Unity Catalog",
@@ -550,7 +550,7 @@ const unity: TopicCopy = {
           },
         ],
         takeaway:
-          "Best when your estate extends beyond Databricks, requires on-prem / OpenShift / Kubernetes sovereignty, or needs full open-source governance.",
+          "Best when your estate extends beyond Databricks, requires on-prem / OpenShift / Kubernetes deployment, or needs full open-source governance.",
       },
     },
     scorecard: {
@@ -634,7 +634,7 @@ const unity: TopicCopy = {
           "Vendor-neutral and 100% Apache-2.0 open source: full UI, SSO, roles, masking, SQL/BI gateway, Data Products (ODPS v1.1 + ODCS v3.2), and audit logs included with no commercial lock-in.",
           "Governs 40+ heterogeneous sources — on-prem PostgreSQL/MySQL/ODBC, Iceberg, Delta, Parquet, Databricks, cloud buckets, and unstructured wikis/documents — in one place.",
           "Built-in PII and secret packs plus custom business detectors (regex, Python, local CPU AI extraction, private LLMs) automatically drive multi-level column masking.",
-          "Self-hosted on Docker, Kubernetes, or OpenShift — including completely offline and sovereign European or North American environments.",
+          "Self-hosted on Docker, Kubernetes, or OpenShift — including completely offline environments in Europe or North America.",
         ],
       },
       usCons: {
@@ -697,7 +697,7 @@ const unity: TopicCopy = {
         us: "Not governed inside Databricks compute; governs SQL, BI, MCP agents, and Data Products",
       },
       {
-        aspect: "Deployment & sovereignty",
+        aspect: "Deployment & data control",
         them: "Databricks cloud control plane (AWS, Azure, GCP); minimal OSS server self-hostable",
         us: "Full platform self-hosted on Docker, Kubernetes & OpenShift — on-prem, private cloud, or public cloud; runs offline",
       },
@@ -2049,7 +2049,7 @@ const purview: TopicCopy = {
     title: "What the 12 November 2027 Purview retirement means in practice",
     paragraphs: [
       "Many mid-sized and upper-mid-market Microsoft shops adopted Purview Data Map and Unified Catalog to inventory on-premises SQL Server instances, Azure databases, Dynamics 365, and Power BI estates without replatforming everything into a single cloud lakehouse. With Microsoft blocking new Purview Data Governance accounts immediately and retiring the service on 12 November 2027, those teams now face a concrete architectural choice well ahead of EU AI Act Art. 10 (2 December 2027).",
-      "Microsoft's recommended destination — Microsoft Fabric OneLake and Fabric-native governance — is compelling if your organisation is ready to consolidate compute, storage, and BI inside Fabric SaaS. It is far harder to justify if your estate spans on-premises SQL Server, PostgreSQL, legacy ERPs, AWS/GCP buckets, Salesforce, HubSpot, or dbt/Databricks pipelines, or if strict European data sovereignty and open-source procurement rules apply.",
+      "Microsoft's recommended destination — Microsoft Fabric OneLake and Fabric-native governance — is compelling if your organisation is ready to consolidate compute, storage, and BI inside Fabric SaaS. It is far harder to justify if your estate spans on-premises SQL Server, PostgreSQL, legacy ERPs, AWS/GCP buckets, Salesforce, HubSpot, or dbt/Databricks pipelines, or if strict European data residency and open-source procurement rules apply.",
       "Classifyre gives hybrid teams a Fabric-free, zero-migration exit ramp. You keep Entra ID for groups, keep SQL Server and Power BI where they are, connect 41 built-in sources plus custom Python connectors (42 source types), scan for 42 PII types across 10 jurisdictions locally on CPU, and publish versioned Bitol ODPS v1.1 + ODCS v3.2 Data Products served to Power BI, Excel, SQL, and personal-token MCP AI assistants under one self-hosted audit log.",
     ],
   },
@@ -2153,7 +2153,7 @@ const purview: TopicCopy = {
         },
         {
           dimension:
-            "Self-hosted sovereignty (On-prem, Azure VPC, Kubernetes, OpenShift, offline)",
+            "Self-hosted deployment (On-prem, Azure VPC, Kubernetes, OpenShift, offline)",
           them: { level: "none", label: "Microsoft Cloud SaaS only" },
           us: {
             level: "native",
@@ -2173,7 +2173,7 @@ const purview: TopicCopy = {
     },
     tradeoffs: {
       title: "Strengths and honest limitations — both sides",
-      lede: "Be clear about what stays in Microsoft 365 and what moves to a sovereign data governance layer.",
+      lede: "Be clear about what stays in Microsoft 365 and what moves to a data governance layer.",
       themPros: {
         heading: "Where Microsoft Purview / Fabric excels",
         items: [
@@ -2215,7 +2215,7 @@ const purview: TopicCopy = {
         items: [
           "You are already consolidating 100% of your analytical data, pipelines, and BI into Microsoft Fabric OneLake.",
           "Your primary need is Microsoft 365 document/email DLP and SharePoint sensitivity labelling (which is unaffected and stays in M365 Purview).",
-          "Multi-tenant Microsoft Cloud SaaS meets your data residency, budget, and sovereignty requirements.",
+          "Multi-tenant Microsoft Cloud SaaS meets your data residency, budget, and control requirements.",
         ],
       },
       us: {

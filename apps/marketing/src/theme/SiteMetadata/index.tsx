@@ -5,6 +5,7 @@ import SearchMetadata from "@theme/SearchMetadata";
 
 import {
   DEFAULT_LOCALE,
+  isTranslated,
   LOCALES,
   openGraphLocale,
   pagePath,
@@ -33,6 +34,7 @@ export default function SiteMetadata() {
   const { locale, rest } = stripLocalePrefix(pathname);
   const urlFor = (target: Locale) => `${origin}${pagePath(target, rest)}`;
   const canonical = urlFor(locale);
+  const translations = isTranslated(rest) ? LOCALES : [];
   const imageUrl = image ? `${origin}/${image.replace(/^\//, "")}` : undefined;
 
   return (
@@ -50,7 +52,7 @@ export default function SiteMetadata() {
       <Head>
         <meta property="og:url" content={canonical} />
         <link rel="canonical" href={canonical} />
-        {LOCALES.map((target) => (
+        {translations.map((target) => (
           <link
             key={target}
             rel="alternate"
@@ -58,19 +60,23 @@ export default function SiteMetadata() {
             hrefLang={target}
           />
         ))}
-        <link
-          rel="alternate"
-          href={urlFor(DEFAULT_LOCALE)}
-          hrefLang="x-default"
-        />
-        <meta property="og:locale" content={openGraphLocale(locale)} />
-        {LOCALES.filter((target) => target !== locale).map((target) => (
-          <meta
-            key={target}
-            property="og:locale:alternate"
-            content={openGraphLocale(target)}
+        {translations.length > 0 ? (
+          <link
+            rel="alternate"
+            href={urlFor(DEFAULT_LOCALE)}
+            hrefLang="x-default"
           />
-        ))}
+        ) : null}
+        <meta property="og:locale" content={openGraphLocale(locale)} />
+        {translations
+          .filter((target) => target !== locale)
+          .map((target) => (
+            <meta
+              key={target}
+              property="og:locale:alternate"
+              content={openGraphLocale(target)}
+            />
+          ))}
       </Head>
       <SearchMetadata tag="default" locale={i18n.currentLocale} />
       {/* A later <Head> overrides the defaults above. */}

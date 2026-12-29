@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Start",
-    "chip": "Souveräne Data-Governance-Plattform",
+    "chip": "Data-Governance-Plattform",
     "marks": {
       "points": "So funktioniert es",
       "detail": "In der Praxis",
@@ -30,11 +30,11 @@
   "topics": {
     "data-access-governance": {
       "name": "Berechtigungskonzept umsetzen",
-      "metaTitle": "Berechtigungskonzept umsetzen: Souveräne Data Governance",
+      "metaTitle": "Berechtigungskonzept umsetzen: Data-Governance-Plattform",
       "metaDescription": "Setzen Sie Ihr Berechtigungskonzept auf 40+ Systemen durch: AD-Gruppen, Zeilenfilter, mehrstufige Spaltenmaskierung, SQL/BI-Zugriff und lückenlose Protokollierung unter Apache-2.0.",
       "keywords": {
-        "0": "Souveräne Data-Governance-Plattform",
-        "1": "Souveräne Data Governance",
+        "0": "Data-Governance-Plattform",
+        "1": "Data Governance",
         "2": "Berechtigungskonzept Data Governance",
         "3": "Datenzugriff steuern",
         "4": "Rollen- und Rechtekonzept",
@@ -164,7 +164,7 @@
       },
       "notDo": {
         "title": "Was Classifyres Governance-Agenten bewusst nicht tun",
-        "body": "Klare Grenzen zählen mehr als KI-Versprechen. Automatisierte Agenten schreiben niemals in Ihre Quelldatenbanken zurück und verändern keine produktiven Quelltabellen; sie arbeiten ausschließlich innerhalb der Governance-, Dataset- und Scan-Schicht von Classifyre. Auch genehmigen sie niemals automatisch unmaskierten Zugriff auf Restricted-Spalten (nur Eigentümer und Stewards einer Tabelle oder Quelle sehen Restricted-Werte im Klartext; Eigentümer und Stewards sehen auf ihren eigenen Assets stets Klartext). Das Leseprotokoll erfasst Tabellenlesezugriffe per SQL, nicht jeden einzelnen UI-Aufruf. Wenn Sie einen externen LLM-Anbieter für Agenten anbinden, verlassen die dorthin gesendeten Prompts und Tool-Ergebnisse Ihre Infrastruktur – für vollständige Datensouveränität nutzen Sie einen lokalen oder im eigenen Rechenzentrum betriebenen OpenAI-kompatiblen Endpunkt. Classifyre verfügt derzeit noch nicht über eine SOC-2- oder ISO-27001-Zertifizierung."
+        "body": "Klare Grenzen zählen mehr als KI-Versprechen. Automatisierte Agenten schreiben niemals in Ihre Quelldatenbanken zurück und verändern keine produktiven Quelltabellen; sie arbeiten ausschließlich innerhalb der Governance-, Dataset- und Scan-Schicht von Classifyre. Auch genehmigen sie niemals automatisch unmaskierten Zugriff auf Restricted-Spalten (nur Eigentümer und Stewards einer Tabelle oder Quelle sehen Restricted-Werte im Klartext; Eigentümer und Stewards sehen auf ihren eigenen Assets stets Klartext). Das Leseprotokoll erfasst Tabellenlesezugriffe per SQL, nicht jeden einzelnen UI-Aufruf. Wenn Sie einen externen LLM-Anbieter für Agenten anbinden, verlassen die dorthin gesendeten Prompts und Tool-Ergebnisse Ihre Infrastruktur – für volle Kontrolle über Ihre Daten nutzen Sie einen lokalen oder im eigenen Rechenzentrum betriebenen OpenAI-kompatiblen Endpunkt. Classifyre verfügt derzeit noch nicht über eine SOC-2- oder ISO-27001-Zertifizierung."
       },
       "faq": {
         "0": {
@@ -201,7 +201,7 @@
         "4": "Fabric-freie Purview Migration",
         "5": "Open Source Microsoft Purview Alternative",
         "6": "SQL Server Power BI Data Governance",
-        "7": "Souveräne Datenprodukte Apache-2.0"
+        "7": "Datenprodukte Apache-2.0"
       },
       "h1": "Microsoft Purview Data Governance endet am 12. Nov. 2027: Ihr Fabric-freier Open-Source-Ausstieg",
       "lede": "Am 12. November 2026 kündigte Microsoft das Ende von Microsoft Purview Data Governance (Unified Catalog und Data Map) zum 12. November 2027 an – neue Konten sind ab sofort gesperrt, während Microsoft 365 Purview Security & Compliance unberührt bleibt. Für hybride SQL-Server-, PostgreSQL-, CRM- und Power-BI-Landschaften, die nicht komplett in Microsoft Fabric umziehen möchten, bietet Classifyre eine zu 100 % quelloffene (Apache-2.0), selbst betriebene Alternative aus Österreich mit nativem Entra-ID-Sync, Live-Maskierung und Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Datenprodukten.",
@@ -225,7 +225,7 @@
           "linkLabel": "Datenprodukte entdecken"
         },
         "3": {
-          "title": "100 % Apache-2.0 Open Source – souverän auf eigenen Servern",
+          "title": "100 % Apache-2.0 Open Source – auf eigenen Servern",
           "body": "Starten Sie lokal mit Docker oder produktiv per Helm auf Kubernetes und OpenShift – On-Premises, im eigenen Rechenzentrum oder in Ihrer Azure-VPC, ohne Nutzerlizenzen und ohne US-Cloud-Bindung.",
           "linkLabel": "Selbst betriebenes Deployment"
         }
@@ -234,7 +234,7 @@
         "title": "Was das Purview-Ende am 12. November 2027 konkret bedeutet",
         "paragraphs": {
           "0": "Viele mittelständische und größere Microsoft-Kunden im DACH-Raum nutzten Purview Data Map und Unified Catalog, um On-Premises-SQL-Server, Azure-Datenbanken, Dynamics 365 und Power BI zu inventarisieren, ohne ihre gesamte Datenlandschaft in ein einzelnes Cloud-Lakehouse umzuziehen. Mit der sofortigen Sperre neuer Data-Governance-Konten und dem Support-Ende am 12. November 2027 entsteht unmittelbar vor der EU-AI-Act-Art.-10-Frist (2. Dezember 2027) konkreter Handlungsbedarf.",
-          "1": "Microsofts Zielplattform – Microsoft Fabric OneLake – passt gut für reine Microsoft-Cloud-Umgebungen. Für hybride Unternehmensgruppen mit On-Premises-SQL-Server, PostgreSQL, lokalen ERPs (z. B. BMD, Sage, ABAS), Salesforce, HubSpot, dbt/Databricks oder strengen europäischen Souveränitäts- und DSGVO-/EU-Data-Act-Anforderungen bedeutet Fabric jedoch einen tiefen Plattformwechsel.",
+          "1": "Microsofts Zielplattform – Microsoft Fabric OneLake – passt gut für reine Microsoft-Cloud-Umgebungen. Für hybride Unternehmensgruppen mit On-Premises-SQL-Server, PostgreSQL, lokalen ERPs (z. B. BMD, Sage, ABAS), Salesforce, HubSpot, dbt/Databricks oder strengen europäischen Datenresidenz- und DSGVO-/EU-Data-Act-Anforderungen bedeutet Fabric jedoch einen tiefen Plattformwechsel.",
           "2": "Classifyre bietet den Fabric-freien Ausstieg ohne Datenmigration: Gruppen bleiben in Entra ID, SQL Server und Power BI laufen weiter, 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen) und 42 PII-Typen aus 10 Rechtsräumen laufen lokal auf der eigenen CPU, und zertifizierte Bitol ODPS v1.1 + ODCS v3.2 Datenprodukte versorgen Power BI, Excel, SQL sowie KI-Assistenten über persönliche MCP-Tokens unter einem revisionssicheren Leseprotokoll."
         }
       },
@@ -247,7 +247,7 @@
           "us": "Classifyre"
         },
         "architecture": {
-          "title": "Cloud-Suite-Konsolidierung vs. souveräne Eigenbetriebs-Schicht",
+          "title": "Cloud-Suite-Konsolidierung vs. Schicht im Eigenbetrieb",
           "lede": "Purview Data Governance läuft aus und lenkt Kunden Richtung Microsoft Fabric. Classifyre läuft auf Ihrer eigenen Infrastruktur über Microsoft- und Nicht-Microsoft-Systeme hinweg.",
           "them": {
             "name": "Microsoft Purview Data Governance → Fabric",
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Digitale Souveränität im Eigenbetrieb (On-Prem, Azure-VPC, K8s, OpenShift)",
+              "dimension": "Eigenbetrieb (On-Prem, Azure-VPC, K8s, OpenShift)",
               "them": {
                 "label": "Nur Microsoft Cloud SaaS"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Stärken und ehrliche Grenzen – auf beiden Seiten",
-          "lede": "Klare Abgrenzung: Was in Microsoft 365 bleibt und was in eine souveräne Data-Governance-Schicht gehört.",
+          "lede": "Klare Abgrenzung: Was in Microsoft 365 bleibt und was in eine Data-Governance-Schicht gehört.",
           "themPros": {
             "heading": "Wo Microsoft Purview / Fabric stark ist",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Sie bereits 100 % Ihrer analytischen Daten, Pipelines und BI-Berichte in Microsoft Fabric OneLake konsolidieren.",
               "1": "Ihr Schwerpunkt auf Microsoft-365-Dokumenten-/E-Mail-DLP und SharePoint-Labels liegt (diese bleiben in M365 Purview unberührt).",
-              "2": "Mehrmandanten-SaaS in der Microsoft Cloud vollständig zu Ihren Vorgaben für digitale Souveränität und Budget passt."
+              "2": "Mehrmandanten-SaaS in der Microsoft Cloud vollständig zu Ihren Vorgaben für Datenkontrolle und Budget passt."
             }
           },
           "us": {
@@ -501,7 +501,7 @@
     "immuta-alternative": {
       "name": "Classifyre vs. Immuta",
       "metaTitle": "Classifyre vs. Immuta: Ehrlicher Architekturvergleich (2026)",
-      "metaDescription": "Objektiver Architekturvergleich zwischen Classifyre und Immuta: Cloud-Warehouse-Pushdown vs. quellübergreifende souveräne Data Governance, Stärken, Grenzen und Entscheidungshilfe.",
+      "metaDescription": "Objektiver Architekturvergleich zwischen Classifyre und Immuta: Cloud-Warehouse-Pushdown vs. quellübergreifende Data Governance, Stärken, Grenzen und Entscheidungshilfe.",
       "keywords": {
         "0": "Immuta Alternative",
         "1": "Classifyre vs Immuta",
@@ -542,7 +542,7 @@
         "title": "Der Kern-Trade-off: Nativer Cloud-Pushdown vs. universelle Open-Source-Schicht",
         "paragraphs": {
           "0": "Die Wahl zwischen Immuta und Classifyre hängt vor allem davon ab, wo Ihre Daten liegen und wie Teams darauf zugreifen. Immutas größte Stärke ist die tiefe native Integration in große Cloud-Datenplattformen: Wenn 95 % Ihrer Analyse-Workloads in Snowflake und Databricks laufen und Data Scientists dort direkt Spark- oder SQL-Jobs ausführen, erzwingt Immutas Pushdown Richtlinien ohne zusätzlichen Abfrage-Hop.",
-          "1": "Classifyre ist für die Realität gebaut, die die meisten europäischen und internationalen Unternehmen sowie Behörden vorfinden: Daten verteilt über On-Premises-Datenbanken (PostgreSQL, MySQL, Oracle, SQL Server), S3-/Azure-/GCS-Buckets mit Parquet, Iceberg und Delta, Databricks sowie Wikis und Dateien – oft verbunden mit strengen Anforderungen an Datensouveränität, Kubernetes/OpenShift und Open-Source-Beschaffung.",
+          "1": "Classifyre ist für die Realität gebaut, die die meisten europäischen und internationalen Unternehmen sowie Behörden vorfinden: Daten verteilt über On-Premises-Datenbanken (PostgreSQL, MySQL, Oracle, SQL Server), S3-/Azure-/GCS-Buckets mit Parquet, Iceberg und Delta, Databricks sowie Wikis und Dateien – oft verbunden mit strengen Anforderungen an Datenresidenz, Kubernetes/OpenShift und Open-Source-Beschaffung.",
           "2": "Beide Ansätze haben klare Grenzen. Da Classifyre keine Policies in die interne Compute-Engine von Snowflake oder Databricks schiebt, gelten für direkte Warehouse-Logins außerhalb von Classifyre die dortigen Rechte. Umgekehrt vereinheitlicht Immuta weder On-Premises-Datenbanken, rohe Parquet-/Iceberg-Dateien und unstrukturierte Wikis noch lässt es sich lizenzfrei als Open Source betreiben."
         }
       },
@@ -593,7 +593,7 @@
                 "detail": "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder geregelte Datenprodukte – jeder SQL-Tabellenlesezugriff protokolliert"
               }
             },
-            "takeaway": "Optimal bei heterogenen On-Prem- und Cloud-Quellen, Open-Source-/Souveränitätsanforderungen sowie einheitlicher BI- und Datenprodukt-Governance."
+            "takeaway": "Optimal bei heterogenen On-Prem- und Cloud-Quellen, Open-Source- oder Eigenbetriebsanforderungen sowie einheitlicher BI- und Datenprodukt-Governance."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100 % Open Source unter Apache-2.0 – prüfbarer Code, keine Lizenzkosten pro Nutzer und keine gesperrten Enterprise-Stufen.",
               "1": "Vereint 40+ heterogene Quellen (On-Prem-DBs, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, Wikis, eigene Systeme) unter einer Maskierungs-, Zeilenfilter- und Audit-Schicht.",
               "2": "Kombiniert fertige PII-/Secret-Pakete mit eigenen Geschäftsdetektoren (Regex, Python, lokale CPU-KI-Extraktion, private LLMs), persönlichen Power-BI-/Excel-/ODBC-Verbindungen und fachlichen Datenprodukt-Anfragen.",
-              "3": "Läuft überall – Docker, Kubernetes, OpenShift, abgeschottet On-Premises oder in Ihrer eigenen Cloud – bei voller Datensouveränität."
+              "3": "Läuft überall – Docker, Kubernetes, OpenShift, abgeschottet On-Premises oder in Ihrer eigenen Cloud – bei voller Kontrolle über Ihre Daten."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Wählen Sie Classifyre, wenn …",
             "items": {
               "0": "Ihre Daten über On-Premises-Datenbanken, Iceberg-/Delta-/Parquet-Lakes, Object Storage und SaaS-Systeme verteilt sind.",
-              "1": "Sie 100 % Open Source (Apache-2.0), keine Nutzerlizenzen sowie volle Datensouveränität auf Kubernetes, OpenShift oder On-Premises verlangen.",
+              "1": "Sie 100 % Open Source (Apache-2.0), keine Nutzerlizenzen sowie volle Datenkontrolle auf Kubernetes, OpenShift oder On-Premises verlangen.",
               "2": "Sie Erkennung, Custom-Detektoren, mehrstufige Maskierung, persönlichen Power-BI-/Excel-/ODBC-Zugriff und geregelte Datenprodukte (Live-Abfrage + dbt/Databricks) in einer selbst betriebenen Plattform suchen."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre vs. Unity Catalog",
       "metaTitle": "Classifyre vs. Unity Catalog: Ehrlicher Governance-Vergleich (2026)",
-      "metaDescription": "Objektiver Architekturvergleich zwischen Classifyre und Databricks Unity Catalog: Databricks-native Lakehouse-Governance vs. herstellerunabhängige souveräne Data Governance.",
+      "metaDescription": "Objektiver Architekturvergleich zwischen Classifyre und Databricks Unity Catalog: Databricks-native Lakehouse-Governance vs. herstellerunabhängige Data Governance.",
       "keywords": {
         "0": "Unity Catalog Alternative",
         "1": "Classifyre vs Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus geregelte Live-Abfragen & externe Datenprodukte (ODPS v1.1)"
               }
             },
-            "takeaway": "Optimal, wenn Ihre Landschaft über Databricks hinausgeht, On-Premises-/OpenShift-/Kubernetes-Souveränität verlangt oder vollständig Open Source sein soll."
+            "takeaway": "Optimal, wenn Ihre Landschaft über Databricks hinausgeht, Betrieb On-Premises, auf OpenShift oder Kubernetes verlangt oder vollständig Open Source sein soll."
           }
         },
         "scorecard": {
@@ -1080,7 +1080,7 @@
             "us": "Nicht in Databricks Compute; steuert SQL, BI, MCP-Agenten und geteilte Datenprodukte"
           },
           "6": {
-            "aspect": "Betrieb & Souveränität",
+            "aspect": "Betrieb & Datenkontrolle",
             "them": "Databricks-Cloud (AWS, Azure, GCP); minimaler OSS-Server selbst betreibbar",
             "us": "Gesamte Plattform auf Docker, Kubernetes & OpenShift – On-Prem, Private Cloud oder Public Cloud; offline-fähig"
           }

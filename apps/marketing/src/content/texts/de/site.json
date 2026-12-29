@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "title": "Classifyre – Souveräne Data-Governance-Plattform",
+      "title": "Classifyre – Data-Governance-Plattform",
       "description": "Open-Source-Data-Governance auf Ihren Servern: persönliche Daten in Datenbanken und Dateien finden, live maskieren – für SQL, Power BI, Excel und KI-Agenten via MCP.",
       "keywords": {
-        "0": "souveräne Data Governance",
+        "0": "Data Governance",
         "1": "Open Source Datenprodukt Plattform",
         "2": "DSGVO-konforme Datenprodukte",
         "3": "Semantic Layer",
@@ -50,8 +50,8 @@
       "description": "Was sich in jedem Classifyre-Release geändert hat: neue Funktionen, Änderungen, Fehlerbehebungen und Sicherheitsupdates, direkt aus dem Changelog im Repository."
     },
     "about": {
-      "title": "Über Classifyre – Souveräne Data-Governance-Plattform",
-      "description": "Classifyre ist eine souveräne Data-Governance-Plattform aus Österreich, entwickelt nach europäischen Datenschutz- und Sicherheitsstandards und weltweit im Einsatz."
+      "title": "Über Classifyre – Data-Governance-Plattform",
+      "description": "Classifyre ist eine Data-Governance-Plattform aus Österreich, entwickelt nach europäischen Datenschutz- und Sicherheitsstandards und weltweit im Einsatz."
     },
     "cases": {
       "title": "Live-Showcase & Fallakten – 12 Governance-Arbeitsbereiche",
@@ -72,14 +72,14 @@
     "articles": "Artikel",
     "cases": "Live-Showcase & Fallakten"
   },
-  "tagline": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme",
-  "llmsTitle": "Classifyre – Souveräne Data-Governance-Plattform",
+  "tagline": "Data-Governance-Plattform für Ihre bestehenden Systeme",
+  "llmsTitle": "Classifyre – Data-Governance-Plattform",
   "feeds": {
     "journal": "Classifyre Journal RSS (DE)",
     "articles": "Classifyre-Artikel",
     "cases": "Classifyre-Fallakten",
     "combined": "Classifyre Journal (DE)",
-    "combinedDescription": "Praxisleitfäden zu souveräner Data Governance, Zugriffskontrolle, Datenmaskierung und Fallakten."
+    "combinedDescription": "Praxisleitfäden zu Data Governance, Zugriffskontrolle, Datenmaskierung und Fallakten."
   },
   "blog": {
     "articles": "Artikel",
@@ -89,13 +89,13 @@
     "casesSidebar": "Fallakten"
   },
   "schema": {
-    "site": "Souveräne Plattform für Data Governance und Datenprodukte (Apache-2.0): Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über Live-Abfragen, Workflows in Python und auf Spark und Tabellen aus dbt oder Databricks, für Power BI, Excel, SQL und KI-Agenten über MCP.",
-    "siteLong": "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel protokollieren.",
-    "organization": "Classifyre entwickelt eine souveräne Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit.",
+    "site": "Plattform für Data Governance und Datenprodukte (Apache-2.0): Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über Live-Abfragen, Workflows in Python und auf Spark und Tabellen aus dbt oder Databricks, für Power BI, Excel, SQL und KI-Agenten über MCP.",
+    "siteLong": "Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel protokollieren.",
+    "organization": "Classifyre entwickelt eine Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit.",
     "blog": "Produkt-Updates, Engineering-Notizen, Deployment-Anleitungen und Detektor-Designs von Classifyre.",
-    "softwareName": "Classifyre – Souveräne Data-Governance-Plattform",
-    "softwareCategory": "Souveräne Data-Governance-Plattform",
-    "software": "Souveräne Open-Source-Plattform (Apache-2.0) für Data Governance und Datenprodukte: Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über mehr als 40 Quellen. Masken und Zeilenregeln gelten bei jeder Abfrage aus Power BI, Excel, SQL und von KI-Agenten über MCP.",
+    "softwareName": "Classifyre – Data-Governance-Plattform",
+    "softwareCategory": "Data-Governance-Plattform",
+    "software": "Open-Source-Plattform (Apache-2.0) für Data Governance und Datenprodukte: Datenprodukte (ODPS v1.1, ODCS v3.2) und ein Semantic Layer (Apache Ossie) über mehr als 40 Quellen. Masken und Zeilenregeln gelten bei jeder Abfrage aus Power BI, Excel, SQL und von KI-Agenten über MCP.",
     "features": {
       "0": "Integration mit bestehenden Systemen (40+ Datenbanken, Iceberg, Delta, Parquet, dbt/Databricks/Spark, Cloud-Speicher) und bestehendem IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Flexible Detektoren: PII, Secrets, Spalten-Lineage und eigene Geschäftsregeln von Regex bis zu lokalen KI-Modellen und LLMs",
@@ -120,7 +120,7 @@
     "governance": "Governance",
     "compare": "Vergleich"
   },
-  "brandLine": "Souveräne Data Governance",
+  "brandLine": "Data-Governance-Plattform",
   "notFound": {
     "title": "Seite nicht gefunden",
     "body": "Die angeforderte Seite existiert nicht oder wurde verschoben. Nutzen Sie die Suche oder kehren Sie zur Startseite zurück.",
@@ -153,7 +153,7 @@
     "unity-catalog-alternative": "vs. Unity Catalog"
   },
   "og": {
-    "kicker": "Souveräne Data-Governance-Plattform",
+    "kicker": "Data-Governance-Plattform",
     "home": "Klare Datenregeln.\nDurchgesetzt bei jeder Abfrage.",
     "dataProducts": "Vier Wege zum\nDatenprodukt.",
     "incident": "Wenn Daten ausfallen,\nsehen, was betroffen ist."

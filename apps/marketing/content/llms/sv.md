@@ -1,14 +1,14 @@
-# Classifyre – Suverän plattform för data governance och dataprodukter
+# Classifyre – Plattform för data governance och dataprodukter
 
-> Plattform för suverän data governance med öppen källkod (Apache-2.0) som tillämpar Linux Foundation / Bitol ODPS v1.1.0 dataprodukter och ODCS v3.2.0 datakontrakt vid frågetillfället över 41 inbyggda konnektorer + Custom Python SDK (42 källtyper), 42 typer av personuppgifter i 10 jurisdiktioner, live-frågor, arbetsflöden i Python och på Spark, tabeller från dbt, Databricks och Snowflake samt nyckeltal och affärsobjekt i Apache Ossie-filer – för Power BI, Excel, SQL och AI-agenter via personlig MCP-token, utan att kopiera dina data. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet, använd i hela världen.
+> Plattform för data governance med öppen källkod (Apache-2.0) som tillämpar Linux Foundation / Bitol ODPS v1.1.0 dataprodukter och ODCS v3.2.0 datakontrakt vid frågetillfället över 41 inbyggda konnektorer + Custom Python SDK (42 källtyper), 42 typer av personuppgifter i 10 jurisdiktioner, live-frågor, arbetsflöden i Python och på Spark, tabeller från dbt, Databricks och Snowflake samt nyckeltal och affärsobjekt i Apache Ossie-filer – för Power BI, Excel, SQL och AI-agenter via personlig MCP-token, utan att kopiera dina data. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet, använd i hela världen.
 
 Varje sida på den här webbplatsen som Markdown, i en enda fil: [llms-full.txt](https://www.classifyre.com/sv/llms-full.txt). Varje sida finns också som egen Markdown-fil: lägg till `.md` i sökvägen utan avslutande snedstreck, t.ex. <https://www.classifyre.com/sv/data-products.md>.
 
-Engelska: [llms.txt (EN)](https://www.classifyre.com/llms.txt)
+Andra språk: {{languages}}
 
 ## Översikt
 
-Classifyre är en suverän plattform för data governance och dataprodukter på egna servrar (100 % Apache-2.0) samt en gateway för BI och AI som integrerar med de databaser, lakehouse (Iceberg, Delta, Parquet), dbt-/Databricks-/Spark-pipelines och den katalogtjänst en organisation redan kör. Det finns ingen låst enterprise-utgåva: SSO, roller, radfilter, dynamisk kolumnmaskering, helt spärrade Restricted-kolumner, dataprodukter med live-fråga och externa dataprodukter, tidsbegränsat ägarsamtycke, självövervakande certifiering, säker versionering sida vid sida, export och import av Bitol ODPS v1.1.0 och ODCS v3.2.0, gateway för SQL/BI och MCP, granskningslogg samt Helm-chart för Kubernetes och OpenShift är alla Apache-2.0.
+Classifyre är en plattform för data governance och dataprodukter på egna servrar (100 % Apache-2.0) samt en gateway för BI och AI som integrerar med de databaser, lakehouse (Iceberg, Delta, Parquet), dbt-/Databricks-/Spark-pipelines och den katalogtjänst en organisation redan kör. Det finns ingen låst enterprise-utgåva: SSO, roller, radfilter, dynamisk kolumnmaskering, helt spärrade Restricted-kolumner, dataprodukter med live-fråga och externa dataprodukter, tidsbegränsat ägarsamtycke, självövervakande certifiering, säker versionering sida vid sida, export och import av Bitol ODPS v1.1.0 och ODCS v3.2.0, gateway för SQL/BI och MCP, granskningslogg samt Helm-chart för Kubernetes och OpenShift är alla Apache-2.0.
 
 Organisationer driver Classifyre själva, med eget team eller en integratör. Frågor om en specifik miljö är alltid välkomna till contact@classifyre.com.
 
@@ -36,7 +36,7 @@ Organisationer driver Classifyre själva, med eget team eller en integratör. Fr
 - [Semantiskt lager och ontologi](https://www.classifyre.com/sv/semantic-layer/): Vad ett semantiskt lager och en ontologi är, enkelt förklarat, hur nyckeltal följer åtkomsträttigheter, varför AI-agenter behöver dem, hur Classifyre arbetar med Apache Ossie (tidigare Open Semantic Interchange), och en jämförelse med dbt, Cube, Power BI, Snowflake, Databricks, Palantir och andra
 - [Så bygger du en dataprodukt, med 48 exempel att öppna](https://www.classifyre.com/sv/blog/cases/data-products/): Artikel i livedemon med en film på fem minuter och en offentlig arbetsyta
 - [Classifyre jämfört med Microsoft Purview](https://www.classifyre.com/sv/alternativ-till-microsoft-purview/): Microsoft Purview Data Governance (Unified Catalog och Data Map) avvecklas 12 nov 2027 (M365 Security/Compliance påverkas inte) – Fabric-fri, 100 % Apache-2.0-väg vidare för SQL Server, Entra ID och Power BI
-- [Startsida](https://www.classifyre.com/sv/): Översikt över suverän data governance från början till slut
+- [Startsida](https://www.classifyre.com/sv/): Översikt över data governance från början till slut
 - [Åtkomststyrning för data](https://www.classifyre.com/sv/atkomststyrning-for-data/): Hur grupper från katalogtjänsten, radfilter, maskering och granskningsloggar fungerar
 - [Automatiserad data governance](https://www.classifyre.com/sv/automatiserad-data-governance/): Styrda automatiserade agenter för rutinmässig maskerad åtkomst, triage av förslag på dataprodukter och kvalitetsbevakning
 - [Livedemo och ärendefiler](https://www.classifyre.com/sv/blog/cases/): Interaktiv samling med 12 levande, skrivskyddade demoarbetsytor

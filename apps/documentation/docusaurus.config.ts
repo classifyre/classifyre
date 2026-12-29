@@ -50,7 +50,7 @@ const docsCollectionSchema = generateDocsCollectionSchema(fullDocsUrl);
 
 const config: Config = {
   title: "Classifyre Docs",
-  tagline: "Sovereign Data Governance Platform Documentation",
+  tagline: "Data Governance Platform Documentation",
   favicon: "favicon.ico",
 
   future: {
@@ -269,7 +269,7 @@ const config: Config = {
       {
         siteTitle: "Classifyre Documentation",
         siteDescription:
-          "Technical documentation for Classifyre, the sovereign data governance platform: integrate 40+ sources, detect sensitive data, enforce row/column masking by directory group, publish governed Data Products, and serve live SQL, Power BI, Excel, and MCP.",
+          "Technical documentation for Classifyre, the data governance platform: integrate 40+ sources, detect sensitive data, enforce row/column masking by directory group, publish governed Data Products, and serve live SQL, Power BI, Excel, and MCP.",
         depth: 2,
         content: {
           // `/deployment/docker.md` for each page, built from the rendered
@@ -319,7 +319,7 @@ const config: Config = {
       {
         name: "keywords",
         content:
-          "classifyre, documentation, sovereign data governance, data masking, PII detection, self-hosted, SQL gateway, MCP",
+          "classifyre, documentation, data governance, data masking, PII detection, self-hosted, SQL gateway, MCP",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },

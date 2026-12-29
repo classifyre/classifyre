@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Strona główna",
-    "chip": "Suwerenna platforma data governance",
+    "chip": "Platforma data governance",
     "marks": {
       "points": "Jak to działa",
       "detail": "W praktyce",
@@ -33,8 +33,8 @@
       "metaTitle": "Kontrola dostępu do danych na własnych serwerach",
       "metaDescription": "Egzekwuj, kto widzi które tabele, wiersze i kolumny w ponad 40 systemach: grupy z katalogu użytkowników, maskowanie, dostęp przez SQL i BI oraz log audytowy na licencji Apache-2.0.",
       "keywords": {
-        "0": "suwerenne data governance",
-        "1": "suwerenna platforma data governance",
+        "0": "data governance",
+        "1": "platforma data governance",
         "2": "kontrola dostępu do danych",
         "3": "dostęp do danych pod kontrolą reguł",
         "4": "kontrola dostępu do danych oparta na rolach",
@@ -234,7 +234,7 @@
         "title": "Co koniec Purview 12 listopada 2027 oznacza w praktyce",
         "paragraphs": {
           "0": "Wiele średnich i większych firm pracujących na technologiach Microsoft wdrożyło Purview Data Map i Unified Catalog, żeby zinwentaryzować lokalne instancje SQL Server, bazy w Azure, Dynamics 365 i Power BI bez przenoszenia wszystkiego do jednego lakehouse’u w chmurze. Microsoft od razu zablokował nowe konta Purview Data Governance i wycofuje usługę 12 listopada 2027. Te zespoły stoją więc przed konkretną decyzją architektoniczną, i to na długo przed wejściem w życie art. 10 EU AI Act (2 grudnia 2027).",
-          "1": "Kierunek zalecany przez Microsoft, czyli Microsoft Fabric OneLake i data governance wbudowane w Fabric, przekonuje, jeśli twoja organizacja jest gotowa skupić obliczenia, magazyn danych i BI w SaaS Fabric. Znacznie trudniej go uzasadnić, gdy środowisko obejmuje lokalny SQL Server, PostgreSQL, starsze systemy ERP, buckety w AWS/GCP, Salesforce, HubSpot lub pipeline’y dbt/Databricks albo gdy obowiązują surowe europejskie zasady suwerenności danych i zakupów open source.",
+          "1": "Kierunek zalecany przez Microsoft, czyli Microsoft Fabric OneLake i data governance wbudowane w Fabric, przekonuje, jeśli twoja organizacja jest gotowa skupić obliczenia, magazyn danych i BI w SaaS Fabric. Znacznie trudniej go uzasadnić, gdy środowisko obejmuje lokalny SQL Server, PostgreSQL, starsze systemy ERP, buckety w AWS/GCP, Salesforce, HubSpot lub pipeline’y dbt/Databricks albo gdy obowiązują surowe europejskie zasady przechowywania danych i zakupów open source.",
           "2": "Classifyre daje zespołom hybrydowym wyjście bez Fabric i bez migracji. Grupy zostają w Entra ID, a SQL Server i Power BI tam, gdzie są. Podłączasz 41 wbudowanych źródeł i własne konektory w Pythonie (42 typy źródeł), lokalnie na CPU skanujesz dane pod kątem 42 rodzajów danych osobowych z 10 jurysdykcji i publikujesz wersjonowane produkty danych Bitol ODPS v1.1 + ODCS v3.2 dla Power BI, Excela, SQL i asystentów AI z osobistym tokenem MCP. Wszystko z jednym logiem audytowym na twoich serwerach."
         }
       },
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Suwerenność na własnych serwerach (on-premises, Azure VPC, Kubernetes, OpenShift, offline)",
+              "dimension": "Instalacja na własnych serwerach (on-premises, Azure VPC, Kubernetes, OpenShift, offline)",
               "them": {
                 "label": "Tylko SaaS w chmurze Microsoft"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Mocne strony i uczciwe ograniczenia po obu stronach",
-          "lede": "Jasno o tym, co zostaje w Microsoft 365, a co przechodzi do suwerennej warstwy data governance.",
+          "lede": "Jasno o tym, co zostaje w Microsoft 365, a co przechodzi do warstwy data governance.",
           "themPros": {
             "heading": "W czym Microsoft Purview / Fabric jest mocny",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Przenosisz już 100% danych analitycznych, pipeline’ów i BI do Microsoft Fabric OneLake.",
               "1": "Potrzebujesz przede wszystkim DLP dla dokumentów i poczty w Microsoft 365 oraz etykiet poufności w SharePoint (to się nie zmienia i zostaje w M365 Purview).",
-              "2": "SaaS dla wielu tenantów w chmurze Microsoft spełnia twoje wymagania co do miejsca przechowywania danych, budżetu i suwerenności."
+              "2": "SaaS dla wielu tenantów w chmurze Microsoft spełnia twoje wymagania co do miejsca przechowywania danych, budżetu i kontroli."
             }
           },
           "us": {
@@ -593,7 +593,7 @@
                 "detail": "Dostęp przez SQL, Power BI, Excela, ODBC, MCP lub produkty danych, a każdy odczyt tabeli przez SQL jest w logu"
               }
             },
-            "takeaway": "Najlepsze, gdy dane są w różnych źródłach lokalnych i chmurowych, liczy się open source i suwerenność albo potrzebujesz wspólnych reguł dla BI i produktów danych."
+            "takeaway": "Najlepsze, gdy dane są w różnych źródłach lokalnych i chmurowych, liczy się open source i własne serwery albo potrzebujesz wspólnych reguł dla BI i produktów danych."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100% open source na licencji Apache-2.0: cały kod do sprawdzenia, bez opłat za użytkownika i bez funkcji zarezerwowanych dla wersji enterprise.",
               "1": "Obejmuje ponad 40 różnych źródeł (lokalne bazy danych, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wiki, źródła własne) jedną warstwą maskowania, filtrów wierszy i audytu.",
               "2": "Łączy wbudowane pakiety dla danych osobowych i sekretów z własnymi detektorami biznesowymi (wyrażenia regularne, Python, lokalna ekstrakcja AI na CPU, prywatne LLM), osobistymi połączeniami Power BI/Excel/ODBC i propozycjami produktów danych pisanymi zwykłym językiem.",
-              "3": "Działa wszędzie: w Dockerze, na Kubernetes, OpenShift, on-premises bez dostępu do sieci albo w twojej chmurze, z pełną suwerennością danych."
+              "3": "Działa wszędzie: w Dockerze, na Kubernetes, OpenShift, on-premises bez dostępu do sieci albo w twojej chmurze, z pełną kontrolą nad danymi."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Wybierz Classifyre, jeśli…",
             "items": {
               "0": "Twoje dane są w lokalnych bazach, lakehouse’ach Iceberg/Delta/Parquet, magazynach obiektowych i narzędziach SaaS, a nie w jednej hurtowni chmurowej.",
-              "1": "Potrzebujesz oprogramowania w 100% open source (Apache-2.0), bez opłat za użytkownika, albo ścisłej suwerenności danych na Kubernetes/OpenShift lub serwerach odciętych od sieci.",
+              "1": "Potrzebujesz oprogramowania w 100% open source (Apache-2.0), bez opłat za użytkownika, albo ścisłej kontroli nad miejscem przechowywania danych na Kubernetes/OpenShift lub serwerach odciętych od sieci.",
               "2": "Chcesz mieć wykrywanie, własne detektory biznesowe, różne poziomy maskowania, osobisty dostęp dla Power BI/Excela/ODBC i kontrolowane produkty danych (Zapytanie na żywo + dbt/Databricks) na jednej platformie self-hosted."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre a Unity Catalog",
       "metaTitle": "Classifyre a Unity Catalog: uczciwe porównanie (2026)",
-      "metaDescription": "Rzeczowe porównanie techniczne Classifyre i Databricks Unity Catalog: data governance wbudowane w lakehouse Databricks czy suwerenna warstwa nad bazami danych, Iceberg, Delta i narzędziami BI.",
+      "metaDescription": "Rzeczowe porównanie techniczne Classifyre i Databricks Unity Catalog: data governance wbudowane w lakehouse Databricks czy warstwa nad bazami danych, Iceberg, Delta i narzędziami BI.",
       "keywords": {
         "0": "alternatywa dla Unity Catalog",
         "1": "Classifyre a Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Osobiste połączenia Power BI, Excel, ODBC i SQL oraz kontrolowane produkty danych z zapytaniem na żywo i zewnętrzne (ODPS v1.1)"
               }
             },
-            "takeaway": "Najlepsze, gdy twoje środowisko wykracza poza Databricks, wymaga suwerenności na OpenShift / Kubernetes lub on-premises albo pełnego data governance open source."
+            "takeaway": "Najlepsze, gdy twoje środowisko wykracza poza Databricks, wymaga instalacji na OpenShift / Kubernetes lub on-premises albo pełnego data governance open source."
           }
         },
         "scorecard": {
@@ -1017,7 +1017,7 @@
               "0": "Niezależny od dostawcy i w 100% open source na licencji Apache-2.0: pełny interfejs, SSO, role, maskowanie, brama SQL/BI, produkty danych (ODPS v1.1 + ODCS v3.2) i logi audytowe w zestawie, bez komercyjnego uzależnienia.",
               "1": "Obejmuje regułami ponad 40 różnych źródeł w jednym miejscu: lokalne PostgreSQL/MySQL/ODBC, Iceberg, Delta, Parquet, Databricks, buckety w chmurze oraz wiki i dokumenty bez struktury.",
               "2": "Wbudowane pakiety dla danych osobowych i sekretów oraz własne detektory biznesowe (wyrażenia regularne, Python, lokalna ekstrakcja AI na CPU, prywatne LLM) automatycznie sterują maskowaniem kolumn.",
-              "3": "Działa na twoich serwerach z Dockerem, Kubernetes lub OpenShift, także całkiem offline i w suwerennych środowiskach w Europie i Ameryce Północnej."
+              "3": "Działa na twoich serwerach z Dockerem, Kubernetes lub OpenShift, także całkiem offline, w Europie i Ameryce Północnej."
             }
           },
           "usCons": {
@@ -1080,7 +1080,7 @@
             "us": "Nie działa wewnątrz obliczeń Databricks; kontroluje SQL, BI, agentów MCP i produkty danych"
           },
           "6": {
-            "aspect": "Wdrożenie i suwerenność",
+            "aspect": "Wdrożenie i kontrola nad danymi",
             "them": "Warstwa sterowania w chmurze Databricks (AWS, Azure, GCP); samodzielnie uruchomisz tylko minimalny serwer OSS",
             "us": "Cała platforma na twoim Dockerze, Kubernetes i OpenShift: on-premises, w chmurze prywatnej lub publicznej; działa offline"
           }

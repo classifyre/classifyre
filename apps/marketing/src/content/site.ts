@@ -15,11 +15,11 @@ import pl from "./texts/pl/site.json";
 export const en = {
   pages: {
     home: {
-      title: "Classifyre – Sovereign Data Governance Platform",
+      title: "Classifyre – Data Governance Platform",
       description:
         "Open-source data governance on your own servers: find personal data in databases and files, and mask it live in SQL, Power BI, Excel and AI agents over MCP.",
       keywords: [
-        "sovereign data governance",
+        "data governance",
         "open source data product platform",
         "governed data products",
         "semantic layer",
@@ -73,9 +73,9 @@ export const en = {
         "What changed in each Classifyre release: new features, changes, fixes and security updates, straight from the changelog in the repository.",
     },
     about: {
-      title: "About Classifyre – Sovereign Data Governance Platform",
+      title: "About Classifyre – Data Governance Platform",
       description:
-        "Classifyre is a sovereign data governance platform engineered in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.",
+        "Classifyre is a data governance platform engineered in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.",
     },
     cases: {
       title: "Live Showcase & Case Files – 12 Governance Workspaces",
@@ -97,15 +97,15 @@ export const en = {
     articles: "Articles",
     cases: "Live showcase & cases",
   },
-  tagline: "Sovereign Data Governance Platform",
-  llmsTitle: "Classifyre – Sovereign Data Governance Platform",
+  tagline: "Data Governance Platform",
+  llmsTitle: "Classifyre – Data Governance Platform",
   feeds: {
     journal: "Classifyre Journal RSS",
     articles: "Classifyre articles",
     cases: "Classifyre case files",
     combined: "Classifyre Journal",
     combinedDescription:
-      "Practical guides on sovereign data governance, access control, masking, and hands-on case files.",
+      "Practical guides on data governance, access control, masking, and hands-on case files.",
   },
   blog: {
     articles: "Articles",
@@ -117,16 +117,16 @@ export const en = {
     casesSidebar: "Case files",
   },
   schema: {
-    site: "Sovereign data governance & Data Products platform (Apache-2.0): Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over live queries, Python and Spark workflows and dbt/Databricks tables, for Power BI, Excel, SQL, and MCP AI agents.",
+    site: "Data governance & Data Products platform (Apache-2.0): Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over live queries, Python and Spark workflows and dbt/Databricks tables, for Power BI, Excel, SQL, and MCP AI agents.",
     siteLong:
-      "Sovereign data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
+      "Data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
     organization:
-      "Classifyre develops a sovereign data governance platform under Apache-2.0. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.",
+      "Classifyre develops a data governance platform under Apache-2.0. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.",
     blog: "Product updates, engineering notes, deployment guidance, and detector design write-ups from Classifyre.",
-    softwareName: "Classifyre – Sovereign Data Governance Platform",
-    softwareCategory: "Sovereign Data Governance Platform",
+    softwareName: "Classifyre – Data Governance Platform",
+    softwareCategory: "Data Governance Platform",
     software:
-      "Apache-2.0 open-source sovereign data governance and Data Products platform: Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over 40+ sources, with masks and row rules applied to every query from Power BI, Excel, SQL, and AI agents over MCP.",
+      "Apache-2.0 open-source data governance and Data Products platform: Data Products (ODPS v1.1, ODCS v3.2) and a semantic layer (Apache Ossie) over 40+ sources, with masks and row rules applied to every query from Power BI, Excel, SQL, and AI agents over MCP.",
     features: [
       "Integrates with existing systems (40+ databases, Iceberg, Delta, Parquet, dbt/Databricks/Spark, cloud storage) and existing IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "Flexible detection: built-in PII and secret packs, column-level lineage, and custom business detectors from regex to local AI models and LLMs",
@@ -151,7 +151,7 @@ export const en = {
     governance: "Governance",
     compare: "Compare",
   },
-  brandLine: "Sovereign Data Governance",
+  brandLine: "Data Governance Platform",
   notFound: {
     title: "Page not found",
     body: "The page you requested does not exist or has moved. Try searching or return to the home page.",
@@ -187,7 +187,7 @@ export const en = {
     "unity-catalog-alternative": "vs Unity Catalog",
   },
   og: {
-    kicker: "Sovereign Data Governance Platform",
+    kicker: "Data Governance Platform",
     home: "Control who sees what.\nEnforced on every query.",
     dataProducts: "Four ways to build\na Data Product.",
     incident: "When data breaks,\nsee what it affects.",

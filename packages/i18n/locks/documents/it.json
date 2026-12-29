@@ -21,17 +21,17 @@
   "cases/zero-copy-data-sharing": "a7fba11355",
   "cases/why-germanys-official-numbers-tell-the-wrong-story": "15f0168e13",
   "cases/file-formats": "9a026132fb",
-  "cases/approve-by-exception": "a1c05ff21a",
+  "cases/approve-by-exception": "968715482f",
   "cases/nova-manufacturing-one-bad-friday": "302515a61f",
   "cases/dach-betriebsrat-dsgvo-bi": "fe51e166f5",
   "cases/open-lakehouse-multi-source": "17cf7bfab9",
   "cases/data-products": "52da8b459c",
   "cases/ai-agent-data-access": "bb406f7072",
   "cases/two-hundred-contracts-one-pass": "f1d49b2927",
-  "cases/multi-entity-reporting": "fed65764ac",
+  "cases/multi-entity-reporting": "5eb01946e7",
   "cases/mcp-for-every-team": "c544c078e6",
   "cases/austrian-firmenbuch-counterparty-due-diligence": "2642a11ec9",
   "cases/dach-supplier-insolvency-nis2": "3d64db20be",
   "views/privacy": "92fc0d9c9d",
-  "views/made-in-europe": "9dce1af766"
+  "views/made-in-europe": "a401db0ce4"
 }

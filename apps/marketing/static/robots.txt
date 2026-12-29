@@ -1,3 +1,4 @@
+# The sitemaps of all languages are added by scripts/finish-build.ts.
 User-agent: *
 Allow: /
 
@@ -25,8 +26,3 @@ Allow: /
 
 User-agent: Applebot-Extended
 Allow: /
-
-Sitemap: https://www.classifyre.com/sitemap.xml
-Sitemap: https://www.classifyre.com/de/sitemap.xml
-# LLM index: https://www.classifyre.com/llms.txt
-# German LLM index: https://www.classifyre.com/de/llms.txt

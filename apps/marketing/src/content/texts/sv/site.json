@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "title": "Classifyre – data governance med digital suveränitet",
+      "title": "Classifyre – plattform för data governance",
       "description": "Data governance med öppen källkod på egna servrar: hitta personuppgifter i databaser och filer, maskera dem i SQL, Power BI, Excel och AI-agenter via MCP.",
       "keywords": {
-        "0": "data governance digital suveränitet",
+        "0": "data governance",
         "1": "plattform för dataprodukter öppen källkod",
         "2": "dataprodukter data governance",
         "3": "semantiskt lager",
@@ -50,8 +50,8 @@
       "description": "Det här har ändrats i varje version av Classifyre: nya funktioner, ändringar, rättningar och säkerhetsuppdateringar, direkt från ändringsloggen i kodförrådet."
     },
     "about": {
-      "title": "Om Classifyre – data governance med digital suveränitet",
-      "description": "Classifyre är en plattform för data governance med digital suveränitet, utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen."
+      "title": "Om Classifyre – plattform för data governance",
+      "description": "Classifyre är en plattform för data governance, utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen."
     },
     "cases": {
       "title": "Livedemo och praktikfall – 12 arbetsytor för governance",
@@ -72,14 +72,14 @@
     "articles": "Artiklar",
     "cases": "Livedemo och praktikfall"
   },
-  "tagline": "Plattform för data governance med digital suveränitet",
-  "llmsTitle": "Classifyre – plattform för data governance med digital suveränitet",
+  "tagline": "Plattform för data governance",
+  "llmsTitle": "Classifyre – plattform för data governance",
   "feeds": {
     "journal": "Classifyre Journal RSS (SV)",
     "articles": "Artiklar från Classifyre",
     "cases": "Praktikfall från Classifyre",
     "combined": "Classifyre Journal (SV)",
-    "combinedDescription": "Praktiska guider om data governance med digital suveränitet, åtkomststyrning och maskering, och praktikfall att följa steg för steg."
+    "combinedDescription": "Praktiska guider om data governance, åtkomststyrning och maskering, och praktikfall att följa steg för steg."
   },
   "blog": {
     "articles": "Artiklar",
@@ -89,13 +89,13 @@
     "casesSidebar": "Praktikfall"
   },
   "schema": {
-    "site": "Suverän plattform för data governance och dataprodukter (Apache-2.0): dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över live-frågor, arbetsflöden i Python och på Spark och tabeller från dbt eller Databricks, för Power BI, Excel, SQL och AI-agenter via MCP.",
-    "siteLong": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, maskera rader och kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
-    "organization": "Classifyre utvecklar en plattform för data governance med digital suveränitet under Apache-2.0. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen.",
+    "site": "Plattform för data governance och dataprodukter (Apache-2.0): dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över live-frågor, arbetsflöden i Python och på Spark och tabeller från dbt eller Databricks, för Power BI, Excel, SQL och AI-agenter via MCP.",
+    "siteLong": "Plattform för data governance, för systemen du redan kör. Klassificera känsliga data, maskera rader och kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "organization": "Classifyre utvecklar en plattform för data governance under Apache-2.0. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen.",
     "blog": "Produktnyheter, tekniska anteckningar, installationsråd och artiklar om hur detektorerna är byggda, från Classifyre.",
-    "softwareName": "Classifyre – plattform för data governance med digital suveränitet",
-    "softwareCategory": "Plattform för data governance med digital suveränitet",
-    "software": "Suverän plattform med öppen källkod (Apache-2.0) för data governance och dataprodukter: dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över fler än 40 källor, med masker och radregler i varje fråga från Power BI, Excel, SQL och AI-agenter via MCP.",
+    "softwareName": "Classifyre – plattform för data governance",
+    "softwareCategory": "Plattform för data governance",
+    "software": "Plattform med öppen källkod (Apache-2.0) för data governance och dataprodukter: dataprodukter (ODPS v1.1, ODCS v3.2) och ett semantiskt lager (Apache Ossie) över fler än 40 källor, med masker och radregler i varje fråga från Power BI, Excel, SQL och AI-agenter via MCP.",
     "features": {
       "0": "Fungerar med befintliga system (över 40 databaser, Iceberg, Delta, Parquet, dbt/Databricks/Spark, molnlagring) och befintlig IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
       "1": "Flexibel upptäckt: inbyggda detektorer för personuppgifter och hemligheter, lineage på kolumnnivå och egna detektorer för verksamheten, från regex till lokala AI-modeller och LLM:er",
@@ -120,7 +120,7 @@
     "governance": "Data governance",
     "compare": "Jämför"
   },
-  "brandLine": "Data governance med digital suveränitet",
+  "brandLine": "Plattform för data governance",
   "notFound": {
     "title": "Sidan hittades inte",
     "body": "Sidan finns inte eller har flyttats. Sök efter den eller gå till startsidan.",
@@ -153,7 +153,7 @@
     "unity-catalog-alternative": "jämfört med Unity Catalog"
   },
   "og": {
-    "kicker": "Data governance med digital suveränitet",
+    "kicker": "Plattform för data governance",
     "home": "Bestäm vem som ser vad.\nDet gäller i varje fråga.",
     "dataProducts": "Fyra sätt att bygga\nen dataprodukt.",
     "incident": "När data slutar fungera,\nse vad som berörs."

@@ -3,11 +3,11 @@
 
 # Classifyre All-in-One
 
-**Enforced Data Products & sovereign data governance in a single Docker image: ODPS v1.1 + ODCS v3.2, masking, RLS, SQL & MCP.**
+**Enforced Data Products & data governance in a single Docker image: ODPS v1.1 + ODCS v3.2, masking, RLS, SQL & MCP.**
 
 </div>
 
-Classifyre is a 100% Apache-2.0 sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** (with strict-floor inheritance and hard-blocked Restricted fields) until someone is cleared to see it; teams package live cross-source SQL and externally built tables into versioned, self-policing **Data Products** (`products.<slug>.<port>`) with Bitol **ODPS v1.1 / ODCS v3.2** contracts; and people consume them in SQL, Excel, Power BI and **AI agents over MCP**. Every read is logged; nothing leaves your servers. Detectors classify what is personal (PII, secrets, security misconfigurations), and when something does leak you work it like an analyst: standing inquiries, duplicate detection, cases and hypotheses, with an AI autopilot doing the legwork in between.
+Classifyre is a 100% Apache-2.0 data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** (with strict-floor inheritance and hard-blocked Restricted fields) until someone is cleared to see it; teams package live cross-source SQL and externally built tables into versioned, self-policing **Data Products** (`products.<slug>.<port>`) with Bitol **ODPS v1.1 / ODCS v3.2** contracts; and people consume them in SQL, Excel, Power BI and **AI agents over MCP**. Every read is logged; nothing leaves your servers. Detectors classify what is personal (PII, secrets, security misconfigurations), and when something does leak you work it like an analyst: standing inquiries, duplicate detection, cases and hypotheses, with an AI autopilot doing the legwork in between.
 
 This `classifyre/all-in-one` image is the fastest way to try Classifyre: the web UI, the API & MCP server, the SQL gateway, the background worker, the Python scan & DuckDB query workers, and a PostgreSQL database with pgvector — all in one container. One `docker run`, no dependencies to provision, nothing to connect. Ideal for local scanning, evaluations, and rapid prototyping.
 

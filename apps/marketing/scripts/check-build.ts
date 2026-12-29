@@ -1,12 +1,14 @@
 /**
  * Checks the finished site in `build/`: every page names itself and all its
- * translations, and each of those exists and points back. Every font and
- * picture a stylesheet asks for exists too.
+ * translations, and each of those exists and points back. robots.txt and every
+ * llms.txt lead to all languages. Every font and picture a stylesheet asks for
+ * exists too.
  * Run after a build: `bun scripts/check-build.ts`.
  */
 import fs from "node:fs";
 import path from "node:path";
 
+import { markdownPath } from "../src/lib/crawler-files";
 import {
   LOCALES,
   localePrefix,
@@ -96,16 +98,44 @@ for (const [page, html] of listed) {
     say(`og:image ${image} does not exist`);
   if (!sitemaps.includes(`<loc>${origin}${page}</loc>`))
     say("not in the sitemap");
-  const wrong = [...html.matchAll(/<a\b[^>]*\shref="?(\/[^"\s>]*)/g)]
-    .map((m) => m[1]!)
-    .filter((href) => !/\.\w+$/.test(href) && /^\/(?:[^/]|$)/.test(href))
-    .filter((href) => stripLocalePrefix(href).locale !== locale);
-  // The language menu is the one place that leads out of a language.
-  const outside = [...new Set(wrong)].filter(
-    (href) => href !== pagePath("en", rest),
+  const markdown = links.filter((l) => l.type === "text/markdown");
+  if (
+    markdown.map((l) => l.href).join() !== markdownPath(page) ||
+    !fs.existsSync(path.join(build, markdownPath(page)))
+  )
+    say(`Markdown is ${markdown.map((l) => l.href).join(", ") || "missing"}`);
+  const hrefs = new Set(
+    [...html.matchAll(/<a\b[^>]*\shref="?(\/[^"\s>]*)/g)].map((m) => m[1]!),
   );
-  if (locale !== "en" && outside.length > 0)
-    say(`links to English pages: ${outside.join(", ")}`);
+  // The language menu is the one place that leads out of a language.
+  const translations = LOCALES.map((other) => pagePath(other, rest));
+  for (const href of translations)
+    if (!hrefs.has(href)) say(`no link to ${href}`);
+  const outside = [...hrefs].filter(
+    (href) =>
+      !/\.\w+$/.test(href) &&
+      /^\/(?:[^/]|$)/.test(href) &&
+      stripLocalePrefix(href).locale !== locale &&
+      !translations.includes(href),
+  );
+  if (outside.length > 0)
+    say(`links to other languages: ${outside.join(", ")}`);
+}
+
+const robots = fs.readFileSync(path.join(build, "robots.txt"), "utf8");
+for (const locale of LOCALES) {
+  const home = `${origin}${localePrefix(locale)}`;
+  if (!robots.includes(`Sitemap: ${home}/sitemap.xml\n`))
+    problems.push(`robots.txt: no sitemap for ${locale}`);
+  const llms = path.join(build, localePrefix(locale), "llms.txt");
+  if (!fs.existsSync(llms)) continue; // reported below
+  const text = fs.readFileSync(llms, "utf8");
+  for (const other of LOCALES)
+    if (
+      other !== locale &&
+      !text.includes(`(${origin}${localePrefix(other)}/llms.txt)`)
+    )
+      problems.push(`${localePrefix(locale)}/llms.txt: no link to ${other}`);
 }
 
 for (const locale of LOCALES)

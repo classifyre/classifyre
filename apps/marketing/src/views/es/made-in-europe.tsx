@@ -52,7 +52,7 @@ const principles: readonly {
     hrefLabel: "Ver fuentes compatibles",
   },
   {
-    marker: "Soberanía de los datos",
+    marker: "Control de los datos",
     title: "Todo se queda en tu infraestructura",
     body: "Classifyre se ejecuta en tus propios servidores: nunca subes tus datos a un SaaS multi-tenant. Úsalo en local con Docker, o en Kubernetes y OpenShift, on-premise o en tu propia nube, gestionado por tu equipo o por tu integrador.",
     href: docs.deployment,
@@ -144,7 +144,7 @@ export default function MadeInEuropePageEs() {
           }
           lede={
             <>
-              Classifyre es una plataforma soberana de gobierno del dato,
+              Classifyre es una plataforma de gobierno del dato,
               desarrollada en Austria según los estándares europeos de
               privacidad y seguridad para organizaciones de Europa, Norteamérica
               y el resto del mundo. Creemos que una infraestructura tan crítica

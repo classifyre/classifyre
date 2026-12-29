@@ -1,7 +1,7 @@
 {
   "chrome": {
     "home": "Start",
-    "chip": "Plattform för data governance med digital suveränitet",
+    "chip": "Plattform för data governance",
     "marks": {
       "points": "Så fungerar det",
       "detail": "I praktiken",
@@ -33,8 +33,8 @@
       "metaTitle": "Behörighetsstyrning för data på egna servrar",
       "metaDescription": "Styr vem som ser vilka tabeller, rader och kolumner i över 40 system: grupper från katalogtjänsten, maskering i flera nivåer, styrd åtkomst via SQL och BI och granskningsloggar som går att kontrollera, under Apache-2.0.",
       "keywords": {
-        "0": "data governance digital suveränitet",
-        "1": "plattform data governance digital suveränitet",
+        "0": "data governance",
+        "1": "plattform data governance",
         "2": "behörighetsstyrning data governance",
         "3": "styrd åtkomst till data",
         "4": "rollbaserad åtkomstkontroll för data",
@@ -234,7 +234,7 @@
         "title": "Vad avvecklingen av Purview den 12 november 2027 betyder i praktiken",
         "paragraphs": {
           "0": "Många medelstora och större företag i Microsoft-världen valde Purview Data Map och Unified Catalog för att inventera SQL Server on-premise, Azure-databaser, Dynamics 365 och Power BI utan att flytta allt till ett enda lakehouse i molnet. Microsoft spärrade nya konton i Purview Data Governance direkt och avvecklar tjänsten den 12 november 2027. Därmed står de teamen inför ett konkret arkitekturval i god tid före artikel 10 i EU:s AI-förordning (2 december 2027).",
-          "1": "Microsofts rekommenderade väg, Microsoft Fabric OneLake med governance inbyggd i Fabric, är lockande om organisationen är redo att samla beräkning, lagring och BI i Fabric som SaaS. Den är mycket svårare att motivera om miljön omfattar SQL Server on-premise, PostgreSQL, äldre affärssystem, buckets i AWS/GCP, Salesforce, HubSpot eller pipelines i dbt/Databricks, eller om strikta krav på europeisk datasuveränitet och öppen källkod gäller vid upphandling.",
+          "1": "Microsofts rekommenderade väg, Microsoft Fabric OneLake med governance inbyggd i Fabric, är lockande om organisationen är redo att samla beräkning, lagring och BI i Fabric som SaaS. Den är mycket svårare att motivera om miljön omfattar SQL Server on-premise, PostgreSQL, äldre affärssystem, buckets i AWS/GCP, Salesforce, HubSpot eller pipelines i dbt/Databricks, eller om strikta europeiska krav på datalagringsplats och öppen källkod gäller vid upphandling.",
           "2": "Classifyre ger hybridteam en väg vidare utan Fabric och utan migrering. Du behåller Entra ID för grupperna, låter SQL Server och Power BI stå där de står, ansluter 41 inbyggda källor plus egna Python-konnektorer (42 källtyper), skannar efter 42 typer av personuppgifter från 10 jurisdiktioner lokalt på CPU och publicerar versionerade dataprodukter enligt Bitol ODPS v1.1 + ODCS v3.2 för Power BI, Excel, SQL och AI-assistenter via MCP med personlig token, med en gemensam granskningslogg på egna servrar."
         }
       },
@@ -347,7 +347,7 @@
               }
             },
             "6": {
-              "dimension": "Suveränitet på egna servrar (on-premise, Azure VPC, Kubernetes, OpenShift, offline)",
+              "dimension": "Drift på egna servrar (on-premise, Azure VPC, Kubernetes, OpenShift, offline)",
               "them": {
                 "label": "Bara SaaS i Microsofts moln"
               },
@@ -368,7 +368,7 @@
         },
         "tradeoffs": {
           "title": "Styrkor och ärliga begränsningar på båda sidor",
-          "lede": "Var tydlig med vad som stannar i Microsoft 365 och vad som flyttar till ett eget, suveränt lager för data governance.",
+          "lede": "Var tydlig med vad som stannar i Microsoft 365 och vad som flyttar till ett eget lager för data governance.",
           "themPros": {
             "heading": "Där Microsoft Purview / Fabric är starkt",
             "items": {
@@ -410,7 +410,7 @@
             "items": {
               "0": "Du redan samlar 100 % av dina analysdata, pipelines och BI i Microsoft Fabric OneLake.",
               "1": "Ditt främsta behov är DLP för dokument och e-post i Microsoft 365 och känslighetsetiketter i SharePoint (det berörs inte och finns kvar i M365 Purview).",
-              "2": "SaaS i Microsofts moln, delat med andra kunder, uppfyller dina krav på datalagringsplats, budget och suveränitet."
+              "2": "SaaS i Microsofts moln, delat med andra kunder, uppfyller dina krav på datalagringsplats, budget och kontroll."
             }
           },
           "us": {
@@ -593,7 +593,7 @@
                 "detail": "Användarna ställer frågor via SQL, Power BI, Excel, ODBC, MCP eller styrda dataprodukter, och varje tabell som läses med SQL loggas"
               }
             },
-            "takeaway": "Bäst när data finns i många olika källor on-premise och i molnet, när öppen källkod eller suveränitet krävs eller när BI och dataprodukter behöver en gemensam governance."
+            "takeaway": "Bäst när data finns i många olika källor on-premise och i molnet, när öppen källkod eller egen drift krävs eller när BI och dataprodukter behöver en gemensam governance."
           }
         },
         "scorecard": {
@@ -699,7 +699,7 @@
               "0": "100 % öppen källkod under Apache-2.0: all kod går att granska, ingen licens per användare och inga låsta Enterprise-nivåer.",
               "1": "Samlar över 40 olika källor (databaser on-premise, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wikier, egna källor) under ett lager för maskering, radfilter och granskning.",
               "2": "Kombinerar inbyggda detektorer för personuppgifter och hemligheter med egna för verksamheten (regex, Python, lokal AI-extrahering på CPU, privata LLM:er), personliga anslutningar för Power BI, Excel och ODBC och önskemål om dataprodukter i klarspråk.",
-              "3": "Körs överallt: Docker, Kubernetes, OpenShift, isolerade nät on-premise eller ditt eget moln, med full datasuveränitet."
+              "3": "Körs överallt: Docker, Kubernetes, OpenShift, isolerade nät on-premise eller ditt eget moln, med full kontroll över dina data."
             }
           },
           "usCons": {
@@ -725,7 +725,7 @@
             "heading": "Välj Classifyre om …",
             "items": {
               "0": "Dina data finns i databaser on-premise, datasjöar med Iceberg/Delta/Parquet, objektlagring och SaaS-verktyg i stället för i ett enda datalager i molnet.",
-              "1": "Du behöver programvara med 100 % öppen källkod (Apache-2.0), utan avgift per användare, eller strikt datasuveränitet på Kubernetes/OpenShift eller servrar i isolerade nät.",
+              "1": "Du behöver programvara med 100 % öppen källkod (Apache-2.0), utan avgift per användare, eller strikt kontroll över var data lagras på Kubernetes/OpenShift eller servrar i isolerade nät.",
               "2": "Du vill ha upptäckt, egna detektorer för verksamheten, maskering i flera nivåer, personlig åtkomst via Power BI/Excel/ODBC och styrda dataprodukter (live-fråga + dbt/Databricks) i en plattform på egna servrar."
             }
           }
@@ -819,7 +819,7 @@
     "unity-catalog-alternative": {
       "name": "Classifyre jämfört med Unity Catalog",
       "metaTitle": "Classifyre jämfört med Unity Catalog: governance (2026)",
-      "metaDescription": "En saklig teknisk jämförelse av Classifyre och Databricks Unity Catalog: governance för lakehouse i Databricks, eller data governance med digital suveränitet över databaser, Iceberg, Delta och BI-verktyg.",
+      "metaDescription": "En saklig teknisk jämförelse av Classifyre och Databricks Unity Catalog: governance för lakehouse i Databricks, eller data governance över databaser, Iceberg, Delta och BI-verktyg.",
       "keywords": {
         "0": "alternativ till Unity Catalog",
         "1": "Classifyre jämfört med Unity Catalog",
@@ -911,7 +911,7 @@
                 "detail": "Personliga anslutningar för Power BI, Excel, ODBC och SQL plus styrda dataprodukter, live-fråga och externa (ODPS v1.1)"
               }
             },
-            "takeaway": "Bäst när miljön omfattar mer än Databricks, när du behöver suveränitet on-premise eller på OpenShift / Kubernetes eller när all governance ska vara öppen källkod."
+            "takeaway": "Bäst när miljön omfattar mer än Databricks, när du behöver drift on-premise eller på OpenShift / Kubernetes eller när all governance ska vara öppen källkod."
           }
         },
         "scorecard": {
@@ -1017,7 +1017,7 @@
               "0": "Leverantörsoberoende och 100 % öppen källkod under Apache-2.0: hela gränssnittet, SSO, roller, maskering, gateway för SQL och BI, dataprodukter (ODPS v1.1 + ODCS v3.2) och granskningsloggar ingår, utan kommersiell inlåsning.",
               "1": "Styr över 40 olika källor på ett ställe: PostgreSQL/MySQL/ODBC on-premise, Iceberg, Delta, Parquet, Databricks, buckets i molnet och ostrukturerade wikier och dokument.",
               "2": "Inbyggda detektorer för personuppgifter och hemligheter plus egna för verksamheten (regex, Python, lokal AI-extrahering på CPU, privata LLM:er) styr automatiskt kolumnmaskeringen i flera nivåer.",
-              "3": "På egna servrar med Docker, Kubernetes eller OpenShift, även helt offline och i suveräna miljöer i Europa eller Nordamerika."
+              "3": "På egna servrar med Docker, Kubernetes eller OpenShift, även helt offline i miljöer i Europa eller Nordamerika."
             }
           },
           "usCons": {
@@ -1080,7 +1080,7 @@
             "us": "Styr inte det som sker i Databricks beräkningsmotor, men väl SQL, BI, MCP-agenter och dataprodukter"
           },
           "6": {
-            "aspect": "Installation och suveränitet",
+            "aspect": "Installation och datakontroll",
             "them": "Databricks kontrollplan i molnet (AWS, Azure, GCP). Bara den minimala öppna servern går att köra själv.",
             "us": "Hela plattformen på egna servrar med Docker, Kubernetes och OpenShift: on-premise, i privat eller publikt moln. Fungerar offline."
           }

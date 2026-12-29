@@ -87,6 +87,18 @@ export function pagePath(locale: Locale, path: string): string {
   return `${localized.endsWith("/") ? localized : `${localized}/`}${tail}`;
 }
 
+/** One tag's posts. Each language has its own tags, so the page has no translation. */
+const TAG_PAGE = /^(\/blog\/[^/]+)\/tags\/[^/]+.*$/;
+
+export function isTranslated(rest: string): boolean {
+  return !TAG_PAGE.test(rest);
+}
+
+/** Where the language menu leads: the same page, or a tag's blog if there is none. */
+export function switchPath(target: Locale, rest: string): string {
+  return pagePath(target, rest.replace(TAG_PAGE, "$1/"));
+}
+
 /** The language of the build that is running, from Docusaurus' own setting. */
 export function siteLocale(currentLocale: string | undefined): Locale {
   return isLocale(currentLocale) ? currentLocale : DEFAULT_LOCALE;

@@ -8,9 +8,9 @@ export function generateDocsSiteSchema(docsSiteUrl: string) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${clean}/#website`,
-    name: "Classifyre Docs – Sovereign Data Governance Platform",
+    name: "Classifyre Docs – Data Governance Platform",
     description:
-      "Documentation for Classifyre, the sovereign data governance platform: architecture notes, deployment patterns, and practical implementation guides.",
+      "Documentation for Classifyre, the data governance platform: architecture notes, deployment patterns, and practical implementation guides.",
     url: `${clean}/`,
     inLanguage: "en-US",
   };
@@ -24,7 +24,7 @@ export function generateDocsCollectionSchema(docsSiteUrl: string) {
     "@id": `${clean}/#collection`,
     name: "Classifyre Documentation",
     description:
-      "Technical documentation for Classifyre, the sovereign data governance platform: sources, masking, access control, SQL/BI & MCP gateway, and deployment.",
+      "Technical documentation for Classifyre, the data governance platform: sources, masking, access control, SQL/BI & MCP gateway, and deployment.",
     url: `${clean}/`,
     isPartOf: {
       "@type": "WebSite",

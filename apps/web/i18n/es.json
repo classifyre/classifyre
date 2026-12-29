@@ -6122,13 +6122,13 @@
   },
   "seo": {
     "site": {
-      "title": "Classifyre: plataforma soberana de gobierno del dato",
-      "description": "Plataforma soberana de gobierno del dato para tus bases de datos, lakehouses y archivos: clasifica datos sensibles donde están, enmascara filas y columnas por grupo, sirve SQL, Power BI, Excel y agentes de IA con un registro de auditoría completo y resuelve filtraciones.",
-      "keywords": "Classifyre, gobierno del dato, plataforma de gobierno del dato, gobierno del acceso a los datos, enmascaramiento dinámico de datos, seguridad a nivel de fila, detección de datos personales, detección de secretos, productos de datos, gobierno del dato en servidores propios, soberanía del dato",
-      "ogTitle": "Classifyre: plataforma soberana de gobierno del dato",
-      "ogDescription": "Gobierno soberano del dato en tus bases de datos, lakehouses y archivos: enmascaramiento en vivo, acceso gobernado para SQL, BI e IA, y registro de auditoría completo en tu propia infraestructura.",
-      "twitterTitle": "Classifyre: plataforma soberana de gobierno del dato",
-      "twitterDescription": "Plataforma soberana de gobierno del dato: clasificación en origen, enmascaramiento en vivo, acceso gobernado para SQL, BI e IA, e incidentes de filtración."
+      "title": "Classifyre: plataforma de gobierno del dato",
+      "description": "Plataforma de gobierno del dato para tus bases de datos, lakehouses y archivos: clasifica datos sensibles donde están, enmascara filas y columnas por grupo, sirve SQL, Power BI, Excel y agentes de IA con un registro de auditoría completo y resuelve filtraciones.",
+      "keywords": "Classifyre, gobierno del dato, plataforma de gobierno del dato, gobierno del acceso a los datos, enmascaramiento dinámico de datos, seguridad a nivel de fila, detección de datos personales, detección de secretos, productos de datos, gobierno del dato en servidores propios",
+      "ogTitle": "Classifyre: plataforma de gobierno del dato",
+      "ogDescription": "Gobierno del dato en tus bases de datos, lakehouses y archivos: enmascaramiento en vivo, acceso gobernado para SQL, BI e IA, y registro de auditoría completo en tu propia infraestructura.",
+      "twitterTitle": "Classifyre: plataforma de gobierno del dato",
+      "twitterDescription": "Plataforma de gobierno del dato: clasificación en origen, enmascaramiento en vivo, acceso gobernado para SQL, BI e IA, e incidentes de filtración."
     },
     "workspaces": {
       "title": "Espacios de trabajo",

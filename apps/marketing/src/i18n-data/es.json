@@ -14,8 +14,8 @@
     "githubLabel": "Classifyre en GitHub"
   },
   "footer": {
-    "tagline": "Gobierno del dato soberano",
-    "blurb": "Gobierno del dato soberano, de principio a fin, para los sistemas que ya tienes. Conecta tus fuentes, clasifica los datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y da a tus equipos acceso en vivo con SQL, Power BI y Excel. Cada lectura de una tabla con SQL queda registrada.",
+    "tagline": "Plataforma de gobierno del dato",
+    "blurb": "Gobierno del dato, de principio a fin, para los sistemas que ya tienes. Conecta tus fuentes, clasifica los datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y da a tus equipos acceso en vivo con SQL, Power BI y Excel. Cada lectura de una tabla con SQL queda registrada.",
     "navHeading": "Navegación",
     "navHome": "Inicio",
     "navAbout": "Quiénes somos",
@@ -153,11 +153,11 @@
     "language": "Idioma"
   },
   "site": {
-    "title": "Classifyre – Plataforma soberana de gobierno del dato",
-    "description": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
-    "websiteDescription": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "title": "Classifyre – Plataforma de gobierno del dato",
+    "description": "Plataforma de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "websiteDescription": "Plataforma de gobierno del dato para los sistemas que ya tienes. Clasifica datos sensibles, filtra filas y enmascara columnas según el grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
     "blogDescription": "Novedades del producto, arquitectura para el gobierno del dato, guías de despliegue y artículos sobre detectores de Classifyre.",
-    "orgDescription": "Classifyre desarrolla una plataforma soberana de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y todo el mundo."
+    "orgDescription": "Classifyre desarrolla una plataforma de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y todo el mundo."
   },
   "findingTags": [
     "correo filtrado",
