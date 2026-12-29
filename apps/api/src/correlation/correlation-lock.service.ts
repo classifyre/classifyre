@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
-import { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import {
   publicConnectionString,
@@ -15,7 +15,7 @@ import {
  */
 @Injectable()
 export class CorrelationLockService implements OnApplicationShutdown {
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('correlation-lock', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 4,

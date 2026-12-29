@@ -80,6 +80,7 @@ export class KubernetesCliJobService {
   private coreApi: CoreV1Api | null = null;
   private readonly runningJobsByRunnerId = new Map<string, JobRef>();
   private cachedTemplate: V1Job | null = null;
+  private loggedEventsWarning = false;
 
   constructor(
     private readonly instanceSettings: InstanceSettingsService,
@@ -142,14 +143,9 @@ export class KubernetesCliJobService {
   /** Cancel a running connection test by deleting its Job (works across replicas when persistedRef is supplied). */
   async cancelTestJob(
     trackingKey: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<boolean> {
-    const tracked = this.runningJobsByRunnerId.get(trackingKey);
-    if (!tracked && !persistedRef?.jobName) {
-      return false;
-    }
-    await this.stopTrackedJob(trackingKey, persistedRef);
-    return true;
+    return this.cancelTrackedJob(trackingKey, persistedRef);
   }
 
   /**
@@ -191,12 +187,25 @@ export class KubernetesCliJobService {
     });
   }
 
-  /** Cancel a running notebook execution by deleting its Job. */
-  async cancelNotebookJob(executionId: string): Promise<boolean> {
-    const ref = this.runningJobsByRunnerId.get(executionId);
-    if (!ref) return false;
-    await this.deleteJobBestEffort(ref.namespace, ref.jobName);
-    return true;
+  private encodeGzippedPayload(
+    payload: Record<string, unknown>,
+    oversizeMessage: (bytes: number) => string,
+  ): string {
+    const encoded = gzipSync(
+      Buffer.from(JSON.stringify(payload), 'utf8'),
+    ).toString('base64');
+    if (encoded.length > MAX_ENV_VALUE_BYTES) {
+      throw new Error(oversizeMessage(encoded.length));
+    }
+    return encoded;
+  }
+
+  /** Cancel a running notebook execution by deleting its Job (works across pods when persistedRef is given). */
+  async cancelNotebookJob(
+    executionId: string,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
+  ): Promise<boolean> {
+    return this.cancelTrackedJob(executionId, persistedRef);
   }
 
   /**
@@ -214,16 +223,13 @@ export class KubernetesCliJobService {
     timeoutSeconds: number,
     onJobCreated?: CliJobCreatedHandler,
   ): Promise<CliJobResult> {
-    const encoded = gzipSync(
-      Buffer.from(JSON.stringify(request), 'utf8'),
-    ).toString('base64');
-    if (encoded.length > MAX_ENV_VALUE_BYTES) {
-      throw new Error(
-        `The query request is ${encoded.length} bytes compressed, over the ` +
-          `${MAX_ENV_VALUE_BYTES}-byte limit for one environment variable. ` +
-          'Query fewer sources at once.',
-      );
-    }
+    const encoded = this.encodeGzippedPayload(
+      request,
+      (bytes) =>
+        `The query request is ${bytes} bytes compressed, over the ` +
+        `${MAX_ENV_VALUE_BYTES}-byte limit for one environment variable. ` +
+        'Query fewer sources at once.',
+    );
     return this.runJob({
       sourceId: runId,
       mode: 'query',
@@ -246,15 +252,12 @@ export class KubernetesCliJobService {
     timeoutSeconds: number,
     onJobCreated?: CliJobCreatedHandler,
   ): Promise<CliJobResult> {
-    const encoded = gzipSync(
-      Buffer.from(JSON.stringify(request), 'utf8'),
-    ).toString('base64');
-    if (encoded.length > MAX_ENV_VALUE_BYTES) {
-      throw new Error(
-        `The workflow is ${encoded.length} bytes compressed, over the ` +
-          `${MAX_ENV_VALUE_BYTES}-byte limit. Shorten its code.`,
-      );
-    }
+    const encoded = this.encodeGzippedPayload(
+      request,
+      (bytes) =>
+        `The workflow is ${bytes} bytes compressed, over the ` +
+        `${MAX_ENV_VALUE_BYTES}-byte limit. Shorten its code.`,
+    );
     return this.runJob({
       sourceId: runId,
       mode: 'workflow',
@@ -267,9 +270,18 @@ export class KubernetesCliJobService {
 
   /** Cancel a running query by deleting its Job. */
   async cancelQueryJob(runId: string): Promise<boolean> {
-    const ref = this.runningJobsByRunnerId.get(runId);
-    if (!ref) return false;
-    await this.deleteJobBestEffort(ref.namespace, ref.jobName);
+    return this.cancelTrackedJob(runId);
+  }
+
+  private async cancelTrackedJob(
+    trackingKey: string,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
+  ): Promise<boolean> {
+    const tracked = this.runningJobsByRunnerId.get(trackingKey);
+    if (!tracked && !persistedRef?.jobName) {
+      return false;
+    }
+    await this.stopTrackedJob(trackingKey, persistedRef);
     return true;
   }
 
@@ -306,14 +318,14 @@ export class KubernetesCliJobService {
 
   async stopRunnerJob(
     runnerId: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<void> {
     await this.stopTrackedJob(runnerId, persistedRef);
   }
 
   private async stopTrackedJob(
     jobTrackingKey: string,
-    persistedRef?: Partial<JobRef>,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
   ): Promise<void> {
     await this.ensureKubernetesClients();
     if (!this.batchApi) {
@@ -1407,14 +1419,21 @@ export class KubernetesCliJobService {
       this.intEnv('K8S_CLI_JOB_POLL_INTERVAL_MS', 2000);
     let latestOutput = '';
     let lastStatusLine = '';
+    let pollCount = 0;
 
     while (Date.now() <= deadlineMs) {
-      latestOutput = await this.syncJobLogs(
-        namespace,
-        jobName,
-        latestOutput,
-        onLogChunk,
-      );
+      // Only stream pod logs during active polling when a caller wants live
+      // chunks (or on every 3rd poll) to reduce Kubernetes API log-read load
+      // on long-running jobs (G-07); final logs are always read on completion.
+      if (onLogChunk || pollCount % 3 === 0) {
+        latestOutput = await this.syncJobLogs(
+          namespace,
+          jobName,
+          latestOutput,
+          onLogChunk,
+        );
+      }
+      pollCount += 1;
       if (options?.onStatusUpdate && !latestOutput) {
         const pod = await this.findJobPod(namespace, jobName);
         const statusLine = this.describePodWaitStatus(pod);
@@ -1680,7 +1699,13 @@ export class KubernetesCliJobService {
           `  [${e.reason ?? 'Unknown'}] ${e.message ?? ''}`.trimEnd(),
         )
         .join('\n');
-    } catch {
+    } catch (error) {
+      if (!this.loggedEventsWarning) {
+        this.loggedEventsWarning = true;
+        this.logger.warn(
+          `Could not list pod warning events in namespace '${namespace}' (check RBAC for events): ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       return '';
     }
   }

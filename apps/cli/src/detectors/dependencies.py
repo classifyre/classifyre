@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-import importlib
-import logging
 from types import ModuleType
 
-from src.utils.uv_sync import auto_install_enabled, sync_group
-
-logger = logging.getLogger(__name__)
+from src.utils.optional_deps import MissingOptionalDependencyError, load_optional_module
 
 
-class MissingDependencyError(RuntimeError):
+class MissingDependencyError(MissingOptionalDependencyError):
     """Raised when an optional detector dependency is unavailable or invalid."""
 
     def __init__(
@@ -22,25 +18,7 @@ class MissingDependencyError(RuntimeError):
         detail: str | None = None,
     ) -> None:
         self.detector_name = detector_name
-        self.dependencies = dependencies
-        self.uv_groups = uv_groups
-        self.detail = detail
-
-        deps = ", ".join(dependencies)
-        group_hint = " or ".join(f"`uv sync --group {group}`" for group in uv_groups)
-        message = (
-            f"{detector_name} detector requires optional dependencies ({deps}). "
-            f"Install with {group_hint}."
-        )
-        if detail:
-            message = f"{message} {detail}"
-
-        super().__init__(message)
-
-
-def _ordered_groups(groups: list[str]) -> list[str]:
-    unique = list(dict.fromkeys(groups))
-    return sorted(unique, key=lambda group: (group == "detectors", group))
+        super().__init__(detector_name, "detector", dependencies, uv_groups, detail=detail)
 
 
 def require_module(
@@ -50,59 +28,25 @@ def require_module(
     detail: str | None = None,
 ) -> ModuleType:
     """Import a module or raise a MissingDependencyError with uv guidance."""
-    try:
-        return importlib.import_module(module_name)
-    except Exception as exc:  # pragma: no cover - exercised indirectly in integration setups
-        detail_messages: list[str] = [f"Original error: {exc}"]
-
-        if auto_install_enabled() and uv_groups:
-            for group in _ordered_groups(uv_groups):
-                success, install_detail = sync_group(group)
-                if install_detail:
-                    detail_messages.append(install_detail)
-                if not success:
-                    continue
-
-                try:
-                    importlib.invalidate_caches()
-                    return importlib.import_module(module_name)
-                except Exception as retry_exc:  # pragma: no cover
-                    detail_messages.append(
-                        f"Module '{module_name}' still unavailable after installing '{group}': {retry_exc}"
-                    )
-
-        base_detail = detail or "Optional dependency import failed"
-        error_detail = (
-            f"{base_detail}. {'; '.join(detail_messages)}" if detail_messages else base_detail
-        )
-        raise MissingDependencyError(
-            detector_name=detector_name,
-            dependencies=[module_name.split(".", maxsplit=1)[0]],
-            uv_groups=uv_groups,
-            detail=error_detail,
-        ) from exc
+    return load_optional_module(
+        module_name,
+        detector_name,
+        uv_groups,
+        error_factory=MissingDependencyError,
+        detail=detail,
+    )
 
 
 def ensure_torch(detector_name: str, uv_groups: list[str]) -> ModuleType:
     """Verify PyTorch is importable and looks like a valid install."""
     torch_module = require_module("torch", detector_name, uv_groups)
-    if not hasattr(torch_module, "no_grad"):
+    if not hasattr(torch_module, "no_grad") or not hasattr(torch_module, "_utils"):
         raise MissingDependencyError(
             detector_name=detector_name,
             dependencies=["torch"],
             uv_groups=uv_groups,
             detail=(
-                "Detected a module named 'torch' but it is missing `no_grad`. "
-                "Ensure PyTorch is installed via uv and no local `torch.py` shadows it."
-            ),
-        )
-    if not hasattr(torch_module, "_utils"):
-        raise MissingDependencyError(
-            detector_name=detector_name,
-            dependencies=["torch"],
-            uv_groups=uv_groups,
-            detail=(
-                "Detected an incomplete/broken PyTorch install (`torch._utils` missing). "
+                "Detected an incomplete or shadowed PyTorch install. "
                 "Reinstall torch via uv for this environment."
             ),
         )

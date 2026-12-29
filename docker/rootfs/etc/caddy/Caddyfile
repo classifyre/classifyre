@@ -13,6 +13,14 @@
 :{$PORT_HTTP:3000} {
 	encode zstd gzip
 
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
 	# Socket.IO: the /runners and /notifications gateways share the API's port.
 	# Must be matched before the /api rule — the browser connects to
 	# /socket.io/… at the site root, with no /api prefix.

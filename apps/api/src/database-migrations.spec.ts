@@ -19,6 +19,7 @@ const fakeClient = () => ({
 
 jest.mock('pg', () => ({
   Pool: jest.fn().mockImplementation(() => ({
+    on: jest.fn(),
     connect: jest.fn(() => fakeClient()),
     end: jest.fn(() => undefined),
   })),

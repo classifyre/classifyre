@@ -395,6 +395,7 @@ All URIs are relative to *http://localhost*
 *GraphApi* | [**graphControllerUpdateEdge**](docs/GraphApi.md#graphcontrollerupdateedge) | **PATCH** /graph/edges/{id} | Rename an edge relation type
 *HealthApi* | [**healthControllerGetHealth**](docs/HealthApi.md#healthcontrollergethealth) | **GET** / | Health check
 *HealthApi* | [**healthControllerPing**](docs/HealthApi.md#healthcontrollerping) | **GET** /ping | Ping endpoint
+*HealthApi* | [**healthControllerReady**](docs/HealthApi.md#healthcontrollerready) | **GET** /health/ready | Readiness probe
 *IdentityApi* | [**auditControllerList**](docs/IdentityApi.md#auditcontrollerlist) | **GET** /audit-events | Changes made in this workspace, newest first
 *IdentityApi* | [**auditControllerResolve**](docs/IdentityApi.md#auditcontrollerresolve) | **GET** /actors/resolve | Display names for actor references
 *IdentityApi* | [**meControllerMe**](docs/IdentityApi.md#mecontrollerme) | **GET** /me | Who is calling, and what they may do in this workspace

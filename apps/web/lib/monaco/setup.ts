@@ -36,9 +36,14 @@ let configured = false;
  * So the host hands back an inert worker. Monaco's language services find
  * nobody home and stay quiet, instead of throwing on every keystroke.
  */
+let inertWorkerUrl: string | null = null;
+
 function createInertWorker(): Worker {
-  const blob = new Blob([""], { type: "text/javascript" });
-  return new Worker(URL.createObjectURL(blob));
+  if (!inertWorkerUrl) {
+    const blob = new Blob([""], { type: "text/javascript" });
+    inertWorkerUrl = URL.createObjectURL(blob);
+  }
+  return new Worker(inertWorkerUrl);
 }
 
 export function configureMonaco(): void {

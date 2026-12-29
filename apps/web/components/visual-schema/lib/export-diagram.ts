@@ -1,5 +1,4 @@
 import { getNodesBounds, getViewportForBounds, type Node } from "@xyflow/react";
-import { toPng, toSvg } from "html-to-image";
 import type { VisualQuerySpec } from "@workspace/schemas/visual-query";
 import {
   createVisualSchemaSpecSchema,
@@ -54,6 +53,7 @@ export async function exportDiagramPng({
   if (nodes.length === 0) return;
   const { width, height, viewport } = computeExportDimensions(nodes);
   const backgroundColor = monochrome ? "#ffffff" : resolveCanvasBackground(viewportEl);
+  const { toPng } = await import("html-to-image");
   const dataUrl = await toPng(viewportEl, {
     backgroundColor,
     width,
@@ -77,6 +77,7 @@ export async function exportDiagramSvg({
   if (nodes.length === 0) return;
   const { width, height, viewport } = computeExportDimensions(nodes);
   const backgroundColor = resolveCanvasBackground(viewportEl);
+  const { toSvg } = await import("html-to-image");
   const dataUrl = await toSvg(viewportEl, {
     backgroundColor,
     width,

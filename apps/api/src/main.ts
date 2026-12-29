@@ -1,4 +1,4 @@
-import './tracing';
+import { shutdownTracing } from './tracing';
 import 'dotenv/config';
 import { NestFactory, Reflector } from '@nestjs/core';
 import {
@@ -74,8 +74,37 @@ async function bootstrap() {
     new FastifyAdapter({
       bodyLimit: BODY_LIMIT_BYTES,
       rewriteUrl: namespaceRewriteUrl,
+      // Bound request header+body receive time (slowloris guard) without setting
+      // connectionTimeout, which would drop sockets mid-flight during legitimate
+      // long-running operations like new-workspace Prisma migrations or queries.
+      requestTimeout: 300_000,
+      keepAliveTimeout: 65_000,
     }),
   );
+
+  // Enable NestJS lifecycle shutdown hooks (SIGTERM/SIGINT) so database pools,
+  // pg-boss queues, embedding workers, and the SQL gateway drain cleanly.
+  app.enableShutdownHooks();
+
+  // Baseline security headers on every API response.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onSend', async (request, reply, payload) => {
+      if (!reply.hasHeader('x-content-type-options')) {
+        reply.header('X-Content-Type-Options', 'nosniff');
+      }
+      if (!reply.hasHeader('referrer-policy')) {
+        reply.header('Referrer-Policy', 'no-referrer');
+      }
+      if (!reply.hasHeader('x-frame-options')) {
+        const isDocs =
+          request.url.startsWith('/docs') ||
+          request.url.startsWith('/api/docs');
+        reply.header('X-Frame-Options', isDocs ? 'SAMEORIGIN' : 'DENY');
+      }
+      return payload;
+    });
 
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
@@ -267,7 +296,7 @@ async function bootstrap() {
       'https://github.com/classifyre/classifyre',
       'support@example.com',
     )
-    .setLicense('MIT', 'https://opensource.org/licenses/MIT')
+    .setLicense('Apache-2.0', 'https://www.apache.org/licenses/LICENSE-2.0')
     .build();
 
   const documentFactory = () =>
@@ -356,11 +385,16 @@ async function bootstrap() {
   await app.listen(port, '0.0.0.0');
   logger.log(`Application is running on: http://localhost:${port}`);
   logger.log(
-    `Swagger documentation available at: http://localhost:${port}/api`,
+    `Swagger documentation available at: http://localhost:${port}/docs`,
   );
   logger.log(
     `MCP endpoint available at: http://localhost:${port}/mcp (also /api/mcp)`,
   );
+
+  // Flush OpenTelemetry spans/metrics after NestJS has closed HTTP and pools.
+  process.once('beforeExit', () => {
+    void shutdownTracing();
+  });
 }
 // A process with an error nobody handled is not to be trusted with anybody's
 // jobs: say what it was and let the supervisor start a new one. Without this,

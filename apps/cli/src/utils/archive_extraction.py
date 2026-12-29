@@ -65,7 +65,7 @@ class _ExtractionBudget:
     total_bytes: int = 0
 
     def admit(self, location: str, size: int) -> bool:
-        """Whether a member of ``size`` bytes may be yielded; updates the totals."""
+        """Whether a member of declared ``size`` bytes may be read; updates member count."""
         if size > self.max_member_bytes:
             logger.info(
                 "Skipping archive member %s: %d bytes exceeds per-member cap %d",
@@ -74,7 +74,7 @@ class _ExtractionBudget:
                 self.max_member_bytes,
             )
             return False
-        if self.total_bytes + size > self.max_total_bytes:
+        if self.total_bytes + max(size, 0) > self.max_total_bytes:
             logger.warning(
                 "Archive extraction budget (%d bytes) spent; skipping %s and the rest",
                 self.max_total_bytes,
@@ -82,10 +82,29 @@ class _ExtractionBudget:
             )
             raise _BudgetExhaustedError
         self.members += 1
-        self.total_bytes += size
         if self.members > self.max_members:
             logger.warning("Reached max archive members (%d); stopping", self.max_members)
             raise _BudgetExhaustedError
+        return True
+
+    def record_actual(self, location: str, actual_bytes: int) -> bool:
+        """Charge the actual decompressed bytes against the total budget (defeats forged headers)."""
+        if actual_bytes > self.max_member_bytes:
+            logger.warning(
+                "Skipping archive member %s: decompressed size (%d) exceeds cap (%d)",
+                location,
+                actual_bytes,
+                self.max_member_bytes,
+            )
+            return False
+        if self.total_bytes + actual_bytes > self.max_total_bytes:
+            logger.warning(
+                "Archive extraction actual-byte budget (%d bytes) spent at %s",
+                self.max_total_bytes,
+                location,
+            )
+            raise _BudgetExhaustedError
+        self.total_bytes += actual_bytes
         return True
 
 
@@ -163,11 +182,7 @@ def _iter_zip_members(file_bytes: bytes, budget: _ExtractionBudget) -> Iterator[
             except Exception as exc:
                 logger.warning("Failed to read zip member %s: %s", info.filename, exc)
                 continue
-            if len(data) > budget.max_member_bytes:
-                logger.warning(
-                    "Skipping zip member %s: decompressed size exceeds declared size",
-                    info.filename,
-                )
+            if not budget.record_actual(info.filename, len(data)):
                 continue
             if data:
                 yield _member(info.filename, data)
@@ -185,8 +200,7 @@ def _iter_tar_members(file_bytes: bytes, budget: _ExtractionBudget) -> Iterator[
                 continue
             with handle:
                 data = handle.read(budget.max_member_bytes + 1)
-            if len(data) > budget.max_member_bytes:
-                logger.warning("Skipping tar member %s: larger than declared", info.name)
+            if not budget.record_actual(info.name, len(data)):
                 continue
             if data:
                 yield _member(info.name, data)
@@ -214,8 +228,16 @@ def _iter_gzip_members(
         logger.info("Skipping gzip content: exceeds per-member cap")
         return
     location = Path(file_name).stem or "content"
-    if data and budget.admit(location, len(data)):
+    if data and budget.admit(location, len(data)) and budget.record_actual(location, len(data)):
         yield _member(location, data)
+
+
+def _is_safe_member_name(name: str) -> bool:
+    """Reject absolute paths, drive prefixes, and parent-directory traversals before extraction."""
+    if not name or name.startswith(("/", "\\")):
+        return False
+    parts = Path(name.replace("\\", "/")).parts
+    return not any(part in ("..", "") or ":" in part for part in parts)
 
 
 def _iter_7z_members(file_bytes: bytes, budget: _ExtractionBudget) -> Iterator[ArchiveMember]:
@@ -229,28 +251,36 @@ def _iter_7z_members(file_bytes: bytes, budget: _ExtractionBudget) -> Iterator[A
             for info in archive.list():
                 if info.is_directory:
                     continue
+                if not _is_safe_member_name(info.filename):
+                    logger.warning("Skipping unsafe 7z member path %s", info.filename)
+                    continue
                 if budget.admit(info.filename, info.uncompressed):
                     admitted.append(info.filename)
         except _BudgetExhaustedError:
             pass  # extract what was admitted before the budget ran out
         if not admitted:
             return
-        # py7zr 1.x has no in-memory read API; extract the admitted members to a
-        # temp dir and read them back.
+        # py7zr 1.x has no in-memory read API; extract admitted safe members to
+        # an isolated temp dir and check on-disk size before reading into RAM.
         with tempfile.TemporaryDirectory(prefix="classifyre-7z-") as temp_dir:
-            archive.extract(path=temp_dir, targets=admitted)
             root = Path(temp_dir).resolve()
-            for name in admitted:
+            safe_targets = [
+                name for name in admitted if (root / name).resolve().is_relative_to(root)
+            ]
+            if not safe_targets:
+                return
+            archive.extract(path=temp_dir, targets=safe_targets)
+            for name in safe_targets:
                 member_path = (root / name).resolve()
                 if not member_path.is_relative_to(root):
                     logger.warning("Skipping 7z member %s: escapes extraction dir", name)
                     continue
-                if not member_path.is_file():
+                if member_path.is_symlink() or not member_path.is_file():
+                    continue
+                file_size = member_path.stat().st_size
+                if not budget.record_actual(name, file_size):
                     continue
                 data = member_path.read_bytes()
-                if len(data) > budget.max_member_bytes:
-                    logger.warning("Skipping 7z member %s: larger than declared", name)
-                    continue
                 if data:
                     yield _member(name, data)
 
@@ -274,8 +304,7 @@ def _iter_rar_members(file_bytes: bytes, budget: _ExtractionBudget) -> Iterator[
                 # Typically "unrar backend not installed" — degrade quietly.
                 logger.warning("Failed to read rar member %s: %s", info.filename, exc)
                 continue
-            if len(data) > budget.max_member_bytes:
-                logger.warning("Skipping rar member %s: larger than declared", info.filename)
+            if not budget.record_actual(info.filename, len(data)):
                 continue
             if data:
                 yield _member(info.filename, data)

@@ -1528,8 +1528,12 @@ def _extract_odf_text(source: BinarySource) -> tuple[str, str | None]:
 
     try:
         defused_et = _require_file_processing("defusedxml.ElementTree")
+        max_odf_xml_bytes = 50 * 1024 * 1024
         with zipfile.ZipFile(as_binary_io(source)) as archive:
-            content = archive.read("content.xml")
+            with archive.open("content.xml") as handle:
+                content = handle.read(max_odf_xml_bytes + 1)
+        if len(content) > max_odf_xml_bytes:
+            return "", "OpenDocument content.xml exceeds 50 MiB safety limit"
         root = defused_et.fromstring(content)  # type: ignore[attr-defined]
     except Exception as e:
         return "", f"OpenDocument extraction failed: {e}"

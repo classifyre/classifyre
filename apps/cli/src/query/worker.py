@@ -1210,7 +1210,11 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self._send(413, {"code": "too_large"})
             return
         try:
-            request_data = json.loads(self.rfile.read(length))
+            self.connection.settimeout(30.0)
+            try:
+                request_data = json.loads(self.rfile.read(length))
+            finally:
+                self.connection.settimeout(None)
         except (ValueError, OSError):
             self._send(400, {"code": "invalid_request"})
             return

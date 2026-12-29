@@ -48,7 +48,7 @@ export interface RefreshCoordinator {
 export const REFRESHED_AT_KEY = "classifyre:iam:refreshedAt";
 const LOCK_NAME = "classifyre-iam-refresh";
 const RECENT_REFRESH_WINDOW_MS = 3_000;
-const DIRECTORY_PATH_RE = /^\/(?:(?:en|de)\/?)?$/;
+const DIRECTORY_PATH_RE = /^\/(?:(?:en|de|es|it|fr|sv|pl)\/?)?$/;
 
 /** True only for the root workspace directory (`/` or `/<locale>/`), never authenticated routes like `/tenant/` or `/platform/`. */
 export function isDirectoryPath(pathname: string): boolean {
@@ -108,6 +108,10 @@ function defaultDeps(): RefreshCoordinatorDeps {
         const response = await fetch("/auth/refresh/", {
           method: "POST",
           credentials: "same-origin",
+          signal:
+            typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+              ? AbortSignal.timeout(15_000)
+              : undefined,
         });
         return {
           status: response.status,

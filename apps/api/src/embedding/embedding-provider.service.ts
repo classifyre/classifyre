@@ -437,25 +437,17 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
           'Pick an AI provider under Settings -> Embeddings, or switch back to the local model.',
       );
     }
-    const [{ createOpenAICompatible }, { embedMany }] = await Promise.all([
-      import('@ai-sdk/openai-compatible'),
-      import('ai'),
-    ]);
-    const provider = createOpenAICompatible({
-      name: 'classifyreEmbedding',
-      baseURL,
-      // Empty for a self-hosted endpoint that takes no key: send no
-      // Authorization header rather than "Bearer " with nothing after it.
-      apiKey: cfg.apiKey || undefined,
-    });
-    const model = provider.embeddingModel(cfg.model);
-    const providerOptions: Record<string, { dimensions: number }> =
-      options.sendDimensions === false
-        ? {}
-        : { classifyreEmbedding: { dimensions: cfg.dimensions } };
+    const endpoint = `${baseURL}/embeddings`;
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    };
+    // Empty for a self-hosted endpoint that takes no key: send no
+    // Authorization header rather than "Bearer " with nothing after it.
+    if (cfg.apiKey) {
+      headers['authorization'] = `Bearer ${cfg.apiKey}`;
+    }
     // One request per group of at most 96 texts, `maxParallelCalls` at a time:
-    // the SDK would otherwise send a whole queue fetch in one request, which
-    // Gemini refuses above 100 (see MAX_REMOTE_EMBEDDINGS_PER_CALL).
+    // Gemini refuses above 100 inputs in one call (see MAX_REMOTE_EMBEDDINGS_PER_CALL).
     const groups = planRemoteCalls(texts);
     const vectors: number[][][] = new Array(groups.length);
     let next = 0;
@@ -471,27 +463,51 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
           async () => {
             while (next < groups.length) {
               const index = next++;
-              const result = await embedMany({
-                model,
-                values: groups[index],
-                maxParallelCalls: 1,
-                providerOptions,
+              const payload: Record<string, unknown> = {
+                model: cfg.model,
+                input: groups[index],
+              };
+              if (options.sendDimensions !== false) {
+                payload.dimensions = cfg.dimensions;
+              }
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(120_000),
               });
-              vectors[index] = result.embeddings;
+              if (!response.ok) {
+                const body = (await response.text().catch(() => '')).slice(
+                  0,
+                  400,
+                );
+                throw new Error(
+                  `HTTP ${response.status} ${response.statusText}${body ? `: ${body}` : ''}`,
+                );
+              }
+              const json = (await response.json()) as {
+                data?: Array<{ index?: number; embedding?: number[] }>;
+              };
+              const items = Array.isArray(json?.data) ? json.data : [];
+              if (items.length !== groups[index].length) {
+                throw new Error(
+                  `Expected ${groups[index].length} embedding vectors, got ${items.length}`,
+                );
+              }
+              const ordered = [...items].sort(
+                (a, b) => (a.index ?? 0) - (b.index ?? 0),
+              );
+              vectors[index] = ordered.map((item) => item.embedding ?? []);
             }
           },
         ),
       );
       return vectors.flat();
     } catch (error) {
-      // The SDK's message is the bare status ("Not Found"), which reads as a
-      // wrong model name however the request was actually malformed. Say what
-      // was asked of whom.
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `${message} (POST ${baseURL}/embeddings, model "${cfg.model}")`,
-        { cause: error },
-      );
+      throw new Error(`${message} (POST ${endpoint}, model "${cfg.model}")`, {
+        cause: error,
+      });
     }
   }
 

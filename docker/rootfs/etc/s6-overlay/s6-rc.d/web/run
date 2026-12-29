@@ -10,6 +10,7 @@ set -euo pipefail
 
 exec s6-setuidgid classifyre \
   env NODE_ENV=production \
+      NODE_OPTIONS="--max-old-space-size=${CLASSIFYRE_WEB_HEAP_MB:-384}" \
       HOSTNAME=127.0.0.1 \
       PORT="${WEB_PORT:-3100}" \
       KEEP_ALIVE_TIMEOUT="${KEEP_ALIVE_TIMEOUT:-65000}" \

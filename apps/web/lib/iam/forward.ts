@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { readBoundedBody } from "@/lib/http/bounded-body";
 import {
   allowedIamPath,
   upstreamIamBaseUrl,
@@ -32,6 +33,7 @@ const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
 
 /** Far above anything the sign-in pages or the console send. */
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
+const IAM_UPSTREAM_TIMEOUT_MS = 30_000;
 
 const APP_COOKIES = new Set([
   SESSION_COOKIE,
@@ -100,9 +102,13 @@ export async function forwardIamRequest(
   }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.arrayBuffer() : undefined;
-  if (body && body.byteLength > MAX_BODY_BYTES) {
-    return new Response(null, { status: 413 });
+  let body: BodyInit | undefined;
+  if (hasBody) {
+    const bounded = await readBoundedBody(request, MAX_BODY_BYTES);
+    if (bounded === "too_large") {
+      return new Response(null, { status: 413 });
+    }
+    body = bounded as BodyInit;
   }
 
   // Keycloak's endpoints are slash-sensitive: a slashless `/console` makes
@@ -123,6 +129,10 @@ export async function forwardIamRequest(
       body,
       cache: "no-store",
       redirect: "manual",
+      signal: AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(IAM_UPSTREAM_TIMEOUT_MS),
+      ]),
     });
 
   let upstream: Response;
@@ -134,16 +144,16 @@ export async function forwardIamRequest(
     // 404s. Ask once more the way the browser first did. Safe for writes
     // too: a 404 means no endpoint matched, so nothing ran.
     if (upstream.status === 404 && hadTrailingSlash && segments.length > 0) {
-      await upstream.arrayBuffer();
+      await upstream.body?.cancel().catch(() => undefined);
       upstream = await send(
         upstreamIamUrl(base, segments, request.nextUrl.searchParams, false),
       );
     }
-  } catch (error) {
+  } catch {
     return Response.json(
       {
         error: "Bad Gateway",
-        message: error instanceof Error ? error.message : "Upstream error",
+        message: "The identity server is temporarily unreachable.",
       },
       { status: 502 },
     );

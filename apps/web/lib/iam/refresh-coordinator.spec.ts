@@ -212,10 +212,13 @@ describe("refresh coordinator", () => {
       await expect(coordinator.refreshOnUnauthorized()).resolves.toBe(
         "refreshed",
       );
-      expect(fetchMock).toHaveBeenCalledWith("/auth/refresh/", {
-        method: "POST",
-        credentials: "same-origin",
-      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/auth/refresh/",
+        expect.objectContaining({
+          method: "POST",
+          credentials: "same-origin",
+        }),
+      );
     } finally {
       if (originalWindow === undefined) {
         delete (globalThis as { window?: unknown }).window;

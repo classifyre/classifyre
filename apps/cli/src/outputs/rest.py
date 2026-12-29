@@ -317,7 +317,7 @@ class RestOutputSink:
         if self.context.managed_runner:
             raise ValueError("managed_runner mode requires runner_id")
 
-        payload = self._request_json(
+        payload = await self._request_json_async(
             "POST",
             f"/sources/{self.context.source_id}/runners/external",
         )
@@ -352,7 +352,7 @@ class RestOutputSink:
                 finalize_run=False,
                 skip_findings=skip_findings,
             )
-            self._request_json(
+            await self._request_json_async(
                 "POST",
                 f"/sources/{source_id}/assets/bulk",
                 payload.model_dump(mode="json", by_alias=True),
@@ -368,7 +368,7 @@ class RestOutputSink:
         body: dict[str, Any] = {"assetHash": asset_hash, "chunks": artifact.chunks}
         if artifact.media:
             body["media"] = artifact.media
-        self._request_json("POST", f"/sources/{source_id}/embeddings/chunks", body)
+        await self._request_json_async("POST", f"/sources/{source_id}/embeddings/chunks", body)
 
     async def fetch_embedding_plan(self) -> dict[str, Any]:
         """What this workspace wants prepared for embedding besides text.
@@ -378,7 +378,7 @@ class RestOutputSink:
         text as every scan before this did.
         """
         try:
-            return self._request_json("GET", "/embeddings/collection")
+            return await self._request_json_async("GET", "/embeddings/collection")
         except Exception as exc:
             logger.info("No embedding collection plan (%s); embedding text only", exc)
             return {}
@@ -431,14 +431,14 @@ class RestOutputSink:
             cohort_stats=self._cohort_stats,
             detectors_degraded=self._detectors_degraded or None,
         )
-        self._request_json(
+        await self._request_json_async(
             "POST",
             f"/sources/{source_id}/assets/finalize",
             payload.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
         status_payload = UpdateRunnerStatusRequest(status="COMPLETED")
-        self._request_json(
+        await self._request_json_async(
             "PATCH",
             f"/runners/{runner_id}/status",
             status_payload.model_dump(mode="json"),
@@ -456,7 +456,7 @@ class RestOutputSink:
         error_message = redact_generic(f"{type(error).__name__}: {error}")
         try:
             payload = UpdateRunnerStatusRequest(status="ERROR", error_message=error_message)
-            self._request_json(
+            await self._request_json_async(
                 "PATCH",
                 f"/runners/{self._runner_id}/status",
                 payload.model_dump(mode="json", by_alias=True, exclude_none=True),
@@ -495,7 +495,7 @@ class RestOutputSink:
             chunk = edges[i : i + _edge_batch]
             payload = BulkIngestEdgesRequest(edges=chunk, source_id=self.context.source_id)
             try:
-                response = self._request_json(
+                response = await self._request_json_async(
                     "POST",
                     "/graph/edges",
                     payload.model_dump(mode="json", by_alias=True),
@@ -545,7 +545,7 @@ class RestOutputSink:
                 body["includeScanCache"] = True
             if include_column_checksums:
                 body["includeColumnChecksums"] = True
-            response = self._request_json(
+            response = await self._request_json_async(
                 "POST",
                 f"/runners/{runner_id}/assets/discover",
                 body,
@@ -587,7 +587,7 @@ class RestOutputSink:
             item["findingsByDetector"] = findings_by_detector
         if cache_hit:
             item["cacheHit"] = True
-        self._request_json(
+        await self._request_json_async(
             "PATCH",
             f"/runners/{runner_id}/assets/status",
             {"assets": [item]},
@@ -604,7 +604,7 @@ class RestOutputSink:
         runner_id = self._require_runner_id()
         for i in range(0, len(asset_hashes), 500):
             chunk = asset_hashes[i : i + 500]
-            self._request_json(
+            await self._request_json_async(
                 "PATCH",
                 f"/runners/{runner_id}/assets/status",
                 {"assets": [{"assetHash": asset_hash, "status": status} for asset_hash in chunk]},
@@ -620,6 +620,17 @@ class RestOutputSink:
         if not self._runner_id:
             raise ValueError("runner_id is required for REST output")
         return self._runner_id
+
+    async def _request_json_async(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Offload blocking HTTP + urllib3 retry sleeps off the asyncio event loop."""
+        import asyncio
+
+        return await asyncio.to_thread(self._request_json, method, path, payload)
 
     def _request_json(
         self,

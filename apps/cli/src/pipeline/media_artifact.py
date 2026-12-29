@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 # picture or a recording has normally been through OCR or transcription by the
 # time it gets here, so these are already installed; a scan that somehow is
 # not installs the first one on demand.
-_IMAGE_UV_GROUPS = ["file-processing", "content", "llm", "custom"]
+_IMAGE_UV_GROUPS = ["file-processing", "llm", "custom"]
 _AUDIO_UV_GROUPS = ["transcription"]
 
 # Scan-cache key under which an asset's state records that its media was

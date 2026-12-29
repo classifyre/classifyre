@@ -32,6 +32,8 @@ from urllib.parse import quote, urlsplit
 import requests
 from requests.auth import AuthBase
 
+from ...utils.network_guard import is_blocked_ip
+
 USER_AGENT = "classifyre-delta-sharing/1"
 
 #: The most pages a listing may take (500 items each): a server that never
@@ -85,17 +87,7 @@ class TableSnapshot:
 
 
 def _blocked_address(address: str) -> bool:
-    ip = ipaddress.ip_address(address)
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        ip = ip.ipv4_mapped
-    return bool(
-        ip.is_private
-        or ip.is_loopback
-        or ip.is_link_local
-        or ip.is_reserved
-        or ip.is_multicast
-        or ip.is_unspecified
-    )
+    return is_blocked_ip(address)
 
 
 class UrlPolicy:

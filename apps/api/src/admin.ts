@@ -12,7 +12,8 @@
  * open database until copied into a tenant; every copy is in the tenant's
  * activity.
  */
-import { Pool } from 'pg';
+import { type Pool } from 'pg';
+import { createPgPool } from './db/pg-pool';
 import { ensureNamespaceRegistry } from './database-migrations';
 import { openDatabaseUrl, selectDatabaseForMode } from './database-mode';
 import { LOCAL_TENANT_ID } from './identity/tenancy.sql';
@@ -148,7 +149,7 @@ export function parseCreate(args: string[]): CreateRequest {
 }
 
 function pool(url: string): Pool {
-  return new Pool({
+  return createPgPool('admin-cli', {
     connectionString: url,
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 2,
@@ -273,7 +274,7 @@ async function createWorkspace(
     });
     console.log(`Created ${created.slug} in tenant ${tenant.alias}.`);
   } finally {
-    await registry.onModuleDestroy();
+    await registry.onApplicationShutdown();
   }
 }
 

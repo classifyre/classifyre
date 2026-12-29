@@ -1,5 +1,3 @@
-import fetch from 'node-fetch';
-
 function resolveApiBaseUrl(): string {
   const raw = process.env.TEST_API_URL?.trim();
   if (!raw) throw new Error('TEST_API_URL is required for remote e2e tests');

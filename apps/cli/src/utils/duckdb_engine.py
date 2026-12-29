@@ -76,8 +76,47 @@ def extension_directory() -> str | None:
     return None
 
 
+def _scan_duckdb_defaults() -> dict[str, Any]:
+    """Bounded defaults for scan-side DuckDB connections.
+
+    DuckDB 2.0 otherwise spawns dozens of threads and defaults memory_limit to
+    80% of host RAM, which OOMs scan pods running a detector process pool.
+    """
+    from .resources import get_effective_cpu_count, get_effective_memory_mb
+
+    defaults: dict[str, Any] = {}
+    threads_raw = os.environ.get("CLASSIFYRE_SCAN_DUCKDB_THREADS", "").strip()
+    if threads_raw.isdigit() and int(threads_raw) > 0:
+        defaults["threads"] = min(int(threads_raw), 16)
+    else:
+        defaults["threads"] = max(1, min(2, get_effective_cpu_count()))
+
+    mem_raw = os.environ.get("CLASSIFYRE_SCAN_DUCKDB_MEMORY_LIMIT", "").strip()
+    if mem_raw:
+        defaults["memory_limit"] = mem_raw
+    else:
+        mem_mb = get_effective_memory_mb()
+        if mem_mb and mem_mb > 0:
+            # Cap scan-side DuckDB to 25% of cgroup memory (clamped to 256MB..2048MB)
+            # so detector workers and Python retain safe headroom.
+            mb = max(256, min(2048, int(mem_mb * 0.25)))
+            defaults["memory_limit"] = f"{mb}MB"
+        else:
+            defaults["memory_limit"] = "512MB"
+
+    spill_raw = os.environ.get("CLASSIFYRE_SCAN_DUCKDB_MAX_SPILL", "").strip() or "2GiB"
+    defaults["max_temp_directory_size"] = spill_raw
+    temp_dir = Path(tempfile.gettempdir()) / "classifyre-duckdb-tmp"
+    try:
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        defaults["temp_directory"] = str(temp_dir)
+    except OSError:
+        pass
+    return defaults
+
+
 def connect(duckdb_module: Any | None = None, config: dict[str, Any] | None = None) -> Any:
-    """A fresh in-memory DuckDB connection with the extension settings applied.
+    """A fresh in-memory DuckDB connection with resource bounds and extension settings applied.
 
     Fresh rather than shared: an ``ATTACH`` is visible to every cursor of a
     database, and a payload's temporary file should not outlive its read.
@@ -86,7 +125,11 @@ def connect(duckdb_module: Any | None = None, config: dict[str, Any] | None = No
     all, where ``SET threads`` later leaves the started threads running).
     """
     duckdb = duckdb_module or require_duckdb()
-    conn = duckdb.connect(config=config or {})
+    merged_config = _scan_duckdb_defaults()
+    if config:
+        merged_config.update(config)
+    conn = duckdb.connect(config=merged_config)
+    conn.execute("SET enable_progress_bar = false")
     directory = extension_directory()
     if directory:
         try:

@@ -866,7 +866,6 @@ dependencies = [
     { name = "classifyre-schemas" },
     { name = "email-validator" },
     { name = "jsonschema" },
-    { name = "lxml" },
     { name = "pydantic" },
     { name = "requests" },
 ]
@@ -883,22 +882,12 @@ azure-blob-storage = [
 bigquery = [
     { name = "google-cloud-bigquery" },
 ]
-classification = [
-    { name = "transformers" },
-]
-content = [
-    { name = "onnxruntime" },
-    { name = "pillow" },
-    { name = "sentencepiece" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
-    { name = "transformers" },
-]
 custom = [
     { name = "datasets" },
     { name = "gliner2" },
     { name = "pillow" },
     { name = "scikit-learn" },
+    { name = "sentencepiece" },
     { name = "setfit" },
     { name = "timm" },
     { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
@@ -925,7 +914,6 @@ detectors = [
     { name = "google-re2" },
     { name = "litellm" },
     { name = "numpy" },
-    { name = "onnxruntime" },
     { name = "opencv-python-headless" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
@@ -1045,7 +1033,6 @@ llm = [
 ]
 microsoft-graph = [
     { name = "azure-identity" },
-    { name = "msgraph-sdk" },
 ]
 mongodb = [
     { name = "pymongo" },
@@ -1099,12 +1086,6 @@ privacy = [
     { name = "presidio-analyzer" },
     { name = "spacy" },
 ]
-quality = [
-    { name = "sentencepiece" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
-    { name = "transformers" },
-]
 redshift = [
     { name = "redshift-connector" },
 ]
@@ -1125,12 +1106,6 @@ snowflake = [
 tableau = [
     { name = "tableauserverclient" },
 ]
-threat-ml = [
-    { name = "sentencepiece" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
-    { name = "transformers" },
-]
 transcription = [
     { name = "faster-whisper" },
 ]
@@ -1148,7 +1123,6 @@ requires-dist = [
     { name = "classifyre-schemas", editable = "../../packages/schemas" },
     { name = "email-validator", specifier = ">=2.3.0" },
     { name = "jsonschema", specifier = ">=4.26.0" },
-    { name = "lxml", specifier = ">=6.1.1" },
     { name = "pydantic", specifier = ">=2.13.4" },
     { name = "requests", specifier = ">=2.34.2" },
 ]
@@ -1163,20 +1137,12 @@ azure-blob-storage = [
     { name = "azure-storage-blob", specifier = ">=12.29.0,<13.0.0" },
 ]
 bigquery = [{ name = "google-cloud-bigquery", specifier = ">=3.27.0,<4.0.0" }]
-classification = [{ name = "transformers", specifier = ">=4.50.0,<6.0.0" }]
-content = [
-    { name = "onnxruntime", specifier = ">=1.26.0" },
-    { name = "pillow", specifier = ">=12.2.0" },
-    { name = "sentencepiece", specifier = ">=0.2.1" },
-    { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
-    { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "transformers", specifier = ">=4.50.0,<6.0.0" },
-]
 custom = [
     { name = "datasets", specifier = ">=4.8.5" },
     { name = "gliner2", specifier = ">=1.3.1" },
     { name = "pillow", specifier = ">=12.2.0" },
     { name = "scikit-learn", specifier = ">=1.7.2" },
+    { name = "sentencepiece", specifier = ">=0.2.1" },
     { name = "setfit", specifier = ">=1.1.3" },
     { name = "timm", specifier = ">=1.0.27" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
@@ -1203,7 +1169,6 @@ detectors = [
     { name = "google-re2", specifier = ">=1.1" },
     { name = "litellm", specifier = ">=1.104.2" },
     { name = "numpy", specifier = ">=1.26.0,<3.0.0" },
-    { name = "onnxruntime", specifier = ">=1.26.0" },
     { name = "opencv-python-headless", specifier = ">=5.0.0.93,<6.0.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pdfplumber", specifier = ">=0.11.9" },
@@ -1311,10 +1276,7 @@ llm = [
     { name = "pillow", specifier = ">=12.2.0" },
     { name = "pypdfium2", specifier = ">=4.30.0" },
 ]
-microsoft-graph = [
-    { name = "azure-identity", specifier = ">=1.25.3,<2.0.0" },
-    { name = "msgraph-sdk", specifier = ">=1.0.0,<2.0.0" },
-]
+microsoft-graph = [{ name = "azure-identity", specifier = ">=1.25.3,<2.0.0" }]
 mongodb = [{ name = "pymongo", specifier = ">=4.17.0,<5.0.0" }]
 mssql = [{ name = "pymssql", specifier = ">=2.3.4,<3.0.0" }]
 mysql = [{ name = "pymysql", specifier = ">=1.2.0,<2.0.0" }]
@@ -1353,12 +1315,6 @@ privacy = [
     { name = "presidio-analyzer", specifier = ">=2.2.362" },
     { name = "spacy", specifier = ">=3.8.14" },
 ]
-quality = [
-    { name = "sentencepiece", specifier = ">=0.2.1" },
-    { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
-    { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "transformers", specifier = ">=4.50.0,<6.0.0" },
-]
 redshift = [{ name = "redshift-connector", specifier = ">=2.1.0,<3.0.0" }]
 regex = [{ name = "google-re2", specifier = ">=1.1" }]
 s3-compatible-storage = [{ name = "boto3", specifier = ">=1.43.10,<2.0.0" }]
@@ -1369,12 +1325,6 @@ security = [
 ]
 snowflake = [{ name = "snowflake-connector-python", specifier = ">=4.5.0,<6.0.0" }]
 tableau = [{ name = "tableauserverclient", specifier = ">=0.38,<1.0.0" }]
-threat-ml = [
-    { name = "sentencepiece", specifier = ">=0.2.1" },
-    { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
-    { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "transformers", specifier = ">=4.50.0,<6.0.0" },
-]
 transcription = [{ name = "faster-whisper", specifier = ">=1.1.0" }]
 trino = [{ name = "trino", specifier = ">=0.330.0,<1.0.0" }]
 video = [
@@ -3592,100 +3542,6 @@ wheels = [
 ]
 
 [[package]]
-name = "microsoft-kiota-abstractions"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-sdk" },
-    { name = "std-uritemplate" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/87/63/92ec29b887b2efb6b814829c9781876453f5f155a24f79cf5968917cac86/microsoft_kiota_abstractions-1.19.1.tar.gz", hash = "sha256:118de47c4340722ed114306e3b268fbcf79c4961152670aeedddf2194ac255e6", size = 27355, upload-time = "2026-12-08T16:10:53.781Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7a/9b/6bf500e2e8b1697fdd2808c3cc5e578d9a0dff9a4093ee9a74dc40af6c51/microsoft_kiota_abstractions-1.19.1-py3-none-any.whl", hash = "sha256:c6f3a8f2d26258afaf7177f6be28bc62c8e34c48bf452c934a7a334f7349539a", size = 46817, upload-time = "2026-12-08T16:11:03.456Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-authentication-azure"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "aiohttp" },
-    { name = "azure-core" },
-    { name = "microsoft-kiota-abstractions" },
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-sdk" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0e/ac/651999cbce705656422567faf630a7dc74372b0ace636d7221707d32ec19/microsoft_kiota_authentication_azure-1.19.1.tar.gz", hash = "sha256:42350c3eb6a5232954c92a80c123f26cf5ea4fe4940434accfa7ac8857c704ec", size = 5529, upload-time = "2026-12-08T16:10:55.038Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/b7/4a6e783c986c3934b065a610dcce1d76c60d8f58330ceffc3b6731a96fe3/microsoft_kiota_authentication_azure-1.19.1-py3-none-any.whl", hash = "sha256:c179b909ea6092a89a8a2b755feaec775fd9a7dea00671358e07abe3be10f790", size = 7523, upload-time = "2026-12-08T16:11:04.821Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-http"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "httpx", extra = ["http2"] },
-    { name = "microsoft-kiota-abstractions" },
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-sdk" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/72/b7/7707a1538569aca4d59b4a5fc6c1c22d3e095196079f3e5e23ec8b22953f/microsoft_kiota_http-1.19.1.tar.gz", hash = "sha256:2fa09e58028370128d4324296865f85d2f5fca243530c7c46b23ef3cb3b0c814", size = 29926, upload-time = "2026-12-08T16:10:57.799Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/97/7c/9971ba485ee5e529a856221924e045ddab7ea42c090cfbae9ca804e85d4b/microsoft_kiota_http-1.19.1-py3-none-any.whl", hash = "sha256:a61096ff36f38986fa41317f831db722fa73253f2d37f3534d935be44588fb2a", size = 42436, upload-time = "2026-12-08T16:11:07.083Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-serialization-form"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "microsoft-kiota-abstractions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a7/2f/8b79e0664c164456834d84082a79149d1d975a5ba6fd22c91c4fdfecca55/microsoft_kiota_serialization_form-1.19.1.tar.gz", hash = "sha256:22b7e04299bb2ffc6a6b0bb22fb06b055af269b8bbf372118fad1ebd0f3944cf", size = 9873, upload-time = "2026-12-08T16:10:58.975Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/fe/a4f6ca624e9c142b126f3656718943c54861a05a4ba3858a7a44d05fb8dd/microsoft_kiota_serialization_form-1.19.1-py3-none-any.whl", hash = "sha256:f2db2ba3ebda39487f1d9331edb6034fd6cd950b17d9dc8e536901a8501deb0b", size = 11538, upload-time = "2026-12-08T16:11:08.461Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-serialization-json"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "microsoft-kiota-abstractions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/42/f5/9e8e041f61813d2e81dabf9e623af225a330b3abb883d3a1233d5d19fc0d/microsoft_kiota_serialization_json-1.19.1.tar.gz", hash = "sha256:be9259ebd459edf5890e8a0c94b3aed1d6f583716d3887e548af14028e1e3f95", size = 10510, upload-time = "2026-12-08T16:11:00.072Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/ca/671771ac84aa941667f0c774ced56bdb89b5a3145357a29a00d4a6142b8c/microsoft_kiota_serialization_json-1.19.1-py3-none-any.whl", hash = "sha256:e5294289d563c1253c441c0cd56e7fb82947eb5ffd2c0a81215f3529af8b3fb6", size = 12204, upload-time = "2026-12-08T16:11:09.555Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-serialization-multipart"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "microsoft-kiota-abstractions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/e0/2c5984b0285975866507ccba45b2a7c95b75579769000f0ad1c88824a4c2/microsoft_kiota_serialization_multipart-1.19.1.tar.gz", hash = "sha256:f8f06c3642810abdeec903532f2e8b78ae4471643be22a5265439354badefb80", size = 5201, upload-time = "2026-12-08T16:11:01.112Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/98/f81442d58276c9f3aacf0e34ad80a4f532e3f920eeff67ab778853e75c59/microsoft_kiota_serialization_multipart-1.19.1-py3-none-any.whl", hash = "sha256:e497cb624b3f447ee2f27f28683b17d0d0ea7263f05571f0984631cb3aea58cb", size = 6770, upload-time = "2026-12-08T16:11:10.746Z" },
-]
-
-[[package]]
-name = "microsoft-kiota-serialization-text"
-version = "1.19.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "microsoft-kiota-abstractions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/85/c4/40feb7aa0633b91f7f2c81dd798f1adcda72552a7dde1d39f77ccf83c9c4/microsoft_kiota_serialization_text-1.19.1.tar.gz", hash = "sha256:2178de4e5185ed5253a50634c9e2a561ac3d4c8eee3b0f295435368bad28e871", size = 7703, upload-time = "2026-12-08T16:11:02.175Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/93/3b7d809ed197210d04a3636013cddd518b6c4c727e8a1a2824ed3a8e517e/microsoft_kiota_serialization_text-1.19.1-py3-none-any.whl", hash = "sha256:e521d8d7aaad5069eb79594a671ac0ac82fcaa5d43e734448ba5e8dbbe8733a3", size = 9221, upload-time = "2026-12-08T16:11:11.828Z" },
-]
-
-[[package]]
 name = "more-itertools"
 version = "11.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3746,38 +3602,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/01/99/5d239b6156eddf761a636bded1118414d161bd6b7b37a9335549ed159396/msal_extensions-1.3.1.tar.gz", hash = "sha256:c5b0fd10f65ef62b5f1d62f4251d51cbcaf003fcedae8c91b040a488614be1a4", size = 23315, upload-time = "2025-03-14T23:51:03.902Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5e/75/bd9b7bb966668920f06b200e84454c8f3566b102183bc55c5473d96cb2b9/msal_extensions-1.3.1-py3-none-any.whl", hash = "sha256:96d3de4d034504e969ac5e85bae8106c8373b5c6568e4c8fa7af2eca9dbe6bca", size = 20583, upload-time = "2025-03-14T23:51:03.016Z" },
-]
-
-[[package]]
-name = "msgraph-core"
-version = "1.5.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "httpx", extra = ["http2"] },
-    { name = "microsoft-kiota-abstractions" },
-    { name = "microsoft-kiota-authentication-azure" },
-    { name = "microsoft-kiota-http" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/bc/7519821548ddcc2b887dbd15f45a7859ca3d14d80e63ebb9c9feda4fafef/msgraph_core-1.5.2.tar.gz", hash = "sha256:8ce6a4ffa76d0b4801c2b20df872dd85d4d925b8eceb9809e08d21daba3762cf", size = 25791, upload-time = "2026-10-06T19:13:20.07Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d1/30/2b06a10ae4ad9e36d4e8dc0867e45bc4c688f8fc6cb0cb0851dccb138597/msgraph_core-1.5.2-py3-none-any.whl", hash = "sha256:3293ad24edefd6439f4b1f1e3325f44af5a4a696f2176cf097cacb2a29d60acd", size = 34697, upload-time = "2026-10-06T19:13:21.324Z" },
-]
-
-[[package]]
-name = "msgraph-sdk"
-version = "1.68.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "azure-identity" },
-    { name = "microsoft-kiota-serialization-form" },
-    { name = "microsoft-kiota-serialization-json" },
-    { name = "microsoft-kiota-serialization-multipart" },
-    { name = "microsoft-kiota-serialization-text" },
-    { name = "msgraph-core" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/dc/6f/0fc3b48c6cea7f76f48dd3a99099f8f0152a69ff8dd28c5739f836615316/msgraph_sdk-1.68.0.tar.gz", hash = "sha256:4b929cd7264cd74471bbf224ba0f6c2a64acf960e62e036e26e236e29317e441", size = 7285730, upload-time = "2026-12-16T18:15:03.32Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/3c/fe/fc18cc24e6911724823e170ba9b62698d70bfcd00f455e275cc52229a9f4/msgraph_sdk-1.68.0-py3-none-any.whl", hash = "sha256:74d488a232381077350ba160a19471cb8864961dc10c2d5e2b28539be0ad020c", size = 29874922, upload-time = "2026-12-16T18:15:08.442Z" },
 ]
 
 [[package]]
@@ -6616,15 +6440,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/28/e3/55dcc2cfbc3ca9c29519eb6884dd1415ecb53b0e934862d3559ddcb7e20b/stack_data-0.6.3.tar.gz", hash = "sha256:836a778de4fec4dcd1dcd89ed8abff8a221f58308462e1c4aa2a3cf30148f0b9", size = 44707, upload-time = "2023-09-30T13:58:05.479Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f1/7b/ce1eafaf1a76852e2ec9b22edecf1daa58175c090266e9f6c64afcd81d91/stack_data-0.6.3-py3-none-any.whl", hash = "sha256:d5558e0c25a4cb0853cddad3d77da9891a08cb85dd9f9f91b9f8cd66e511e695", size = 24521, upload-time = "2023-09-30T13:58:03.53Z" },
-]
-
-[[package]]
-name = "std-uritemplate"
-version = "2.1.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/97/8d/f1a7d0e2d36537cde4d0f4ed0011f5339dbb8efa1584431fe552ce06f118/std_uritemplate-2.1.0.tar.gz", hash = "sha256:421de09a42aae0f7113cb04f720a4dbdbf21dce3eb28cc4937b0cb76f1e1f350", size = 6729, upload-time = "2026-12-10T11:29:39.995Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/06/ce3b7d0723436e2a12c65b6247ea3b8ae96513cdd861714f40d535d007cd/std_uritemplate-2.1.0-py3-none-any.whl", hash = "sha256:2ac78aa5133eb1613f11b24be270999ce910f8e63c8b54fd1837659320731b73", size = 7271, upload-time = "2026-12-10T11:29:38.648Z" },
 ]
 
 [[package]]

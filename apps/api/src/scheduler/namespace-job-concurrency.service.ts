@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Pool, type PoolClient } from 'pg';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import type { PoolClient } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   publicConnectionString,
   PUBLIC_SEARCH_PATH_OPTION,
@@ -44,7 +45,7 @@ export class NamespaceJobSlotTimeoutError extends Error {
  * dies, providing cross-replica failover without a separate coordinator.
  */
 @Injectable()
-export class NamespaceJobConcurrencyService {
+export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
   private readonly logger = new Logger(NamespaceJobConcurrencyService.name);
   private readonly limit = parseLimit(
     process.env.MAX_CONCURRENT_NAMESPACE_JOBS,
@@ -58,7 +59,7 @@ export class NamespaceJobConcurrencyService {
   private readonly pool =
     this.limit === 0
       ? null
-      : new Pool({
+      : createPgPool('namespace-job-concurrency', {
           connectionString: publicConnectionString(),
           options: PUBLIC_SEARCH_PATH_OPTION,
           // One holder plus one waiter per configured slot is enough locally;
@@ -119,6 +120,10 @@ export class NamespaceJobConcurrencyService {
   async close(): Promise<void> {
     this.closing = true;
     await this.pool?.end();
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.close();
   }
 
   private async acquire(

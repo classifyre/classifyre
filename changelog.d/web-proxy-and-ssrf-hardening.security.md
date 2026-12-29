@@ -1,0 +1,1 @@
+Web proxy endpoints, sample downloads, archive extraction, Git local-root checks, and the broken-links detector now enforce stricter SSRF, archive-size, and header-stripping protections alongside standard HTTP security headers.

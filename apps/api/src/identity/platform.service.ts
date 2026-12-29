@@ -5,7 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleDestroy,
+  OnApplicationShutdown,
   Optional,
 } from '@nestjs/common';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
@@ -14,7 +14,7 @@ import {
   WorkspaceFilesService,
   type GoneWorkspace,
 } from '../registry/workspace-files.service';
-import { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
   publicConnectionString,
@@ -66,9 +66,9 @@ export interface PlatformTenant {
  * is inside their workspaces.
  */
 @Injectable()
-export class PlatformService implements OnModuleDestroy {
+export class PlatformService implements OnApplicationShutdown {
   /** The control database, for copies into tenants and their databases. */
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('platform', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 1,
@@ -84,7 +84,7 @@ export class PlatformService implements OnModuleDestroy {
     private readonly registry?: NamespaceRegistryService,
   ) {}
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }
 

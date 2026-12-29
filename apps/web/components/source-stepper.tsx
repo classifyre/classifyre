@@ -1,17 +1,11 @@
 "use client";
 
-import { defineStepper } from "@stepperize/react";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   HorizontalStepperNav as HorizontalNav,
   VerticalStepperNav as VerticalNav,
   type StepperNavItem,
 } from "@/components/stepper-nav";
-
-export const sourceStepper = defineStepper([
-  { id: "config" },
-  { id: "detectors" },
-]);
 
 /**
  * The sections a source page is read as.

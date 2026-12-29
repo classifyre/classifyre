@@ -4,17 +4,84 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import socket
 from collections.abc import Iterable
 from dataclasses import dataclass
+from urllib.parse import urljoin, urlsplit
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.connection import HTTPConnection, HTTPSConnection
+from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
 
 from ...models.generated_detectors import BrokenLinksDetectorConfig, DetectorConfig, Severity
 from ...models.generated_single_asset_scan_results import DetectionResult, DetectorType
 from ...utils.hashing import normalize_http_url
+from ...utils.network_guard import is_blocked_ip, resolve_public_ips
 from ..base import BaseDetector
 
 logger = logging.getLogger(__name__)
+
+
+class _BlockedUrlError(OSError):
+    """Raised when a socket connection attempts to reach a blocked IP/host."""
+
+
+def _connect_pinned_public(conn: HTTPConnection) -> socket.socket:
+    """Resolve DNS once, verify all IPs are public, and connect directly to a validated IP."""
+    try:
+        ips = resolve_public_ips(conn._dns_host, conn.port)
+    except ValueError as exc:
+        raise _BlockedUrlError(str(exc)) from exc
+    last_err: OSError | None = None
+    for ip in ips:
+        try:
+            return socket.create_connection(
+                (ip, conn.port),
+                timeout=conn.timeout,
+                source_address=conn.source_address,
+            )
+        except OSError as exc:
+            last_err = exc
+    raise last_err or OSError(f"Could not connect to {conn._dns_host}:{conn.port}")
+
+
+class _PublicHTTPConnection(HTTPConnection):
+    def _new_conn(self) -> socket.socket:
+        return _connect_pinned_public(self)
+
+
+class _PublicHTTPSConnection(HTTPSConnection):
+    def _new_conn(self) -> socket.socket:
+        return _connect_pinned_public(self)
+
+
+class _PublicHTTPConnectionPool(HTTPConnectionPool):
+    ConnectionCls = _PublicHTTPConnection
+
+
+class _PublicHTTPSConnectionPool(HTTPSConnectionPool):
+    ConnectionCls = _PublicHTTPSConnection
+
+
+class _PublicOnlyHTTPAdapter(HTTPAdapter):
+    """HTTPAdapter that validates and pins DNS resolution at socket connect time (anti-rebinding)."""
+
+    def init_poolmanager(self, *args: object, **kwargs: object) -> None:
+        super().init_poolmanager(*args, **kwargs)
+        self.poolmanager.pool_classes_by_scheme = {
+            "http": _PublicHTTPConnectionPool,
+            "https": _PublicHTTPSConnectionPool,
+        }
+
+
+def _allow_private_links() -> bool:
+    return os.environ.get("CLASSIFYRE_BROKEN_LINKS_ALLOW_PRIVATE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
 
 
 @dataclass
@@ -41,7 +108,80 @@ class BrokenLinksDetector(BaseDetector):
 
     _REQUEST_TIMEOUT_SECONDS = 8
     _MAX_CONCURRENCY = 12
+    _MAX_REDIRECTS = 5
     _USER_AGENT = "classifyre-broken-links-detector/1.0"
+
+    @staticmethod
+    def _is_blocked_ip(raw_ip: str) -> bool:
+        return is_blocked_ip(raw_ip)
+
+    def _is_public_url(self, url: str) -> bool:
+        """Refuse non-HTTP(S) schemes and private/local/CGNAT/metadata hosts (SSRF guard)."""
+        parts = urlsplit(url)
+        if parts.scheme not in {"http", "https"} or not parts.hostname:
+            return False
+        if parts.username or parts.password:
+            return False
+        if _allow_private_links():
+            return True
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        try:
+            resolve_public_ips(parts.hostname, port)
+            return True
+        except ValueError as exc:
+            logger.info(
+                "Broken links detector skipped private/internal URL %s (%s). "
+                "Set CLASSIFYRE_BROKEN_LINKS_ALLOW_PRIVATE=1 to check intranet links.",
+                url,
+                exc,
+            )
+            return False
+        except OSError:
+            return True  # Let requests surface DNS/unreachable errors for non-local hostnames
+
+    def _request_checked(
+        self,
+        method: str,
+        url: str,
+        *,
+        stream: bool = False,
+    ) -> requests.Response | None:
+        """Send an HTTP request following redirects manually with SSRF checks on every hop."""
+        current = url
+        for _ in range(self._MAX_REDIRECTS + 1):
+            if not self._is_public_url(current):
+                return None
+            try:
+                if method == "HEAD":
+                    response = self._session.head(
+                        current,
+                        allow_redirects=False,
+                        timeout=self._REQUEST_TIMEOUT_SECONDS,
+                    )
+                else:
+                    response = self._session.get(
+                        current,
+                        allow_redirects=False,
+                        timeout=self._REQUEST_TIMEOUT_SECONDS,
+                        stream=stream,
+                    )
+            except requests.RequestException as exc:
+                # Surface DNS-rebinding blocks from _PublicOnlyHTTPAdapter as a safe skip.
+                if isinstance(exc.__cause__, _BlockedUrlError) or "_BlockedUrlError" in repr(exc):
+                    logger.info(
+                        "Broken links detector blocked private/rebound target for %s", current
+                    )
+                    return None
+                raise
+            if 300 <= response.status_code < 400:
+                location = response.headers.get("Location")
+                response.close()
+                if not location:
+                    return response
+                current = urljoin(current, location)
+                continue
+            return response
+        raise requests.TooManyRedirects(f"Exceeded {self._MAX_REDIRECTS} redirects for {url}")
 
     def __init__(self, config: DetectorConfig | None = None) -> None:
         super().__init__(config)
@@ -49,6 +189,10 @@ class BrokenLinksDetector(BaseDetector):
             config if isinstance(config, BrokenLinksDetectorConfig) else BrokenLinksDetectorConfig()
         )
         self._session = requests.Session()
+        if not _allow_private_links():
+            adapter = _PublicOnlyHTTPAdapter()
+            self._session.mount("http://", adapter)
+            self._session.mount("https://", adapter)
         self._session.headers.update({"User-Agent": self._USER_AGENT})
 
     async def detect(
@@ -146,11 +290,9 @@ class BrokenLinksDetector(BaseDetector):
     ) -> LinkScanResult | None:
         head_response: requests.Response | None = None
         try:
-            head_response = self._session.head(
-                url,
-                allow_redirects=True,
-                timeout=self._REQUEST_TIMEOUT_SECONDS,
-            )
+            head_response = self._request_checked("HEAD", url)
+            if head_response is None:
+                return None
             status_code = head_response.status_code
 
             if status_code in {405, 501}:
@@ -205,12 +347,9 @@ class BrokenLinksDetector(BaseDetector):
     ) -> LinkScanResult | None:
         get_response: requests.Response | None = None
         try:
-            get_response = self._session.get(
-                url,
-                allow_redirects=True,
-                timeout=self._REQUEST_TIMEOUT_SECONDS,
-                stream=True,
-            )
+            get_response = self._request_checked("GET", url, stream=True)
+            if get_response is None:
+                return None
             status_code = get_response.status_code
             if status_code >= 400:
                 return LinkScanResult(

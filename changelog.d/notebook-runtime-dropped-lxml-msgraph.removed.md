@@ -1,0 +1,1 @@
+The `lxml` and `msgraph-sdk` packages are no longer pre-installed in the default CLI and custom-connector notebook runtime; custom connectors that import them should declare them in their Packages table.

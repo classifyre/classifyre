@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleDestroy,
   Optional,
 } from '@nestjs/common';
 import * as fs from 'fs/promises';
@@ -10,7 +11,8 @@ import * as os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { lookup } from 'dns/promises';
-import { isPrivateAddress } from './utils/network-guard';
+import { Agent, request as undiciRequest } from 'undici';
+import { guardedLookup, isPrivateAddress } from './utils/network-guard';
 import { PrismaService } from './prisma.service';
 import { CustomDetectorsService } from './custom-detectors.service';
 import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service';
@@ -77,8 +79,17 @@ interface ResolvedDetectorSample extends AdHocDetectorSample {
 }
 
 @Injectable()
-export class CustomDetectorTestsService {
+export class CustomDetectorTestsService implements OnModuleDestroy {
   private readonly logger = new Logger(CustomDetectorTestsService.name);
+  private readonly publicSampleAgent = new Agent({
+    connect: { lookup: guardedLookup('public-only'), timeout: 10_000 },
+    keepAliveTimeout: 10_000,
+    connections: 4,
+  });
+
+  async onModuleDestroy(): Promise<void> {
+    await this.publicSampleAgent.close().catch(() => undefined);
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -561,43 +572,52 @@ export class CustomDetectorTestsService {
     let current = rawUrl;
     for (let redirect = 0; redirect <= 3; redirect++) {
       await this.assertPublicUrl(current);
-      const response = await fetch(current, {
-        redirect: 'manual',
+      const response = await undiciRequest(current, {
+        method: 'GET',
+        dispatcher: this.publicSampleAgent,
+        headersTimeout: 30_000,
+        bodyTimeout: 60_000,
         signal: AbortSignal.timeout(60_000),
       });
-      if (response.status >= 300 && response.status < 400) {
-        const location = response.headers.get('location');
+      if (response.statusCode >= 300 && response.statusCode < 400) {
+        await response.body.dump().catch(() => undefined);
+        const rawLocation = response.headers['location'];
+        const location = Array.isArray(rawLocation)
+          ? rawLocation[0]
+          : rawLocation;
         if (!location)
           throw new Error('Detector sample redirect had no location.');
         current = new URL(location, current).toString();
         continue;
       }
-      if (!response.ok) {
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await response.body.dump().catch(() => undefined);
         throw new Error(
-          `Detector sample download failed with HTTP ${response.status}.`,
+          `Detector sample download failed with HTTP ${response.statusCode}.`,
         );
       }
-      const declared = Number(response.headers.get('content-length') || 0);
+      const rawLength = response.headers['content-length'];
+      const declared = Number(
+        (Array.isArray(rawLength) ? rawLength[0] : rawLength) || 0,
+      );
       if (declared > MAX_REMOTE_SAMPLE_BYTES) {
+        await response.body.dump().catch(() => undefined);
         throw new Error(
           'Detector sample is larger than the 25 MiB test limit.',
         );
       }
-      const reader = response.body?.getReader();
-      if (!reader) return Buffer.alloc(0);
       const chunks: Buffer[] = [];
       let total = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.byteLength;
+      for await (const chunk of response.body) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        total += buf.byteLength;
         if (total > MAX_REMOTE_SAMPLE_BYTES) {
-          await reader.cancel();
+          response.body.destroy();
           throw new Error(
             'Detector sample is larger than the 25 MiB test limit.',
           );
         }
-        chunks.push(Buffer.from(value));
+        chunks.push(buf);
       }
       return Buffer.concat(chunks);
     }

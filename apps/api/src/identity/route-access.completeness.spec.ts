@@ -114,6 +114,7 @@ describe('route access completeness', () => {
       'DataQueryController.upload',
       'HealthController.getHealth',
       'HealthController.ping',
+      'HealthController.ready',
       'SitemapController.getEntries',
       'SitemapController.getIndex',
       'SqlGatewayHealthController.metrics',

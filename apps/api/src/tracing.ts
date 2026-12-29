@@ -16,12 +16,26 @@ import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 
+function hasOtlpEndpoint(): boolean {
+  return Boolean(
+    process.env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim() ||
+    process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim() ||
+    process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT?.trim() ||
+    process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT?.trim(),
+  );
+}
+
 function isTelemetryEnabled(): boolean {
   if (process.env.TELEMETRY_DISABLED === '1') return false;
   if (process.env.DO_NOT_TRACK === '1') return false;
   if (process.env.CLASSIFYRE_TELEMETRY === 'false') return false;
-  return true;
+  // Opt-in by default: export only when an OTLP endpoint is explicitly configured
+  // (or CLASSIFYRE_TELEMETRY=true is set explicitly).
+  if (process.env.CLASSIFYRE_TELEMETRY === 'true') return true;
+  return hasOtlpEndpoint();
 }
+
+let activeSdk: NodeSDK | undefined;
 
 if (isTelemetryEnabled()) {
   const sdk = new NodeSDK({
@@ -54,11 +68,13 @@ if (isTelemetryEnabled()) {
   });
 
   sdk.start();
+  activeSdk = sdk;
+}
 
-  process.on('SIGTERM', () => {
-    sdk
-      .shutdown()
-      .catch(() => undefined)
-      .finally(() => process.exit(0));
-  });
+/** Flush and shut down OpenTelemetry cleanly during application shutdown. */
+export async function shutdownTracing(): Promise<void> {
+  const sdk = activeSdk;
+  activeSdk = undefined;
+  if (!sdk) return;
+  await sdk.shutdown().catch(() => undefined);
 }

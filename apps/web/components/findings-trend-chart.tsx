@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import * as echarts from "echarts";
+import { useMemo } from "react";
+import * as echarts from "echarts/core";
 import { format } from "date-fns";
-import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
+import { useChartTheme } from "@/hooks/use-chart-theme";
+import { EChartBox } from "@/components/echart-box";
 
 type SeverityKey = "critical" | "high" | "medium" | "low" | "info";
 
@@ -51,15 +52,12 @@ export function FindingsTrendChart({
   timeline: TimelineBucket[];
   className?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<echarts.ECharts | null>(null);
-
   const { t } = useTranslation();
-  const themeRef = useRef<HTMLDivElement | null>(null);
+  const theme = useChartTheme();
 
-  const { labels, series } = useMemo(() => {
-    const dayLabels = timeline.map((bucket) => formatLabel(bucket.date));
-    const seriesData = severityConfig.map((severity) => ({
+  const option = useMemo<echarts.EChartsCoreOption>(() => {
+    const labels = timeline.map((bucket) => formatLabel(bucket.date));
+    const series = severityConfig.map((severity) => ({
       name: t(severity.labelKey),
       type: "line" as const,
       smooth: true,
@@ -71,89 +69,25 @@ export function FindingsTrendChart({
       data: timeline.map((bucket) => bucket[severity.key]),
     }));
 
-    return { labels: dayLabels, series: seriesData };
-  }, [timeline, t]);
-
-  function readCSSVar(name: string, fallback: string) {
-    if (!themeRef.current) return fallback;
-    return getComputedStyle(themeRef.current).getPropertyValue(name).trim() || fallback;
-  }
-
-  function buildChartOption() {
-    const axisLabelColor = readCSSVar("--muted-foreground", "#64748B");
-    const axisLineColor = readCSSVar("--border", "#CBD5F5");
-    const splitLineColor = readCSSVar("--border", "#E2E8F0");
-
     return {
-      grid: {
-        left: 12,
-        right: 12,
-        top: 36,
-        bottom: 12,
-        containLabel: true,
-      },
-      tooltip: {
-        trigger: "axis" as const,
-      },
-      legend: {
-        top: 0,
-        left: 0,
-        textStyle: { color: axisLabelColor },
-      },
+      grid: { left: 12, right: 12, top: 36, bottom: 12, containLabel: true },
+      tooltip: { trigger: "axis" as const },
+      legend: { top: 0, left: 0, textStyle: { color: theme.mutedForeground } },
       xAxis: {
         type: "category" as const,
         boundaryGap: false,
         data: labels,
-        axisLine: { lineStyle: { color: axisLineColor } },
-        axisLabel: { color: axisLabelColor, fontSize: 11 },
+        axisLine: { lineStyle: { color: theme.border } },
+        axisLabel: { color: theme.mutedForeground, fontSize: 11 },
       },
       yAxis: {
         type: "value" as const,
-        axisLabel: { color: axisLabelColor, fontSize: 11 },
-        splitLine: { lineStyle: { color: splitLineColor } },
+        axisLabel: { color: theme.mutedForeground, fontSize: 11 },
+        splitLine: { lineStyle: { color: theme.border } },
       },
       series,
     };
-  }
+  }, [timeline, t, theme]);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const chart = echarts.init(containerRef.current);
-    chartRef.current = chart;
-
-    const resizeObserver = new ResizeObserver(() => {
-      chart.resize();
-    });
-    resizeObserver.observe(containerRef.current);
-
-    const themeObserver = new MutationObserver(() => {
-      chart.setOption(buildChartOption(), { notMerge: true });
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => {
-      resizeObserver.disconnect();
-      themeObserver.disconnect();
-      chart.dispose();
-      chartRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!chartRef.current) return;
-    chartRef.current.setOption(buildChartOption(), { notMerge: true });
-  }, [labels, series]);
-
-  return (
-    <div
-      ref={(el) => {
-        containerRef.current = el;
-        themeRef.current = el;
-      }}
-      className={cn("h-[320px] w-full", className)}
-    />
-  );
+  return <EChartBox option={option} className={className} />;
 }

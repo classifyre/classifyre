@@ -26,7 +26,11 @@ export interface ReadinessStatus {
 }
 
 const PROBE_TIMEOUT_MS = 1_500;
+const READY_CACHE_TTL_MS = 3_000;
 const DEFAULT_READY_FILE = "/run/classifyre/bootstrap.ready";
+
+let cachedReady: { status: ReadinessStatus; expiresAt: number } | null = null;
+let inFlightProbe: Promise<ReadinessStatus> | null = null;
 
 async function probeApi(
   urls: string[],
@@ -103,24 +107,46 @@ export async function checkDeploymentReadiness(options?: {
   fetchImpl?: typeof fetch;
   existsImpl?: (path: string) => boolean;
 }): Promise<ReadinessStatus> {
-  const env = options?.env ?? process.env;
-  const urls = options?.apiUrls ?? apiBaseUrls();
-  const fetchImpl = options?.fetchImpl ?? fetch;
-  const existsImpl = options?.existsImpl ?? existsSync;
+  const useCache = !options;
+  if (useCache) {
+    if (cachedReady && cachedReady.expiresAt > Date.now()) {
+      return cachedReady.status;
+    }
+    if (inFlightProbe) return inFlightProbe;
+  }
 
-  const [apiResult, iam] = await Promise.all([
-    probeApi(urls, fetchImpl),
-    probeIam(env, fetchImpl),
-  ]);
-  const bootstrap = probeBootstrap(env, existsImpl);
-  const checks: ReadinessChecks = {
-    api: apiResult.api,
-    iam,
-    tenant: apiResult.tenant,
-    bootstrap,
+  const run = async (): Promise<ReadinessStatus> => {
+    const env = options?.env ?? process.env;
+    const urls = options?.apiUrls ?? apiBaseUrls();
+    const fetchImpl = options?.fetchImpl ?? fetch;
+    const existsImpl = options?.existsImpl ?? existsSync;
+
+    const [apiResult, iam] = await Promise.all([
+      probeApi(urls, fetchImpl),
+      probeIam(env, fetchImpl),
+    ]);
+    const bootstrap = probeBootstrap(env, existsImpl);
+    const checks: ReadinessChecks = {
+      api: apiResult.api,
+      iam,
+      tenant: apiResult.tenant,
+      bootstrap,
+    };
+    const status: ReadinessStatus = {
+      ready: checks.api && checks.iam && checks.tenant && checks.bootstrap,
+      checks,
+    };
+    if (useCache && status.ready) {
+      cachedReady = { status, expiresAt: Date.now() + READY_CACHE_TTL_MS };
+    } else if (useCache) {
+      cachedReady = null;
+    }
+    return status;
   };
-  return {
-    ready: checks.api && checks.iam && checks.tenant && checks.bootstrap,
-    checks,
-  };
+
+  if (!useCache) return run();
+  inFlightProbe = run().finally(() => {
+    inFlightProbe = null;
+  });
+  return inFlightProbe;
 }

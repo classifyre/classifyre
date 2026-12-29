@@ -426,8 +426,8 @@ api:
   # -- API pod priority class. Defaults to the chart's service class so API and
   # worker outrank batch CLI Jobs under node pressure (see priorityClasses).
   priorityClassName: "service-standard"
-  # -- API pod termination grace period (seconds). Set to null to use Kubernetes default.
-  terminationGracePeriodSeconds: null
+  # -- API pod termination grace period (seconds). Allows preStop + active queries/pools to drain cleanly.
+  terminationGracePeriodSeconds: 60
   # -- API deployment strategy override.
   strategy: {}
   # -- Lifecycle hooks for the API container. The default preStop delay avoids dropped connections
@@ -478,8 +478,8 @@ api:
   readinessProbe:
     # -- Enable API readiness probe.
     enabled: true
-    # -- HTTP path for API readiness probe.
-    path: /ping
+    # -- HTTP path for API readiness probe (verifies control DB connectivity).
+    path: /health/ready
     # -- Delay before starting API readiness checks.
     initialDelaySeconds: 10
     # -- API readiness check period.
@@ -1040,6 +1040,7 @@ sqlGateway:
       cpu: 100m
       memory: 256Mi
     limits:
+      cpu: "1"
       memory: 1Gi
 
   catalog:
@@ -1371,8 +1372,8 @@ frontend:
   topologySpreadConstraints: []
   # -- Web pod priority class.
   priorityClassName: "service-standard"
-  # -- Web pod termination grace period (seconds). Set to null to use Kubernetes default.
-  terminationGracePeriodSeconds: null
+  # -- Web pod termination grace period (seconds).
+  terminationGracePeriodSeconds: 45
   # -- Web deployment strategy override.
   strategy: {}
   # -- Lifecycle hooks for the web container.
@@ -1578,6 +1579,7 @@ iam:
       cpu: 250m
       memory: 768Mi
     limits:
+      cpu: "1"
       memory: 1536Mi
   # -- Resources of the realm setup job.
   configJob:
@@ -1657,8 +1659,8 @@ postgres:
     affinity: {}
     # -- Embedded Postgres pod priority class.
     priorityClassName: "service-standard"
-    # -- Embedded Postgres pod termination grace period (seconds). Set to null to use Kubernetes default.
-    terminationGracePeriodSeconds: null
+    # -- Embedded Postgres pod termination grace period (seconds). Gives Postgres time to checkpoint cleanly.
+    terminationGracePeriodSeconds: 90
     # -- Embedded Postgres pod security context.
     podSecurityContext:
       runAsNonRoot: true
@@ -1707,6 +1709,8 @@ postgres:
     parameters:
       shared_buffers: 512MB
       work_mem: 16MB
+      max_connections: "200"
+      temp_file_limit: 10GB
     # -- Liveness probe for embedded Postgres. Disabled by default: this is a
     # single instance with no failover, so a restart can only lose in-flight
     # work, never repair anything. `pg_isready` also measures the node's

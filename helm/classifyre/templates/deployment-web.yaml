@@ -65,6 +65,7 @@ spec:
           args:
             - >-
               set -eu;
+              export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=640}";
               exec {{ .Values.frontend.startCommand }}
           {{- end }}
           ports:

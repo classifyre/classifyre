@@ -7,3 +7,9 @@ description: Broken Links detector schema reference with parameters, examples, a
 import { DetectorDocBySlug } from "@site/src/components/detector-doc-by-slug";
 
 <DetectorDocBySlug slug="broken-links" />
+
+## Private and intranet links
+
+By default, the Broken Links detector skips URLs that resolve to loopback, private (`RFC 1918`), carrier-grade NAT (`100.64.0.0/10`), link-local/metadata, or `.internal` addresses and pins the validated IP on the connection to prevent SSRF and DNS rebinding.
+
+For air-gapped or intranet deployments where you intentionally want to check internal links, set `CLASSIFYRE_BROKEN_LINKS_ALLOW_PRIVATE=1` on the CLI / scan job environment.

@@ -611,18 +611,29 @@ def _iter_ooxml_files(file_bytes: bytes, max_files: int) -> Iterator[EmbeddedFil
         logger.warning("Cannot open OOXML archive for embedded-file extraction: %s", exc)
         return
 
+    max_member_bytes = 25 * 1024 * 1024
+    max_total_bytes = 100 * 1024 * 1024
+    total_bytes = 0
     count = 0
     with archive:
         for name in archive.namelist():
             if not name.startswith(_OOXML_MEDIA_PREFIXES):
                 continue
             try:
-                data = archive.read(name)
+                with archive.open(name) as handle:
+                    data = handle.read(max_member_bytes + 1)
             except Exception as exc:
                 logger.warning("Failed to read embedded media %s: %s", name, exc)
                 continue
             if not data:
                 continue
+            if len(data) > max_member_bytes:
+                logger.warning("Skipping embedded media %s: exceeds 25 MiB cap", name)
+                continue
+            total_bytes += len(data)
+            if total_bytes > max_total_bytes:
+                logger.warning("Reached 100 MiB embedded media budget; stopping extraction")
+                return
             mime = resolve_mime_type(data, file_name=name)
             if not is_embeddable_file_mime(mime):
                 continue

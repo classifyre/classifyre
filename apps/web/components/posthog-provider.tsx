@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import posthog from "posthog-js";
-import { PostHogProvider as PHProvider } from "posthog-js/react";
+import type { PostHog } from "posthog-js";
 
 import { useAnalyticsConsent } from "@workspace/ui/hooks/use-analytics-consent";
 
@@ -11,20 +10,25 @@ import {
   readPostHogRuntimeConfig,
 } from "@/lib/analytics-config";
 
+type LoadedPostHog = {
+  client: PostHog;
+  Provider: React.ComponentType<{
+    client: PostHog;
+    children?: React.ReactNode;
+  }>;
+};
+
 /**
- * PostHog, gated on cookie consent when the deployment asks for a banner.
- *
- * `posthog.init` is what sets the distinct-id cookie, so on a consent-enabled
- * deployment it must not run until an EEA/UK/CH visitor has accepted. Where the
- * banner is off (the chart default — private instances), behaviour is unchanged
- * and the SDK initialises as soon as a token is configured.
+ * PostHog, loaded dynamically ONLY when a project token is configured and
+ * gated on cookie consent when the deployment asks for a banner.
+ * Self-hosted/air-gapped instances without a token download zero bytes of posthog-js.
  */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const consentAllowsAnalytics = useAnalyticsConsent();
   const [consentRequired, setConsentRequired] = React.useState<boolean | null>(
     null,
   );
-  const [initialised, setInitialised] = React.useState(false);
+  const [loaded, setLoaded] = React.useState<LoadedPostHog | null>(null);
 
   React.useEffect(() => {
     setConsentRequired(readCookieConsentRuntimeConfig().enabled);
@@ -33,40 +37,49 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const allowed = consentRequired === false || consentAllowsAnalytics;
 
   React.useEffect(() => {
-    // Wait until we know whether this deployment gates analytics at all.
     if (consentRequired === null) return;
 
     const config = readPostHogRuntimeConfig();
     if (!config) return;
 
     if (!allowed) {
-      if (initialised) {
-        posthog.opt_out_capturing();
-        posthog.reset();
+      if (loaded) {
+        loaded.client.opt_out_capturing();
+        loaded.client.reset();
       }
       return;
     }
 
-    if (!initialised) {
-      posthog.init(config.token, {
-        api_host: config.apiHost,
-        ui_host: config.uiHost,
-        defaults: "2026-01-30",
-        capture_pageview: true,
-        capture_pageleave: true,
-        person_profiles: "identified_only",
-      });
-      setInitialised(true);
+    if (loaded) {
+      loaded.client.opt_in_capturing();
       return;
     }
 
-    // Re-granted after a decline: the SDK is loaded, just opted out.
-    posthog.opt_in_capturing();
-  }, [allowed, consentRequired, initialised]);
+    let cancelled = false;
+    void Promise.all([import("posthog-js"), import("posthog-js/react")]).then(
+      ([{ default: posthog }, { PostHogProvider: PHProvider }]) => {
+        if (cancelled) return;
+        posthog.init(config.token, {
+          api_host: config.apiHost,
+          ui_host: config.uiHost,
+          defaults: "2026-01-30",
+          capture_pageview: true,
+          capture_pageleave: true,
+          person_profiles: "identified_only",
+        });
+        setLoaded({ client: posthog, Provider: PHProvider });
+      },
+    );
 
-  if (!initialised) {
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed, consentRequired, loaded]);
+
+  if (!loaded) {
     return <>{children}</>;
   }
 
-  return <PHProvider client={posthog}>{children}</PHProvider>;
+  const PHProvider = loaded.Provider;
+  return <PHProvider client={loaded.client}>{children}</PHProvider>;
 }

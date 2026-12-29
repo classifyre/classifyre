@@ -34,8 +34,8 @@ def html_to_text(html: str, preserve_structure: bool = True) -> str:
     try:
         import re
 
-        # Parse HTML using lxml for speed
-        soup = BeautifulSoup(html, "lxml")
+        # Parse HTML with stdlib html.parser (no native lxml dependency)
+        soup = BeautifulSoup(html, "html.parser")
 
         # Remove script, style, noscript elements
         for element in soup(["script", "style", "noscript"]):

@@ -130,7 +130,7 @@ fi
 # proportional heap — a bigger ceiling means more garbage accrues before a major
 # GC, and the process spends its time collecting instead of working (measured in
 # docs/development/memory-sizing.md).
-if   [ "$TOTAL_MB" -lt 6144 ];  then HEAP_MB=1536; PG_SHARED_MB=256; PG_WORK_MB=8;  RUNNERS=1; NS_JOBS=1
+if   [ "$TOTAL_MB" -lt 6144 ];  then HEAP_MB=1280; PG_SHARED_MB=256; PG_WORK_MB=8;  RUNNERS=1; NS_JOBS=1
 elif [ "$TOTAL_MB" -lt 10240 ]; then HEAP_MB=2048; PG_SHARED_MB=512; PG_WORK_MB=16; RUNNERS=1; NS_JOBS=2
 else                                 HEAP_MB=2560; PG_SHARED_MB=768; PG_WORK_MB=16; RUNNERS=2; NS_JOBS=2
 fi
@@ -201,13 +201,20 @@ default PG_MAINTENANCE_WORK_MEM "128MB"
 # SSD-shaped default. The Postgres default of 4.0 describes a spinning disk and
 # pushes the planner off index scans that are the right choice here.
 default PG_RANDOM_PAGE_COST     "1.1"
+default PG_TEMP_FILE_LIMIT      "4GB"
 default PG_MAX_CONNECTIONS      "100"
 
 # ── Concurrency ───────────────────────────────────────────────────────────────
 default MAX_CONCURRENT_RUNNERS        "${RUNNERS}"
+default MAX_CONCURRENT_WORKFLOWS      "${RUNNERS}"
 default MAX_CONCURRENT_NAMESPACE_JOBS "${NS_JOBS}"
 default MAX_RUNNERS_PER_SOURCE        "1"
 default CLASSIFYRE_MAX_POOL_WORKERS   "${POOL_WORKERS}"
+default CLASSIFYRE_WEB_HEAP_MB        "384"
+default QUERY_WORKER_MAX_QUERY_MEMORY_MB "$(( TOTAL_MB < 6144 ? 768 : 1536 ))"
+if [ -z "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" ]; then
+  default TELEMETRY_DISABLED          "1"
+fi
 default EMBEDDING_BATCH_SIZE          "8"
 default EMBEDDING_INTRA_OP_THREADS    "$(( CPUS > 2 ? 2 : 1 ))"
 # One workspace resident is the norm here; the Kubernetes default of 20 would

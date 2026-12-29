@@ -58,5 +58,6 @@ exec s6-setuidgid postgres "${PGBIN}/postgres" \
   -c "maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-128MB}" \
   -c "effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-1GB}" \
   -c "random_page_cost=${PG_RANDOM_PAGE_COST:-1.1}" \
+  -c "temp_file_limit=${PG_TEMP_FILE_LIMIT:-4GB}" \
   -c "max_parallel_workers_per_gather=${PG_MAX_PARALLEL_WORKERS_PER_GATHER:-2}" \
   ${PG_EXTRA_ARGS:-}

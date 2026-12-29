@@ -16,6 +16,10 @@ for _ in $(seq 1 180); do
   fi
   sleep 1
 done
+if ! pg_isready -d "${DATABASE_URL}" >/dev/null 2>&1; then
+  echo "iam: database did not become ready in 180s" >&2
+  exit 1
+fi
 
 # Host, port and login of the database server, from DATABASE_URL.
 eval "$(python3 -I -c '

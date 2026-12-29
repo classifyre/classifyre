@@ -2,10 +2,6 @@ import { MaskedConfigCryptoService } from './masked-config-crypto.service';
 import { SourceService } from './source.service';
 import { MASKED_CONFIG_ENCRYPTED_PREFIX } from './utils/masked-config.utils';
 
-jest.mock('uuid', () => ({
-  v4: jest.fn().mockReturnValue('mocked-uuid'),
-}));
-
 /** What a purge deleted, without the clause that keeps protected assets. */
 const purged = (deleteMany: jest.Mock): unknown =>
   (deleteMany.mock.calls[0][0] as { where: { AND: unknown[] } }).where.AND[0];

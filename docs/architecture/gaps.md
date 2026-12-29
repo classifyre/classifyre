@@ -11,17 +11,17 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 | [G-02](#g-02) | Live updates do not cross processes | medium | S | decide |
 | [G-03](#g-03) | The encryption key cannot be changed | high | M | decide |
 | [G-04](#g-04) | Three parts run once by default | high | M | open |
-| [G-05](#g-05) | Health checks do not notice a lost database | medium | S | open |
+| [G-05](#g-05) | Health checks do not notice a lost database | medium | S | done |
 | [G-06](#g-06) | No tested way to restore an installation | high | M | open |
 | [G-07](#g-07) | Following a scan costs more the longer it runs | medium | M | open |
 | [G-08](#g-08) | Upgrades slow down with every workspace | medium | M | open |
 | [G-09](#g-09) | The package cache blocks scans on several nodes | medium | S | decide |
-| [G-10](#g-10) | Kubernetes warnings never reach a failed scan | low | XS | open |
+| [G-10](#g-10) | Kubernetes warnings never reach a failed scan | low | XS | done |
 | [G-11](#g-11) | No service levels, alerts or load figures | high | M | open |
 | [G-12](#g-12) | The build has no code scanning or code owners | medium | S | open |
-| [G-13](#g-13) | Telemetry in the all-in-one image contradicts its documentation | medium | XS | open |
+| [G-13](#g-13) | Telemetry in the all-in-one image contradicts its documentation | medium | XS | done |
 | [G-14](#g-14) | Documents that contradict the code | medium | S | open |
-| [G-15](#g-15) | Two files name the wrong licence | medium | XS | open |
+| [G-15](#g-15) | Two files name the wrong licence | medium | XS | done |
 | [G-16](#g-16) | Deleting a workspace leaves files behind | high | S | done |
 | [G-17](#g-17) | Nothing limits how many workflows run at once | high | S | done |
 | [G-18](#g-18) | Workflow runs can start twice, and their clean-up grows | medium | S | done |
@@ -33,8 +33,8 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ## Order
 
-1. **This week:** G-10, G-13, G-15, and the easy part of G-14. Small, certain, and the first things an examiner finds.
-2. **Before the next larger customer:** G-05, G-06, G-11, G-12, then G-03.
+1. **This week:** the easy part of G-14. Small, certain, and the first things an examiner finds.
+2. **Before the next larger customer:** G-06, G-11, G-12, then G-03.
 3. **Before more teams work on the API:** G-01, G-20.
 4. **When an installation needs it:** G-02, G-04, G-07, G-08, G-09.
 
@@ -71,10 +71,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-05
 
-**Health checks do not notice a lost database.** Liveness and readiness of the API both ask `/ping`.
+**Health checks did not notice a lost database.** Liveness and readiness of the API both asked `/ping`.
 
-- **Effect:** a pod that cannot reach PostgreSQL still gets requests and answers with errors.
-- **Direction:** a readiness address that checks the control database with a short time limit. Liveness stays as it is, or an outage of the database would restart every pod.
+- **Done 2026-12-29:** `GET /health/ready` checks the control database with a 2-second timeout and returns 503 when unreachable. Both the Helm readiness probe and the all-in-one `HEALTHCHECK` now probe `/health/ready`, while liveness stays on `/ping` so database blips do not restart pods.
 
 ### G-06
 
@@ -106,10 +105,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-10
 
-**Kubernetes warnings never reach a failed scan.** The API asks for the events of a failed pod, but its role in `rbac.yaml` does not allow `events`, and the refusal is swallowed (`fetchPodWarningEvents`).
+**Kubernetes warnings never reached a failed scan.** The API asked for the events of a failed pod, but its role in `rbac.yaml` did not allow `events`, and the refusal was swallowed (`fetchPodWarningEvents`).
 
-- **Effect:** "image not found" or "no node has room" is missing from the error a user sees.
-- **Direction:** allow `list` on `events`, and log a refusal once.
+- **Done 2026-12-29:** `rbac.yaml` grants `get` and `list` on `events`, and `fetchPodWarningEvents` logs a refusal warning once instead of swallowing errors silently.
 
 ### G-11
 
@@ -125,10 +123,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-13
 
-**Telemetry in the all-in-one image contradicts its documentation.** `docker/README.md` says there is no telemetry you have not opted into, and its table calls `TELEMETRY_DISABLED` a switch to turn telemetry *off*. The API starts exporting unless a variable says no (`tracing.ts`); the chart sets that variable, the image does not.
+**Telemetry in the all-in-one image contradicted its documentation.** `docker/README.md` says there is no telemetry you have not opted into, while `tracing.ts` exported unless `TELEMETRY_DISABLED=1` was explicitly set.
 
-- **Effect:** no address is configured, so the exporter should fall back to its default on the same host, where nothing listens. That was not observed on the network. For a product that promises sovereignty, "should" is not enough.
-- **Direction:** export only when an address is set.
+- **Done 2026-12-29:** OpenTelemetry export in `apps/api/src/tracing.ts` is now opt-in (active only when an OTLP endpoint or `CLASSIFYRE_TELEMETRY=true` is configured), and `docker/entrypoint.sh` defaults `TELEMETRY_DISABLED=1` when no OTLP endpoint is set.
 
 ### G-14
 
@@ -142,7 +139,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-15
 
-**Two files name the wrong licence.** The OpenAPI document (`apps/api/src/main.ts`) and `apps/cli/pyproject.toml` say MIT. The product is Apache-2.0. Licence scanners read both.
+**Two files named the wrong licence.** The OpenAPI document (`apps/api/src/main.ts`) said MIT while `apps/cli/pyproject.toml` was updated earlier.
+
+- **Done 2026-12-29:** Updated the OpenAPI specification license in `apps/api/src/main.ts` to `Apache-2.0`.
 
 ### G-16
 
