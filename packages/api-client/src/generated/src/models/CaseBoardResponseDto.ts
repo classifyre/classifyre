@@ -20,6 +20,13 @@ import {
     BoardLinkDtoToJSON,
     BoardLinkDtoToJSONTyped,
 } from './BoardLinkDto';
+import type { BoardAffectedLineDto } from './BoardAffectedLineDto';
+import {
+    BoardAffectedLineDtoFromJSON,
+    BoardAffectedLineDtoFromJSONTyped,
+    BoardAffectedLineDtoToJSON,
+    BoardAffectedLineDtoToJSONTyped,
+} from './BoardAffectedLineDto';
 import type { BoardThreadSummaryDto } from './BoardThreadSummaryDto';
 import {
     BoardThreadSummaryDtoFromJSON,
@@ -62,6 +69,13 @@ import {
     BoardSupportDtoToJSON,
     BoardSupportDtoToJSONTyped,
 } from './BoardSupportDto';
+import type { CaseSubjectDto } from './CaseSubjectDto';
+import {
+    CaseSubjectDtoFromJSON,
+    CaseSubjectDtoFromJSONTyped,
+    CaseSubjectDtoToJSON,
+    CaseSubjectDtoToJSONTyped,
+} from './CaseSubjectDto';
 
 /**
  * 
@@ -88,7 +102,7 @@ export interface CaseBoardResponseDto {
      */
     links: Array<BoardLinkDto>;
     /**
-     * Case evidence with attached-finding snapshots (the bubbles)
+     * Incident evidence with attached-finding snapshots (the bubbles)
      * @type {Array<CaseEvidenceDto>}
      * @memberof CaseBoardResponseDto
      */
@@ -112,7 +126,19 @@ export interface CaseBoardResponseDto {
      */
     threads: Array<BoardThreadSummaryDto>;
     /**
-     * The Meaning layer (SL5 A2): terms the case's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the case's own ABOUT links.
+     * The sources, workflows and Data Products the incident affects, and how each is doing (the SUBJECT cards)
+     * @type {Array<CaseSubjectDto>}
+     * @memberof CaseBoardResponseDto
+     */
+    affected: Array<CaseSubjectDto>;
+    /**
+     * 
+     * @type {Array<BoardAffectedLineDto>}
+     * @memberof CaseBoardResponseDto
+     */
+    affectedLines: Array<BoardAffectedLineDto>;
+    /**
+     * The Meaning layer (SL5 A2): terms the incident's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the incident's own ABOUT links.
      * @type {{ [key: string]: any; }}
      * @memberof CaseBoardResponseDto
      */
@@ -130,6 +156,8 @@ export function instanceOfCaseBoardResponseDto(value: object): value is CaseBoar
     if (!('graph' in value) || value['graph'] === undefined) return false;
     if (!('supports' in value) || value['supports'] === undefined) return false;
     if (!('threads' in value) || value['threads'] === undefined) return false;
+    if (!('affected' in value) || value['affected'] === undefined) return false;
+    if (!('affectedLines' in value) || value['affectedLines'] === undefined) return false;
     return true;
 }
 
@@ -150,6 +178,8 @@ export function CaseBoardResponseDtoFromJSONTyped(json: any, ignoreDiscriminator
         'graph': GraphResponseDtoFromJSON(json['graph']),
         'supports': ((json['supports'] as Array<any>).map(BoardSupportDtoFromJSON)),
         'threads': ((json['threads'] as Array<any>).map(BoardThreadSummaryDtoFromJSON)),
+        'affected': ((json['affected'] as Array<any>).map(CaseSubjectDtoFromJSON)),
+        'affectedLines': ((json['affectedLines'] as Array<any>).map(BoardAffectedLineDtoFromJSON)),
         'semantic': json['semantic'] == null ? undefined : json['semantic'],
     };
 }
@@ -172,6 +202,8 @@ export function CaseBoardResponseDtoToJSONTyped(value?: CaseBoardResponseDto | n
         'graph': GraphResponseDtoToJSON(value['graph']),
         'supports': ((value['supports'] as Array<any>).map(BoardSupportDtoToJSON)),
         'threads': ((value['threads'] as Array<any>).map(BoardThreadSummaryDtoToJSON)),
+        'affected': ((value['affected'] as Array<any>).map(CaseSubjectDtoToJSON)),
+        'affectedLines': ((value['affectedLines'] as Array<any>).map(BoardAffectedLineDtoToJSON)),
         'semantic': value['semantic'],
     };
 }

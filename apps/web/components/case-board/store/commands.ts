@@ -1,3 +1,4 @@
+import type { AffectedObject, AffectedRef } from "@/lib/incidents";
 import { randomUuid } from "@/lib/random-uuid";
 import {
   BOARD_FRAME_TITLE_MAX_CHARS,
@@ -349,8 +350,11 @@ export function resetFindingPositions(item: BoardItem): Command | null {
  * Delete notes, frames, comment pins and hypothesis cards (the thread stays).
  * The inverse restores them and puts their former children back in place.
  */
+/** Evidence and affected objects belong to the incident: they are removed from it, not deleted. */
+export const isDeletable = (item: BoardItem): boolean => item.kind !== "EVIDENCE" && item.kind !== "SUBJECT";
+
 export function deleteItems(d: BoardDomain, items: BoardItem[]): Command {
-  const deletable = items.filter((i) => i.kind !== "EVIDENCE");
+  const deletable = items.filter(isDeletable);
   const deleting = new Set(deletable.map((i) => i.id));
   const reparent: BoardOp[] = [];
   for (const child of d.items.values()) {
@@ -489,6 +493,46 @@ export function removeEvidence(item: BoardItem, bubble: Bubble): Command {
         y: abs.y,
       },
     ],
+  };
+}
+
+/** Say that the incident affects a source, workflow or Data Product. */
+export function addSubject(ref: AffectedRef, at: XY | null, preview?: ItemPreview): Command & { itemId: string } {
+  const itemId = randomUuid();
+  return {
+    itemId,
+    label: "Add affected",
+    forward: [
+      {
+        type: "subject.add",
+        opId: opId(),
+        itemId,
+        subjectType: ref.type,
+        subjectId: ref.id,
+        ...(at ? { x: Math.round(at.x), y: Math.round(at.y) } : {}),
+      },
+    ],
+    inverse: [{ type: "subject.remove", opId: opId(), itemId }],
+    previews: preview ? { [itemId]: preview } : undefined,
+  };
+}
+
+/** Take an object off the incident. Undo puts it back where it was. */
+export function removeSubject(item: BoardItem, affected: AffectedObject): Command {
+  return {
+    label: "Remove affected",
+    forward: [{ type: "subject.remove", opId: opId(), itemId: item.id }],
+    inverse: [
+      {
+        type: "subject.add",
+        opId: opId(),
+        itemId: item.id,
+        subjectType: affected.type,
+        subjectId: affected.id,
+        ...(item.x !== null && item.y !== null ? { x: item.x, y: item.y } : {}),
+      },
+    ],
+    previews: { [item.id]: { label: affected.name, sourceType: affected.sourceType } },
   };
 }
 

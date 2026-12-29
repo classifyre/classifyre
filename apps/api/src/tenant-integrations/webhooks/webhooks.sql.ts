@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.iam_webhook_endpoints (
   credentials_enc            text,
   -- NULL: every workspace of the tenant, later ones included.
   workspace_ids              uuid[],
-  -- Event types (source.updated) or whole categories (cases.*).
+  -- Event types (source.updated) or whole categories (incidents.*).
   event_types                text[] NOT NULL,
   payload_version            text NOT NULL DEFAULT 'v1',
   -- AES-GCM (MaskedConfigCryptoService): needed in clear to sign. Empty for

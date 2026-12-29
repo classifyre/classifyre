@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface ClearCaseEscalationsDto {
     /**
-     * Finding ids (not case-finding ids) to clear; omit to clear every escalation of the case
+     * Finding ids (not case-finding ids) to clear; omit to clear every escalation of the incident
      * @type {Array<string>}
      * @memberof ClearCaseEscalationsDto
      */

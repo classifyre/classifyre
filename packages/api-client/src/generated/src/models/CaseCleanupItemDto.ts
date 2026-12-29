@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface CaseCleanupItemDto {
     /**
-     * FILTER_EMPTIED: an asset a filter left without any finding in the case. EMPTIED: an asset the clean-up rules left without any finding (one that carries a note stays)
+     * FILTER_EMPTIED: an asset a filter left without any finding in the incident. EMPTIED: an asset the clean-up rules left without any finding (one that carries a note stays)
      * @type {string}
      * @memberof CaseCleanupItemDto
      */

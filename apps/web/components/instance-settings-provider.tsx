@@ -61,6 +61,13 @@ const DEFAULT_SETTINGS: InstanceSettingsResponse = {
   id: 1,
   mcpEnabled: true,
   certifiedNeedsGovernedInputs: false,
+  incidentRules: {
+    scanFailures: true,
+    workflowFailures: true,
+    dataProductHealth: true,
+    findingsSpikes: true,
+    failuresInARow: 3,
+  },
   language: InstanceSettingsResponseDtoLanguageEnum.Automatic,
   timezone: "AUTOMATIC",
   timeFormat: InstanceSettingsResponseDtoTimeFormatEnum.Automatic,

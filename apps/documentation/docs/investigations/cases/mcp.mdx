@@ -1,6 +1,6 @@
 ---
 title: AI agents & MCP
-description: Let an AI client read a case board, arrange it, keep the case clean and trace its connections over MCP. Which roles its person needs, which tool does what, and how to use them safely.
+description: Let an AI client read an incident board, arrange it, keep the incident clean and trace its connections over MCP. Which roles its person needs, which tool does what, and how to use them safely.
 ---
 
 import { Callout } from "@site/src/components/doc-components"
@@ -8,13 +8,13 @@ import { McpToolCatalog } from "@/components/mcp/mcp-catalog"
 
 # AI agents & MCP
 
-Everything you do on a case — arranging its board, cleaning it up, following
+Everything you do on an incident — arranging its board, cleaning it up, following
 watches, weighing hypotheses — an AI client can do as well, over the
 [MCP connection](/settings/mcp-server/): Claude, Cursor, Codex or your own agent.
 
 An agent's changes are ordinary board changes: they land on the
 [timeline](/investigations/cases/timeline/) under **mcp**, other people's open
-boards update, and a closed case stays read-only.
+boards update, and a resolved incident stays read-only.
 
 ---
 
@@ -22,8 +22,8 @@ boards update, and a closed case stays read-only.
 
 Account menu → **MCP connections** → **Create token**, and point the client at
 `https://<your-host>/mcp/` ([MCP Connections](/settings/mcp-server/)). Every tool is
-available; what the client may do in a case follows your permissions in its
-workspace: reading boards needs the case view, arranging them needs case
+available; what the client may do in an incident follows your permissions in its
+workspace: reading boards needs the incident view, arranging them needs incident
 editing. Each call names its workspace (`workspace`, the slug), and the
 client asks which one you mean when you have several and did not say.
 
@@ -94,7 +94,7 @@ one stale item never sinks the rest.
 | Delete a note, frame, pin or hypothesis card, and undo it | `item.delete`, `item.restore` |
 | Draw a link, edit it, delete it | `link.create`, `link.update`, `link.delete` / `link.restore` |
 | Make a link a global relationship | `link.promote` |
-| Add evidence, remove it from the case | `evidence.add` (an asset, or a finding with its asset), `evidence.remove` |
+| Add evidence, remove it from the incident | `evidence.add` (an asset, or a finding with its asset), `evidence.remove` |
 | Attach or detach a finding | `finding.attach`, `finding.detach` |
 | Add a hypothesis, set its stances | `hypothesis.create`, `stance.set`, `stance.remove` |
 | Comment, resolve a comment | `comment.create`, `comment.resolve` |
@@ -133,10 +133,10 @@ agent places does not land on top of what is there.
 
 ## Trace connections
 
-`trace_case_connections` is **Show connections** for an agent: what the case's
+`trace_case_connections` is **Show connections** for an agent: what the incident's
 assets connect to beyond the board, **upstream** (what feeds them),
 **downstream** (what they feed) and **alongside** (duplicates, look-alikes),
-hop by hop. Every node says whether it is in the case already (`inCase`, with
+hop by hop. Every node says whether it is in the incident already (`inCase`, with
 its board item). An agent brings one in with `evidence.add`. See
 [Connections & neighbours](/investigations/cases/connections/).
 
@@ -144,7 +144,7 @@ its board item). An agent brings one in with `evidence.add`. See
 
 ## Clean-up, filters and escalation
 
-Every rule that takes things out of a case can be **previewed first**, without
+Every rule that takes things out of an incident can be **previewed first**, without
 changing anything:
 
 | Preview | Then |
@@ -166,7 +166,7 @@ The rules themselves are explained in
   answers to a hypothesis as supporting, contradicting or neutral, and land them
   beside it on the board. See [Hypothesis rules](/investigations/cases/hypothesis-rules/).
 - **Watches**: `link_case_inquiries` links questions; `set_case_inquiry_auto_pull`
-  turns a watch's auto-add on or off; `unlink_case_inquiry` stops the case
+  turns a watch's auto-add on or off; `unlink_case_inquiry` stops the incident
   following it (its per-watch rules go with the link).
 - **Verdicts**: `update_case_thread` sets a hypothesis's status (*Supported*,
   *Refuted*, …) and confidence, and writes the change in its log.
@@ -178,17 +178,17 @@ The rules themselves are explained in
 ## Snapshots
 
 `take_case_board_snapshot` freezes the board as it is; `list_case_board_snapshots`
-lists them (closing a case takes one by itself), and `get_case_board` with a
+lists them (resolving an incident takes one by itself), and `get_case_board` with a
 `snapshotId` reads one back.
 
 ---
 
 ## What stays with people
 
-Some things are deliberately not open to agents: **deleting a case**,
+Some things are deliberately not open to agents: **deleting an incident**,
 **deleting a hypothesis** with its whole log (an agent can take the card off the
 board, which keeps the thread), **deleting a global relationship everywhere**,
-and exporting the board as an image. They destroy history the case exists to
+and exporting the board as an image. They destroy history the incident exists to
 keep, so they stay a person's decision in the app.
 
 ---

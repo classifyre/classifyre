@@ -70,6 +70,25 @@ Controls whether times are displayed in 12-hour or 24-hour format.
 
 ---
 
+## Automatic incidents
+
+Classifyre opens an [incident](/investigations/automatic/) by itself when
+something keeps going wrong. All four switches are on by default:
+
+| Setting | An incident opens when |
+|---|---|
+| **Failing scans** | scans of a source fail several times in a row |
+| **Failing workflows** | scheduled runs of a workflow fail several times in a row |
+| **Unhealthy Data Products** | the measured health of an active Data Product is degraded, blocked or not available |
+| **Sudden rise in findings** | a scan finds far more than usual |
+
+**Failures in a row** is how many scans or scheduled runs have to fail first:
+1 to 20, 3 by default.
+
+Switching one off stops new incidents of that kind. Open ones stay.
+
+---
+
 ## Hugging Face token
 
 A Hugging Face token authenticates requests to the Hugging Face Hub

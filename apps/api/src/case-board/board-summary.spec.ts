@@ -309,6 +309,65 @@ describe('summarizeBoard', () => {
   });
 });
 
+describe('summarizeBoard affected objects', () => {
+  it('says what the incident affects and what is wrong with it', () => {
+    const board = res();
+    const at = new Date(0);
+    board.items.push({
+      ...board.items[0],
+      id: PIN.replace(/5$/, '9'),
+      kind: 'SUBJECT',
+      refId: 'subject-1',
+      parentId: null,
+      style: null,
+    });
+    board.affected = [
+      {
+        id: 'subject-1',
+        subjectType: 'source',
+        subjectId: 'source-1',
+        name: 'Orders database',
+        sourceType: 'POSTGRESQL',
+        missing: false,
+        state: 'failing',
+        addedBy: null,
+        createdAt: at,
+        signals: [
+          {
+            id: 'signal-1',
+            kind: 'scan_failed',
+            severity: 'HIGH',
+            details: { failures: 3, reason: 'timeout' },
+            path: '/scans/1',
+            occurrences: 1,
+            firstSeenAt: at,
+            lastSeenAt: at,
+            recoveredAt: null,
+          },
+        ],
+      },
+    ];
+    const summary = summarizeBoard(board);
+    expect(summary.counts).toMatchObject({ affected: 1 });
+    expect(summary.items).toContainEqual(
+      expect.objectContaining({
+        kind: 'SUBJECT',
+        label: 'Orders database',
+        subjectType: 'source',
+        subjectId: 'source-1',
+        state: 'failing',
+        signals: [
+          expect.objectContaining({
+            kind: 'scan_failed',
+            failures: 3,
+            reason: 'timeout',
+          }),
+        ],
+      }),
+    );
+  });
+});
+
 describe('summarizeBoard relations', () => {
   it('lists platform relations once per pair, with every type between them', () => {
     const board = res();

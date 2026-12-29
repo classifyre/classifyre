@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Data leak: gestione degli incidenti open source",
-    "metaDescription": "Quando trapelano dati personali o credenziali: rilevamenti in ordine di priorità, impronte tra sistemi, casi con le loro evidenze e triage automatico trasparente.",
-    "breadcrumb": "Gestione degli incidenti",
-    "chip": "Caso d’uso · Gestione degli incidenti",
-    "titleLead": "Se trapelano dati sensibili,",
-    "titleHighlight": "ricostruisci subito i fatti.",
-    "lede": "La governance quotidiana previene la maggior parte delle esposizioni. Quando un export di clienti esce via email o una chiave API compare in un repository condiviso, il motore di rilevamento di Classifyre alimenta una gestione strutturata dell’incidente: monitoraggi sempre attivi, impronte che trovano i duplicati tra sistemi, casi fondati su evidenze e un triage trasparente.",
-    "ctaPrimary": "Esplora un caso live",
-    "ctaSecondary": "Leggi i casi",
+    "metaTitle": "Gestione open source degli incidenti sui dati",
+    "metaDescription": "Se una sorgente, un workflow o un data product continua a fallire, Classifyre apre un incidente: che cosa è coinvolto, le evidenze, la causa e la risoluzione.",
+    "breadcrumb": "Incidenti",
+    "titleLead": "Quando i dati si fermano,",
+    "titleHighlight": "vedi che cosa è coinvolto.",
+    "lede": "Classifyre scansiona le tue sorgenti, esegue i tuoi workflow e misura i tuoi data product, quindi si accorge quando qualcosa smette di funzionare. Se succede più volte, apre un incidente che elenca tutto ciò che è coinvolto e porta le evidenze. Gli errori collegati condividono un solo incidente. Quando tutto torna a funzionare e nessuno ci ha lavorato, si risolve da solo. Altrimenti resta aperto finché una persona non scrive che cosa è successo.",
+    "ctaPrimary": "Esplora la showcase live",
+    "ctaSecondary": "Leggi la documentazione",
     "points": {
-      "marker": "Funzionalità",
-      "title": "Dal primo avviso a una conclusione solida.",
+      "title": "Dal primo errore alla risoluzione.",
       "items": {
         "0": {
-          "title": "Monitoraggi sempre attivi",
-          "body": "Query salvate (come «dati personali che escono dall’organizzazione») che a ogni scansione segnalano da sole i rilevamenti corrispondenti."
+          "title": "Se ne accorge da solo",
+          "body": "Tre scansioni o esecuzioni pianificate fallite di fila, un data product che non è più in salute o un aumento improvviso dei rilevamenti aprono un incidente da soli. Puoi anche aprirne uno a mano in qualsiasi momento."
         },
         "1": {
-          "title": "Impronte tra sistemi diversi",
-          "body": "Un confronto deterministico dei duplicati, esatti e quasi identici, che ricollega i file trapelati alla sorgente interna da cui provengono, in qualunque sistema si trovi."
+          "title": "Non un avviso per ogni errore",
+          "body": "La sorgente, il workflow e il data product che ne dipende stanno su una sola lavagna, e le linee mostrano che cosa alimenta che cosa. Se qualcosa fallisce di nuovo, il conteggio sale nello stesso incidente."
         },
         "2": {
-          "title": "Casi ed evidenze",
-          "body": "Workspace strutturati in cui raccogliere i reperti, mettere a confronto spiegazioni alternative e documentare come si è arrivati a una conclusione."
+          "title": "Guarda dove è iniziato",
+          "body": "Metti accanto tabelle e rilevamenti come evidenze, scrivi che cosa pensi sia successo e valuta che cosa parla a favore e che cosa contro."
         },
         "3": {
-          "title": "Autopilot sotto controllo",
-          "body": "Agenti automatizzati che tra una scansione e l’altra tengono aggiornate le impronte e preparano le bozze di sintesi dei casi. Ogni passaggio finisce nel log e il controllo resta alle persone."
+          "title": "Niente resta in sospeso",
+          "body": "Un incidente che nessuno ha toccato si risolve da solo appena tutto torna a funzionare. In tutti gli altri una persona scrive la risoluzione, e si conserva un’immagine della lavagna."
         }
       },
       "linkLabel": "Leggi la documentazione"
     },
+    "leak": {
+      "title": "Anche per il giorno in cui un file finisce fuori.",
+      "items": {
+        "0": {
+          "title": "Trova le copie",
+          "body": "Dopo ogni scansione, Classifyre trova i file uguali o quasi uguali in tutti i tuoi sistemi."
+        },
+        "1": {
+          "title": "Vedi chi lo ha letto",
+          "body": "Il log indica la persona, la tabella, lo strumento e l’ora di ogni lettura fatta tramite Classifyre."
+        },
+        "2": {
+          "title": "Continua a controllare",
+          "body": "Un monitoraggio cerca i rilevamenti corrispondenti in ogni nuova scansione e può aggiungerli all’incidente."
+        },
+        "3": {
+          "title": "Fallo preparare agli agenti",
+          "body": "Suggeriscono evidenze e spiegazioni, ognuna con il suo motivo. Tu le accetti o le respingi."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "Che rapporto c’è tra la gestione degli incidenti e la piattaforma di data governance Classifyre?",
-        "a": "Usano gli stessi connettori open source e lo stesso motore di rilevamento. La governance controlla ogni giorno chi accede ai dati; la gestione degli incidenti è pronta quando un rilevatore segnala una fuga di dati imprevista o un secret esposto."
+        "q": "Che cosa apre un incidente da solo?",
+        "a": "Tre scansioni fallite di fila di una sorgente, tre esecuzioni pianificate fallite di fila di un workflow, un data product attivo la cui salute misurata è degradata, bloccata o non disponibile, e una scansione che trova molto più del solito. In ogni workspace puoi disattivarli uno per uno e cambiare il numero di errori."
       },
       "1": {
+        "q": "Ogni errore diventa un incidente a sé?",
+        "a": "No. Un errore si aggiunge all’incidente aperto sulla stessa sorgente, sullo stesso workflow o data product, o su qualcosa di collegato. Se più sorgenti falliscono entro un’ora, per esempio per un problema di rete, condividono anch’esse un solo incidente."
+      },
+      "2": {
+        "q": "Un incidente può rivelare dati che qualcuno non deve vedere?",
+        "a": "Non copia i messaggi di errore, perché possono contenere i dati che si stavano leggendo. L’incidente dice che cosa è fallito e rimanda alla scansione o all’esecuzione, dove valgono i permessi di sempre."
+      },
+      "3": {
+        "q": "Possiamo inviare gli incidenti a Slack, Teams o al nostro sistema di ticket?",
+        "a": "Sì, con i webhook. Segnalano quando un incidente viene aperto, cambia o è risolto, firmati per i tuoi strumenti oppure come messaggio in Slack e Microsoft Teams."
+      },
+      "4": {
         "q": "Autopilot agisce senza l’approvazione di una persona?",
         "a": "No. In modalità di sola osservazione ogni azione resta una proposta che un revisore accetta o respinge, ogni passaggio viene registrato e gli agenti in background non interrogano mai direttamente le righe delle tabelle."
       },
-      "2": {
+      "5": {
         "q": "I team di sicurezza possono usarla da sola?",
         "a": "Sì. Collega repository, bucket, gateway di posta o wiki, attiva i rilevatori di secret e dati personali e inizia subito il triage dei rilevamenti. L’accesso SQL governato e il mascheramento li aggiungi quando vuoi."
       }

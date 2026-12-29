@@ -172,7 +172,7 @@ export class ExploreNodeDto {
   kinds!: ExploreKind[];
   @ApiProperty({
     type: [String],
-    description: 'Cases this asset is evidence in (ids into `cases`)',
+    description: 'Incidents this asset is evidence in (ids into `cases`)',
   })
   caseIds!: string[];
   @ApiProperty({
@@ -272,7 +272,7 @@ export class ExploreNeighbourhoodResponseDto {
   truncated!: boolean;
   @ApiProperty({
     type: [ExploreMarkDto],
-    description: 'Cases holding assets of this view as evidence',
+    description: 'Incidents holding assets of this view as evidence',
   })
   cases!: ExploreMarkDto[];
   @ApiProperty({

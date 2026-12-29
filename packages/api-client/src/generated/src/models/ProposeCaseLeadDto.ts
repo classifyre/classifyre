@@ -26,7 +26,7 @@ export interface ProposeCaseLeadDto {
      */
     findingId: string;
     /**
-     * Why this finding might belong in the case
+     * Why this finding might belong in the incident
      * @type {string}
      * @memberof ProposeCaseLeadDto
      */

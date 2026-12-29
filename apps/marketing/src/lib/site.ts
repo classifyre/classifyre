@@ -51,7 +51,12 @@ export const docs = {
   agentsSafety: "https://docs.classifyre.com/agents/permissions-and-safety/",
   glossary: "https://docs.classifyre.com/how-it-works/glossary/",
   duplicates: "https://docs.classifyre.com/duplicates/",
-  cases: "https://docs.classifyre.com/investigations/cases/",
+  incidents: "https://docs.classifyre.com/investigations/",
+  incidentBoard: "https://docs.classifyre.com/investigations/cases/",
+  automaticIncidents: "https://docs.classifyre.com/investigations/automatic/",
+  hypotheses: "https://docs.classifyre.com/investigations/cases/hypothesis/",
+  resolving:
+    "https://docs.classifyre.com/investigations/cases/#resolving-an-incident",
   inquiry: "https://docs.classifyre.com/investigations/inquiry/",
   detectors: "https://docs.classifyre.com/detectors/",
   columnSensitivity:

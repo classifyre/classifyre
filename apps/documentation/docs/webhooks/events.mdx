@@ -23,12 +23,14 @@ the webhook covers to subscribe.
 ## Where events come from
 
 - **Changes made in the app, over the API or over MCP** — sources, detectors,
-  cases, watches, findings, grants, settings — once they succeeded. The
+  incidents (`case.*`), watches (`inquiry.*`), findings, grants, settings — once
+  they succeeded. The
   `actor` is the person, and an MCP change is marked by its channel.
 - **Scans and Autopilot**: `scan.started`, `scan.completed`, `autopilot.run_*`.
   Scheduled scans have a `system` actor.
 - **What Classifyre notices**: `scan.failed`, `scan.recovered`,
-  `findings.spike`, `case.escalated`, `inquiry.new_matches`, the governance
+  `workflow.failed`, `workflow.recovered`, `findings.spike`, `case.created` for
+  an [automatic incident](/investigations/automatic/), `case.escalated`, `inquiry.new_matches`, the governance
   events — the same moments that raise a notification in the app.
 - **Reads**: `data.read` for each query or export, with the tables read and
   the row count. Never the rows.

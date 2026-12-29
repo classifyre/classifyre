@@ -100,7 +100,7 @@ showcaseAngle: "Berechtigungskonzept, das der Betriebsrat prüfen kann."
   ]}
   proves="Betriebsratskonformes HR-Reporting, das Sie technisch vorzeigen können statt es nur zuzusichern; DSGVO-Auskunftsersuchen aus echten Scan-Ergebnissen über Datenbanken, Excel-Listen und Tickets; Power BI auf gesteuerten Daten."
   quickLinks={[
-    { label: "Betriebsvereinbarung & Art.-15-Fälle", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Betriebsvereinbarung & Art.-15-Vorfälle", path: "/dach-betriebsrat-dsgvo-bi/cases" },
     { label: "Freigegebene Abteilungs-KPIs", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
     { label: "Detektor für Personalnummern", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
     { label: "HR-Glossar (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
@@ -122,13 +122,13 @@ Dieser gesamte Showcase-Workspace ist auf Deutsch für den DACH-Raum aufgebaut. 
 - **Drei HR-relevante Quellen:** HR-Kerndatenbank (`PostgreSQL`), HR-Dateifreigabe mit Excel-Mitarbeiterlisten (`S3`) und Service-Desk-Tickets (`PostgreSQL`), gescannt mit einem Custom-Detektor für **Personalnummern**.
 - **Gesperrte Gehälter und gehashte Personalnummern:** `gehalt_brutto` bleibt für BI und Controlling geschlossen (eine Abfrage durch Ana Petrović wird blockiert; Lena Brunner in People & Culture behält ihre HR-Owner-Rechte), und `personalnummer` wird deterministisch gehasht.
 - **Der geteilte Datensatz `Betriebsrat-approved department KPIs`** samt der ursprünglichen Anfrage (beide inzwischen ersetzt durch [Data Products](/de/data-products/) und Data-Product-Vorschläge – siehe die [Data-Products-Dokumentation](https://docs.classifyre.com/data-products/)) **„Fluktuation je Abteilung für das Controlling“** — inklusive einer Qualitätsprüfung, die garantiert, dass keine Zeile weniger als 5 Beschäftigte enthält (`beschaeftigte < 5` muss `0` ergeben).
-- **Fall „Betriebsvereinbarung: technischer Nachweis für Power BI“:** stellt jede Klausel der Betriebsvereinbarung direkt neben die Einstellung, die sie technisch durchsetzt.
-- **Fall „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217“:** bündelt alle Stellen in Tabellen, Excel-Listen und Tickets, an denen Daten dieser Person gefunden wurden.
+- **Vorfall „Betriebsvereinbarung: technischer Nachweis für Power BI“:** stellt jede Klausel der Betriebsvereinbarung direkt neben die Einstellung, die sie technisch durchsetzt.
+- **Vorfall „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217“:** bündelt alle Stellen in Tabellen, Excel-Listen und Tickets, an denen Daten dieser Person gefunden wurden.
 
 <WorkspaceScreen
   locale="de"
   src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
-  alt="Fallübersicht im Workspace HR Data Governance (DSGVO) mit dem Art.-15-DSGVO-Auskunftsersuchen für PNR-104217, dem technischen Nachweis zur Betriebsvereinbarung für Power BI und der gelieferten Datenanfrage Fluktuation je Abteilung für das Controlling"
+  alt="Vorfallübersicht im Workspace HR Data Governance (DSGVO) mit dem Art.-15-DSGVO-Auskunftsersuchen für PNR-104217, dem technischen Nachweis zur Betriebsvereinbarung für Power BI und der gelieferten Datenanfrage Fluktuation je Abteilung für das Controlling"
   caption="Alle drei Nachweise in einem Workspace: das Art.-15-DSGVO-Auskunftsersuchen, die klauselweise technische Dokumentation für den Betriebsrat und der freigegebene Power-BI-Datensatz."
   livePath="/dach-betriebsrat-dsgvo-bi/cases"
 />
@@ -201,7 +201,7 @@ Freigaben durch den Betriebsrat stocken oft am Vertrauen in spätere Änderungen
   items={[
     {
       question: "Wie hilft der Workspace bei einem Auskunftsersuchen nach Art. 15 DSGVO?",
-      answer: "Ein Custom-Detektor für Personalnummern scannt HR-Datenbank, Excel-Dateien auf der HR-Freigabe und Service-Desk-Tickets in einem Lauf. Alle Treffer zu PNR-104217 landen gebündelt in einem prüfbaren Fall."
+      answer: "Ein Custom-Detektor für Personalnummern scannt HR-Datenbank, Excel-Dateien auf der HR-Freigabe und Service-Desk-Tickets in einem Lauf. Alle Treffer zu PNR-104217 landen gebündelt in einem prüfbaren Vorfall."
     },
     {
       question: "Kann BI in Power BI die Abfrage umbauen, um doch Gehälter aus hr_core.employees zu laden?",

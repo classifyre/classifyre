@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes måste vara en array"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: skanningarna misslyckas",
+      "findings_spike": "{{name}}: långt fler träffar än vanligt",
+      "workflow_failed": "{{name}}: schemalagda körningar misslyckas",
+      "data_product_health": "{{name}}: dataprodukten mår inte bra"
+    },
+    "recovered": "Återhämtade sig av sig självt."
+  },
   "webhookChat": {
     "locale": "sv-SE",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Detektor uppdaterad",
       "detector.deleted": "Detektor borttagen",
       "detector.trained": "Detektor tränad",
-      "case.created": "Ärende skapat",
-      "case.updated": "Ärende uppdaterat",
-      "case.evidence_added": "Bevis tillagt i ärende",
-      "case.closed": "Ärende stängt",
-      "case.reopened": "Ärende öppnat igen",
-      "case.deleted": "Ärende borttaget",
-      "case.escalated": "Ärende eskalerat",
+      "case.created": "Incident öppnad",
+      "case.updated": "Incident uppdaterad",
+      "case.evidence_added": "Bevis tillagt i incidenten",
+      "case.closed": "Incident löst",
+      "case.reopened": "Incident öppnad igen",
+      "case.deleted": "Incident borttagen",
+      "case.escalated": "Incident eskalerad",
       "inquiry.created": "Bevakning skapad",
       "inquiry.updated": "Bevakning uppdaterad",
       "inquiry.deleted": "Bevakning borttagen",
@@ -61,6 +70,8 @@
       "grant.removed": "Behörighet borttagen",
       "connection.created": "SQL-anslutning skapad",
       "connection.revoked": "SQL-anslutning återkallad",
+      "workflow.failed": "Arbetsflödet misslyckades",
+      "workflow.recovered": "Arbetsflödet fungerar igen",
       "data_product.created": "Dataprodukt skapad",
       "data_product.proposed": "Dataprodukt föreslagen",
       "data_product.claimed": "Dataprodukt övertagen av ett team",
@@ -89,7 +100,8 @@
       "scan": "Skanning",
       "finding": "Träff",
       "detector": "Detektor",
-      "case": "Ärende",
+      "case": "Incident",
+      "workflow": "Arbetsflöde",
       "inquiry": "Bevakning",
       "agent": "Agent",
       "asset": "Tillgång",
@@ -139,7 +151,8 @@
       "from": "Från",
       "to": "Till",
       "durationDays": "Giltighetstid (dagar)",
-      "role": "Roll"
+      "role": "Roll",
+      "consecutiveFailures": "Misslyckanden i rad"
     },
     "severities": {
       "CRITICAL": "Kritisk",

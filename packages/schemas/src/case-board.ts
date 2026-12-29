@@ -64,6 +64,9 @@ export const BOARD_ITEM_KINDS = [
   // A glossary term pinned to the board (semantic layer SL5 A3). `refId` is
   // the term's id; deleting the card leaves the term untouched.
   "TERM",
+  // A source, workflow or Data Product the incident affects. `refId` is its
+  // entry on the incident; the card is there as long as the entry is.
+  "SUBJECT",
 ] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS)[number];
 
@@ -92,6 +95,14 @@ export const BOARD_FRAME_TITLE_MAX_CHARS = 200;
 export const BOARD_LINK_KIND_MAX_CHARS = 64;
 export const BOARD_LINK_LABEL_MAX_CHARS = 200;
 export const BOARD_HYPOTHESIS_TITLE_MAX_CHARS = 500;
+
+/** What an incident can affect. */
+export const BOARD_SUBJECT_TYPES = [
+  "source",
+  "workflow",
+  "data_product",
+] as const;
+export type BoardSubjectType = (typeof BOARD_SUBJECT_TYPES)[number];
 
 /** Board coordinates are unbounded in principle; this only rejects garbage. */
 const COORD_LIMIT = 10_000_000;
@@ -197,7 +208,8 @@ export const BoardOpSchema = z.discriminatedUnion("type", [
   /**
    * Notes, frames and comment pins are soft-deleted. A hypothesis card may be
    * removed from the board too — its thread is kept and can be placed again.
-   * Evidence cannot: that is `evidence.remove`, which changes the case.
+   * Evidence and affected objects cannot: that is `evidence.remove` and
+   * `subject.remove`, which change the incident.
    */
   z.strictObject({ type: z.literal("item.delete"), opId: OpId, id: Id }),
   z.strictObject({ type: z.literal("item.restore"), opId: OpId, id: Id }),
@@ -301,6 +313,20 @@ export const BoardOpSchema = z.discriminatedUnion("type", [
     itemId: Id,
     resolved: z.boolean(),
   }),
+  /**
+   * Say that the incident affects a source, workflow or Data Product; its card
+   * comes with it. One already on the incident is placed, not added twice.
+   */
+  z.strictObject({
+    type: z.literal("subject.add"),
+    opId: OpId,
+    itemId: Id,
+    subjectType: z.enum(BOARD_SUBJECT_TYPES),
+    subjectId: Id,
+    x: Coord.optional(),
+    y: Coord.optional(),
+  }),
+  z.strictObject({ type: z.literal("subject.remove"), opId: OpId, itemId: Id }),
   /**
    * Place an existing thread on the board: a hypothesis card that was removed
    * from it, or a discussion started elsewhere (MCP, the thread list). An
@@ -417,6 +443,9 @@ export const HYPOTHESIS_WIDTH = 300;
 
 /** A term card (SL5 A3): glyph, name and scheme chip. */
 export const TERM_CARD_SIZE = { width: 200, height: 64 } as const;
+
+/** The card of an affected object: type, name, state and since when. */
+export const SUBJECT_CARD_SIZE = { width: 240, height: 96 } as const;
 
 /** A frame's title bar; its contents start below it. */
 export const FRAME_TITLE_HEIGHT = 40;
@@ -1019,6 +1048,16 @@ export const BoardSketchNodeSchema = z.discriminatedUnion("t", [
     c: BoardColorSchema,
     l: SketchLabel,
     k: SketchFlag,
+  }),
+  /** An affected source, workflow or Data Product. `b`: something is wrong with it now. */
+  z.strictObject({
+    t: z.literal("o"),
+    x: SketchCoord,
+    y: SketchCoord,
+    w: SketchSize,
+    h: SketchSize,
+    l: SketchLabel,
+    b: SketchFlag,
   }),
   /** A comment pin. */
   z.strictObject({ t: z.literal("p"), x: SketchCoord, y: SketchCoord }),

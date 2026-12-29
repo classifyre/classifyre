@@ -47,7 +47,7 @@ export interface CaseworkCasesDto {
      */
     total: number;
     /**
-     * The five most recently touched cases, newest first.
+     * The five most recently touched incidents, newest first.
      * @type {Array<CaseworkCaseDto>}
      * @memberof CaseworkCasesDto
      */

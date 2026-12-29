@@ -297,7 +297,7 @@ export class SemanticApi extends runtime.BaseAPI {
     }
 
     /**
-     * Terms a case is about (case ABOUT links)
+     * Terms an incident is about (incident ABOUT links)
      */
     async semanticControllerCaseLinksRaw(requestParameters: SemanticControllerCaseLinksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['caseId'] == null) {
@@ -326,7 +326,7 @@ export class SemanticApi extends runtime.BaseAPI {
     }
 
     /**
-     * Terms a case is about (case ABOUT links)
+     * Terms an incident is about (incident ABOUT links)
      */
     async semanticControllerCaseLinks(requestParameters: SemanticControllerCaseLinksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.semanticControllerCaseLinksRaw(requestParameters, initOverrides);
@@ -1381,7 +1381,7 @@ export class SemanticApi extends runtime.BaseAPI {
     }
 
     /**
-     * Cases and watches that use a term
+     * Incidents and watches that use a term
      */
     async semanticControllerTermUsageRaw(requestParameters: SemanticControllerTermUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['termId'] == null) {
@@ -1410,7 +1410,7 @@ export class SemanticApi extends runtime.BaseAPI {
     }
 
     /**
-     * Cases and watches that use a term
+     * Incidents and watches that use a term
      */
     async semanticControllerTermUsage(requestParameters: SemanticControllerTermUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.semanticControllerTermUsageRaw(requestParameters, initOverrides);

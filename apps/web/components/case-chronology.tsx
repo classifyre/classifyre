@@ -175,7 +175,7 @@ function EventDialog({
           <DialogDescription>
             {editing
               ? "Saving marks this event as verified."
-              : "Record a dated real-world event for the case chronology."}
+              : "Record a dated real-world event for the timeline of the incident."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-1">
@@ -319,7 +319,7 @@ export function CaseChronology({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-muted-foreground max-w-2xl text-xs">
-          A dated timeline of real-world events behind this case — distinct from the
+          A dated timeline of real-world events behind this incident — distinct from the
           system activity log.
         </p>
         <Button size="sm" onClick={openAdd}>
@@ -335,7 +335,7 @@ export function CaseChronology({
         <EmptyState
           icon={CalendarClock}
           title="No events yet"
-          description="Record the dated real-world events behind this case — when things happened, not just when they were noticed. The AI autopilot may also propose events for you to verify."
+          description="Record the dated real-world events behind this incident — when things happened, not just when they were noticed. The AI autopilot may also propose events for you to verify."
           action={{ label: "Add event", onClick: openAdd }}
         />
       ) : (

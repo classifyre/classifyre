@@ -264,14 +264,14 @@ export function AssetKey() {
   return (
     <KeyGrid>
       <KeyItem visual={<AssetGlyph />} title="Evidence">
-        An asset in the case: its kind icon inside, the lime ring around it, its
+        An asset in the incident: its kind icon inside, the lime ring around it, its
         name underneath.
       </KeyItem>
       <KeyItem
         visual={<AssetGlyph inCase={false} add />}
         title="Suggested neighbour"
       >
-        Connected to your evidence but not in the case. No ring; point at it and
+        Connected to your evidence but not in the incident. No ring; point at it and
         press + to add it.
       </KeyItem>
       <KeyItem
@@ -282,7 +282,7 @@ export function AssetKey() {
         alongside.
       </KeyItem>
       <KeyItem visual={<AssetGlyph missing />} title="Deleted at its source">
-        Red dashed circle, name struck through. The case keeps what it knew.
+        Red dashed circle, name struck through. The incident keeps what it knew.
       </KeyItem>
       <KeyItem
         visual={
@@ -303,14 +303,14 @@ export function AssetKey() {
         visual={<AssetGlyph badge={{ text: "+3", accent: true }} />}
         title="More on this asset"
       >
-        +3: findings of this asset that are not in the case yet. Press it to see
+        +3: findings of this asset that are not in the incident yet. Press it to see
         them as ghosts.
       </KeyItem>
       <KeyItem
         visual={<AssetGlyph badge={{ text: "NEW", accent: true }} />}
         title="New"
       >
-        Arrived since you last looked, usually from a watch feeding the case.
+        Arrived since you last looked, usually from a watch feeding the incident.
       </KeyItem>
       <KeyItem
         visual={<AssetGlyph dots={["#ef4444", "#3b82f6"]} />}
@@ -379,7 +379,7 @@ export function FindingKey() {
         }
         title="New"
       >
-        Brought in by the latest scan of a watch that feeds this case.
+        Brought in by the latest scan of a watch that feeds this incident.
       </KeyItem>
       <KeyItem
         visual={
@@ -407,7 +407,7 @@ export function FindingKey() {
         visual={<FindingGlyph severity="high" look="gone" detector="SSN" />}
         title="Gone from its source"
       >
-        A red dashed ring: the latest scan no longer finds it. The case keeps
+        A red dashed ring: the latest scan no longer finds it. The incident keeps
         its copy.
       </KeyItem>
       <KeyItem
@@ -416,24 +416,24 @@ export function FindingKey() {
         }
         title="Deleted"
       >
-        Faint and dotted: the finding&apos;s record was deleted. The case keeps
+        Faint and dotted: the finding&apos;s record was deleted. The incident keeps
         its snapshot.
       </KeyItem>
       <KeyItem
         visual={
           <FindingGlyph severity="medium" look="ghost" detector="Address" />
         }
-        title="Not in the case"
+        title="Not in the incident"
       >
         A dashed grey ghost with an italic label: on the asset, not attached to
-        the case yet.
+        the incident yet.
       </KeyItem>
       <KeyItem
         visual={<FindingGlyph severity="medium" detector="IBAN" escalated />}
         title="Escalated"
       >
         A ring and a warning flag in the colour of high severity: an escalation
-        rule of the case matched it. Its asset shows the flag with how many of
+        rule of the incident matched it. Its asset shows the flag with how many of
         its findings escalated.
       </KeyItem>
     </KeyGrid>
@@ -635,7 +635,7 @@ export function LineKey({
             }
             title="Global relationship"
           >
-            A globe: the link is shared with every case and the lineage view.
+            A globe: the link is shared with every incident and the lineage view.
           </KeyItem>
           <KeyItem
             visual={
@@ -790,7 +790,7 @@ const PANELS: Array<
   { icon: Compass, label: "Leads", badge: 2 },
   { icon: Sparkles, label: "Watches", badge: 5 },
   { icon: Clock3, label: "Timeline" },
-  { icon: FileText, label: "Case file" },
+  { icon: FileText, label: "Overview" },
   { icon: History, label: "Board snapshots" },
 ];
 

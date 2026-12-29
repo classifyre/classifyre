@@ -32,7 +32,7 @@ export interface ApplyBoardOpsDto {
      */
     baseVersion: number;
     /**
-     * Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, thread.place.
+     * Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, subject.add/remove, thread.place, term.place.
      * @type {Array<{ [key: string]: any; }>}
      * @memberof ApplyBoardOpsDto
      */

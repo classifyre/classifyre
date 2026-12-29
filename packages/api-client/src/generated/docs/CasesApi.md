@@ -4,47 +4,49 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**caseCleanupControllerAddFilters**](CasesApi.md#casecleanupcontrolleraddfilters) | **POST** /cases/{id}/finding-filters | Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again |
-| [**caseCleanupControllerClearEscalations**](CasesApi.md#casecleanupcontrollerclearescalations) | **POST** /cases/{id}/escalations/clear | Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay |
-| [**caseCleanupControllerFilterOptions**](CasesApi.md#casecleanupcontrollerfilteroptions) | **GET** /cases/{id}/finding-filters/options | Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer |
-| [**caseCleanupControllerListFilters**](CasesApi.md#casecleanupcontrollerlistfilters) | **GET** /cases/{id}/finding-filters | The case\&#39;s finding filters, case-wide and per watch |
-| [**caseCleanupControllerPreviewCleanup**](CasesApi.md#casecleanupcontrollerpreviewcleanup) | **POST** /cases/{id}/cleanup/preview | What the given clean-up switches would take out of the case right now (writes nothing) |
-| [**caseCleanupControllerPreviewFilters**](CasesApi.md#casecleanupcontrollerpreviewfilters) | **POST** /cases/{id}/finding-filters/preview | How many findings in the case unsaved filter rules would take out now (writes nothing) |
+| [**caseCleanupControllerAddFilters**](CasesApi.md#casecleanupcontrolleraddfilters) | **POST** /cases/{id}/finding-filters | Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again |
+| [**caseCleanupControllerClearEscalations**](CasesApi.md#casecleanupcontrollerclearescalations) | **POST** /cases/{id}/escalations/clear | Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay |
+| [**caseCleanupControllerFilterOptions**](CasesApi.md#casecleanupcontrollerfilteroptions) | **GET** /cases/{id}/finding-filters/options | Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer |
+| [**caseCleanupControllerListFilters**](CasesApi.md#casecleanupcontrollerlistfilters) | **GET** /cases/{id}/finding-filters | The incident\&#39;s finding filters, case-wide and per watch |
+| [**caseCleanupControllerPreviewCleanup**](CasesApi.md#casecleanupcontrollerpreviewcleanup) | **POST** /cases/{id}/cleanup/preview | What the given clean-up switches would take out of the incident right now (writes nothing) |
+| [**caseCleanupControllerPreviewFilters**](CasesApi.md#casecleanupcontrollerpreviewfilters) | **POST** /cases/{id}/finding-filters/preview | How many findings in the incident unsaved filter rules would take out now (writes nothing) |
 | [**caseCleanupControllerRemoveFilter**](CasesApi.md#casecleanupcontrollerremovefilter) | **DELETE** /cases/{id}/finding-filters/{filterId} | Remove a filter. Findings it took out stay out; the watch just stops skipping them |
 | [**caseCleanupControllerUpdateFilter**](CasesApi.md#casecleanupcontrollerupdatefilter) | **PATCH** /cases/{id}/finding-filters/{filterId} | Change a filter\&#39;s pattern or description; a new pattern takes out what it now matches |
-| [**caseEventsControllerCreate**](CasesApi.md#caseeventscontrollercreate) | **POST** /cases/{caseId}/events | Add a dated event to the case chronology |
-| [**caseEventsControllerList**](CasesApi.md#caseeventscontrollerlist) | **GET** /cases/{caseId}/events | List the case chronology (real-world events, ordered by date) |
+| [**caseEventsControllerCreate**](CasesApi.md#caseeventscontrollercreate) | **POST** /cases/{caseId}/events | Add a dated event to the incident chronology |
+| [**caseEventsControllerList**](CasesApi.md#caseeventscontrollerlist) | **GET** /cases/{caseId}/events | List the incident chronology (real-world events, ordered by date) |
 | [**caseEventsControllerRemove**](CasesApi.md#caseeventscontrollerremove) | **DELETE** /cases/{caseId}/events/{eventId} | Remove a chronology event |
 | [**caseEventsControllerUpdate**](CasesApi.md#caseeventscontrollerupdate) | **PATCH** /cases/{caseId}/events/{eventId} | Update (and implicitly verify) a chronology event |
-| [**caseHypothesisRulesControllerAdd**](CasesApi.md#casehypothesisrulescontrolleradd) | **POST** /cases/{id}/hypothesis-rules | Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too. |
-| [**caseHypothesisRulesControllerList**](CasesApi.md#casehypothesisrulescontrollerlist) | **GET** /cases/{id}/hypothesis-rules | The case\&#39;s hypothesis rules, per watch |
+| [**caseHypothesisRulesControllerAdd**](CasesApi.md#casehypothesisrulescontrolleradd) | **POST** /cases/{id}/hypothesis-rules | Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too. |
+| [**caseHypothesisRulesControllerList**](CasesApi.md#casehypothesisrulescontrollerlist) | **GET** /cases/{id}/hypothesis-rules | The incident\&#39;s hypothesis rules, per watch |
 | [**caseHypothesisRulesControllerRemove**](CasesApi.md#casehypothesisrulescontrollerremove) | **DELETE** /cases/{id}/hypothesis-rules/{ruleId} | Remove a rule. The links it made stay (they become the hypothesis\&#39; own links) unless removeLinks is true. |
 | [**caseHypothesisRulesControllerUpdate**](CasesApi.md#casehypothesisrulescontrollerupdate) | **PATCH** /cases/{id}/hypothesis-rules/{ruleId} | Change a rule\&#39;s hypothesis, stance, matcher or description. A new stance or hypothesis carries the links the rule already made (unless updateLinks is false). |
-| [**caseLeadsControllerGenerate**](CasesApi.md#caseleadscontrollergenerate) | **POST** /cases/{caseId}/leads/generate | Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change |
-| [**caseLeadsControllerList**](CasesApi.md#caseleadscontrollerlist) | **GET** /cases/{caseId}/leads | List leads (exploration candidates) for a case |
-| [**caseLeadsControllerPropose**](CasesApi.md#caseleadscontrollerpropose) | **POST** /cases/{caseId}/leads | Propose a finding as a lead for this case |
+| [**caseLeadsControllerGenerate**](CasesApi.md#caseleadscontrollergenerate) | **POST** /cases/{caseId}/leads/generate | Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change |
+| [**caseLeadsControllerList**](CasesApi.md#caseleadscontrollerlist) | **GET** /cases/{caseId}/leads | List leads (exploration candidates) for an incident |
+| [**caseLeadsControllerPropose**](CasesApi.md#caseleadscontrollerpropose) | **POST** /cases/{caseId}/leads | Propose a finding as a lead for this incident |
 | [**caseLeadsControllerReview**](CasesApi.md#caseleadscontrollerreview) | **POST** /cases/{caseId}/leads/{leadId}/review | Accept a lead into evidence, or dismiss it |
 | [**caseLeadsControllerReviewMany**](CasesApi.md#caseleadscontrollerreviewmany) | **POST** /cases/{caseId}/leads/review | Accept or dismiss several leads with one decision |
-| [**caseTimelineControllerGetTimeline**](CasesApi.md#casetimelinecontrollergettimeline) | **GET** /cases/{caseId}/timeline | Paginated unified case activity feed (newest first) |
+| [**caseTimelineControllerGetTimeline**](CasesApi.md#casetimelinecontrollergettimeline) | **GET** /cases/{caseId}/timeline | Paginated unified incident activity feed (newest first) |
 | [**casesControllerAddEvidence**](CasesApi.md#casescontrolleraddevidence) | **POST** /cases/{id}/evidence | Attach an asset as evidence |
 | [**casesControllerAddFinding**](CasesApi.md#casescontrolleraddfinding) | **POST** /cases/{id}/evidence/{evidenceId}/findings | Attach a finding to a piece of evidence |
+| [**casesControllerAddSubjects**](CasesApi.md#casescontrolleraddsubjects) | **POST** /cases/{id}/subjects | Add sources, workflows and Data Products the incident affects |
 | [**casesControllerAttachFindings**](CasesApi.md#casescontrollerattachfindings) | **POST** /cases/{id}/findings | Batch-attach findings (asset evidence rows are created as needed) |
-| [**casesControllerClose**](CasesApi.md#casescontrollerclose) | **POST** /cases/{id}/close | Close a case with a conclusion (archives linked inquiries) |
-| [**casesControllerCreate**](CasesApi.md#casescontrollercreate) | **POST** /cases | Create a case (optionally linking questions) |
-| [**casesControllerFindOne**](CasesApi.md#casescontrollerfindone) | **GET** /cases/{id} | Get a case with evidence, findings and linked questions |
-| [**casesControllerGraph**](CasesApi.md#casescontrollergraph) | **GET** /cases/{id}/graph | Get the evidence neighbourhood graph for a case |
-| [**casesControllerLinkInquiries**](CasesApi.md#casescontrollerlinkinquiries) | **POST** /cases/{id}/inquiries | Link inquiries to a case (already-linked ones are ignored) |
-| [**casesControllerList**](CasesApi.md#casescontrollerlist) | **GET** /cases | List cases |
+| [**casesControllerClose**](CasesApi.md#casescontrollerclose) | **POST** /cases/{id}/close | Close an incident with a conclusion (archives linked inquiries) |
+| [**casesControllerCreate**](CasesApi.md#casescontrollercreate) | **POST** /cases | Create an incident (optionally linking questions) |
+| [**casesControllerFindOne**](CasesApi.md#casescontrollerfindone) | **GET** /cases/{id} | Get an incident with evidence, findings and linked questions |
+| [**casesControllerGraph**](CasesApi.md#casescontrollergraph) | **GET** /cases/{id}/graph | Get the evidence neighbourhood graph for an incident |
+| [**casesControllerLinkInquiries**](CasesApi.md#casescontrollerlinkinquiries) | **POST** /cases/{id}/inquiries | Link inquiries to an incident (already-linked ones are ignored) |
+| [**casesControllerList**](CasesApi.md#casescontrollerlist) | **GET** /cases | List incidents |
 | [**casesControllerPatchEvidenceNote**](CasesApi.md#casescontrollerpatchevidencenote) | **PATCH** /cases/{id}/evidence/{evidenceId} | Update the note on an evidence row |
-| [**casesControllerPatchFindingNote**](CasesApi.md#casescontrollerpatchfindingnote) | **PATCH** /cases/{id}/findings/{caseFindingId} | Update the note on a case finding |
-| [**casesControllerPull**](CasesApi.md#casescontrollerpull) | **POST** /cases/{id}/pull | Pull a question\&#39;s matches into the case as evidence |
-| [**casesControllerRemove**](CasesApi.md#casescontrollerremove) | **DELETE** /cases/{id} | Delete a case (its questions become standalone) |
-| [**casesControllerRemoveEvidence**](CasesApi.md#casescontrollerremoveevidence) | **DELETE** /cases/{id}/evidence/{evidenceId} | Remove evidence from the case |
-| [**casesControllerRemoveFinding**](CasesApi.md#casescontrollerremovefinding) | **DELETE** /cases/{id}/findings/{caseFindingId} | Remove a finding from the case |
+| [**casesControllerPatchFindingNote**](CasesApi.md#casescontrollerpatchfindingnote) | **PATCH** /cases/{id}/findings/{caseFindingId} | Update the note on an incident finding |
+| [**casesControllerPull**](CasesApi.md#casescontrollerpull) | **POST** /cases/{id}/pull | Pull a question\&#39;s matches into the incident as evidence |
+| [**casesControllerRemove**](CasesApi.md#casescontrollerremove) | **DELETE** /cases/{id} | Delete an incident (its questions become standalone) |
+| [**casesControllerRemoveEvidence**](CasesApi.md#casescontrollerremoveevidence) | **DELETE** /cases/{id}/evidence/{evidenceId} | Remove evidence from the incident |
+| [**casesControllerRemoveFinding**](CasesApi.md#casescontrollerremovefinding) | **DELETE** /cases/{id}/findings/{caseFindingId} | Remove a finding from the incident |
+| [**casesControllerRemoveSubject**](CasesApi.md#casescontrollerremovesubject) | **DELETE** /cases/{id}/subjects/{caseSubjectId} | Take an affected object off the incident |
 | [**casesControllerSetInquiryAutoPull**](CasesApi.md#casescontrollersetinquiryautopull) | **PATCH** /cases/{id}/inquiries/{inquiryId} | Turn automatic pulling of an inquiry\&#39;s new matches on or off |
-| [**casesControllerUnlinkInquiry**](CasesApi.md#casescontrollerunlinkinquiry) | **DELETE** /cases/{id}/inquiries/{inquiryId} | Unlink an inquiry from a case (the inquiry is untouched) |
-| [**casesControllerUpdate**](CasesApi.md#casescontrollerupdate) | **PATCH** /cases/{id} | Update a case |
-| [**caseworkControllerSummary**](CasesApi.md#caseworkcontrollersummary) | **GET** /casework/summary | Counts and recent activity across cases, inquiries and leads |
+| [**casesControllerUnlinkInquiry**](CasesApi.md#casescontrollerunlinkinquiry) | **DELETE** /cases/{id}/inquiries/{inquiryId} | Unlink an inquiry from an incident (the inquiry is untouched) |
+| [**casesControllerUpdate**](CasesApi.md#casescontrollerupdate) | **PATCH** /cases/{id} | Update an incident |
+| [**caseworkControllerSummary**](CasesApi.md#caseworkcontrollersummary) | **GET** /casework/summary | Counts and recent activity across incidents, inquiries and leads |
 
 
 
@@ -52,7 +54,7 @@ All URIs are relative to *http://localhost*
 
 > CaseFindingFiltersChangeResponseDto caseCleanupControllerAddFilters(id, addCaseFindingFiltersDto)
 
-Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again
+Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again
 
 ### Example
 
@@ -120,7 +122,7 @@ No authorization required
 
 > ClearCaseEscalationsResponseDto caseCleanupControllerClearEscalations(id, clearCaseEscalationsDto)
 
-Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay
+Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay
 
 ### Example
 
@@ -188,7 +190,7 @@ No authorization required
 
 > CaseFindingFilterOptionsDto caseCleanupControllerFilterOptions(id, inquiryId)
 
-Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer
+Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer
 
 ### Example
 
@@ -256,7 +258,7 @@ No authorization required
 
 > Array&lt;CaseFindingFilterDto&gt; caseCleanupControllerListFilters(id)
 
-The case\&#39;s finding filters, case-wide and per watch
+The incident\&#39;s finding filters, case-wide and per watch
 
 ### Example
 
@@ -321,7 +323,7 @@ No authorization required
 
 > CaseCleanupPreviewDto caseCleanupControllerPreviewCleanup(id, caseCleanupRulesDto)
 
-What the given clean-up switches would take out of the case right now (writes nothing)
+What the given clean-up switches would take out of the incident right now (writes nothing)
 
 ### Example
 
@@ -389,7 +391,7 @@ No authorization required
 
 > CaseFindingFiltersPreviewDto caseCleanupControllerPreviewFilters(id, previewCaseFindingFiltersDto)
 
-How many findings in the case unsaved filter rules would take out now (writes nothing)
+How many findings in the incident unsaved filter rules would take out now (writes nothing)
 
 ### Example
 
@@ -596,7 +598,7 @@ No authorization required
 
 > CaseEventDto caseEventsControllerCreate(caseId, createCaseEventDto)
 
-Add a dated event to the case chronology
+Add a dated event to the incident chronology
 
 ### Example
 
@@ -664,7 +666,7 @@ No authorization required
 
 > Array&lt;CaseEventDto&gt; caseEventsControllerList(caseId)
 
-List the case chronology (real-world events, ordered by date)
+List the incident chronology (real-world events, ordered by date)
 
 ### Example
 
@@ -868,7 +870,7 @@ No authorization required
 
 > CaseHypothesisRulesChangeResponseDto caseHypothesisRulesControllerAdd(id, addCaseHypothesisRuleDto)
 
-Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.
+Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.
 
 ### Example
 
@@ -936,7 +938,7 @@ No authorization required
 
 > Array&lt;CaseHypothesisRuleDto&gt; caseHypothesisRulesControllerList(id)
 
-The case\&#39;s hypothesis rules, per watch
+The incident\&#39;s hypothesis rules, per watch
 
 ### Example
 
@@ -1143,7 +1145,7 @@ No authorization required
 
 > GenerateCaseLeadsResponseDto caseLeadsControllerGenerate(caseId)
 
-Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change
+Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change
 
 ### Example
 
@@ -1208,7 +1210,7 @@ No authorization required
 
 > Array&lt;CaseLeadDto&gt; caseLeadsControllerList(caseId, status)
 
-List leads (exploration candidates) for a case
+List leads (exploration candidates) for an incident
 
 ### Example
 
@@ -1276,7 +1278,7 @@ No authorization required
 
 > caseLeadsControllerPropose(caseId, proposeCaseLeadDto)
 
-Propose a finding as a lead for this case
+Propose a finding as a lead for this incident
 
 ### Example
 
@@ -1483,7 +1485,7 @@ No authorization required
 
 > CaseTimelineResponseDto caseTimelineControllerGetTimeline(caseId, cursor, limit, types, inquiryId, until)
 
-Paginated unified case activity feed (newest first)
+Paginated unified incident activity feed (newest first)
 
 ### Example
 
@@ -1698,6 +1700,74 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## casesControllerAddSubjects
+
+> CaseResponseDto casesControllerAddSubjects(id, addCaseSubjectsDto)
+
+Add sources, workflows and Data Products the incident affects
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CasesApi,
+} from '@workspace/api-client';
+import type { CasesControllerAddSubjectsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new CasesApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // AddCaseSubjectsDto
+    addCaseSubjectsDto: ...,
+  } satisfies CasesControllerAddSubjectsRequest;
+
+  try {
+    const data = await api.casesControllerAddSubjects(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **addCaseSubjectsDto** | [AddCaseSubjectsDto](AddCaseSubjectsDto.md) |  | |
+
+### Return type
+
+[**CaseResponseDto**](CaseResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## casesControllerAttachFindings
 
 > AttachFindingsResponseDto casesControllerAttachFindings(id, attachFindingsDto)
@@ -1770,7 +1840,7 @@ No authorization required
 
 > CloseCaseResponseDto casesControllerClose(id, closeCaseDto)
 
-Close a case with a conclusion (archives linked inquiries)
+Close an incident with a conclusion (archives linked inquiries)
 
 ### Example
 
@@ -1838,7 +1908,7 @@ No authorization required
 
 > CaseResponseDto casesControllerCreate(createCaseDto)
 
-Create a case (optionally linking questions)
+Create an incident (optionally linking questions)
 
 ### Example
 
@@ -1903,7 +1973,7 @@ No authorization required
 
 > CaseResponseDto casesControllerFindOne(id)
 
-Get a case with evidence, findings and linked questions
+Get an incident with evidence, findings and linked questions
 
 ### Example
 
@@ -1968,7 +2038,7 @@ No authorization required
 
 > GraphResponseDto casesControllerGraph(id, depth)
 
-Get the evidence neighbourhood graph for a case
+Get the evidence neighbourhood graph for an incident
 
 ### Example
 
@@ -2036,7 +2106,7 @@ No authorization required
 
 > CaseResponseDto casesControllerLinkInquiries(id, linkInquiriesDto)
 
-Link inquiries to a case (already-linked ones are ignored)
+Link inquiries to an incident (already-linked ones are ignored)
 
 ### Example
 
@@ -2102,9 +2172,9 @@ No authorization required
 
 ## casesControllerList
 
-> CaseListResponseDto casesControllerList(search, status, severity, escalated, ids, excludeIds, withCardDetails, skip, limit)
+> CaseListResponseDto casesControllerList(search, status, severity, escalated, automatic, affectedType, affectedId, ids, excludeIds, withCardDetails, skip, limit)
 
-List cases
+List incidents
 
 ### Example
 
@@ -2126,13 +2196,19 @@ async function example() {
     status: ...,
     // Array<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO'> (optional)
     severity: ...,
-    // boolean | Only cases holding escalated findings (optional)
+    // boolean | Only incidents holding escalated findings (optional)
     escalated: true,
-    // Array<string> | Only these cases (at most 100) (optional)
+    // boolean | Only incidents that opened by themselves (optional)
+    automatic: true,
+    // 'source' | 'workflow' | 'data_product' | Only incidents that affect an object of this type (optional)
+    affectedType: affectedType_example,
+    // string | With affectedType: only those that affect this very object (optional)
+    affectedId: affectedId_example,
+    // Array<string> | Only these incidents (at most 100) (optional)
     ids: ...,
-    // Array<string> | Leave these cases out (at most 100), e.g. the ones a page already shows above the list (optional)
+    // Array<string> | Leave these incidents out (at most 100), e.g. the ones a page already shows above the list (optional)
     excludeIds: ...,
-    // boolean | Add what a case card shows: finding count, new watch matches and the board\'s thumbnail sketch (optional)
+    // boolean | Add what an incident card shows: finding count, new watch matches and the board\'s thumbnail sketch (optional)
     withCardDetails: true,
     // number (optional)
     skip: 8.14,
@@ -2160,10 +2236,13 @@ example().catch(console.error);
 | **search** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **status** | `OPEN`, `IN_PROGRESS`, `CLOSED`, `ARCHIVED` |  | [Optional] [Enum: OPEN, IN_PROGRESS, CLOSED, ARCHIVED] |
 | **severity** | `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO` |  | [Optional] [Enum: CRITICAL, HIGH, MEDIUM, LOW, INFO] |
-| **escalated** | `boolean` | Only cases holding escalated findings | [Optional] [Defaults to `undefined`] |
-| **ids** | `Array<string>` | Only these cases (at most 100) | [Optional] |
-| **excludeIds** | `Array<string>` | Leave these cases out (at most 100), e.g. the ones a page already shows above the list | [Optional] |
-| **withCardDetails** | `boolean` | Add what a case card shows: finding count, new watch matches and the board\&#39;s thumbnail sketch | [Optional] [Defaults to `undefined`] |
+| **escalated** | `boolean` | Only incidents holding escalated findings | [Optional] [Defaults to `undefined`] |
+| **automatic** | `boolean` | Only incidents that opened by themselves | [Optional] [Defaults to `undefined`] |
+| **affectedType** | `source`, `workflow`, `data_product` | Only incidents that affect an object of this type | [Optional] [Defaults to `undefined`] [Enum: source, workflow, data_product] |
+| **affectedId** | `string` | With affectedType: only those that affect this very object | [Optional] [Defaults to `undefined`] |
+| **ids** | `Array<string>` | Only these incidents (at most 100) | [Optional] |
+| **excludeIds** | `Array<string>` | Leave these incidents out (at most 100), e.g. the ones a page already shows above the list | [Optional] |
+| **withCardDetails** | `boolean` | Add what an incident card shows: finding count, new watch matches and the board\&#39;s thumbnail sketch | [Optional] [Defaults to `undefined`] |
 | **skip** | `number` |  | [Optional] [Defaults to `0`] |
 | **limit** | `number` |  | [Optional] [Defaults to `50`] |
 
@@ -2264,7 +2343,7 @@ No authorization required
 
 > CaseFindingDto casesControllerPatchFindingNote(id, caseFindingId, updateCaseFindingNoteDto)
 
-Update the note on a case finding
+Update the note on an incident finding
 
 ### Example
 
@@ -2335,7 +2414,7 @@ No authorization required
 
 > PullFromInquiryResponseDto casesControllerPull(id, pullFromInquiryDto)
 
-Pull a question\&#39;s matches into the case as evidence
+Pull a question\&#39;s matches into the incident as evidence
 
 ### Example
 
@@ -2403,7 +2482,7 @@ No authorization required
 
 > casesControllerRemove(id)
 
-Delete a case (its questions become standalone)
+Delete an incident (its questions become standalone)
 
 ### Example
 
@@ -2468,7 +2547,7 @@ No authorization required
 
 > casesControllerRemoveEvidence(id, evidenceId)
 
-Remove evidence from the case
+Remove evidence from the incident
 
 ### Example
 
@@ -2536,7 +2615,7 @@ No authorization required
 
 > casesControllerRemoveFinding(id, caseFindingId)
 
-Remove a finding from the case
+Remove a finding from the incident
 
 ### Example
 
@@ -2596,6 +2675,74 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **204** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## casesControllerRemoveSubject
+
+> CaseResponseDto casesControllerRemoveSubject(id, caseSubjectId)
+
+Take an affected object off the incident
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CasesApi,
+} from '@workspace/api-client';
+import type { CasesControllerRemoveSubjectRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new CasesApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string
+    caseSubjectId: caseSubjectId_example,
+  } satisfies CasesControllerRemoveSubjectRequest;
+
+  try {
+    const data = await api.casesControllerRemoveSubject(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **caseSubjectId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**CaseResponseDto**](CaseResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -2675,7 +2822,7 @@ No authorization required
 
 > CaseResponseDto casesControllerUnlinkInquiry(id, inquiryId)
 
-Unlink an inquiry from a case (the inquiry is untouched)
+Unlink an inquiry from an incident (the inquiry is untouched)
 
 ### Example
 
@@ -2743,7 +2890,7 @@ No authorization required
 
 > CaseResponseDto casesControllerUpdate(id, updateCaseDto)
 
-Update a case
+Update an incident
 
 ### Example
 
@@ -2811,9 +2958,9 @@ No authorization required
 
 > CaseworkSummaryDto caseworkControllerSummary()
 
-Counts and recent activity across cases, inquiries and leads
+Counts and recent activity across incidents, inquiries and leads
 
-What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent cases and the five inquiries with the most unseen matches — no scan over findings.
+What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent incidents and the five inquiries with the most unseen matches — no scan over findings.
 
 ### Example
 

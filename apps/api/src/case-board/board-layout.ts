@@ -1,6 +1,7 @@
 import {
   ASSET_NODE,
   COMMENT_PIN_SIZE,
+  SUBJECT_CARD_SIZE,
   TERM_CARD_SIZE,
   DEFAULT_FRAME_SIZE,
   DEFAULT_NOTE_SIZE,
@@ -47,7 +48,8 @@ export interface BoardModel {
   threadTitle: Map<string, string>;
   /**
    * Relations between items, as the board draws them: platform relations
-   * between evidence (lineage, duplicates, references), drawn links, and
+   * between evidence (lineage, duplicates, references), how the affected
+   * objects feed each other and hold the evidence, drawn links, and
    * hypothesis stances (hypothesis → evidence). Directed as drawn.
    */
   relations: BoardRelation[];
@@ -124,6 +126,9 @@ export function buildBoardModel(res: CaseBoardResponseDto): BoardModel {
       'platform',
       e.relationType,
     );
+  }
+  for (const line of res.affectedLines ?? []) {
+    relate(line.sourceItemId, line.targetItemId, 'platform', line.kind);
   }
   for (const link of res.links) {
     relate(link.sourceItemId, link.targetItemId, 'link');
@@ -224,6 +229,13 @@ export function boxOf(
         dy: 0,
         width: TERM_CARD_SIZE.width,
         height: TERM_CARD_SIZE.height,
+      };
+    case 'SUBJECT':
+      return {
+        dx: 0,
+        dy: 0,
+        width: SUBJECT_CARD_SIZE.width,
+        height: SUBJECT_CARD_SIZE.height,
       };
     case 'FRAME':
       return {

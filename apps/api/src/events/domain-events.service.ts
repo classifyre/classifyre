@@ -49,8 +49,9 @@ const SUBJECT_PAGES: Record<string, (id: string) => string> = {
   source: (id) => `/sources/${id}`,
   scan: (id) => `/scans/${id}`,
   detector: (id) => `/detectors/${id}`,
-  case: (id) => `/cases/${id}`,
-  inquiry: (id) => `/cases/inquiries/${id}`,
+  case: (id) => `/incidents/${id}`,
+  inquiry: (id) => `/incidents/watches/${id}`,
+  workflow: (id) => `/workflows/${id}`,
   asset: (id) => `/assets/${id}`,
   finding: (id) => `/findings/${id}`,
 };

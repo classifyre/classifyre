@@ -95,7 +95,7 @@
     "requestAriaLabel": "Request access to the {{caseName}}: email contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed watches and duplicates, and both converge into cases — with the autopilot working the investigation half",
+    "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed watches and duplicates, and both converge into incidents — with the autopilot working the investigation half",
     "autopilotSide": "AUTOPILOT WORKS THIS SIDE",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Every SQL table read on record"
   },
   "caseGraph": {
-    "ariaLabel": "Case graph for case 42, a classified leak via email: sender-traced and impact hypotheses pinned to email, identity, classification-tag, and duplicate findings, with an analyst link and autopilot attribution",
+    "ariaLabel": "Incident graph for incident 42, a classified leak via email: sender-traced and impact hypotheses pinned to email, identity, classification-tag, and duplicate findings, with an analyst link and autopilot attribution",
     "analystLink": "ANALYST LINK",
     "duplicateMatch": "DUPLICATE MATCH · SENT FILE = INTERNAL FILE",
     "caseOpen": "CASE #42 · OPEN",

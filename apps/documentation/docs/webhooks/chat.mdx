@@ -99,7 +99,7 @@ disabled.
   Text is cut to what each app accepts (Telegram 4096 characters, Discord
   embeds 6000, Teams cards 28 KB, Slack blocks); Telegram, Discord and Teams
   drop facts before cutting the summary.
-- What someone typed into a workspace (a source name, a case title) is escaped
+- What someone typed into a workspace (a source name, an incident title) is escaped
   for each app, so it never becomes a link, a mention or markup.
 - Chat apps are reached on the internet only, whatever `WEBHOOK_TARGET_POLICY`
   allows for custom endpoints; each kind only sends to its app's own hosts.

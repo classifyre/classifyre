@@ -8,6 +8,7 @@ import {
   estimateHypothesisHeight,
   FINDING_NODE,
   HYPOTHESIS_WIDTH,
+  SUBJECT_CARD_SIZE,
   type BoardSketch,
   type BoardSketchEdgeStyle,
   type BoardSketchNode,
@@ -223,6 +224,24 @@ function shapeOf(
         },
         box: { x: at.x, y: at.y, w, h },
         rank: 0,
+      };
+    }
+    case "subject": {
+      const affected = d.affected.get(item.id);
+      const { width: w, height: h } = SUBJECT_CARD_SIZE;
+      return {
+        node: {
+          t: "o",
+          x: at.x,
+          y: at.y,
+          w,
+          h,
+          ...label(affected?.name),
+          ...(affected?.state === "failing" ? { b: true } : {}),
+        },
+        box: { x: at.x, y: at.y, w, h },
+        // What the incident is about is the last to go from a crowded sketch.
+        rank: 0.5,
       };
     }
     case "comment":

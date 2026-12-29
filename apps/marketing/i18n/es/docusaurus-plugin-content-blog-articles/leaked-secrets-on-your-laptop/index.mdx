@@ -52,7 +52,7 @@ social:
     "Credenciales filtradas",
     "Exposición de claves de API",
     "Escaneo de archivos locales",
-    "Gestión de casos de investigación",
+    "Gestión de incidentes de datos",
   ]}
   mentions={[
     {
@@ -94,7 +94,7 @@ Aquí te contamos cómo encontrar todo eso en tu propio equipo con Classifyre: u
 
 - **Todos los secretos que los detectores saben ver**, en todas las carpetas que les indiques: claves de la nube, tokens, claves privadas y contraseñas en archivos de configuración y notas, incluido el texto que solo existe dentro de una imagen.
 - **Una pregunta permanente** que se responde después de cada escaneo: *¿dónde hay secretos filtrados en mi portátil?*
-- **Un tablero de caso que se llena solo** y se vuelve a vaciar a medida que limpias.
+- **Un tablero de incidente que se llena solo** y se vuelve a vaciar a medida que limpias.
 
 ---
 
@@ -126,7 +126,7 @@ Necesita Docker y unos 4 GB de memoria. En macOS, el sistema puede preguntarte s
 
 ## 2. Un espacio de trabajo, con el Escritorio como primera fuente
 
-Abre `http://localhost:3000` y crea un espacio de trabajo. Un espacio de trabajo es una investigación con sus propias fuentes, hallazgos y casos; ponle un nombre que diga lo que es.
+Abre `http://localhost:3000` y crea un espacio de trabajo. Un espacio de trabajo es una investigación con sus propias fuentes, hallazgos e incidentes; ponle un nombre que diga lo que es.
 
 Después dile dónde mirar. En **Fuentes** (Sources), elige **Añadir fuente** (Add Source) y luego **Carpeta montada** (Mounted Folder). Casi todo acaba en el Escritorio tarde o temprano, así que empieza por ahí.
 
@@ -179,26 +179,26 @@ La vista previa responde antes de que guardes nada. En el portátil del montaje:
 
 Guárdalo. A partir de ahora, el seguimiento vuelve a responder después de cada escaneo de cualquier fuente, también de las que aún no has añadido.
 
-## 5. Abre un caso que se mantiene solo
+## 5. Abre un incidente que se mantiene solo
 
-Un seguimiento necesita un sitio donde dejar lo que encuentra. Abre un [caso](https://docs.classifyre.com/investigations/cases/), vincula el seguimiento como el que lo alimenta y activa **Mantener este caso al día** (Keep this case topped up): los próximos escaneos añadirán al caso, por sí solos, las nuevas respuestas del seguimiento.
+Un seguimiento necesita un sitio donde dejar lo que encuentra. Abre un [incidente](https://docs.classifyre.com/investigations/cases/), vincula el seguimiento como el que lo alimenta y activa **Mantener este incidente al día** (Keep this incident topped up): los próximos escaneos añadirán al incidente, por sí solos, las nuevas respuestas del seguimiento.
 
 Después baja hasta **Limpieza automática** (Automatic clean-up) y activa dos reglas:
 
-- **Quitar los hallazgos que desaparecen** (Remove findings that disappear). Si un escaneo ya no detecta un hallazgo, o se ha eliminado su archivo, el hallazgo sale del caso.
-- **Quitar los hallazgos resueltos** (Remove resolved findings). Un hallazgo marcado como resuelto sale del caso.
+- **Quitar los hallazgos que desaparecen** (Remove findings that disappear). Si un escaneo ya no detecta un hallazgo, o se ha eliminado su archivo, el hallazgo sale del incidente.
+- **Quitar los hallazgos resueltos** (Remove resolved findings). Un hallazgo marcado como resuelto sale del incidente.
 
-![La sección «Automatic clean-up» de un caso nuevo de Classifyre, con las reglas «Remove findings that disappear» y «Remove resolved findings» activadas](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![La sección «Automatic clean-up» de un incidente nuevo de Classifyre, con las reglas «Remove findings that disappear» y «Remove resolved findings» activadas](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Las dos están desactivadas por defecto, y es a propósito: que un caso pierda su propia evidencia es una sorpresa si no lo has pedido. Aquí lo estás pidiendo. El caso es una lista de tareas, y una lista de tareas debe acortarse cuando el trabajo está hecho. Todo lo que sale queda escrito en la cronología del caso: qué hallazgo y por qué.
+Las dos están desactivadas por defecto, y es a propósito: que un incidente pierda su propia evidencia es una sorpresa si no lo has pedido. Aquí lo estás pidiendo. El incidente es una lista de tareas, y una lista de tareas debe acortarse cuando el trabajo está hecho. Todo lo que sale queda escrito en la cronología del incidente: qué hallazgo y por qué.
 
 ## 6. Escribe la hipótesis
 
-Todos los casos se abren en su tablero: los archivos son círculos y sus hallazgos, círculos más pequeños con el color de su gravedad.
+Todos los incidentes se abren en su tablero: los archivos son círculos y sus hallazgos, círculos más pequeños con el color de su gravedad.
 
 Añade una hipótesis y escribe lo que sospechas de verdad: *Hay secretos filtrados más allá del Escritorio.* Después, en el panel **Seguimientos** (Watches), añade una [regla de hipótesis](https://docs.classifyre.com/investigations/cases/hypothesis-rules/): todo lo que encuentre este seguimiento va a esa hipótesis como evidencia **a favor**.
 
-![Un tablero de caso en Classifyre con la hipótesis «Secrets are leaked beyond the Desktop» unida por líneas verdes de apoyo a doce hallazgos en once archivos, y el panel Watches con la regla que vincula a la hipótesis todas las respuestas del seguimiento](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![Un tablero de incidente en Classifyre con la hipótesis «Secrets are leaked beyond the Desktop» unida por líneas verdes de apoyo a doce hallazgos en once archivos, y el panel Watches con la regla que vincula a la hipótesis todas las respuestas del seguimiento](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Nadie arrastra nada. Cada respuesta que trae el seguimiento se vincula a la hipótesis en cuanto llega y aparece a su lado en el tablero.
 
@@ -208,7 +208,7 @@ Para poner a prueba la hipótesis, dale la oportunidad de equivocarse. Añade tr
 
 Nadie ha tocado el tablero, y ha crecido. En el portátil del montaje: 38 archivos y 47 hallazgos, todos ya vinculados a la hipótesis.
 
-![Un tablero de caso en Classifyre a la mañana siguiente, con 38 archivos y 47 hallazgos en cuatro grupos etiquetados Desktop, Documents, Downloads y Projects, todos vinculados a una hipótesis](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![Un tablero de incidente en Classifyre a la mañana siguiente, con 38 archivos y 47 hallazgos en cuatro grupos etiquetados Desktop, Documents, Downloads y Projects, todos vinculados a una hipótesis](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Las etiquetas de carpeta de la imagen las hemos puesto nosotros para el artículo; el tablero coloca la evidencia nueva a la derecha de la hipótesis, en el orden en que llega. Lo que encontró es lo que tiene cualquier portátil de trabajo:
 
@@ -219,7 +219,7 @@ Las etiquetas de carpeta de la imagen las hemos puesto nosotros para el artícul
 | Una nota de texto en Documentos | El acceso al portal del dentista y el código del candado de la bicicleta |
 | Descargas | Una clave de cuenta de servicio y un `credentials.csv` exportado una vez y nunca eliminado |
 
-![Detalle del tablero del caso en Classifyre, con el archivo budget-bot/.env y tres hallazgos: una palabra clave de secreto para una contraseña de base de datos, una clave de acceso de Stripe y un token de OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Detalle del tablero del incidente en Classifyre, con el archivo budget-bot/.env y tres hallazgos: una palabra clave de secreto para una contraseña de base de datos, una clave de acceso de Stripe y un token de OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 La hipótesis se sostiene. Y, lo que es más útil, ahora sabes exactamente dónde está todo: en qué archivo, en qué línea, qué tipo de secreto es y cómo de grave.
 
@@ -231,11 +231,11 @@ Lo que viene ahora te toca a ti, y ninguna herramienta debería hacerlo en tu lu
 2. **Elimina los archivos** que ya no necesitas: la captura, el CSV exportado y el `.env` de ese proyecto al que no vas a volver.
 3. **Lleva las contraseñas** a donde deben estar. A un gestor de contraseñas, no a un archivo de texto.
 
-Después, no hagas nada. El siguiente escaneo ve que los archivos ya no están, los hallazgos pasan a resueltos y el caso, al que le pediste que soltara lo resuelto, los suelta.
+Después, no hagas nada. El siguiente escaneo ve que los archivos ya no están, los hallazgos pasan a resueltos y el incidente, al que le pediste que soltara lo resuelto, los suelta.
 
 El seguimiento sigue activo. Semanas después, cuando un nuevo archivo de credenciales cae en Descargas, no espera a que te acuerdes de todo esto:
 
-![Un tablero de caso en Classifyre después de la limpieza: una hipótesis y un único archivo nuevo, aws-cli-setup.txt, con un nuevo hallazgo de clave de acceso de AWS que el seguimiento ha añadido solo](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![Un tablero de incidente en Classifyre después de la limpieza: una hipótesis y un único archivo nuevo, aws-cli-setup.txt, con un nuevo hallazgo de clave de acceso de AWS que el seguimiento ha añadido solo](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Lo que esto no hace
 
@@ -260,7 +260,7 @@ docker run -d --name classifyre \
   classifyre/all-in-one:latest
 ```
 
-Y cuando un portátil se quede corto (la unidad compartida de un equipo, un servidor de archivos, los buckets que nadie ha mirado desde la migración), el mismo Classifyre funciona en un clúster, con las mismas fuentes, detectores, seguimientos y casos.
+Y cuando un portátil se quede corto (la unidad compartida de un equipo, un servidor de archivos, los buckets que nadie ha mirado desde la migración), el mismo Classifyre funciona en un clúster, con las mismas fuentes, detectores, seguimientos e incidentes.
 
 <Button asChild size="lg">
   <a href="/es/get/">Conseguir Classifyre</a>

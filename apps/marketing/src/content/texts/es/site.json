@@ -67,7 +67,7 @@
     "crm": "Gobierno del dato en el CRM",
     "salesforce": "Gobierno del dato en Salesforce",
     "sources": "Fuentes compatibles",
-    "incident": "Respuesta a incidentes (complemento)",
+    "incident": "Incidentes",
     "allPosts": "Todas las publicaciones",
     "articles": "Artículos",
     "cases": "Demo en vivo y casos"
@@ -156,7 +156,7 @@
     "kicker": "Plataforma soberana de gobierno del dato",
     "home": "Decide quién ve qué.\nSe aplica en cada consulta.",
     "dataProducts": "Cuatro formas de crear\nun producto de datos.",
-    "incident": "Si se filtran datos sensibles,\nsigue el rastro cuanto antes."
+    "incident": "Cuando los datos fallan,\nmira a qué afecta."
   },
   "categories": {
     "CRM & Revenue": {

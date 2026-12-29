@@ -78,7 +78,7 @@ embeddings are off or still building:
 - **Semantic search and AI answers** — searching by meaning, and the evidence
   automated agents retrieve to answer questions.
 
-Detectors, scans, findings, assets and cases all keep working normally. What
+Detectors, scans, findings, assets and incidents all keep working normally. What
 you lose is the layer that tells you *which* findings to open first.
 
 ---
@@ -296,7 +296,7 @@ deletes them: they would be bytes nothing reads.
 | Deleted | Kept |
 | --- | --- |
 | Stored vectors for this workspace | Every finding, asset, source and scan |
-| Importance and quality scores derived from them | Cases, leads, events, notes and duplicate matches |
+| Importance and quality scores derived from them | Incidents, leads, events, notes and duplicate matches |
 | Near-duplicate groupings | Detector configuration and results |
 
 **Your investigation is not lost.** What resets is the ranking layer: while the
@@ -334,7 +334,7 @@ and turning it off asks how:
 Either way the embedding and recalibration workers are held paused (they show
 as held in [Settings → Workers](/settings/workers/)) and semantic search,
 similar findings and near-duplicate text groups are unavailable until
-embeddings are back on. Detectors, scans, findings, assets and cases keep
+embeddings are back on. Detectors, scans, findings, assets and incidents keep
 working normally.
 
 While embeddings are off, the model sections of this page are hidden — there

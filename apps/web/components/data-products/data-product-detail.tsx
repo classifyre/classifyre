@@ -86,6 +86,7 @@ import { RequestProductAccessDialog } from "./request-product-access-dialog";
 import { NoteWithActions } from "./version-parts";
 import { ProductWorkflows } from "./workflow-port";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
+import { IncidentButton } from "@/components/incidents/incident-button";
 import { FollowButton } from "@/components/notifications/follow-button";
 
 /** The open tab, port and view, kept in the URL so each can be linked to. */
@@ -289,11 +290,18 @@ export function DataProductDetail({ id }: { id: string }) {
 
         <div className="flex flex-wrap items-center gap-2">
           {signedIn && (
-            <FollowButton
-              type="data_product"
-              id={product.id}
-              name={product.name}
-            />
+            <>
+              <IncidentButton
+                type="data_product"
+                id={product.id}
+                name={product.name}
+              />
+              <FollowButton
+                type="data_product"
+                id={product.id}
+                name={product.name}
+              />
+            </>
           )}
           {product.canClaim && (
             <ClaimProductButton product={product} onClaimed={setData} />

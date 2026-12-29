@@ -17,7 +17,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
 } from "@workspace/ui/components/sidebar";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNamespaceCategories } from "@/hooks/use-namespace-categories";
@@ -32,7 +31,7 @@ import {
   FileText,
   Database,
   FlaskConical,
-  Briefcase,
+  Siren,
   BookOpen,
   ArrowLeft,
   Package,
@@ -53,9 +52,10 @@ type NavItem = {
 type NavGroup = { labelKey: TranslationKey; items: NavItem[] };
 
 // Grouped by what the operator is doing, not by data model:
-//   Intelligence — where you start, and what the data is.
-//   Casework     — what the platform found and you are working on.
-//   Pipeline     — what feeds and shapes the two above.
+//   Intelligence — where you start, what the data is and what was found in it.
+//   Pipeline     — what feeds and shapes it.
+// Incidents stand apart at the foot: what needs somebody now, whichever part
+// of the platform it came from.
 const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: "nav.group.intelligence",
@@ -78,24 +78,13 @@ const NAV_GROUPS: NavGroup[] = [
         icon: FileText,
         capability: "asset.view",
       },
-      { titleKey: "nav.query", href: "/query", icon: TerminalSquare },
-    ],
-  },
-  {
-    labelKey: "nav.group.casework",
-    items: [
-      {
-        titleKey: "nav.cases",
-        href: "/cases",
-        icon: Briefcase,
-        capability: "case.view",
-      },
       {
         titleKey: "nav.findings",
         href: "/findings",
         icon: SearchCheck,
         capability: "finding.view",
       },
+      { titleKey: "nav.query", href: "/query", icon: TerminalSquare },
     ],
   },
   {
@@ -131,6 +120,13 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const INCIDENTS: NavItem = {
+  titleKey: "nav.cases",
+  href: "/incidents",
+  icon: Siren,
+  capability: "case.view",
+};
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { t } = useTranslation();
@@ -142,6 +138,7 @@ export function AppSidebar() {
     () => visibleNav(NAV_GROUPS, me ? (me.capabilities as string[]) : null),
     [me],
   );
+  const showIncidents = visibleNav([{ items: [INCIDENTS] }], me ? (me.capabilities as string[]) : null).length > 0;
   // The categories this workspace is filed under, in the registry's own
   // (alphabetical) order. Empty only while the two requests are in flight —
   // a workspace always belongs to at least one.
@@ -264,6 +261,21 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          {showIncidents && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={isActivePath(INCIDENTS.href)}
+                tooltip={t(INCIDENTS.titleKey)}
+                data-testid="nav-incidents"
+              >
+                <Link href={nsHref(INCIDENTS.href)}>
+                  <INCIDENTS.icon className="size-5" />
+                  <span>{t(INCIDENTS.titleKey)}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           {/* Leaving the workspace is the last thing on the rail — a way out,
               not a destination competing with the navigation above. */}
           <SidebarMenuItem>

@@ -127,12 +127,12 @@ Open [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.
 - **Four bounded governance agents with their exact instructions:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog`, and `Finding Spike Triage`. Each agent acts under its owner's narrow mandate and leaves an inspectable trail.
 - **Two access requests side by side:** a request for **masked orders**, automatically approved by the agent with its written reasoning and an end date; next to a request for **payments with full bank account numbers**, held pending for a person to decide.
 - **Three data requests and their certified shared datasets** (both now replaced by [Data Products](/data-products/) and Data Product proposals — see [Creating & proposing Data Products](https://docs.classifyre.com/data-products/creating-and-proposing/)): EU revenue per month (`certified_eu_customer_revenue_v2`), payments with bank accounts, and orders per channel — showing when an existing certified dataset can be reused rather than rebuilt.
-- **Failing quality checks and an open investigation case:** quality assertions that catch the duplicate orders and missing customers, plus the case **“Sign-up file of 10 December holds e-mails in clear”**.
+- **Failing quality checks and an open incident:** quality assertions that catch the duplicate orders and missing customers, plus the incident **“Sign-up file of 10 December holds e-mails in clear”**.
 
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Cases and data requests board in the Data Access Requests workspace showing access requests, data requests, and the open investigation into clear e-mails in a sign-up file"
+  alt="Incidents and data requests board in the Data Access Requests workspace showing access requests, data requests, and the open investigation into clear e-mails in a sign-up file"
   caption="Requests, investigations, and agent decisions sit in one auditable queue: routine masked reads are cleared automatically with a reason and expiry date; unmasked bank accounts wait for human review."
   livePath="/approve-by-exception/cases"
 />
@@ -168,12 +168,12 @@ Alongside that check, the certified revenue dataset enforces explicit rules:
 
 <WorkspaceCallout
   eyebrow="How approve-by-exception stays safe"
-  title="Agents decide routine cases; humans keep the keys to clear data"
+  title="Agents decide routine requests; humans keep the keys to clear data"
   pose="explain"
   poseAlt="Mr. Fyre explaining approve-by-exception boundaries"
 >
 
-Every access request carries a stated business reason and an explicit end date. Agents operate with strictly limited rights: they can clear low-risk requests for masked datasets that satisfy policy, triage incoming data requests against existing certified datasets, and open cases on quality or finding spikes — never silently grant unmasked access to restricted financial columns.
+Every access request carries a stated business reason and an explicit end date. Agents operate with strictly limited rights: they can clear low-risk requests for masked datasets that satisfy policy, triage incoming data requests against existing certified datasets, and open incidents on quality or finding spikes — never silently grant unmasked access to restricted financial columns.
 
 </WorkspaceCallout>
 

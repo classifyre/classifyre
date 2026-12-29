@@ -136,7 +136,7 @@ export class DuplicatesFinderAgentService {
     const known = await this.correlation.existingAssetIds(assetIds);
     if (known.length === 0) {
       throw new Error(
-        `None of the ${assetIds.length} selected asset id(s) exist, so there is nothing to build a case from.`,
+        `None of the ${assetIds.length} selected asset id(s) exist, so there is nothing to build an incident from.`,
       );
     }
 

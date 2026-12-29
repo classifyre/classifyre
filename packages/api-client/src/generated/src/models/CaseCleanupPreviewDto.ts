@@ -28,13 +28,13 @@ import {
  */
 export interface CaseCleanupPreviewDto {
     /**
-     * Findings the scans no longer see that would leave the case
+     * Findings the scans no longer see that would leave the incident
      * @type {number}
      * @memberof CaseCleanupPreviewDto
      */
     goneFindings: number;
     /**
-     * Resolved findings that would leave the case
+     * Resolved findings that would leave the incident
      * @type {number}
      * @memberof CaseCleanupPreviewDto
      */

@@ -448,24 +448,21 @@ const drums = {
   ],
 } as const;
 
-const rack = {
+const incident = {
   label: "Choose a step",
   sceneLabel:
-    "A leaked file drops into a steel rack. A lamp goes along a drawer and lifts out three copies, they join the leaked file as one case, and a drafted report lands on it.",
+    "Three steel gauges on one pipe: a source, a workflow and a Data Product. One needle after the other drops, and the lamps turn red. A steel board comes down with all three on it, a note names the cause, and then the needles rise again and the board is stamped as resolved.",
   short:
-    "A customer list is out, or a key is in a public place. Classifyre finds the copies, collects the evidence, and you decide what it means.",
-  steps: ["Alert", "Copies", "Case", "Report"],
-  leaked: "Customers export",
-  tag: "Leaked",
-  files: [
-    { name: "Contracts 2025", copy: false },
-    { name: "Customers list", copy: true },
-    { name: "Customers old", copy: true },
-    { name: "Menu plan", copy: false },
-    { name: "Customers test", copy: true },
+    "A source stops, and the workflow and the Data Product behind it stop too. Classifyre puts them into one incident, so you see where it started.",
+  steps: ["Something fails", "One incident", "The cause", "Resolved"],
+  gauges: [
+    { part: "Source", name: "Shop database" },
+    { part: "Workflow", name: "Nightly orders" },
+    { part: "Data Product", name: "Daily orders" },
   ],
-  caseName: "Case 042",
-  draft: "Draft ready. You decide.",
+  board: "Incident",
+  cause: "Password changed",
+  done: "Resolved",
 } as const;
 
 const making = {
@@ -541,7 +538,7 @@ export const en = {
   scrub,
   same,
   drums,
-  rack,
+  incident,
   making,
   versus,
   topics,

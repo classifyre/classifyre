@@ -11,7 +11,7 @@ const groups = [
     ],
   },
   {
-    labelKey: "casework",
+    labelKey: "found",
     items: [{ titleKey: "findings", capability: "finding.view" }],
   },
 ];

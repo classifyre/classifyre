@@ -89,6 +89,11 @@ describe("pairEdges", () => {
     expect(edges.map((e) => `${e.source}${e.target}`)).toEqual(["AB", "AC", "BC"]);
   });
 
+  it("turns a pair the way it is drawn", () => {
+    const edges = pairEdges(["PRODUCT", "SOURCE"], (id) => [id === "SOURCE" ? "PRODUCT" : "SOURCE"], (from) => from === "SOURCE");
+    expect(edges).toEqual([{ id: "SOURCE->PRODUCT", source: "SOURCE", target: "PRODUCT" }]);
+  });
+
   it("skips relations to items outside the layout and to the item itself", () => {
     const edges = pairEdges(["A", "B"], (id) => (id === "A" ? ["A", "B", "Z"] : ["A"]));
     expect(edges).toEqual([{ id: "A->B", source: "A", target: "B" }]);

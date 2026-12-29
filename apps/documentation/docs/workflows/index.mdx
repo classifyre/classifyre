@@ -283,6 +283,8 @@ Switch on **Run schedule** under **Settings**. A run that is due while another i
 
 Only so many workflows run at once; an admin decides how many ([all-in-one image](../deployment/docker.mdx#resources), or `api.env.MAX_CONCURRENT_WORKFLOWS` in the chart). The others show **Waiting** and start by themselves, runs you started before scheduled ones. Tests do not wait for runs.
 
+After three failed scheduled runs in a row, an [incident](/investigations/automatic/) opens by itself and lists the workflow. It resolves itself when a run works again, unless somebody has started to work on it. Runs you start by hand do not open one. **Open incident** at the top of the page opens one at any time.
+
 ---
 
 ## Limits

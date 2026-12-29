@@ -439,14 +439,16 @@ export class SemanticController {
   }
 
   @Get('terms/:termId/usage')
-  @ApiOperation({ summary: 'Cases and watches that use a term' })
+  @ApiOperation({ summary: 'Incidents and watches that use a term' })
   async termUsage(@Param('termId') termId: string) {
     return this.meaning.termCasesAndWatches(await this.termId(termId));
   }
 
   @Requires('case.view')
   @Get('cases/:caseId/links')
-  @ApiOperation({ summary: 'Terms a case is about (case ABOUT links)' })
+  @ApiOperation({
+    summary: 'Terms an incident is about (incident ABOUT links)',
+  })
   caseLinks(@Param('caseId') caseId: string) {
     return this.meaning.caseLinks(caseId);
   }

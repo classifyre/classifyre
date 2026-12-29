@@ -281,7 +281,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * List threads (hypothesis + discussion) for a case
+     * List threads (hypothesis + discussion) for an incident
      */
     async caseThreadsControllerListRaw(requestParameters: CaseThreadsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ThreadResponseDto>>> {
         if (requestParameters['caseId'] == null) {
@@ -310,7 +310,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * List threads (hypothesis + discussion) for a case
+     * List threads (hypothesis + discussion) for an incident
      */
     async caseThreadsControllerList(requestParameters: CaseThreadsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ThreadResponseDto>> {
         const response = await this.caseThreadsControllerListRaw(requestParameters, initOverrides);
@@ -318,7 +318,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * What deleting a hypothesis together with its evidence would take out of the case (writes nothing)
+     * What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)
      */
     async caseThreadsControllerRemovalPreviewRaw(requestParameters: CaseThreadsControllerRemovalPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ThreadRemovalPreviewDto>> {
         if (requestParameters['id'] == null) {
@@ -347,7 +347,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * What deleting a hypothesis together with its evidence would take out of the case (writes nothing)
+     * What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)
      */
     async caseThreadsControllerRemovalPreview(requestParameters: CaseThreadsControllerRemovalPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadRemovalPreviewDto> {
         const response = await this.caseThreadsControllerRemovalPreviewRaw(requestParameters, initOverrides);
@@ -355,7 +355,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
+     * Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.
      */
     async caseThreadsControllerRemoveRaw(requestParameters: CaseThreadsControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ThreadRemovalResultDto>> {
         if (requestParameters['id'] == null) {
@@ -388,7 +388,7 @@ export class ThreadsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
+     * Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.
      */
     async caseThreadsControllerRemove(requestParameters: CaseThreadsControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ThreadRemovalResultDto> {
         const response = await this.caseThreadsControllerRemoveRaw(requestParameters, initOverrides);

@@ -88,7 +88,7 @@ export function InquiryForm({ mode, inquiryId, initial }: InquiryFormProps) {
   const searchParams = useSearchParams();
   // Leave the way the person came (a case board passes ?returnTo=), else back.
   const { goBack, returnTo } = useGoBack(
-    isEdit && inquiryId ? `/cases/inquiries/${inquiryId}` : "/cases?tab=inquiries",
+    isEdit && inquiryId ? `/incidents/watches/${inquiryId}` : "/incidents?tab=inquiries",
   );
   // A new watch started from a case (?caseId=) is linked to it once created.
   const [draftCases, setDraftCases] = React.useState<CaseRef[]>([]);
@@ -450,11 +450,11 @@ export function InquiryForm({ mode, inquiryId, initial }: InquiryFormProps) {
         toast.success(t("investigations.inquiryForm.created"));
         // Started from a case: back to it, with the new watch open.
         if (presetCaseId && draftCases.some((c) => c.id === presetCaseId) && !failed.length) {
-          router.push(nsPath(`/cases/${presetCaseId}?panel=watches&watch=${created.id}`));
+          router.push(nsPath(`/incidents/${presetCaseId}?panel=watches&watch=${created.id}`));
         } else if (returnTo) {
           router.push(returnTo);
         } else {
-          router.push(nsPath(`/cases/inquiries/${created.id}`));
+          router.push(nsPath(`/incidents/watches/${created.id}`));
         }
       }
     } catch (err) {

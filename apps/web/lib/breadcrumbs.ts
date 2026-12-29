@@ -5,7 +5,7 @@
 
 /**
  * A route segment that names a record rather than a page: a UUID, or an id
- * with digits in it. Plain words ("investigations", "inquiries") are pages,
+ * with digits in it. Plain words ("incidents", "glossary") are pages,
  * however long — treating every 8+ letter segment as an id is what cut
  * "investigations" down to "investig".
  */
@@ -29,14 +29,13 @@ function isSilent(segments: string[], index: number): boolean {
   const previous = segments[index - 1];
   return (
     (segment === "terms" && previous === "glossary") ||
-    (segment === "providers" && previous === "ai") ||
-    (segment === "investigation" && previous === "new")
+    (segment === "providers" && previous === "ai")
   );
 }
 
 /**
  * Where a crumb links to. Some segments have no page of their own: a list that
- * is a tab, a case's evidence, a provider that is only ever edited. They point
+ * is a tab, an incident's evidence, a provider that is only ever edited. They point
  * at the page that shows them.
  */
 function crumbPath(segments: string[], index: number): string {
@@ -49,10 +48,10 @@ function crumbPath(segments: string[], index: number): string {
     if (index === 3 && segments[3] !== "new")
       return `${tab}&metric=${segments[3]}`;
   }
-  if (path === "/cases/inquiries") return "/cases?tab=inquiries";
+  if (path === "/incidents/watches") return "/incidents?tab=inquiries";
   if (path === "/settings/agents") return "/settings?tab=agents";
   if (path === "/settings/ai") return "/settings?tab=ai";
-  if (segments[0] === "cases" && index === 2 && segments[2] === "evidence") return `/cases/${segments[1]}`;
+  if (segments[0] === "incidents" && index === 2 && segments[2] === "evidence") return `/incidents/${segments[1]}`;
   if (segments[2] === "providers" && index === 3 && segments[3] !== "new") return `${path}/edit`;
   return path;
 }

@@ -1,15 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Filter, History, Loader2, Search } from "lucide-react";
+import { Filter, History, Loader2, Search, Zap } from "lucide-react";
 import {
   api,
+  CasesControllerListAffectedTypeEnum,
   CasesControllerListSeverityEnum,
   CasesControllerListStatusEnum,
   type CaseResponseDto,
 } from "@workspace/api-client";
 import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
 import {
+  Button,
   EmptyState,
   Input,
   MultiSelect,
@@ -44,8 +46,12 @@ const DEFAULT_PAGE_SIZE = 12;
 const RECENT_COUNT = 3;
 
 const STATUS_OPTIONS = Object.values(CasesControllerListStatusEnum);
+const AFFECTED_OPTIONS = Object.values(CasesControllerListAffectedTypeEnum);
+/** A select has no empty value of its own. */
+const ANY = "any";
 const SEVERITY_OPTIONS = Object.values(CasesControllerListSeverityEnum);
 type StatusFilter = (typeof CasesControllerListStatusEnum)[keyof typeof CasesControllerListStatusEnum];
+type AffectedFilter = (typeof AFFECTED_OPTIONS)[number];
 type SeverityFilter = (typeof CasesControllerListSeverityEnum)[keyof typeof CasesControllerListSeverityEnum];
 
 /**
@@ -64,8 +70,8 @@ function getPageItems(current: number, total: number) {
 }
 
 /**
- * The cases page's grid: the filter bar, the cases this browser opened last
- * in a row of their own, then every other case, a page at a time. While a
+ * The incidents page's grid: the filter bar, the incidents this browser opened last
+ * in a row of their own, then every other one, a page at a time. While a
  * search or filter is on there is one list of matches, recent or not.
  */
 export function CasesGrid() {
@@ -77,6 +83,8 @@ export function CasesGrid() {
   const [search, setSearch] = React.useState("");
   const [statuses, setStatuses] = React.useState<string[]>([]);
   const [severities, setSeverities] = React.useState<string[]>([]);
+  const [affectedType, setAffectedType] = React.useState<string>(ANY);
+  const [automatic, setAutomatic] = React.useState(false);
   const [pageSize, setPageSize] = React.useState(String(DEFAULT_PAGE_SIZE));
   const [page, setPage] = React.useState(1);
 
@@ -87,7 +95,8 @@ export function CasesGrid() {
   const [error, setError] = React.useState<string | null>(null);
 
   const resolvedPageSize = Number(pageSize);
-  const filtering = search !== "" || statuses.length > 0 || severities.length > 0;
+  const filtering =
+    search !== "" || statuses.length > 0 || severities.length > 0 || affectedType !== ANY || automatic;
 
   React.useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput.trim()), 300);
@@ -96,7 +105,7 @@ export function CasesGrid() {
 
   React.useEffect(() => {
     setPage(1);
-  }, [search, statuses, severities, pageSize]);
+  }, [search, statuses, severities, affectedType, automatic, pageSize]);
 
   // ── Recently opened ──────────────────────────────────────────────────────
 
@@ -153,6 +162,8 @@ export function CasesGrid() {
         search: search || undefined,
         status: statuses.length > 0 ? (statuses as StatusFilter[]) : undefined,
         severity: severities.length > 0 ? (severities as SeverityFilter[]) : undefined,
+        affectedType: affectedType === ANY ? undefined : (affectedType as AffectedFilter),
+        automatic: automatic || undefined,
         excludeIds: ids.length > 0 ? ids : undefined,
         withCardDetails: true,
         skip: (page - 1) * resolvedPageSize,
@@ -179,7 +190,7 @@ export function CasesGrid() {
     return () => {
       active = false;
     };
-  }, [search, statuses, severities, page, resolvedPageSize, recentKey]);
+  }, [search, statuses, severities, affectedType, automatic, page, resolvedPageSize, recentKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, resolvedPageSize)));
   const clampedPage = Math.min(page, totalPages);
@@ -245,6 +256,38 @@ export function CasesGrid() {
             </MultiSelectGroup>
           </MultiSelectContent>
         </MultiSelect>
+
+        <Select value={affectedType} onValueChange={setAffectedType}>
+          <SelectTrigger
+            className="h-9 w-[180px] rounded-[4px] border-2 border-border"
+            aria-label={t("incidents.filters.affected")}
+            data-testid="filter-affected"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>
+              {affectedType === ANY ? t("incidents.filters.affected") : t("incidents.filters.anyAffected")}
+            </SelectItem>
+            {AFFECTED_OPTIONS.map((type) => (
+              <SelectItem key={type} value={type}>
+                {t(`incidents.types.${type}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Button
+          variant={automatic ? "default" : "outline"}
+          className="h-9 rounded-[4px] border-2 border-border"
+          aria-pressed={automatic}
+          title={t("incidents.filters.automaticHint")}
+          onClick={() => setAutomatic((on) => !on)}
+          data-testid="filter-automatic"
+        >
+          <Zap className="size-4" aria-hidden />
+          {t("incidents.filters.automatic")}
+        </Button>
 
         {isUpdating && loaded && (
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

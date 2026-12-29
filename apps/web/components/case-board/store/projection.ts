@@ -53,7 +53,8 @@ export type BoardNodeType =
   | "comment"
   | "suggested"
   | "trace"
-  | "term";
+  | "term"
+  | "subject";
 
 /** Round nodes (assets) carry the circle their edges attach to. */
 export type ItemNodeData = { itemId: string; round?: RoundShape };
@@ -364,6 +365,7 @@ export function makeResolver(
       if (!attached && !view.expandedUnattached.has(itemId)) return null;
       return itemEnd(itemId, findingId);
     }
+    if (key.startsWith("item:")) return itemEnd(key.slice(5), null);
     return null;
   };
 

@@ -52,7 +52,7 @@ social:
     "Credenziali esposte",
     "Esposizione di chiavi API",
     "Scansione dei file locali",
-    "Gestione dei casi di indagine",
+    "Gestione degli incidenti sui dati",
   ]}
   mentions={[
     {
@@ -106,7 +106,7 @@ fanno le scansioni da sole.
   e appunti, compreso il testo che esiste solo dentro un’immagine.
 - **Una domanda sempre aperta**, che riceve risposta dopo ogni scansione: *dove ci
   sono secret esposti sul mio portatile?*
-- **La lavagna di un caso che si riempie da sola** e si svuota di nuovo man mano
+- **La lavagna di un incidente che si riempie da sola** e si svuota di nuovo man mano
   che fai pulizia.
 
 ---
@@ -155,7 +155,7 @@ Docker](https://docs.classifyre.com/deployment/docker/).
 ## 2. Un workspace, con la Scrivania come prima sorgente
 
 Apri `http://localhost:3000` e crea un workspace. Un workspace è un’indagine, con
-le sue sorgenti, i suoi rilevamenti e i suoi casi; dagli il nome di quello che è.
+le sue sorgenti, i suoi rilevamenti e i suoi incidenti; dagli il nome di quello che è.
 
 Poi digli dove guardare. In **Sorgenti** (Sources) scegli **Aggiungi sorgente**
 (Add Source) e seleziona **Cartella montata** (Mounted Folder). Prima o poi quasi
@@ -244,32 +244,32 @@ secret esposti, solo sulla Scrivania.
 Salvalo. Da questo momento il monitoraggio risponde di nuovo dopo ogni scansione, di
 ogni sorgente, comprese quelle che non hai ancora aggiunto.
 
-## 5. Apri un caso che si aggiorna da solo
+## 5. Apri un incidente che si aggiorna da solo
 
 A un monitoraggio serve un posto in cui riferire. Apri un
-[caso](https://docs.classifyre.com/investigations/cases/), collega il monitoraggio
-come quello che lo alimenta e attiva **Mantieni aggiornato questo caso** (Keep this
-case topped up): le scansioni successive aggiungeranno da sole al caso le nuove
+[incidente](https://docs.classifyre.com/investigations/cases/), collega il monitoraggio
+come quello che lo alimenta e attiva **Mantieni aggiornato questo incidente** (Keep this
+incident topped up): le scansioni successive aggiungeranno da sole all’incidente le nuove
 risposte.
 
 Poi scorri fino a **Pulizia automatica** (Automatic clean-up) e attiva due regole:
 
 - **Rimuovi i rilevamenti scomparsi.** Un rilevamento che una scansione non trova
-  più, o il cui file è stato eliminato, esce dal caso.
+  più, o il cui file è stato eliminato, esce dall’incidente.
 - **Rimuovi i rilevamenti risolti.** Un rilevamento contrassegnato come risolto esce
-  dal caso.
+  dall’incidente.
 
-![La sezione Automatic clean-up di un nuovo caso in Classifyre, con le regole Remove findings that disappear e Remove resolved findings attivate](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![La sezione Automatic clean-up di un nuovo incidente in Classifyre, con le regole Remove findings that disappear e Remove resolved findings attivate](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Entrambe sono disattivate di default, e apposta: un caso che perde le proprie
+Entrambe sono disattivate di default, e apposta: un incidente che perde le proprie
 evidenze è una brutta sorpresa, a meno che non lo abbia chiesto tu. Qui lo stai
-chiedendo. Il caso è una lista di cose da fare, e una lista di cose da fare deve
+chiedendo. L’incidente è una lista di cose da fare, e una lista di cose da fare deve
 accorciarsi quando il lavoro è fatto. Tutto ciò che esce viene annotato nella
-cronologia del caso: quale rilevamento, e perché.
+cronologia dell’incidente: quale rilevamento, e perché.
 
 ## 6. Scrivi l’ipotesi
 
-Ogni caso si apre sulla sua lavagna: i file come cerchi e i loro rilevamenti come
+Ogni incidente si apre sulla sua lavagna: i file come cerchi e i loro rilevamenti come
 cerchi più piccoli, con il colore della loro gravità.
 
 Aggiungi un’ipotesi e scrivi che cosa sospetti davvero: *Secrets are leaked beyond
@@ -279,7 +279,7 @@ l’ipotesi](https://docs.classifyre.com/investigations/cases/hypothesis-rules/)
 ciò che trova questo monitoraggio va a quell’ipotesi, come evidenza che la
 **sostiene**.
 
-![La lavagna di un caso in Classifyre con l’ipotesi «Secrets are leaked beyond the Desktop» collegata da linee verdi a dodici rilevamenti in undici file, e il pannello Watches con la regola che collega all’ipotesi tutte le risposte del monitoraggio](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![La lavagna di un incidente in Classifyre con l’ipotesi «Secrets are leaked beyond the Desktop» collegata da linee verdi a dodici rilevamenti in undici file, e il pannello Watches con la regola che collega all’ipotesi tutte le risposte del monitoraggio](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Nessuno deve trascinare niente. Ogni risposta portata dal monitoraggio viene
 collegata all’ipotesi appena arriva, e compare accanto a lei sulla lavagna.
@@ -294,7 +294,7 @@ rilevatori. Poi lascia acceso il portatile e vai a dormire.
 Nessuno ha toccato la lavagna, eppure è cresciuta. Sul portatile allestito: 38 file,
 47 rilevamenti, tutti già collegati all’ipotesi.
 
-![La lavagna di un caso in Classifyre la mattina dopo, con 38 file e 47 rilevamenti in quattro gruppi con le etichette Desktop, Documents, Downloads e Projects, tutti collegati a una sola ipotesi](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![La lavagna di un incidente in Classifyre la mattina dopo, con 38 file e 47 rilevamenti in quattro gruppi con le etichette Desktop, Documents, Downloads e Projects, tutti collegati a una sola ipotesi](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Le etichette delle cartelle nell’immagine le abbiamo aggiunte noi per l’articolo; la
 lavagna dispone le nuove evidenze a destra dell’ipotesi, nell’ordine in cui arrivano.
@@ -307,7 +307,7 @@ Quello che ha trovato c’è su qualsiasi portatile di lavoro:
 | Una nota di testo in Documenti | L’accesso al portale del dentista, il codice del lucchetto della bici |
 | Download | Una chiave di un account di servizio, un `credentials.csv` esportato una volta e mai eliminato |
 
-![Un primo piano della lavagna del caso in Classifyre: il file budget-bot/.env con tre rilevamenti, una parola chiave per la password di un database, una chiave di accesso Stripe e un token OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Un primo piano della lavagna dell’incidente in Classifyre: il file budget-bot/.env con tre rilevamenti, una parola chiave per la password di un database, una chiave di accesso Stripe e un token OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 L’ipotesi regge. E, cosa più utile, ora sai esattamente dov’è ogni cosa: quale file,
 quale riga, che tipo di secret e quanto è grave.
@@ -325,13 +325,13 @@ Il resto tocca a te, e nessuno strumento dovrebbe farlo al posto tuo.
    testo.
 
 Poi non fare nulla. La scansione successiva si accorge che i file non ci sono più, i
-rilevamenti si risolvono, e il caso, a cui hai detto di non trattenere ciò che è
+rilevamenti si risolvono, e l’incidente, a cui hai detto di non trattenere ciò che è
 risolto, li lascia andare.
 
 Il monitoraggio resta attivo. Settimane dopo, quando un nuovo file di credenziali
 arriva in Download, non aspetta che te ne ricordi tu:
 
-![La lavagna di un caso in Classifyre dopo la pulizia: un’ipotesi e un solo nuovo file, aws-cli-setup.txt, con un nuovo rilevamento di una chiave di accesso AWS aggiunto dal monitoraggio](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![La lavagna di un incidente in Classifyre dopo la pulizia: un’ipotesi e un solo nuovo file, aws-cli-setup.txt, con un nuovo rilevamento di una chiave di accesso AWS aggiunto dal monitoraggio](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Che cosa non fa
 
@@ -366,7 +366,7 @@ docker run -d --name classifyre \
 E quando un portatile non basta più, ma c’è il drive condiviso di un team, un file
 server, i bucket in cui nessuno guarda dai tempi della migrazione, lo stesso
 Classifyre gira su un cluster con le stesse sorgenti, gli stessi rilevatori,
-monitoraggi e casi.
+monitoraggi e incidenti.
 
 <Button asChild size="lg">
   <a href="/it/get/">Installa Classifyre</a>

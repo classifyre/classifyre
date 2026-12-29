@@ -52,7 +52,7 @@ Organisationer driver Classifyre själva, med eget team eller en integratör. Fr
 - [Säkerhet](https://www.classifyre.com/sv/security/): Säkerhetsmodell för Apache-2.0 på egna servrar, lagrade data (skanningsträffar och 24 timmars frågeresultat i din infrastruktur), avetableringsfönster (<=30 d med enbart katalog; <1 m med identitetsserver), läslogg för SQL, SECURITY.md och tydliga gränser (ännu ingen SOC 2 / ISO 27001)
 - [Support och kontakt](https://www.classifyre.com/sv/support/): Resurser för självhjälp, GitHub-ärenden och direkta tekniska frågor
 - [Om Classifyre](https://www.classifyre.com/sv/made-in-europe/): Utvecklat i Österrike enligt europeiska krav på integritet och säkerhet, använt i hela världen
-- [Incidenthantering](https://www.classifyre.com/sv/use-cases/incident-response/): Spårning av dataläckor, systemöverskridande fingeravtryck och ärenden
+- [Incidenter](https://www.classifyre.com/sv/use-cases/incident-response/): Vad som händer när en källa, ett arbetsflöde eller en dataprodukt slutar fungera: en incident med allt som berörs, bevisen och lösningen
 
 ## Dokumentation och kod
 

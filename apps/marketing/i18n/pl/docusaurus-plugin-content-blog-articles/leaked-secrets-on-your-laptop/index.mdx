@@ -52,7 +52,7 @@ social:
     "Ujawnione dane logowania",
     "Ujawnione klucze API",
     "Skanowanie plików lokalnych",
-    "Prowadzenie spraw i analiz",
+    "Obsługa incydentów danych",
   ]}
   mentions={[
     {
@@ -94,7 +94,7 @@ W tym poradniku pokazujemy, jak znaleźć takie rzeczy na własnym komputerze z 
 
 - **Wszystkie sekrety, które widzą detektory**, w każdym folderze, który im wskażesz: klucze do chmury, tokeny, klucze prywatne, hasła w plikach konfiguracyjnych i notatkach, a także tekst, który istnieje tylko na obrazie.
 - **Stałe pytanie**, na które po każdym skanie pojawia się nowa odpowiedź: *gdzie na moim laptopie są ujawnione sekrety?*
-- **Tablicę sprawy, która sama się zapełnia** i sama pustoszeje, gdy robisz porządki.
+- **Tablicę incydentu, która sama się zapełnia** i sama pustoszeje, gdy robisz porządki.
 
 ---
 
@@ -126,7 +126,7 @@ Potrzebujesz Dockera i około 4 GB pamięci. macOS może zapytać, czy Docker mo
 
 ## 2. Obszar roboczy i pulpit jako pierwsze źródło
 
-Otwórz `http://localhost:3000` i utwórz obszar roboczy. Obszar roboczy to jedna analiza z własnymi źródłami, wykryciami i sprawami, więc nazwij go zgodnie z tym, czego dotyczy.
+Otwórz `http://localhost:3000` i utwórz obszar roboczy. Obszar roboczy to jedna analiza z własnymi źródłami, wykryciami i incydentami, więc nazwij go zgodnie z tym, czego dotyczy.
 
 Potem wskaż mu, gdzie ma szukać. W widoku **Źródła** (Sources) wybierz **Dodaj źródło** (Add Source), a następnie **Zamontowany folder** (Mounted Folder). Prawie wszystko prędzej czy później ląduje na pulpicie, więc zacznij od niego.
 
@@ -179,26 +179,26 @@ Podgląd odpowiada, zanim cokolwiek zapiszesz. Na zainscenizowanym laptopie: dwa
 
 Zapisz obserwację. Od tej chwili odpowiada na nowo po każdym skanie każdego źródła, także tych, których jeszcze nie ma na liście.
 
-## 5. Załóż sprawę, która sama się aktualizuje
+## 5. Otwórz incydent, który sam się aktualizuje
 
-Obserwacja potrzebuje miejsca, do którego trafią jej wyniki. Załóż [sprawę](https://docs.classifyre.com/investigations/cases/), podepnij obserwację jako tę, która ją zasila, i włącz **Uzupełniaj tę sprawę na bieżąco** (Keep this case topped up): kolejne skany będą wtedy same dodawać do sprawy nowe odpowiedzi obserwacji.
+Obserwacja potrzebuje miejsca, do którego trafią jej wyniki. Otwórz [incydent](https://docs.classifyre.com/investigations/cases/), podepnij obserwację jako tę, która go zasila, i włącz **Uzupełniaj ten incydent na bieżąco** (Keep this incident topped up): kolejne skany będą wtedy same dodawać do incydentu nowe odpowiedzi obserwacji.
 
 Potem przewiń do sekcji **Automatyczne porządki** (Automatic clean-up) i włącz dwie reguły:
 
-- **Usuwaj wykrycia, które zniknęły** (Remove findings that disappear). Wykrycie, którego skan już nie znajduje albo którego plik został usunięty, znika ze sprawy.
-- **Usuwaj rozwiązane wykrycia** (Remove resolved findings). Wykrycie oznaczone jako rozwiązane znika ze sprawy.
+- **Usuwaj wykrycia, które zniknęły** (Remove findings that disappear). Wykrycie, którego skan już nie znajduje albo którego plik został usunięty, znika z incydentu.
+- **Usuwaj rozwiązane wykrycia** (Remove resolved findings). Wykrycie oznaczone jako rozwiązane znika z incydentu.
 
-![Sekcja Automatic clean-up w nowej sprawie Classifyre z włączonymi regułami Remove findings that disappear i Remove resolved findings](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![Sekcja Automatic clean-up w nowym incydencie Classifyre z włączonymi regułami Remove findings that disappear i Remove resolved findings](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Obie są domyślnie wyłączone i to celowo: sprawa, która sama gubi dowody, to niemiła niespodzianka, chyba że właśnie o to prosisz. Tutaj prosisz. Ta sprawa jest listą zadań, a lista zadań powinna się skracać, gdy praca jest zrobiona. Wszystko, co znika, zostaje zapisane na osi czasu sprawy: które wykrycie i dlaczego.
+Obie są domyślnie wyłączone i to celowo: incydent, który sam gubi dowody, to niemiła niespodzianka, chyba że właśnie o to prosisz. Tutaj prosisz. Ten incydent jest listą zadań, a lista zadań powinna się skracać, gdy praca jest zrobiona. Wszystko, co znika, zostaje zapisane na osi czasu incydentu: które wykrycie i dlaczego.
 
 ## 6. Zapisz hipotezę
 
-Każda sprawa otwiera się na swojej tablicy: pliki to kółka, a wykrycia w nich to mniejsze kółka w kolorze swojego priorytetu.
+Każdy incydent otwiera się na swojej tablicy: pliki to kółka, a wykrycia w nich to mniejsze kółka w kolorze swojego priorytetu.
 
 Dodaj hipotezę i zapisz to, co naprawdę podejrzewasz: *Secrets are leaked beyond the Desktop* (ujawnione sekrety są nie tylko na pulpicie). Potem w panelu **Obserwacje** (Watches) dodaj [regułę hipotezy](https://docs.classifyre.com/investigations/cases/hypothesis-rules/): wszystko, co znajdzie ta obserwacja, trafia do tej hipotezy jako dowód, który ją **wspiera**.
 
-![Tablica sprawy w Classifyre: hipoteza „Secrets are leaked beyond the Desktop” połączona zielonymi liniami wsparcia z dwunastoma wykryciami w jedenastu plikach, a obok panel Watches z regułą, która wiąże wszystkie odpowiedzi obserwacji z hipotezą](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![Tablica incydentu w Classifyre: hipoteza „Secrets are leaked beyond the Desktop” połączona zielonymi liniami wsparcia z dwunastoma wykryciami w jedenastu plikach, a obok panel Watches z regułą, która wiąże wszystkie odpowiedzi obserwacji z hipotezą](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Nikt niczego nie przeciąga. Każda odpowiedź obserwacji zostaje powiązana z hipotezą w chwili, gdy się pojawia, i ląduje obok niej na tablicy.
 
@@ -208,7 +208,7 @@ Nikt niczego nie przeciąga. Każda odpowiedź obserwacji zostaje powiązana z h
 
 Nikt nie dotykał tablicy, a jednak urosła. Na zainscenizowanym laptopie: 38 plików i 47 wykryć, wszystkie już powiązane z hipotezą.
 
-![Tablica sprawy w Classifyre następnego ranka: 38 plików i 47 wykryć w czterech grupach z etykietami Desktop, Documents, Downloads i Projects, wszystkie powiązane z jedną hipotezą](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![Tablica incydentu w Classifyre następnego ranka: 38 plików i 47 wykryć w czterech grupach z etykietami Desktop, Documents, Downloads i Projects, wszystkie powiązane z jedną hipotezą](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Etykiety folderów na ilustracji dodaliśmy na potrzeby artykułu. Tablica umieszcza nowe dowody na prawo od hipotezy, w kolejności, w jakiej przychodzą. Znalazła to, co leży na każdym laptopie używanym do pracy:
 
@@ -219,7 +219,7 @@ Etykiety folderów na ilustracji dodaliśmy na potrzeby artykułu. Tablica umies
 | Notatka w Dokumentach | Login do portalu dentysty, kod do blokady rowerowej |
 | Pobrane | Klucz konta serwisowego, `credentials.csv` wyeksportowany raz i nigdy nieusunięty |
 
-![Zbliżenie na tablicę sprawy w Classifyre: plik budget-bot/.env z trzema wykryciami: hasłem do bazy danych znalezionym po słowie kluczowym, kluczem dostępu Stripe i tokenem OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Zbliżenie na tablicę incydentu w Classifyre: plik budget-bot/.env z trzema wykryciami: hasłem do bazy danych znalezionym po słowie kluczowym, kluczem dostępu Stripe i tokenem OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 Hipoteza się broni. Co ważniejsze, dokładnie wiesz, gdzie co leży: który plik, która linia, jaki rodzaj sekretu i jak poważna to sprawa.
 
@@ -231,11 +231,11 @@ Następna część należy do ciebie i żadne narzędzie nie powinno cię w niej
 2. **Usuń pliki**, których już nie potrzebujesz: zrzut ekranu, wyeksportowany CSV, `.env` projektu, do którego nigdy nie wrócisz.
 3. **Przenieś hasła** tam, gdzie ich miejsce. Do menedżera haseł, a nie do pliku tekstowego.
 
-Potem nie rób nic. Następny skan zauważy, że plików już nie ma, wykrycia zostaną rozwiązane, a sprawa, która zgodnie z twoim ustawieniem pozbywa się rozwiązanych wykryć, usunie je z tablicy.
+Potem nie rób nic. Następny skan zauważy, że plików już nie ma, wykrycia zostaną rozwiązane, a incydent, który zgodnie z twoim ustawieniem pozbywa się rozwiązanych wykryć, usunie je z tablicy.
 
 Obserwacja działa dalej. Gdy kilka tygodni później w folderze Pobrane wyląduje nowy plik z danymi logowania, nie będzie czekać, aż przypomnisz sobie o tym wszystkim:
 
-![Tablica sprawy w Classifyre po porządkach: jedna hipoteza i jeden nowy plik, aws-cli-setup.txt, z nowym wykryciem klucza dostępu AWS, które obserwacja dodała sama](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![Tablica incydentu w Classifyre po porządkach: jedna hipoteza i jeden nowy plik, aws-cli-setup.txt, z nowym wykryciem klucza dostępu AWS, które obserwacja dodała sama](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Czego to nie robi
 
@@ -260,7 +260,7 @@ docker run -d --name classifyre \
   classifyre/all-in-one:latest
 ```
 
-A gdy jeden laptop to za mało i przychodzi kolej na dysk współdzielony zespołu, serwer plików czy buckety, do których nikt nie zaglądał od migracji, ten sam Classifyre działa na klastrze, z tymi samymi źródłami, detektorami, obserwacjami i sprawami.
+A gdy jeden laptop to za mało i przychodzi kolej na dysk współdzielony zespołu, serwer plików czy buckety, do których nikt nie zaglądał od migracji, ten sam Classifyre działa na klastrze, z tymi samymi źródłami, detektorami, obserwacjami i incydentami.
 
 <Button asChild size="lg">
   <a href="/pl/get/">Uruchom Classifyre</a>

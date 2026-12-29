@@ -15,6 +15,15 @@
       "seenHashesArray": "Pole seenHashes musi być tablicą"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: skany się nie udają",
+      "findings_spike": "{{name}}: znacznie więcej wykryć niż zwykle",
+      "workflow_failed": "{{name}}: zaplanowane uruchomienia się nie udają",
+      "data_product_health": "{{name}}: produkt danych nie jest w dobrym stanie"
+    },
+    "recovered": "Samo wróciło do normy."
+  },
   "webhookChat": {
     "locale": "pl-PL",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Zmieniono detektor",
       "detector.deleted": "Usunięto detektor",
       "detector.trained": "Wytrenowano detektor",
-      "case.created": "Założono sprawę",
-      "case.updated": "Zmieniono sprawę",
-      "case.evidence_added": "Dodano dowód do sprawy",
-      "case.closed": "Zamknięto sprawę",
-      "case.reopened": "Otwarto sprawę ponownie",
-      "case.deleted": "Usunięto sprawę",
-      "case.escalated": "Eskalowano sprawę",
+      "case.created": "Otwarto incydent",
+      "case.updated": "Zmieniono incydent",
+      "case.evidence_added": "Dodano dowód do incydentu",
+      "case.closed": "Rozwiązano incydent",
+      "case.reopened": "Otwarto incydent ponownie",
+      "case.deleted": "Usunięto incydent",
+      "case.escalated": "Eskalowano incydent",
       "inquiry.created": "Utworzono obserwację",
       "inquiry.updated": "Zmieniono obserwację",
       "inquiry.deleted": "Usunięto obserwację",
@@ -61,6 +70,8 @@
       "grant.removed": "Odebrano uprawnienie",
       "connection.created": "Utworzono połączenie SQL",
       "connection.revoked": "Unieważniono połączenie SQL",
+      "workflow.failed": "Workflow się nie powiódł",
+      "workflow.recovered": "Workflow znów działa",
       "data_product.created": "Utworzono produkt danych",
       "data_product.proposed": "Zaproponowano produkt danych",
       "data_product.claimed": "Zespół przejął produkt danych",
@@ -89,7 +100,8 @@
       "scan": "Skan",
       "finding": "Wykrycie",
       "detector": "Detektor",
-      "case": "Sprawa",
+      "case": "Incydent",
+      "workflow": "Workflow",
       "inquiry": "Obserwacja",
       "agent": "Agent",
       "asset": "Zasób",
@@ -139,7 +151,8 @@
       "from": "Od",
       "to": "Do",
       "durationDays": "Czas trwania (dni)",
-      "role": "Rola"
+      "role": "Rola",
+      "consecutiveFailures": "Niepowodzenia z rzędu"
     },
     "severities": {
       "CRITICAL": "Krytyczny",

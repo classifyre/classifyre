@@ -41,7 +41,7 @@ export class CaseTimelineController {
 
   @Get('cases/:caseId/timeline')
   @ApiOperation({
-    summary: 'Paginated unified case activity feed (newest first)',
+    summary: 'Paginated unified incident activity feed (newest first)',
   })
   @ApiQuery({
     name: 'cursor',
@@ -98,7 +98,7 @@ export class CaseThreadsController {
 
   @Get('cases/:caseId/threads')
   @ApiOperation({
-    summary: 'List threads (hypothesis + discussion) for a case',
+    summary: 'List threads (hypothesis + discussion) for an incident',
   })
   @ApiResponse({ status: 200, type: [ThreadResponseDto] })
   async list(@Param('caseId') caseId: string): Promise<ThreadResponseDto[]> {
@@ -131,7 +131,7 @@ export class CaseThreadsController {
   @Get('threads/:id/removal-preview')
   @ApiOperation({
     summary:
-      'What deleting a hypothesis together with its evidence would take out of the case (writes nothing)',
+      'What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)',
   })
   @ApiResponse({ status: 200, type: ThreadRemovalPreviewDto })
   async removalPreview(
@@ -144,7 +144,7 @@ export class CaseThreadsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.',
+      'Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.',
   })
   @ApiQuery({ name: 'evidence', required: false, enum: ['keep', 'remove'] })
   @ApiResponse({ status: 200, type: ThreadRemovalResultDto })

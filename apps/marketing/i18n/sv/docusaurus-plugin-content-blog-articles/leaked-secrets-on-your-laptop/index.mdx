@@ -52,7 +52,7 @@ social:
     "Läckta inloggningsuppgifter",
     "Exponerade API-nycklar",
     "Skanning av lokala filer",
-    "Ärendehantering för utredningar",
+    "Hantering av dataincidenter",
   ]}
   mentions={[
     {
@@ -106,7 +106,7 @@ sköter skanningen själv.
   anteckningar, även text som bara finns inne i en bild.
 - **En stående fråga** som besvaras på nytt efter varje skanning: *var har
   hemligheter läckt på min dator?*
-- **Ett ärende med en tavla som fyller sig själv**, och som töms igen allteftersom
+- **En incident med en tavla som fyller sig själv**, och som töms igen allteftersom
   du städar.
 
 ---
@@ -155,7 +155,7 @@ som ska granskas, till exempel
 ## 2. En arbetsyta, med skrivbordet som första källa
 
 Öppna `http://localhost:3000` och skapa en arbetsyta. En arbetsyta är en
-utredning med egna källor, träffar och ärenden, så ge den ett namn som säger vad
+utredning med egna källor, träffar och incidenter, så ge den ett namn som säger vad
 den gäller.
 
 Tala sedan om var den ska leta. Under **Källor** (Sources) väljer du **Lägg till
@@ -241,32 +241,32 @@ läckta hemligheter, bara på skrivbordet.
 Spara den. Från och med nu svarar bevakningen på nytt efter varje skanning, av
 varje källa, även de som du inte har lagt till än.
 
-## 5. Öppna ett ärende som sköter sig självt
+## 5. Öppna en incident som sköter sig själv
 
-En bevakning behöver någonstans att rapportera. Öppna ett
-[ärende](https://docs.classifyre.com/investigations/cases/), koppla bevakningen
-till det som den som driver ärendet och slå på **Håll ärendet uppdaterat** (Keep
-this case topped up). Då lägger senare skanningar till bevakningens nya svar i
-ärendet på egen hand.
+En bevakning behöver någonstans att rapportera. Öppna en
+[incident](https://docs.classifyre.com/investigations/cases/), koppla bevakningen
+till den som den som driver incidenten och slå på **Håll incidenten uppdaterad** (Keep
+this incident topped up). Då lägger senare skanningar till bevakningens nya svar i
+incidenten på egen hand.
 
 Gå sedan ner till **Automatisk städning** (Automatic clean-up) och slå på två
 regler:
 
 - **Ta bort träffar som försvinner.** En träff som en skanning inte längre
-  hittar, eller vars fil har raderats, lämnar ärendet.
-- **Ta bort lösta träffar.** En träff som markeras som löst lämnar ärendet.
+  hittar, eller vars fil har raderats, lämnar incidenten.
+- **Ta bort lösta träffar.** En träff som markeras som löst lämnar incidenten.
 
-![Avsnittet Automatic clean-up i ett nytt ärende i Classifyre, med reglerna Remove findings that disappear och Remove resolved findings påslagna](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![Avsnittet Automatic clean-up i en ny incident i Classifyre, med reglerna Remove findings that disappear och Remove resolved findings påslagna](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Båda är avstängda som standard, och det är meningen: ett ärende som släpper sina
+Båda är avstängda som standard, och det är meningen: en incident som släpper sina
 egna bevis kommer som en överraskning om du inte har bett om det. Här ber du om
-det. Ärendet är en att göra-lista, och en sådan ska bli kortare när arbetet är
-gjort. Allt som lämnar ärendet skrivs in på dess tidslinje: vilken träff, och
+det. Incidenten är en att göra-lista, och en sådan ska bli kortare när arbetet är
+gjort. Allt som lämnar incidenten skrivs in på dess tidslinje: vilken träff, och
 varför.
 
 ## 6. Skriv ner hypotesen
 
-Varje ärende öppnas på sin tavla: filerna som cirklar, och träffarna i dem som
+Varje incident öppnas på sin tavla: filerna som cirklar, och träffarna i dem som
 mindre cirklar i prioritetens färg.
 
 Lägg till en hypotes och skriv ner vad du faktiskt misstänker: *Hemligheter har
@@ -276,7 +276,7 @@ lägger du sedan till en
 allt som bevakningen hittar kopplas till den hypotesen, som bevis som
 **stödjer** den.
 
-![Tavlan för ett ärende i Classifyre med hypotesen Secrets are leaked beyond the Desktop, kopplad med gröna stödjande linjer till tolv träffar i elva filer, och panelen Watches med regeln som kopplar alla bevakningens svar till hypotesen](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![Tavlan för en incident i Classifyre med hypotesen Secrets are leaked beyond the Desktop, kopplad med gröna stödjande linjer till tolv träffar i elva filer, och panelen Watches med regeln som kopplar alla bevakningens svar till hypotesen](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Ingen behöver dra något för hand. Varje svar från bevakningen kopplas till
 hypotesen i samma stund som det kommer in och hamnar bredvid den på tavlan.
@@ -291,7 +291,7 @@ och gå och lägg dig.
 Ingen har rört tavlan, och den har växt. På datorn i artikeln: 38 filer och 47
 träffar, alla redan kopplade till hypotesen.
 
-![Tavlan för ärendet i Classifyre morgonen därpå, med 38 filer och 47 träffar i fyra grupper märkta Desktop, Documents, Downloads och Projects, alla kopplade till en hypotes](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![Tavlan för incidenten i Classifyre morgonen därpå, med 38 filer och 47 träffar i fyra grupper märkta Desktop, Documents, Downloads och Projects, alla kopplade till en hypotes](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Mappnamnen i bilden har vi lagt till för artikeln. Tavlan placerar nya bevis till
 höger om hypotesen, i den ordning de kommer in. Det den hittade är sådant som
@@ -304,7 +304,7 @@ finns på varje dator som används i jobbet:
 | En anteckning i Dokument | Inloggningen till tandläkarens portal, koden till cykellåset |
 | Hämtade filer | En nyckel till ett tjänstkonto, en `credentials.csv` som exporterades en gång och aldrig raderades |
 
-![Närbild av ärendets tavla i Classifyre med filen budget-bot/.env och tre träffar: ett nyckelord för ett databaslösenord, en Stripe-nyckel och en OpenAI-token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Närbild av incidentens tavla i Classifyre med filen budget-bot/.env och tre träffar: ett nyckelord för ett databaslösenord, en Stripe-nyckel och en OpenAI-token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 Hypotesen håller. Och vad som är nyttigare: nu vet du exakt var allt finns,
 vilken fil, vilken rad, vilken sorts hemlighet och hur illa det är.
@@ -321,13 +321,13 @@ Nästa del är din, och inget verktyg bör göra den åt dig.
    textfil.
 
 Gör sedan ingenting. Nästa skanning märker att filerna är borta, träffarna blir
-lösta, och ärendet, som du har bett att släppa det som är löst, släpper dem.
+lösta, och incidenten, som du har bett att släppa det som är löst, släpper dem.
 
 Bevakningen är kvar. När en ny fil med inloggningsuppgifter dyker upp bland de
 hämtade filerna några veckor senare väntar den inte på att du ska komma ihåg
 något av det här:
 
-![Ärendets tavla i Classifyre efter städningen: en hypotes och en enda ny fil, aws-cli-setup.txt, med en ny träff för en AWS-åtkomstnyckel som bevakningen själv har lagt till](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![Incidentens tavla i Classifyre efter städningen: en hypotes och en enda ny fil, aws-cli-setup.txt, med en ny träff för en AWS-åtkomstnyckel som bevakningen själv har lagt till](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Det här gör det inte
 
@@ -361,7 +361,7 @@ docker run -d --name classifyre \
 
 Och när en dator inte räcker, när det gäller teamets delade filyta, en filserver
 eller de bucketar som ingen har tittat i sedan migreringen, körs samma Classifyre
-i ett kluster, med samma källor, detektorer, bevakningar och ärenden.
+i ett kluster, med samma källor, detektorer, bevakningar och incidenter.
 
 <Button asChild size="lg">
   <a href="/sv/get/">Hämta Classifyre</a>

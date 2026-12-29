@@ -1185,7 +1185,7 @@ export class SourcesController {
     summary: 'Purge all findings of a data source',
     description:
       'Permanently delete every finding of the source (all statuses, including resolved and false-positive). ' +
-      'Case evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.',
+      'Incident evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.',
   })
   @ApiParam({
     name: 'id',

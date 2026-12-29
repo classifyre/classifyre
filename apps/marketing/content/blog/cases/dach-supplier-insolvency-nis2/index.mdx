@@ -98,7 +98,7 @@ showcaseAngle: "Know which supplier could fail before your advance payment does.
   ]}
   proves="High-value business risk questions answered by joining structured ERP tables with unstructured supplier contracts and external company-register notices — driven by custom detectors written for your organisation's own risk language."
   quickLinks={[
-    { label: "CFO watchlist & NIS2 cases", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "CFO watchlist & NIS2 incidents", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Custom risk & fraud detectors", path: "/dach-supplier-insolvency-nis2/detectors" },
     { label: "CFO watchlist dataset", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
     { label: "Connected sources", path: "/dach-supplier-insolvency-nis2/sources" },
@@ -129,13 +129,13 @@ Open [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.cl
   4. `Approval codes` (marking internal ERP approval tokens as sensitive so they are masked for general readers)
 - **Three saved watches (standing questions)**, including **“Did a supplier ask us to pay to another account?”**
 - **The certified shared dataset `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`; now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)) with a quality assertion confirming every surfaced supplier exceeds the €50,000 exposure threshold.
-- **Two owned cases:** **“CFO watchlist: suppliers with warning signs and open payments”** and **“NIS2 supply chain: critical suppliers without a security addendum”**.
+- **Two owned incidents:** **“CFO watchlist: suppliers with warning signs and open payments”** and **“NIS2 supply chain: critical suppliers without a security addendum”**.
 
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
-  alt="Cases view in the Supplier Risk & NIS2 workspace showing the CFO watchlist case for suppliers with warning signs and open payments alongside the NIS2 supply chain case for critical suppliers without a security addendum"
-  caption="Structured financial exposure and document-level compliance gaps converge into two owned cases — one for the CFO and Controlling, one for NIS2 supply-chain owners."
+  alt="Incidents view in the Supplier Risk & NIS2 workspace showing the CFO watchlist incident for suppliers with warning signs and open payments alongside the NIS2 supply chain incident for critical suppliers without a security addendum"
+  caption="Structured financial exposure and document-level compliance gaps converge into two owned incidents — one for the CFO and Controlling, one for NIS2 supply-chain owners."
   livePath="/dach-supplier-insolvency-nis2/cases"
 />
 
@@ -175,7 +175,7 @@ JOIN (
 ORDER BY exposure_eur DESC;
 ```
 
-At the same time, custom detectors run over the ERP and supplier contracts so sensitive internal `approval_code` values and vendor `iban` columns stay protected while fraud signals and missing NIS2 addenda surface directly in saved watches and cases.
+At the same time, custom detectors run over the ERP and supplier contracts so sensitive internal `approval_code` values and vendor `iban` columns stay protected while fraud signals and missing NIS2 addenda surface directly in saved watches and incidents.
 
 <WorkspaceScreen
   locale="en"

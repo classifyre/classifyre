@@ -617,7 +617,7 @@ export class EntityResolutionService {
         await this.caseLeads.request(row.entityId, 'entity mentions');
       }
     } catch (error) {
-      this.logger.warn(`Could not refresh case leads: ${String(error)}`);
+      this.logger.warn(`Could not refresh incident leads: ${String(error)}`);
     }
   }
 

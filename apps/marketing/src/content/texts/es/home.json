@@ -49,7 +49,7 @@
       "5": {
         "name": "Recuerda quién leyó qué",
         "say": "Persona, tabla, herramienta y hora. Si algo se filtra, partes de hechos.",
-        "link": "Respuesta a incidentes"
+        "link": "Incidentes"
       }
     },
     "base": "Inicio de sesión y grupos de Entra ID, Active Directory u Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "Se ha filtrado una lista de clientes",
-        "say": "Classifyre encuentra las demás copias en tus sistemas. Las reúnes en un caso y ves quién había leído la tabla.",
-        "link": "Respuesta a fugas de datos"
+        "say": "Classifyre encuentra las demás copias en tus sistemas. Las reúnes en un incidente y ves quién había leído la tabla.",
+        "link": "Cómo funcionan los incidentes"
       }
     },
     "scene": {

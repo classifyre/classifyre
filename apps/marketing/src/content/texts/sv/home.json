@@ -49,7 +49,7 @@
       "5": {
         "name": "Minns vem som läste vad",
         "say": "Person, tabell, verktyg och tid. När något läcker utgår du från fakta.",
-        "link": "Incidenthantering"
+        "link": "Incidenter"
       }
     },
     "base": "Inloggning och grupper från Entra ID, Active Directory eller Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "En kundlista har läckt",
-        "say": "Classifyre hittar de andra kopiorna i dina system. Du samlar dem i ett ärende och ser vilka som hade läst tabellen.",
-        "link": "Hantera dataläckor"
+        "say": "Classifyre hittar de andra kopiorna i dina system. Du samlar dem i en incident och ser vilka som hade läst tabellen.",
+        "link": "Så fungerar incidenter"
       }
     },
     "scene": {

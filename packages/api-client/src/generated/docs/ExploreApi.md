@@ -414,7 +414,7 @@ No authorization required
 
 What these assets are connected to, and why
 
-Starts from up to ten assets and returns their neighbourhood by kind of connection: lineage and links (traced as far as asked, upstream, downstream or both), duplicates, shared values, shared glossary terms (drawn as the term itself), and likeness by meaning. Every link carries its reason; every asset says which cases hold it and which watches it answers. Each kind is read with its own bound, and assets deleted at their source are left out.
+Starts from up to ten assets and returns their neighbourhood by kind of connection: lineage and links (traced as far as asked, upstream, downstream or both), duplicates, shared values, shared glossary terms (drawn as the term itself), and likeness by meaning. Every link carries its reason; every asset says which incidents hold it and which watches it answers. Each kind is read with its own bound, and assets deleted at their source are left out.
 
 ### Example
 

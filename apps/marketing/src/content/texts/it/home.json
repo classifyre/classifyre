@@ -49,7 +49,7 @@
       "5": {
         "name": "Ricorda chi ha letto cosa",
         "say": "Persona, tabella, strumento e ora. Se qualcosa trapela, parti dai fatti.",
-        "link": "Gestione degli incidenti"
+        "link": "Incidenti"
       }
     },
     "base": "Accesso e gruppi da Entra ID, Active Directory o Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "Una lista clienti è trapelata",
-        "say": "Classifyre ne trova le altre copie nei tuoi sistemi. Le raccogli in un unico caso e vedi chi aveva letto la tabella.",
-        "link": "Gestire una fuga di dati"
+        "say": "Classifyre trova le altre copie nei tuoi sistemi. Le raccogli in un incidente e vedi chi aveva letto la tabella.",
+        "link": "Come funzionano gli incidenti"
       }
     },
     "scene": {

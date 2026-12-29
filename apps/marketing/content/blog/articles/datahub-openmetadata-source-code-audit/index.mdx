@@ -102,7 +102,7 @@ We cloned [datahub-project/datahub](https://github.com/datahub-project/datahub) 
 
 ## Live test: all three on the same data
 
-We pointed DataHub v1.9.1 (quickstart), OpenMetadata 2.1.1 (compose) and Classifyre (0.9.18 with fixes) at the same sources: a Postgres shop database, a Salesforce test org, a Databricks workspace and a Backblaze bucket with Delta and Iceberg tables. Default settings, one read-only login per tool, and Postgres logged every statement per login. The test company, Fernhollow Outfitters, is a reference setup modelled on cases we have seen.
+We pointed DataHub v1.9.1 (quickstart), OpenMetadata 2.1.1 (compose) and Classifyre (0.9.18 with fixes) at the same sources: a Postgres shop database, a Salesforce test org, a Databricks workspace and a Backblaze bucket with Delta and Iceberg tables. Default settings, one read-only login per tool, and Postgres logged every statement per login. The test company, Fernhollow Outfitters, is a reference setup modelled on situations we have seen.
 
 ![Scorecard from the live test: queries to crm.customers 14, 39 and 1; queries per extra column +1, +3 and +0; values kept; the AWS key in ticket 418; how a value is made; Delta and Iceberg in a bucket; and whether each tool serves the data.](/blog/assets/images/datahub-openmetadata-live-scorecard.webp)
 

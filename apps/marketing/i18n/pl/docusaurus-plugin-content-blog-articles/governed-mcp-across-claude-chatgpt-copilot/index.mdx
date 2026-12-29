@@ -193,7 +193,7 @@ Same zamówienia nie wystarczą do przeglądu klientów za IV kwartał. Camille 
 
 Prosi ChatGPT, żeby złożył do właścicieli danych w Niemczech wniosek o kontrolowany **współdzielony zbiór danych** (dziś jego miejsce zajmują [produkty danych](/pl/data-products/) i ich propozycje). Asystent wywołuje dwa wbudowane narzędzia MCP:
 1. `create_data_request` przygotowuje wersję roboczą złączenia trzech tabel (`commerce.customers`, `commerce.orders`, `crm.service_contracts`) z filtrem `country = 'FR'`, skierowaną do `/data-owners-de`, dla odbiorców `/sales-france`.
-2. `submit_data_request` ustawia sprawie (`62eb4f3c`) status `SUBMITTED` i wysyła zdarzenie `data_request.submitted`.
+2. `submit_data_request` ustawia wnioskowi (`62eb4f3c`) status `SUBMITTED` i wysyła zdarzenie `data_request.submitted`.
 
 Żadnego zgłoszenia przeklejanego do e-maila. Żadnego doraźnego zrzutu SQL na prośbę z czatu.
 

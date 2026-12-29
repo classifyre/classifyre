@@ -95,7 +95,7 @@ showcaseAngle: "Fyrtio format. En skanning. Ingen fil hoppas över på grund av 
   proves="Verklig bredd i en enda skanning: dokument, inskannade sidor lästa med OCR, transkriberade ljud- och videoinspelningar, nästlade arkiv, e-postbilagor, kod- och konfigurationsfiler, kartor och tabellformat för analys. Datafiler med tabeller blir automatiskt maskerade SQL-tabeller."
   quickLinks={[
     { label: "Över 1 050 träffar i 55 filer", path: "/file-formats/findings" },
-    { label: "Ärende: kunddata per filtyp", path: "/file-formats/cases" },
+    { label: "Incident: kunddata per filtyp", path: "/file-formats/cases" },
     { label: "Styrt SQL-dataset över 5 format", path: "/file-formats/assets?tab=governed" },
     { label: "Egen detektor: Project Nightjar", path: "/file-formats/detectors" },
   ]}
@@ -133,7 +133,7 @@ Gå till [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/
   1. Vilka nycklar och lösenord finns i filer?
   2. Var finns bankkonton utanför bankexporten?
   3. Var nämns det konfidentiella **”Project Nightjar”**? (Fångas av en egen detektor i dokument, text och filer.)
-- **Ärendet ”Customer data outside the systems, by file type”** (kunddata utanför systemen, per filtyp): grupperar utspridda personuppgifter efter format, så att dataskyddsombudet och IT kan prioritera städningen systematiskt.
+- **Incidenten ”Customer data outside the systems, by file type”** (kunddata utanför systemen, per filtyp): grupperar utspridda personuppgifter efter format, så att dataskyddsombudet och IT kan prioritera städningen systematiskt.
 - **Ett delat SQL-dataset live** (numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)) som sammanfogar kundposter direkt ur **Parquet, Avro, JSON Lines, JSON och Delta** på filservern. Kundnamnen är maskerade och e-postadresserna deterministiskt hashade utifrån kolumnnamnen.
 
 <WorkspaceScreen
@@ -186,8 +186,8 @@ Fem olika analysformat på samma filserver sammanfogas live i en enda styrd SQL-
 <WorkspaceScreen
   locale="sv"
   src="/blog/assets/showcase/screens/file-formats-cases.webp"
-  alt="Ärendevyn i arbetsytan Personal Data in Every File Type med ärendet ”Customer data outside the systems, by file type”"
-  caption="Utredningsärendet grupperar personuppgifter som hittats utanför kärndatabaserna efter filformat, så att IT och dataskyddsombudet kan åtgärda en kategori i taget."
+  alt="Incidentvyn i arbetsytan Personal Data in Every File Type med incidenten ”Customer data outside the systems, by file type”"
+  caption="Incidenten grupperar personuppgifter som hittats utanför kärndatabaserna efter filformat, så att IT och dataskyddsombudet kan åtgärda en kategori i taget."
   livePath="/file-formats/cases"
 />
 
@@ -206,7 +206,7 @@ På verkliga filservrar ligger tjugo års blandade format. En och samma motor me
 
 - **Skanningen klarar alla de över 40 formaten, SQL direkt ur en bucket bara en del av dem.** Parquet, Avro, JSON Lines, JSON, CSV och Delta- och Iceberg-tabeller går att fråga direkt med SQL i objektlagringen. DuckDB-filer, ORC, Arrow IPC, Lance och Paimon skannas för klassificering och träffar, men går ännu inte att läsa med SQL ur en bucket.
 - **Maskering är pseudonymisering, inte anonymisering.** Maskerade namn och hashade e-postadresser skyddar analytikernas arbete med tabellfiler och gör att joins fortfarande fungerar. De underliggande filerna på disk blir inte anonyma i juridisk mening.
-- **OCR och transkribering beror på källans kvalitet.** Brusigt ljud och lågupplösta skanningar ger sämre text. Granska viktiga bevis direkt i de länkade träffarna och ärendena.
+- **OCR och transkribering beror på källans kvalitet.** Brusigt ljud och lågupplösta skanningar ger sämre text. Granska viktiga bevis direkt i de länkade träffarna och incidenterna.
 
 ## Läs mer
 

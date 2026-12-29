@@ -234,13 +234,14 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
-      label: "Cases & Investigations",
+      label: "Incidents",
       link: { type: "doc", id: "investigations/index" },
       items: [
+        "investigations/automatic",
         "investigations/inquiry",
         {
           type: "category",
-          label: "Cases",
+          label: "Work an incident",
           link: { type: "doc", id: "investigations/cases/index" },
           collapsed: true,
           items: [

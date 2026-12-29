@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes must be an array"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: scans fail",
+      "findings_spike": "{{name}}: far more findings than usual",
+      "workflow_failed": "{{name}}: scheduled runs fail",
+      "data_product_health": "{{name}}: Data Product is not healthy"
+    },
+    "recovered": "Recovered by itself."
+  },
   "webhookChat": {
     "locale": "en-US",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Detector updated",
       "detector.deleted": "Detector deleted",
       "detector.trained": "Detector trained",
-      "case.created": "Case created",
-      "case.updated": "Case updated",
-      "case.evidence_added": "Case evidence added",
-      "case.closed": "Case closed",
-      "case.reopened": "Case reopened",
-      "case.deleted": "Case deleted",
-      "case.escalated": "Case escalated",
+      "case.created": "Incident opened",
+      "case.updated": "Incident updated",
+      "case.evidence_added": "Incident evidence added",
+      "case.closed": "Incident resolved",
+      "case.reopened": "Incident reopened",
+      "case.deleted": "Incident deleted",
+      "case.escalated": "Incident escalated",
       "inquiry.created": "Watch created",
       "inquiry.updated": "Watch updated",
       "inquiry.deleted": "Watch deleted",
@@ -61,6 +70,8 @@
       "grant.removed": "Grant removed",
       "connection.created": "Connection created",
       "connection.revoked": "Connection revoked",
+      "workflow.failed": "Workflow failed",
+      "workflow.recovered": "Workflow works again",
       "data_product.created": "Data product created",
       "data_product.proposed": "Data product proposed",
       "data_product.claimed": "Data product taken on by a team",
@@ -89,7 +100,8 @@
       "scan": "Scan",
       "finding": "Finding",
       "detector": "Detector",
-      "case": "Case",
+      "case": "Incident",
+      "workflow": "Workflow",
       "inquiry": "Watch",
       "agent": "Agent",
       "asset": "Asset",
@@ -139,7 +151,8 @@
       "from": "From",
       "to": "To",
       "durationDays": "Duration (days)",
-      "role": "Role"
+      "role": "Role",
+      "consecutiveFailures": "Failures in a row"
     },
     "severities": {
       "CRITICAL": "Critical",

@@ -57,6 +57,7 @@ export function summarizeBoard(
   for (const n of res.graph?.nodes ?? []) nodes.set(`${n.type}:${n.id}`, n);
   const evidenceById = new Map(res.evidence.map((e) => [e.id, e]));
   const threads = new Map(res.threads.map((t) => [t.id, t]));
+  const affected = new Map((res.affected ?? []).map((s) => [s.id, s]));
   const members = new Map<string, number>();
   for (const item of res.items) {
     if (item.parentId && item.kind !== 'COMMENT') {
@@ -66,6 +67,7 @@ export function summarizeBoard(
 
   let findingCount = 0;
   const counts = {
+    affected: 0,
     evidence: 0,
     findings: 0,
     hypotheses: 0,
@@ -124,7 +126,7 @@ export function summarizeBoard(
             ev?.entity?.label ??
             asset?.label ??
             ev?.entityId ??
-            '(evidence no longer in the case)',
+            '(evidence no longer in the incident)',
           assetId: ev?.entityId,
           assetType: ev?.entity?.assetType ?? asset?.assetType,
           source:
@@ -153,6 +155,29 @@ export function summarizeBoard(
               ? attached.length - findingsPerItem
               : undefined,
           findingsNotInCase: notInCase || undefined,
+        });
+      }
+      case 'SUBJECT': {
+        counts.affected += 1;
+        const s = item.refId ? affected.get(item.refId) : undefined;
+        return compact({
+          ...base,
+          label: s?.name ?? '(no longer affected)',
+          subjectType: s?.subjectType,
+          subjectId: s?.subjectId,
+          deleted: s?.missing || undefined,
+          state: s?.state,
+          signals: s?.signals.map((signal) =>
+            compact({
+              kind: signal.kind,
+              severity: signal.severity,
+              ...signal.details,
+              occurrences: signal.occurrences,
+              firstSeenAt: signal.firstSeenAt,
+              lastSeenAt: signal.lastSeenAt,
+              recoveredAt: signal.recoveredAt,
+            }),
+          ),
         });
       }
       case 'HYPOTHESIS': {

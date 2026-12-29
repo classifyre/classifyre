@@ -52,7 +52,7 @@ export class CaseBoardController {
   @Get()
   @ApiOperation({
     summary:
-      'The case board: items, links, evidence, the live graph layer, stances and thread summaries',
+      'The incident board: items, links, evidence, the live graph layer, stances and thread summaries',
   })
   @ApiResponse({ status: 200, type: CaseBoardResponseDto })
   async get(@Param('id') id: string): Promise<CaseBoardResponseDto> {
@@ -118,7 +118,7 @@ export class CaseBoardController {
   @Put('thumbnail')
   @ApiOperation({
     summary:
-      'Store the board drawn small for its case card (a sketch the client builds from its canvas)',
+      'Store the board drawn small for its incident card (a sketch the client builds from its canvas)',
   })
   @ApiResponse({ status: 200, type: BoardThumbnailStateDto })
   saveThumbnail(

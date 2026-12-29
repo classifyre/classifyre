@@ -123,7 +123,7 @@ export class CaseFindingFiltersService {
     });
     if (existing.length + fresh.length > FILTERS_PER_CASE) {
       throw new BadRequestException(
-        `A case holds at most ${FILTERS_PER_CASE} filters.`,
+        `An incident holds at most ${FILTERS_PER_CASE} filters.`,
       );
     }
     if (fresh.length === 0) {
@@ -520,7 +520,7 @@ export class CaseFindingFiltersService {
     });
     if (!link) {
       throw new BadRequestException(
-        `Inquiry ${inquiryId} does not drive case ${caseId}; link it first.`,
+        `Inquiry ${inquiryId} does not drive incident ${caseId}; link it first.`,
       );
     }
     return {
@@ -537,7 +537,7 @@ export class CaseFindingFiltersService {
     });
     if (!row) {
       throw new NotFoundException(
-        `Filter ${filterId} not found on case ${caseId}`,
+        `Filter ${filterId} not found on incident ${caseId}`,
       );
     }
     return row;
@@ -559,7 +559,7 @@ export class CaseFindingFiltersService {
     if (!found) throw new NotFoundException(`Case with ID ${caseId} not found`);
     if (isReadOnlyCase(found.status)) {
       throw new ConflictException(
-        `This case is ${found.status.toLowerCase()}. Reopen it to change its filters.`,
+        `This incident is ${found.status.toLowerCase()}. Reopen it to change its filters.`,
       );
     }
   }

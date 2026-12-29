@@ -193,7 +193,7 @@ Les commandes ne suffisent pas pour les revues de comptes du trimestre. Camille 
 
 Elle demande donc à ChatGPT de solliciter un **jeu de données partagé** et gouverné (remplacé depuis par les [produits de données](/fr/data-products/) et les propositions de produits de données) auprès des propriétaires de données en Allemagne. Son assistant appelle deux outils MCP intégrés :
 1. `create_data_request` prépare la jointure des trois tables (`commerce.customers`, `commerce.orders`, `crm.service_contracts`), filtrée sur `country = 'FR'`, adressée à `/data-owners-de` pour le public `/sales-france`.
-2. `submit_data_request` fait passer le dossier (`62eb4f3c`) à l’état `SUBMITTED` et déclenche `data_request.submitted`.
+2. `submit_data_request` fait passer la demande (`62eb4f3c`) à l’état `SUBMITTED` et déclenche `data_request.submitted`.
 
 Aucun ticket recopié dans un e-mail. Aucun export SQL improvisé, réclamé par messagerie.
 

@@ -63,7 +63,8 @@ export class CaseBoardGateway implements OnGatewayDisconnect, CaseBoardEvents {
     const schema = await this.resolveClientSchema(client);
     if (!schema) return { success: false, message: 'Unknown namespace' };
     const caseId = typeof body?.caseId === 'string' ? body.caseId : '';
-    if (!UUID.test(caseId)) return { success: false, message: 'Invalid case' };
+    if (!UUID.test(caseId))
+      return { success: false, message: 'Invalid incident' };
     const room = this.room(schema, caseId);
     // One board per socket: leaving the previous room keeps presence honest.
     for (const [other, members] of this.presence) {

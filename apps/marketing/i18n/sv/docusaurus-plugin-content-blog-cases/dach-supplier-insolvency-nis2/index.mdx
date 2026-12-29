@@ -99,7 +99,7 @@ showcaseAngle: "Se vilken leverantör som vacklar innan förskottet är borta."
   ]}
   proves="Svar på dyra affärsrisker genom att sammanfoga strukturerade tabeller i affärssystemet med ostrukturerade leverantörsavtal och externa registeruppgifter, med egna detektorer skrivna för hur din organisation talar om risk."
   quickLinks={[
-    { label: "Ärenden: CFO:ns bevakningslista och NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Incidenter: CFO:ns bevakningslista och NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Egna detektorer för risk och bedrägeri", path: "/dach-supplier-insolvency-nis2/detectors" },
     { label: "Dataset med CFO:ns bevakningslista", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
     { label: "Anslutna källor", path: "/dach-supplier-insolvency-nis2/sources" },
@@ -130,13 +130,13 @@ Gå till [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcas
   4. `Approval codes` (markerar affärssystemets interna godkännandekoder som känsliga, så att de maskeras för vanliga läsare)
 - **Tre sparade bevakningar (stående frågor)**, bland annat **”Did a supplier ask us to pay to another account?”** (har någon leverantör bett oss betala till ett annat konto?)
 - **Det certifierade delade datasetet `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`, numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)) med en kvalitetsregel som bekräftar att varje leverantör på listan ligger över tröskeln på 50 000 euro.
-- **Två ärenden med ägare:** **”CFO watchlist: suppliers with warning signs and open payments”** (leverantörer med varningstecken och öppna betalningar) och **”NIS2 supply chain: critical suppliers without a security addendum”** (kritiska leverantörer utan säkerhetsbilaga).
+- **Två incidenter med ägare:** **”CFO watchlist: suppliers with warning signs and open payments”** (leverantörer med varningstecken och öppna betalningar) och **”NIS2 supply chain: critical suppliers without a security addendum”** (kritiska leverantörer utan säkerhetsbilaga).
 
 <WorkspaceScreen
   locale="sv"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
-  alt="Ärendevyn i arbetsytan Supplier Risk & NIS2 med CFO:ns bevakningslista över leverantörer med varningstecken och öppna betalningar bredvid ärendet om NIS2 i leveranskedjan och kritiska leverantörer utan säkerhetsbilaga"
-  caption="Ekonomisk exponering ur strukturerade data och brister i enskilda dokument möts i två ärenden med ägare: ett för CFO och controlling, ett för dem som ansvarar för NIS2 i leveranskedjan."
+  alt="Incidentvyn i arbetsytan Supplier Risk & NIS2 med CFO:ns bevakningslista över leverantörer med varningstecken och öppna betalningar bredvid incidenten om NIS2 i leveranskedjan och kritiska leverantörer utan säkerhetsbilaga"
+  caption="Ekonomisk exponering ur strukturerade data och brister i enskilda dokument möts i två incidenter med ägare: en för CFO och controlling, en för dem som ansvarar för NIS2 i leveranskedjan."
   livePath="/dach-supplier-insolvency-nis2/cases"
 />
 
@@ -176,7 +176,7 @@ JOIN (
 ORDER BY exposure_eur DESC;
 ```
 
-Samtidigt går egna detektorer igenom affärssystemet och leverantörsavtalen. Känsliga interna värden i `approval_code` och leverantörernas `iban`-kolumner förblir skyddade, medan tecken på bedrägeri och saknade säkerhetsbilagor dyker upp direkt i sparade bevakningar och ärenden.
+Samtidigt går egna detektorer igenom affärssystemet och leverantörsavtalen. Känsliga interna värden i `approval_code` och leverantörernas `iban`-kolumner förblir skyddade, medan tecken på bedrägeri och saknade säkerhetsbilagor dyker upp direkt i sparade bevakningar och incidenter.
 
 <WorkspaceScreen
   locale="sv"

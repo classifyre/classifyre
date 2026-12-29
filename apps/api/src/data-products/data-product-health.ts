@@ -91,6 +91,55 @@ export interface ProductHealthSummary {
   causes: HealthCause[];
 }
 
+/** A stored health summary, completed where older ones say less. */
+export function parseHealthSummary(
+  raw: unknown,
+  fallbackPorts: number,
+  /** The stored status, for summaries from before `measuredStatus`. */
+  fallbackStatus: string,
+): ProductHealthSummary {
+  const obj =
+    raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return {
+    totalPorts:
+      typeof obj.totalPorts === 'number' ? obj.totalPorts : fallbackPorts,
+    healthyPorts:
+      typeof obj.healthyPorts === 'number' ? obj.healthyPorts : fallbackPorts,
+    failingQualityPorts:
+      typeof obj.failingQualityPorts === 'number' ? obj.failingQualityPorts : 0,
+    blockedPorts: typeof obj.blockedPorts === 'number' ? obj.blockedPorts : 0,
+    unavailablePorts:
+      typeof obj.unavailablePorts === 'number' ? obj.unavailablePorts : 0,
+    updatedAt:
+      typeof obj.updatedAt === 'string'
+        ? obj.updatedAt
+        : new Date().toISOString(),
+    measuredStatus:
+      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === obj.measuredStatus) ??
+      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === fallbackStatus) ??
+      'healthy',
+    causes: Array.isArray(obj.causes)
+      ? obj.causes.flatMap((c): HealthCause[] => {
+          if (!c || typeof c !== 'object') return [];
+          const v = c as Record<string, unknown>;
+          const kind = HEALTH_CAUSE_KINDS.find((k) => k === v.kind);
+          return kind &&
+            typeof v.table === 'string' &&
+            typeof v.rule === 'string'
+            ? [
+                {
+                  kind,
+                  table: v.table,
+                  rule: v.rule,
+                  detail: typeof v.detail === 'string' ? v.detail : null,
+                },
+              ]
+            : [];
+        })
+      : [],
+  };
+}
+
 const MAX_CAUSES = 10;
 
 export interface ComputedProductHealth {

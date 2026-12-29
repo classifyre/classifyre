@@ -214,7 +214,7 @@
     "linksEmpty": "Inga länkar än. Lägg till en så visas den på arbetsytans kort.",
     "linksHint": "Länkarna på arbetsytans kort öppnas i en ny flik.",
     "linkName": "Namn",
-    "linkNamePlaceholder": "Ärendehantering",
+    "linkNamePlaceholder": "Ärendesystem",
     "linkUrl": "URL",
     "linkAdd": "Lägg till länk",
     "linkRemoveAria": "Ta bort länken {{name}}",
@@ -325,13 +325,11 @@
     "query": "Kör frågor",
     "sources": "Källor",
     "detectors": "Egna detektorer",
-    "cases": "Ärenden",
-    "investigations": "Utredningar",
+    "cases": "Incidenter",
     "glossary": "Entiteter och ordlista",
     "documentation": "Dokumentation",
     "group": {
       "intelligence": "Insikter",
-      "casework": "Utredning",
       "pipeline": "Dataflöde"
     },
     "agents": "Agenter",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Entiteter och ordlista",
-    "description": "De namngivna saker som dina data handlar om, och de ord som användare, ärenden och alla körningar i Harness AI delar.",
+    "description": "De namngivna saker dina data handlar om, och orden som människor, incidenter och varje körning i Harness AI har gemensamt.",
     "addTerm": "Lägg till term",
     "editTerm": "Redigera term",
     "searchPlaceholder": "Sök termer, alias eller anteckningar…",
@@ -670,7 +668,7 @@
         "evidence": "Bevis",
         "bindings": "Kopplingar",
         "activity": "Aktivitet",
-        "usage": "Ärenden och bevakningar",
+        "usage": "Incidenter och bevakningar",
         "entity": "Omnämnanden"
       },
       "noDefinition": "Ingen definition än.",
@@ -863,13 +861,13 @@
         "assets": "Tillgångar",
         "findings": "Träffar",
         "bindings": "Kopplingar",
-        "cases": "Ärenden",
+        "cases": "Incidenter",
         "watches": "Bevakningar"
       },
       "unusedHint": "Inget är länkat till termen än. Koppla detektorutdata eller ett metadatafält till den under Kopplingar, eller använd Hitta i text. Länkarna dyker upp utan en ny skanning.",
-      "cases": "Ärenden",
-      "noCases": "Inget ärende använder termen",
-      "noCasesHint": "Ett ärende visas här när dess bevis är länkade till termen, eller när själva ärendet har länkats till den från tavlan.",
+      "cases": "Incidenter",
+      "noCases": "Ingen incident använder termen",
+      "noCasesHint": "En incident visas här när dess bevis är länkade till termen, eller när själva incidenten har länkats till den från tavlan.",
       "about": "om den här termen",
       "caseAssets": "{{count}} bevistillgångar",
       "watches": "Bevakningar",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Lagring och rensning",
-      "description": "Så mycket utrymme använder arbetsytan, och så kan du frigöra det på ett säkert sätt. Själva utredningen – källor, träffar, tillgångar, ärenden, bevakningar, ordlista – mäts men tas aldrig bort här.",
+      "description": "Så mycket utrymme använder arbetsytan, och så kan du frigöra det på ett säkert sätt. Själva arbetet – källor, träffar, tillgångar, incidenter, bevakningar, ordlista – mäts men tas aldrig bort här.",
       "totalData": "{{size}} data i arbetsytan",
       "totalQueues": "{{size}} slutförda köjobb",
       "colDataset": "Dataset",
@@ -987,9 +985,9 @@
       "colSize": "Storlek",
       "colAction": "Åtgärd",
       "cleanableTitle": "Kan rensas",
-      "cleanableSubtitle": "Tillfälliga eller härledda data. När du rensar byggs de upp på nytt eller så försvinner historiken. Själva utredningen påverkas aldrig.",
+      "cleanableSubtitle": "Tillfälliga eller härledda data. När du rensar byggs de upp på nytt eller så försvinner historiken. Själva arbetet påverkas aldrig.",
       "protectedTitle": "Tas aldrig bort här",
-      "protectedSubtitle": "Själva utredningen. Storleken mäts, men det går inte att rensa.",
+      "protectedSubtitle": "Själva arbetet. Bara storleken mäts, här rensas ingenting.",
       "kept": "Behålls",
       "keptNote": "Tas aldrig bort",
       "clean": "Rensa",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Träffar",
-          "desc": "Upptäckta problem med bevis och återkoppling till detektorer – utredningens dokumentation."
+          "desc": "Upptäckta problem med bevis och återkoppling om detektorerna."
         },
         "assets": {
           "name": "Tillgångar",
           "desc": "Dokument, personer och företag som hittats, och grafen över hur de hänger ihop."
         },
         "cases": {
-          "name": "Ärenden",
-          "desc": "Ärenden med spår, trådar, länkade bevis och hypoteser."
+          "name": "Incidenter",
+          "desc": "Incidenter med det de berör, spår, trådar, bevis och hypoteser."
         },
         "inquiries": {
           "name": "Bevakningar",
-          "desc": "Sparade frågor för utredningar."
+          "desc": "Sparade frågor."
         },
         "glossary": {
           "name": "Ordlista",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Region och format",
     "regionDesc": "Språk, klocka och tidszon för hela instansen.",
     "autopilot": {
-      "description": "Autonoma AI-agenter som sköter bevakningar och utredningsärenden efter varje skanning. Allt de gör tillskrivs AI:n och loggas fullständigt.",
+      "description": "Autonoma AI-agenter som sköter bevakningar och incidenter efter varje skanning. Allt de gör tillskrivs AI:n och loggas fullständigt.",
       "inquiryEnable": "Automatisk hantering av bevakningar",
-      "inquiryEnableDesc": "Efter varje skanning går AI:n igenom nya träffar, skapar eller utökar bevakningar, undviker dubbletter och säger till när det finns skäl att öppna ett ärende.",
-      "caseEnableDesc": "AI:n skapar ärenden utifrån bevakningar och driver utredningarna framåt: hypoteser, bevis, träffar, anteckningar, kopplingar och statusändringar.",
-      "caseGuidancePlaceholder": "Extra instruktioner för ärendehanteringen, t.ex. principer för prioritet, när ett ärende ska stängas, namnregler…",
+      "inquiryEnableDesc": "Efter varje skanning går AI:n igenom nya träffar, skapar eller utökar bevakningar, undviker dubbletter och säger till när det finns skäl att öppna en incident.",
+      "caseEnableDesc": "AI:n öppnar incidenter utifrån bevakningar och driver dem framåt: hypoteser, bevis, träffar, anteckningar, kopplingar och statusändringar.",
+      "caseGuidancePlaceholder": "Extra instruktioner för incidenter, t.ex. principer för prioritet, när en incident är löst, namnregler…",
       "aiBadge": "AI",
-      "aiBadgeTooltip": "Utfört av Autopilot för utredningar"
+      "aiBadgeTooltip": "Gjort av Autopilot"
     },
     "huggingFace": {
       "heading": "Hugging Face-token",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Funktioner",
     "titleOne": "På eller av",
-    "subtitle": "Motorerna i bakgrunden som skapar de flesta av arbetsytans härledda data. När du stänger av en slutar den arbeta och dess workers pausas. Själva utredningen – källor, träffar, tillgångar, ärenden, bevakningar, ordlista – påverkas aldrig.",
+    "subtitle": "Motorerna i bakgrunden som skapar de flesta av arbetsytans härledda data. När du stänger av en slutar den arbeta och dess workers pausas. Själva arbetet – källor, träffar, tillgångar, incidenter, bevakningar, ordlista – påverkas aldrig.",
     "loading": "Läser in funktionerna…",
     "loadFailed": "Det gick inte att läsa in funktionerna",
     "retry": "Försök igen",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embeddings",
-        "desc": "Det semantiska lagret: viktighetsrankning, grupper av nästan identiska texter, semantisk sökning, liknande träffar, spår i ärenden och bevissökningen i Harness AI.",
+        "desc": "Det semantiska lagret: viktighetsrankning, grupper av nästan identiska texter, semantisk sökning, liknande träffar, spår i incidenter och bevissökningen i Harness AI.",
         "configure": "Modell och prestanda"
       },
       "duplicates": {
         "name": "Dubblettdetektering",
-        "desc": "Hittar själv likadana och liknande tillgångar efter varje skanning. De visas på tillgångarna, på tillgångskartan, i Utforska och som förslag i ärenden.",
+        "desc": "Hittar själv likadana och liknande tillgångar efter varje skanning. De visas på tillgångarna, på tillgångskartan, i Utforska och som förslag i incidenter.",
         "configure": "Vad som räknas som dubblett"
       },
       "entities": {
         "name": "Entiteter",
-        "desc": "Länkar träffar till de namngivna saker de syftar på: varje träff som innehåller en entitets namn eller identifierare är ett omnämnande av den. Ger underlag till entitetssidorna, granskningen av kandidater, bevakningar av entiteter och spår i ärenden.",
+        "desc": "Länkar träffar till de namngivna saker de syftar på: varje träff som innehåller en entitets namn eller identifierare är ett omnämnande av den. Ger underlag till entitetssidorna, granskningen av kandidater, bevakningar av entiteter och spår i incidenter.",
         "configure": "Entiteter"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Stäng av och ta bort",
       "embeddings": {
         "stop1": "Inga nya vektorer: nya träffar rankas inte och befintliga viktighetspoäng fryses.",
-        "stop2": "Semantisk sökning blir en sökning på exakt text. Liknande träffar, grupper av nästan identiska texter och semantiska spår i ärenden upphör.",
+        "stop2": "Semantisk sökning blir en sökning på exakt text. Liknande träffar, grupper av nästan identiska texter och semantiska spår i incidenter upphör.",
         "stop3": "Harness AI kan inte längre söka bevis semantiskt.",
         "stop4": "Workers för embeddings och omkalibrering pausas (Inställningar → Workers) och kan inte återupptas där.",
         "keep": "Behålls: vektorer, rankning och textstycken ur dokument. Skanningarna fortsätter att spara textstycken, så när du slår på funktionen igen hämtas allt i kapp utan ny skanning.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "Ingen dubblettkontroll efter skanningar. Ändrade inställningar väntar tills funktionen slås på igen.",
-        "stop2": "Dubbletter på tillgångar, på tillgångskartan, i Utforska och bland förslag i ärenden slutar uppdateras, liksom ”Finns även i”.",
+        "stop2": "Dubbletter på tillgångar, på tillgångskartan, i Utforska och bland förslag i incidenter slutar uppdateras, liksom ”Finns även i”.",
         "stop3": "Skanningarna lämnas fortfarande över till Harness AI. Bara dubblettkontrollen hoppas över.",
         "stop4": "Workern correlation.scan pausas (Inställningar → Workers) och kan inte återupptas där.",
         "keep": "Behålls: alla matchningar som de är nu.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "Entiteter identifieras inte efter skanningar: antal omnämnanden, kandidater och länkar till omnämnanden slutar uppdateras.",
-        "stop2": "Bevakningar av entiteter och spår i ärenden får inte med nya omnämnanden.",
+        "stop2": "Bevakningar av entiteter och spår i incidenter får inte med nya omnämnanden.",
         "stop3": "Om även dubblettdetekteringen är av indexeras träffarnas värden inte alls.",
         "stop4": "Workers entities.resolve och entities.recount pausas (Inställningar → Workers) och kan inte återupptas där.",
         "keep": "Behålls: alla entiteter, alla bekräftade och avvisade värden, väntande kandidater samt länkar till omnämnanden och räknare som de är nu.",
@@ -2634,10 +2632,10 @@
       "candidates": "{{count}} öppna träffar kan inte längre skapas av detektorn.",
       "reasonAssetKind": "Tillgångstypen ”{{value}}” ligger utanför omfattningen",
       "reasonPatternRemoved": "Mönstret ”{{value}}” har tagits bort",
-      "keptCited": "Behålls – hänvisas till i ett ärende: {{count}}",
+      "keptCited": "Behålls – hänvisas till i en incident: {{count}}",
       "keptWatched": "Behålls – följs av en aktiv bevakning: {{count}}",
       "includeWatched": "Avskriv även de {{count}} träffar som följs av aktiva bevakningar",
-      "includeWatchedHint": "Bevakningarna förlorar då de här matchningarna. Träffar som ett ärende hänvisar till avskrivs aldrig.",
+      "includeWatchedHint": "Bevakningarna förlorar då de här matchningarna. Träffar som en incident hänvisar till avskrivs aldrig.",
       "willRetire": "{{count}} träffar markeras som lösta. Ingen återkoppling till detektorn sparas, och de öppnas igen automatiskt om omfattningen utökas.",
       "notProvable": "Vad kontrollen inte kan avgöra",
       "retireButton": "Avskriv {{count}} träffar",
@@ -2971,7 +2969,7 @@
       "sources": "Källor",
       "workflows": "Arbetsflöden",
       "agents": "Agenter",
-      "cases": "Ärenden"
+      "cases": "Incidenter"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "En automatiserad agent behöver ditt beslut."
       },
       "cases": {
-        "title": "Ärenden och bevakningar",
+        "title": "Incidenter och bevakningar",
         "hint": "Eskaleringar och nya matchningar för en bevakning."
       }
     },
@@ -3186,23 +3184,23 @@
     }
   },
   "cases": {
-    "search": "Sök ärenden…",
-    "noInvestigations": "Inga ärenden hittades",
+    "search": "Sök incidenter…",
+    "noInvestigations": "Inga incidenter hittades",
     "noInvestigationsHint": "Justera filtren för att bredda sökningen.",
-    "loading": "Läser in ärenden…",
+    "loading": "Läser in incidenter…",
     "page": {
-      "newCase": "Nytt ärende",
+      "newCase": "Ny incident",
       "tabInquiries": "Bevakningar"
     },
     "detail": {
-      "notFound": "Ärendet hittades inte, eller så har du inte åtkomst till det.",
-      "backToCases": "Tillbaka till ärenden"
+      "notFound": "Incidenten hittades inte, eller så har du inte åtkomst till den.",
+      "backToCases": "Tillbaka till incidenter"
     },
     "statusLabels": {
-      "OPEN": "Öppet",
+      "OPEN": "Öppen",
       "IN_PROGRESS": "Pågår",
-      "CLOSED": "Stängt",
-      "ARCHIVED": "Arkiverat"
+      "CLOSED": "Löst",
+      "ARCHIVED": "Arkiverad"
     },
     "severityLabels": {
       "CRITICAL": "Kritisk",
@@ -3248,21 +3246,21 @@
           "findingLabel": "Typ av träff som upptäcktes",
           "detectorType": "Typ av detektor som gav träffen",
           "matchedContent": "Det textavsnitt som gav träffen",
-          "severity": "Hur viktig träffen är för utredningen",
+          "severity": "Hur viktig träffen är för incidenten",
           "note": "Anteckning från analysen, klicka på pennan för att redigera",
-          "added": "När träffen bifogades till ärendet"
+          "added": "När träffen bifogades till incidenten"
         }
       }
     },
     "card": {
       "boardAlt": "Tavlan för {{title}}, i litet format",
-      "notDrawn": "Öppna ärendet för att rita dess tavla",
+      "notDrawn": "Öppna incidenten för att rita dess tavla",
       "emptyBoard": "Inget på tavlan än",
       "noDescription": "Ingen beskrivning än",
       "unassigned": "Ej tilldelat",
       "updatedAt": "Uppdaterat {{when}}",
       "newMatches": "Nya matchningar: {{count}}",
-      "newMatchesHint": "Nya matchningar i de länkade bevakningarna, redo att hämtas in i ärendet",
+      "newMatchesHint": "Nya matchningar i de länkade bevakningarna, redo att hämtas in i incidenten",
       "stats": {
         "assets": "Tillgångar",
         "findings": "Träffar",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "Alla ärenden",
-      "rest": "Alla övriga ärenden",
-      "results": "Matchande ärenden",
+      "all": "Alla incidenter",
+      "rest": "Alla övriga incidenter",
+      "results": "Matchande incidenter",
       "perPage": "Per sida",
       "range": "{{from}}–{{to}} av {{total}}",
-      "emptyHint": "Skapa ett med Nytt ärende, eller låt en bevakning öppna ett."
+      "emptyHint": "Öppna en med Ny incident, eller låt Classifyre öppna en när en skanning, ett arbetsflöde eller en dataprodukt misslyckas gång på gång."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Skicka händelser till dina andra system",
     "listDesc": "Varje webhook skickar de händelser du väljer, från de arbetsytor du väljer, till en URL: signerat, med nya försök i ungefär ett och ett halvt dygn och med varje försök loggat.",
     "emptyTitle": "Inga webhooks än",
-    "empty": "Skapa en för att skicka händelser om skanningar, ärenden, åtkomst eller begäranden till ett SIEM, ett ärendesystem eller ett automatiseringsverktyg.",
+    "empty": "Skapa en för att skicka händelser om skanningar, incidenter, åtkomst eller begäranden till ett SIEM, ett ärendesystem eller ett automatiseringsverktyg.",
     "emptyNoRight": "Webhooks skapas av personer som får skicka en arbetsytas händelser (webhook.manage). Fråga en administratör för arbetsytan.",
     "allWorkspaces": "Alla arbetsytor",
     "workspaceCount": "{{count}} arbetsytor",
@@ -3955,7 +3953,7 @@
       "find": "Sök",
       "suggestions": "Värt att lägga till härnäst",
       "details": "Detaljer",
-      "marks": "Ärenden och bevakningar"
+      "marks": "Incidenter och bevakningar"
     },
     "rail": "Bredvid ritytan",
     "railCollapse": "Stäng panelen",
@@ -4020,7 +4018,7 @@
       "down": "Nedströms, steg {{count}}"
     },
     "walk": "Dubbelklicka för att lägga till som startpunkt",
-    "caseMark": "ÄRENDE",
+    "caseMark": "INCIDENT",
     "inCase": "Bevis i",
     "watchMark": "BEVAKNING",
     "watchedLead": "Besvarar",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Zooma in",
     "zoomOut": "Zooma ut",
     "fit": "Anpassa till vyn",
-    "allToCase": "Alla {{count}} till ett ärende",
+    "allToCase": "Alla {{count}} till en incident",
     "loading": "Läser in…",
     "error": "Det gick inte att läsa in kopplingarna",
     "retry": "Försök igen",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Varje typ av koppling har sin egen linje, samma som i raden ovanför ritytan. Blekare betyder lägre poäng. Peka på en linje för att läsa varför den finns. Klicka på en typ för att bara se den.",
     "howToReadYours": "Dra från kanten av en tillgång till en annan, eller använd Länka till…, för att dra en länk som inte finns i data.",
     "startOver": "Utforska härifrån",
-    "toCase": "Lägg till i ett ärende",
+    "toCase": "Lägg till i en incident",
     "openAsset": "Öppna tillgången",
     "openTerm": "Öppna i ordlistan",
     "partOf": "Del av",
@@ -4060,8 +4058,8 @@
     "removeLink": "Ta bort länken",
     "linkRemoved": "Länken har tagits bort",
     "linkRemoveFailed": "Det gick inte att ta bort länken",
-    "marksNone": "Inget på ritytan är bevis i ett ärende eller besvarar en bevakning.",
-    "marksCases": "Ärenden med de här tillgångarna",
+    "marksNone": "Inget på ritytan är bevis i en incident eller besvarar en bevakning.",
+    "marksCases": "Incidenter med de här tillgångarna",
     "marksWatches": "Bevakningar som tillgångarna besvarar",
     "showOnCanvas": "Visa på ritytan",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "upprepad text · {{percent}} %"
     },
     "linkTitle": "Länka två tillgångar",
-    "linkDescription": "Ange vad som binder ihop dem. Länken visas i Utforska, på ärendenas tavlor och i lineage när den betyder lineage.",
+    "linkDescription": "Ange vad som binder ihop dem. Länken visas i Utforska, på incidenternas tavlor och i lineage när den betyder lineage.",
     "linkFrom": "Från",
     "linkToField": "Till",
     "linkOne": "Den ena tillgången",
@@ -4255,7 +4253,7 @@
       "details": "Detaljer",
       "suggestions": "Förslag",
       "find": "Sök",
-      "marks": "Ärenden"
+      "marks": "Incidenter"
     },
     "adjustMatching": "Justera hur dubbletter hittas"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Bevis",
     "add": "Lägg till",
     "new": "Ny",
-    "cases": "Ärenden",
+    "cases": "Incidenter",
     "showPath": "Visa hela sökvägen",
     "dataProducts": "Dataprodukter",
     "build": "Bygg",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Bevakningar"
     },
     "caseDetail": {
-      "conclusion": "Slutsats",
-      "caseClosed": "Ärendet är stängt",
-      "noConclusion": "Ingen slutsats har angetts.",
-      "conclusionDesc": "Sammanfatta vad bevisen visar, vilken hypotes de stöder och hur starkt. När ärendet stängs arkiveras dess bevakning.",
-      "closeCase": "Stäng ärendet",
-      "closeCaseTitle": "Stänga ärendet?",
-      "closeCaseDesc": "Slutsatsen sparas, ärendet markeras som stängt och den länkade bevakningen arkiveras (den visar inga nya matchningar). Du kan öppna ärendet igen senare.",
-      "conclusionRequired": "en slutsats krävs för att stänga",
+      "conclusion": "Lösning",
+      "caseClosed": "Incidenten är löst",
+      "noConclusion": "Ingen lösning har sparats.",
+      "conclusionDesc": "Beskriv vad som var orsaken, hur den åtgärdades och vad bevisen visar. När incidenten löses arkiveras dess bevakning.",
+      "closeCase": "Lös incidenten",
+      "closeCaseTitle": "Lösa den här incidenten?",
+      "closeCaseDesc": "Lösningen sparas, incidenten markeras som löst och den länkade bevakningen arkiveras (den visar inga nya matchningar). Du kan öppna incidenten igen senare.",
+      "conclusionRequired": "det krävs en lösning",
       "noInquiryLinked": "Ingen bevakning är länkad, så bevis läggs till manuellt. Länka en nedan för att hämta dess matchningar som bevis.",
       "archived": "arkiverad",
       "editInquiryQuery": "Redigera bevakning",
       "unlinkInquiry": "Ta bort länken till bevakningen",
       "unlinkInquiryTitle": "Ta bort länken till ”{{title}}”?",
-      "unlinkInquiryDesc": "Bevakningen och de bevis som redan har hämtats från den finns kvar. Bara länken till ärendet tas bort.",
+      "unlinkInquiryDesc": "Bevakningen och de bevis som redan har hämtats från den finns kvar. Bara länken till incidenten tas bort.",
       "unlink": "Ta bort länken",
       "selectMatchesToPull": "Välj matchningar att hämta",
       "pullAllMatches": "Hämta alla aktuella matchningar",
@@ -4317,22 +4315,22 @@
       "pulled": "{{count}} träffar har hämtats in som bevis",
       "failedToPull": "Det gick inte att hämta matchningarna",
       "autoPull": "Lägg till nya svar automatiskt",
-      "autoPullOn": "Nya svar läggs till i ärendet i takt med att skanningarna ger dem.",
+      "autoPullOn": "Nya svar läggs till i incidenten i takt med att skanningarna ger dem.",
       "autoPullOff": "Nya svar väntar här tills du lägger till dem.",
       "autoPullUpdated": "Inställningen för nya svar har uppdaterats",
       "failedToSetAutoPull": "Det gick inte att ändra om nya svar läggs till automatiskt",
       "goneMatch": "borta",
-      "goneWarning": "{{count}} svar från ärendets bevakningar hittas inte längre i källan. Det som ärendet hänvisar till finns kvar, märkt som borta.",
-      "inquiriesTabDesc": "De stående frågor som driver ärendet. Granska vad de senaste skanningarna har gett utan att lämna ärendet.",
+      "goneWarning": "{{count}} svar från incidentens bevakningar hittas inte längre i källan. Det som incidenten hänvisar till finns kvar, märkt som borta.",
+      "inquiriesTabDesc": "De stående frågor som förser incidenten med svar. Granska vad de senaste skanningarna har gett utan att lämna den.",
       "selectInquiry": "Välj en bevakning för att granska dess svar",
-      "addSelectedToCase": "Lägg till markerade i ärendet"
+      "addSelectedToCase": "Lägg till markerade i incidenten"
     },
     "addEvidence": {
-      "backToCase": "Tillbaka till ärendet",
+      "backToCase": "Tillbaka till incidenten",
       "title": "Lägg till bevis",
       "attachFindingsTo": "Bifoga träffar till",
-      "attachFindingsDesc": "Träffar som redan finns i ärendet är dolda. Den tillhörande tillgången läggs till som bevis automatiskt.",
-      "loading": "Läser in ärendet…",
+      "attachFindingsDesc": "Träffar som redan finns i incidenten är dolda. Den tillhörande tillgången läggs till som bevis automatiskt.",
+      "loading": "Läser in incidenten…",
       "attachSelected": "Bifoga markerade",
       "attachCount": "Bifoga {{count}} träffar",
       "attached": "{{count}} träffar har bifogats som bevis",
@@ -4344,23 +4342,23 @@
       "rescan": "Skanna om",
       "archive": "Arkivera",
       "deleteTitle": "Ta bort bevakningen?",
-      "deleteDesc": "Bevakningen och dess historik över matchningar tas bort. Bevis som redan har hämtats till ärenden finns kvar.",
-      "casesDriven": "Ärenden som drivs av bevakningen",
-      "openNewCase": "Öppna nytt ärende",
-      "matchesLiveDesc": "Matchningarna beräknas i realtid och är inte bevis än. Öppna ett ärende för att börja en utredning och spara en ögonblicksbild av det du väljer.",
+      "deleteDesc": "Bevakningen och dess historik över matchningar tas bort. Bevis som redan har hämtats till incidenter finns kvar.",
+      "casesDriven": "Incidenter som får svar från bevakningen",
+      "openNewCase": "Öppna ny incident",
+      "matchesLiveDesc": "Matchningarna beräknas i realtid och är inte bevis än. Öppna en incident för att arbeta med dem och spara en ögonblicksbild av det du väljer.",
       "thisQueryLands": "Bevakningen ger träffar från",
       "allSources": "alla källor",
       "anyFindingType": "alla typer av träffar",
       "valueIs": "vars värde är",
       "matchesTab": "Matchningar",
       "timelineTab": "Historik",
-      "targetCase": "Målärende…",
-      "addToCase": "Lägg till i ärendet",
-      "alreadyInCase": "Rader märkta ”i ärendet” är redan bevis i {{title}}.",
+      "targetCase": "Incident att lägga till i…",
+      "addToCase": "Lägg till i incidenten",
+      "alreadyInCase": "Rader märkta ”i incidenten” är redan bevis i {{title}}.",
       "rescanned": "Omskannat – {{count}} nya matchningar",
       "rescanFailed": "Omskanningen misslyckades",
-      "addedToCase": "{{count}} träffar har lagts till i ärendet",
-      "failedToAddToCase": "Det gick inte att lägga till i ärendet",
+      "addedToCase": "{{count}} träffar har lagts till i incidenten",
+      "failedToAddToCase": "Det gick inte att lägga till i incidenten",
       "archived": "Bevakningen har arkiverats",
       "deleted": "Bevakningen har tagits bort",
       "failedToLoadInquiries": "Det gick inte att läsa in bevakningarna",
@@ -4404,54 +4402,54 @@
       "rematched": "Beräknades om",
       "matchesLanded": "{{count}} nya svar har kommit in",
       "matchesRetired": "{{count}} svar har avskrivits",
-      "caseLinked": "Länkades till ett ärende",
-      "caseUnlinked": "Länken till ett ärende togs bort",
-      "pulledToCase": "{{count}} lades till i ett ärende",
-      "autoPulled": "{{count}} lades till automatiskt i ett ärende",
+      "caseLinked": "Länkades till en incident",
+      "caseUnlinked": "Länken till en incident togs bort",
+      "pulledToCase": "{{count}} lades till i en incident",
+      "autoPulled": "{{count}} lades till automatiskt i en incident",
       "cappedNote": "Begränsat – {{available}} fanns tillgängliga",
       "diffAdded": "tillagt",
       "diffRemoved": "borttaget",
       "showDiff": "Vad som ändrades"
     },
     "newCase": {
-      "title": "Öppna ett ärende",
-      "description": "Ge utredningen ett namn, välj de stående frågor som driver den och välj sedan vilka av svaren som ska vara med från början.",
-      "navLabel": "Steg för att skapa ärendet",
-      "back": "Utredningar",
+      "title": "Öppna en incident",
+      "description": "Beskriv vad som är fel och vad som berörs. Bevakningar kan ta in träffarna som hör dit.",
+      "navLabel": "Steg för att öppna en incident",
+      "back": "Incidenter",
       "stepDetails": "Detaljer",
-      "stepDetailsDesc": "Vad som utreds.",
-      "stepInquiries": "Bevakningar som driver ärendet",
-      "stepInquiriesDesc": "De stående frågor som förser ärendet med svar.",
+      "stepDetailsDesc": "Vad som är fel.",
+      "stepInquiries": "Bevakningar",
+      "stepInquiriesDesc": "De stående frågor som förser incidenten med svar.",
       "stepEvidence": "Första bevisen",
       "stepEvidenceDesc": "Vilka aktuella svar som följer med.",
       "newInquiry": "Ny bevakning",
       "newInquiryHint": "Öppnas i en ny flik. När du kommer tillbaka hit finns den i listan.",
-      "autoPullLabel": "Håll ärendet uppdaterat",
-      "autoPullDesc": "Senare skanningar lägger själva till bevakningens nya svar i ärendet. Av som standard, eftersom ett ärende som samlar bevis på egen hand kan överraska den som inte har bett om det.",
+      "autoPullLabel": "Håll incidenten uppdaterad",
+      "autoPullDesc": "Senare skanningar lägger själva till bevakningens nya svar i incidenten. Av som standard, eftersom en incident som samlar bevis på egen hand kan överraska den som inte har bett om det.",
       "noInquiriesSelected": "Inga bevakningar har valts än",
-      "noInquiriesSelectedDesc": "Välj en i föregående steg för att se dess aktuella svar här, eller öppna ärendet tomt och lägg till bevis inifrån ärendet.",
-      "creating": "Öppnar ärendet…",
+      "noInquiriesSelectedDesc": "Välj en i föregående steg för att se dess aktuella svar här, eller öppna incidenten utan bevakningar och lägg till bevis på dess tavla.",
+      "creating": "Öppnar incidenten…",
       "titleLabel": "Rubrik",
-      "titlePlaceholder": "Vad utreds?",
+      "titlePlaceholder": "Vad är fel?",
       "descriptionLabel": "Beskrivning",
-      "descriptionPlaceholder": "Sammanhang, omfattning, vad som utlöste utredningen…",
+      "descriptionPlaceholder": "Vad har hänt, sedan när, vem berörs…",
       "severityLabel": "Prioritet",
       "assigneeLabel": "Ansvarig",
-      "assigneePlaceholder": "Vem leder ärendet? (valfritt)",
-      "drivingInquiries": "Bevakningar som driver ärendet",
+      "assigneePlaceholder": "Vem tar hand om den? (valfritt)",
+      "drivingInquiries": "Bevakningar",
       "selectInquiries": "Välj bevakningar (valfritt)",
       "searchInquiries": "Sök bevakningar…",
       "noInquiriesFound": "Inga bevakningar hittades",
       "matchCount": "({{count}} matchningar)",
-      "inquiryDrivesMany": "En bevakning kan driva flera ärenden samtidigt.",
-      "openCase": "Öppna ärende",
-      "emptyStartDesc": "Ärendet är tomt från början. Välj bevakningar till vänster för att hämta in deras matchningar som första bevis, eller lägg till bevis direkt i ärendet senare.",
-      "selectionDesc": "De valda matchningarna kopieras till ärendet som bevis. Ärendet har sin egen ögonblicksbild, och du kan hämta nyare matchningar när som helst.",
-      "caseOpened": "Ärendet har öppnats",
-      "caseOpenedWithFindings": "Ärendet har öppnats – {{count}} träffar har lagts till som bevis",
-      "pullFailed": "Ärendet har öppnats, men vissa bevis kunde inte hämtas. Hämta dem igen från ärendet.",
-      "failedToOpenCase": "Det gick inte att öppna ärendet",
-      "titleRequired": "Ge ärendet en rubrik",
+      "inquiryDrivesMany": "En bevakning kan ge svar till flera incidenter samtidigt.",
+      "openCase": "Öppna en incident",
+      "emptyStartDesc": "Incidenten är tom från början. Välj bevakningar till vänster för att hämta in deras matchningar som bevis, eller lägg till bevis på dess tavla senare.",
+      "selectionDesc": "De valda matchningarna kopieras till incidenten som bevis. Incidenten har sin egen ögonblicksbild, och du kan hämta nyare matchningar när som helst.",
+      "caseOpened": "Incidenten har öppnats",
+      "caseOpenedWithFindings": "Incidenten har öppnats – {{count}} träffar har lagts till som bevis",
+      "pullFailed": "Incidenten har öppnats, men vissa bevis kunde inte hämtas. Hämta dem igen från incidenten.",
+      "failedToOpenCase": "Det gick inte att öppna incidenten",
+      "titleRequired": "Ge incidenten en rubrik",
       "failedToLoadInquiries": "Det gick inte att läsa in bevakningarna",
       "failedToLoadMatches": "Det gick inte att läsa in bevakningarnas matchningar"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Går igenom alla öppna träffar, inte bara nya, och sköter bevakningar och ärenden. Det som är satt till ”Endast observera” rörs aldrig.",
+        "descGeneral": "Går igenom alla öppna träffar, inte bara nya, och sköter bevakningar och incidenter. Det som är satt till ”Endast observera” rörs aldrig.",
         "placeholderGeneral": "t.ex. Skapa en bevakning för exponerade inloggningsuppgifter till databaser om det finns några…",
         "agentInquiryOnly": "Endast bevakningsagenten",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Går igenom öppna träffar och håller bevakningarna uppdaterade."
           },
           "case": {
-            "desc": "Skapar och kompletterar utredningsärenden utifrån bevakningar med nya matchningar."
+            "desc": "Öppnar och fyller på incidenter utifrån bevakningar med nya matchningar."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Steg för bevakningen",
       "createTitle": "Ny bevakning",
       "editTitle": "Redigera bevakning",
-      "createDescription": "En bevakning är en sparad fråga. Träffar som matchar den följs, så att du kan hämta in dem i ett ärende. Justera filtren och förhandsvisa vad som matchar just nu innan du sparar.",
+      "createDescription": "En bevakning är en sparad fråga. Träffar som matchar den följs, så att du kan hämta in dem i en incident. Justera filtren och förhandsvisa vad som matchar just nu innan du sparar.",
       "editDescription": "Uppdatera den sparade frågan. Om du ändrar filtren beräknas matchningarna om.",
       "stepDefine": "Definiera",
       "stepDefineDesc": "Sätt namn på frågan du ställer.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Bestäm vilka träffar som hamnar här.",
       "stepPreview": "Förhandsvisning",
       "stepPreviewDesc": "Kontrollera vad som matchar just nu.",
-      "stepCases": "Ärenden",
+      "stepCases": "Incidenter",
       "stepCasesDesc": "Var bevakningen används.",
       "defineCardTitle": "Definiera bevakningen",
       "defineCardDesc": "Frågan som bevakningen fortlöpande besvarar",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Avancerat",
       "advancedDesc": "Regex-filter på träffens typ och det upptäckta värdet",
       "unobservedType": "förekommer inte just nu",
-      "casesTitle": "Ärenden som den driver",
-      "casesDescEdit": "Länka bevakningen till ett ärende eller ta bort länken. Ändringarna gäller direkt. Ärendet behåller det som redan har hämtats.",
-      "casesDescCreate": "Ärendena som bevakningen ska driva. De länkas när du skapar den."
+      "casesTitle": "Incidenter som får dess svar",
+      "casesDescEdit": "Länka bevakningen till en incident eller ta bort länken. Ändringarna gäller direkt. Incidenten behåller det som redan har hämtats.",
+      "casesDescCreate": "Incidenterna som bevakningen ska ge svar till. De kopplas så snart du har skapat den."
     },
     "inquiries": {
       "searchPlaceholder": "Sök bevakningar…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "Den sparade frågan och dess omfattning",
       "colMatches": "Matchningar",
       "colMatchesHint": "Träffar som matchar bevakningen just nu",
-      "colCases": "Ärenden",
-      "colCasesHint": "Ärenden som drivs av bevakningen",
+      "colCases": "Incidenter",
+      "colCasesHint": "Incidenter som drivs av bevakningen",
       "scopeAllSources": "alla källor",
       "scopeSources": "{{count}} källor",
       "scopeAnyFinding": "alla träffar",
@@ -4572,8 +4570,8 @@
       "newCount": "{{count}} nya",
       "statusActive": "aktiv",
       "statusArchived": "arkiverad",
-      "openCase": "Öppna ärende",
-      "openCaseFromInquiry": "Öppna ett ärende från bevakningen",
+      "openCase": "Öppna en incident",
+      "openCaseFromInquiry": "Öppna en incident från bevakningen",
       "editInquiry": "Redigera bevakning",
       "editQuery": "Redigera frågan",
       "noInquiries": "0 bevakningar"
@@ -4584,15 +4582,15 @@
     "arranging": "Placerar ut {{count}} objekt på tavlan…",
     "loadError": "Det gick inte att läsa in tavlan.",
     "retry": "Försök igen",
-    "boardLabel": "Ärendets tavla",
+    "boardLabel": "Incidentens tavla",
     "empty": {
       "title": "Inget på tavlan än",
-      "body": "Bevis, hypoteser och anteckningar som du lägger till visas här. Ordna dem så som ärendet blir begripligt för dig.",
+      "body": "Här visas vad incidenten berör, dess bevis, hypoteser och anteckningar. Ordna allt så som det blir begripligt för dig.",
       "linkWatch": "Länka en bevakning",
       "addEvidence": "Lägg till bevis",
       "addNote": "Lägg till en anteckning"
     },
-    "readOnly": "Stängt · tavlan är skrivskyddad. Öppna ärendet igen för att redigera.",
+    "readOnly": "Löst · tavlan är skrivskyddad. Öppna incidenten igen för att redigera.",
     "reopen": "Öppna igen",
     "save": {
       "saving": "Sparar…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Ögonblicksbilder av tavlan",
       "takeSnapshot": "Ta en ögonblicksbild",
       "exportPng": "Exportera PNG",
-      "closeCase": "Stäng ärendet…",
+      "closeCase": "Lös incidenten…",
       "alsoHere": "Också här: {{names}}",
       "cheatSheet": "Kortkommandon och teckenförklaring",
       "ledger": "På tavlan",
       "findings": "Träffar",
       "hypotheses": "Hypoteser",
       "spotlightEvidence": "Lys upp alla bevis",
-      "spotlightFindings": "Lys upp alla träffar i ärendet",
+      "spotlightFindings": "Lys upp alla träffar i incidenten",
       "spotlightHypotheses": "Lys upp alla hypoteser",
       "spotlightClear": "Visa allt igen",
       "searchPlaceholder": "Sök på tavlan eller lägg till bevis…",
-      "openCaseFile": "Öppna ärendets akt: {{title}}"
+      "openCaseFile": "Öppna sammanfattningen: {{title}}"
     },
     "tools": {
       "select": "Markera",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Okänd tillgång",
       "showFewer": "Visa färre",
       "moreOnAsset": "+ {{count}} till på tillgången",
-      "hideMore": "Dölj träffar som inte är med i ärendet",
+      "hideMore": "Dölj träffar som inte är med i incidenten",
       "attach": "Bifoga",
-      "attachHint": "Bifoga träffen till ärendet",
+      "attachHint": "Bifoga träffen till incidenten",
       "newCount": "{{count}} nya",
       "incoming": "Ny från en bevakning",
-      "notInCase": "På tillgången, inte i ärendet",
+      "notInCase": "På tillgången, inte i incidenten",
       "foldedHint": "{{count}} träffar är dolda: visa dem",
       "newBadge": "NY"
     },
@@ -4676,7 +4674,7 @@
       "reference": "Refererar till",
       "usage": "Används av",
       "system": "Systemlänk – kan inte tas bort",
-      "global": "Global relation · syns i alla ärenden",
+      "global": "Global relation · syns i alla incidenter",
       "globalBadge": "Global relation",
       "suspected": "misstänkt",
       "stanceSupports": "Stöder {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Redigera länk",
       "confidence": "Konfidens",
       "promote": "Gör till global relation",
-      "promoteHint": "Kopierar länken till den globala grafen, där den syns i alla ärenden och i lineage.",
+      "promoteHint": "Kopierar länken till den globala grafen, där den syns i alla incidenter och i lineage.",
       "promoted": "Global relation",
       "deleteEverywhere": "Ta bort överallt…",
       "deleteEverywhereTitle": "Ta bort relationen överallt?",
-      "deleteEverywhereBody": "Den drogs i den globala grafen, så den syns i alla ärenden och i lineage-vyn. Om du tar bort den försvinner den från alla.",
+      "deleteEverywhereBody": "Den drogs i den globala grafen, så den syns i alla incidenter och i lineage-vyn. Om du tar bort den försvinner den från alla.",
       "delete": "Ta bort länk"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "Ingen ram",
       "bringToFront": "Placera överst",
       "sendToBack": "Placera underst",
-      "removeFromCase": "Ta bort från ärendet…",
-      "removeFromCaseTitle": "Ta bort beviset från ärendet?",
-      "removeFromCaseBody": "De bifogade träffarna lämnar också ärendet. Det registreras i tidslinjen, och Ångra återställer allt, även anteckningar och ställningstaganden.",
-      "detach": "Koppla loss från ärendet…",
-      "detachTitle": "Koppla loss träffen från ärendet?",
-      "detachBody": "Träffen finns kvar i sin källa. Bara dess plats i ärendet försvinner. Det registreras i tidslinjen, och Ångra tar tillbaka den.",
-      "attach": "Bifoga till ärendet",
+      "removeFromCase": "Ta bort från incidenten…",
+      "removeFromCaseTitle": "Ta bort beviset från incidenten?",
+      "removeFromCaseBody": "De bifogade träffarna lämnar också incidenten. Det registreras i tidslinjen, och Ångra återställer allt, även anteckningar och ställningstaganden.",
+      "detach": "Koppla loss från incidenten…",
+      "detachTitle": "Koppla loss träffen från incidenten?",
+      "detachBody": "Träffen finns kvar i sin källa. Bara dess plats i incidenten försvinner. Det registreras i tidslinjen, och Ångra tar tillbaka den.",
+      "attach": "Bifoga till incidenten",
       "markResolved": "Markera som löst",
       "markFalsePositive": "Markera som falsk positiv",
       "reopenFinding": "Öppna träffen igen",
-      "pin": "Lägg till i ärendet",
+      "pin": "Lägg till i incidenten",
       "hideSuggestion": "Dölj förslaget",
       "editText": "Redigera",
       "duplicate": "Duplicera",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Visa lösta kommentarer",
       "expandAll": "Fäll ut alla",
       "collapseAll": "Fäll ihop alla",
-      "neighbours": "Grannar som inte är med i ärendet",
+      "neighbours": "Grannar som inte är med i incidenten",
       "tracing": "Följer kopplingar…",
       "neighboursShown": "{{count}} visas",
       "hopsOff": "Av",
@@ -4858,7 +4856,7 @@
       "newFrame": "Ny ram",
       "openTimeline": "Öppna tidslinjen",
       "openLeads": "Öppna spår",
-      "openCaseFile": "Öppna ärendets akt",
+      "openCaseFile": "Öppna sammanfattningen",
       "openEvidence": "Öppna bevistabellen",
       "tidyUp": "Städa tavlan",
       "addWithFilters": "Lägg till bevis med filter…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Hypotes",
         "note": "Anteckning",
         "frame": "Ram",
-        "comment": "Kommentar"
+        "comment": "Kommentar",
+        "affected": "Berörs"
       },
       "scope": {
         "all": "Allt",
@@ -4892,7 +4891,7 @@
       "unlock": "Lås upp (.)"
     },
     "cheatSheet": {
-      "title": "Ärendets tavla: kortkommandon och teckenförklaring",
+      "title": "Incidentens tavla: kortkommandon och teckenförklaring",
       "shortcuts": "Kortkommandon",
       "key": "Teckenförklaring",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Grön / röd / grå: ställningstagande till en hypotes (stöder / motsäger / neutralt)",
         "double": "Grå streckad utan pil: dubblett eller samma innehåll",
         "lineage": "Grå pil med ord längs linjen: en relation i data (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Jordglob – global relation, syns i alla ärenden",
+        "global": "Jordglob – global relation, syns i alla incidenter",
         "lock": "Lås – systemlänk, kan inte tas bort",
         "settled": "Ihålig: löst (i sin färg) eller avfärdad (grå). Röd streckad ring: borta från källan",
         "donut": "Färgad ring: tillgångens träffar är hopfällda. ▸n visar dem",
-        "inCase": "Limegrön ring: tillgången är med i ärendet",
-        "neighbour": "Ingen ring: kopplad till bevisen men inte med i ärendet. + lägger till den",
+        "inCase": "Limegrön ring: tillgången är med i incidenten",
+        "neighbour": "Ingen ring: kopplad till bevisen men inte med i incidenten. + lägger till den",
         "finding": "Liten cirkel: en träff. Färgen är prioriteten, bokstäverna anger detektorn",
-        "more": "+n: träffar på tillgången som inte är med i ärendet än",
+        "more": "+n: träffar på tillgången som inte är med i incidenten än",
         "relation": "Längs varje linje står hur två saker hänger ihop"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Kronologi",
       "threads": "Trådar",
       "leads": "Spår",
-      "caseFile": "Ärendets akt",
+      "caseFile": "Sammanfattning",
       "inquiries": "Bevakningar",
       "evidence": "Bevis",
       "hypothesis": "Hypotes",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Placera på tavlan",
       "onBoard": "På tavlan",
       "noThreads": "Inga diskussioner än.",
-      "noSnapshots": "Inga ögonblicksbilder än. En tas automatiskt när ärendet stängs.",
+      "noSnapshots": "Inga ögonblicksbilder än. En tas automatiskt när incidenten har lösts.",
       "snapshotReason": {
-        "CASE_CLOSED": "Ärendet stängdes",
+        "CASE_CLOSED": "Incidenten är löst",
         "MANUAL": "Tagen för hand"
       },
       "viewSnapshot": "Visa",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "Alla hypoteser",
       "close": "Stäng panelen",
       "detailsEmpty": "Klicka på en tillgång eller en träff på tavlan för att se detaljerna här.",
-      "hypothesesHint": "Alla hypoteser i ärendet, på tavlan eller inte.",
+      "hypothesesHint": "Alla hypoteser i incidenten, på tavlan eller inte.",
       "newHypothesis": "Ny hypotes",
       "noHypotheses": "Inga hypoteser än.",
       "discussions": "Diskussioner",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "Det gick inte att ordna tavlan: {{reason}}"
     },
     "suggested": {
-      "add": "Lägg till i ärendet",
-      "hint": "Kopplad till bevisen, inte med i ärendet"
+      "add": "Lägg till i incidenten",
+      "hint": "Kopplad till bevisen, inte med i incidenten"
     },
     "rail": {
       "label": "Sidopaneler",
@@ -4994,7 +4993,7 @@
     "addEvidence": {
       "placeholder": "Tillgångens namn eller träffens text…",
       "kind": "Sök efter",
-      "both": "Båda",
+      "both": "Allt",
       "assets": "Tillgångar",
       "findings": "Träffar",
       "hint": "Skriv minst två tecken. Filtren begränsar båda listorna.",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Ta bort hypotes",
       "deleteDiscussion": "Ta bort diskussion",
       "deleteTitle": "Ta bort tråden?",
-      "deleteBody": "Dess anteckningar, historik och länkar till bevis tas bort. Själva bevisen finns kvar i ärendet.",
+      "deleteBody": "Dess anteckningar, historik och länkar till bevis tas bort. Själva bevisen finns kvar i incidenten.",
       "delete": "Ta bort",
       "deletedWithEvidence": "Hypotesen har tagits bort, liksom {{findings}} träffar och {{assets}} tillgångar.",
       "deleteRules": "{{count}} hypotesregler i bevakningar tas också bort.",
-      "deleteKeep": "Behåll bevisen i ärendet",
-      "deleteKeepHint": "{{findings}} träffar och {{assets}} tillgångar är länkade till den. De finns kvar i ärendet och på tavlan, utan ställningstagande.",
+      "deleteKeep": "Behåll bevisen i incidenten",
+      "deleteKeepHint": "{{findings}} träffar och {{assets}} tillgångar är länkade till den. De finns kvar i incidenten och på tavlan, utan ställningstagande.",
       "deleteRemove": "Ta även bort dess bevis: {{findings}} träffar, {{assets}} tillgångar",
       "deleteRemoveHint": "Bara det som inget annat bygger på.",
       "deleteKeptShared": "{{count}} träffar som är länkade till en annan hypotes finns kvar.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "{{count}} steg uppströms",
       "hopsDown": "{{count}} steg nedströms",
       "hopsSide": "vid sidan om, {{count}} steg bort",
-      "add": "Lägg till i ärendet",
+      "add": "Lägg till i incidenten",
       "addPath": "Lägg till vägen dit",
       "traceFromHere": "Följ härifrån",
       "empty": "Välj ”Visa kopplingar” på en tillgång för att följa dem.",
@@ -5069,7 +5068,7 @@
       "follow": "Följ",
       "none": "Inget är kopplat till den på det här sättet. Prova fler steg eller fler typer.",
       "count": "{{count}} kopplingar",
-      "notInCase": "{{count}} inte i ärendet",
+      "notInCase": "{{count}} inte i incidenten",
       "addAll": "Lägg till {{count}}",
       "addSide": "Lägg till {{count}} kopplingar",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "Samma innehåll på ett annat ställe",
         "similar": "Innehåll som överlappar (nära grannar)"
       },
-      "inCase": "I ärendet",
+      "inCase": "I incidenten",
       "upstream": "Uppströms",
       "both": "Båda",
       "downstream": "Nedströms",
@@ -5123,7 +5122,7 @@
       "saved": "Sparat",
       "saveFailed": "Sparades inte – försök igen",
       "notSaved": "Inte sparat",
-      "saveError": "Det gick inte att spara ärendet",
+      "saveError": "Det gick inte att spara incidenten",
       "opened": "Öppnades {{when}}",
       "openedBy": "Öppnades {{when}} av {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "I ärendet",
+        "inCase": "I incidenten",
         "other": "Andra träffar",
         "duplicates": "Dubbletter",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Liknande",
         "whereElse": "Finns även i"
       },
-      "noneInCase": "Ingen av tillgångens träffar är med i ärendet än.",
+      "noneInCase": "Ingen av tillgångens träffar är med i incidenten än.",
       "browseOther": "Bläddra bland dess andra träffar",
       "searchOther": "Sök bland tillgångens träffar…",
       "includeResolved": "Även lösta",
       "loadingOther": "Läser in träffar…",
       "otherFailed": "Det gick inte att läsa in tillgångens träffar.",
-      "noOther": "Alla tillgångens träffar är med i ärendet.",
+      "noOther": "Alla tillgångens träffar är med i incidenten.",
       "noOtherMatch": "Ingen av tillgångens träffar matchar.",
       "select": "Markera",
       "selected": "{{count}} markerade",
       "attachSelected": "Bifoga",
-      "attachedOne": "Träffen har bifogats till ärendet",
-      "attachedMany": "{{count}} träffar har bifogats till ärendet",
+      "attachedOne": "Träffen har bifogats till incidenten",
+      "attachedMany": "{{count}} träffar har bifogats till incidenten",
       "loadMore": "Läs in fler ({{count}} kvar)",
       "backToAsset": "Tillbaka till tillgången",
       "openFindingPage": "Träffens sida",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Global relation",
-          "body": "Någon har gjort länken till en relation för hela arbetsytan. Den syns i alla ärenden som innehåller båda."
+          "body": "Någon har gjort länken till en relation för hela arbetsytan. Den syns i alla incidenter som innehåller båda."
         }
       },
       "valuesHidden": "Värdena är dolda. För att läsa dem krävs åtkomst till träffarnas innehåll."
@@ -5234,37 +5233,37 @@
   },
   "caseCleanup": {
     "title": "Automatisk städning",
-    "stepDesc": "Vad ärendet släpper av sig självt.",
-    "description": "Låt ärendet släppa bevis som inte längre gäller. Allt är av som standard: inget lämnar ärendet om du inte slår på det här.",
+    "stepDesc": "Vad incidenten släpper av sig självt.",
+    "description": "Låt incidenten släppa bevis som inte längre gäller. Allt är av som standard: inget lämnar incidenten om du inte slår på det här.",
     "rules": {
       "removeGoneFindings": {
         "label": "Ta bort träffar som försvinner",
-        "hint": "En träff som en skanning inte längre hittar, eller som har tagits bort, lämnar ärendet."
+        "hint": "En träff som en skanning inte längre hittar, eller som har tagits bort, lämnar incidenten."
       },
       "removeResolvedFindings": {
         "label": "Ta bort lösta träffar",
-        "hint": "En träff som någon markerar som löst lämnar ärendet. Falska positiva och ignorerade träffar blir kvar."
+        "hint": "En träff som någon markerar som löst lämnar incidenten. Falska positiva och ignorerade träffar blir kvar."
       },
       "removeGoneAssets": {
         "label": "Ta bort tillgångar som försvinner",
-        "hint": "En tillgång som har tagits bort från sin källa lämnar ärendet tillsammans med sina träffar."
+        "hint": "En tillgång som har tagits bort från sin källa lämnar incidenten tillsammans med sina träffar."
       }
     },
-    "timelineNote": "Allt som lämnar ärendet skrivs in i dess tidslinje: vilken träff och varför.",
+    "timelineNote": "Allt som lämnar incidenten skrivs in i dess tidslinje: vilken träff och varför.",
     "previewChecking": "Kontrollerar vad det här skulle ta bort…",
-    "previewNothing": "Inget i ärendet berörs just nu. Från och med nu gäller regeln så snart något gör det.",
-    "previewNow": "När du sparar tas de här bort från ärendet direkt:",
+    "previewNothing": "Inget i incidenten berörs just nu. Från och med nu gäller regeln så snart något gör det.",
+    "previewNow": "När du sparar tas de här bort från incidenten direkt:",
     "previewGone": "{{count}} träffar som inte längre upptäcks",
     "previewResolved": "{{count}} lösta träffar",
     "previewAssets": "{{count}} tillgångar som är borta från källan, med {{findings}} träffar",
-    "savedWithRemovals": "Sparat. {{count}} objekt har lämnat ärendet. De står i tidslinjen.",
+    "savedWithRemovals": "Sparat. {{count}} objekt har lämnat incidenten. De står i tidslinjen.",
     "filters": "{{count}} filter för träffar",
     "noFilters": "Inga filter för träffar",
     "manageFilters": "Filter…",
-    "panelHint": "Varje reglage gäller så snart du ändrar det. I tidslinjen står vad som lämnar ärendet.",
+    "panelHint": "Varje reglage gäller så snart du ändrar det. I tidslinjen står vad som lämnar incidenten.",
     "confirmTitle": "Slå på ”{{rule}}”?",
-    "confirmBody": "Regeln gäller direkt: det som redan berörs lämnar ärendet nu.",
-    "previewTurnOn": "När du slår på den tas de här bort från ärendet:",
+    "confirmBody": "Regeln gäller direkt: det som redan berörs lämnar incidenten nu.",
+    "previewTurnOn": "När du slår på den tas de här bort från incidenten:",
     "confirmAction": "Slå på"
   },
   "caseFilters": {
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Filtrera bort träffar",
       "editTitle": "Redigera värdefilter",
-      "description": "Träffar som matchar lämnar ärendet nu, och ingen bevakning lägger till dem igen, varken automatiskt eller med ”Hämta alla aktuella matchningar”. Det går fortfarande att bifoga en för hand.",
+      "description": "Träffar som matchar lämnar incidenten nu, och ingen bevakning lägger till dem igen, varken automatiskt eller med ”Hämta alla aktuella matchningar”. Det går fortfarande att bifoga en för hand.",
       "scope": "Gäller för",
-      "scopeCase": "Alla bevakningar i ärendet",
+      "scopeCase": "Alla bevakningar i incidenten",
       "scopeWatch": "Bara ”{{title}}”",
       "by": "Filtrera efter",
       "byType": "Typ av träff",
       "byValue": "Värde",
-      "typesHint": "Typer som finns i ärendet eller som dess bevakningar ger svar med.",
+      "typesHint": "Typer som finns i incidenten eller som dess bevakningar ger svar med.",
       "typesSearch": "Sök typer…",
       "typesEmpty": "Det finns inga typer av träffar att välja.",
       "typesLoading": "Läser in typer…",
-      "inCase": "{{count}} i ärendet",
+      "inCase": "{{count}} i incidenten",
       "answers": "{{count}} svar",
       "approximate": "Antalet svar är en uppskattning, eftersom en bevakning också filtrerar på värde.",
       "alreadyFiltered": "redan bortfiltrerad",
@@ -5301,10 +5300,10 @@
       "patternHint": "Prövas mot det matchade värdet. Använd ^…$ för att matcha hela värdet. Mönstret är skiftlägeskänsligt.",
       "addPattern": "Lägg till ett mönster till",
       "removePattern": "Ta bort mönstret",
-      "ruleMatches": "matchar {{count}} i ärendet",
+      "ruleMatches": "matchar {{count}} i incidenten",
       "checking": "Kontrollerar…",
-      "previewNone": "Inget i ärendet matchar just nu. Svar som matchar hoppas över från och med nu.",
-      "previewSome": "{{count}} träffar i ärendet matchar och kopplas loss nu:",
+      "previewNone": "Inget i incidenten matchar just nu. Svar som matchar hoppas över från och med nu.",
+      "previewSome": "{{count}} träffar i incidenten matchar och kopplas loss nu:",
       "previewMore": "och {{count}} till",
       "submit": "Filtrera bort",
       "submitDetach": "Filtrera bort och koppla loss {{count}}",
@@ -5317,7 +5316,7 @@
       "failed": "Det gick inte att spara filtret",
       "removeEmptied": "Ta även bort tillgångar som blir utan träffar",
       "removeEmptiedCount": "{{count}} tillgång(ar) just nu",
-      "removeEmptiedHint": "En tillgång lämnar också ärendet om alla dess träffar i ärendet filtreras bort. Det sker en gång, nu. Tillgångar som du har lagt till utan träffar blir kvar.",
+      "removeEmptiedHint": "En tillgång lämnar också incidenten om alla dess träffar i incidenten filtreras bort. Det sker en gång, nu. Tillgångar som du har lagt till utan träffar blir kvar.",
       "submitAssets": "ta bort {{count}} tillgång(ar)",
       "assetsRemoved": "{{count}} tillgång(ar) som blev utan träffar togs också bort."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "{{count}} stoppades av filter",
     "rulesCaseWide": "Regler för alla bevakningar",
     "rulesWatch": "Regler",
-    "rulesHint": "Filter håller matchande träffar utanför ärendet. Eskaleringar märker ut dem, lyfter fram dem på tavlan och tar in dem även när de inte läggs till automatiskt. Om båda matchar gäller filtret.",
+    "rulesHint": "Filter håller matchande träffar utanför incidenten. Eskaleringar märker ut dem, lyfter fram dem på tavlan och tar in dem även när de inte läggs till automatiskt. Om båda matchar gäller filtret.",
     "rowFilter": "Filtrera bort",
     "rowEscalate": "Eskalera",
     "addFilter": "Lägg till filter",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Koppla till hypotes",
-    "none": "Inga än. Svaren från den här bevakningen läggs bara till i ärendet.",
-    "noHypotheses": "Lägg först till en hypotes i ärendet. Sedan kan svar kopplas till den.",
+    "none": "Inga än. Svaren från den här bevakningen läggs bara till i incidenten.",
+    "noHypotheses": "Lägg först till en hypotes i incidenten. Sedan kan svar kopplas till den.",
     "add": "Lägg till hypotesregel",
     "edit": "Redigera regel",
     "remove": "Ta bort regel",
-    "hint": "När bevakningens svar kommer in i ärendet kopplas de till hypotesen som stödjande, motsägande eller neutrala. De hamnar bredvid den på tavlan, eller i dess ram om den har en.",
+    "hint": "När bevakningens svar kommer in i incidenten kopplas de till hypotesen som stödjande, motsägande eller neutrala. De hamnar bredvid den på tavlan, eller i dess ram om den har en.",
     "everyAnswer": "alla svar",
     "linkCount": "{{count}} koppling(ar) från den här regeln",
     "removed": "Regeln har tagits bort. Kopplingarna finns kvar.",
     "removedUnlinked": "Regeln har tagits bort, liksom {{count}} koppling(ar) som den hade skapat.",
     "failedToRemove": "Det gick inte att ta bort regeln",
     "removeTitle": "Ta bort den här regeln?",
-    "removeBody": "Nya svar från bevakningen kopplas inte längre till ”{{hypothesis}}”. De {{count}} koppling(ar) som regeln redan har skapat ligger kvar. Bevis tas aldrig bort ur ärendet.",
+    "removeBody": "Nya svar från bevakningen kopplas inte längre till ”{{hypothesis}}”. De {{count}} koppling(ar) som regeln redan har skapat ligger kvar. Bevis tas aldrig bort ur incidenten.",
     "removeLinks": "Ta även bort de {{count}} koppling(ar) som regeln har skapat",
-    "removeLinksHint": "Träffarna och tillgångarna finns kvar i ärendet och på tavlan. Bara deras ställning till hypotesen försvinner.",
+    "removeLinksHint": "Träffarna och tillgångarna finns kvar i incidenten och på tavlan. Bara deras ställning till hypotesen försvinner.",
     "removeConfirm": "Ta bort regel",
     "stance": {
       "SUPPORTS": "Stödjer",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Koppla svar till en hypotes",
       "editTitle": "Redigera hypotesregel",
-      "description": "Svar från ”{{watch}}” som kommer in i det här ärendet kopplas till hypotesen du väljer, med den ställning du anger, och hamnar bredvid den på tavlan. Andra ärenden hanterar samma bevakning på sitt eget sätt.",
-      "noHypotheses": "Ärendet har ingen hypotes än. Lägg till en på tavlan och kom sedan tillbaka.",
+      "description": "Svar från ”{{watch}}” som kommer in i den här incidenten kopplas till hypotesen du väljer, med den ställning du anger, och hamnar bredvid den på tavlan. Andra incidenter hanterar samma bevakning på sitt eget sätt.",
+      "noHypotheses": "Incidenten har ingen hypotes än. Lägg till en på tavlan och kom sedan tillbaka.",
       "hypothesis": "Hypotes",
       "pickHypothesis": "Välj en hypotes",
       "stance": "Ställning",
@@ -5379,7 +5378,7 @@
       "pickType": "Välj en träfftyp",
       "why": "Varför (valfritt)",
       "whyPlaceholder": "t.ex. sjunkande eget kapital tyder på ett skalbolag",
-      "applyExisting": "Koppla även det som ärendet redan har från den här bevakningen",
+      "applyExisting": "Koppla även det som incidenten redan har från den här bevakningen",
       "applyExistingHint": "Kopplingar som du har gjort för hand ändras aldrig.",
       "editHint": "En ny ställning eller hypotes gäller även kopplingarna som regeln redan har skapat. Ett nytt filter på svaren gäller från och med nu.",
       "submit": "Lägg till regel",
@@ -5400,7 +5399,7 @@
     "matched": "Matchade {{rule}}",
     "clear": "Häv eskaleringen",
     "clearAll": "Häv alla eskaleringar",
-    "cleared": "Eskaleringen har hävts. Träffen finns kvar i ärendet.",
+    "cleared": "Eskaleringen har hävts. Träffen finns kvar i incidenten.",
     "clearedAll": "{{count}} eskalering(ar) har hävts.",
     "failedToClear": "Det gick inte att häva eskaleringen",
     "summary": "{{count}} eskalerad(e) träff(ar)",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Eskalera träffar",
       "editTitle": "Redigera eskalering",
-      "description": "Matchande träffar märks som eskalerade och lyfts fram på tavlan. De som redan finns i ärendet märks nu. Nya svar som matchar kommer in av sig själva, även när svar inte läggs till automatiskt, och en avisering skickas.",
-      "previewSome": "{{count}} träff(ar) i ärendet matchar och eskaleras nu:",
-      "previewNone": "Inget i ärendet matchar än. Nya svar som matchar blir eskalerade när de kommer in.",
+      "description": "Matchande träffar märks som eskalerade och lyfts fram på tavlan. De som redan finns i incidenten märks nu. Nya svar som matchar kommer in av sig själva, även när svar inte läggs till automatiskt, och en avisering skickas.",
+      "previewSome": "{{count}} träff(ar) i incidenten matchar och eskaleras nu:",
+      "previewNone": "Inget i incidenten matchar än. Nya svar som matchar blir eskalerade när de kommer in.",
       "submit": "Eskalera",
       "submitCount": "Eskalera {{count}}",
       "save": "Spara",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Förslag för det här ärendet. De uppdateras av sig själva när ärendets bevis eller bevakningar ändras och när du öppnar tavlan.",
+    "intro": "Förslag för den här incidenten. De uppdateras av sig själva när incidentens bevis eller bevakningar ändras och när du öppnar tavlan.",
     "refresh": "Uppdatera",
     "refreshHint": "Leta efter nya spår nu",
     "refreshed": "{{count}} nya spår",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "i {{asset}}",
     "accept": "Godta",
-    "acceptHint": "Lägg till i ärendet, bredvid det som spåret hör ihop med",
+    "acceptHint": "Lägg till i incidenten, bredvid det som spåret hör ihop med",
     "dismiss": "Avfärda",
     "showOnBoard": "Visa på tavlan vad spåret hör ihop med",
     "openWatch": "Öppna bevakningen",
     "dismissTitle": "Avfärda det här spåret?",
     "dismissManyTitle": "Avfärda {{count}} spår?",
-    "dismissBody": "De föreslås inte igen för det här ärendet. Skriv gärna varför, så lär sig Autopilot av det.",
+    "dismissBody": "De föreslås inte igen för den här incidenten. Skriv gärna varför, så lär sig Autopilot av det.",
     "reasonPlaceholder": "Orsak (valfritt)…",
     "dismissConfirm": "Avfärda",
     "dismissShown": "Avfärda alla {{count}} som visas",
-    "accepted": "Tillagt i ärendet",
+    "accepted": "Tillagt i incidenten",
     "acceptFailed": "Det gick inte att godta spåret",
     "dismissed": "Spåret har avfärdats",
     "dismissedMany": "{{count}} spår har avfärdats",
     "dismissFailed": "Det gick inte att avfärda",
     "emptyTitle": "Inget att granska",
-    "emptyBody": "Spår dyker upp av sig själva när ärendet växer: dokument som liknar dina bevis, träffar som påminner om dem och viktiga svar från dina bevakningar.",
+    "emptyBody": "Spår dyker upp av sig själva när incidenten växer: dokument som liknar dina bevis, träffar som påminner om dem och viktiga svar från dina bevakningar.",
     "noMatch": "Inga spår matchar filtren.",
     "reviewed": "Granskade ({{count}})",
     "status": {
       "ACCEPTED": "Godtaget",
       "DISMISSED": "Avfärdat",
-      "inCase": "Finns redan i ärendet"
+      "inCase": "Finns redan i incidenten"
     },
     "drag": "Dra till tavlan för att lägga till det där",
     "loading": "Läser in spår…",
     "resolved": "Träffen är löst",
-    "reviewedHint": "Det som inte längre finns i ärendet kan dras till tavlan (eller läggas till) igen. Granskningen ändras inte.",
-    "inCaseShort": "I ärendet",
-    "inCaseNow": "Det som spåret pekar på finns nu i ärendet",
+    "reviewedHint": "Det som inte längre finns i incidenten kan dras till tavlan (eller läggas till) igen. Granskningen ändras inte.",
+    "inCaseShort": "I incidenten",
+    "inCaseNow": "Det som spåret pekar på finns nu i incidenten",
     "addAgain": "Lägg till",
     "addAgainHint": "Lägg det på tavlan (granskningen ändras inte)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Linjens färg visar hur lika tillgångarna är.",
       "excludeHelp": "Högerklicka på ett värde för att utesluta brus (t.ex. ”null”).",
       "recomputing": "Beräknar om…",
-      "useFocusedInCase": "Använd framhävda i ärende",
-      "addVisibleHere": "Lägg till synliga i ärendet",
-      "addFocusedHere": "Lägg till framhävda i ärendet",
-      "useVisibleInCase": "Använd synliga i ärende",
+      "useFocusedInCase": "Använd framhävda i incident",
+      "addVisibleHere": "Lägg till synliga i incidenten",
+      "addFocusedHere": "Lägg till framhävda i incidenten",
+      "useVisibleInCase": "Använd synliga i incident",
       "resetView": "Återställ"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Det gick inte att lägga till undantaget"
     },
     "caseAction": {
-      "title": "Tillgångar → ärende",
-      "desc": "Använd {{count}} tillgång(ar) i ett utredningsärende.",
-      "newCase": "Nytt ärende",
-      "existingCase": "Befintligt ärende",
+      "title": "Tillgångar → incident",
+      "desc": "Använd {{count}} tillgång(ar) i en incident.",
+      "newCase": "Ny incident",
+      "existingCase": "Befintlig incident",
       "caseTitle": "Rubrik",
       "caseTitlePlaceholder": "t.ex. Identitetsläcka över flera källor",
       "description": "Beskrivning",
       "severity": "Prioritet",
-      "pickCase": "Ärende",
-      "pickCasePlaceholder": "Välj ett ärende…",
+      "pickCase": "Incident",
+      "pickCasePlaceholder": "Välj en incident…",
       "attachFindings": "Bifoga även tillgångarnas träffar",
       "assetChecklist": "Tillgångar att bifoga",
       "assetChecklistCount": "{{selected}} av {{total}} valda",
       "submit": "Tillämpa",
       "working": "Tillämpar…",
-      "titleRequired": "Ange en rubrik för ärendet",
-      "caseRequired": "Välj ett ärende",
+      "titleRequired": "Ange en rubrik för incidenten",
+      "caseRequired": "Välj en incident",
       "done": "{{assets}} tillgång(ar) och {{findings}} träff(ar) har lagts till",
-      "failed": "Åtgärden för ärendet misslyckades"
+      "failed": "Det gick inte att lägga till tillgångarna i incidenten"
     },
     "occurrences": {
       "title": "Finns även här",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "Ärendeagenten läser de bevakningar som bevakningsagenten nyss har skapat eller breddat."
+          "case": "Incidentagenten läser de bevakningar som bevakningsagenten nyss har skapat eller breddat."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Skapa nya embeddings för arbetsytan?",
       "confirmBody": "Ändringen definierar om vektorrummet, så befintliga vektorer går inte längre att jämföra med nya. Classifyre tar bort dem och skapar embeddings för korpusen på nytt i bakgrunden.",
       "confirmDeletes": "Tar bort {{vectors}} vektorer ({{size}}) och alla poäng för bevisens rangordning som bygger på dem.",
-      "confirmKeeps": "Träffar, tillgångar och ärenden påverkas inte. Rangordningen visar noll tills alla embeddings har skapats på nytt och omkalibreringen efteråt är klar.",
+      "confirmKeeps": "Träffar, tillgångar och incidenter påverkas inte. Rangordningen visar noll tills alla embeddings har skapats på nytt och omkalibreringen efteråt är klar.",
       "confirmChanges": "Ändras: {{fields}}",
       "confirmProceed": "Ta bort och skapa på nytt",
       "confirmCancel": "Avbryt",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Bevakningar och ärenden"
+        "investigations": "Bevakningar och incidenter"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Gemensamt ursprung",
       "pathHint": "En härledd kopia: den ena kommer från den andra, eller båda från samma ställe. Väntat och inget problem.",
       "noPath": "Ingen väg – båda sidor har lineage",
-      "noPathHint": "Två team verkar ha byggt samma sak oberoende av varandra. Det är de här paren som är värda att följa upp.",
+      "noPathHint": "Två team verkar ha byggt samma sak oberoende av varandra. Det är det här paret som är värt att följa upp.",
       "unknown": "Okänd lineage",
       "unknownHint": "Det saknas lineage för minst en av tillgångarna. Det är en lucka i täckningen och bevisar varken det ena eller det andra.",
       "coverage": "{{count}} lineage-kopplingar",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – data governance med digital suveränitet",
       "ogDescription": "Data governance med digital suveränitet för dina databaser, lakehouse och filer: maskering i realtid, styrd åtkomst för SQL, BI och AI och en fullständig logg, i din egen infrastruktur.",
       "twitterTitle": "Classifyre – data governance med digital suveränitet",
-      "twitterDescription": "Plattform för data governance med digital suveränitet: klassificering på plats, maskering i realtid, styrd åtkomst för SQL, BI och AI samt ärenden för läckor."
+      "twitterDescription": "Plattform för data governance med digital suveränitet: klassificering på plats, maskering i realtid, styrd åtkomst för SQL, BI och AI samt incidenter för läckor."
     },
     "workspaces": {
       "title": "Arbetsytor",
       "description": "Välj en arbetsyta. Varje arbetsyta har egna källor, åtkomstregler och träffar.",
-      "ogTitle": "Arbetsytor – åtskilda utredningar | Classifyre",
-      "ogDescription": "Varje arbetsyta har sina egna källor, skanningar och träffar. Välj en och fortsätt, eller skapa en ny."
+      "ogTitle": "Arbetsytor – var och en med egna källor | Classifyre",
+      "ogDescription": "Varje arbetsyta har egna källor, skanningar och träffar. Välj en för att fortsätta eller skapa en ny."
     },
     "dashboard": {
       "title": "Översikt – governance, kvalitet och användning",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}} – detektordetaljer",
       "descriptionWithEntity": "{{name}} – konfiguration, träningshistorik och testscenarier."
     },
-    "investigations": {
-      "title": "Utredningar – ärenden, bevakningar och Autopilot",
-      "description": "Gör utredningar där träffar blir svar: bevakningar letar efter matchningar, fingeravtryck kopplar ihop dubbletter mellan system och ärenden samlar bevis, hypoteser och en slutsats – med eller utan Autopilot.",
-      "ogTitle": "Utredningar – ärenden och bevakningar | Classifyre",
-      "ogDescription": "Bevakningar som letar efter matchningar, fingeravtryck som hittar dubbletter och ärenden med bevis – med Autopilot eller för hand."
-    },
     "caseDetail": {
-      "title": "Ärendedetaljer – bevisgraf, hypoteser och tidslinje",
-      "description": "Utred ett ärende med bevisgraf, trådar, kronologi och ärendeakt. Koppla bevakningar, hämta in matchningar, lägg till hypoteser och skriv en slutsats, eller låt Harness AI arbeta med ärendet.",
-      "ogTitle": "Ärendedetaljer – bevis och hypoteser | Classifyre",
-      "ogDescription": "Bevisgraf, kopplade bevakningar, hypoteser och tidslinje för ett utredningsärende.",
-      "titleWithEntity": "{{name}} – ärendedetaljer",
+      "title": "Incident – vad som berörs, bevis och tidslinje",
+      "description": "En incident: källorna, arbetsflödena och dataprodukterna den berör, bevisen på en tavla, hypoteser, bevakningar och tidslinje, fram till lösningen.",
+      "ogTitle": "Incident – vad som berörs och bevis | Classifyre",
+      "ogDescription": "Vad en incident berör, bevisen på en tavla, hypoteser och tidslinje.",
+      "titleWithEntity": "{{name}} – incident",
       "descriptionWithEntity": "{{name}} – bevisgraf, hypoteser, kopplade bevakningar och tidslinje."
     },
     "inquiryDetail": {
-      "title": "Bevakningsdetaljer – sparad fråga, matchningar och ärenden",
-      "description": "En sparad fråga som följer alla träffar som matchar dess filter. Granska aktuella matchningar, se ärendena den driver, skanna om för att hitta nya och hämta in träffar i ett ärende som bevis.",
-      "ogTitle": "Bevakningsdetaljer – matchningar och ärenden | Classifyre",
-      "ogDescription": "Aktuella matchningar för en sparad fråga, ärendena den är kopplad till och bevis som hämtas in med ett klick.",
+      "title": "Bevakningsdetaljer – sparad fråga, matchningar och incidenter",
+      "description": "En sparad fråga som följer alla träffar som matchar dess filter. Granska aktuella matchningar, se incidenterna den ger svar till, skanna om för att hitta nya och hämta in träffar i en incident som bevis.",
+      "ogTitle": "Bevakningsdetaljer – matchningar och incidenter | Classifyre",
+      "ogDescription": "Aktuella matchningar för en sparad fråga, incidenterna den ger svar till och bevis med ett klick.",
       "titleWithEntity": "{{name}} – bevakningsdetaljer",
-      "descriptionWithEntity": "{{name}} – aktuella matchningar för den sparade frågan och ärendena den är kopplad till."
+      "descriptionWithEntity": "{{name}} – aktuella matchningar för den sparade frågan och incidenterna den ger svar till."
     },
     "inquiryNew": {
       "title": "Ny bevakning – spara en fråga om träffar",
       "description": "Skapa en bevakning som följer alla framtida träffar som matchar dess filter för källa, detektor, typ och värde. Förhandsvisa aktuella matchningar innan du sparar.",
       "ogTitle": "Ny bevakning – en sparad fråga | Classifyre",
-      "ogDescription": "Ställ en fråga som fortsätter att ge svar: filter, förhandsgranskning och nytt ärende med ett klick."
+      "ogDescription": "Formulera en fråga som fortsätter att ge svar – med filter, förhandsvisning och en incident med ett klick."
     },
     "caseNew": {
-      "title": "Öppna ett ärende – samla bevis och hypoteser",
-      "description": "Öppna ett nytt utredningsärende. Ange rubrik, beskrivning, prioritet och bevakningar. Hämta in deras aktuella matchningar som första bevis, eller börja tomt och lägg till träffar senare.",
-      "ogTitle": "Öppna ett ärende – ny utredning | Classifyre",
-      "ogDescription": "Rubrik, prioritet, bevakningar och bevis: starta ett nytt utredningsärende."
+      "title": "Öppna en incident – vad som är fel och vad som berörs",
+      "description": "Öppna en incident: beskriv vad som är fel, ange källorna, arbetsflödena och dataprodukterna som berörs och ta in träffar från bevakningar.",
+      "ogTitle": "Öppna en incident | Classifyre",
+      "ogDescription": "Rubrik, prioritet, vad som berörs, bevakningar och bevis."
     },
     "cases": {
-      "title": "Ärenden – utredningar och bevakningar",
-      "description": "Hantera utredningar på ett ställe: samla bevis på ärendets tavla och låt bevakningar ge dig nya träffar.",
-      "ogTitle": "Ärenden – utredningar | Classifyre",
-      "ogDescription": "Utredningar med bevis på en tavla, och bevakningar."
+      "title": "Incidenter – skanningar, arbetsflöden och dataprodukter som misslyckas",
+      "description": "Se vad som är fel med dina data och vad som berörs. Incidenter öppnas av sig själva när skanningar, arbetsflöden eller dataprodukter misslyckas gång på gång, och håller ihop bevis och tidslinje tills de är lösta.",
+      "ogTitle": "Incidenter | Classifyre",
+      "ogDescription": "Vad som är fel med dina data, vad som berörs och hur det löstes."
     },
     "settings": {
       "title": "Inställningar – arbetsyta, agenter och AI",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Ordlista – gemensamma begrepp och entitetskarta",
-      "description": "Gemensamma begrepp för användare, ärenden och alla körningar i Harness AI. Lägg till termer, alias och entitetstyper som person, organisation och plats, och bekräfta vad Autopilot ska utgå från.",
+      "description": "Gemensamma begrepp för användare, incidenter och alla körningar i Harness AI. Lägg till termer, alias och entitetstyper som person, organisation och plats, och bekräfta vad Autopilot ska utgå från.",
       "ogTitle": "Ordlista – gemensamma begrepp | Classifyre",
-      "ogDescription": "Gemensamma termer, alias och entitetsuppgifter som användare, ärenden och Harness AI utgår från.",
+      "ogDescription": "Gemensamma termer, alias och entitetsuppgifter som användare, incidenter och Harness AI utgår från.",
       "tabs": {
         "concepts": {
           "title": "Begrepp i ordlistan – termer och definitioner",
-          "description": "Bläddra bland alla begrepp i ordlistan: termer, alias, koder och definitioner som användare, ärenden och Harness AI har gemensamt.",
+          "description": "Bläddra bland alla begrepp i ordlistan: termer, alias, koder och definitioner som användare, incidenter och Harness AI har gemensamt.",
           "ogTitle": "Begrepp i ordlistan – termer och definitioner",
-          "ogDescription": "Bläddra bland alla begrepp i ordlistan: termer, alias, koder och definitioner som användare, ärenden och Harness AI har gemensamt."
+          "ogDescription": "Bläddra bland alla begrepp i ordlistan: termer, alias, koder och definitioner som användare, incidenter och Harness AI har gemensamt."
         },
         "entities": {
           "title": "Entiteter i ordlistan – personer, organisationer, platser",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Ordlistans karta – begrepp, bevis och samband",
-          "description": "Alla godkända begrepp på en karta, grupperade per schema och med storlek efter bevisen bakom dem. Se vad dina data handlar om och vad som förekommer tillsammans, och gå vidare: bevaka ett begrepp eller ta in det i ett ärende.",
+          "description": "Alla godkända begrepp på en karta, grupperade per schema och med storlek efter bevisen bakom dem. Se vad dina data handlar om och vad som förekommer tillsammans, och gå vidare: bevaka ett begrepp eller ta in det i en incident.",
           "ogTitle": "Ordlistans karta – begrepp, bevis och samband",
           "ogDescription": "Alla godkända begrepp på en karta, grupperade per schema och med storlek efter bevisen bakom dem."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Term i ordlistan – definition, bevis och kopplingar",
-      "description": "En term i ordlistan: definition, alias och koder, dokumenten som är bevis för den och detektorerna, ärendena och bevakningarna som bygger på den.",
+      "description": "En term i ordlistan: definition, alias och koder, dokumenten som är bevis för den och detektorerna, incidenterna och bevakningarna som bygger på den.",
       "ogTitle": "Term i ordlistan – definition och bevis | Classifyre",
-      "ogDescription": "En term i ordlistan med definition, alias, bevis i dina data och ärendena som bygger på den.",
+      "ogDescription": "En term i ordlistan med definition, alias, bevis i dina data och incidenterna som bygger på den.",
       "titleWithEntity": "{{name}} – term i ordlistan",
-      "descriptionWithEntity": "{{name}} – definition, alias, bevis i dina data och ärendena och bevakningarna som bygger på termen i ordlistan.",
+      "descriptionWithEntity": "{{name}} – definition, alias, bevis i dina data och incidenterna och bevakningarna som bygger på termen i ordlistan.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} – term i ordlistan",
-          "descriptionWithEntity": "{{name}} – definition, alias, koder och relationer i ordlistan, med data och ärenden som bygger på termen."
+          "descriptionWithEntity": "{{name}} – definition, alias, koder och relationer i ordlistan, med data och incidenter som bygger på termen."
         },
         "properties": {
           "titleWithEntity": "{{name}} – egenskaper",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}} – detektorerna, fälten och uppslagen som kopplar data till termen i ordlistan."
         },
         "usage": {
-          "titleWithEntity": "{{name}} – ärenden och bevakningar",
-          "descriptionWithEntity": "{{name}} – ärendena och bevakningarna som bygger på termen i ordlistan."
+          "titleWithEntity": "{{name}} – incidenter och bevakningar",
+          "descriptionWithEntity": "{{name}} – incidenterna och bevakningarna som bygger på termen i ordlistan."
         },
         "activity": {
           "titleWithEntity": "{{name}} – aktivitet",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Dokumentation – anslut, skanna och utred med Classifyre",
-      "description": "Dokumentation för Classifyre, del för del: anslut Confluence, Jira, SharePoint med flera, kör skanningar, gör triage av träffar, rensa dubbletter bland tillgångar och utred med AI-stödet Autopilot.",
-      "ogTitle": "Dokumentation – anslut, skanna och utred | Classifyre",
-      "ogDescription": "Anslut källor, skanna dem, granska träffar och utred det som är viktigt, med Autopilot som gör grovjobbet. Guider för alla arbetsflöden."
+      "title": "Dokumentation – anslut, skanna och styr med Classifyre",
+      "description": "Dokumentation för Classifyre, del för del: anslut Confluence, Jira, SharePoint med flera, kör skanningar, gör triage av träffar, rensa dubbletter bland tillgångar och hantera incidenter.",
+      "ogTitle": "Dokumentation – anslut, skanna och styr | Classifyre",
+      "ogDescription": "Anslut källor, skanna dem, granska träffar och hantera incidenter. Guider för varje arbetsmoment."
     },
     "dataProducts": {
       "title": "Dataprodukter",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Lägg till i ett ärende",
-    "description": "{{count}} objekt läggs i ärendet du väljer. En tillgång blir bevis, och en träff tar med sig sin tillgång.",
-    "existing": "Befintligt ärende",
-    "new": "Nytt ärende",
-    "search": "Sök öppna ärenden…",
-    "loading": "Läser in ärenden…",
-    "noCases": "Inget öppet ärende matchar.",
+    "title": "Lägg till i en incident",
+    "description": "{{count}} objekt läggs i incidenten du väljer. En tillgång blir bevis, och en träff tar med sig sin tillgång.",
+    "existing": "Befintlig incident",
+    "new": "Ny incident",
+    "search": "Sök öppna incidenter…",
+    "loading": "Läser in incidenter…",
+    "noCases": "Ingen öppen incident matchar.",
     "submit": "Lägg till {{count}}",
     "added": "{{count}} har lagts till i ”{{title}}”.",
-    "openCase": "Öppna ärendet",
-    "failed": "Det gick inte att lägga till i ärendet",
-    "inCaseShort": "I ärendet",
+    "openCase": "Öppna en incident",
+    "failed": "Det gick inte att lägga till i incidenten",
+    "inCaseShort": "I incidenten",
     "addShort": "Lägg till",
     "attachShort": "Bifoga",
     "menu": {
-      "addToCase": "Lägg till i ett ärende…",
-      "addHere": "Lägg till i det här ärendet",
-      "addManyHere": "Lägg till {{count}} i det här ärendet",
-      "attach": "Bifoga till dess tillgång i ärendet",
-      "inCase": "Finns redan i ärendet",
-      "allInCase": "Alla finns redan i ärendet"
+      "addToCase": "Lägg till i en incident…",
+      "addHere": "Lägg till i den här incidenten",
+      "addManyHere": "Lägg till {{count}} i den här incidenten",
+      "attach": "Bifoga till dess tillgång i incidenten",
+      "inCase": "Finns redan i incidenten",
+      "allInCase": "Alla finns redan i incidenten"
     },
-    "boardAdded": "Tillagt i ärendet: {{label}}",
-    "boardAddedMany": "{{count}} har lagts till i ärendet"
+    "boardAdded": "Tillagt i incidenten: {{label}}",
+    "boardAddedMany": "{{count}} har lagts till i incidenten",
+    "descriptionAffected": "{{name}} visas som berörd i incidenten du öppnar eller väljer."
   },
   "caseWatches": {
     "heading": "Bevakningar · {{count}}",
@@ -6463,10 +6457,10 @@
     "loadingList": "Läser in bevakningar…"
   },
   "inquiryCases": {
-    "none": "Bevakningen är inte kopplad till något ärende än.",
-    "noneYet": "Välj vilka ärenden bevakningen ska ge svar till. De kopplas när bevakningen har skapats.",
-    "link": "Koppla till ett ärende",
-    "unlink": "Koppla bort från ärendet",
+    "none": "Bevakningen ger inte svar till någon incident än.",
+    "noneYet": "Välj vilka incidenter bevakningen ska ge svar till. De kopplas när bevakningen har skapats.",
+    "link": "Koppla till en incident",
+    "unlink": "Koppla bort från incidenten",
     "remove": "Koppla inte",
     "unlinkTitle": "Sluta ge svar till ”{{title}}”?",
     "linked": "Ger nu svar till ”{{title}}”.",
@@ -6508,12 +6502,12 @@
     "searchSources": "Sök källor…",
     "noMatches": "Inget matchar.",
     "allSources": "Alla källor",
-    "highlightCase": "Markera ett ärende",
-    "noCase": "Inget ärende markerat",
+    "highlightCase": "Markera en incident",
+    "noCase": "Ingen incident markerad",
     "layout": "Layout",
     "expand": "Helskärm",
     "collapse": "Lämna helskärm",
-    "caseLens": "{{title}} · {{count}} begrepp i ärendet",
+    "caseLens": "{{title}} · {{count}} begrepp i incidenten",
     "zoomIn": "Zooma in",
     "zoomOut": "Zooma ut",
     "fit": "Anpassa kartan till fönstret",
@@ -6530,7 +6524,7 @@
       "built": "Byggd {{when}}",
       "notBuilt": "Inte byggd än",
       "hint": "Håll pekaren över ett begrepp för att lysa upp det som hör ihop med det. Klicka för att se bevis och åtgärder, dubbelklicka för att öppna det.",
-      "addToCase": "Lägg till i ett ärende…",
+      "addToCase": "Lägg till i en incident…",
       "watch": "Bevaka",
       "evidence": "Bevis",
       "copyLink": "Kopiera länk",
@@ -6548,15 +6542,15 @@
       "howToRead": "Så läser du kartan"
     },
     "addToCase": {
-      "title": "Lägg till ”{{concept}}” i ett ärende",
-      "description": "Välj ett ärende eller skapa ett nytt, och bestäm vad som ska hända när begreppet läggs till.",
-      "about": "Ärendet handlar om begreppet",
-      "aboutHint": "Ärendet syns hos begreppet, och begreppet syns i ärendets panel Betydelse.",
-      "pin": "Fäst det på ärendets tavla",
+      "title": "Lägg till ”{{concept}}” i en incident",
+      "description": "Välj en incident eller skapa en ny, och bestäm vad som ska hända när begreppet läggs till.",
+      "about": "Incidenten handlar om begreppet",
+      "aboutHint": "Incidenten syns hos begreppet, och begreppet syns i incidentens panel Betydelse.",
+      "pin": "Fäst det på incidentens tavla",
       "pinHint": "Begreppets kort hamnar på tavlan, redo att koppla bevis till.",
       "watch": "Bevaka sedan nya träffar om begreppet",
-      "watchHint": "Öppnar en ny bevakning av begreppet, kopplad till ärendet.",
-      "submit": "Lägg till i ärendet",
+      "watchHint": "Öppnar en ny bevakning av begreppet, kopplad till incidenten.",
+      "submit": "Lägg till i incidenten",
       "submitAndWatch": "Lägg till och skapa bevakningen",
       "added": "”{{concept}}” har lagts till i ”{{title}}”."
     },
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "Det gick inte att läsa in entiteten",
     "mergedInto": "Sammanslagen med",
-    "notLinking": "Entiteten är inte godkänd än. Omnämnandena visas här så att du kan bedöma den, men de kopplas till dokument, bevakningar och ärenden först när den är godkänd.",
+    "notLinking": "Entiteten är inte godkänd än. Omnämnandena visas här så att du kan bedöma den, men de kopplas till dokument, bevakningar och incidenter först när den är godkänd.",
     "anchor": "Ankarpost",
     "sources": "Källor",
     "sourceCounts": "{{mentions}} omnämnanden · {{assets}} tillgångar",
@@ -7232,7 +7226,7 @@
     "label": "Offentlig, skrivskyddad",
     "description": "Alla i din tenant kan läsa den utan behörighet. Det kan även personer som inte har loggat in, om arbetsytan finns i installationens första tenant. Ingen får rätt att ändra något, och ingen annan tenant ser den någonsin.",
     "confirmTitle": "Göra arbetsytan offentlig?",
-    "confirmDescription": "Källor, träffar, ärenden och allt annat blir läsbart, men skrivskyddat, för alla i din tenant och, i den första tenanten, för alla som öppnar Classifyre utan att logga in. Du kan göra den privat igen när som helst.",
+    "confirmDescription": "Källor, träffar, incidenter och allt annat blir läsbart, men skrivskyddat, för alla i din tenant och, i den första tenanten, för alla som öppnar Classifyre utan att logga in. Du kan göra den privat igen när som helst.",
     "confirm": "Gör offentlig",
     "published": "Arbetsytan är offentlig och skrivskyddad.",
     "unpublished": "Arbetsytan är privat igen.",
@@ -10317,6 +10311,102 @@
       "other_kind": "Filen beskriver tabeller och nyckeltal. Importera den på fliken Nyckeltal i en dataprodukt.",
       "twice": "Två av filerna är av samma slag. Importera dem en i taget.",
       "no_model": "Ingen av filerna beskriver tabeller och nyckeltal. Affärsobjekt importeras i ordlistan."
+    }
+  },
+  "incidents": {
+    "affected": "Berörs",
+    "objects": "Källor, arbetsflöden, dataprodukter",
+    "nothingAffected": "Ingen källa, inget arbetsflöde och ingen dataprodukt finns med än.",
+    "add": "Lägg till",
+    "remove": "Ta bort från incidenten",
+    "seeWhy": "Se varför",
+    "types": {
+      "source": "Källa",
+      "workflow": "Arbetsflöde",
+      "data_product": "Dataprodukt"
+    },
+    "open": {
+      "source": "Öppna källan",
+      "workflow": "Öppna arbetsflödet",
+      "data_product": "Öppna dataprodukten"
+    },
+    "states": {
+      "failing": "Fel",
+      "recovered": "Återställd",
+      "none": "Med på listan",
+      "missing": "Borttagen"
+    },
+    "signals": {
+      "scan_failed": "Skanningarna misslyckas",
+      "findings_spike": "Plötslig ökning av träffar",
+      "workflow_failed": "Schemalagda körningar misslyckas"
+    },
+    "health": {
+      "degraded": "Tillståndet är försämrat",
+      "blocked": "Stoppad av en kontroll som inte klarades",
+      "unavailable": "Inte tillgänglig"
+    },
+    "reasons": {
+      "unreachable": "Systemet gick inte att nå.",
+      "sign_in": "Systemet nekade inloggningen.",
+      "access_denied": "Kontot har inte åtkomst till data.",
+      "rate_limited": "Systemet begränsar hur ofta det får tillfrågas.",
+      "timeout": "Systemet svarade inte i tid.",
+      "certificate": "Systemets certifikat godtogs inte."
+    },
+    "inARow": "{{count}} i rad",
+    "spike": "{{findings}} träffar, annars {{usual}}",
+    "startedWhen": "började {{when}}",
+    "recoveredWhen": "återställd {{when}}",
+    "noSignals": "Inget har varit fel sedan den lades till.",
+    "lines": {
+      "feeds": "förser",
+      "holds": "innehåller",
+      "feedsDescribe": "{{from}} förser {{to}} med data",
+      "holdsDescribe": "{{from}} innehåller {{to}}",
+      "feedsTitle": "Den ena bygger på den andra",
+      "feedsBody": "När den första fallerar drabbas troligen även den andra. Classifyre vet det utifrån hur de är uppsatta.",
+      "holdsTitle": "Källan till beviset",
+      "holdsBody": "Tillgången hittades i den här källan."
+    },
+    "pick": {
+      "placeholder": "Sök källor, arbetsflöden, dataprodukter…",
+      "none": "Inget hittades"
+    },
+    "filters": {
+      "automatic": "Öppnad automatiskt",
+      "automaticHint": "Bara incidenter som Classifyre har öppnat själv",
+      "affected": "Vad den berör",
+      "anyAffected": "Vad som helst"
+    },
+    "automatic": "Öppnad automatiskt",
+    "automaticHint": "Classifyre öppnade den eftersom något som berörs misslyckades gång på gång eller ändrades plötsligt.",
+    "andMore": "+{{count}} till",
+    "button": {
+      "open": "Öppna en incident",
+      "show": "Incident: {{title}}",
+      "showMany": "{{count}} öppna incidenter"
+    },
+    "form": {
+      "step": "Vad som berörs",
+      "stepDesc": "Källorna, arbetsflödena och dataprodukterna som har problemet.",
+      "hint": "Du kan lägga till fler senare. De visas på tavlan, med vad som är fel just nu."
+    },
+    "settings": {
+      "title": "Automatiska incidenter",
+      "description": "Classifyre öppnar själv en incident när något går fel gång på gång. Det som hör ihop delar en incident. Den löses av sig själv när allt är återställt, om ingen har arbetat med den.",
+      "scanFailures": "Misslyckade skanningar",
+      "scanFailuresDesc": "Skanningar av en källa misslyckas flera gånger i rad.",
+      "workflowFailures": "Misslyckade arbetsflöden",
+      "workflowFailuresDesc": "Schemalagda körningar av ett arbetsflöde misslyckas flera gånger i rad. Körningar som startas för hand räknas inte.",
+      "dataProductHealth": "Dataprodukter i dåligt skick",
+      "dataProductHealthDesc": "Det uppmätta tillståndet för en aktiv dataprodukt är försämrat, stoppat eller inte tillgängligt.",
+      "findingsSpikes": "Plötslig ökning av träffar",
+      "findingsSpikesDesc": "En skanning hittar långt mer än vanligt. Den här incidenten måste en person lösa.",
+      "failuresInARow": "Misslyckanden i rad",
+      "failuresInARowDesc": "Hur många skanningar eller schemalagda körningar som måste misslyckas innan en incident öppnas.",
+      "saved": "Automatiska incidenter har uppdaterats",
+      "failed": "Det gick inte att spara inställningarna för automatiska incidenter"
     }
   }
 }

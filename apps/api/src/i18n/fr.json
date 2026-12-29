@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes doit être un tableau"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}} : les scans échouent",
+      "findings_spike": "{{name}} : bien plus de détections que d’habitude",
+      "workflow_failed": "{{name}} : les exécutions planifiées échouent",
+      "data_product_health": "{{name}} : le produit de données n’est pas en bon état"
+    },
+    "recovered": "Rétabli de lui-même."
+  },
   "webhookChat": {
     "locale": "fr-FR",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Détecteur modifié",
       "detector.deleted": "Détecteur supprimé",
       "detector.trained": "Détecteur entraîné",
-      "case.created": "Dossier créé",
-      "case.updated": "Dossier modifié",
-      "case.evidence_added": "Preuve ajoutée au dossier",
-      "case.closed": "Dossier clos",
-      "case.reopened": "Dossier rouvert",
-      "case.deleted": "Dossier supprimé",
-      "case.escalated": "Dossier escaladé",
+      "case.created": "Incident ouvert",
+      "case.updated": "Incident modifié",
+      "case.evidence_added": "Preuve ajoutée à l’incident",
+      "case.closed": "Incident résolu",
+      "case.reopened": "Incident rouvert",
+      "case.deleted": "Incident supprimé",
+      "case.escalated": "Incident escaladé",
       "inquiry.created": "Veille créée",
       "inquiry.updated": "Veille modifiée",
       "inquiry.deleted": "Veille supprimée",
@@ -61,6 +70,8 @@
       "grant.removed": "Autorisation retirée",
       "connection.created": "Connexion créée",
       "connection.revoked": "Connexion révoquée",
+      "workflow.failed": "Échec du workflow",
+      "workflow.recovered": "Le workflow fonctionne à nouveau",
       "data_product.created": "Produit de données créé",
       "data_product.proposed": "Produit de données proposé",
       "data_product.claimed": "Produit de données pris en charge par une équipe",
@@ -89,7 +100,8 @@
       "scan": "Scan",
       "finding": "Détection",
       "detector": "Détecteur",
-      "case": "Dossier",
+      "case": "Incident",
+      "workflow": "Workflow",
       "inquiry": "Veille",
       "agent": "Agent",
       "asset": "Objet",
@@ -139,7 +151,8 @@
       "from": "De",
       "to": "À",
       "durationDays": "Durée (jours)",
-      "role": "Rôle"
+      "role": "Rôle",
+      "consecutiveFailures": "Échecs d’affilée"
     },
     "severities": {
       "CRITICAL": "Critique",

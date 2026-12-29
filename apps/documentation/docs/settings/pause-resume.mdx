@@ -7,8 +7,8 @@ description: Freeze a workspace completely — no scans, schedules, automated ag
 # Pause & Resume
 
 Pausing a workspace freezes **all of its activity** without touching its
-data. It is the big red-freeze button for investigations you want to keep but
-not run: a finished case file, a seasonal source set, a workspace whose
+data. It is the big red-freeze button for workspaces you want to keep but
+not run: a finished investigation, a seasonal source set, a workspace whose
 provider quota you need elsewhere.
 
 You pause in **Settings → Workers** (the Pause workspace card at the top) or
@@ -28,7 +28,7 @@ resume path — a manual start fails fast instead of queueing work nobody runs:
 - Embedding rebuilds, reindexes and recalibrations
 - Finding-statistics rebuilds, correlation recomputes
 - Automated agent event reactions and test runs
-- Case-lead generation and the canvas chat's answers (AI activity)
+- Incident-lead generation and the canvas chat's answers (AI activity)
 - MCP tools that change something: an agent gets an error saying the
   workspace is paused; its read tools keep working
 
@@ -53,8 +53,8 @@ config change waits the same way.
 
 - **Reads, whatever the method.** The workspace stays fully inspectable:
   search, findings and charts queries are POSTs and all pass, as do findings,
-  assets, cases, graphs and settings.
-- **Direct CRUD.** Sources, cases, evidence, findings triage, glossary,
+  assets, incidents, graphs and settings.
+- **Direct CRUD.** Sources, incidents, evidence, findings triage, glossary,
   notifications, detector and provider configs — create and edit freely. The
   work they would normally trigger stays frozen until resume.
 - **Synchronous recomputation.** Watch rematch, review-rollup and edge

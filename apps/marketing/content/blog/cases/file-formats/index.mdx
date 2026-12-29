@@ -94,7 +94,7 @@ showcaseAngle: "Forty formats. One scan. Nothing left out because of its file ty
   proves="True breadth in one scan: documents, scans read via OCR, transcribed audio/video recordings, nested archives, e-mail attachments, code/config files, geospatial maps, and analytics table formats — with tabular data files becoming masked SQL tables automatically."
   quickLinks={[
     { label: "1,050+ findings across 55 files", path: "/file-formats/findings" },
-    { label: "Case: Customer data by file type", path: "/file-formats/cases" },
+    { label: "Incident: Customer data by file type", path: "/file-formats/cases" },
     { label: "Governed SQL dataset across 5 formats", path: "/file-formats/assets?tab=governed" },
     { label: "Custom detector: Project Nightjar", path: "/file-formats/detectors" },
   ]}
@@ -132,7 +132,7 @@ Open [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file
   1. Which keys and passwords are in files?
   2. Where are bank accounts outside the bank export?
   3. Where is the confidential **“Project Nightjar”** mentioned? (caught by a custom detector across documents, text, and files).
-- **The case “Customer data outside the systems, by file type”:** grouping scattered personal-data exposure by format so DPO and IT can prioritize cleanup systematically.
+- **The incident “Customer data outside the systems, by file type”:** grouping scattered personal-data exposure by format so DPO and IT can prioritize cleanup systematically.
 - **One live SQL shared dataset** (now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)) joining customer records directly across **Parquet, Avro, JSON Lines, JSON, and Delta** inside the file share — with customer names masked and e-mails deterministically hashed by column name.
 
 <WorkspaceScreen
@@ -185,8 +185,8 @@ Five different analytics formats sitting inside one shared drive — joined live
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/file-formats-cases.webp"
-  alt="Cases view in the Personal Data in Every File Type workspace showing the case 'Customer data outside the systems, by file type'"
-  caption="The investigation case groups personal data found outside core databases by file format so IT and the DPO can remediate each category systematically."
+  alt="Incidents view in the Personal Data in Every File Type workspace showing the incident 'Customer data outside the systems, by file type'"
+  caption="The incident groups personal data found outside core databases by file format so IT and the DPO can remediate each category systematically."
   livePath="/file-formats/cases"
 />
 
@@ -205,7 +205,7 @@ Real file shares hold twenty years of mixed formats. Running OCR on images and s
 
 - **Scanning covers all 40+ formats; live bucket SQL covers a specific subset.** Parquet, Avro, JSON Lines, JSON, CSV, and Delta/Iceberg tables can be queried directly with SQL from object storage. DuckDB database files, ORC, Arrow IPC, Lance, and Paimon are scanned for classification and findings, not queried with SQL from a bucket yet.
 - **Masking is pseudonymisation, not anonymisation.** Masking names and hashing e-mails on tabular files protects analyst workflows while keeping join integrity; it does not legally anonymise the underlying files on disk.
-- **OCR and transcription depend on source quality.** Noisy audio or low-resolution scans reduce text extraction quality; teams should review critical evidence directly inside the linked findings and cases.
+- **OCR and transcription depend on source quality.** Noisy audio or low-resolution scans reduce text extraction quality; teams should review critical evidence directly inside the linked findings and incidents.
 
 ## Related reading
 

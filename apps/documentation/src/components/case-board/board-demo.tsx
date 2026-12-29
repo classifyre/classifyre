@@ -10,7 +10,7 @@ const LazyBoardDemo = React.lazy(() =>
 );
 
 /**
- * A live case board inside a docs page, drawn by the board's own components.
+ * A live incident board inside a docs page, drawn by the board's own components.
  * Readers can drag things, select, focus a hypothesis and pull links; Reset
  * puts the scene back. Nothing is saved anywhere.
  */

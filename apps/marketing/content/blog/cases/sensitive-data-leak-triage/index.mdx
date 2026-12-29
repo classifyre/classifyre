@@ -39,7 +39,7 @@ showcaseAngle: "Your customer list is in more places than your CRM."
   image="/blog/assets/showcase/covers/sensitive-data-leak-triage-en.webp"
   eyebrow="Live Showcase · Risk & Compliance"
   title="Personal Data & Secrets Discovery: Trace Stray Exports, Leaked Keys, and Supplier Contracts"
-  description="Scan a customer database, shared folders, an engineering wiki, and config exports in one pass — separate true copies of a leaked CRM export from lookalikes, and collect every finding into an owned case."
+  description="Scan a customer database, shared folders, an engineering wiki, and config exports in one pass — separate true copies of a leaked CRM export from lookalikes, and collect every finding into an owned incident."
 />
 
 {/* truncate */}
@@ -96,9 +96,9 @@ showcaseAngle: "Your customer list is in more places than your CRM."
     "David Okafor (Customer Care)",
     "Jakob Lindner (Platform Engineering)",
   ]}
-  proves="Unified discovery across databases, shared folders, wikis, and config buckets; personal data and leaked secrets caught in the same scan; copy detection plus live SQL joins proving exact customer overlap inside owned cases."
+  proves="Unified discovery across databases, shared folders, wikis, and config buckets; personal data and leaked secrets caught in the same scan; copy detection plus live SQL joins proving exact customer overlap inside owned incidents."
   quickLinks={[
-    { label: "Open incident & inventory cases", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Open incidents: leak & inventory", path: "/sensitive-data-leak-triage/cases" },
     { label: "All findings across 4 sources", path: "/sensitive-data-leak-triage/findings" },
     { label: "Duplicate & copy review", path: "/sensitive-data-leak-triage/duplicates" },
     { label: "Connected sources", path: "/sensitive-data-leak-triage/sources" },
@@ -126,7 +126,7 @@ Open [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
   1. Where do keys and passwords lie around?
   2. Which contracts process personal data without an agreement?
   3. Where are customers' bank accounts outside the database?
-- **Two owned investigation cases with full evidence:**
+- **Two owned incidents with full evidence:**
   - **“Exposed customer export and access keys in shared folders”** (198 findings)
   - **“Q4 inventory: personal data in forty supplier contracts”** (23 findings)
 - **Automatic copy detection:** distinguishing which files are real copies of the customer table and which files only share a similar structure.
@@ -135,8 +135,8 @@ Open [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
-  alt="Cases view in the Personal Data & Secrets Discovery workspace showing 'Exposed customer export and access keys in shared folders' (198 findings) and 'Q4 inventory: personal data in forty supplier contracts' (23 findings)"
-  caption="Discovery findings do not disappear into a flat CSV alert list: they feed directly into owned cases with timelines, linked assets, and saved watches."
+  alt="Incidents view in the Personal Data & Secrets Discovery workspace showing 'Exposed customer export and access keys in shared folders' (198 findings) and 'Q4 inventory: personal data in forty supplier contracts' (23 findings)"
+  caption="Discovery findings do not disappear into a flat CSV alert list: they feed directly into owned incidents with timelines, linked assets, and saved watches."
   livePath="/sensitive-data-leak-triage/cases"
 />
 
@@ -156,7 +156,7 @@ Notice what happens simultaneously:
 
 - **Built-in and custom detectors run together.** AWS access keys, passwords, IBANs, and personal identifiers are caught alongside custom detectors for contract processing clauses and internal project codenames.
 - **Copy detection eliminates guesswork.** Fingerprinting compares file structure and values so incident responders can separate exact/near copies of the leaked export from unrelated spreadsheets that merely have similar column headers.
-- **Evidence stays attached to a person.** Stefan Reiter owns the leak triage case; findings and watches stay linked so remediation can be verified on the next scan rather than forgotten in chat threads.
+- **Evidence stays attached to a person.** Stefan Reiter owns the leak triage incident; findings and watches stay linked so remediation can be verified on the next scan rather than forgotten in chat threads.
 
 <WorkspaceScreen
   locale="en"
@@ -168,12 +168,12 @@ Notice what happens simultaneously:
 
 <WorkspaceCallout
   eyebrow="Why discovery alone is not enough"
-  title="A finding without a case and an owner is just another alert"
+  title="A finding without an incident and an owner is just another alert"
   pose="stop"
   poseAlt="Mr. Fyre raising a hand to flag leaked exports and access keys"
 >
 
-Discovery is only step one of governance. Once Classifyre flags where bank accounts and access keys escaped the database, you can immediately quantify affected customers via SQL, separate true copies from lookalikes, and track remediation inside an auditable case.
+Discovery is only step one of governance. Once Classifyre flags where bank accounts and access keys escaped the database, you can immediately quantify affected customers via SQL, separate true copies from lookalikes, and track remediation inside an auditable incident.
 
 </WorkspaceCallout>
 

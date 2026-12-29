@@ -1,6 +1,6 @@
 ---
 title: Connections & neighbours
-description: The case board can show what is connected to your evidence without being in the case yet. Suggested neighbours show the nearby assets; Show connections traces the whole trail upstream, downstream and alongside.
+description: The incident board can show what is connected to your evidence without being in the incident yet. Suggested neighbours show the nearby assets; Show connections traces the whole trail upstream, downstream and alongside.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components"
@@ -9,7 +9,7 @@ import { LineKey } from "@/components/case-board/board-key"
 
 # Connections & neighbours
 
-Your evidence rarely stands alone. The spreadsheet in the case was exported
+Your evidence rarely stands alone. The spreadsheet in the incident was exported
 from a database; the export was attached to an email; a copy sits on a backup
 share. The board knows these connections, so it can show you **what else is
 out there** before you go looking for it.
@@ -24,8 +24,8 @@ There are two ways, for two different questions:
 | **Looks like** | Ordinary assets without the lime ring | Dashed ghosts laid out upstream, downstream and alongside |
 | **Stays** | Always, while switched on in **View** | Until you close the trace |
 
-Either way, nothing joins the case until you say so: press **+** and it becomes
-evidence. For a ranked list of what the case may be missing, with each "no"
+Either way, nothing joins the incident until you say so: press **+** and it becomes
+evidence. For a ranked list of what the incident may be missing, with each "no"
 remembered, see [Leads](/investigations/cases/leads/).
 
 ---
@@ -33,7 +33,7 @@ remembered, see [Leads](/investigations/cases/leads/).
 ## Suggested neighbours
 
 Suggested neighbours are assets **connected to your evidence that are not in
-the case**. They look like any other asset, only without the lime ring, and the
+the incident**. They look like any other asset, only without the lime ring, and the
 relation that connects them is drawn and labelled like any other.
 
 <CaseBoardDemo
@@ -44,7 +44,7 @@ relation that connects them is drawn and labelled like any other.
 
 ### Choosing how far to look
 
-Open **View** (bottom left) → **Neighbours not in the case**:
+Open **View** (bottom left) → **Neighbours not in the incident**:
 
 - **Off** hides them.
 - **1** shows assets directly connected to a piece of evidence.
@@ -63,11 +63,11 @@ neighbours on if they were off.
 
 ### Adding or hiding a neighbour
 
-- Point at a neighbour and press **+** to add it to the case right where it
-  stands. Or right-click it → **Add to case**.
+- Point at a neighbour and press **+** to add it to the incident right where it
+  stands. Or right-click it → **Add to incident**.
 - Right-click → **Hide this suggestion** if it is not relevant. It disappears
   from your view of the board until you reload it.
-- Click it to see it in the **Details** panel, with **Add to case** and **Show
+- Click it to see it in the **Details** panel, with **Add to incident** and **Show
   connections**.
 
 <Callout type="info">
@@ -78,8 +78,8 @@ neighbours first**, keeps the number readable, and tells you in **View** when
 there are more than it drew. When the first hop alone is too crowded (a table
 with hundreds of foreign keys, say), only the neighbours connected by
 **lineage** are drawn until you pick how far to look: where the data came from
-and went is never the part held back. Nothing in the case itself is ever hidden: the
-limit applies only to assets that are *not* in the case. To see everything
+and went is never the part held back. Nothing in the incident itself is ever hidden: the
+limit applies only to assets that are *not* in the incident. To see everything
 around one asset, use **Show connections** on it, below.
 </Callout>
 
@@ -127,23 +127,23 @@ The **Connections** panel controls what is traced and lists what was found:
 | **Direction** | **Upstream**, **Both** or **Downstream** |
 | **How far** | **1** to **5** hops, or **∞** for as far as the trail goes |
 | **Follow** | Which kinds of relation to follow: **Lineage**, **Links**, **Duplicates**, **Similar** |
-| **The list** | What was found, grouped into **Upstream**, **Downstream** and **Alongside**, hop by hop. Items already in the case are marked **In case** |
+| **The list** | What was found, grouped into **Upstream**, **Downstream** and **Alongside**, hop by hop. Items already in the incident are marked **In incident** |
 
 ### Adding what you found
 
 | Action | Adds |
 |---|---|
-| **+** on a ghost, or **Add to case** in the list | That one asset, where it stands |
+| **+** on a ghost, or **Add to incident** in the list | That one asset, where it stands |
 | **Add the route to it** | That asset and every asset between it and where you started |
 | **Add *n* connections** on a group | Everything upstream, downstream or alongside |
-| **Add *n*** at the top | Everything the trace found that is not in the case |
+| **Add *n*** at the top | Everything the trace found that is not in the incident |
 
 Every addition is one step, so **Undo** takes it back. To keep exploring from a
 ghost, right-click it → **Trace from here**.
 
 Some endpoints are known only by name. An email address, for example, may have
 no scanned asset behind it. They are shown on the trail so the picture is
-complete, but they cannot be added to the case.
+complete, but they cannot be added to the incident.
 
 ### When the trail is long
 
@@ -162,10 +162,10 @@ you added stays as evidence.
 | You want to… | Use |
 |---|---|
 | Keep an eye on what is next to the evidence while you work | **Suggested neighbours**, 1 hop |
-| Check whether the case is missing something obvious | **Suggested neighbours**, 2 hops, all kinds |
+| Check whether the incident is missing something obvious | **Suggested neighbours**, 2 hops, all kinds |
 | Follow a leak from the source system to the last place the data went | **Show connections**, *Both*, *Lineage* and *Links*, ∞ hops |
 | Find every copy of a file | **Show connections**, *Duplicates* (and *Similar* for near-copies) |
 | Understand where a figure in a report really comes from | **Show connections**, *Upstream*, *Lineage* |
-| Bring a whole chain into the case in one go | **Show connections**, then **Add the route to it** |
-| Work through what the case may be missing, and have your "no" remembered | **[Leads](/investigations/cases/leads/)**: look-alike documents, watch answers and similar findings, each with a reason, to accept or dismiss |
-| Let an AI agent follow the connections | **`trace_case_connections`** over MCP: the same trace, with each asset marked when it is already in the case ([AI agents & MCP](/investigations/cases/mcp/#trace-connections)) |
+| Bring a whole chain into the incident in one go | **Show connections**, then **Add the route to it** |
+| Work through what the incident may be missing, and have your "no" remembered | **[Leads](/investigations/cases/leads/)**: look-alike documents, watch answers and similar findings, each with a reason, to accept or dismiss |
+| Let an AI agent follow the connections | **`trace_case_connections`** over MCP: the same trace, with each asset marked when it is already in the incident ([AI agents & MCP](/investigations/cases/mcp/#trace-connections)) |

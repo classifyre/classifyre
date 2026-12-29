@@ -58,7 +58,8 @@ export class CaseHypothesisRuleDto {
   description?: string | null;
 
   @ApiProperty({
-    description: 'How many links in the case this rule made and still holds',
+    description:
+      'How many links in the incident this rule made and still holds',
   })
   linkCount!: number;
 
@@ -73,11 +74,11 @@ export class CaseHypothesisRuleDto {
 }
 
 export class AddCaseHypothesisRuleDto {
-  @ApiProperty({ description: 'A watch already linked to the case' })
+  @ApiProperty({ description: 'A watch already linked to the incident' })
   @IsString()
   inquiryId!: string;
 
-  @ApiProperty({ description: 'A hypothesis thread of the case' })
+  @ApiProperty({ description: 'A hypothesis thread of the incident' })
   @IsString()
   threadId!: string;
 
@@ -113,7 +114,7 @@ export class AddCaseHypothesisRuleDto {
   @ApiPropertyOptional({
     default: false,
     description:
-      'Also link what the case already holds from this watch (its current answers that are in the case and match the rule). Links a person made are never changed.',
+      'Also link what the incident already holds from this watch (its current answers that are in the incident and match the rule). Links a person made are never changed.',
   })
   @IsOptional()
   @IsBoolean()
@@ -183,16 +184,18 @@ export class CaseHypothesisRuleRemovalResponseDto {
 export class ThreadRemovalPreviewDto {
   @ApiProperty({
     description:
-      'Findings of the case linked to the hypothesis (directly or through their asset)',
+      'Findings of the incident linked to the hypothesis (directly or through their asset)',
   })
   linkedFindings!: number;
 
-  @ApiProperty({ description: 'Assets of the case linked to the hypothesis' })
+  @ApiProperty({
+    description: 'Assets of the incident linked to the hypothesis',
+  })
   linkedAssets!: number;
 
   @ApiProperty({
     description:
-      'Findings that would leave the case with the hypothesis: not linked to another hypothesis and without a note',
+      'Findings that would leave the incident with the hypothesis: not linked to another hypothesis and without a note',
   })
   removableFindings!: number;
 
@@ -223,9 +226,9 @@ export class ThreadRemovalResultDto {
   @ApiProperty()
   deleted!: boolean;
 
-  @ApiProperty({ description: 'Findings taken out of the case with it' })
+  @ApiProperty({ description: 'Findings taken out of the incident with it' })
   findingsRemoved!: number;
 
-  @ApiProperty({ description: 'Assets taken out of the case with it' })
+  @ApiProperty({ description: 'Assets taken out of the incident with it' })
   assetsRemoved!: number;
 }

@@ -52,7 +52,7 @@ social:
     "Geleakte Zugangsdaten",
     "Offengelegte API-Schlüssel",
     "Scannen lokaler Dateien",
-    "Fallbearbeitung in Ermittlungen",
+    "Bearbeitung von Datenvorfällen",
   ]}
   mentions={[
     {
@@ -109,7 +109,7 @@ Den Rest erledigen die Scans von selbst.
   Konfigurationsdateien und Notizen, auch Text, der nur in einem Bild steht.
 - **Eine stehende Frage**, die nach jedem Scan neu beantwortet wird: *Wo liegen
   auf meinem Laptop geleakte Secrets?*
-- **Ein Fall-Board, das sich selbst füllt** und sich wieder leert, während Sie
+- **Ein Vorfall-Board, das sich selbst füllt** und sich wieder leert, während Sie
   aufräumen.
 
 ---
@@ -159,7 +159,7 @@ Weitere steht im
 ## 2. Ein Arbeitsbereich und der Desktop als erste Quelle
 
 Öffnen Sie `http://localhost:3000` und legen Sie einen Arbeitsbereich an. Ein
-Arbeitsbereich ist eine Ermittlung mit eigenen Quellen, Befunden und Fällen.
+Arbeitsbereich ist eine Ermittlung mit eigenen Quellen, Befunden und Vorfällen.
 Nennen Sie ihn so, wie er ist.
 
 Dann sagen Sie ihm, wo er suchen soll. Unter **Sources** (Quellen) wählen Sie
@@ -249,12 +249,12 @@ zwölf geleakte Secrets, allein auf dem Desktop.
 Speichern Sie. Von jetzt an wird die Frage nach jedem Scan jeder Quelle neu
 beantwortet, auch für Quellen, die Sie noch gar nicht angelegt haben.
 
-## 5. Einen Fall öffnen, der sich selbst pflegt
+## 5. Einen Vorfall eröffnen, der sich selbst pflegt
 
 Eine Beobachtung braucht einen Ort, an den sie berichtet. Öffnen Sie einen
-[Fall](https://docs.classifyre.com/investigations/cases/), verknüpfen Sie die
-Beobachtung damit und schalten Sie **Keep this case topped up**
-(Diesen Fall aktuell halten) ein: Spätere Scans fügen dem Fall die neuen
+[Vorfall](https://docs.classifyre.com/investigations/cases/), verknüpfen Sie die
+Beobachtung damit und schalten Sie **Keep this incident topped up**
+(Diesen Vorfall aktuell halten) ein: Spätere Scans fügen dem Vorfall die neuen
 Antworten der Beobachtung dann von selbst hinzu.
 
 Scrollen Sie anschließend zu **Automatic clean-up** (Automatisches Aufräumen)
@@ -262,21 +262,21 @@ und schalten Sie zwei Regeln ein:
 
 - **Remove findings that disappear** (Verschwundene Befunde entfernen). Ein
   Befund, den ein Scan nicht mehr findet oder dessen Datei gelöscht wurde,
-  verlässt den Fall.
+  verlässt den Vorfall.
 - **Remove resolved findings** (Erledigte Befunde entfernen). Ein Befund, der
-  als erledigt markiert ist, verlässt den Fall.
+  als erledigt markiert ist, verlässt den Vorfall.
 
-![Der Abschnitt Automatic clean-up eines neuen Classifyre-Falls, die Regeln Remove findings that disappear und Remove resolved findings sind eingeschaltet](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![Der Abschnitt Automatic clean-up eines neuen Classifyre-Vorfalls, die Regeln Remove findings that disappear und Remove resolved findings sind eingeschaltet](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Beide sind standardmäßig aus, und zwar mit Absicht: Ein Fall, der seine eigenen
+Beide sind standardmäßig aus, und zwar mit Absicht: Ein Vorfall, der seine eigenen
 Belege fallen lässt, ist eine Überraschung, wenn man nicht darum gebeten hat.
-Hier bitten Sie darum. Der Fall ist eine Aufgabenliste, und eine Aufgabenliste
-soll kürzer werden, wenn die Arbeit getan ist. Was den Fall verlässt, steht in
+Hier bitten Sie darum. Der Vorfall ist eine Aufgabenliste, und eine Aufgabenliste
+soll kürzer werden, wenn die Arbeit getan ist. Was den Vorfall verlässt, steht in
 seiner Zeitleiste: welcher Befund, und warum.
 
 ## 6. Die Hypothese aufschreiben
 
-Jeder Fall öffnet sich auf seinem Board: die Dateien als Kreise, die Befunde
+Jeder Vorfall öffnet sich auf seinem Board: die Dateien als Kreise, die Befunde
 darin als kleinere Kreise in der Farbe ihrer Priorität.
 
 Fügen Sie eine Hypothese hinzu und schreiben Sie auf, was Sie tatsächlich
@@ -286,7 +286,7 @@ außerhalb des Desktops Secrets herum. Dann legen Sie im Panel **Watches** eine
 an (**Link to hypothesis**, Mit Hypothese verknüpfen): Alles, was diese Watch
 findet, geht an diese Hypothese, als **stützender** Beleg.
 
-![Ein Classifyre-Fall-Board mit der Hypothese "Secrets are leaked beyond the Desktop", die über grüne stützende Linien mit zwölf Befunden in elf Dateien verbunden ist, daneben das Watches-Panel mit der Regel, die alle Antworten der Watch mit der Hypothese verknüpft](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![Ein Classifyre-Vorfall-Board mit der Hypothese "Secrets are leaked beyond the Desktop", die über grüne stützende Linien mit zwölf Befunden in elf Dateien verbunden ist, daneben das Watches-Panel mit der Regel, die alle Antworten der Watch mit der Hypothese verknüpft](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Niemand zieht etwas mit der Maus. Jede Antwort, die die Watch bringt, wird im
 Moment ihres Eintreffens mit der Hypothese verknüpft und landet auf dem Board
@@ -304,7 +304,7 @@ Niemand hat das Board angefasst, und es ist gewachsen. Auf dem gestellten
 Laptop: 38 Dateien, 47 Befunde, jeder einzelne bereits mit der Hypothese
 verknüpft.
 
-![Ein Classifyre-Fall-Board am nächsten Morgen mit 38 Dateien und 47 Befunden in vier Gruppen, beschriftet mit Desktop, Documents, Downloads und Projects, alle mit einer Hypothese verknüpft](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![Ein Classifyre-Vorfall-Board am nächsten Morgen mit 38 Dateien und 47 Befunden in vier Gruppen, beschriftet mit Desktop, Documents, Downloads und Projects, alle mit einer Hypothese verknüpft](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Die Ordner-Beschriftungen im Bild stammen von uns, für diesen Artikel. Das
 Board legt neue Belege rechts neben die Hypothese, in der Reihenfolge, in der
@@ -317,7 +317,7 @@ sie eintreffen. Gefunden hat es das, was auf jedem Arbeitslaptop liegt:
 | Eine Textnotiz in Dokumente | Der Login für das Zahnarzt-Portal, der Code für das Fahrradschloss |
 | Downloads | Ein Service-Account-Key, eine einmal exportierte und nie gelöschte `credentials.csv` |
 
-![Nahaufnahme des Classifyre-Fall-Boards: die Datei budget-bot/.env mit drei Befunden, einem Secret Keyword für ein Datenbank-Passwort, einem Stripe Access Key und einem OpenAI-Token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Nahaufnahme des Classifyre-Vorfall-Boards: die Datei budget-bot/.env mit drei Befunden, einem Secret Keyword für ein Datenbank-Passwort, einem Stripe Access Key und einem OpenAI-Token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 Die Hypothese hält. Nützlicher noch: Sie wissen jetzt genau, wo alles liegt.
 Welche Datei, welche Zeile, welche Art von Secret, und wie schlimm.
@@ -335,13 +335,13 @@ Der nächste Teil gehört Ihnen, und kein Werkzeug sollte ihn für Sie erledigen
    Passwortmanager, nicht in eine Textdatei.
 
 Dann tun Sie nichts. Der nächste Scan bemerkt, dass die Dateien weg sind, die
-Befunde werden erledigt, und der Fall, dem Sie gesagt haben, er soll Erledigtes
+Befunde werden erledigt, und der Vorfall, dem Sie gesagt haben, er soll Erledigtes
 loslassen, lässt sie los.
 
 Die Watch bleibt an. Wenn Wochen später eine neue Datei mit Zugangsdaten in
 Downloads landet, wartet sie nicht darauf, dass Sie sich an all das erinnern:
 
-![Ein Classifyre-Fall-Board nach dem Aufräumen: eine Hypothese und eine einzige neue Datei, aws-cli-setup.txt, mit einem neuen AWS-Access-Key-Befund, den die Watch von selbst hinzugefügt hat](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![Ein Classifyre-Vorfall-Board nach dem Aufräumen: eine Hypothese und eine einzige neue Datei, aws-cli-setup.txt, mit einem neuen AWS-Access-Key-Befund, den die Watch von selbst hinzugefügt hat](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Was das nicht leistet
 
@@ -378,7 +378,7 @@ docker run -d --name classifyre \
 Und wenn ein Laptop nicht mehr reicht, das gemeinsame Laufwerk eines Teams, ein
 Dateiserver, die Buckets, in die seit der Migration niemand geschaut hat, läuft
 dasselbe Classifyre auf einem Cluster, mit denselben Quellen, Detektoren,
-Watches und Fällen.
+Watches und Vorfällen.
 
 <Button asChild size="lg">
   <a href="/de/get/">Classifyre holen</a>

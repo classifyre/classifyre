@@ -52,6 +52,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
 } from "@workspace/ui/components/context-menu";
+import { affectedPath } from "@/lib/incidents";
 import { nsPath } from "@/lib/ns-path";
 import { exactValuePattern } from "@/components/case-cleanup/cleanup-rules";
 import { EscalationFlag } from "@workspace/case-board/components/finding-node";
@@ -63,6 +64,8 @@ import {
   bringToFront,
   combine,
   deleteItems,
+  isDeletable,
+  removeSubject,
   deleteLinks,
   detachFinding,
   duplicateItems,
@@ -349,7 +352,7 @@ export function BoardContextMenuContent({
       case "selection": {
         const items = target.itemIds.map((id) => s.items.get(id)).filter((i): i is BoardItem => !!i);
         const evidence = items.filter((i) => i.kind === "EVIDENCE");
-        const userItems = items.filter((i) => i.kind !== "EVIDENCE");
+        const userItems = items.filter(isDeletable);
         return (
           <>
             <ContextMenuLabel>{items.length}</ContextMenuLabel>
@@ -709,6 +712,44 @@ export function BoardContextMenuContent({
                 }
               >
                 <Trash2 className="size-4" /> {t("caseBoard.menu.removeFromCase")}
+              </ContextMenuItem>
+            </>
+          );
+        }
+        if (item.kind === "SUBJECT") {
+          const affected = s.affected.get(item.id);
+          if (!affected) return null;
+          return (
+            <>
+              <ContextMenuItem
+                disabled={affected.state === "missing"}
+                onSelect={() => openInTab(affectedPath(affected))}
+              >
+                <ExternalLink className="size-4" /> {t(`incidents.open.${affected.type}`)}
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => ui.getState().openDrawer("details", { details: { itemId: item.id } })}>
+                <Search className="size-4" /> {t("caseBoard.menu.openDetails")}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem disabled={readOnly} onSelect={() => ui.getState().setTool("link")}>
+                <Link2 className="size-4" /> {t("caseBoard.menu.linkFromHere")}
+                <ContextMenuShortcut>L</ContextMenuShortcut>
+              </ContextMenuItem>
+              <ContextMenuItem disabled={readOnly} onSelect={() => commentOn(item)}>
+                <MessageSquare className="size-4" /> {t("caseBoard.menu.comment")}
+              </ContextMenuItem>
+              {highlightMenu((color) => run(setStyle([item], { highlight: (color as never) ?? null })))}
+              <ContextMenuSeparator />
+              {moveToFrame(item)}
+              {arrange([item])}
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                disabled={readOnly}
+                variant="destructive"
+                onSelect={() => run(removeSubject(item, affected))}
+                data-testid="menu-remove-affected"
+              >
+                <Trash2 className="size-4" /> {t("incidents.remove")}
               </ContextMenuItem>
             </>
           );

@@ -25,7 +25,8 @@ export class CaseEventsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List the case chronology (real-world events, ordered by date)',
+    summary:
+      'List the incident chronology (real-world events, ordered by date)',
   })
   @ApiOkResponse({ type: [CaseEventDto] })
   list(@Param('caseId') caseId: string) {
@@ -33,7 +34,7 @@ export class CaseEventsController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Add a dated event to the case chronology' })
+  @ApiOperation({ summary: 'Add a dated event to the incident chronology' })
   @ApiOkResponse({ type: CaseEventDto })
   create(
     @Param('caseId') caseId: string,

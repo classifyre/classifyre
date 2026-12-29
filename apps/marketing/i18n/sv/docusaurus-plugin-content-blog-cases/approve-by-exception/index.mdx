@@ -128,12 +128,12 @@ Gå till [showcase.classifyre.com/approve-by-exception](https://showcase.classif
 - **Fyra governance-agenter med snäva befogenheter och sina exakta instruktioner:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` och `Finding Spike Triage`. Varje agent arbetar inom sin ägares begränsade mandat och lämnar spår som går att granska.
 - **Två åtkomstbegäranden sida vid sida:** en begäran om **maskerade ordrar**, som agenten godkände automatiskt med skriftlig motivering och slutdatum, och bredvid den en begäran om **betalningar med fullständiga bankkontonummer**, som väntar på en människas beslut.
 - **Tre databegäranden och deras certifierade delade dataset** (båda numera ersatta av [dataprodukter](/sv/data-products/) och förslag på dataprodukter, se [Skapa och föreslå dataprodukter](https://docs.classifyre.com/data-products/creating-and-proposing/)): EU-intäkter per månad (`certified_eu_customer_revenue_v2`), betalningar med bankkonton och ordrar per kanal. De visar när ett certifierat dataset kan återanvändas i stället för att byggas om.
-- **Underkända kvalitetskontroller och ett öppet utredningsärende:** kontroller som fångar dubblettordrarna och de saknade kunderna, plus ärendet **”Sign-up file of 10 December holds e-mails in clear”** (registreringsfilen från den 10 december innehåller e-postadresser i klartext).
+- **Underkända kvalitetskontroller och en öppen incident:** kontroller som fångar dubblettordrarna och de saknade kunderna, plus incidenten **”Sign-up file of 10 December holds e-mails in clear”** (registreringsfilen från den 10 december innehåller e-postadresser i klartext).
 
 <WorkspaceScreen
   locale="sv"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Översikten över ärenden och databegäranden i arbetsytan Data Access Requests, med åtkomstbegäranden, databegäranden och den öppna utredningen av e-postadresser i klartext i en registreringsfil"
+  alt="Översikten över incidenter och databegäranden i arbetsytan Data Access Requests, med åtkomstbegäranden, databegäranden och den öppna utredningen av e-postadresser i klartext i en registreringsfil"
   caption="Begäranden, utredningar och agenternas beslut ligger i en och samma granskningsbara kö. Rutinmässiga maskerade läsningar godkänns automatiskt med motivering och slutdatum, medan omaskerade bankkonton väntar på en människa."
   livePath="/approve-by-exception/cases"
 />
@@ -174,7 +174,7 @@ Utöver den kontrollen har det certifierade intäktsdatasetet uttryckliga regler
   poseAlt="Mr. Fyre förklarar var gränserna går för undantagsgranskning"
 >
 
-Varje åtkomstbegäran har en uttalad affärsmässig motivering och ett tydligt slutdatum. Agenternas rättigheter är strikt begränsade: de kan godkänna begäranden med låg risk om maskerade dataset som uppfyller policyn, jämföra inkommande databegäranden med certifierade dataset som redan finns och öppna ärenden när kvaliteten sviktar eller antalet träffar skjuter i höjden. De ger aldrig i det tysta omaskerad åtkomst till spärrade ekonomikolumner.
+Varje åtkomstbegäran har en uttalad affärsmässig motivering och ett tydligt slutdatum. Agenternas rättigheter är strikt begränsade: de kan godkänna begäranden med låg risk om maskerade dataset som uppfyller policyn, jämföra inkommande databegäranden med certifierade dataset som redan finns och öppna incidenter när kvaliteten sviktar eller antalet träffar skjuter i höjden. De ger aldrig i det tysta omaskerad åtkomst till spärrade ekonomikolumner.
 
 </WorkspaceCallout>
 

@@ -23,7 +23,7 @@ import { DEMO_NODE_TYPES } from "./demo-nodes";
 import { buildFlow, dimmed, type DemoFlowEdge, type DemoFlowNode, type DemoScene } from "./scene";
 
 /**
- * A small, live case board for the documentation: the board's own nodes and
+ * A small, live incident board for the documentation: the board's own nodes and
  * edges, laid out from a scene. Drag things around, click to select, click a
  * hypothesis to focus it, pull a link from a port. Nothing is saved; Reset
  * puts the scene back.

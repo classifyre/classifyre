@@ -34,7 +34,7 @@ export interface InquiryResponseDto {
      */
     id: string;
     /**
-     * Cases this inquiry drives
+     * Incidents this inquiry drives
      * @type {Array<InquiryLinkedCaseDto>}
      * @memberof InquiryResponseDto
      */

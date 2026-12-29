@@ -22,8 +22,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { Textarea } from "@workspace/ui/components/textarea";
 import { CASE_SEVERITIES } from "@/components/case-details-form";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import type { AffectedRef } from "@/lib/incidents";
 import { useNsPath } from "@/lib/ns-path";
 import { useTranslation } from "@/hooks/use-translation";
+import type { TranslationKey } from "@/i18n";
 import type { CaseCandidate } from "./case-target";
 import { CaseSearchList } from "./case-search-list";
 
@@ -31,21 +33,27 @@ import { CaseSearchList } from "./case-search-list";
  * Add assets and findings to a case picked here (or started here), from a
  * view that is not inside one. Assets join as evidence; a finding brings its
  * asset along. Every candidate starts ticked, so the list doubles as a
- * last look at what is about to go in.
+ * last look at what is about to go in. From the page of a source, workflow or
+ * Data Product it lists that object as affected instead.
  */
 export function AddToCaseDialog({
   open,
   onOpenChange,
   candidates,
+  affected,
+  onAdded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   candidates: CaseCandidate[];
+  /** Instead of candidates: the source, workflow or Data Product that has the problem. */
+  affected?: AffectedRef & { name: string };
+  onAdded?: () => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const nsPath = useNsPath();
-  const [mode, setMode] = React.useState<"existing" | "new">("existing");
+  const [mode, setMode] = React.useState<"existing" | "new">(affected ? "new" : "existing");
   const [pickedCase, setPickedCase] = React.useState<CaseResponseDto | null>(null);
   const [title, setTitle] = React.useState("");
   const [description, setDescription] = React.useState("");
@@ -64,7 +72,8 @@ export function AddToCaseDialog({
   }, [open, candidates]);
 
   const picked = candidates.filter((c) => chosen.has(keyOf(c)));
-  const canSubmit = !busy && picked.length > 0 && (mode === "existing" ? !!pickedCase : title.trim().length > 0);
+  const canSubmit =
+    !busy && (!!affected || picked.length > 0) && (mode === "existing" ? !!pickedCase : title.trim().length > 0);
 
   const toggle = (key: string) =>
     setChosen((prev) => {
@@ -85,12 +94,22 @@ export function AddToCaseDialog({
             title: title.trim(),
             description: description.trim() || undefined,
             severity: severity as CreateCaseDto["severity"],
+            affected: affected && [{ type: affected.type, id: affected.id }],
           },
         });
         target = created.id;
         targetTitle = created.title;
       }
       let added = 0;
+      if (affected) {
+        if (mode === "existing") {
+          await api.cases.casesControllerAddSubjects({
+            id: target,
+            addCaseSubjectsDto: { subjects: [{ type: affected.type, id: affected.id }] },
+          });
+        }
+        added = 1;
+      }
       for (const asset of picked.filter((c) => c.kind === "asset")) {
         try {
           await api.cases.casesControllerAddEvidence({
@@ -110,10 +129,11 @@ export function AddToCaseDialog({
       toast.success(t("caseTarget.added", { count: added, title: targetTitle }), {
         action: {
           label: t("caseTarget.openCase"),
-          onClick: () => router.push(nsPath(`/cases/${target}`)),
+          onClick: () => router.push(nsPath(`/incidents/${target}`)),
         },
       });
       onOpenChange(false);
+      onAdded?.();
     } catch (error) {
       toast.error(await extractApiErrorMessage(error, t("caseTarget.failed")));
     } finally {
@@ -125,29 +145,35 @@ export function AddToCaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" onKeyDown={(e) => e.stopPropagation()} data-testid="add-to-case-dialog">
         <DialogHeader>
-          <DialogTitle>{t("caseTarget.title")}</DialogTitle>
-          <DialogDescription>{t("caseTarget.description", { count: picked.length })}</DialogDescription>
+          <DialogTitle>{affected ? t("incidents.button.open") : t("caseTarget.title")}</DialogTitle>
+          <DialogDescription>
+            {affected
+              ? t("caseTarget.descriptionAffected", { name: affected.name })
+              : t("caseTarget.description", { count: picked.length })}
+          </DialogDescription>
         </DialogHeader>
 
-        <ul className="max-h-40 space-y-0.5 overflow-y-auto rounded-[4px] border border-border/60 p-1.5">
-          {candidates.map((c) => {
-            const Icon = c.kind === "asset" ? FileText : Fingerprint;
-            return (
-              <li key={keyOf(c)}>
-                <label className="flex cursor-pointer items-center gap-2 rounded-[3px] px-1.5 py-1 text-xs hover:bg-muted/50">
-                  <Checkbox checked={chosen.has(keyOf(c))} onCheckedChange={() => toggle(keyOf(c))} />
-                  <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate" title={c.label}>
-                    {c.label}
-                  </span>
-                  {c.kind === "finding" && c.assetName && (
-                    <span className="max-w-[40%] shrink-0 truncate text-muted-foreground">{c.assetName}</span>
-                  )}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+        {candidates.length > 0 && (
+          <ul className="max-h-40 space-y-0.5 overflow-y-auto rounded-[4px] border border-border/60 p-1.5">
+            {candidates.map((c) => {
+              const Icon = c.kind === "asset" ? FileText : Fingerprint;
+              return (
+                <li key={keyOf(c)}>
+                  <label className="flex cursor-pointer items-center gap-2 rounded-[3px] px-1.5 py-1 text-xs hover:bg-muted/50">
+                    <Checkbox checked={chosen.has(keyOf(c))} onCheckedChange={() => toggle(keyOf(c))} />
+                    <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate" title={c.label}>
+                      {c.label}
+                    </span>
+                    {c.kind === "finding" && c.assetName && (
+                      <span className="max-w-[40%] shrink-0 truncate text-muted-foreground">{c.assetName}</span>
+                    )}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as "existing" | "new")}>
           <TabsList className="w-full">
@@ -179,7 +205,12 @@ export function AddToCaseDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="add-to-case-description">{t("investigations.newCase.descriptionLabel")}</Label>
-              <Textarea id="add-to-case-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+              <Textarea
+                id="add-to-case-description"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label>{t("investigations.newCase.severityLabel")}</Label>
@@ -190,7 +221,7 @@ export function AddToCaseDialog({
                 <SelectContent>
                   {CASE_SEVERITIES.map((s) => (
                     <SelectItem key={s} value={s}>
-                      {s.charAt(0) + s.slice(1).toLowerCase()}
+                      {t(`cases.severityLabels.${s}` as TranslationKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -205,7 +236,9 @@ export function AddToCaseDialog({
           </Button>
           <Button onClick={() => void submit()} disabled={!canSubmit} data-testid="add-to-case-submit">
             {busy && <Loader2 className="size-3.5 animate-spin" />}
-            {t("caseTarget.submit", { count: picked.length })}
+            {affected
+              ? t(mode === "new" ? "incidents.button.open" : "caseTarget.addShort")
+              : t("caseTarget.submit", { count: picked.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

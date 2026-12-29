@@ -1236,7 +1236,7 @@ function MeaningCanvas({
                           type="button"
                           onClick={() =>
                             router.push(
-                              nsPath(`/cases/${lensCase.id}`),
+                              nsPath(`/incidents/${lensCase.id}`),
                             )
                           }
                           className="font-mono text-[10px] uppercase tracking-[0.1em] underline"

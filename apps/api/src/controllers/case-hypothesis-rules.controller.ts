@@ -40,7 +40,7 @@ export class CaseHypothesisRulesController {
 
   @Get()
   @ApiOperation({
-    summary: "The case's hypothesis rules, per watch",
+    summary: "The incident's hypothesis rules, per watch",
   })
   @ApiResponse({ status: 200, type: [CaseHypothesisRuleDto] })
   list(@Param('id') id: string): Promise<CaseHypothesisRuleDto[]> {
@@ -51,7 +51,7 @@ export class CaseHypothesisRulesController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.',
+      'Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.',
   })
   @ApiResponse({ status: 200, type: CaseHypothesisRulesChangeResponseDto })
   add(

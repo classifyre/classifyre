@@ -28,7 +28,7 @@ import {
  */
 export interface CaseFindingFiltersPreviewDto {
     /**
-     * Findings in the case these rules would take out (filters) or mark escalated (escalations) now
+     * Findings in the incident these rules would take out (filters) or mark escalated (escalations) now
      * @type {number}
      * @memberof CaseFindingFiltersPreviewDto
      */
@@ -52,7 +52,7 @@ export interface CaseFindingFiltersPreviewDto {
      */
     sample: Array<CaseCleanupItemDto>;
     /**
-     * Filters only: assets these rules would leave without a finding in the case
+     * Filters only: assets these rules would leave without a finding in the incident
      * @type {number}
      * @memberof CaseFindingFiltersPreviewDto
      */

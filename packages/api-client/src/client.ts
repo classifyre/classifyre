@@ -353,6 +353,12 @@ export type {
   RelationTypeDto,
   // Case board (docs/architecture/CASE_BOARD_PRD.md)
   CaseBoardResponseDto,
+  BoardAffectedLineDto,
+  CaseSignalDto,
+  CaseSubjectDto,
+  CaseSubjectRefDto,
+  IncidentRulesDto,
+  UpdateIncidentRulesDto,
   CaseBoardMetaDto,
   BoardItemDto,
   BoardLinkDto,
@@ -412,6 +418,7 @@ export {
 } from "./generated/src/models";
 export {
   CasesControllerListStatusEnum,
+  CasesControllerListAffectedTypeEnum,
   CasesControllerListSeverityEnum,
 } from "./generated/src/apis/CasesApi";
 export {

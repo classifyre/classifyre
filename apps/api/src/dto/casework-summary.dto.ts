@@ -28,7 +28,7 @@ export class CaseworkCaseDto {
   @ApiProperty({
     enum: Severity,
     description:
-      "How much this case matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output.",
+      "How much this incident matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output.",
   })
   severity: Severity;
 
@@ -54,7 +54,7 @@ export class CaseworkCasesDto {
 
   @ApiProperty({
     type: [CaseworkCaseDto],
-    description: 'The five most recently touched cases, newest first.',
+    description: 'The five most recently touched incidents, newest first.',
   })
   recent: CaseworkCaseDto[];
 }

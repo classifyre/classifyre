@@ -131,7 +131,7 @@ export class SemanticBoardLayerService {
     } catch (error) {
       // The layer is an enhancement of the board; the board must always load.
       this.logger.warn(
-        `Board semantic layer failed for case ${caseId}: ${String(error)}`,
+        `Board semantic layer failed for incident ${caseId}: ${String(error)}`,
       );
       return empty;
     }

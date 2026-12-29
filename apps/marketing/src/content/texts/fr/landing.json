@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Fuite de données : la réponse aux incidents open source",
-    "metaDescription": "Quand des données personnelles ou des identifiants fuitent : détections classées, empreintes communes à tous les systèmes, dossiers étayés par des preuves et tri automatisé transparent.",
-    "breadcrumb": "Réponse aux incidents",
-    "chip": "Cas d’usage · Réponse aux incidents",
-    "titleLead": "Une fuite de données sensibles ?",
-    "titleHighlight": "Remontez vite la piste.",
-    "lede": "La gouvernance au quotidien évite la plupart des expositions. Mais quand un export de clients part par e-mail ou qu’une clé d’API apparaît dans un dépôt partagé, le moteur de détection de Classifyre alimente une réponse structurée : veilles permanentes, empreintes pour retrouver les doublons d’un système à l’autre, dossiers étayés par des preuves et tri transparent.",
-    "ctaPrimary": "Voir un dossier en ligne",
-    "ctaSecondary": "Lire les dossiers",
+    "metaTitle": "Gestion open source des incidents de données",
+    "metaDescription": "Quand une source, un workflow ou un produit de données échoue à répétition, Classifyre ouvre un incident : ce qui est touché, les preuves, la cause et la résolution.",
+    "breadcrumb": "Incidents",
+    "titleLead": "Vos données tombent en panne ?",
+    "titleHighlight": "Voyez ce qui est touché.",
+    "lede": "Classifyre scanne vos sources, exécute vos workflows et mesure vos produits de données : il remarque donc quand quelque chose ne fonctionne plus. Si cela se répète, il ouvre un incident qui liste tout ce qui est touché et apporte les preuves. Les échecs liés partagent un seul incident. Quand tout refonctionne et que personne n’y a travaillé, il se résout de lui-même. Sinon, il reste ouvert jusqu’à ce que quelqu’un écrive ce qui s’est passé.",
+    "ctaPrimary": "Explorer la démo en ligne",
+    "ctaSecondary": "Lire la documentation",
     "points": {
-      "marker": "Fonctions",
-      "title": "De la première alerte à une conclusion solide.",
+      "title": "Du premier échec à la résolution.",
       "items": {
         "0": {
-          "title": "Veilles permanentes",
-          "body": "Des requêtes enregistrées (« données personnelles qui sortent de l’organisation », par exemple) qui font remonter d’elles-mêmes les détections correspondantes à chaque scan."
+          "title": "Repéré sans vous",
+          "body": "Trois scans ou exécutions planifiées en échec d’affilée, un produit de données qui n’est plus en bonne santé ou une hausse soudaine des détections ouvrent un incident automatiquement. Vous pouvez aussi en ouvrir un à la main à tout moment."
         },
         "1": {
-          "title": "Empreintes communes à tous les systèmes",
-          "body": "Un rapprochement déterministe des doublons et quasi-doublons, qui relie les fichiers divulgués à leur source interne d’un système à l’autre."
+          "title": "Pas une alerte par échec",
+          "body": "La source, le workflow et le produit de données qui en dépend figurent sur un même tableau, et des lignes montrent ce qui alimente quoi. Un nouvel échec s’ajoute au compteur du même incident."
         },
         "2": {
-          "title": "Dossiers et preuves",
-          "body": "Des espaces de travail structurés pour réunir les pièces, peser les explications possibles et documenter le chemin jusqu’à la conclusion."
+          "title": "Voyez où tout a commencé",
+          "body": "Placez à côté des tables et des détections comme preuves, écrivez ce qui s’est passé selon vous, puis pesez le pour et le contre."
         },
         "3": {
-          "title": "Autopilot sous supervision",
-          "body": "Entre deux scans, des agents automatisés tiennent les empreintes à jour et rédigent des brouillons de synthèse des dossiers. Chaque étape est journalisée et l’humain garde la main."
+          "title": "Rien ne reste en suspens",
+          "body": "Un incident que personne n’a touché se résout de lui-même dès que tout refonctionne. Pour tous les autres, une personne écrit la résolution, et une image du tableau est conservée."
         }
       },
       "linkLabel": "Lire la documentation"
     },
+    "leak": {
+      "title": "Et aussi pour le jour où un fichier s’échappe.",
+      "items": {
+        "0": {
+          "title": "Retrouver les copies",
+          "body": "Après chaque scan, Classifyre trouve les fichiers identiques ou presque identiques dans tous vos systèmes."
+        },
+        "1": {
+          "title": "Voir qui l’a lu",
+          "body": "Le journal indique la personne, la table, l’outil et l’heure de chaque lecture passée par Classifyre."
+        },
+        "2": {
+          "title": "Garder l’œil ouvert",
+          "body": "Une veille cherche les détections correspondantes dans chaque nouveau scan et peut les ajouter à l’incident."
+        },
+        "3": {
+          "title": "Laisser les agents préparer",
+          "body": "Ils proposent des preuves et des explications, chacune avec sa raison. Vous les acceptez ou les écartez."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "Quel est le lien entre la réponse aux incidents et la plateforme de gouvernance des données ?",
-        "a": "Elle repose sur les mêmes connecteurs open source et le même moteur de détection. La gouvernance contrôle au quotidien qui accède aux données ; la réponse aux incidents prend le relais dès qu’un détecteur signale une fuite inattendue ou un secret exposé."
+        "q": "Qu’est-ce qui ouvre un incident automatiquement ?",
+        "a": "Trois scans d’une source en échec d’affilée, trois exécutions planifiées d’un workflow en échec d’affilée, un produit de données actif dont la santé mesurée est dégradée, bloquée ou indisponible, et un scan qui trouve bien plus que d’habitude. Dans chaque espace de travail, vous pouvez les désactiver un par un et changer le nombre d’échecs."
       },
       "1": {
+        "q": "Chaque échec devient-il un incident à part ?",
+        "a": "Non. Un échec rejoint l’incident ouvert sur la même source, le même workflow ou le même produit de données, ou sur un élément qui y est relié. Si plusieurs sources échouent en moins d’une heure, à cause d’une panne de réseau par exemple, elles partagent aussi un seul incident."
+      },
+      "2": {
+        "q": "Un incident peut-il révéler des données que quelqu’un ne doit pas voir ?",
+        "a": "Il ne recopie pas les messages d’erreur, car ils peuvent contenir les données en cours de lecture. L’incident dit ce qui a échoué et renvoie au scan ou à l’exécution, où les droits habituels s’appliquent."
+      },
+      "3": {
+        "q": "Peut-on envoyer les incidents vers Slack, Teams ou notre outil de tickets ?",
+        "a": "Oui, avec des webhooks. Ils signalent quand un incident est ouvert, modifié ou résolu, avec une signature pour vos propres outils, ou sous forme de message dans Slack et Microsoft Teams."
+      },
+      "4": {
         "q": "L’Autopilot agit-il sans approbation humaine ?",
         "a": "Non. En mode observation, chaque action reste une proposition que quelqu’un accepte ou écarte, chaque étape est journalisée, et les agents en arrière-plan n’interrogent jamais directement les lignes des tables."
       },
-      "2": {
+      "5": {
         "q": "Une équipe sécurité peut-elle l’utiliser seule ?",
         "a": "Oui. Connectez vos dépôts, buckets, passerelles de messagerie ou wikis, activez les détecteurs de secrets et de données personnelles, et triez les détections aussitôt. L’accès SQL gouverné et le masquage s’ajoutent quand vous le voulez."
       }

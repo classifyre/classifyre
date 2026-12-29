@@ -9,20 +9,17 @@ import {
   generateHowToSchema,
   siteOrigin,
 } from "@site/src/lib/seo";
-import { routes, showcaseUrlFor } from "@site/src/lib/site";
+import { docs, routes, showcaseUrlFor } from "@site/src/lib/site";
 import { FaqList } from "@site/src/components/landing/faq";
 import { Band, BandHead, Fold } from "@site/src/components/poster/band";
-import { RackPoster } from "@site/src/components/poster/rack-poster";
+import { IncidentPoster } from "@site/src/components/poster/incident-poster";
 import { RunPoster } from "@site/src/components/poster/run-poster";
 import { SlabButton } from "@site/src/components/poster/slab-button";
 
 /**
- * Incident response as a use case of its own.
- *
- * The homepage tells the governed-access story; the investigation layer
- * (inquiries, fingerprints, cases, autopilot) is what someone opens on the
- * day something leaks, so it gets this page. One leak, in four steps, each
- * with the feature behind it; then the questions people ask.
+ * Incidents: what happens when a source, a workflow or a Data Product keeps
+ * failing, in four steps, each with the feature behind it. Then the other day
+ * one opens an incident, when a file gets out, and the questions people ask.
  */
 export function IncidentResponsePage({ locale }: { locale: Locale }) {
   const copy = getLandingCopy(locale);
@@ -49,7 +46,7 @@ export function IncidentResponsePage({ locale }: { locale: Locale }) {
             name: page.points.title,
             url: `${siteUrl}${path}`,
             steps: page.points.items.map((point, index) => ({
-              name: words.rack.steps[index] ?? point.title,
+              name: words.incident.steps[index] ?? point.title,
               title: `${point.title}.`,
               say: point.body,
             })),
@@ -75,7 +72,7 @@ export function IncidentResponsePage({ locale }: { locale: Locale }) {
                 <h1 id="incident-title">
                   {page.titleLead} {page.titleHighlight}
                 </h1>
-                <p className="po-lede">{words.rack.short}</p>
+                <p className="po-lede">{words.incident.short}</p>
                 <div className="po-actions">
                   <SlabButton
                     href={showcaseUrlFor(locale)}
@@ -84,10 +81,7 @@ export function IncidentResponsePage({ locale }: { locale: Locale }) {
                   >
                     {page.ctaPrimary}
                   </SlabButton>
-                  <SlabButton
-                    href={`${withLocalePrefix(locale, `${routes.blog}/cases`)}/`}
-                    tone="line"
-                  >
+                  <SlabButton href={docs.incidents} tone="line" external>
                     {page.ctaSecondary}
                   </SlabButton>
                 </div>
@@ -95,7 +89,7 @@ export function IncidentResponsePage({ locale }: { locale: Locale }) {
                   <p>{page.lede}</p>
                 </Fold>
               </div>
-              <RackPoster
+              <IncidentPoster
                 locale={locale}
                 points={page.points.items}
                 linkLabel={page.points.linkLabel}
@@ -104,10 +98,10 @@ export function IncidentResponsePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <Band titleId="incident-points-title">
-          <BandHead id="incident-points-title" title={page.points.title} />
+        <Band titleId="incident-leak-title">
+          <BandHead id="incident-leak-title" title={page.leak.title} />
           <ul className="tp-points">
-            {page.points.items.map((point) => (
+            {page.leak.items.map((point) => (
               <li key={point.title}>
                 <h3>{point.title}</h3>
                 <p>{point.body}</p>

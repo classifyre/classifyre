@@ -17,6 +17,11 @@ import {
 import { CaseStatus, InquiryStatus, Severity } from '@prisma/client';
 import { CaseCleanupResultDto, CaseFindingFilterDto } from './case-cleanup.dto';
 import { CaseHypothesisRuleDto } from './case-hypothesis-rules.dto';
+import { CaseSubjectDto, CaseSubjectRefDto } from './case-subjects.dto';
+import {
+  INCIDENT_SUBJECT_TYPES,
+  type IncidentSubjectType,
+} from '../incidents/incident-rules';
 
 export class CreateCaseDto {
   @ApiProperty()
@@ -51,8 +56,15 @@ export class CreateCaseDto {
   createdBy?: string;
 
   @ApiPropertyOptional({
+    type: [CaseSubjectRefDto],
+    description: 'The sources, workflows and Data Products it affects',
+  })
+  @IsOptional()
+  affected?: CaseSubjectRefDto[];
+
+  @ApiPropertyOptional({
     type: [String],
-    description: 'Link these questions to the new case (guides)',
+    description: 'Link these questions to the new incident (guides)',
   })
   @IsOptional()
   @IsArray()
@@ -173,14 +185,34 @@ export class QueryCasesDto {
   severity?: Severity[];
 
   @ApiPropertyOptional({
-    description: 'Only cases holding escalated findings',
+    description: 'Only incidents holding escalated findings',
   })
   @IsOptional()
   escalated?: boolean;
 
   @ApiPropertyOptional({
+    description: 'Only incidents that opened by themselves',
+  })
+  @IsOptional()
+  automatic?: boolean;
+
+  @ApiPropertyOptional({
+    enum: INCIDENT_SUBJECT_TYPES,
+    description: 'Only incidents that affect an object of this type',
+  })
+  @IsOptional()
+  affectedType?: IncidentSubjectType;
+
+  @ApiPropertyOptional({
+    description: 'With affectedType: only those that affect this very object',
+  })
+  @IsOptional()
+  @IsString()
+  affectedId?: string;
+
+  @ApiPropertyOptional({
     type: [String],
-    description: 'Only these cases (at most 100)',
+    description: 'Only these incidents (at most 100)',
   })
   @IsOptional()
   @IsArray()
@@ -190,7 +222,7 @@ export class QueryCasesDto {
   @ApiPropertyOptional({
     type: [String],
     description:
-      'Leave these cases out (at most 100), e.g. the ones a page already shows above the list',
+      'Leave these incidents out (at most 100), e.g. the ones a page already shows above the list',
   })
   @IsOptional()
   @IsArray()
@@ -199,7 +231,7 @@ export class QueryCasesDto {
 
   @ApiPropertyOptional({
     description:
-      "Add what a case card shows: finding count, new watch matches and the board's thumbnail sketch",
+      "Add what an incident card shows: finding count, new watch matches and the board's thumbnail sketch",
   })
   @IsOptional()
   withCardDetails?: boolean;
@@ -245,7 +277,7 @@ export class AddEvidenceDto {
 export class AttachFindingsDto {
   @ApiProperty({
     type: [String],
-    description: 'Finding UUIDs to attach as case evidence',
+    description: 'Finding UUIDs to attach as incident evidence',
   })
   @IsArray()
   @IsString({ each: true })
@@ -259,7 +291,7 @@ export class AttachFindingsDto {
 }
 
 export class AttachFindingsResponseDto {
-  @ApiProperty({ description: 'Findings newly attached to the case' })
+  @ApiProperty({ description: 'Findings newly attached to the incident' })
   attached!: number;
 }
 
@@ -312,12 +344,12 @@ export class PullFromInquiryDto {
 }
 
 export class PullFromInquiryResponseDto {
-  @ApiProperty({ description: 'Number of findings pulled into the case' })
+  @ApiProperty({ description: 'Number of findings pulled into the incident' })
   pulled!: number;
 
   @ApiPropertyOptional({
     description:
-      "Matches the case's finding filters kept out (case-wide, or this watch's own)",
+      "Matches the incident's finding filters kept out (case-wide, or this watch's own)",
   })
   filtered?: number;
 }
@@ -444,7 +476,7 @@ export class CaseLinkedInquiryDto {
   goneMatchCount!: number;
 
   @ApiProperty({
-    description: 'New matches land in this case by themselves',
+    description: 'New matches land in this incident by themselves',
   })
   autoPull!: boolean;
 }
@@ -473,7 +505,7 @@ export class LinkInquiriesDto {
 export class SetInquiryAutoPullDto {
   @ApiProperty({
     description:
-      "Pull this inquiry's new matches into the case as later scans land " +
+      "Pull this inquiry's new matches into the incident as later scans land " +
       'them, without anyone re-opening the inquiry.',
   })
   @IsBoolean()
@@ -530,34 +562,36 @@ export class CaseResponseDto {
 
   @ApiProperty({
     description:
-      'Clean-up: findings the scans no longer see leave the case by themselves',
+      'Clean-up: findings the scans no longer see leave the incident by themselves',
   })
   removeGoneFindings!: boolean;
 
   @ApiProperty({
-    description: 'Clean-up: findings someone resolved leave the case',
+    description: 'Clean-up: findings someone resolved leave the incident',
   })
   removeResolvedFindings!: boolean;
 
   @ApiProperty({
     description:
-      'Clean-up: assets deleted from their source leave the case, with their findings',
+      'Clean-up: assets deleted from their source leave the incident, with their findings',
   })
   removeGoneAssets!: boolean;
 
   @ApiProperty({
-    description: 'Findings of the case an escalation rule marked',
+    description: 'Findings of the incident an escalation rule marked',
   })
   escalatedCount!: number;
 
   @ApiPropertyOptional({
     nullable: true,
-    description: 'When an escalation rule last marked a finding of the case',
+    description:
+      'When an escalation rule last marked a finding of the incident',
   })
   lastEscalatedAt?: Date | null;
 
   @ApiPropertyOptional({
-    description: 'Findings attached to the case (list with withCardDetails)',
+    description:
+      'Findings attached to the incident (list with withCardDetails)',
   })
   findingCount?: number;
 
@@ -574,6 +608,26 @@ export class CaseResponseDto {
       'The board drawn small; null until the board has been opened once (list with withCardDetails)',
   })
   thumbnail?: CaseThumbnailDto | null;
+
+  @ApiProperty({ description: 'It opened by itself' })
+  automatic!: boolean;
+
+  @ApiPropertyOptional({
+    type: Date,
+    nullable: true,
+    description: 'When it was resolved; null while it is open',
+  })
+  closedAt!: Date | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  closedBy!: string | null;
+
+  @ApiProperty({
+    type: [CaseSubjectDto],
+    description:
+      'The sources, workflows and Data Products it affects, and how they are doing',
+  })
+  affected!: CaseSubjectDto[];
 
   @ApiProperty()
   createdAt!: Date;
@@ -610,7 +664,9 @@ export class CaseResponseDto {
 
 /** Close a case with a conclusion. Linked inquiries are archived. */
 export class CloseCaseDto {
-  @ApiProperty({ description: 'Final conclusion — required to close the case' })
+  @ApiProperty({
+    description: 'Final conclusion — required to close the incident',
+  })
   @IsString()
   conclusion!: string;
 
@@ -622,7 +678,7 @@ export class CloseCaseDto {
 
   @ApiPropertyOptional({
     description:
-      "Keep the linked inquiries active. By default closing archives them; an answered case whose inquiries are standing checks (they catch next year's occurrence) should keep them.",
+      "Keep the linked inquiries active. By default closing archives them; an answered incident whose inquiries are standing checks (they catch next year's occurrence) should keep them.",
     default: false,
   })
   @IsOptional()
@@ -635,7 +691,7 @@ export class CloseCaseResponseDto {
   case!: CaseResponseDto;
 
   @ApiProperty({
-    description: 'Linked inquiries archived by closing this case',
+    description: 'Linked inquiries archived by closing this incident',
   })
   archivedInquiries!: number;
 }

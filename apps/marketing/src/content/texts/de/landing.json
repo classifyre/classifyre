@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Open-Source-Vorfallbearbeitung bei Datenabfluss",
-    "metaDescription": "Wenn personenbezogene Daten oder Zugangsdaten abfließen: priorisierte Befunde, systemübergreifende Fingerabdrücke, strukturierte Fälle und transparente Vorprüfung.",
-    "breadcrumb": "Vorfallbearbeitung",
-    "chip": "Anwendungsfall · Vorfallbearbeitung",
-    "titleLead": "Wenn sensible Daten abfließen,",
-    "titleHighlight": "schnell aufklären.",
-    "lede": "Tägliche Governance verhindert die meisten Vorfälle. Wenn dennoch eine Kundenliste per E-Mail abfließt oder ein Schlüssel in einem Repository auftaucht, unterstützt dieselbe Erkennungs-Engine Ihre Aufklärung: Beobachtungen, systemübergreifende Fingerabdrücke, dokumentierte Fälle und transparente Vorprüfung.",
-    "ctaPrimary": "Live-Fall ansehen",
-    "ctaSecondary": "Fallakten lesen",
+    "metaTitle": "Open-Source-Management von Datenvorfällen",
+    "metaDescription": "Fällt eine Quelle, ein Workflow oder ein Datenprodukt immer wieder aus, eröffnet Classifyre einen Vorfall: was betroffen ist, Beweismittel, Ursache und Lösung.",
+    "breadcrumb": "Vorfälle",
+    "titleLead": "Wenn Daten ausfallen,",
+    "titleHighlight": "sehen, was betroffen ist.",
+    "lede": "Classifyre scannt Ihre Quellen, führt Ihre Workflows aus und misst Ihre Datenprodukte. So fällt auf, wenn etwas davon nicht mehr funktioniert. Kommt das wiederholt vor, eröffnet Classifyre einen Vorfall, der alles Betroffene auflistet und die Beweismittel mitbringt. Zusammenhängende Ausfälle teilen sich einen Vorfall. Läuft alles wieder und hat niemand daran gearbeitet, schließt er sich als behoben. Sonst bleibt er offen, bis ein Mensch aufschreibt, was passiert ist.",
+    "ctaPrimary": "Live-Showcase ansehen",
+    "ctaSecondary": "Dokumentation lesen",
     "points": {
-      "marker": "Funktionen",
-      "title": "Vom ersten Hinweis zum belastbaren Ergebnis.",
+      "title": "Vom ersten Ausfall bis zur Lösung.",
       "items": {
         "0": {
-          "title": "Laufende Beobachtungen",
-          "body": "Gespeicherte Fragestellungen (z. B. „PII verlässt die Organisation“), die bei jedem Scan passende Befunde automatisch hervorheben."
+          "title": "Fällt von selbst auf",
+          "body": "Drei fehlgeschlagene Scans oder geplante Läufe in Folge, ein Datenprodukt, das nicht mehr gesund ist, oder plötzlich viel mehr Befunde: Dann eröffnet sich ein Vorfall von selbst. Von Hand geht es jederzeit."
         },
         "1": {
-          "title": "Systemübergreifende Fingerabdrücke",
-          "body": "Deterministischer Duplikat- und Ähnlichkeitsabgleich, der abgeflossene Dateien zuverlässig mit ihrer internen Quelle verknüpft."
+          "title": "Nicht ein Alarm pro Ausfall",
+          "body": "Die Quelle, der Workflow und das Datenprodukt, das darauf aufbaut, stehen auf einem Board. Linien zeigen, was wen beliefert. Ein weiterer Ausfall zählt im selben Vorfall hoch."
         },
         "2": {
-          "title": "Fälle & Beweismittel",
-          "body": "Strukturierte Arbeitsbereiche, die Beweismittel bündeln, Hypothesen gegenüberstellen und den Entscheidungsweg dokumentieren."
+          "title": "Sehen, wo es begann",
+          "body": "Legen Sie Tabellen und Befunde als Beweismittel daneben, schreiben Sie auf, was Sie vermuten, und wägen Sie ab, was dafür und was dagegen spricht."
         },
         "3": {
-          "title": "Kontrollierter Autopilot",
-          "body": "Automatisierte Agenten pflegen Fingerabdrücke und entwerfen Fallzusammenfassungen zwischen Scans – jeder Schritt ist protokolliert und steuerbar."
+          "title": "Nichts bleibt liegen",
+          "body": "Ein Vorfall, den niemand angefasst hat, gilt als behoben, sobald alles wieder läuft. Bei allen anderen schreibt ein Mensch die Lösung auf, und ein Bild des Boards bleibt erhalten."
         }
       },
       "linkLabel": "Zur Dokumentation"
     },
+    "leak": {
+      "title": "Auch für den Tag, an dem eine Datei nach außen gelangt.",
+      "items": {
+        "0": {
+          "title": "Die Kopien finden",
+          "body": "Nach jedem Scan findet Classifyre Dateien, die gleich oder fast gleich sind, in allen Ihren Systemen."
+        },
+        "1": {
+          "title": "Sehen, wer sie gelesen hat",
+          "body": "Das Protokoll nennt zu jedem Lesezugriff über Classifyre die Person, die Tabelle, das Werkzeug und die Uhrzeit."
+        },
+        "2": {
+          "title": "Weiter beobachten",
+          "body": "Eine Beobachtung sucht in jedem neuen Scan nach passenden Befunden und kann sie dem Vorfall hinzufügen."
+        },
+        "3": {
+          "title": "Agenten vorarbeiten lassen",
+          "body": "Sie schlagen Beweismittel und Erklärungen vor, jeweils mit Begründung. Sie nehmen sie an oder verwerfen sie."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "Wie hängt die Vorfallbearbeitung mit der Data-Governance-Plattform zusammen?",
-        "a": "Beide nutzen dieselben Open-Source-Konnektoren und dieselbe Erkennungs-Engine. Governance steuert den täglichen Datenzugriff; die Vorfallbearbeitung greift, sobald ein Detektor einen unerwarteten Abfluss oder ein exponiertes Secret meldet."
+        "q": "Wann eröffnet sich ein Vorfall von selbst?",
+        "a": "Nach drei fehlgeschlagenen Scans einer Quelle in Folge, nach drei fehlgeschlagenen geplanten Läufen eines Workflows in Folge, wenn der gemessene Zustand eines aktiven Datenprodukts eingeschränkt, gesperrt oder nicht verfügbar ist, und wenn ein Scan weit mehr findet als sonst. In jedem Arbeitsbereich können Sie das einzeln abschalten und die Zahl der Fehlschläge ändern."
       },
       "1": {
+        "q": "Wird aus jedem Ausfall ein eigener Vorfall?",
+        "a": "Nein. Ein Ausfall kommt in den offenen Vorfall zur selben Quelle, zum selben Workflow oder Datenprodukt oder zu etwas, das damit verbunden ist. Fallen mehrere Quellen innerhalb einer Stunde aus, etwa wegen einer Netzwerkstörung, teilen auch sie sich einen Vorfall."
+      },
+      "2": {
+        "q": "Kann ein Vorfall Daten verraten, die jemand nicht sehen darf?",
+        "a": "Fehlermeldungen übernimmt er nicht, denn sie können Daten enthalten, die gerade gelesen wurden. Der Vorfall sagt, was fehlgeschlagen ist, und verlinkt den Scan oder Lauf. Dort gelten die üblichen Rechte."
+      },
+      "3": {
+        "q": "Können wir Vorfälle an Slack, Teams oder unser Ticketsystem senden?",
+        "a": "Ja, mit Webhooks. Sie melden, wenn ein Vorfall eröffnet, geändert oder behoben wird: signiert für Ihre eigenen Werkzeuge oder als Nachricht in Slack und Microsoft Teams."
+      },
+      "4": {
         "q": "Handelt der Autopilot ohne menschliche Freigabe?",
         "a": "Nein. Im Observe-only-Modus bleibt jeder Schritt ein Vorschlag zur Freigabe oder Ablehnung, jede Aktion wird protokolliert, und Hintergrund-Agenten lesen niemals direkt Tabellenzeilen."
       },
-      "2": {
+      "5": {
         "q": "Können Security-Teams diesen Teil eigenständig nutzen?",
         "a": "Ja. Verbinden Sie Repositories, Buckets, Mail-Gateways oder Wikis, aktivieren Sie Secret- und PII-Detektoren und starten Sie sofort – kontrollierten SQL-Zugriff und Maskierung schalten Sie bei Bedarf hinzu."
       }

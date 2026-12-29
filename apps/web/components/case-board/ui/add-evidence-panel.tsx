@@ -13,6 +13,10 @@ import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-gr
 import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
 import { cn } from "@workspace/ui/lib/utils";
 import { ALL_SOURCES, AssetFilterBar, useSourceOptions } from "@/components/asset-filter-bar";
+import { affectedIcon, useAffectedText } from "@/components/incidents/affected";
+import { matchAffected, useAffectedOptions, type AffectedOption } from "@/components/incidents/affected-picker";
+import { affectedKey } from "@/lib/incidents";
+import { useAffectedItems, usePlaceAffected } from "../hooks/use-place-affected";
 import { getAssetKindIcon } from "@/lib/asset-kind";
 import { nsPath } from "@/lib/ns-path";
 import { useTranslation } from "@/hooks/use-translation";
@@ -111,9 +115,16 @@ export function AddEvidencePanel({ onFlyTo }: { onFlyTo: (nodeId: string) => voi
     ...(detectorTypes.length > 0 ? { detectorType: detectorTypes as QuickSearchRequestDto["detectorType"] } : {}),
   };
   const result = useQuickSearch(request, !readOnly);
+  // Sources, workflows and Data Products by name; the finding filters say nothing about them.
+  const objects = useAffectedOptions(!readOnly);
+  const affectedItems = useAffectedItems();
+  const placeAffected = usePlaceAffected(onFlyTo);
+  const filtered = kind !== "both" || sourceId !== ALL_SOURCES || severities.length > 0 || detectorTypes.length > 0;
+  const objectMatches =
+    filtered || search.trim().length < 2 ? [] : matchAffected(objects ?? [], search).slice(0, 8);
   const statusOf = (c: EvidenceCandidate) => evidenceStatus({ itemByAsset, bubbles }, c);
   const idle = search.trim().length < 2;
-  const empty = !idle && !result.loading && !result.error && result.assets.length === 0 && result.findings.length === 0;
+  const empty = !idle && !result.loading && !result.error && result.assets.length === 0 && result.findings.length === 0 && objectMatches.length === 0;
 
   return (
     <div className="space-y-4" data-testid="add-evidence-panel">
@@ -173,6 +184,20 @@ export function AddEvidencePanel({ onFlyTo }: { onFlyTo: (nodeId: string) => voi
         )}
       </div>
 
+      {objectMatches.length > 0 && (
+        <ResultSection title={t("incidents.objects")} count={objectMatches.length}>
+          {objectMatches.map((o) => (
+            <ObjectResult
+              key={affectedKey(o)}
+              object={o}
+              status={affectedItems.has(affectedKey(o)) ? "onBoard" : "absent"}
+              readOnly={readOnly}
+              onPlace={() => placeAffected(o)}
+            />
+          ))}
+        </ResultSection>
+      )}
+
       {result.assets.length > 0 && (
         <ResultSection title={t("caseBoard.addEvidence.assets")} count={result.assets.length}>
           {result.assets.map((a) => {
@@ -210,7 +235,7 @@ export function AddEvidencePanel({ onFlyTo }: { onFlyTo: (nodeId: string) => voi
       )}
       {!readOnly && (
         <a
-          href={nsPath(`/cases/${caseId}/evidence/add`)}
+          href={nsPath(`/incidents/${caseId}/evidence/add`)}
           className="flex items-center gap-2 rounded-[4px] border-2 border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-foreground/50 hover:text-foreground"
           data-testid="add-evidence-bulk"
         >
@@ -269,6 +294,36 @@ function PlaceButton({
           ? t("caseBoard.bubble.attach")
           : t("caseBoard.addEvidence.add")}
     </button>
+  );
+}
+
+function ObjectResult({
+  object,
+  status,
+  readOnly,
+  onPlace,
+}: {
+  object: AffectedOption;
+  status: EvidenceStatus;
+  readOnly: boolean;
+  onPlace: () => void;
+}) {
+  const text = useAffectedText();
+  const Icon = affectedIcon(object);
+  return (
+    <li
+      className="flex items-center gap-2 rounded-[4px] border-2 border-border bg-card py-1.5 pr-1.5 pl-2.5"
+      data-testid="add-evidence-object"
+    >
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium" title={object.name}>
+          {object.name}
+        </p>
+        <p className="truncate font-mono text-[10px] text-muted-foreground">{text.kind(object.type)}</p>
+      </div>
+      <PlaceButton status={status} readOnly={readOnly} onPlace={onPlace} testId="add-evidence-place-object" />
+    </li>
   );
 }
 

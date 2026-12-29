@@ -80,7 +80,7 @@ export interface CaseHypothesisRuleDto {
      */
     description?: string | null;
     /**
-     * How many links in the case this rule made and still holds
+     * How many links in the incident this rule made and still holds
      * @type {number}
      * @memberof CaseHypothesisRuleDto
      */

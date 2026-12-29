@@ -1,6 +1,6 @@
 ---
 title: A Tour of the App
-description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources and their scans, Assets, Query data, Findings, Investigations, Glossary, and beyond.
+description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources and their scans, Assets, Query data, Findings, Incidents, Glossary, and beyond.
 ---
 
 # A Tour of the App
@@ -71,9 +71,9 @@ on *Where it is connected*: a canvas of what it is connected to, by lineage, lin
 A source's opens on its most connected assets. Keep every connection, only
 those inside the source, or only those leaving it for other sources; double-click
 an asset to dive in, and follow the trail back out. Trace lineage upstream,
-downstream or both, as far as it goes; badges show what is already in a case or
+downstream or both, as far as it goes; badges show what is already in an incident or
 answers a watch. Open any asset's page in a new tab, draw the links the data does
-not know about (they survive every re-scan), and send what you found to a case.
+not know about (they survive every re-scan), and send what you found to an incident.
 
 [Assets](#assets) opens on a map read one level at a time:
 sources, their schemas, their assets, with the lineage between them counted. Any
@@ -177,21 +177,24 @@ Learn more: **[Findings & Results](/detectors/findings/)** and
 values (an email address, an ID, a name) or repeat the same text are linked by
 themselves after every scan. They have no screen of their own: you see them on
 an asset's **Connections**, on the asset map coloured by **Duplicates**, and as
-suggestions in a case. **Settings → Duplicates** decides how strict it is.
+suggestions in an incident. **Settings → Duplicates** decides how strict it is.
 
 Learn more: **[Duplicates](/duplicates/)** and the plain-English
 [Connections & Duplicates](/how-it-works/duplicates-and-similarity/).
 
-## Investigations (optional add-on)
+## Incidents
 
-**Optional incident response when sensitive data leaks.** Two tools live here:
-**watches** — saved questions that keep watching for matching findings — and
-**cases** — structured case files where you collect evidence, weigh hypotheses,
-build a timeline, and write a conclusion.
+**What is wrong with your data, and what is being done about it.** Incidents
+stands at the foot of the sidebar, above *All workspaces*. An
+[incident](/investigations/cases/) lists the sources, workflows and Data
+Products with a problem, and holds the evidence, the hypotheses and the
+resolution on one board. It opens [by itself](/investigations/automatic/) when
+something keeps failing, or by hand.
 
-Learn more: **[Investigations](/investigations/)**,
-**[Watch](/investigations/inquiry/)**, and
-**[Cases](/investigations/cases/)**.
+The second tab holds the [watches](/investigations/inquiry/): saved questions
+that keep looking for matching findings and can feed them into incidents.
+
+Learn more: **[Incidents](/investigations/)**.
 
 ## Glossary
 
@@ -202,7 +205,7 @@ autopilot proposes a new term or alias, you review and verify it here.
 
 The page opens on the **meaning map**: every concept grouped by scheme, sized
 by the evidence behind it, with what turns up together. Select a concept to
-watch it, bring it into a case or go to its evidence; add, edit and relate
+watch it, bring it into an incident or go to its evidence; add, edit and relate
 concepts right on the map. The lists (concepts, entities, schemes, unbound
 vocabulary, proposals) are the tabs next to it.
 
@@ -253,4 +256,4 @@ Learn more: **[Settings](/settings/)**,
 - Set up directory groups and permissions in **[Access & Sign-in](/access/)**.
 - Configure masking, row filters, and Data Products in **[Data Products](/data-products/)**, **[SQL & Masking](/data-query/)**, and **[SQL Connections](/sql-connections/)**.
 - Ready to connect something? Start with the **[source catalog](/sources/)**.
-- Follow detection end to end in **[From Documents to Findings](/how-it-works/documents-to-findings/)**, or explore the optional **[Investigations](/investigations/)** module for incident response.
+- Follow detection end to end in **[From Documents to Findings](/how-it-works/documents-to-findings/)**, or see how to deal with a problem in **[Incidents](/investigations/)**.

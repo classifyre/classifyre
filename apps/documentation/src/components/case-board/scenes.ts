@@ -1,11 +1,20 @@
-import { Archive, Database, File, FileText, Mail, Table } from "lucide-react";
+import {
+  Archive,
+  Database,
+  File,
+  FileText,
+  Mail,
+  Package,
+  Table,
+  Workflow,
+} from "lucide-react";
 import type { DemoNode, DemoScene } from "@workspace/case-board/demo";
 import { ASSET_NODE, FINDING_NODE } from "@workspace/case-board/lib/geometry";
 
 /**
- * The boards the docs show. Two made-up investigations run through them: a
+ * The boards the docs show. Three incidents run through them: a
  * payroll export that ended up in a private mailbox, and a supplier whose
- * bank details changed. Positions are board coordinates; an asset is 176
+ * bank details changed, and a shop database that stopped answering. Positions are board coordinates; an asset is 176
  * wide, and its circle sits 88 in and 30 down.
  */
 
@@ -22,7 +31,7 @@ type Scene = DemoScene & { label: string };
 
 const overview: Scene = {
   label:
-    "A case board: three pieces of evidence, their findings, a hypothesis, a note and a frame",
+    "An incident board: three pieces of evidence, their findings, a hypothesis, a note and a frame",
   nodes: [
     {
       id: "note",
@@ -629,7 +638,7 @@ const connections: Scene = {
 
 const neighbours: Scene = {
   label:
-    "Suggested neighbours: assets connected to the evidence that are not in the case yet",
+    "Suggested neighbours: assets connected to the evidence that are not in the incident yet",
   nodes: [
     {
       id: "sheet",
@@ -867,13 +876,87 @@ const zoomLevels: Scene = {
 const spotlight: Scene = {
   ...overview,
   label:
-    "The findings spotlight: every finding in the case lit, everything else faded",
+    "The findings spotlight: every finding in the incident lit, everything else faded",
   dim: overview.nodes
     .filter((n: DemoNode) => n.type !== "finding" && n.type !== "frame")
     .map((n) => n.id),
 };
 
+const affected: Scene = {
+  label:
+    "An incident with a failing source, the workflow and the Data Product built on it, and the table behind them",
+  nodes: [
+    {
+      id: "source",
+      type: "subject",
+      x: 0,
+      y: 0,
+      icon: Database,
+      kind: "Source",
+      name: "Shop database",
+      detail: "Scans fail · 3 in a row",
+    },
+    {
+      id: "workflow",
+      type: "subject",
+      x: 340,
+      y: 0,
+      icon: Workflow,
+      kind: "Workflow",
+      name: "Nightly orders",
+      detail: "Scheduled runs fail · 3 in a row",
+    },
+    {
+      id: "product",
+      type: "subject",
+      x: 680,
+      y: 0,
+      icon: Package,
+      kind: "Data Product",
+      name: "Daily orders",
+      detail: "Health is degraded",
+    },
+    {
+      id: "orders",
+      type: "asset",
+      x: 32,
+      y: 190,
+      label: "public.orders",
+      icon: Table,
+      source: "Shop database",
+    },
+    {
+      id: "o1",
+      type: "finding",
+      parent: "orders",
+      ...at(90),
+      severity: "high",
+      detector: "Quality rule",
+      label: "Newest order: 29 hours old",
+      state: "new",
+    },
+    {
+      id: "h1",
+      type: "hypothesis",
+      x: 500,
+      y: 200,
+      statement: "The password of the shop database was changed on Monday",
+      status: "PROPOSED",
+      confidence: 0.6,
+      entries: 2,
+      lastEntry: "last: Maria K. 5 minutes ago",
+    },
+  ],
+  edges: [
+    { type: "relation", source: "source", target: "workflow", relation: "feeds" },
+    { type: "relation", source: "workflow", target: "product", relation: "feeds" },
+    { type: "relation", source: "source", target: "orders", relation: "holds" },
+    { type: "stance", source: "h1", target: "o1", stance: "SUPPORTS", note: "The last order arrived on Monday at 08:12" },
+  ],
+};
+
 export const SCENES = {
+  affected,
   overview,
   evidence,
   relations,

@@ -21,14 +21,16 @@ export class CaseLeadsController {
   constructor(private readonly leads: CaseLeadsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List leads (exploration candidates) for a case' })
+  @ApiOperation({
+    summary: 'List leads (exploration candidates) for an incident',
+  })
   @ApiOkResponse({ type: [CaseLeadDto] })
   list(@Param('caseId') caseId: string, @Query() query: ListCaseLeadsQueryDto) {
     return this.leads.list(caseId, query.status);
   }
 
   @Post()
-  @ApiOperation({ summary: 'Propose a finding as a lead for this case' })
+  @ApiOperation({ summary: 'Propose a finding as a lead for this incident' })
   propose(
     @Param('caseId') caseId: string,
     @Body() dto: ProposeCaseLeadDto,
@@ -46,7 +48,7 @@ export class CaseLeadsController {
   @Post('generate')
   @ApiOperation({
     summary:
-      'Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change',
+      'Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change',
   })
   @ApiOkResponse({ type: GenerateCaseLeadsResponseDto })
   generate(

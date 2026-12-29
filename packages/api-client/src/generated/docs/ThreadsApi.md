@@ -8,9 +8,9 @@ All URIs are relative to *http://localhost*
 | [**caseThreadsControllerCreate**](ThreadsApi.md#casethreadscontrollercreate) | **POST** /cases/{caseId}/threads | Create a thread (hypothesis or discussion) |
 | [**caseThreadsControllerGetEntries**](ThreadsApi.md#casethreadscontrollergetentries) | **GET** /threads/{id}/entries | Paginated thread entry history |
 | [**caseThreadsControllerLinkSupport**](ThreadsApi.md#casethreadscontrollerlinksupport) | **POST** /threads/{id}/support | Link evidence or finding to a thread |
-| [**caseThreadsControllerList**](ThreadsApi.md#casethreadscontrollerlist) | **GET** /cases/{caseId}/threads | List threads (hypothesis + discussion) for a case |
-| [**caseThreadsControllerRemovalPreview**](ThreadsApi.md#casethreadscontrollerremovalpreview) | **GET** /threads/{id}/removal-preview | What deleting a hypothesis together with its evidence would take out of the case (writes nothing) |
-| [**caseThreadsControllerRemove**](ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board. |
+| [**caseThreadsControllerList**](ThreadsApi.md#casethreadscontrollerlist) | **GET** /cases/{caseId}/threads | List threads (hypothesis + discussion) for an incident |
+| [**caseThreadsControllerRemovalPreview**](ThreadsApi.md#casethreadscontrollerremovalpreview) | **GET** /threads/{id}/removal-preview | What deleting a hypothesis together with its evidence would take out of the incident (writes nothing) |
+| [**caseThreadsControllerRemove**](ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board. |
 | [**caseThreadsControllerUnlinkSupport**](ThreadsApi.md#casethreadscontrollerunlinksupport) | **DELETE** /threads/{id}/support/{linkId} | Unlink evidence or finding from a thread |
 | [**caseThreadsControllerUpdate**](ThreadsApi.md#casethreadscontrollerupdate) | **PATCH** /threads/{id} | Update thread title / status / confidence / color |
 
@@ -297,7 +297,7 @@ No authorization required
 
 > Array&lt;ThreadResponseDto&gt; caseThreadsControllerList(caseId)
 
-List threads (hypothesis + discussion) for a case
+List threads (hypothesis + discussion) for an incident
 
 ### Example
 
@@ -362,7 +362,7 @@ No authorization required
 
 > ThreadRemovalPreviewDto caseThreadsControllerRemovalPreview(id)
 
-What deleting a hypothesis together with its evidence would take out of the case (writes nothing)
+What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)
 
 ### Example
 
@@ -427,7 +427,7 @@ No authorization required
 
 > ThreadRemovalResultDto caseThreadsControllerRemove(id, evidence)
 
-Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
+Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.
 
 ### Example
 

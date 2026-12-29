@@ -945,7 +945,7 @@
     },
     "/sources/{id}/findings": {
       "delete": {
-        "description": "Permanently delete every finding of the source (all statuses, including resolved and false-positive). Case evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.",
+        "description": "Permanently delete every finding of the source (all statuses, including resolved and false-positive). Incident evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.",
         "operationId": "SourcesController_purgeFindings",
         "parameters": [
           {
@@ -2590,7 +2590,7 @@
     },
     "/custom-detectors/{id}/retire-out-of-scope-findings": {
       "post": {
-        "description": "After narrowing scope.asset_kinds or removing regex patterns, the old findings stay OPEN. Both steps run in the background; follow the returned operation with GET /findings/bulk-operations/:operationId. (1) dryRun (default) counts candidates by reason, case citations and inquiry matches. (2) dryRun: false with fromOperationId, expectedCount and confirm: true resolves them. Findings a case cites are never retired; findings an ACTIVE inquiry watches only with includeInquiryWatched.",
+        "description": "After narrowing scope.asset_kinds or removing regex patterns, the old findings stay OPEN. Both steps run in the background; follow the returned operation with GET /findings/bulk-operations/:operationId. (1) dryRun (default) counts candidates by reason, incident citations and inquiry matches. (2) dryRun: false with fromOperationId, expectedCount and confirm: true resolves them. Findings an incident cites are never retired; findings an ACTIVE inquiry watches only with includeInquiryWatched.",
         "operationId": "CustomDetectorsController_retireOutOfScopeFindings",
         "parameters": [
           {
@@ -5731,7 +5731,7 @@
             }
           }
         },
-        "summary": "Create a case (optionally linking questions)",
+        "summary": "Create an incident (optionally linking questions)",
         "tags": [
           "cases"
         ]
@@ -5786,16 +5786,48 @@
             "name": "escalated",
             "required": false,
             "in": "query",
-            "description": "Only cases holding escalated findings",
+            "description": "Only incidents holding escalated findings",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "automatic",
+            "required": false,
+            "in": "query",
+            "description": "Only incidents that opened by themselves",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "affectedType",
+            "required": false,
+            "in": "query",
+            "description": "Only incidents that affect an object of this type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "source",
+                "workflow",
+                "data_product"
+              ]
+            }
+          },
+          {
+            "name": "affectedId",
+            "required": false,
+            "in": "query",
+            "description": "With affectedType: only those that affect this very object",
+            "schema": {
+              "type": "string"
             }
           },
           {
             "name": "ids",
             "required": false,
             "in": "query",
-            "description": "Only these cases (at most 100)",
+            "description": "Only these incidents (at most 100)",
             "schema": {
               "type": "array",
               "items": {
@@ -5807,7 +5839,7 @@
             "name": "excludeIds",
             "required": false,
             "in": "query",
-            "description": "Leave these cases out (at most 100), e.g. the ones a page already shows above the list",
+            "description": "Leave these incidents out (at most 100), e.g. the ones a page already shows above the list",
             "schema": {
               "type": "array",
               "items": {
@@ -5819,7 +5851,7 @@
             "name": "withCardDetails",
             "required": false,
             "in": "query",
-            "description": "Add what a case card shows: finding count, new watch matches and the board's thumbnail sketch",
+            "description": "Add what an incident card shows: finding count, new watch matches and the board's thumbnail sketch",
             "schema": {
               "type": "boolean"
             }
@@ -5855,7 +5887,7 @@
             }
           }
         },
-        "summary": "List cases",
+        "summary": "List incidents",
         "tags": [
           "cases"
         ]
@@ -5886,7 +5918,7 @@
             }
           }
         },
-        "summary": "Get a case with evidence, findings and linked questions",
+        "summary": "Get an incident with evidence, findings and linked questions",
         "tags": [
           "cases"
         ]
@@ -5925,7 +5957,7 @@
             }
           }
         },
-        "summary": "Update a case",
+        "summary": "Update an incident",
         "tags": [
           "cases"
         ]
@@ -5947,7 +5979,87 @@
             "description": ""
           }
         },
-        "summary": "Delete a case (its questions become standalone)",
+        "summary": "Delete an incident (its questions become standalone)",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/cases/{id}/subjects": {
+      "post": {
+        "operationId": "CasesController_addSubjects",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCaseSubjectsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add sources, workflows and Data Products the incident affects",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/cases/{id}/subjects/{caseSubjectId}": {
+      "delete": {
+        "operationId": "CasesController_removeSubject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "caseSubjectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take an affected object off the incident",
         "tags": [
           "cases"
         ]
@@ -6067,7 +6179,7 @@
             "description": ""
           }
         },
-        "summary": "Remove evidence from the case",
+        "summary": "Remove evidence from the incident",
         "tags": [
           "cases"
         ]
@@ -6206,7 +6318,7 @@
             }
           }
         },
-        "summary": "Update the note on a case finding",
+        "summary": "Update the note on an incident finding",
         "tags": [
           "cases"
         ]
@@ -6236,7 +6348,7 @@
             "description": ""
           }
         },
-        "summary": "Remove a finding from the case",
+        "summary": "Remove a finding from the incident",
         "tags": [
           "cases"
         ]
@@ -6277,7 +6389,7 @@
             }
           }
         },
-        "summary": "Link inquiries to a case (already-linked ones are ignored)",
+        "summary": "Link inquiries to an incident (already-linked ones are ignored)",
         "tags": [
           "cases"
         ]
@@ -6363,7 +6475,7 @@
             }
           }
         },
-        "summary": "Unlink an inquiry from a case (the inquiry is untouched)",
+        "summary": "Unlink an inquiry from an incident (the inquiry is untouched)",
         "tags": [
           "cases"
         ]
@@ -6404,7 +6516,7 @@
             }
           }
         },
-        "summary": "Close a case with a conclusion (archives linked inquiries)",
+        "summary": "Close an incident with a conclusion (archives linked inquiries)",
         "tags": [
           "cases"
         ]
@@ -6445,7 +6557,7 @@
             }
           }
         },
-        "summary": "Pull a question's matches into the case as evidence",
+        "summary": "Pull a question's matches into the incident as evidence",
         "tags": [
           "cases"
         ]
@@ -6484,7 +6596,7 @@
             }
           }
         },
-        "summary": "Get the evidence neighbourhood graph for a case",
+        "summary": "Get the evidence neighbourhood graph for an incident",
         "tags": [
           "cases"
         ]
@@ -6515,7 +6627,7 @@
             }
           }
         },
-        "summary": "The case board: items, links, evidence, the live graph layer, stances and thread summaries",
+        "summary": "The incident board: items, links, evidence, the live graph layer, stances and thread summaries",
         "tags": [
           "case-board"
         ]
@@ -6679,7 +6791,7 @@
             }
           }
         },
-        "summary": "Store the board drawn small for its case card (a sketch the client builds from its canvas)",
+        "summary": "Store the board drawn small for its incident card (a sketch the client builds from its canvas)",
         "tags": [
           "case-board"
         ]
@@ -6822,7 +6934,7 @@
             }
           }
         },
-        "summary": "What the given clean-up switches would take out of the case right now (writes nothing)",
+        "summary": "What the given clean-up switches would take out of the incident right now (writes nothing)",
         "tags": [
           "cases"
         ]
@@ -6856,7 +6968,7 @@
             }
           }
         },
-        "summary": "The case's finding filters, case-wide and per watch",
+        "summary": "The incident's finding filters, case-wide and per watch",
         "tags": [
           "cases"
         ]
@@ -6895,7 +7007,7 @@
             }
           }
         },
-        "summary": "Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again",
+        "summary": "Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again",
         "tags": [
           "cases"
         ]
@@ -6934,7 +7046,7 @@
             }
           }
         },
-        "summary": "Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer",
+        "summary": "Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer",
         "tags": [
           "cases"
         ]
@@ -6975,7 +7087,7 @@
             }
           }
         },
-        "summary": "How many findings in the case unsaved filter rules would take out now (writes nothing)",
+        "summary": "How many findings in the incident unsaved filter rules would take out now (writes nothing)",
         "tags": [
           "cases"
         ]
@@ -7105,7 +7217,7 @@
             }
           }
         },
-        "summary": "Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay",
+        "summary": "Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay",
         "tags": [
           "cases"
         ]
@@ -7139,7 +7251,7 @@
             }
           }
         },
-        "summary": "The case's hypothesis rules, per watch",
+        "summary": "The incident's hypothesis rules, per watch",
         "tags": [
           "cases"
         ]
@@ -7178,7 +7290,7 @@
             }
           }
         },
-        "summary": "Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.",
+        "summary": "Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.",
         "tags": [
           "cases"
         ]
@@ -7280,7 +7392,7 @@
     },
     "/casework/summary": {
       "get": {
-        "description": "What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent cases and the five inquiries with the most unseen matches — no scan over findings.",
+        "description": "What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent incidents and the five inquiries with the most unseen matches — no scan over findings.",
         "operationId": "CaseworkController_summary",
         "parameters": [],
         "responses": {
@@ -7295,7 +7407,7 @@
             }
           }
         },
-        "summary": "Counts and recent activity across cases, inquiries and leads",
+        "summary": "Counts and recent activity across incidents, inquiries and leads",
         "tags": [
           "cases"
         ]
@@ -7362,7 +7474,7 @@
             "name": "caseId",
             "required": false,
             "in": "query",
-            "description": "Filter to inquiries linked to a case (or \"none\" for unlinked)",
+            "description": "Filter to inquiries linked to an incident (or \"none\" for unlinked)",
             "schema": {
               "type": "string"
             }
@@ -7845,7 +7957,7 @@
             }
           }
         },
-        "summary": "Paginated unified case activity feed (newest first)",
+        "summary": "Paginated unified incident activity feed (newest first)",
         "tags": [
           "cases"
         ]
@@ -7879,7 +7991,7 @@
             }
           }
         },
-        "summary": "List threads (hypothesis + discussion) for a case",
+        "summary": "List threads (hypothesis + discussion) for an incident",
         "tags": [
           "threads"
         ]
@@ -8000,7 +8112,7 @@
             }
           }
         },
-        "summary": "Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.",
+        "summary": "Delete a thread. With evidence=remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.",
         "tags": [
           "threads"
         ]
@@ -8031,7 +8143,7 @@
             }
           }
         },
-        "summary": "What deleting a hypothesis together with its evidence would take out of the case (writes nothing)",
+        "summary": "What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)",
         "tags": [
           "threads"
         ]
@@ -8573,7 +8685,7 @@
     },
     "/explore/neighbourhood": {
       "post": {
-        "description": "Starts from up to ten assets and returns their neighbourhood by kind of connection: lineage and links (traced as far as asked, upstream, downstream or both), duplicates, shared values, shared glossary terms (drawn as the term itself), and likeness by meaning. Every link carries its reason; every asset says which cases hold it and which watches it answers. Each kind is read with its own bound, and assets deleted at their source are left out.",
+        "description": "Starts from up to ten assets and returns their neighbourhood by kind of connection: lineage and links (traced as far as asked, upstream, downstream or both), duplicates, shared values, shared glossary terms (drawn as the term itself), and likeness by meaning. Every link carries its reason; every asset says which incidents hold it and which watches it answers. Each kind is read with its own bound, and assets deleted at their source are left out.",
         "operationId": "ExploreController_neighbourhood",
         "parameters": [],
         "requestBody": {
@@ -8883,7 +8995,7 @@
             }
           }
         },
-        "summary": "List leads (exploration candidates) for a case",
+        "summary": "List leads (exploration candidates) for an incident",
         "tags": [
           "cases"
         ]
@@ -8915,7 +9027,7 @@
             "description": ""
           }
         },
-        "summary": "Propose a finding as a lead for this case",
+        "summary": "Propose a finding as a lead for this incident",
         "tags": [
           "cases"
         ]
@@ -8946,7 +9058,7 @@
             }
           }
         },
-        "summary": "Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change",
+        "summary": "Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change",
         "tags": [
           "cases"
         ]
@@ -9063,7 +9175,7 @@
             }
           }
         },
-        "summary": "List the case chronology (real-world events, ordered by date)",
+        "summary": "List the incident chronology (real-world events, ordered by date)",
         "tags": [
           "cases"
         ]
@@ -9102,7 +9214,7 @@
             }
           }
         },
-        "summary": "Add a dated event to the case chronology",
+        "summary": "Add a dated event to the incident chronology",
         "tags": [
           "cases"
         ]
@@ -17071,7 +17183,7 @@
             "description": ""
           }
         },
-        "summary": "Cases and watches that use a term",
+        "summary": "Incidents and watches that use a term",
         "tags": [
           "semantic"
         ]
@@ -17095,7 +17207,7 @@
             "description": ""
           }
         },
-        "summary": "Terms a case is about (case ABOUT links)",
+        "summary": "Terms an incident is about (incident ABOUT links)",
         "tags": [
           "semantic"
         ]
@@ -21010,7 +21122,7 @@
             }
           }
         },
-        "summary": "Create a case (or add to one) from assets selected in the fingerprints graph",
+        "summary": "Create an incident (or add to one) from assets selected in the fingerprints graph",
         "tags": [
           "correlation"
         ]
@@ -25338,7 +25450,7 @@
           },
           "includeInquiryWatched": {
             "type": "boolean",
-            "description": "Retire only, operator decision: also retire findings an ACTIVE inquiry watches. Findings a case cites are never retired."
+            "description": "Retire only, operator decision: also retire findings an ACTIVE inquiry watches. Findings an incident cites are never retired."
           }
         }
       },
@@ -25384,7 +25496,7 @@
           },
           "exempted": {
             "type": "number",
-            "description": "Findings deliberately left alone (e.g. cited by a case). Always 0 for a plain status change."
+            "description": "Findings deliberately left alone (e.g. cited by an incident). Always 0 for a plain status change."
           },
           "percent": {
             "type": "number",
@@ -26429,6 +26541,40 @@
           }
         }
       },
+      "IncidentRulesDto": {
+        "type": "object",
+        "properties": {
+          "scanFailures": {
+            "type": "boolean",
+            "description": "Open one when scans of a source keep failing"
+          },
+          "workflowFailures": {
+            "type": "boolean",
+            "description": "Open one when scheduled runs of a workflow keep failing"
+          },
+          "dataProductHealth": {
+            "type": "boolean",
+            "description": "Open one when an active Data Product is no longer healthy"
+          },
+          "findingsSpikes": {
+            "type": "boolean",
+            "description": "Open one when a scan finds far more than usual"
+          },
+          "failuresInARow": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How many scans or scheduled runs in a row have to fail first"
+          }
+        },
+        "required": [
+          "scanFailures",
+          "workflowFailures",
+          "dataProductHealth",
+          "findingsSpikes",
+          "failuresInARow"
+        ]
+      },
       "InstanceSettingsResponseDto": {
         "type": "object",
         "properties": {
@@ -26445,6 +26591,14 @@
             "type": "boolean",
             "description": "When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.",
             "example": false
+          },
+          "incidentRules": {
+            "description": "When incidents open by themselves",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncidentRulesDto"
+              }
+            ]
           },
           "language": {
             "type": "string",
@@ -26507,6 +26661,7 @@
           "id",
           "mcpEnabled",
           "certifiedNeedsGovernedInputs",
+          "incidentRules",
           "language",
           "timezone",
           "timeFormat",
@@ -26556,6 +26711,33 @@
           "timeFormat"
         ]
       },
+      "UpdateIncidentRulesDto": {
+        "type": "object",
+        "properties": {
+          "scanFailures": {
+            "type": "boolean",
+            "description": "Open one when scans of a source keep failing"
+          },
+          "workflowFailures": {
+            "type": "boolean",
+            "description": "Open one when scheduled runs of a workflow keep failing"
+          },
+          "dataProductHealth": {
+            "type": "boolean",
+            "description": "Open one when an active Data Product is no longer healthy"
+          },
+          "findingsSpikes": {
+            "type": "boolean",
+            "description": "Open one when a scan finds far more than usual"
+          },
+          "failuresInARow": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How many scans or scheduled runs in a row have to fail first"
+          }
+        }
+      },
       "UpdateInstanceSettingsDto": {
         "type": "object",
         "properties": {
@@ -26568,6 +26750,14 @@
             "type": "boolean",
             "description": "When true, only Data Products whose inputs are all governed tables (or other Data Products) can be certified.",
             "example": false
+          },
+          "incidentRules": {
+            "description": "When incidents open by themselves",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateIncidentRulesDto"
+              }
+            ]
           },
           "language": {
             "type": "string",
@@ -30449,6 +30639,27 @@
           "enabled"
         ]
       },
+      "CaseSubjectRefDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "source",
+              "workflow",
+              "data_product"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Its id"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ]
+      },
       "CreateCaseDto": {
         "type": "object",
         "properties": {
@@ -30482,8 +30693,15 @@
           "assignee": {
             "type": "string"
           },
+          "affected": {
+            "description": "The sources, workflows and Data Products it affects",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSubjectRefDto"
+            }
+          },
           "inquiryIds": {
-            "description": "Link these questions to the new case (guides)",
+            "description": "Link these questions to the new incident (guides)",
             "type": "array",
             "items": {
               "type": "string"
@@ -30529,6 +30747,136 @@
         "required": [
           "sketch",
           "updatedAt"
+        ]
+      },
+      "CaseSignalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scan_failed",
+              "findings_spike",
+              "workflow_failed",
+              "data_product_health"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Counts and states: failures, reason, status, findings, usual. Never what a system answered."
+          },
+          "path": {
+            "type": "string",
+            "nullable": true,
+            "description": "The scan or page to look at, within the workspace"
+          },
+          "occurrences": {
+            "type": "number",
+            "description": "How often it was seen while it lasted"
+          },
+          "firstSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recoveredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "details",
+          "occurrences",
+          "firstSeenAt",
+          "lastSeenAt"
+        ]
+      },
+      "CaseSubjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entry on the incident"
+          },
+          "subjectType": {
+            "type": "string",
+            "enum": [
+              "source",
+              "workflow",
+              "data_product"
+            ]
+          },
+          "subjectId": {
+            "type": "string",
+            "description": "The id of the object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The type of a source, e.g. POSTGRESQL"
+          },
+          "missing": {
+            "type": "boolean",
+            "description": "It was deleted since"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "failing",
+              "recovered",
+              "none"
+            ],
+            "description": "failing: something is wrong now; recovered: it was; none: nothing was seen"
+          },
+          "addedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "signals": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSignalDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "subjectType",
+          "subjectId",
+          "name",
+          "missing",
+          "state",
+          "createdAt",
+          "signals"
         ]
       },
       "EvidenceEntityDto": {
@@ -30688,7 +31036,7 @@
           },
           "autoPull": {
             "type": "boolean",
-            "description": "New matches land in this case by themselves"
+            "description": "New matches land in this incident by themselves"
           }
         },
         "required": [
@@ -30720,7 +31068,7 @@
               "EXCLUDE",
               "ESCALATE"
             ],
-            "description": "EXCLUDE: a filter (matches leave the case and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off."
+            "description": "EXCLUDE: a filter (matches leave the incident and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off."
           },
           "pattern": {
             "type": "string",
@@ -30733,7 +31081,7 @@
           "inquiryId": {
             "type": "string",
             "nullable": true,
-            "description": "Null: case-wide (every watch, and the case's own findings). Otherwise the one watch it applies to."
+            "description": "Null: case-wide (every watch, and the incident's own findings). Otherwise the one watch it applies to."
           },
           "inquiryTitle": {
             "type": "string",
@@ -30817,7 +31165,7 @@
           },
           "linkCount": {
             "type": "number",
-            "description": "How many links in the case this rule made and still holds"
+            "description": "How many links in the incident this rule made and still holds"
           },
           "createdBy": {
             "type": "string",
@@ -30913,29 +31261,29 @@
           },
           "removeGoneFindings": {
             "type": "boolean",
-            "description": "Clean-up: findings the scans no longer see leave the case by themselves"
+            "description": "Clean-up: findings the scans no longer see leave the incident by themselves"
           },
           "removeResolvedFindings": {
             "type": "boolean",
-            "description": "Clean-up: findings someone resolved leave the case"
+            "description": "Clean-up: findings someone resolved leave the incident"
           },
           "removeGoneAssets": {
             "type": "boolean",
-            "description": "Clean-up: assets deleted from their source leave the case, with their findings"
+            "description": "Clean-up: assets deleted from their source leave the incident, with their findings"
           },
           "escalatedCount": {
             "type": "number",
-            "description": "Findings of the case an escalation rule marked"
+            "description": "Findings of the incident an escalation rule marked"
           },
           "lastEscalatedAt": {
             "format": "date-time",
             "type": "string",
             "nullable": true,
-            "description": "When an escalation rule last marked a finding of the case"
+            "description": "When an escalation rule last marked a finding of the incident"
           },
           "findingCount": {
             "type": "number",
-            "description": "Findings attached to the case (list with withCardDetails)"
+            "description": "Findings attached to the incident (list with withCardDetails)"
           },
           "newMatchCount": {
             "type": "number",
@@ -30950,6 +31298,27 @@
                 "$ref": "#/components/schemas/CaseThumbnailDto"
               }
             ]
+          },
+          "automatic": {
+            "type": "boolean",
+            "description": "It opened by itself"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When it was resolved; null while it is open"
+          },
+          "closedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "affected": {
+            "description": "The sources, workflows and Data Products it affects, and how they are doing",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSubjectDto"
+            }
           },
           "createdAt": {
             "format": "date-time",
@@ -31006,6 +31375,8 @@
           "removeResolvedFindings",
           "removeGoneAssets",
           "escalatedCount",
+          "automatic",
+          "affected",
           "createdAt",
           "updatedAt"
         ]
@@ -31084,6 +31455,21 @@
           }
         }
       },
+      "AddCaseSubjectsDto": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "description": "What the incident affects; those already on it are ignored",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSubjectRefDto"
+            }
+          }
+        },
+        "required": [
+          "subjects"
+        ]
+      },
       "AddEvidenceDto": {
         "type": "object",
         "properties": {
@@ -31132,7 +31518,7 @@
         "type": "object",
         "properties": {
           "findingIds": {
-            "description": "Finding UUIDs to attach as case evidence",
+            "description": "Finding UUIDs to attach as incident evidence",
             "type": "array",
             "items": {
               "type": "string"
@@ -31148,7 +31534,7 @@
         "properties": {
           "attached": {
             "type": "number",
-            "description": "Findings newly attached to the case"
+            "description": "Findings newly attached to the incident"
           }
         },
         "required": [
@@ -31191,7 +31577,7 @@
         "properties": {
           "autoPull": {
             "type": "boolean",
-            "description": "Pull this inquiry's new matches into the case as later scans land them, without anyone re-opening the inquiry."
+            "description": "Pull this inquiry's new matches into the incident as later scans land them, without anyone re-opening the inquiry."
           }
         },
         "required": [
@@ -31203,11 +31589,11 @@
         "properties": {
           "conclusion": {
             "type": "string",
-            "description": "Final conclusion — required to close the case"
+            "description": "Final conclusion — required to close the incident"
           },
           "keepInquiries": {
             "type": "boolean",
-            "description": "Keep the linked inquiries active. By default closing archives them; an answered case whose inquiries are standing checks (they catch next year's occurrence) should keep them.",
+            "description": "Keep the linked inquiries active. By default closing archives them; an answered incident whose inquiries are standing checks (they catch next year's occurrence) should keep them.",
             "default": false
           }
         },
@@ -31223,7 +31609,7 @@
           },
           "archivedInquiries": {
             "type": "number",
-            "description": "Linked inquiries archived by closing this case"
+            "description": "Linked inquiries archived by closing this incident"
           }
         },
         "required": [
@@ -31255,11 +31641,11 @@
         "properties": {
           "pulled": {
             "type": "number",
-            "description": "Number of findings pulled into the case"
+            "description": "Number of findings pulled into the incident"
           },
           "filtered": {
             "type": "number",
-            "description": "Matches the case's finding filters kept out (case-wide, or this watch's own)"
+            "description": "Matches the incident's finding filters kept out (case-wide, or this watch's own)"
           }
         },
         "required": [
@@ -31324,7 +31710,7 @@
               "NEW",
               "GONE"
             ],
-            "description": "For finding nodes on a CASE graph: how the latest run of the finding's source changed it, relative to the case's driving inquiries. NEW means that run created it; GONE means that run retired it, so the case still cites evidence the scan no longer finds. Absent when neither applies, and absent entirely outside a case graph."
+            "description": "For finding nodes on a CASE graph: how the latest run of the finding's source changed it, relative to the incident's driving inquiries. NEW means that run created it; GONE means that run retired it, so the incident still cites evidence the scan no longer finds. Absent when neither applies, and absent entirely outside an incident graph."
           },
           "assetName": {
             "type": "string",
@@ -31335,7 +31721,7 @@
             "description": "For finding nodes: parent asset id"
           },
           "hypothesisIds": {
-            "description": "Hypothesis IDs this node is directly affiliated with (as evidence or case finding)",
+            "description": "Hypothesis IDs this node is directly affiliated with (as evidence or incident finding)",
             "type": "array",
             "items": {
               "type": "string"
@@ -31516,11 +31902,11 @@
           },
           "readOnly": {
             "type": "boolean",
-            "description": "True when the case is CLOSED or ARCHIVED: the board can be viewed but not changed."
+            "description": "True when the incident is CLOSED or ARCHIVED: the board can be viewed but not changed."
           },
           "caseStatus": {
             "type": "string",
-            "description": "Case status at read time"
+            "description": "Incident status at read time"
           },
           "thumbnailSignature": {
             "type": "string",
@@ -31544,7 +31930,8 @@
           "COMMENT",
           "NOTE",
           "FRAME",
-          "TERM"
+          "TERM",
+          "SUBJECT"
         ]
       },
       "BoardItemDto": {
@@ -31907,6 +32294,30 @@
           "createdAt"
         ]
       },
+      "BoardAffectedLineDto": {
+        "type": "object",
+        "properties": {
+          "sourceItemId": {
+            "type": "string"
+          },
+          "targetItemId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feeds",
+              "holds"
+            ],
+            "description": "feeds: the target is built on the source, directly or through something not on the incident. holds: the evidence belongs to the object"
+          }
+        },
+        "required": [
+          "sourceItemId",
+          "targetItemId",
+          "kind"
+        ]
+      },
       "CaseBoardResponseDto": {
         "type": "object",
         "properties": {
@@ -31926,7 +32337,7 @@
             }
           },
           "evidence": {
-            "description": "Case evidence with attached-finding snapshots (the bubbles)",
+            "description": "Incident evidence with attached-finding snapshots (the bubbles)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CaseEvidenceDto"
@@ -31952,11 +32363,24 @@
               "$ref": "#/components/schemas/BoardThreadSummaryDto"
             }
           },
+          "affected": {
+            "description": "The sources, workflows and Data Products the incident affects, and how each is doing (the SUBJECT cards)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseSubjectDto"
+            }
+          },
+          "affectedLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardAffectedLineDto"
+            }
+          },
           "semantic": {
             "type": "object",
             "additionalProperties": true,
             "nullable": true,
-            "description": "The Meaning layer (SL5 A2): terms the case's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the case's own ABOUT links."
+            "description": "The Meaning layer (SL5 A2): terms the incident's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the incident's own ABOUT links."
           }
         },
         "required": [
@@ -31966,7 +32390,9 @@
           "evidence",
           "graph",
           "supports",
-          "threads"
+          "threads",
+          "affected",
+          "affectedLines"
         ]
       },
       "ApplyBoardOpsDto": {
@@ -31987,7 +32413,7 @@
               "type": "object",
               "additionalProperties": true
             },
-            "description": "Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, thread.place."
+            "description": "Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, subject.add/remove, thread.place, term.place."
           }
         },
         "required": [
@@ -32444,7 +32870,7 @@
               "FILTER_EMPTIED",
               "EMPTIED"
             ],
-            "description": "FILTER_EMPTIED: an asset a filter left without any finding in the case. EMPTIED: an asset the clean-up rules left without any finding (one that carries a note stays)"
+            "description": "FILTER_EMPTIED: an asset a filter left without any finding in the incident. EMPTIED: an asset the clean-up rules left without any finding (one that carries a note stays)"
           },
           "state": {
             "type": "string",
@@ -32482,11 +32908,11 @@
         "properties": {
           "goneFindings": {
             "type": "number",
-            "description": "Findings the scans no longer see that would leave the case"
+            "description": "Findings the scans no longer see that would leave the incident"
           },
           "resolvedFindings": {
             "type": "number",
-            "description": "Resolved findings that would leave the case"
+            "description": "Resolved findings that would leave the incident"
           },
           "goneAssets": {
             "type": "number",
@@ -32529,7 +32955,7 @@
           },
           "inCase": {
             "type": "number",
-            "description": "Findings of this type in the case now"
+            "description": "Findings of this type in the incident now"
           },
           "answers": {
             "type": "number",
@@ -32616,7 +33042,7 @@
         "properties": {
           "matched": {
             "type": "number",
-            "description": "Findings in the case these rules would take out (filters) or mark escalated (escalations) now"
+            "description": "Findings in the incident these rules would take out (filters) or mark escalated (escalations) now"
           },
           "perRule": {
             "description": "Per rule, in request order: findings it alone would match",
@@ -32641,7 +33067,7 @@
           },
           "emptiedAssets": {
             "type": "number",
-            "description": "Filters only: assets these rules would leave without a finding in the case"
+            "description": "Filters only: assets these rules would leave without a finding in the incident"
           },
           "emptiedSample": {
             "description": "Names of a few of those assets",
@@ -32675,7 +33101,7 @@
           "inquiryId": {
             "type": "string",
             "nullable": true,
-            "description": "Scope: omit or null for the whole case, or a linked inquiry id to filter only that watch"
+            "description": "Scope: omit or null for the whole incident, or a linked inquiry id to filter only that watch"
           },
           "rules": {
             "type": "array",
@@ -32686,7 +33112,7 @@
           "removeEmptiedAssets": {
             "type": "boolean",
             "default": false,
-            "description": "Filters only: also take out of the case every asset the filter leaves without a finding in it. An asset that had no finding in the case to begin with is left alone."
+            "description": "Filters only: also take out of the incident every asset the filter leaves without a finding in it. An asset that had no finding in the incident to begin with is left alone."
           },
           "clientId": {
             "type": "string",
@@ -32708,11 +33134,11 @@
           },
           "detached": {
             "type": "number",
-            "description": "Findings the change took out of the case (filters)"
+            "description": "Findings the change took out of the incident (filters)"
           },
           "escalated": {
             "type": "number",
-            "description": "Findings already in the case the change marked escalated (escalations)"
+            "description": "Findings already in the incident the change marked escalated (escalations)"
           },
           "assetsRemoved": {
             "type": "number",
@@ -32739,7 +33165,7 @@
           "removeEmptiedAssets": {
             "type": "boolean",
             "default": false,
-            "description": "Filters only: also take out of the case every asset the filter leaves without a finding in it. An asset that had no finding in the case to begin with is left alone."
+            "description": "Filters only: also take out of the incident every asset the filter leaves without a finding in it. An asset that had no finding in the incident to begin with is left alone."
           },
           "clientId": {
             "type": "string"
@@ -32750,7 +33176,7 @@
         "type": "object",
         "properties": {
           "findingIds": {
-            "description": "Finding ids (not case-finding ids) to clear; omit to clear every escalation of the case",
+            "description": "Finding ids (not case-finding ids) to clear; omit to clear every escalation of the incident",
             "type": "array",
             "items": {
               "type": "string"
@@ -32775,11 +33201,11 @@
         "properties": {
           "inquiryId": {
             "type": "string",
-            "description": "A watch already linked to the case"
+            "description": "A watch already linked to the incident"
           },
           "threadId": {
             "type": "string",
-            "description": "A hypothesis thread of the case"
+            "description": "A hypothesis thread of the incident"
           },
           "stance": {
             "type": "string",
@@ -32811,7 +33237,7 @@
           "applyToExisting": {
             "type": "boolean",
             "default": false,
-            "description": "Also link what the case already holds from this watch (its current answers that are in the case and match the rule). Links a person made are never changed."
+            "description": "Also link what the incident already holds from this watch (its current answers that are in the incident and match the rule). Links a person made are never changed."
           }
         },
         "required": [
@@ -32946,7 +33372,7 @@
               "LOW",
               "INFO"
             ],
-            "description": "How much this case matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output."
+            "description": "How much this incident matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output."
           },
           "evidenceCount": {
             "type": "number"
@@ -32983,7 +33409,7 @@
             "type": "number"
           },
           "recent": {
-            "description": "The five most recently touched cases, newest first.",
+            "description": "The five most recently touched incidents, newest first.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CaseworkCaseDto"
@@ -33205,7 +33631,7 @@
             "type": "string"
           },
           "cases": {
-            "description": "Cases this inquiry drives",
+            "description": "Incidents this inquiry drives",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InquiryLinkedCaseDto"
@@ -33947,7 +34373,11 @@
               "HYPOTHESIS_RULE_UPDATED",
               "HYPOTHESIS_RULE_REMOVED",
               "FINDINGS_AUTO_LINKED",
-              "THREAD_EVIDENCE_REMOVED"
+              "THREAD_EVIDENCE_REMOVED",
+              "SUBJECT_ADDED",
+              "SUBJECT_REMOVED",
+              "SIGNAL_RAISED",
+              "SIGNAL_RECOVERED"
             ]
           },
           "actor": {
@@ -34200,7 +34630,7 @@
           },
           "color": {
             "type": "string",
-            "description": "Display colour (hypothesis cards and chips on the case board)",
+            "description": "Display colour (hypothesis cards and chips on the incident board)",
             "maxLength": 32
           }
         },
@@ -34247,15 +34677,15 @@
         "properties": {
           "linkedFindings": {
             "type": "number",
-            "description": "Findings of the case linked to the hypothesis (directly or through their asset)"
+            "description": "Findings of the incident linked to the hypothesis (directly or through their asset)"
           },
           "linkedAssets": {
             "type": "number",
-            "description": "Assets of the case linked to the hypothesis"
+            "description": "Assets of the incident linked to the hypothesis"
           },
           "removableFindings": {
             "type": "number",
-            "description": "Findings that would leave the case with the hypothesis: not linked to another hypothesis and without a note"
+            "description": "Findings that would leave the incident with the hypothesis: not linked to another hypothesis and without a note"
           },
           "removableAssets": {
             "type": "number",
@@ -34292,11 +34722,11 @@
           },
           "findingsRemoved": {
             "type": "number",
-            "description": "Findings taken out of the case with it"
+            "description": "Findings taken out of the incident with it"
           },
           "assetsRemoved": {
             "type": "number",
-            "description": "Assets taken out of the case with it"
+            "description": "Assets taken out of the incident with it"
           }
         },
         "required": [
@@ -35559,7 +35989,7 @@
             }
           },
           "caseIds": {
-            "description": "Cases this asset is evidence in (ids into `cases`)",
+            "description": "Incidents this asset is evidence in (ids into `cases`)",
             "type": "array",
             "items": {
               "type": "string"
@@ -35756,7 +36186,7 @@
             "description": "True when some kind hit its bound or ran out of time"
           },
           "cases": {
-            "description": "Cases holding assets of this view as evidence",
+            "description": "Incidents holding assets of this view as evidence",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExploreMarkDto"
@@ -36349,7 +36779,7 @@
               "IN_CASE",
               "GONE"
             ],
-            "description": "For a PROPOSED lead: OPEN waits for review; IN_CASE joined the case another way; GONE lost its finding or asset. The next refresh settles the last two"
+            "description": "For a PROPOSED lead: OPEN waits for review; IN_CASE joined the incident another way; GONE lost its finding or asset. The next refresh settles the last two"
           },
           "origin": {
             "type": "string",
@@ -36490,7 +36920,7 @@
           },
           "rationale": {
             "type": "string",
-            "description": "Why this finding might belong in the case"
+            "description": "Why this finding might belong in the incident"
           },
           "proposedBy": {
             "type": "string",
@@ -36515,7 +36945,7 @@
           },
           "settled": {
             "type": "number",
-            "description": "Waiting leads the case settled: already in it another way, gone, or filtered out"
+            "description": "Waiting leads the incident settled: already in it another way, gone, or filtered out"
           },
           "byOrigin": {
             "type": "object",
@@ -36526,7 +36956,7 @@
           },
           "full": {
             "type": "boolean",
-            "description": "The case already holds as many waiting leads as it may; review some first"
+            "description": "The incident already holds as many waiting leads as it may; review some first"
           }
         },
         "required": [
@@ -36570,7 +37000,7 @@
           },
           "failed": {
             "type": "number",
-            "description": "Leads that could not be reviewed (gone, or not in this case)"
+            "description": "Leads that could not be reviewed (gone, or not in this incident)"
           }
         },
         "required": [
@@ -55202,11 +55632,11 @@
           },
           "caseId": {
             "type": "string",
-            "description": "Existing case to extend; omit to create one"
+            "description": "Existing incident to extend; omit to create one"
           },
           "title": {
             "type": "string",
-            "description": "Title for a newly created case"
+            "description": "Title for a newly created incident"
           },
           "description": {
             "type": "string"

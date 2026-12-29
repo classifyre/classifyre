@@ -35,6 +35,7 @@ import {
   UpdateCaseFindingNoteDto,
   UpdateEvidenceNoteDto,
 } from '../dto/case.dto';
+import { AddCaseSubjectsDto } from '../dto/case-subjects.dto';
 import { GraphResponseDto } from '../dto/graph.dto';
 import { AccessArea, Requires } from '../identity/access.decorators';
 
@@ -46,7 +47,9 @@ export class CasesController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a case (optionally linking questions)' })
+  @ApiOperation({
+    summary: 'Create an incident (optionally linking questions)',
+  })
   @ApiResponse({ status: 201, type: CaseResponseDto })
   create(
     @Body() dto: CreateCaseDto,
@@ -59,7 +62,7 @@ export class CasesController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List cases' })
+  @ApiOperation({ summary: 'List incidents' })
   @ApiResponse({ status: 200, type: CaseListResponseDto })
   list(@Query() query: QueryCasesDto): Promise<CaseListResponseDto> {
     return this.casesService.list(query);
@@ -67,7 +70,7 @@ export class CasesController {
 
   @Get(':id')
   @ApiOperation({
-    summary: 'Get a case with evidence, findings and linked questions',
+    summary: 'Get an incident with evidence, findings and linked questions',
   })
   @ApiResponse({ status: 200, type: CaseResponseDto })
   async findOne(@Param('id') id: string): Promise<CaseResponseDto> {
@@ -77,7 +80,7 @@ export class CasesController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update a case' })
+  @ApiOperation({ summary: 'Update an incident' })
   @ApiResponse({ status: 200, type: CaseResponseDto })
   update(
     @Param('id') id: string,
@@ -90,9 +93,37 @@ export class CasesController {
   @Requires('case.manage')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete a case (its questions become standalone)' })
+  @ApiOperation({
+    summary: 'Delete an incident (its questions become standalone)',
+  })
   async remove(@Param('id') id: string): Promise<void> {
     await this.casesService.remove(id);
+  }
+
+  @Post(':id/subjects')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Add sources, workflows and Data Products the incident affects',
+  })
+  @ApiResponse({ status: 200, type: CaseResponseDto })
+  addSubjects(
+    @Param('id') id: string,
+    @Body() dto: AddCaseSubjectsDto,
+    @ActorRef() actor: string | undefined,
+  ): Promise<CaseResponseDto> {
+    return this.casesService.addSubjects(id, dto?.subjects, actor);
+  }
+
+  @Delete(':id/subjects/:caseSubjectId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Take an affected object off the incident' })
+  @ApiResponse({ status: 200, type: CaseResponseDto })
+  removeSubject(
+    @Param('id') id: string,
+    @Param('caseSubjectId') caseSubjectId: string,
+    @ActorRef() actor: string | undefined,
+  ): Promise<CaseResponseDto> {
+    return this.casesService.removeSubject(id, caseSubjectId, actor);
   }
 
   @Post(':id/evidence')
@@ -119,7 +150,7 @@ export class CasesController {
 
   @Delete(':id/evidence/:evidenceId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove evidence from the case' })
+  @ApiOperation({ summary: 'Remove evidence from the incident' })
   async removeEvidence(
     @Param('id') id: string,
     @Param('evidenceId') evidenceId: string,
@@ -154,7 +185,7 @@ export class CasesController {
   }
 
   @Patch(':id/findings/:caseFindingId')
-  @ApiOperation({ summary: 'Update the note on a case finding' })
+  @ApiOperation({ summary: 'Update the note on an incident finding' })
   @ApiResponse({ status: 200, type: CaseFindingDto })
   patchFindingNote(
     @Param('id') id: string,
@@ -166,7 +197,7 @@ export class CasesController {
 
   @Delete(':id/findings/:caseFindingId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove a finding from the case' })
+  @ApiOperation({ summary: 'Remove a finding from the incident' })
   async removeFinding(
     @Param('id') id: string,
     @Param('caseFindingId') caseFindingId: string,
@@ -177,7 +208,7 @@ export class CasesController {
   @Post(':id/inquiries')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Link inquiries to a case (already-linked ones are ignored)',
+    summary: 'Link inquiries to an incident (already-linked ones are ignored)',
   })
   @ApiResponse({ status: 200, type: CaseResponseDto })
   linkInquiries(
@@ -213,7 +244,7 @@ export class CasesController {
   @Delete(':id/inquiries/:inquiryId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Unlink an inquiry from a case (the inquiry is untouched)',
+    summary: 'Unlink an inquiry from an incident (the inquiry is untouched)',
   })
   @ApiResponse({ status: 200, type: CaseResponseDto })
   unlinkInquiry(
@@ -228,20 +259,24 @@ export class CasesController {
   @Post(':id/close')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Close a case with a conclusion (archives linked inquiries)',
+    summary: 'Close an incident with a conclusion (archives linked inquiries)',
   })
   @ApiResponse({ status: 200, type: CloseCaseResponseDto })
   close(
     @Param('id') id: string,
     @Body() dto: CloseCaseDto,
+    @ActorRef() actor: string | undefined,
   ): Promise<CloseCaseResponseDto> {
-    return this.casesService.close(id, dto);
+    return this.casesService.close(id, {
+      ...dto,
+      closedBy: dto.closedBy ?? actor,
+    });
   }
 
   @Post(':id/pull')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: "Pull a question's matches into the case as evidence",
+    summary: "Pull a question's matches into the incident as evidence",
   })
   @ApiResponse({ status: 200, type: PullFromInquiryResponseDto })
   pull(
@@ -253,7 +288,9 @@ export class CasesController {
   }
 
   @Get(':id/graph')
-  @ApiOperation({ summary: 'Get the evidence neighbourhood graph for a case' })
+  @ApiOperation({
+    summary: 'Get the evidence neighbourhood graph for an incident',
+  })
   @ApiQuery({ name: 'depth', required: false, type: Number })
   @ApiResponse({ status: 200, type: GraphResponseDto })
   graph(

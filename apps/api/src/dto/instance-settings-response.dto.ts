@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { MAX_FAILURES_IN_A_ROW } from '../incidents/incident-rules';
 
 export const INSTANCE_LANGUAGE_VALUES = [
   'AUTOMATIC',
@@ -20,6 +21,34 @@ export const INSTANCE_TIME_FORMAT_VALUES = [
 export type InstanceTimeFormatValue =
   (typeof INSTANCE_TIME_FORMAT_VALUES)[number];
 
+/** When incidents open by themselves. */
+export class IncidentRulesDto {
+  @ApiProperty({ description: 'Open one when scans of a source keep failing' })
+  scanFailures!: boolean;
+
+  @ApiProperty({
+    description: 'Open one when scheduled runs of a workflow keep failing',
+  })
+  workflowFailures!: boolean;
+
+  @ApiProperty({
+    description: 'Open one when an active Data Product is no longer healthy',
+  })
+  dataProductHealth!: boolean;
+
+  @ApiProperty({
+    description: 'Open one when a scan finds far more than usual',
+  })
+  findingsSpikes!: boolean;
+
+  @ApiProperty({
+    minimum: 1,
+    maximum: MAX_FAILURES_IN_A_ROW,
+    description: 'How many scans or scheduled runs in a row have to fail first',
+  })
+  failuresInARow!: number;
+}
+
 export class InstanceSettingsResponseDto {
   @ApiProperty({ example: 1 })
   id: number;
@@ -36,6 +65,12 @@ export class InstanceSettingsResponseDto {
     example: false,
   })
   certifiedNeedsGovernedInputs: boolean;
+
+  @ApiProperty({
+    type: IncidentRulesDto,
+    description: 'When incidents open by themselves',
+  })
+  incidentRules: IncidentRulesDto;
 
   @ApiProperty({ enum: INSTANCE_LANGUAGE_VALUES, example: 'ENGLISH' })
   language: InstanceLanguageValue;

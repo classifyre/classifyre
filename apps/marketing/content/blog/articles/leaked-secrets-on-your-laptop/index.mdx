@@ -52,7 +52,7 @@ social:
     "Leaked credentials",
     "API key exposure",
     "Local file scanning",
-    "Investigation case management",
+    "Data incident management",
   ]}
   mentions={[
     {
@@ -104,7 +104,7 @@ the rest by itself.
   including text that only exists inside an image.
 - **A standing question** that keeps answering after every scan: *where are
   secrets leaked on my laptop?*
-- **A case board that fills itself**, and empties itself again as you clean up.
+- **An incident board that fills itself**, and empties itself again as you clean up.
 
 ---
 
@@ -152,7 +152,7 @@ than you are comfortable with, mount only what you want looked at, for example
 ## 2. A workspace, and the Desktop as its first source
 
 Open `http://localhost:3000` and create a workspace. A workspace is one
-investigation with its own sources, findings and cases; call it what it is.
+investigation with its own sources, findings and incidents; call it what it is.
 
 Then tell it where to look. Under **Sources**, choose **Add Source** and pick
 **Mounted Folder**. Most things end up on the Desktop sooner or later, so start
@@ -234,29 +234,29 @@ leaked secrets, on the Desktop alone.
 Save it. From now on the watch re-answers after every scan, of every source,
 including the ones you have not added yet.
 
-## 5. Open a case that keeps itself
+## 5. Open an incident that keeps itself
 
 A watch needs somewhere to report to. Open a
-[case](https://docs.classifyre.com/investigations/cases/), link the watch as
-its driving watch, and switch on **Keep this case topped up**: later scans then
-add the watch's new answers to the case by themselves.
+[incident](https://docs.classifyre.com/investigations/cases/), link the watch as
+its driving watch, and switch on **Keep this incident topped up**: later scans then
+add the watch's new answers to the incident by themselves.
 
 Then scroll to **Automatic clean-up** and switch on two rules:
 
 - **Remove findings that disappear.** A finding a scan no longer detects, or
-  one whose file was deleted, leaves the case.
-- **Remove resolved findings.** A finding marked resolved leaves the case.
+  one whose file was deleted, leaves the incident.
+- **Remove resolved findings.** A finding marked resolved leaves the incident.
 
-![The Automatic clean-up section of a new Classifyre case, with the rules Remove findings that disappear and Remove resolved findings switched on](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![The Automatic clean-up section of a new Classifyre incident, with the rules Remove findings that disappear and Remove resolved findings switched on](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Both are off by default, on purpose: a case that drops its own evidence is a
-surprise unless you asked for it. Here you are asking for it. The case is a
+Both are off by default, on purpose: an incident that drops its own evidence is a
+surprise unless you asked for it. Here you are asking for it. The incident is a
 to-do list, and a to-do list should get shorter when the work is done.
-Whatever leaves is written on the case's timeline: which finding, and why.
+Whatever leaves is written on the incident's timeline: which finding, and why.
 
 ## 6. Write the hypothesis down
 
-Every case opens on its board: the files as circles, the findings in them as
+Every incident opens on its board: the files as circles, the findings in them as
 smaller circles in their priority's colour.
 
 Add a hypothesis and write down what you actually suspect: *Secrets are leaked
@@ -265,7 +265,7 @@ beyond the Desktop.* Then, in the **Watches** panel, add a
 everything this watch finds goes to that hypothesis, as **supporting**
 evidence.
 
-![A Classifyre case board with the hypothesis "Secrets are leaked beyond the Desktop" linked by green supporting lines to twelve findings in eleven files, and the Watches panel showing the rule that links all answers of the watch to the hypothesis](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![A Classifyre incident board with the hypothesis "Secrets are leaked beyond the Desktop" linked by green supporting lines to twelve findings in eleven files, and the Watches panel showing the rule that links all answers of the watch to the hypothesis](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Nobody drags anything. Each answer the watch brings in is linked to the
 hypothesis the moment it arrives, and lands next to it on the board.
@@ -280,7 +280,7 @@ laptop running and go to bed.
 Nobody touched the board, and it grew. On the staged laptop: 38 files, 47
 findings, every one of them already linked to the hypothesis.
 
-![A Classifyre case board the next morning with 38 files and 47 findings in four groups labelled Desktop, Documents, Downloads and Projects, all linked to one hypothesis](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![A Classifyre incident board the next morning with 38 files and 47 findings in four groups labelled Desktop, Documents, Downloads and Projects, all linked to one hypothesis](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 The folder labels in the picture are ours, for the article; the board places
 new evidence to the right of the hypothesis, in the order it arrives. What it
@@ -293,7 +293,7 @@ found is the kind of thing every working laptop has:
 | A text note in Documents | The login for the dentist's portal, the code for the bike lock |
 | Downloads | A service-account key, a `credentials.csv` exported once and never deleted |
 
-![A close-up of the Classifyre case board showing the file budget-bot/.env with three findings: a secret keyword for a database password, a Stripe access key and an OpenAI token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![A close-up of the Classifyre incident board showing the file budget-bot/.env with three findings: a secret keyword for a database password, a Stripe access key and an OpenAI token](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 The hypothesis holds. More usefully, you now know exactly where everything is:
 which file, which line, which kind of secret, and how bad.
@@ -310,13 +310,13 @@ The next part is yours, and no tool should do it for you.
    text file.
 
 Then do nothing. The next scan notices the files are gone, the findings
-resolve, and the case, which you told to let go of what is resolved, lets them
+resolve, and the incident, which you told to let go of what is resolved, lets them
 go.
 
 The watch stays on. Weeks later, when a new credentials file lands in
 Downloads, it does not wait for you to remember any of this:
 
-![A Classifyre case board after the clean-up: one hypothesis and a single new file, aws-cli-setup.txt, with a new AWS access key finding that the watch added by itself](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![A Classifyre incident board after the clean-up: one hypothesis and a single new file, aws-cli-setup.txt, with a new AWS access key finding that the watch added by itself](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## What this does not do
 
@@ -350,7 +350,7 @@ docker run -d --name classifyre \
 
 And when one laptop is not enough, a team's shared drive, a file server, the
 buckets nobody has looked into since the migration, the same Classifyre runs on
-a cluster with the same sources, detectors, watches and cases.
+a cluster with the same sources, detectors, watches and incidents.
 
 <Button asChild size="lg">
   <a href="/get/">Get Classifyre</a>

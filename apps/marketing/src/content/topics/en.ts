@@ -1144,7 +1144,7 @@ const datahubOpenmetadata: TopicCopy = {
             "Classifyre on Kubernetes (live showcase, chart 0.9.20, data loaded): ~3.1 GiB over 7 parts; scans run as Jobs.",
         },
       ],
-      note: "Fernhollow Outfitters is a reference setup modelled on cases we have seen. Query counts come from the Postgres statement log, per login; memory from docker stats and kubectl top.",
+      note: "Fernhollow Outfitters is a reference setup modelled on situations we have seen. Query counts come from the Postgres statement log, per login; memory from docker stats and kubectl top.",
       href: "/blog/articles/datahub-openmetadata-source-code-audit/",
       linkLabel: "Read the full write-up with the source-code audit",
     },

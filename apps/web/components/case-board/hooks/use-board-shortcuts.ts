@@ -7,6 +7,7 @@ import { useBoardStore, useUiStore } from "../store/board-context";
 import {
   combine,
   deleteItems,
+  isDeletable,
   deleteLinks,
   duplicateItems,
   removeStance,
@@ -156,7 +157,7 @@ export function useBoardShortcuts({
       if (event.key === "Backspace" || event.key === "Delete") {
         if (s.readOnly) return;
         event.preventDefault();
-        const items = selectedItems().filter((i) => i.kind !== "EVIDENCE");
+        const items = selectedItems().filter(isDeletable);
         const edges = selectedEdges();
         const links = edges
           .map((e) => (e.data?.linkId ? s.links.get(e.data.linkId) : undefined))

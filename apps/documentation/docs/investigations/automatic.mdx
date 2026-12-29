@@ -1,0 +1,123 @@
+---
+title: Automatic incidents
+description: Classifyre opens an incident by itself when scans, workflows or Data Products keep failing or findings suddenly rise, groups what belongs together, and resolves it when everything works again.
+---
+
+import { Callout } from "@site/src/components/doc-components"
+import { CaseBoardDemo } from "@/components/case-board/board-demo"
+
+# Automatic incidents
+
+Classifyre already knows when a scan fails, a workflow stops working or a Data
+Product is no longer healthy. When something **keeps** going wrong, it opens an
+incident about it: with what is affected on the board, how the pieces depend on
+each other, and since when.
+
+<CaseBoardDemo
+  scene="affected"
+  height={420}
+  caption="One incident for three failures: the source stopped answering, so the workflow and the Data Product built on it fail too. The hypothesis was added by a person."
+/>
+
+Automatic incidents are **on by default** in every workspace. Change them in
+**Settings → General → Automatic incidents**.
+
+---
+
+## What opens an incident
+
+| Signal | Opens when | Is over when |
+|---|---|---|
+| **Failing scans** | Scans of a source fail 3 times in a row | The next scan works |
+| **Failing workflows** | Scheduled runs of a [workflow](/workflows/) fail 3 times in a row. Runs started by hand do not count | A run works |
+| **Unhealthy Data Products** | The measured [health](/data-products/governance-and-trust/) of an active Data Product is degraded, blocked or not available | It is healthy again |
+| **Sudden rise in findings** | A scan finds far more than usual, at once | A person resolves the incident |
+
+Each signal has its own switch. **Failures in a row** sets how many scans or
+scheduled runs have to fail, from 1 to 20.
+
+A quality rule that could not run does not make a Data Product unhealthy here:
+only what was really measured counts.
+
+---
+
+## One incident for what belongs together
+
+A failure goes into the first of these that fits:
+
+1. the open incident that already lists the same source, workflow or Data
+   Product;
+2. an incident about it that resolved itself within the last 24 hours, which is
+   opened again;
+3. an open incident about something **connected**: a Data Product joins the
+   incident of the source it is built on;
+4. an automatic incident with the same signal that opened within the last hour,
+   such as five sources behind the same network;
+5. otherwise, a new incident.
+
+A repeat never opens a second incident. It counts up on the one that is there.
+
+What is connected comes from how the objects are set up: the tables a Data
+Product reads, the workflow that fills it, the products it is built on, and the
+tables a workflow uses.
+
+---
+
+## What is in it
+
+- **The affected objects**, each as a card on the
+  [board](/investigations/cases/board/) with its state, what is wrong and since
+  when. *Since when* is the first failure, not the one that opened the incident.
+- **Lines** between them: a source *feeds* a Data Product, a source *holds* a
+  table that is evidence.
+- **Evidence**: after a sudden rise, the 20 most important new findings of that
+  scan; for an unhealthy Data Product, the tables whose quality rules fail.
+
+<Callout type="info">
+An error message can contain data the job was reading, and people who may see the
+incident may not be allowed to see that source. The incident therefore says only
+*what* failed and links to the run, where the usual rights apply.
+</Callout>
+
+---
+
+## How it ends
+
+When everything it lists has recovered, an incident **resolves itself**, but
+only if nobody has worked on it: it is still open, has no assignee, and neither
+a person nor an agent has added, written or changed anything.
+
+As soon as someone has, it stays open. The cards then say **Recovered**, and it
+is up to you to write the resolution. An incident with a sudden rise in findings
+always waits for a person, because no scan can tell whether the data should be
+there.
+
+If you resolve an incident while something still fails, it stays resolved. A new
+one opens only after that object has worked again and then fails anew.
+
+Switching a signal off stops new incidents. What an open incident lists is still
+followed until it has recovered.
+
+---
+
+## Who is told
+
+The people responsible for what is affected get a
+[notification](/notifications/) in the app when an incident opens by itself, when
+it resolves itself, and when everything in one that stays open works again.
+There is no extra email: they already get the one about the failure.
+
+To send incidents to a chat or a ticket system, subscribe a
+[webhook](/webhooks/) to the `cases.*` events.
+
+---
+
+## Find them
+
+The incident list marks them **Opened automatically** and can show only those.
+**What it affects** narrows the list to one source, workflow or Data Product. On
+the page of an affected object, the button at the top names the open incident and
+leads to it.
+
+Over [MCP](/investigations/cases/mcp/), `search_cases` filters by what is
+affected in the same way.

@@ -31,7 +31,7 @@ Nothing in this list is shared between workspaces:
 | Database schema | A dedicated `ns_…` PostgreSQL schema, migrated independently |
 | Sources & scans | Connections, schedules, and run history |
 | Assets & findings | Everything a scan registers or a detector raises |
-| Cases & watches | The whole investigation layer, including hypotheses and events |
+| Incidents & watches | With what they affect, their evidence, hypotheses and events |
 | Custom detectors | Definitions, training examples, and test scenarios |
 | Semantic space | Embeddings, importance ranking, and duplicate matching |
 | Autopilot memory | Harness AI's memory, system brief, and glossary |
@@ -162,14 +162,14 @@ open which workspace* is the governance question below.
 
 ## Links on a workspace card
 
-A workspace usually has a life outside Classifyre: the case tracker, the
+A workspace usually has a life outside Classifyre: the incident tracker, the
 engagement folder, the client's own portal, the ticket that started it. Each
 workspace can carry a list of **external links** — a name and a URL, both
 required — shown on its card in the directory and opened in a new tab.
 
 Add them in workspace settings, in the order you want them read. The name is
 what appears on the card, so name them the way you would say them out loud
-("Case tracker", not "https://tracker.example.com/b/1183"). Links must be
+("Incident tracker", not "https://tracker.example.com/b/1183"). Links must be
 ordinary `http://` or `https://` addresses; up to twenty per workspace.
 
 They are a signpost, not an integration: Classifyre stores the address and
@@ -204,7 +204,7 @@ everything in it survive, and its slug stays reserved so it cannot be quietly
 reused by a new workspace.
 
 **Seven days later, a background sweep drops that schema for good.** At that
-point the workspace, its assets, its findings and its investigations are gone,
+point the workspace, its assets, its findings and its incidents are gone,
 and Classifyre has no way to bring them back. There is no automatic backup
 taken before the drop — if you need one, take it during the grace period.
 

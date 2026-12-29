@@ -193,7 +193,7 @@ Enbart ordrar räcker inte för kundgenomgångarna i Q4. Camille behöver de fra
 
 Hon ber ChatGPT att begära ett styrt **delat dataset** (numera ersatt av [dataprodukter](/sv/data-products/) och förslag på dataprodukter) från dataägarna i Tyskland. Assistenten anropar två inbyggda MCP-verktyg:
 1. `create_data_request` skapar ett utkast till en join över tre tabeller (`commerce.customers`, `commerce.orders`, `crm.service_contracts`), filtrerad på `country = 'FR'` och skickad till `/data-owners-de` med `/sales-france` som mottagare.
-2. `submit_data_request` flyttar ärendet (`62eb4f3c`) till `SUBMITTED` och utlöser `data_request.submitted`.
+2. `submit_data_request` flyttar begäran (`62eb4f3c`) till `SUBMITTED` och utlöser `data_request.submitted`.
 
 Inget supportärende som klistras in i ett mejl. Ingen begäran i chatten om en snabb SQL-dump.
 

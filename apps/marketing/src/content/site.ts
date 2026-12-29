@@ -92,7 +92,7 @@ export const en = {
     crm: "CRM Data Governance",
     salesforce: "Salesforce Data Governance",
     sources: "Supported Sources",
-    incident: "Incident Response (Add-on)",
+    incident: "Incidents",
     allPosts: "All publications",
     articles: "Articles",
     cases: "Live showcase & cases",
@@ -190,7 +190,7 @@ export const en = {
     kicker: "Sovereign Data Governance Platform",
     home: "Control who sees what.\nEnforced on every query.",
     dataProducts: "Four ways to build\na Data Product.",
-    incident: "When sensitive data leaks,\ntrace it fast.",
+    incident: "When data breaks,\nsee what it affects.",
   },
   categories: {
     "CRM & Revenue": {

@@ -192,7 +192,7 @@ Orders alone are not enough for Q4 account reviews. Camille needs French company
 
 She asks ChatGPT to request a governed **shared dataset** (now replaced by [Data Products](/data-products/) and Data Product proposals) from the Data Owners in Germany. Her assistant calls two built-in MCP tools:
 1. `create_data_request` — drafts the three-table join (`commerce.customers`, `commerce.orders`, `crm.service_contracts`), filtered to `country = 'FR'`, routed to `/data-owners-de` for audience `/sales-france`.
-2. `submit_data_request` — moves the case (`62eb4f3c`) to `SUBMITTED` and fires `data_request.submitted`.
+2. `submit_data_request` — moves the request (`62eb4f3c`) to `SUBMITTED` and fires `data_request.submitted`.
 
 No support ticket copied into email. No ad-hoc SQL dump requested over chat.
 

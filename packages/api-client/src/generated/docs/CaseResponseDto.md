@@ -25,6 +25,10 @@ Name | Type
 `findingCount` | number
 `newMatchCount` | number
 `thumbnail` | [CaseThumbnailDto](CaseThumbnailDto.md)
+`automatic` | boolean
+`closedAt` | Date
+`closedBy` | string
+`affected` | [Array&lt;CaseSubjectDto&gt;](CaseSubjectDto.md)
 `createdAt` | Date
 `updatedAt` | Date
 `evidence` | [Array&lt;CaseEvidenceDto&gt;](CaseEvidenceDto.md)
@@ -59,6 +63,10 @@ const example = {
   "findingCount": null,
   "newMatchCount": null,
   "thumbnail": null,
+  "automatic": null,
+  "closedAt": null,
+  "closedBy": null,
+  "affected": null,
   "createdAt": null,
   "updatedAt": null,
   "evidence": null,

@@ -17,6 +17,7 @@ import * as runtime from '../runtime';
 import type {
   AddCaseFindingFiltersDto,
   AddCaseHypothesisRuleDto,
+  AddCaseSubjectsDto,
   AddEvidenceDto,
   AddFindingDto,
   AttachFindingsDto,
@@ -67,6 +68,8 @@ import {
     AddCaseFindingFiltersDtoToJSON,
     AddCaseHypothesisRuleDtoFromJSON,
     AddCaseHypothesisRuleDtoToJSON,
+    AddCaseSubjectsDtoFromJSON,
+    AddCaseSubjectsDtoToJSON,
     AddEvidenceDtoFromJSON,
     AddEvidenceDtoToJSON,
     AddFindingDtoFromJSON,
@@ -283,6 +286,11 @@ export interface CasesControllerAddFindingRequest {
     addFindingDto: AddFindingDto;
 }
 
+export interface CasesControllerAddSubjectsRequest {
+    id: string;
+    addCaseSubjectsDto: AddCaseSubjectsDto;
+}
+
 export interface CasesControllerAttachFindingsRequest {
     id: string;
     attachFindingsDto: AttachFindingsDto;
@@ -316,6 +324,9 @@ export interface CasesControllerListRequest {
     status?: Array<CasesControllerListStatusEnum>;
     severity?: Array<CasesControllerListSeverityEnum>;
     escalated?: boolean;
+    automatic?: boolean;
+    affectedType?: CasesControllerListAffectedTypeEnum;
+    affectedId?: string;
     ids?: Array<string>;
     excludeIds?: Array<string>;
     withCardDetails?: boolean;
@@ -354,6 +365,11 @@ export interface CasesControllerRemoveFindingRequest {
     caseFindingId: string;
 }
 
+export interface CasesControllerRemoveSubjectRequest {
+    id: string;
+    caseSubjectId: string;
+}
+
 export interface CasesControllerSetInquiryAutoPullRequest {
     id: string;
     inquiryId: string;
@@ -376,7 +392,7 @@ export interface CasesControllerUpdateRequest {
 export class CasesApi extends runtime.BaseAPI {
 
     /**
-     * Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again
+     * Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again
      */
     async caseCleanupControllerAddFiltersRaw(requestParameters: CaseCleanupControllerAddFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseFindingFiltersChangeResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -415,7 +431,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again
+     * Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again
      */
     async caseCleanupControllerAddFilters(requestParameters: CaseCleanupControllerAddFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseFindingFiltersChangeResponseDto> {
         const response = await this.caseCleanupControllerAddFiltersRaw(requestParameters, initOverrides);
@@ -423,7 +439,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay
+     * Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay
      */
     async caseCleanupControllerClearEscalationsRaw(requestParameters: CaseCleanupControllerClearEscalationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ClearCaseEscalationsResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -462,7 +478,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay
+     * Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay
      */
     async caseCleanupControllerClearEscalations(requestParameters: CaseCleanupControllerClearEscalationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ClearCaseEscalationsResponseDto> {
         const response = await this.caseCleanupControllerClearEscalationsRaw(requestParameters, initOverrides);
@@ -470,7 +486,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer
+     * Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer
      */
     async caseCleanupControllerFilterOptionsRaw(requestParameters: CaseCleanupControllerFilterOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseFindingFilterOptionsDto>> {
         if (requestParameters['id'] == null) {
@@ -503,7 +519,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer
+     * Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer
      */
     async caseCleanupControllerFilterOptions(requestParameters: CaseCleanupControllerFilterOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseFindingFilterOptionsDto> {
         const response = await this.caseCleanupControllerFilterOptionsRaw(requestParameters, initOverrides);
@@ -511,7 +527,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case\'s finding filters, case-wide and per watch
+     * The incident\'s finding filters, case-wide and per watch
      */
     async caseCleanupControllerListFiltersRaw(requestParameters: CaseCleanupControllerListFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CaseFindingFilterDto>>> {
         if (requestParameters['id'] == null) {
@@ -540,7 +556,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case\'s finding filters, case-wide and per watch
+     * The incident\'s finding filters, case-wide and per watch
      */
     async caseCleanupControllerListFilters(requestParameters: CaseCleanupControllerListFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CaseFindingFilterDto>> {
         const response = await this.caseCleanupControllerListFiltersRaw(requestParameters, initOverrides);
@@ -548,7 +564,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * What the given clean-up switches would take out of the case right now (writes nothing)
+     * What the given clean-up switches would take out of the incident right now (writes nothing)
      */
     async caseCleanupControllerPreviewCleanupRaw(requestParameters: CaseCleanupControllerPreviewCleanupRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseCleanupPreviewDto>> {
         if (requestParameters['id'] == null) {
@@ -587,7 +603,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * What the given clean-up switches would take out of the case right now (writes nothing)
+     * What the given clean-up switches would take out of the incident right now (writes nothing)
      */
     async caseCleanupControllerPreviewCleanup(requestParameters: CaseCleanupControllerPreviewCleanupRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseCleanupPreviewDto> {
         const response = await this.caseCleanupControllerPreviewCleanupRaw(requestParameters, initOverrides);
@@ -595,7 +611,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * How many findings in the case unsaved filter rules would take out now (writes nothing)
+     * How many findings in the incident unsaved filter rules would take out now (writes nothing)
      */
     async caseCleanupControllerPreviewFiltersRaw(requestParameters: CaseCleanupControllerPreviewFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseFindingFiltersPreviewDto>> {
         if (requestParameters['id'] == null) {
@@ -634,7 +650,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * How many findings in the case unsaved filter rules would take out now (writes nothing)
+     * How many findings in the incident unsaved filter rules would take out now (writes nothing)
      */
     async caseCleanupControllerPreviewFilters(requestParameters: CaseCleanupControllerPreviewFiltersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseFindingFiltersPreviewDto> {
         const response = await this.caseCleanupControllerPreviewFiltersRaw(requestParameters, initOverrides);
@@ -742,7 +758,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a dated event to the case chronology
+     * Add a dated event to the incident chronology
      */
     async caseEventsControllerCreateRaw(requestParameters: CaseEventsControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseEventDto>> {
         if (requestParameters['caseId'] == null) {
@@ -781,7 +797,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a dated event to the case chronology
+     * Add a dated event to the incident chronology
      */
     async caseEventsControllerCreate(requestParameters: CaseEventsControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseEventDto> {
         const response = await this.caseEventsControllerCreateRaw(requestParameters, initOverrides);
@@ -789,7 +805,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List the case chronology (real-world events, ordered by date)
+     * List the incident chronology (real-world events, ordered by date)
      */
     async caseEventsControllerListRaw(requestParameters: CaseEventsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CaseEventDto>>> {
         if (requestParameters['caseId'] == null) {
@@ -818,7 +834,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List the case chronology (real-world events, ordered by date)
+     * List the incident chronology (real-world events, ordered by date)
      */
     async caseEventsControllerList(requestParameters: CaseEventsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CaseEventDto>> {
         const response = await this.caseEventsControllerListRaw(requestParameters, initOverrides);
@@ -925,7 +941,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.
+     * Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.
      */
     async caseHypothesisRulesControllerAddRaw(requestParameters: CaseHypothesisRulesControllerAddRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseHypothesisRulesChangeResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -964,7 +980,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.
+     * Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.
      */
     async caseHypothesisRulesControllerAdd(requestParameters: CaseHypothesisRulesControllerAddRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseHypothesisRulesChangeResponseDto> {
         const response = await this.caseHypothesisRulesControllerAddRaw(requestParameters, initOverrides);
@@ -972,7 +988,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case\'s hypothesis rules, per watch
+     * The incident\'s hypothesis rules, per watch
      */
     async caseHypothesisRulesControllerListRaw(requestParameters: CaseHypothesisRulesControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CaseHypothesisRuleDto>>> {
         if (requestParameters['id'] == null) {
@@ -1001,7 +1017,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case\'s hypothesis rules, per watch
+     * The incident\'s hypothesis rules, per watch
      */
     async caseHypothesisRulesControllerList(requestParameters: CaseHypothesisRulesControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CaseHypothesisRuleDto>> {
         const response = await this.caseHypothesisRulesControllerListRaw(requestParameters, initOverrides);
@@ -1113,7 +1129,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change
+     * Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change
      */
     async caseLeadsControllerGenerateRaw(requestParameters: CaseLeadsControllerGenerateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GenerateCaseLeadsResponseDto>> {
         if (requestParameters['caseId'] == null) {
@@ -1142,7 +1158,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change
+     * Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change
      */
     async caseLeadsControllerGenerate(requestParameters: CaseLeadsControllerGenerateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GenerateCaseLeadsResponseDto> {
         const response = await this.caseLeadsControllerGenerateRaw(requestParameters, initOverrides);
@@ -1150,7 +1166,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List leads (exploration candidates) for a case
+     * List leads (exploration candidates) for an incident
      */
     async caseLeadsControllerListRaw(requestParameters: CaseLeadsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CaseLeadDto>>> {
         if (requestParameters['caseId'] == null) {
@@ -1183,7 +1199,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List leads (exploration candidates) for a case
+     * List leads (exploration candidates) for an incident
      */
     async caseLeadsControllerList(requestParameters: CaseLeadsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CaseLeadDto>> {
         const response = await this.caseLeadsControllerListRaw(requestParameters, initOverrides);
@@ -1191,7 +1207,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Propose a finding as a lead for this case
+     * Propose a finding as a lead for this incident
      */
     async caseLeadsControllerProposeRaw(requestParameters: CaseLeadsControllerProposeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['caseId'] == null) {
@@ -1230,7 +1246,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Propose a finding as a lead for this case
+     * Propose a finding as a lead for this incident
      */
     async caseLeadsControllerPropose(requestParameters: CaseLeadsControllerProposeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.caseLeadsControllerProposeRaw(requestParameters, initOverrides);
@@ -1338,7 +1354,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Paginated unified case activity feed (newest first)
+     * Paginated unified incident activity feed (newest first)
      */
     async caseTimelineControllerGetTimelineRaw(requestParameters: CaseTimelineControllerGetTimelineRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseTimelineResponseDto>> {
         if (requestParameters['caseId'] == null) {
@@ -1387,7 +1403,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Paginated unified case activity feed (newest first)
+     * Paginated unified incident activity feed (newest first)
      */
     async caseTimelineControllerGetTimeline(requestParameters: CaseTimelineControllerGetTimelineRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseTimelineResponseDto> {
         const response = await this.caseTimelineControllerGetTimelineRaw(requestParameters, initOverrides);
@@ -1497,6 +1513,53 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Add sources, workflows and Data Products the incident affects
+     */
+    async casesControllerAddSubjectsRaw(requestParameters: CasesControllerAddSubjectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling casesControllerAddSubjects().'
+            );
+        }
+
+        if (requestParameters['addCaseSubjectsDto'] == null) {
+            throw new runtime.RequiredError(
+                'addCaseSubjectsDto',
+                'Required parameter "addCaseSubjectsDto" was null or undefined when calling casesControllerAddSubjects().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/cases/{id}/subjects`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AddCaseSubjectsDtoToJSON(requestParameters['addCaseSubjectsDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CaseResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Add sources, workflows and Data Products the incident affects
+     */
+    async casesControllerAddSubjects(requestParameters: CasesControllerAddSubjectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
+        const response = await this.casesControllerAddSubjectsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Batch-attach findings (asset evidence rows are created as needed)
      */
     async casesControllerAttachFindingsRaw(requestParameters: CasesControllerAttachFindingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AttachFindingsResponseDto>> {
@@ -1544,7 +1607,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Close a case with a conclusion (archives linked inquiries)
+     * Close an incident with a conclusion (archives linked inquiries)
      */
     async casesControllerCloseRaw(requestParameters: CasesControllerCloseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CloseCaseResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -1583,7 +1646,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Close a case with a conclusion (archives linked inquiries)
+     * Close an incident with a conclusion (archives linked inquiries)
      */
     async casesControllerClose(requestParameters: CasesControllerCloseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CloseCaseResponseDto> {
         const response = await this.casesControllerCloseRaw(requestParameters, initOverrides);
@@ -1591,7 +1654,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a case (optionally linking questions)
+     * Create an incident (optionally linking questions)
      */
     async casesControllerCreateRaw(requestParameters: CasesControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
         if (requestParameters['createCaseDto'] == null) {
@@ -1622,7 +1685,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a case (optionally linking questions)
+     * Create an incident (optionally linking questions)
      */
     async casesControllerCreate(requestParameters: CasesControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerCreateRaw(requestParameters, initOverrides);
@@ -1630,7 +1693,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get a case with evidence, findings and linked questions
+     * Get an incident with evidence, findings and linked questions
      */
     async casesControllerFindOneRaw(requestParameters: CasesControllerFindOneRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -1659,7 +1722,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get a case with evidence, findings and linked questions
+     * Get an incident with evidence, findings and linked questions
      */
     async casesControllerFindOne(requestParameters: CasesControllerFindOneRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerFindOneRaw(requestParameters, initOverrides);
@@ -1667,7 +1730,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get the evidence neighbourhood graph for a case
+     * Get the evidence neighbourhood graph for an incident
      */
     async casesControllerGraphRaw(requestParameters: CasesControllerGraphRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GraphResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -1700,7 +1763,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get the evidence neighbourhood graph for a case
+     * Get the evidence neighbourhood graph for an incident
      */
     async casesControllerGraph(requestParameters: CasesControllerGraphRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GraphResponseDto> {
         const response = await this.casesControllerGraphRaw(requestParameters, initOverrides);
@@ -1708,7 +1771,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Link inquiries to a case (already-linked ones are ignored)
+     * Link inquiries to an incident (already-linked ones are ignored)
      */
     async casesControllerLinkInquiriesRaw(requestParameters: CasesControllerLinkInquiriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -1747,7 +1810,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Link inquiries to a case (already-linked ones are ignored)
+     * Link inquiries to an incident (already-linked ones are ignored)
      */
     async casesControllerLinkInquiries(requestParameters: CasesControllerLinkInquiriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerLinkInquiriesRaw(requestParameters, initOverrides);
@@ -1755,7 +1818,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List cases
+     * List incidents
      */
     async casesControllerListRaw(requestParameters: CasesControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseListResponseDto>> {
         const queryParameters: any = {};
@@ -1774,6 +1837,18 @@ export class CasesApi extends runtime.BaseAPI {
 
         if (requestParameters['escalated'] != null) {
             queryParameters['escalated'] = requestParameters['escalated'];
+        }
+
+        if (requestParameters['automatic'] != null) {
+            queryParameters['automatic'] = requestParameters['automatic'];
+        }
+
+        if (requestParameters['affectedType'] != null) {
+            queryParameters['affectedType'] = requestParameters['affectedType'];
+        }
+
+        if (requestParameters['affectedId'] != null) {
+            queryParameters['affectedId'] = requestParameters['affectedId'];
         }
 
         if (requestParameters['ids'] != null) {
@@ -1812,7 +1887,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * List cases
+     * List incidents
      */
     async casesControllerList(requestParameters: CasesControllerListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseListResponseDto> {
         const response = await this.casesControllerListRaw(requestParameters, initOverrides);
@@ -1875,7 +1950,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update the note on a case finding
+     * Update the note on an incident finding
      */
     async casesControllerPatchFindingNoteRaw(requestParameters: CasesControllerPatchFindingNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseFindingDto>> {
         if (requestParameters['id'] == null) {
@@ -1922,7 +1997,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update the note on a case finding
+     * Update the note on an incident finding
      */
     async casesControllerPatchFindingNote(requestParameters: CasesControllerPatchFindingNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseFindingDto> {
         const response = await this.casesControllerPatchFindingNoteRaw(requestParameters, initOverrides);
@@ -1930,7 +2005,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Pull a question\'s matches into the case as evidence
+     * Pull a question\'s matches into the incident as evidence
      */
     async casesControllerPullRaw(requestParameters: CasesControllerPullRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PullFromInquiryResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -1969,7 +2044,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Pull a question\'s matches into the case as evidence
+     * Pull a question\'s matches into the incident as evidence
      */
     async casesControllerPull(requestParameters: CasesControllerPullRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PullFromInquiryResponseDto> {
         const response = await this.casesControllerPullRaw(requestParameters, initOverrides);
@@ -1977,7 +2052,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Delete a case (its questions become standalone)
+     * Delete an incident (its questions become standalone)
      */
     async casesControllerRemoveRaw(requestParameters: CasesControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['id'] == null) {
@@ -2006,14 +2081,14 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Delete a case (its questions become standalone)
+     * Delete an incident (its questions become standalone)
      */
     async casesControllerRemove(requestParameters: CasesControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.casesControllerRemoveRaw(requestParameters, initOverrides);
     }
 
     /**
-     * Remove evidence from the case
+     * Remove evidence from the incident
      */
     async casesControllerRemoveEvidenceRaw(requestParameters: CasesControllerRemoveEvidenceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['id'] == null) {
@@ -2050,14 +2125,14 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Remove evidence from the case
+     * Remove evidence from the incident
      */
     async casesControllerRemoveEvidence(requestParameters: CasesControllerRemoveEvidenceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.casesControllerRemoveEvidenceRaw(requestParameters, initOverrides);
     }
 
     /**
-     * Remove a finding from the case
+     * Remove a finding from the incident
      */
     async casesControllerRemoveFindingRaw(requestParameters: CasesControllerRemoveFindingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['id'] == null) {
@@ -2094,10 +2169,55 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Remove a finding from the case
+     * Remove a finding from the incident
      */
     async casesControllerRemoveFinding(requestParameters: CasesControllerRemoveFindingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.casesControllerRemoveFindingRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Take an affected object off the incident
+     */
+    async casesControllerRemoveSubjectRaw(requestParameters: CasesControllerRemoveSubjectRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling casesControllerRemoveSubject().'
+            );
+        }
+
+        if (requestParameters['caseSubjectId'] == null) {
+            throw new runtime.RequiredError(
+                'caseSubjectId',
+                'Required parameter "caseSubjectId" was null or undefined when calling casesControllerRemoveSubject().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/cases/{id}/subjects/{caseSubjectId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"caseSubjectId"}}`, encodeURIComponent(String(requestParameters['caseSubjectId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CaseResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Take an affected object off the incident
+     */
+    async casesControllerRemoveSubject(requestParameters: CasesControllerRemoveSubjectRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
+        const response = await this.casesControllerRemoveSubjectRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**
@@ -2156,7 +2276,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Unlink an inquiry from a case (the inquiry is untouched)
+     * Unlink an inquiry from an incident (the inquiry is untouched)
      */
     async casesControllerUnlinkInquiryRaw(requestParameters: CasesControllerUnlinkInquiryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -2193,7 +2313,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Unlink an inquiry from a case (the inquiry is untouched)
+     * Unlink an inquiry from an incident (the inquiry is untouched)
      */
     async casesControllerUnlinkInquiry(requestParameters: CasesControllerUnlinkInquiryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerUnlinkInquiryRaw(requestParameters, initOverrides);
@@ -2201,7 +2321,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update a case
+     * Update an incident
      */
     async casesControllerUpdateRaw(requestParameters: CasesControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -2240,7 +2360,7 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update a case
+     * Update an incident
      */
     async casesControllerUpdate(requestParameters: CasesControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerUpdateRaw(requestParameters, initOverrides);
@@ -2248,8 +2368,8 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent cases and the five inquiries with the most unseen matches — no scan over findings.
-     * Counts and recent activity across cases, inquiries and leads
+     * What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent incidents and the five inquiries with the most unseen matches — no scan over findings.
+     * Counts and recent activity across incidents, inquiries and leads
      */
     async caseworkControllerSummaryRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseworkSummaryDto>> {
         const queryParameters: any = {};
@@ -2270,8 +2390,8 @@ export class CasesApi extends runtime.BaseAPI {
     }
 
     /**
-     * What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent cases and the five inquiries with the most unseen matches — no scan over findings.
-     * Counts and recent activity across cases, inquiries and leads
+     * What is being investigated right now, for the workspace dashboard. Grouped counts plus the five most recent incidents and the five inquiries with the most unseen matches — no scan over findings.
+     * Counts and recent activity across incidents, inquiries and leads
      */
     async caseworkControllerSummary(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseworkSummaryDto> {
         const response = await this.caseworkControllerSummaryRaw(initOverrides);
@@ -2310,3 +2430,12 @@ export const CasesControllerListSeverityEnum = {
     Info: 'INFO'
 } as const;
 export type CasesControllerListSeverityEnum = typeof CasesControllerListSeverityEnum[keyof typeof CasesControllerListSeverityEnum];
+/**
+ * @export
+ */
+export const CasesControllerListAffectedTypeEnum = {
+    Source: 'source',
+    Workflow: 'workflow',
+    DataProduct: 'data_product'
+} as const;
+export type CasesControllerListAffectedTypeEnum = typeof CasesControllerListAffectedTypeEnum[keyof typeof CasesControllerListAffectedTypeEnum];

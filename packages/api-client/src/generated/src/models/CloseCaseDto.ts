@@ -20,13 +20,13 @@ import { mapValues } from '../runtime';
  */
 export interface CloseCaseDto {
     /**
-     * Final conclusion — required to close the case
+     * Final conclusion — required to close the incident
      * @type {string}
      * @memberof CloseCaseDto
      */
     conclusion: string;
     /**
-     * Keep the linked inquiries active. By default closing archives them; an answered case whose inquiries are standing checks (they catch next year's occurrence) should keep them.
+     * Keep the linked inquiries active. By default closing archives them; an answered incident whose inquiries are standing checks (they catch next year's occurrence) should keep them.
      * @type {boolean}
      * @memberof CloseCaseDto
      */

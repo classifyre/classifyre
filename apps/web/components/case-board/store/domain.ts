@@ -26,6 +26,8 @@ import type {
   SystemEdge,
 } from "./types";
 
+import { toAffected } from "@/lib/incidents";
+
 export const nodeKey = (type: string, id: string) => `${type}:${id}`;
 
 /** Relation classes that are drawn. Containment is what a bubble *is*. */
@@ -40,6 +42,7 @@ export function emptyDomain(): BoardDomain {
     supports: new Map(),
     systemEdges: new Map(),
     suggested: new Map(),
+    affected: new Map(),
     itemByAsset: new Map(),
     itemByFinding: new Map(),
     graveyard: { items: new Map(), links: new Map() },
@@ -328,13 +331,38 @@ export function buildDomain(
       });
     }
   }
+
+  // Snapshots taken before incidents knew what they affect have neither.
+  const subjects = new Map((res.affected ?? []).map((s) => [s.id, s]));
+  for (const item of d.items.values()) {
+    if (item.kind !== "SUBJECT") continue;
+    const dto = item.refId ? subjects.get(item.refId) : undefined;
+    if (dto) d.affected.set(item.id, toAffected(dto));
+  }
+  for (const line of res.affectedLines ?? []) {
+    const id = `aff:${line.sourceItemId}:${line.targetItemId}`;
+    d.systemEdges.set(id, {
+      id,
+      from: `item:${line.sourceItemId}`,
+      to: `item:${line.targetItemId}`,
+      relationType: line.kind,
+      relationClass: line.kind === "feeds" ? "FLOW" : "REFERENCE",
+      origin: "SOURCE_DERIVED",
+      confidence: 1,
+      method: null,
+    });
+  }
   return d;
 }
+
+/** A line between affected objects, or from one to evidence it holds. */
+export const isAffectedLine = (edge: Pick<SystemEdge, "id">): boolean => edge.id.startsWith("aff:");
 
 /** The evidence item a graph node belongs to (the asset's bubble, or a finding's). */
 export function ownerItem(d: BoardDomain, key: string): string | null {
   if (key.startsWith("asset:")) return d.itemByAsset.get(key.slice(6)) ?? null;
   if (key.startsWith("finding:")) return d.itemByFinding.get(key.slice(8)) ?? null;
+  if (key.startsWith("item:")) return d.items.has(key.slice(5)) ? key.slice(5) : null;
   return null;
 }
 

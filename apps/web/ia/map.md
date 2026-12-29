@@ -23,19 +23,20 @@ In this order. An entry is hidden from people who lack the capability.
 | Intelligence | Dashboard           | Dashboard           | `/dashboard`     | `asset.view`        |
 | Intelligence | Data Products       | Datenprodukte       | `/data-products` | `data_product.view` |
 | Intelligence | Assets              | Assets              | `/assets`        | `asset.view`        |
+| Intelligence | Findings            | Befunde             | `/findings`      | `finding.view`      |
 | Intelligence | Query data          | Daten abfragen      | `/query`         | –                   |
-| Casework     | Cases               | Fälle               | `/cases`         | `case.view`         |
-| Casework     | Findings            | Befunde             | `/findings`      | `finding.view`      |
 | Pipeline     | Sources             | Quellen             | `/sources`       | `source.view`       |
 | Pipeline     | Workflows           | Workflows           | `/workflows`     | `workflow.view`     |
 | Pipeline     | Custom Detectors    | Custom-Detektoren   | `/detectors`     | `detector.view`     |
 | Pipeline     | Entities & glossary | Entitäten & Glossar | `/glossary`      | `glossary.view`     |
 
-- **Intelligence:** where you start, and what the data is.
-- **Casework:** what was found and what you do about it.
-- **Pipeline:** what feeds and shapes the two above. Scans have no entry: they are a tab of Sources, which is also the entry marked on a scan's page.
+- **Intelligence:** where you start, what the data is and what was found in it.
+- **Pipeline:** what feeds and shapes it. Scans have no entry: they are a tab of Sources, which is also the entry marked on a scan's page.
 
-The header holds what is not a place in the workspace: language, theme, notifications, documentation, settings, account. "All workspaces" is at the foot of the sidebar: a way out, not a destination.
+The header holds what is not a place in the workspace: language, theme, notifications, documentation, settings, account. At the foot of the sidebar, apart from the groups:
+
+- **Incidents** (`/incidents`, `case.view`): what needs somebody now, whichever part of the workspace it came from.
+- **All workspaces:** a way out, not a destination.
 
 ## Pages in a workspace
 
@@ -55,15 +56,14 @@ Types are explained in [patterns.md](patterns.md).
 | `/assets`                          | list     | assets: map (Explore), governed, raw                                                                                                                                                                                            |
 | `/assets/[id]`                     | record   | an asset: overview, governance, findings, connections, activity, data                                                                                                                                                           |
 | `/query`                           | tool     | SQL over the tables you may read                                                                                                                                                                                                |
-| `/cases`                           | list     | cases; watches as a tab                                                                                                                                                                                                         |
-| `/cases/new`                       | redirect | the new case form                                                                                                                                                                                                               |
-| `/cases/new/investigation`         | form     | a new case                                                                                                                                                                                                                      |
-| `/cases/[id]`                      | canvas   | a case as a board with drawers                                                                                                                                                                                                  |
-| `/cases/[id]/edit`                 | redirect | the case with its case file open                                                                                                                                                                                                |
-| `/cases/[id]/evidence/add`         | form     | add findings to a case                                                                                                                                                                                                          |
-| `/cases/inquiries/new`             | form     | a new watch                                                                                                                                                                                                                     |
-| `/cases/inquiries/[id]`            | record   | a watch: matches, history                                                                                                                                                                                                       |
-| `/cases/inquiries/[id]/edit`       | form     | a watch's question                                                                                                                                                                                                              |
+| `/incidents`                       | list     | incidents, filtered by what they affect or by those that opened by themselves; watches as a tab                                                                                                                                 |
+| `/incidents/new`                   | form     | open an incident: details, what is affected, watches, evidence, clean-up                                                                                                                                                        |
+| `/incidents/[id]`                  | canvas   | an incident as a board with drawers                                                                                                                                                                                             |
+| `/incidents/[id]/edit`             | redirect | the incident with its overview open                                                                                                                                                                                             |
+| `/incidents/[id]/evidence/add`     | form     | add findings to an incident                                                                                                                                                                                                     |
+| `/incidents/watches/new`           | form     | a new watch                                                                                                                                                                                                                     |
+| `/incidents/watches/[id]`          | record   | a watch: matches, history                                                                                                                                                                                                       |
+| `/incidents/watches/[id]/edit`     | form     | a watch's question                                                                                                                                                                                                              |
 | `/findings`                        | list     | findings, with counts by priority and a trend                                                                                                                                                                                   |
 | `/findings/[id]`                   | record   | a finding                                                                                                                                                                                                                       |
 | `/sources`                         | list     | connected systems; the scans of all of them as a tab                                                                                                                                                                            |
@@ -79,7 +79,7 @@ Types are explained in [patterns.md](patterns.md).
 | `/detectors/new`                   | form     | create a custom detector                                                                                                                                                                                                        |
 | `/detectors/[id]`                  | record   | a custom detector: overview, results                                                                                                                                                                                            |
 | `/glossary`                        | list     | terms: map (taxonomy, network, model), concepts, entities, schemes, unbound vocabulary, proposals                                                                                                                               |
-| `/glossary/terms/[key]`            | record   | a term: overview, mentions, properties, evidence, bindings, cases and watches, activity                                                                                                                                         |
+| `/glossary/terms/[key]`            | record   | a term: overview, mentions, properties, evidence, bindings, incidents and watches, activity                                                                                                                                         |
 | `/scans`                           | redirect | the Scans tab of sources (old address), filters kept                                                                                                                                                                            |
 | `/scans/[id]`                      | redirect | the scan inside its source or workflow; the address in notifications and webhooks                                                                                                                                               |
 | `/notifications`                   | list     | your notifications; Preferences as a tab: what you are told, in the app or by email, and what you follow                                                                                                                        |
@@ -98,7 +98,7 @@ Types are explained in [patterns.md](patterns.md).
 
 | Tab               | English         | Holds                                                                                               |
 | ----------------- | --------------- | --------------------------------------------------------------------------------------------------- |
-| `general`         | General         | workspace details, version, language and time, data query, Data Products, scan limits, Hugging Face |
+| `general`         | General         | workspace details, version, language and time, data query, Data Products, automatic incidents, scan limits, Hugging Face |
 | `agents`          | Agents          | automated agents                                                                                    |
 | `ai`              | AI & Models     | providers, embedding model, semantic index                                                          |
 | `mcp`             | MCP Connections | connections of AI assistants                                                                        |

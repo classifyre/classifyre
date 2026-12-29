@@ -10,4 +10,5 @@ export {
   type DemoNode,
   type DemoNote,
   type DemoScene,
+  type DemoSubject,
 } from "./scene";

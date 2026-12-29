@@ -112,56 +112,58 @@ All URIs are relative to *http://localhost*
 *AssistantChatsApi* | [**assistantChatsControllerList**](docs/AssistantChatsApi.md#assistantchatscontrollerlist) | **GET** /assistant/chats | Your conversations about one thing, most recent first
 *AssistantChatsApi* | [**assistantChatsControllerSave**](docs/AssistantChatsApi.md#assistantchatscontrollersave) | **PUT** /assistant/chats/{id} | Keep a conversation
 *CaseBoardApi* | [**caseBoardControllerApplyOps**](docs/CaseBoardApi.md#caseboardcontrollerapplyops) | **POST** /cases/{id}/board/ops | Apply a batch of board ops in one transaction; refused ops are reported per op
-*CaseBoardApi* | [**caseBoardControllerGet**](docs/CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The case board: items, links, evidence, the live graph layer, stances and thread summaries
+*CaseBoardApi* | [**caseBoardControllerGet**](docs/CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The incident board: items, links, evidence, the live graph layer, stances and thread summaries
 *CaseBoardApi* | [**caseBoardControllerGetSnapshot**](docs/CaseBoardApi.md#caseboardcontrollergetsnapshot) | **GET** /cases/{id}/board/snapshots/{snapshotId} | One board snapshot, exactly as it was captured
 *CaseBoardApi* | [**caseBoardControllerListSnapshots**](docs/CaseBoardApi.md#caseboardcontrollerlistsnapshots) | **GET** /cases/{id}/board/snapshots | Board snapshots, newest first
 *CaseBoardApi* | [**caseBoardControllerNeighbours**](docs/CaseBoardApi.md#caseboardcontrollerneighbours) | **POST** /cases/{id}/board/neighbours | Live depth-1 neighbourhood of one evidence bubble (drawn as suggested items)
-*CaseBoardApi* | [**caseBoardControllerSaveThumbnail**](docs/CaseBoardApi.md#caseboardcontrollersavethumbnail) | **PUT** /cases/{id}/board/thumbnail | Store the board drawn small for its case card (a sketch the client builds from its canvas)
+*CaseBoardApi* | [**caseBoardControllerSaveThumbnail**](docs/CaseBoardApi.md#caseboardcontrollersavethumbnail) | **PUT** /cases/{id}/board/thumbnail | Store the board drawn small for its incident card (a sketch the client builds from its canvas)
 *CaseBoardApi* | [**caseBoardControllerTakeSnapshot**](docs/CaseBoardApi.md#caseboardcontrollertakesnapshot) | **POST** /cases/{id}/board/snapshots | Capture the board as it is now
 *CaseBoardApi* | [**caseBoardControllerTrace**](docs/CaseBoardApi.md#caseboardcontrollertrace) | **POST** /cases/{id}/board/trace | Trace assets\&#39; connections: upstream, downstream and sideways through lineage, links, duplicates and similarity
-*CasesApi* | [**caseCleanupControllerAddFilters**](docs/CasesApi.md#casecleanupcontrolleraddfilters) | **POST** /cases/{id}/finding-filters | Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again
-*CasesApi* | [**caseCleanupControllerClearEscalations**](docs/CasesApi.md#casecleanupcontrollerclearescalations) | **POST** /cases/{id}/escalations/clear | Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay
-*CasesApi* | [**caseCleanupControllerFilterOptions**](docs/CasesApi.md#casecleanupcontrollerfilteroptions) | **GET** /cases/{id}/finding-filters/options | Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer
-*CasesApi* | [**caseCleanupControllerListFilters**](docs/CasesApi.md#casecleanupcontrollerlistfilters) | **GET** /cases/{id}/finding-filters | The case\&#39;s finding filters, case-wide and per watch
-*CasesApi* | [**caseCleanupControllerPreviewCleanup**](docs/CasesApi.md#casecleanupcontrollerpreviewcleanup) | **POST** /cases/{id}/cleanup/preview | What the given clean-up switches would take out of the case right now (writes nothing)
-*CasesApi* | [**caseCleanupControllerPreviewFilters**](docs/CasesApi.md#casecleanupcontrollerpreviewfilters) | **POST** /cases/{id}/finding-filters/preview | How many findings in the case unsaved filter rules would take out now (writes nothing)
+*CasesApi* | [**caseCleanupControllerAddFilters**](docs/CasesApi.md#casecleanupcontrolleraddfilters) | **POST** /cases/{id}/finding-filters | Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again
+*CasesApi* | [**caseCleanupControllerClearEscalations**](docs/CasesApi.md#casecleanupcontrollerclearescalations) | **POST** /cases/{id}/escalations/clear | Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay
+*CasesApi* | [**caseCleanupControllerFilterOptions**](docs/CasesApi.md#casecleanupcontrollerfilteroptions) | **GET** /cases/{id}/finding-filters/options | Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer
+*CasesApi* | [**caseCleanupControllerListFilters**](docs/CasesApi.md#casecleanupcontrollerlistfilters) | **GET** /cases/{id}/finding-filters | The incident\&#39;s finding filters, case-wide and per watch
+*CasesApi* | [**caseCleanupControllerPreviewCleanup**](docs/CasesApi.md#casecleanupcontrollerpreviewcleanup) | **POST** /cases/{id}/cleanup/preview | What the given clean-up switches would take out of the incident right now (writes nothing)
+*CasesApi* | [**caseCleanupControllerPreviewFilters**](docs/CasesApi.md#casecleanupcontrollerpreviewfilters) | **POST** /cases/{id}/finding-filters/preview | How many findings in the incident unsaved filter rules would take out now (writes nothing)
 *CasesApi* | [**caseCleanupControllerRemoveFilter**](docs/CasesApi.md#casecleanupcontrollerremovefilter) | **DELETE** /cases/{id}/finding-filters/{filterId} | Remove a filter. Findings it took out stay out; the watch just stops skipping them
 *CasesApi* | [**caseCleanupControllerUpdateFilter**](docs/CasesApi.md#casecleanupcontrollerupdatefilter) | **PATCH** /cases/{id}/finding-filters/{filterId} | Change a filter\&#39;s pattern or description; a new pattern takes out what it now matches
-*CasesApi* | [**caseEventsControllerCreate**](docs/CasesApi.md#caseeventscontrollercreate) | **POST** /cases/{caseId}/events | Add a dated event to the case chronology
-*CasesApi* | [**caseEventsControllerList**](docs/CasesApi.md#caseeventscontrollerlist) | **GET** /cases/{caseId}/events | List the case chronology (real-world events, ordered by date)
+*CasesApi* | [**caseEventsControllerCreate**](docs/CasesApi.md#caseeventscontrollercreate) | **POST** /cases/{caseId}/events | Add a dated event to the incident chronology
+*CasesApi* | [**caseEventsControllerList**](docs/CasesApi.md#caseeventscontrollerlist) | **GET** /cases/{caseId}/events | List the incident chronology (real-world events, ordered by date)
 *CasesApi* | [**caseEventsControllerRemove**](docs/CasesApi.md#caseeventscontrollerremove) | **DELETE** /cases/{caseId}/events/{eventId} | Remove a chronology event
 *CasesApi* | [**caseEventsControllerUpdate**](docs/CasesApi.md#caseeventscontrollerupdate) | **PATCH** /cases/{caseId}/events/{eventId} | Update (and implicitly verify) a chronology event
-*CasesApi* | [**caseHypothesisRulesControllerAdd**](docs/CasesApi.md#casehypothesisrulescontrolleradd) | **POST** /cases/{id}/hypothesis-rules | Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the case already holds from the watch is linked too.
-*CasesApi* | [**caseHypothesisRulesControllerList**](docs/CasesApi.md#casehypothesisrulescontrollerlist) | **GET** /cases/{id}/hypothesis-rules | The case\&#39;s hypothesis rules, per watch
+*CasesApi* | [**caseHypothesisRulesControllerAdd**](docs/CasesApi.md#casehypothesisrulescontrolleradd) | **POST** /cases/{id}/hypothesis-rules | Add a rule: answers of a watch are linked to a hypothesis with a stance (supports, contradicts, neutral) as they arrive, and their evidence lands beside the hypothesis on the board. With applyToExisting, what the incident already holds from the watch is linked too.
+*CasesApi* | [**caseHypothesisRulesControllerList**](docs/CasesApi.md#casehypothesisrulescontrollerlist) | **GET** /cases/{id}/hypothesis-rules | The incident\&#39;s hypothesis rules, per watch
 *CasesApi* | [**caseHypothesisRulesControllerRemove**](docs/CasesApi.md#casehypothesisrulescontrollerremove) | **DELETE** /cases/{id}/hypothesis-rules/{ruleId} | Remove a rule. The links it made stay (they become the hypothesis\&#39; own links) unless removeLinks is true.
 *CasesApi* | [**caseHypothesisRulesControllerUpdate**](docs/CasesApi.md#casehypothesisrulescontrollerupdate) | **PATCH** /cases/{id}/hypothesis-rules/{ruleId} | Change a rule\&#39;s hypothesis, stance, matcher or description. A new stance or hypothesis carries the links the rule already made (unless updateLinks is false).
-*CasesApi* | [**caseLeadsControllerGenerate**](docs/CasesApi.md#caseleadscontrollergenerate) | **POST** /cases/{caseId}/leads/generate | Refresh leads now (similar content, watch answers, look-alike documents). The case also refreshes them by itself when its evidence or watches change
-*CasesApi* | [**caseLeadsControllerList**](docs/CasesApi.md#caseleadscontrollerlist) | **GET** /cases/{caseId}/leads | List leads (exploration candidates) for a case
-*CasesApi* | [**caseLeadsControllerPropose**](docs/CasesApi.md#caseleadscontrollerpropose) | **POST** /cases/{caseId}/leads | Propose a finding as a lead for this case
+*CasesApi* | [**caseLeadsControllerGenerate**](docs/CasesApi.md#caseleadscontrollergenerate) | **POST** /cases/{caseId}/leads/generate | Refresh leads now (similar content, watch answers, look-alike documents). The incident also refreshes them by itself when its evidence or watches change
+*CasesApi* | [**caseLeadsControllerList**](docs/CasesApi.md#caseleadscontrollerlist) | **GET** /cases/{caseId}/leads | List leads (exploration candidates) for an incident
+*CasesApi* | [**caseLeadsControllerPropose**](docs/CasesApi.md#caseleadscontrollerpropose) | **POST** /cases/{caseId}/leads | Propose a finding as a lead for this incident
 *CasesApi* | [**caseLeadsControllerReview**](docs/CasesApi.md#caseleadscontrollerreview) | **POST** /cases/{caseId}/leads/{leadId}/review | Accept a lead into evidence, or dismiss it
 *CasesApi* | [**caseLeadsControllerReviewMany**](docs/CasesApi.md#caseleadscontrollerreviewmany) | **POST** /cases/{caseId}/leads/review | Accept or dismiss several leads with one decision
-*CasesApi* | [**caseTimelineControllerGetTimeline**](docs/CasesApi.md#casetimelinecontrollergettimeline) | **GET** /cases/{caseId}/timeline | Paginated unified case activity feed (newest first)
+*CasesApi* | [**caseTimelineControllerGetTimeline**](docs/CasesApi.md#casetimelinecontrollergettimeline) | **GET** /cases/{caseId}/timeline | Paginated unified incident activity feed (newest first)
 *CasesApi* | [**casesControllerAddEvidence**](docs/CasesApi.md#casescontrolleraddevidence) | **POST** /cases/{id}/evidence | Attach an asset as evidence
 *CasesApi* | [**casesControllerAddFinding**](docs/CasesApi.md#casescontrolleraddfinding) | **POST** /cases/{id}/evidence/{evidenceId}/findings | Attach a finding to a piece of evidence
+*CasesApi* | [**casesControllerAddSubjects**](docs/CasesApi.md#casescontrolleraddsubjects) | **POST** /cases/{id}/subjects | Add sources, workflows and Data Products the incident affects
 *CasesApi* | [**casesControllerAttachFindings**](docs/CasesApi.md#casescontrollerattachfindings) | **POST** /cases/{id}/findings | Batch-attach findings (asset evidence rows are created as needed)
-*CasesApi* | [**casesControllerClose**](docs/CasesApi.md#casescontrollerclose) | **POST** /cases/{id}/close | Close a case with a conclusion (archives linked inquiries)
-*CasesApi* | [**casesControllerCreate**](docs/CasesApi.md#casescontrollercreate) | **POST** /cases | Create a case (optionally linking questions)
-*CasesApi* | [**casesControllerFindOne**](docs/CasesApi.md#casescontrollerfindone) | **GET** /cases/{id} | Get a case with evidence, findings and linked questions
-*CasesApi* | [**casesControllerGraph**](docs/CasesApi.md#casescontrollergraph) | **GET** /cases/{id}/graph | Get the evidence neighbourhood graph for a case
-*CasesApi* | [**casesControllerLinkInquiries**](docs/CasesApi.md#casescontrollerlinkinquiries) | **POST** /cases/{id}/inquiries | Link inquiries to a case (already-linked ones are ignored)
-*CasesApi* | [**casesControllerList**](docs/CasesApi.md#casescontrollerlist) | **GET** /cases | List cases
+*CasesApi* | [**casesControllerClose**](docs/CasesApi.md#casescontrollerclose) | **POST** /cases/{id}/close | Close an incident with a conclusion (archives linked inquiries)
+*CasesApi* | [**casesControllerCreate**](docs/CasesApi.md#casescontrollercreate) | **POST** /cases | Create an incident (optionally linking questions)
+*CasesApi* | [**casesControllerFindOne**](docs/CasesApi.md#casescontrollerfindone) | **GET** /cases/{id} | Get an incident with evidence, findings and linked questions
+*CasesApi* | [**casesControllerGraph**](docs/CasesApi.md#casescontrollergraph) | **GET** /cases/{id}/graph | Get the evidence neighbourhood graph for an incident
+*CasesApi* | [**casesControllerLinkInquiries**](docs/CasesApi.md#casescontrollerlinkinquiries) | **POST** /cases/{id}/inquiries | Link inquiries to an incident (already-linked ones are ignored)
+*CasesApi* | [**casesControllerList**](docs/CasesApi.md#casescontrollerlist) | **GET** /cases | List incidents
 *CasesApi* | [**casesControllerPatchEvidenceNote**](docs/CasesApi.md#casescontrollerpatchevidencenote) | **PATCH** /cases/{id}/evidence/{evidenceId} | Update the note on an evidence row
-*CasesApi* | [**casesControllerPatchFindingNote**](docs/CasesApi.md#casescontrollerpatchfindingnote) | **PATCH** /cases/{id}/findings/{caseFindingId} | Update the note on a case finding
-*CasesApi* | [**casesControllerPull**](docs/CasesApi.md#casescontrollerpull) | **POST** /cases/{id}/pull | Pull a question\&#39;s matches into the case as evidence
-*CasesApi* | [**casesControllerRemove**](docs/CasesApi.md#casescontrollerremove) | **DELETE** /cases/{id} | Delete a case (its questions become standalone)
-*CasesApi* | [**casesControllerRemoveEvidence**](docs/CasesApi.md#casescontrollerremoveevidence) | **DELETE** /cases/{id}/evidence/{evidenceId} | Remove evidence from the case
-*CasesApi* | [**casesControllerRemoveFinding**](docs/CasesApi.md#casescontrollerremovefinding) | **DELETE** /cases/{id}/findings/{caseFindingId} | Remove a finding from the case
+*CasesApi* | [**casesControllerPatchFindingNote**](docs/CasesApi.md#casescontrollerpatchfindingnote) | **PATCH** /cases/{id}/findings/{caseFindingId} | Update the note on an incident finding
+*CasesApi* | [**casesControllerPull**](docs/CasesApi.md#casescontrollerpull) | **POST** /cases/{id}/pull | Pull a question\&#39;s matches into the incident as evidence
+*CasesApi* | [**casesControllerRemove**](docs/CasesApi.md#casescontrollerremove) | **DELETE** /cases/{id} | Delete an incident (its questions become standalone)
+*CasesApi* | [**casesControllerRemoveEvidence**](docs/CasesApi.md#casescontrollerremoveevidence) | **DELETE** /cases/{id}/evidence/{evidenceId} | Remove evidence from the incident
+*CasesApi* | [**casesControllerRemoveFinding**](docs/CasesApi.md#casescontrollerremovefinding) | **DELETE** /cases/{id}/findings/{caseFindingId} | Remove a finding from the incident
+*CasesApi* | [**casesControllerRemoveSubject**](docs/CasesApi.md#casescontrollerremovesubject) | **DELETE** /cases/{id}/subjects/{caseSubjectId} | Take an affected object off the incident
 *CasesApi* | [**casesControllerSetInquiryAutoPull**](docs/CasesApi.md#casescontrollersetinquiryautopull) | **PATCH** /cases/{id}/inquiries/{inquiryId} | Turn automatic pulling of an inquiry\&#39;s new matches on or off
-*CasesApi* | [**casesControllerUnlinkInquiry**](docs/CasesApi.md#casescontrollerunlinkinquiry) | **DELETE** /cases/{id}/inquiries/{inquiryId} | Unlink an inquiry from a case (the inquiry is untouched)
-*CasesApi* | [**casesControllerUpdate**](docs/CasesApi.md#casescontrollerupdate) | **PATCH** /cases/{id} | Update a case
-*CasesApi* | [**caseworkControllerSummary**](docs/CasesApi.md#caseworkcontrollersummary) | **GET** /casework/summary | Counts and recent activity across cases, inquiries and leads
+*CasesApi* | [**casesControllerUnlinkInquiry**](docs/CasesApi.md#casescontrollerunlinkinquiry) | **DELETE** /cases/{id}/inquiries/{inquiryId} | Unlink an inquiry from an incident (the inquiry is untouched)
+*CasesApi* | [**casesControllerUpdate**](docs/CasesApi.md#casescontrollerupdate) | **PATCH** /cases/{id} | Update an incident
+*CasesApi* | [**caseworkControllerSummary**](docs/CasesApi.md#caseworkcontrollersummary) | **GET** /casework/summary | Counts and recent activity across incidents, inquiries and leads
 *CorrelationApi* | [**correlationControllerAddExclusion**](docs/CorrelationApi.md#correlationcontrolleraddexclusion) | **POST** /correlation/exclusions | Add an exclusion rule (ignore noisy values) and recompute
-*CorrelationApi* | [**correlationControllerCaseAction**](docs/CorrelationApi.md#correlationcontrollercaseaction) | **POST** /correlation/case-action | Create a case (or add to one) from assets selected in the fingerprints graph
+*CorrelationApi* | [**correlationControllerCaseAction**](docs/CorrelationApi.md#correlationcontrollercaseaction) | **POST** /correlation/case-action | Create an incident (or add to one) from assets selected in the fingerprints graph
 *CorrelationApi* | [**correlationControllerGetConfig**](docs/CorrelationApi.md#correlationcontrollergetconfig) | **GET** /correlation/config | Duplicate settings: what counts as a match, thresholds, label weights
 *CorrelationApi* | [**correlationControllerGraph**](docs/CorrelationApi.md#correlationcontrollergraph) | **GET** /correlation/graph | Correlation (\&quot;evidence fingerprints\&quot;) graph for ONE asset or ONE source
 *CorrelationApi* | [**correlationControllerOccurrences**](docs/CorrelationApi.md#correlationcontrolleroccurrences) | **GET** /findings/occurrences | Where else a normalized finding value appears (reverse index)
@@ -509,7 +511,7 @@ All URIs are relative to *http://localhost*
 *SemanticApi* | [**semanticControllerApproveBinding**](docs/SemanticApi.md#semanticcontrollerapprovebinding) | **POST** /semantic/bindings/{id}/approve | 
 *SemanticApi* | [**semanticControllerAssetMeaning**](docs/SemanticApi.md#semanticcontrollerassetmeaning) | **GET** /semantic/assets/{assetId}/meaning | An asset\&#39;s current links, grouped by term; GONE links with history&#x3D;true
 *SemanticApi* | [**semanticControllerAssetTermEvidence**](docs/SemanticApi.md#semanticcontrollerassettermevidence) | **GET** /semantic/assets/{assetId}/terms/{termId}/evidence | Why this asset is about this term
-*SemanticApi* | [**semanticControllerCaseLinks**](docs/SemanticApi.md#semanticcontrollercaselinks) | **GET** /semantic/cases/{caseId}/links | Terms a case is about (case ABOUT links)
+*SemanticApi* | [**semanticControllerCaseLinks**](docs/SemanticApi.md#semanticcontrollercaselinks) | **GET** /semantic/cases/{caseId}/links | Terms an incident is about (incident ABOUT links)
 *SemanticApi* | [**semanticControllerCoverage**](docs/SemanticApi.md#semanticcontrollercoverage) | **GET** /semantic/coverage | Semantic coverage: the share of open findings that carry a meaning
 *SemanticApi* | [**semanticControllerCreateBinding**](docs/SemanticApi.md#semanticcontrollercreatebinding) | **POST** /semantic/bindings | Create a binding (APPROVED for operators unless status DRAFT)
 *SemanticApi* | [**semanticControllerDeleteBinding**](docs/SemanticApi.md#semanticcontrollerdeletebinding) | **DELETE** /semantic/bindings/{id} | Delete a DRAFT or DISABLED binding
@@ -535,7 +537,7 @@ All URIs are relative to *http://localhost*
 *SemanticApi* | [**semanticControllerTermEvidence**](docs/SemanticApi.md#semanticcontrollertermevidence) | **GET** /semantic/terms/{termId}/evidence | Assets linked to a term, by severity then support
 *SemanticApi* | [**semanticControllerTermRefs**](docs/SemanticApi.md#semanticcontrollertermrefs) | **GET** /semantic/term-refs | Unknown term references declared by connectors
 *SemanticApi* | [**semanticControllerTermSummary**](docs/SemanticApi.md#semanticcontrollertermsummary) | **GET** /semantic/terms/{termId}/summary | Counts by method, source and severity, and a weekly trend
-*SemanticApi* | [**semanticControllerTermUsage**](docs/SemanticApi.md#semanticcontrollertermusage) | **GET** /semantic/terms/{termId}/usage | Cases and watches that use a term
+*SemanticApi* | [**semanticControllerTermUsage**](docs/SemanticApi.md#semanticcontrollertermusage) | **GET** /semantic/terms/{termId}/usage | Incidents and watches that use a term
 *SemanticApi* | [**semanticControllerUninstallPack**](docs/SemanticApi.md#semanticcontrolleruninstallpack) | **DELETE** /semantic/packs/{key} | Uninstall a pack: untouched items go, edited ones are detached
 *SemanticApi* | [**semanticControllerUnlink**](docs/SemanticApi.md#semanticcontrollerunlink) | **DELETE** /semantic/links/{referenceId} | 
 *SemanticApi* | [**semanticControllerUpdateBinding**](docs/SemanticApi.md#semanticcontrollerupdatebinding) | **PATCH** /semantic/bindings/{id} | Edit a DRAFT binding
@@ -583,9 +585,9 @@ All URIs are relative to *http://localhost*
 *ThreadsApi* | [**caseThreadsControllerCreate**](docs/ThreadsApi.md#casethreadscontrollercreate) | **POST** /cases/{caseId}/threads | Create a thread (hypothesis or discussion)
 *ThreadsApi* | [**caseThreadsControllerGetEntries**](docs/ThreadsApi.md#casethreadscontrollergetentries) | **GET** /threads/{id}/entries | Paginated thread entry history
 *ThreadsApi* | [**caseThreadsControllerLinkSupport**](docs/ThreadsApi.md#casethreadscontrollerlinksupport) | **POST** /threads/{id}/support | Link evidence or finding to a thread
-*ThreadsApi* | [**caseThreadsControllerList**](docs/ThreadsApi.md#casethreadscontrollerlist) | **GET** /cases/{caseId}/threads | List threads (hypothesis + discussion) for a case
-*ThreadsApi* | [**caseThreadsControllerRemovalPreview**](docs/ThreadsApi.md#casethreadscontrollerremovalpreview) | **GET** /threads/{id}/removal-preview | What deleting a hypothesis together with its evidence would take out of the case (writes nothing)
-*ThreadsApi* | [**caseThreadsControllerRemove**](docs/ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the case with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the case and on the board.
+*ThreadsApi* | [**caseThreadsControllerList**](docs/ThreadsApi.md#casethreadscontrollerlist) | **GET** /cases/{caseId}/threads | List threads (hypothesis + discussion) for an incident
+*ThreadsApi* | [**caseThreadsControllerRemovalPreview**](docs/ThreadsApi.md#casethreadscontrollerremovalpreview) | **GET** /threads/{id}/removal-preview | What deleting a hypothesis together with its evidence would take out of the incident (writes nothing)
+*ThreadsApi* | [**caseThreadsControllerRemove**](docs/ThreadsApi.md#casethreadscontrollerremove) | **DELETE** /threads/{id} | Delete a thread. With evidence&#x3D;remove, the findings and assets linked to a hypothesis leave the incident with it, except what another hypothesis is linked to and what carries a note. Default: they stay in the incident and on the board.
 *ThreadsApi* | [**caseThreadsControllerUnlinkSupport**](docs/ThreadsApi.md#casethreadscontrollerunlinksupport) | **DELETE** /threads/{id}/support/{linkId} | Unlink evidence or finding from a thread
 *ThreadsApi* | [**caseThreadsControllerUpdate**](docs/ThreadsApi.md#casethreadscontrollerupdate) | **PATCH** /threads/{id} | Update thread title / status / confidence / color
 *WebhooksApi* | [**tenantWebhooksControllerCreate**](docs/WebhooksApi.md#tenantwebhookscontrollercreate) | **POST** /tenant/webhooks | Create a webhook; its signing secret is in the answer
@@ -637,6 +639,7 @@ All URIs are relative to *http://localhost*
 - [AccessRequestTargetDto](docs/AccessRequestTargetDto.md)
 - [AddCaseFindingFiltersDto](docs/AddCaseFindingFiltersDto.md)
 - [AddCaseHypothesisRuleDto](docs/AddCaseHypothesisRuleDto.md)
+- [AddCaseSubjectsDto](docs/AddCaseSubjectsDto.md)
 - [AddEvidenceDto](docs/AddEvidenceDto.md)
 - [AddExclusionDto](docs/AddExclusionDto.md)
 - [AddFindingDto](docs/AddFindingDto.md)
@@ -708,6 +711,7 @@ All URIs are relative to *http://localhost*
 - [AuditEventsResponseDto](docs/AuditEventsResponseDto.md)
 - [BlockDataConnectionDto](docs/BlockDataConnectionDto.md)
 - [BlockDataProductInputDto](docs/BlockDataProductInputDto.md)
+- [BoardAffectedLineDto](docs/BoardAffectedLineDto.md)
 - [BoardEndpointDto](docs/BoardEndpointDto.md)
 - [BoardItemDto](docs/BoardItemDto.md)
 - [BoardLinkCertainty](docs/BoardLinkCertainty.md)
@@ -777,6 +781,9 @@ All URIs are relative to *http://localhost*
 - [CaseLinkedInquiryDto](docs/CaseLinkedInquiryDto.md)
 - [CaseListResponseDto](docs/CaseListResponseDto.md)
 - [CaseResponseDto](docs/CaseResponseDto.md)
+- [CaseSignalDto](docs/CaseSignalDto.md)
+- [CaseSubjectDto](docs/CaseSubjectDto.md)
+- [CaseSubjectRefDto](docs/CaseSubjectRefDto.md)
 - [CaseThreadKind](docs/CaseThreadKind.md)
 - [CaseThumbnailDto](docs/CaseThumbnailDto.md)
 - [CaseTimelineResponseDto](docs/CaseTimelineResponseDto.md)
@@ -1046,6 +1053,7 @@ All URIs are relative to *http://localhost*
 - [ImportOdpsResultDto](docs/ImportOdpsResultDto.md)
 - [ImportedFileDto](docs/ImportedFileDto.md)
 - [ImportedTableDto](docs/ImportedTableDto.md)
+- [IncidentRulesDto](docs/IncidentRulesDto.md)
 - [IngestEdgeDto](docs/IngestEdgeDto.md)
 - [InheritedColumnDto](docs/InheritedColumnDto.md)
 - [InheritedColumnSourceDto](docs/InheritedColumnSourceDto.md)
@@ -1425,6 +1433,7 @@ All URIs are relative to *http://localhost*
 - [UpdateEvidenceNoteDto](docs/UpdateEvidenceNoteDto.md)
 - [UpdateFindingDto](docs/UpdateFindingDto.md)
 - [UpdateGlossaryPropertyDto](docs/UpdateGlossaryPropertyDto.md)
+- [UpdateIncidentRulesDto](docs/UpdateIncidentRulesDto.md)
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)

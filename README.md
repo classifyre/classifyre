@@ -146,18 +146,19 @@ Classifyre integrates cleanly between your existing data estate and the tools yo
 | **Self-policing trust, quality & audit trail** | Scheduled quality, freshness, and external schema-drift checks auto-suspend Certified badges when upstream data breaks; live usage & blast-radius analytics by tool, policy diffs, and full verifiable read audit logs. | [Governance & Trust](https://docs.classifyre.com/data-products/governance-and-trust/) · [Deployment](https://docs.classifyre.com/deployment/) |
 
 <details>
-<summary><strong>Optional: Closed-loop incident response (inquiries, duplicates, cases &amp; autopilot)</strong></summary>
+<summary><strong>Incidents: what is wrong, what it affects, how it was resolved</strong></summary>
 
 <br />
 
-When sensitive data or credentials leak, the same connectors and findings also power structured incident response:
+When a scan, a workflow or a Data Product keeps failing, or sensitive data turns up where it should not be, one incident brings it together:
 
 | Capability | What it means | Docs |
 | :--- | :--- | :--- |
-| **Inquiries** | Saved questions that keep surfacing matching findings across scans. | [Inquiries](https://docs.classifyre.com/investigations/inquiry/) |
+| **Automatic incidents** | Failing scans and workflows, unhealthy Data Products and sudden rises in findings open one incident, which resolves itself when everything works again. | [Automatic incidents](https://docs.classifyre.com/investigations/automatic/) |
+| **Incident board** | Affected sources, workflows and Data Products with the evidence, competing explanations and the resolution on one canvas. | [Work an incident](https://docs.classifyre.com/investigations/cases/) |
+| **Watches** | Saved questions that keep surfacing matching findings across scans, and can feed them into incidents. | [Watches](https://docs.classifyre.com/investigations/inquiry/) |
 | **Duplicates** | The same file or entity in more than one system, found by itself after every scan. | [Duplicates](https://docs.classifyre.com/duplicates/) |
-| **Cases & hypotheses** | Structured workspaces to collect evidence, weigh competing explanations, and record conclusions. | [Cases](https://docs.classifyre.com/investigations/cases/) |
-| **Autopilot** | Supervised agents that draft case summaries between scans — logging every step. | [Agents](https://docs.classifyre.com/agents/) |
+| **Autopilot** | Supervised agents that draft incident summaries between scans — logging every step. | [Agents](https://docs.classifyre.com/agents/) |
 
 </details>
 

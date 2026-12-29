@@ -52,7 +52,7 @@ social:
     "Identifiants exposés",
     "Exposition de clés d’API",
     "Scan de fichiers locaux",
-    "Gestion de dossiers d’enquête",
+    "Gestion des incidents de données",
   ]}
   mentions={[
     {
@@ -94,7 +94,7 @@ Voici comment retrouver tout cela sur votre propre machine avec Classifyre : un
 
 - **Tous les secrets que les détecteurs savent voir**, dans chaque dossier que vous leur indiquez : clés cloud, tokens, clés privées, mots de passe dans des fichiers de configuration et des notes, y compris le texte qui n’existe qu’à l’intérieur d’une image.
 - **Une question permanente**, à laquelle chaque scan apporte une nouvelle réponse : *où des secrets traînent-ils sur mon portable ?*
-- **Un tableau de dossier qui se remplit tout seul**, et qui se vide de même à mesure que vous faites le ménage.
+- **Un tableau d’incident qui se remplit tout seul**, et qui se vide de même à mesure que vous faites le ménage.
 
 ---
 
@@ -126,7 +126,7 @@ Il faut Docker et environ 4 Go de mémoire. Sous macOS, le système peut demand
 
 ## 2. Un espace de travail, avec le Bureau comme première source
 
-Ouvrez `http://localhost:3000` et créez un espace de travail. Il correspond à une enquête, avec ses propres sources, détections et dossiers ; donnez-lui un nom qui dit ce qu’il est.
+Ouvrez `http://localhost:3000` et créez un espace de travail. Il correspond à une enquête, avec ses propres sources, détections et incidents ; donnez-lui un nom qui dit ce qu’il est.
 
 Indiquez-lui ensuite où regarder. Dans **Sources**, choisissez **Ajouter une source** (*Add Source*), puis **Dossier monté** (*Mounted Folder*). Tôt ou tard, presque tout finit sur le Bureau : commencez par là.
 
@@ -179,26 +179,26 @@ L’aperçu répond avant même l’enregistrement. Sur notre portable mis en sc
 
 Enregistrez. Désormais, la veille répond à nouveau après chaque scan, de chaque source, y compris celles que vous n’avez pas encore ajoutées.
 
-## 5. Ouvrez un dossier qui se tient à jour tout seul
+## 5. Ouvrez un incident qui se tient à jour tout seul
 
-Une veille a besoin d’un endroit où déposer ses réponses. Ouvrez un [dossier](https://docs.classifyre.com/investigations/cases/), liez-lui la veille comme veille principale et activez **Alimenter ce dossier en continu** (*Keep this case topped up*) : les scans suivants y ajoutent d’eux-mêmes les nouvelles réponses de la veille.
+Une veille a besoin d’un endroit où déposer ses réponses. Ouvrez un [incident](https://docs.classifyre.com/investigations/cases/), liez-lui la veille comme veille principale et activez **Alimenter cet incident en continu** (*Keep this incident topped up*) : les scans suivants y ajoutent d’eux-mêmes les nouvelles réponses de la veille.
 
 Descendez ensuite jusqu’à **Nettoyage automatique** (*Automatic clean-up*) et activez deux règles :
 
-- **Retirer les détections qui disparaissent.** Une détection qu’un scan ne retrouve plus, ou dont le fichier a été supprimé, quitte le dossier.
-- **Retirer les détections résolues.** Une détection marquée comme résolue quitte le dossier.
+- **Retirer les détections qui disparaissent.** Une détection qu’un scan ne retrouve plus, ou dont le fichier a été supprimé, quitte l’incident.
+- **Retirer les détections résolues.** Une détection marquée comme résolue quitte l’incident.
 
-![La section Automatic clean-up d’un nouveau dossier Classifyre, avec les règles Remove findings that disappear et Remove resolved findings activées](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+![La section Automatic clean-up d’un nouvel incident Classifyre, avec les règles Remove findings that disappear et Remove resolved findings activées](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
 
-Les deux sont désactivées par défaut, et c’est voulu : un dossier qui perd ses propres preuves a de quoi surprendre, sauf si vous l’avez demandé. Ici, vous le demandez. Le dossier est une liste de choses à faire, et une telle liste doit raccourcir quand le travail est fait. Tout ce qui en sort est inscrit dans la chronologie du dossier : quelle détection, et pourquoi.
+Les deux sont désactivées par défaut, et c’est voulu : un incident qui perd ses propres preuves a de quoi surprendre, sauf si vous l’avez demandé. Ici, vous le demandez. L’incident est une liste de choses à faire, et une telle liste doit raccourcir quand le travail est fait. Tout ce qui en sort est inscrit dans la chronologie de l’incident : quelle détection, et pourquoi.
 
 ## 6. Écrivez l’hypothèse
 
-Chaque dossier s’ouvre sur son tableau : les fichiers y sont des cercles, et les détections qu’ils contiennent, des cercles plus petits, à la couleur de leur priorité.
+Chaque incident s’ouvre sur son tableau : les fichiers y sont des cercles, et les détections qu’ils contiennent, des cercles plus petits, à la couleur de leur priorité.
 
 Ajoutez une hypothèse et écrivez ce que vous soupçonnez vraiment : *Des secrets traînent aussi ailleurs que sur le Bureau.* Puis, dans le panneau **Veilles** (*Watches*), ajoutez une [règle d’hypothèse](https://docs.classifyre.com/investigations/cases/hypothesis-rules/) : tout ce que trouve cette veille est rattaché à l’hypothèse, comme preuve qui la **soutient**.
 
-![Un tableau de dossier Classifyre avec l’hypothèse « Secrets are leaked beyond the Desktop » reliée par des lignes vertes à douze détections dans onze fichiers, et le panneau Watches avec la règle qui rattache toutes les réponses de la veille à l’hypothèse](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+![Un tableau d’incident Classifyre avec l’hypothèse « Secrets are leaked beyond the Desktop » reliée par des lignes vertes à douze détections dans onze fichiers, et le panneau Watches avec la règle qui rattache toutes les réponses de la veille à l’hypothèse](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
 
 Personne n’a rien à faire glisser. Chaque réponse apportée par la veille est rattachée à l’hypothèse dès son arrivée et se place à côté d’elle sur le tableau.
 
@@ -208,7 +208,7 @@ Pour mettre l’hypothèse à l’épreuve, donnez-lui l’occasion d’être fa
 
 Personne n’a touché au tableau, et il a grandi. Sur le portable mis en scène : 38 fichiers, 47 détections, toutes déjà rattachées à l’hypothèse.
 
-![Un tableau de dossier Classifyre le lendemain matin, avec 38 fichiers et 47 détections en quatre groupes nommés Desktop, Documents, Downloads et Projects, tous reliés à une seule hypothèse](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+![Un tableau d’incident Classifyre le lendemain matin, avec 38 fichiers et 47 détections en quatre groupes nommés Desktop, Documents, Downloads et Projects, tous reliés à une seule hypothèse](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
 
 Les noms de dossiers sur l’image ont été ajoutés pour l’article ; le tableau place les nouvelles preuves à droite de l’hypothèse, dans leur ordre d’arrivée. Ce qu’il a trouvé, tout portable de travail en contient :
 
@@ -219,7 +219,7 @@ Les noms de dossiers sur l’image ont été ajoutés pour l’article ; le ta
 | Une note dans Documents | Les identifiants du portail du dentiste, le code de l’antivol du vélo |
 | Téléchargements | Une clé de compte de service, un `credentials.csv` exporté un jour et jamais supprimé |
 
-![Gros plan sur le tableau du dossier Classifyre : le fichier budget-bot/.env et ses trois détections, un mot-clé de secret pour un mot de passe de base de données, une clé d’accès Stripe et un token OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+![Gros plan sur le tableau de l’incident Classifyre : le fichier budget-bot/.env et ses trois détections, un mot-clé de secret pour un mot de passe de base de données, une clé d’accès Stripe et un token OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
 
 L’hypothèse tient. Et surtout, vous savez maintenant exactement où tout se trouve : quel fichier, quelle ligne, quel type de secret, et à quel point c’est grave.
 
@@ -231,11 +231,11 @@ La suite vous appartient, et aucun outil ne devrait s’en charger à votre plac
 2. **Supprimez les fichiers** dont vous n’avez plus besoin : la capture d’écran, le CSV exporté, le `.env` du projet auquel vous ne reviendrez jamais.
 3. **Rangez les mots de passe** là où ils doivent être. Dans un gestionnaire de mots de passe, pas dans un fichier texte.
 
-Ensuite, ne faites rien. Le scan suivant constate que les fichiers ont disparu, les détections passent à l’état résolu, et le dossier, à qui vous avez dit de lâcher ce qui est résolu, les laisse partir.
+Ensuite, ne faites rien. Le scan suivant constate que les fichiers ont disparu, les détections passent à l’état résolu, et l’incident, à qui vous avez dit de lâcher ce qui est résolu, les laisse partir.
 
 La veille, elle, reste active. Des semaines plus tard, quand un nouveau fichier d’identifiants atterrit dans Téléchargements, elle n’attend pas que vous vous souveniez de tout cela :
 
-![Un tableau de dossier Classifyre après le ménage : une hypothèse et un seul nouveau fichier, aws-cli-setup.txt, avec une nouvelle détection de clé d’accès AWS que la veille a ajoutée d’elle-même](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+![Un tableau d’incident Classifyre après le ménage : une hypothèse et un seul nouveau fichier, aws-cli-setup.txt, avec une nouvelle détection de clé d’accès AWS que la veille a ajoutée d’elle-même](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
 
 ## Ce que cela ne fait pas
 
@@ -260,7 +260,7 @@ docker run -d --name classifyre \
   classifyre/all-in-one:latest
 ```
 
-Et quand un seul portable ne suffit plus, qu’il s’agisse du disque partagé d’une équipe, d’un serveur de fichiers ou des buckets que personne n’a regardés depuis la migration, le même Classifyre tourne sur un cluster, avec les mêmes sources, détecteurs, veilles et dossiers.
+Et quand un seul portable ne suffit plus, qu’il s’agisse du disque partagé d’une équipe, d’un serveur de fichiers ou des buckets que personne n’a regardés depuis la migration, le même Classifyre tourne sur un cluster, avec les mêmes sources, détecteurs, veilles et incidents.
 
 <Button asChild size="lg">
   <a href="/fr/get/">Installer Classifyre</a>

@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Välj ett steg",
-    "sceneLabel": "En läckt fil faller ner i en stålhylla. En lampa går längs en låda och lyfter fram tre kopior. De läggs ihop med den läckta filen till ett ärende, och ett rapportutkast landar på det.",
-    "short": "En kundlista är på drift, eller så ligger en nyckel öppet. Classifyre hittar kopiorna och samlar bevisen, och du avgör vad de betyder.",
+    "sceneLabel": "Tre mätare av stål på ett och samma rör: en källa, ett arbetsflöde och en dataprodukt. Nålarna faller en efter en och lamporna blir röda. En ståltavla med alla tre sänks ned, en lapp anger orsaken, sedan stiger nålarna igen och tavlan stämplas som löst.",
+    "short": "En källa stannar, och arbetsflödet och dataprodukten bakom den stannar också. Classifyre samlar dem i en incident, så att du ser var det började.",
     "steps": {
-      "0": "Larm",
-      "1": "Kopior",
-      "2": "Ärende",
-      "3": "Rapport"
+      "0": "Något går fel",
+      "1": "En incident",
+      "2": "Orsaken",
+      "3": "Löst"
     },
-    "leaked": "Kundexport",
-    "tag": "Läckt",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Avtal 2025"
+        "part": "Källa",
+        "name": "Butiksdatabas"
       },
       "1": {
-        "name": "Kundlista"
+        "part": "Arbetsflöde",
+        "name": "Nattens ordrar"
       },
       "2": {
-        "name": "Kunder gammal"
-      },
-      "3": {
-        "name": "Meny"
-      },
-      "4": {
-        "name": "Kunder test"
+        "part": "Dataprodukt",
+        "name": "Dagliga ordrar"
       }
     },
-    "caseName": "Ärende 042",
-    "draft": "Utkastet är klart. Du bestämmer."
+    "board": "Incident",
+    "cause": "Lösenord ändrat",
+    "done": "Löst"
   },
   "making": {
     "label": "Välj ett steg",

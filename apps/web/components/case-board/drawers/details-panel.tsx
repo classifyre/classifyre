@@ -32,6 +32,9 @@ import {
 import { cn } from "@workspace/ui/lib/utils";
 import { StateChip } from "@workspace/case-board/components/state-chip";
 import { EscalationFlag } from "@workspace/case-board/components/finding-node";
+import { SUBJECT_STATE_TONE } from "@workspace/case-board/components/subject-card";
+import { SignalList, useAffectedText } from "@/components/incidents/affected";
+import { affectedPath, type AffectedObject } from "@/lib/incidents";
 import { FingerprintsGraph } from "@/components/fingerprints-graph";
 import { LineageView } from "@/components/lineage-view";
 import { SimilarFindingsCard } from "@/components/similar-findings-card";
@@ -79,7 +82,49 @@ export function DetailsPanel({ onFlyTo }: { onFlyTo: (itemId: string) => void })
   if (target.findingId) {
     return <FindingDetails key={target.findingId} itemId={target.itemId} findingId={target.findingId} onFlyTo={onFlyTo} />;
   }
-  return <AssetDetails key={target.itemId} itemId={target.itemId} onFlyTo={onFlyTo} />;
+  return <ItemDetails key={target.itemId} itemId={target.itemId} onFlyTo={onFlyTo} />;
+}
+
+function ItemDetails({ itemId, onFlyTo }: { itemId: string; onFlyTo: (itemId: string) => void }) {
+  const affected = useBoard((s) => s.affected.get(itemId));
+  const onBoard = useBoard((s) => s.items.has(itemId));
+  if (affected && onBoard) return <AffectedDetails itemId={itemId} affected={affected} onFlyTo={onFlyTo} />;
+  return <AssetDetails itemId={itemId} onFlyTo={onFlyTo} />;
+}
+
+// ─── What the incident affects ────────────────────────────────────────────────
+
+function AffectedDetails({
+  itemId,
+  affected,
+  onFlyTo,
+}: {
+  itemId: string;
+  affected: AffectedObject;
+  onFlyTo: (itemId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const text = useAffectedText();
+  return (
+    <div className="space-y-4 text-sm" data-testid="affected-details">
+      <div className="space-y-1.5">
+        <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">{text.kind(affected.type)}</p>
+        <p className="font-semibold break-words">{affected.name}</p>
+        <StateChip tone={SUBJECT_STATE_TONE[affected.state]}>{text.state(affected.state)}</StateChip>
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => onFlyTo(itemId)}>
+            <Crosshair className="size-3" /> {t("caseBoard.drawers.showOnBoard")}
+          </Button>
+          {affected.state !== "missing" && (
+            <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => openInTab(affectedPath(affected))}>
+              <ExternalLink className="size-3" /> {t(`incidents.open.${affected.type}`)}
+            </Button>
+          )}
+        </div>
+      </div>
+      <SignalList signals={affected.signals} />
+    </div>
+  );
 }
 
 function Empty() {

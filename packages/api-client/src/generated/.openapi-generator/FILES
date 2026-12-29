@@ -12,6 +12,7 @@ docs/AccessRequestTargetDto.md
 docs/AccessRequestsApi.md
 docs/AddCaseFindingFiltersDto.md
 docs/AddCaseHypothesisRuleDto.md
+docs/AddCaseSubjectsDto.md
 docs/AddEvidenceDto.md
 docs/AddExclusionDto.md
 docs/AddFindingDto.md
@@ -87,6 +88,7 @@ docs/AuditEventDto.md
 docs/AuditEventsResponseDto.md
 docs/BlockDataConnectionDto.md
 docs/BlockDataProductInputDto.md
+docs/BoardAffectedLineDto.md
 docs/BoardEndpointDto.md
 docs/BoardItemDto.md
 docs/BoardLinkCertainty.md
@@ -157,6 +159,9 @@ docs/CaseLeadDto.md
 docs/CaseLinkedInquiryDto.md
 docs/CaseListResponseDto.md
 docs/CaseResponseDto.md
+docs/CaseSignalDto.md
+docs/CaseSubjectDto.md
+docs/CaseSubjectRefDto.md
 docs/CaseThreadKind.md
 docs/CaseThumbnailDto.md
 docs/CaseTimelineResponseDto.md
@@ -442,6 +447,7 @@ docs/ImportOdpsDto.md
 docs/ImportOdpsResultDto.md
 docs/ImportedFileDto.md
 docs/ImportedTableDto.md
+docs/IncidentRulesDto.md
 docs/IngestEdgeDto.md
 docs/InheritedColumnDto.md
 docs/InheritedColumnSourceDto.md
@@ -838,6 +844,7 @@ docs/UpdateEmbeddingSettingsResponseDto.md
 docs/UpdateEvidenceNoteDto.md
 docs/UpdateFindingDto.md
 docs/UpdateGlossaryPropertyDto.md
+docs/UpdateIncidentRulesDto.md
 docs/UpdateInquiryDto.md
 docs/UpdateInstanceSettingsDto.md
 docs/UpdateNotebookDto.md
@@ -959,6 +966,7 @@ src/models/AccessRequestOptionsDto.ts
 src/models/AccessRequestTargetDto.ts
 src/models/AddCaseFindingFiltersDto.ts
 src/models/AddCaseHypothesisRuleDto.ts
+src/models/AddCaseSubjectsDto.ts
 src/models/AddEvidenceDto.ts
 src/models/AddExclusionDto.ts
 src/models/AddFindingDto.ts
@@ -1030,6 +1038,7 @@ src/models/AuditEventDto.ts
 src/models/AuditEventsResponseDto.ts
 src/models/BlockDataConnectionDto.ts
 src/models/BlockDataProductInputDto.ts
+src/models/BoardAffectedLineDto.ts
 src/models/BoardEndpointDto.ts
 src/models/BoardItemDto.ts
 src/models/BoardLinkCertainty.ts
@@ -1099,6 +1108,9 @@ src/models/CaseLeadDto.ts
 src/models/CaseLinkedInquiryDto.ts
 src/models/CaseListResponseDto.ts
 src/models/CaseResponseDto.ts
+src/models/CaseSignalDto.ts
+src/models/CaseSubjectDto.ts
+src/models/CaseSubjectRefDto.ts
 src/models/CaseThreadKind.ts
 src/models/CaseThumbnailDto.ts
 src/models/CaseTimelineResponseDto.ts
@@ -1368,6 +1380,7 @@ src/models/ImportOdpsDto.ts
 src/models/ImportOdpsResultDto.ts
 src/models/ImportedFileDto.ts
 src/models/ImportedTableDto.ts
+src/models/IncidentRulesDto.ts
 src/models/IngestEdgeDto.ts
 src/models/InheritedColumnDto.ts
 src/models/InheritedColumnSourceDto.ts
@@ -1747,6 +1760,7 @@ src/models/UpdateEmbeddingSettingsResponseDto.ts
 src/models/UpdateEvidenceNoteDto.ts
 src/models/UpdateFindingDto.ts
 src/models/UpdateGlossaryPropertyDto.ts
+src/models/UpdateIncidentRulesDto.ts
 src/models/UpdateInquiryDto.ts
 src/models/UpdateInstanceSettingsDto.ts
 src/models/UpdateNotebookDto.ts

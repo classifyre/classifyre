@@ -304,10 +304,10 @@ amber, so that nobody mistakes it for something a platform said.
 
 ![The same canvas closer in: an amber arrow from lab_hr.employees in MySQL to account_managers in Postgres, labelled nightly copy](/blog/assets/images/classifyre-hand-drawn-link.webp)
 
-One path, three kinds of evidence. The [case](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) keeps the verdicts: the
+One path, three kinds of evidence. The [incident](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) keeps the verdicts: the
 CRM idea refuted, `customers` supported, the fix sized.
 
-![The case board: the CRM hypothesis refuted in red, the customers hypothesis and the size of the fix supported in green, the amber link along the bottom](/blog/assets/images/classifyre-lineage-case-board.webp)
+![The incident board: the CRM hypothesis refuted in red, the customers hypothesis and the size of the fix supported in green, the amber link along the bottom](/blog/assets/images/classifyre-lineage-case-board.webp)
 
 ## What it will not tell you
 
@@ -331,7 +331,7 @@ known to be there.
 
 ## Open it yourself
 
-Everything in the case is live in the
+Everything in the incident is live in the
 [all-sources-test workspace](https://showcase.classifyre.com/all-sources-test/sources/).
 
 | Start here | What to look at |
@@ -340,14 +340,14 @@ Everything in the case is live in the
 | [`lab_core.customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections) | Walk downstream: everything that reads it, in both systems |
 | [`lab_hr.employees`](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) | The hand-drawn arrow out of MySQL |
 | [`supplier_costs`](https://showcase.classifyre.com/all-sources-test/assets/43c1a59c-44c7-4d04-86a7-c135fab634f4/?tab=connections) | The arrow that waited for a schema, and bound itself |
-| [The case](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | The hypotheses, their verdicts and the evidence |
+| [The incident](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | The hypotheses, their verdicts and the evidence |
 
 The full guide is in the docs: [Lineage &
 Relationships](https://docs.classifyre.com/sources/lineage/), [Column-Level
 Lineage](https://docs.classifyre.com/sources/lineage/column-level/) and the source pages for
 [Databricks](https://docs.classifyre.com/sources/databricks/),
 [PostgreSQL](https://docs.classifyre.com/sources/postgresql/) and
-[MySQL](https://docs.classifyre.com/sources/mysql/). Cases are covered in
+[MySQL](https://docs.classifyre.com/sources/mysql/). Incidents are covered in
 [Links on the board](https://docs.classifyre.com/investigations/cases/links/).
 
 <RelatedCasePosts

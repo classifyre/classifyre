@@ -30,7 +30,7 @@ export class ProposeCaseLeadDto {
   @IsUUID()
   findingId!: string;
 
-  @ApiProperty({ description: 'Why this finding might belong in the case' })
+  @ApiProperty({ description: 'Why this finding might belong in the incident' })
   @IsString()
   @MaxLength(2000)
   rationale!: string;
@@ -75,7 +75,8 @@ export class ReviewCaseLeadsResponseDto {
   updated!: number;
 
   @ApiProperty({
-    description: 'Leads that could not be reviewed (gone, or not in this case)',
+    description:
+      'Leads that could not be reviewed (gone, or not in this incident)',
   })
   failed!: number;
 }
@@ -108,7 +109,7 @@ export class CaseLeadDto {
   @ApiPropertyOptional({
     enum: ['OPEN', 'IN_CASE', 'GONE'],
     description:
-      'For a PROPOSED lead: OPEN waits for review; IN_CASE joined the case another way; GONE lost its finding or asset. The next refresh settles the last two',
+      'For a PROPOSED lead: OPEN waits for review; IN_CASE joined the incident another way; GONE lost its finding or asset. The next refresh settles the last two',
   })
   state?: 'OPEN' | 'IN_CASE' | 'GONE';
 
@@ -240,7 +241,7 @@ export class GenerateCaseLeadsResponseDto {
 
   @ApiPropertyOptional({
     description:
-      'Waiting leads the case settled: already in it another way, gone, or filtered out',
+      'Waiting leads the incident settled: already in it another way, gone, or filtered out',
   })
   settled?: number;
 
@@ -253,7 +254,7 @@ export class GenerateCaseLeadsResponseDto {
 
   @ApiPropertyOptional({
     description:
-      'The case already holds as many waiting leads as it may; review some first',
+      'The incident already holds as many waiting leads as it may; review some first',
   })
   full?: boolean;
 }

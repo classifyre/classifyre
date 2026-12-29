@@ -15,11 +15,11 @@ graph LR
     Scan --> Assets["Assets<br/>items + metadata"]
     Assets --> Detect["Detectors"]
     Detect --> Findings["Findings"]
-    Findings --> Next["Investigations"]
+    Findings --> Next["Incidents"]
 ```
 
 It's the connective tissue between [Sources](/sources/),
-[Detectors](/detectors/), and [Investigations](/investigations/).
+[Detectors](/detectors/), and [Incidents](/investigations/).
 
 ---
 
@@ -124,11 +124,10 @@ lives in **[Findings & Results](/detectors/findings/)**.
 
 ## What happens to findings next
 
-Producing findings is where this lifecycle ends and the **investigation** layer
-begins. From here, findings are watched, connected, and worked:
+Producing findings is where this lifecycle ends. From here, findings are watched, connected, and worked:
 
-- **[Investigations](/investigations/)** — the full picture of how findings
-  become watches, duplicates, cases, and hypotheses.
+- **[Incidents](/investigations/)** — the full picture of how findings and
+  failures become incidents, and how they are resolved.
 - **[Watches](/investigations/inquiry/)** — standing questions that keep
   surfacing matching findings.
 - **[Duplicates](/duplicates/)** — the same thing in more than one place,

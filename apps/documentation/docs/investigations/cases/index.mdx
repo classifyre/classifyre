@@ -1,20 +1,19 @@
 ---
-title: Cases
-description: A case is where an investigation happens. You collect evidence on a visual board, weigh hypotheses against it, and write down what you concluded.
+title: Work an incident
+description: An incident lists the sources, workflows and Data Products with a problem. You collect evidence on a visual board, look for the cause, and write down how it was resolved.
 ---
 
 import { Callout } from "@site/src/components/doc-components"
 import { CaseBoardDemo } from "@/components/case-board/board-demo"
 
-# Cases
+# Work an incident
 
-A case is an **investigation case file**. Findings tell you that *something*
-turned up; a case is where you work out **what happened, why it matters and what
-to do about it**.
+Something is wrong with your data. An **incident** is where you work out **what
+happened, what it affects and what to do about it**.
 
-Every case opens on its **case board**: a canvas where the evidence, the
+Every incident opens on its **incident board**: a canvas where the evidence, the
 findings on it, your hypotheses and your notes sit side by side, joined by lines
-that say how they relate. You arrange it however the case makes sense to you,
+that say how they relate. You arrange it however the incident makes sense to you,
 and the board keeps the picture for everyone who works on it.
 
 <CaseBoardDemo
@@ -35,33 +34,56 @@ step, and a pink frame groups the exfiltration path.
 
 | On the board | What it is | Learn more |
 |---|---|---|
-| **Evidence** | An asset you added to the case (a file, an email, a table, a page), drawn as a square with its kind icon and a lime frame | [Evidence & findings](/investigations/cases/evidence/) |
+| **Affected** | The sources, workflows and Data Products with the problem, each with its state | [What is affected](#what-is-affected) |
+| **Evidence** | An asset you added to the incident (a file, an email, a table, a page), drawn as a square with its kind icon and a lime frame | [Evidence & findings](/investigations/cases/evidence/) |
 | **Findings** | What the detectors found in that asset, as small squares in their priority colour | [Evidence & findings](/investigations/cases/evidence/) |
 | **Lines** | How two things relate: lineage and references the platform found, links you drew, and the stance of a hypothesis | [Lines & links](/investigations/cases/links/) |
 | **Hypotheses** | Cards stating what you think happened, with a verdict, a confidence and the evidence for and against | [Hypotheses & threads](/investigations/cases/hypothesis/) |
 | **Hypothesis rules** | A watch's answers handed to a hypothesis as supporting, contradicting or neutral, landing next to it on the board | [Hypothesis rules](/investigations/cases/hypothesis-rules/) |
-| **Escalations** | Findings that match a rule you set for what needs attention: marked with a warning flag, counted on the case, brought in by the watches | [Escalation](/investigations/cases/escalation/) |
-| **Neighbours and connections** | Assets connected to your evidence that are not in the case yet, and the full trail of where data came from and went | [Connections & neighbours](/investigations/cases/connections/) |
+| **Escalations** | Findings that match a rule you set for what needs attention: marked with a warning flag, counted on the incident, brought in by the watches | [Escalation](/investigations/cases/escalation/) |
+| **Neighbours and connections** | Assets connected to your evidence that are not in the incident yet, and the full trail of where data came from and went | [Connections & neighbours](/investigations/cases/connections/) |
 | **Notes, frames and comments** | Sticky notes, named groups and conversations pinned to the board | [Notes, frames & comments](/investigations/cases/organise/) |
 
 For a guided tour of the screen itself (the top bar, the tools and the side
-panels), see [The case board](/investigations/cases/board/). To move around
+panels), see [The incident board](/investigations/cases/board/). To move around
 quickly, see [Navigating & shortcuts](/investigations/cases/navigate/). For
 which tool to reach for when, see [Use cases](/investigations/cases/use-cases/).
 
 ---
 
-## Starting a case
+## What is affected
 
-A case can start in three places, depending on where the work begins:
+An incident lists the **sources**, **workflows** and **Data Products** that have
+the problem. Each is a card on the board that says whether it is **failing** or
+has **recovered**, what is wrong and since when. Lines show what *feeds* what, so
+you see which one to look at first.
 
-1. **From a watch.** Open a case straight from a
+- **Add** more under **Affected** in the **Overview** panel, or with the board's
+  search.
+- Click a card for its signals, with a link to the scan or run that failed.
+- Remove it from the card's menu or from the Overview panel. The source, workflow
+  or Data Product itself is not changed.
+
+The state keeps itself up to date while the incident is open.
+
+---
+
+## Starting an incident
+
+An incident can [open by itself](/investigations/automatic/). By hand, it can
+start in four places, depending on where the work begins:
+
+1. **From a source, a workflow or a Data Product.** Press **Open incident** at the
+   top of its page. It is listed as affected, with what is wrong with it now.
+   If an incident about it is already open, the button leads there instead.
+2. **From a watch.** Open an incident straight from a
    [watch](/investigations/inquiry/). The watch then
-   feeds the case, and its current matches arrive as starting evidence.
-2. **From an asset and its [duplicates](/duplicates/).** Right-click it in
-   [Explore](/how-it-works/explore/) and add it to a new case; the case then
+   feeds the incident, and its current matches arrive as starting evidence.
+3. **From an asset and its [duplicates](/duplicates/).** Right-click it in
+   [Explore](/how-it-works/explore/) and add it to a new incident; the incident then
    suggests the documents that look like it.
-3. **From scratch.** Start a blank case, then add evidence from the board, or
+4. **From scratch.** Press **New incident**, say what is wrong and what is
+   affected, then add evidence from the board, or
    link one or more watches to seed it with their matches.
 
 An empty board offers the three quickest ways in: **Link a watch**, **Add
@@ -69,12 +91,12 @@ evidence** and **Add a note**.
 
 ---
 
-## Finding the cases that need you
+## Finding the incidents that need you
 
-The case list marks every case holding [escalated](/investigations/cases/escalation/)
+The incident list marks every incident holding [escalated](/investigations/cases/escalation/)
 findings with a **▲ n escalated** badge next to its title, in the colour of
 high priority. Hover the badge for when the last escalation happened. An
-escalation also counts as a change to its case, so it moves up the list.
+escalation also counts as a change to its incident, so it moves up the list.
 
 ---
 
@@ -85,8 +107,9 @@ stateDiagram-v2
     direction LR
     [*] --> Open: Created
     Open --> InProgress: Investigation started
-    InProgress --> Closed: Conclusion reached
-    Closed --> InProgress: Reopened
+    InProgress --> Resolved: Resolution written
+    Open --> Resolved: Recovered by itself
+    Resolved --> InProgress: Reopened
     InProgress --> Archived: Archived
     Open --> Archived: Archived
     Archived --> [*]
@@ -96,48 +119,48 @@ stateDiagram-v2
 |---|---|
 | **Open** | Created, waiting for someone to pick it up |
 | **In progress** | Actively being investigated |
-| **Closed** | A conclusion is written and the investigation is complete |
+| **Resolved** | The problem is over and the resolution is written down |
 | **Archived** | No longer active, kept for the record |
 
-The status and the case's priority are shown next to its name at the top of
+The status and the incident's priority are shown next to its name at the top of
 the board.
 
 ---
 
 ## Letting Autopilot help
 
-Each case has an **AI mode** that decides whether the
-[Autopilot](/agents/) case agent may act on it on its own,
-or only watch and propose. Set it in the **Case file** panel on the board, where
+Each incident has an **AI mode** that decides whether the
+[Autopilot](/agents/) incident agent may act on it on its own,
+or only watch and propose. Set it in the **Overview** panel on the board, where
 you can also start an Autopilot run straight away (**Run Autopilot…**, also in
 the board's **More** menu).
 
-What Autopilot proposes for a case arrives in the **Leads** panel, next to
-what the case finds by itself: documents that look like your evidence, important
+What Autopilot proposes for an incident arrives in the **Leads** panel, next to
+what the incident finds by itself: documents that look like your evidence, important
 answers of its watches and similar findings. Drag a lead onto the board to add
 it where you want it, or accept or dismiss it from the list. See
-[Leads](/investigations/cases/leads/). Everything Autopilot does on the case is recorded in the
+[Leads](/investigations/cases/leads/). Everything Autopilot does on the incident is recorded in the
 [timeline](/investigations/cases/timeline/) with a clear AI badge. To freeze a
-sensitive case so that Autopilot only observes, see
+sensitive incident so that Autopilot only observes, see
 [Steering & Fine-Tuning](/agents/creating/).
 
 ---
 
-## Closing a case
+## Resolving an incident
 
-Close a case from the **Case file** panel or the board's **More** menu
-(**Close case…**). Closing asks for a written **conclusion**: the answer the
-investigation reached. When you close it:
+Resolve an incident from the **Overview** panel or the board's **More** menu
+(**Resolve incident…**). You write a **resolution**: what the cause was,
+how it was fixed and what the evidence shows. When you resolve it:
 
 - its linked watches are archived, so they stop feeding it new matches;
-- the conclusion is recorded in the [timeline](/investigations/cases/timeline/);
-- a **snapshot** of the board is taken, so the picture at the moment of closing
+- the resolution is recorded in the [timeline](/investigations/cases/timeline/);
+- a **snapshot** of the board is taken, so the picture at that moment
   is kept exactly as it was;
 - the board becomes **read-only**. A banner says so, with a **Reopen** button.
 
 <Callout type="info">
-Reopening puts the case back in progress and makes the board editable again.
-Nothing is lost by closing: the snapshot, the timeline and every note stay.
+Reopening puts the incident back in progress and makes the board editable again.
+Nothing is lost by resolving it: the snapshot, the timeline and every note stay.
 </Callout>
 
 ---
@@ -146,7 +169,7 @@ Nothing is lost by closing: the snapshot, the timeline and every note stay.
 
 | Page | |
 |---|---|
-| [The case board](/investigations/cases/board/) | A tour of the screen: top bar, canvas, tools, side panels |
+| [The incident board](/investigations/cases/board/) | A tour of the screen: top bar, canvas, tools, side panels |
 | [Evidence & findings](/investigations/cases/evidence/) | Adding evidence and reading what the squares say |
 | [Lines & links](/investigations/cases/links/) | Relations the platform found, links you draw, stances |
 | [Hypotheses & threads](/investigations/cases/hypothesis/) | Propose explanations and test them against the evidence |
@@ -154,4 +177,4 @@ Nothing is lost by closing: the snapshot, the timeline and every note stay.
 | [Notes, frames & comments](/investigations/cases/organise/) | Organise the board and talk about it |
 | [Navigating & shortcuts](/investigations/cases/navigate/) | Mouse, keyboard, zoom levels and the search |
 | [Use cases](/investigations/cases/use-cases/) | Which tool to use for which kind of investigation |
-| [Timeline](/investigations/cases/timeline/) | The complete record of what happened in a case |
+| [Timeline](/investigations/cases/timeline/) | The complete record of what happened in an incident |

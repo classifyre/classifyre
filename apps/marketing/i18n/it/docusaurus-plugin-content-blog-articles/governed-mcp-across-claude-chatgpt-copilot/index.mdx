@@ -192,7 +192,7 @@ Per le revisioni dei clienti di fine anno gli ordini da soli non bastano. A Cami
 
 Chiede a ChatGPT di richiedere ai data owner in Germania un **dataset condiviso** e governato (oggi sostituito dai [data product](/it/data-products/) e dalle proposte di data product). Il suo assistente chiama due strumenti MCP integrati:
 1. `create_data_request` prepara la bozza della join tra tre tabelle (`commerce.customers`, `commerce.orders`, `crm.service_contracts`), filtrata su `country = 'FR'`, indirizzata a `/data-owners-de` e destinata a `/sales-france`.
-2. `submit_data_request` porta il caso (`62eb4f3c`) allo stato `SUBMITTED` ed emette `data_request.submitted`.
+2. `submit_data_request` porta la richiesta (`62eb4f3c`) allo stato `SUBMITTED` ed emette `data_request.submitted`.
 
 Nessun ticket copiato in un’email. Nessun export SQL improvvisato chiesto in chat.
 

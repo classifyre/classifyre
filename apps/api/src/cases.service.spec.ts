@@ -11,6 +11,10 @@ describe('CasesService', () => {
   let service: CasesService;
 
   const mockPrisma = {
+    // The same client: what a transaction writes is seen by the assertions.
+    $transaction: jest.fn((run: (tx: unknown) => unknown): unknown =>
+      run(mockPrisma),
+    ),
     case: {
       create: jest.fn(),
       findMany: jest.fn(),
@@ -379,7 +383,7 @@ describe('CasesService', () => {
     expect(result.reactivatedInquiries).toBe(2);
     expect(mockPrisma.case.update).toHaveBeenCalledWith({
       where: { id: 'c1' },
-      data: { status: 'OPEN' },
+      data: { status: 'OPEN', closedAt: null, closedBy: null },
     });
     expect(mockPrisma.inquiry.updateMany).toHaveBeenCalledWith({
       where: { status: 'ARCHIVED', caseLinks: { some: { caseId: 'c1' } } },

@@ -117,15 +117,13 @@ import {
 import {
   causeDetail,
   computeProductHealth,
-  DATA_PRODUCT_HEALTH_STATUSES,
   evaluateCertificationGate,
-  HEALTH_CAUSE_KINDS,
   nextCertification,
   type CertificationState,
   type HealthCause,
   type DataProductBadge,
   type DataProductLifecycleStatus,
-  type ProductHealthSummary,
+  parseHealthSummary,
 } from './data-product-health';
 import {
   DataProductConsentsService,
@@ -6670,6 +6668,14 @@ export class DataProductsService implements OnModuleInit {
           teamTold,
         });
       }
+    }
+    const before = parseHealthSummary(product.healthSummary, 0, previousHealth);
+    // What was measured can move while the badge stays: a rule that could not
+    // run fails now, and incidents follow the measurement.
+    if (
+      moved ||
+      before.measuredStatus !== computed.healthSummary.measuredStatus
+    ) {
       void this.events?.record({
         type: 'data_product.health_changed',
         actor: this.actors.current(),
@@ -6678,13 +6684,13 @@ export class DataProductsService implements OnModuleInit {
         data: {
           dataProductId: product.id,
           slug: product.slug,
+          lifecycle: product.lifecycleStatus,
           from: previousHealth,
           to: computed.healthStatus,
           summary: computed.healthSummary,
         },
       });
     }
-    const before = parseHealthSummary(product.healthSummary, 0, previousHealth);
     return previousHealth !== computed.healthStatus ||
       before.measuredStatus !== computed.healthSummary.measuredStatus ||
       JSON.stringify(before.causes) !==
@@ -8978,54 +8984,6 @@ function normalizeTags(tags?: string[]): string[] {
         .filter((t) => t.length > 0 && t.length <= 48),
     ),
   ].slice(0, 20);
-}
-
-function parseHealthSummary(
-  raw: unknown,
-  fallbackPorts: number,
-  /** The stored status, for summaries from before `measuredStatus`. */
-  fallbackStatus: string,
-): ProductHealthSummary {
-  const obj =
-    raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return {
-    totalPorts:
-      typeof obj.totalPorts === 'number' ? obj.totalPorts : fallbackPorts,
-    healthyPorts:
-      typeof obj.healthyPorts === 'number' ? obj.healthyPorts : fallbackPorts,
-    failingQualityPorts:
-      typeof obj.failingQualityPorts === 'number' ? obj.failingQualityPorts : 0,
-    blockedPorts: typeof obj.blockedPorts === 'number' ? obj.blockedPorts : 0,
-    unavailablePorts:
-      typeof obj.unavailablePorts === 'number' ? obj.unavailablePorts : 0,
-    updatedAt:
-      typeof obj.updatedAt === 'string'
-        ? obj.updatedAt
-        : new Date().toISOString(),
-    measuredStatus:
-      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === obj.measuredStatus) ??
-      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === fallbackStatus) ??
-      'healthy',
-    causes: Array.isArray(obj.causes)
-      ? obj.causes.flatMap((c): HealthCause[] => {
-          if (!c || typeof c !== 'object') return [];
-          const v = c as Record<string, unknown>;
-          const kind = HEALTH_CAUSE_KINDS.find((k) => k === v.kind);
-          return kind &&
-            typeof v.table === 'string' &&
-            typeof v.rule === 'string'
-            ? [
-                {
-                  kind,
-                  table: v.table,
-                  rule: v.rule,
-                  detail: typeof v.detail === 'string' ? v.detail : null,
-                },
-              ]
-            : [];
-        })
-      : [],
-  };
 }
 
 function parseSampleQueries(raw: unknown): { title: string; sql: string }[] {

@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -56,6 +57,8 @@ import {
   workflowDefinition,
   type WorkflowDefinition,
 } from './workflow-rules';
+import { DomainEventsService } from '../events/domain-events.service';
+import { failedRunsInARow, SCHEDULER_REF } from './failed-runs';
 import { StorageAccessService } from '../storage/storage-access.service';
 import { StorageProblem } from '../storage/storage-errors';
 import { placedKey, STORAGE_FOLDER } from '../storage/storage.service';
@@ -77,6 +80,7 @@ import {
 } from './workflow-result.store';
 
 /** Statuses in which the job may still read, stage and answer. */
+const SCHEDULER = { ref: SCHEDULER_REF, kind: 'system' } as const;
 const LIVE: WorkflowRunStatus[] = ['PENDING', 'RUNNING'];
 const ACTIVE: WorkflowRunStatus[] = [...LIVE, 'CHECKING'];
 
@@ -162,6 +166,7 @@ export class WorkflowRunsService {
     private readonly engines: WorkflowEnginesService,
     private readonly registry: NamespaceRegistryService,
     private readonly storage: StorageAccessService,
+    @Optional() private readonly events?: DomainEventsService,
   ) {}
 
   // -- starting --------------------------------------------------------------
@@ -887,6 +892,19 @@ export class WorkflowRunsService {
       include: { workflow: true },
     });
     if (!run || run.triggeredBy !== SCHEDULER_REF) return;
+    // Every one of them, for incidents and webhooks: a count, never the error.
+    await this.events?.record({
+      type: 'workflow.failed',
+      actor: SCHEDULER,
+      subject: { id: run.workflowId, name: run.workflow.name },
+      data: {
+        runId: run.id,
+        consecutiveFailures: await failedRunsInARow(
+          this.prisma,
+          run.workflowId,
+        ),
+      },
+    });
     if (await this.wasToldFailing(run.workflowId)) return;
     const error = run.error as unknown as RunError | null;
     const kept = 'Readers keep the previous result.';
@@ -906,12 +924,39 @@ export class WorkflowRunsService {
       include: { workflow: true },
     });
     if (run?.kind !== 'RUN' || run.status !== 'SUCCESS') return;
+    if (await this.failedBefore(run)) {
+      await this.events?.record({
+        type: 'workflow.recovered',
+        actor: SCHEDULER,
+        subject: { id: run.workflowId, name: run.workflow.name },
+        data: { runId: run.id },
+      });
+    }
     if (!(await this.wasToldFailing(run.workflowId))) return;
     await this.tell(run, {
       event: NotificationEvent.WORKFLOW_RECOVERED,
       title: `Workflow works again: ${run.workflow.name}`,
       message: 'Readers have its new result.',
     });
+  }
+
+  /** Whether a scheduled run failed between this good run and the one before. */
+  private async failedBefore(run: WorkflowRun): Promise<boolean> {
+    const last = await this.prisma.workflowRun.findFirst({
+      where: {
+        workflowId: run.workflowId,
+        kind: 'RUN',
+        id: { not: run.id },
+        createdAt: { lte: run.createdAt },
+        OR: [
+          { status: 'SUCCESS' },
+          { status: 'ERROR', triggeredBy: SCHEDULER_REF },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { status: true },
+    });
+    return last?.status === 'ERROR';
   }
 
   /** Whether the last thing people heard is that it fails. */
@@ -1190,8 +1235,6 @@ export class WorkflowRunsService {
     }
   }
 }
-
-export const SCHEDULER_REF = 'system:scheduler';
 
 /**
  * The rows a job sends, up to `most` bytes: as text they are larger than the

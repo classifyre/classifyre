@@ -14,7 +14,7 @@ list cannot:
 
 - *Where does this table's data come from, and what is built on it?*
 - *Is this the same document as that one, or does it only share a name with it?*
-- *What else is this connected to, and is any of it already in a case?*
+- *What else is this connected to, and is any of it already in an incident?*
 - *Nothing links this file yet: what is it like?*
 
 Explore starts from **one asset**, a few, or a source's most connected ones, and
@@ -293,11 +293,11 @@ opens it this way.
 
 ## Reading the canvas
 
-The canvas works as the case board's does: the **wheel zooms**, a drag pans, and
+The canvas works as the incident board's does: the **wheel zooms**, a drag pans, and
 the row in the bottom left goes back up to the map (on Assets), zooms out
 and in, fits everything, fits what is selected, and shows a mini-map. **Right-click**
 anything for all it offers: an asset (details, open it in a new tab, dive in, add
-it to a case), a term (what carries it, open it in the glossary), a
+it to an incident), a term (what carries it, open it in the glossary), a
 line (why it is there, review the pair, remove a link you drew), or the empty
 canvas (fit to view).
 
@@ -324,11 +324,11 @@ canvas (fit to view).
 a line opens its settings. *Alike by meaning* needs
 [embeddings](/settings/embeddings/) switched on.
 
-## What is already in a case
+## What is already in an incident
 
-An asset that is evidence in a [case](/investigations/cases/) wears a **CASE**
+An asset that is evidence in an [incident](/investigations/cases/) wears an **INCIDENT**
 badge; one whose findings answer a [watch](/investigations/inquiry/) wears
-**WATCH**. The **Cases** tab of the panel counts and lists both, with links to each
+**WATCH**. The **Incidents** tab of the panel counts and lists both, with links to each
 and **Show on canvas** to light them, so you see at once what is already being looked at and what
 nobody has picked up yet.
 
@@ -339,10 +339,10 @@ the legend closes it and opens it again.
 
 | Tab | Holds |
 |---|---|
-| **Details** | What you selected, or the asset you started from: its links with their reasons and the cases and watches it is part of; a line's reason and score; a term's documents; a column's lineage step by step |
+| **Details** | What you selected, or the asset you started from: its links with their reasons and the incidents and watches it is part of; a line's reason and score; a term's documents; a column's lineage step by step |
 | **Suggested** | The neighbours reached by the most kinds of connection, the strongest first |
 | **Find** | One search box. What it matches **on the canvas** glows there and is listed first: by name, by the words of a passage, or closest by meaning (the few that stand out from the rest of the canvas). What it matches **elsewhere** in the workspace can be brought in. Then your starting points |
-| **Cases** | The cases holding these assets and the watches they answer |
+| **Incidents** | The incidents holding these assets and the watches they answer |
 
 Click an asset in a tab's list and its details open in that tab, with an arrow back
 to the list, so you never lose your place.
@@ -352,8 +352,8 @@ On Assets, a double click or **Add as a starting point** walks on
 instead: its own connections come in around it, next to what is there, and
 **Explore from here** makes it the only starting point.
 
-Where an investigation needs it, **Add to a case** in Details sends one asset to a
-case as evidence, and **All to a case** under **Find** sends everything on the
+Where an investigation needs it, **Add to an incident** in Details sends one asset to an
+incident as evidence, and **All to an incident** under **Find** sends everything on the
 canvas.
 
 ## Your own links
@@ -397,7 +397,7 @@ neighbour as a starting point to see its own connections.
 
 The same view is available to agents over [MCP](/settings/mcp-server/):
 `explore_connections` returns what assets are connected to and why, traced as far
-and in the direction asked, with the cases and watches each asset is part of; given
+and in the direction asked, with the incidents and watches each asset is part of; given
 a source instead of assets, it starts from the source's most connected ones, and it
 keeps all connections, those inside the source or those leaving it;
 `find_similar_assets` returns the assets that read like a given one.
@@ -409,4 +409,4 @@ keeps all connections, those inside the source or those leaving it;
   signals behind *same as* and *shared values*
 - [Glossary & Shared Vocabulary](/how-it-works/glossary/): where concepts and
   entities come from
-- [Cases](/investigations/cases/): where what you found becomes an investigation
+- [Incidents](/investigations/cases/): where you work on what you found

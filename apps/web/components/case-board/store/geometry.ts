@@ -7,6 +7,7 @@ import {
   spotInFrame as spotInFrameBox,
   type Rect,
   type XY,
+  SUBJECT_CARD_SIZE,
   TERM_CARD_SIZE,
 } from "@workspace/schemas/case-board";
 import { ASSET_NODE, evidenceExtent, type Extent } from "./relations";
@@ -43,6 +44,8 @@ export function estimateItemSize(d: BoardDomain, item: BoardItem): { width: numb
       return { width: item.width ?? DEFAULT_NOTE.width, height: item.height ?? DEFAULT_NOTE.height };
     case "TERM":
       return { ...TERM_CARD_SIZE };
+    case "SUBJECT":
+      return { ...SUBJECT_CARD_SIZE };
   }
 }
 

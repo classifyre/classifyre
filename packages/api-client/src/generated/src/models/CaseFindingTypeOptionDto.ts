@@ -38,7 +38,7 @@ export interface CaseFindingTypeOptionDto {
      */
     detectorName?: string | null;
     /**
-     * Findings of this type in the case now
+     * Findings of this type in the incident now
      * @type {number}
      * @memberof CaseFindingTypeOptionDto
      */

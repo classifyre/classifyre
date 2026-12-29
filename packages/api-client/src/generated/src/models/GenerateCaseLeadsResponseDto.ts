@@ -32,7 +32,7 @@ export interface GenerateCaseLeadsResponseDto {
      */
     considered: number;
     /**
-     * Waiting leads the case settled: already in it another way, gone, or filtered out
+     * Waiting leads the incident settled: already in it another way, gone, or filtered out
      * @type {number}
      * @memberof GenerateCaseLeadsResponseDto
      */
@@ -44,7 +44,7 @@ export interface GenerateCaseLeadsResponseDto {
      */
     byOrigin?: { [key: string]: number; };
     /**
-     * The case already holds as many waiting leads as it may; review some first
+     * The incident already holds as many waiting leads as it may; review some first
      * @type {boolean}
      * @memberof GenerateCaseLeadsResponseDto
      */

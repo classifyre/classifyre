@@ -214,7 +214,7 @@
     "linksEmpty": "No links yet. Add one to surface it on this workspace's card.",
     "linksHint": "Links open in a new tab from the workspace card.",
     "linkName": "Name",
-    "linkNamePlaceholder": "Case tracker",
+    "linkNamePlaceholder": "Ticket system",
     "linkUrl": "URL",
     "linkAdd": "Add link",
     "linkRemoveAria": "Remove link {{name}}",
@@ -325,13 +325,11 @@
     "query": "Query data",
     "sources": "Sources",
     "detectors": "Custom Detectors",
-    "cases": "Cases",
-    "investigations": "Investigations",
+    "cases": "Incidents",
     "glossary": "Entities & glossary",
     "documentation": "Documentation",
     "group": {
       "intelligence": "Intelligence",
-      "casework": "Casework",
       "pipeline": "Pipeline"
     },
     "agents": "Agents",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Entities & glossary",
-    "description": "The named things your data refers to, and the vocabulary shared by operators, cases, and every AI Harness run.",
+    "description": "The named things your data refers to, and the vocabulary shared by people, incidents and every AI Harness run.",
     "addTerm": "Add term",
     "editTerm": "Edit term",
     "searchPlaceholder": "Search terms, aliases, or notes…",
@@ -670,7 +668,7 @@
         "evidence": "Evidence",
         "bindings": "Bindings",
         "activity": "Activity",
-        "usage": "Cases & watches",
+        "usage": "Incidents & watches",
         "entity": "Mentions"
       },
       "noDefinition": "No definition yet.",
@@ -863,13 +861,13 @@
         "assets": "Assets",
         "findings": "Findings",
         "bindings": "Bindings",
-        "cases": "Cases",
+        "cases": "Incidents",
         "watches": "Watches"
       },
       "unusedHint": "Nothing links to this term yet. Bind a detector output or a metadata field to it under Bindings, or use Find in text — the links appear without a re-scan.",
-      "cases": "Cases",
-      "noCases": "No case uses this term",
-      "noCasesHint": "A case appears here when its evidence links to the term, or when the case itself is linked to it from the board.",
+      "cases": "Incidents",
+      "noCases": "No incident uses this term",
+      "noCasesHint": "An incident appears here when its evidence links to the term, or when the incident itself is linked to it from the board.",
       "about": "about this term",
       "caseAssets": "{{count}} evidence asset(s)",
       "watches": "Watches",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Storage & cleanup",
-      "description": "How much space this workspace uses, and a safe way to reclaim it. The investigation itself — sources, findings, assets, cases, watches, glossary — is measured but never deleted here.",
+      "description": "How much space this workspace uses, and a safe way to reclaim it. The work itself — sources, findings, assets, incidents, watches, glossary — is measured but never deleted here.",
       "totalData": "{{size}} of workspace data",
       "totalQueues": "{{size}} of finished queue jobs",
       "colDataset": "Dataset",
@@ -987,9 +985,9 @@
       "colSize": "Size",
       "colAction": "Action",
       "cleanableTitle": "Can be cleaned",
-      "cleanableSubtitle": "Ephemeral or derived data. Wiping rebuilds or drops history — the investigation itself is never touched.",
+      "cleanableSubtitle": "Ephemeral or derived data. Wiping rebuilds or drops history — the work itself is never touched.",
       "protectedTitle": "Never deleted here",
-      "protectedSubtitle": "The investigation itself. Measured for size, with no cleanup action.",
+      "protectedSubtitle": "The work itself. Measured for size, with no cleanup action.",
       "kept": "Kept",
       "keptNote": "Never deleted",
       "clean": "Clean",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Findings",
-          "desc": "Detected issues with evidence and detector feedback — the investigation record."
+          "desc": "Detected issues with evidence and detector feedback."
         },
         "assets": {
           "name": "Assets",
           "desc": "Discovered documents, people, companies and their relationship graph."
         },
         "cases": {
-          "name": "Cases",
-          "desc": "Case files with leads, threads, evidence links and hypotheses."
+          "name": "Incidents",
+          "desc": "Incidents with what they affect, leads, threads, evidence and hypotheses."
         },
         "inquiries": {
           "name": "Watches",
-          "desc": "Saved investigation questions."
+          "desc": "Saved questions."
         },
         "glossary": {
           "name": "Glossary",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Region & Format",
     "regionDesc": "Language, clock, and timezone used across the instance.",
     "autopilot": {
-      "description": "Autonomous AI agents that manage watches and investigation cases after every scan. All actions are attributed to the AI and fully audited.",
+      "description": "Autonomous AI agents that manage watches and incidents after every scan. All actions are attributed to the AI and fully audited.",
       "inquiryEnable": "Automatic watch management",
-      "inquiryEnableDesc": "After each scan, the AI reviews new findings, creates or enriches watches, avoids duplicates and flags when a case is warranted.",
-      "caseEnableDesc": "The AI builds and advances investigation cases from watches: hypotheses, evidence, findings, notes, edges and status changes.",
-      "caseGuidancePlaceholder": "Extra instructions for case management, e.g. priority conventions, when to close a case, naming rules…",
+      "inquiryEnableDesc": "After each scan, the AI reviews new findings, creates or enriches watches, avoids duplicates and flags when an incident is warranted.",
+      "caseEnableDesc": "The AI opens and advances incidents from watches: hypotheses, evidence, findings, notes, edges and status changes.",
+      "caseGuidancePlaceholder": "Extra instructions for incidents, e.g. priority conventions, when to resolve an incident, naming rules…",
       "aiBadge": "AI",
-      "aiBadgeTooltip": "Done by Investigation Autopilot"
+      "aiBadgeTooltip": "Done by Autopilot"
     },
     "huggingFace": {
       "heading": "Hugging Face token",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Features",
     "titleOne": "On or off",
-    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, watches, glossary — is never touched.",
+    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the work itself — sources, findings, assets, incidents, watches, glossary — is never touched.",
     "loading": "Reading feature switches…",
     "loadFailed": "Could not load the feature switches",
     "retry": "Retry",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embeddings",
-        "desc": "The semantic layer: importance ranking, near-duplicate text groups, semantic search, similar findings, case leads and the AI harness's evidence lookups.",
+        "desc": "The semantic layer: importance ranking, near-duplicate text groups, semantic search, similar findings, incident leads and the AI harness's evidence lookups.",
         "configure": "Model & performance"
       },
       "duplicates": {
         "name": "Duplicate detection",
-        "desc": "Finds the same and similar assets by itself after every scan. Shown on assets, the asset map, in Explore and as case suggestions.",
+        "desc": "Finds the same and similar assets by itself after every scan. Shown on assets, the asset map, in Explore and as suggestions in incidents.",
         "configure": "What counts as a duplicate"
       },
       "entities": {
         "name": "Entities",
-        "desc": "Links findings to the named things they refer to: every finding that carries an entity’s name or identifier is a mention of it. Feeds entity pages, the candidate review, entity watches and case leads.",
+        "desc": "Links findings to the named things they refer to: every finding that carries an entity’s name or identifier is a mention of it. Feeds entity pages, the candidate review, entity watches and incident leads.",
         "configure": "Entities"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Turn off and delete",
       "embeddings": {
         "stop1": "No new vectors: newly scanned findings stay unranked and existing importance scores freeze.",
-        "stop2": "Semantic search falls back to exact text; similar findings, near-duplicate text groups and semantic case leads stop.",
+        "stop2": "Semantic search falls back to exact text; similar findings, near-duplicate text groups and semantic incident leads stop.",
         "stop3": "The AI harness loses its semantic evidence lookups.",
         "stop4": "The embedding and recalibration workers are paused (Settings → Workers) and cannot be resumed there.",
         "keep": "Kept: vectors, rankings and document text chunks. Scans keep saving text chunks, so turning back on catches up without rescanning.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "No duplicate check after scans; changed settings wait until it is turned back on.",
-        "stop2": "Duplicates on assets, the asset map, in Explore and in case suggestions stop updating, and so does “where else found”.",
+        "stop2": "Duplicates on assets, the asset map, in Explore and in the suggestions of incidents stop updating, and so does “where else found”.",
         "stop3": "Scans still hand off to the AI harness — only the duplicate check is skipped.",
         "stop4": "The correlation.scan worker is paused (Settings → Workers) and cannot be resumed there.",
         "keep": "Kept: every match as it stands now.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "No entity resolution after scans: mention counters, candidates and mention links stop updating.",
-        "stop2": "Entity watches and case leads stop seeing new mentions.",
+        "stop2": "Entity watches and incident leads stop seeing new mentions.",
         "stop3": "With duplicate detection off as well, finding values are no longer indexed at all.",
         "stop4": "The entities.resolve and entities.recount workers are paused (Settings → Workers) and cannot be resumed there.",
         "keep": "Kept: every entity, every confirmed and rejected value, pending candidates, mention links and counters as they stand now.",
@@ -2634,10 +2632,10 @@
       "candidates": "{{count}} open findings can no longer be produced by this detector.",
       "reasonAssetKind": "Asset kind \"{{value}}\" is outside the scope",
       "reasonPatternRemoved": "Pattern \"{{value}}\" was removed",
-      "keptCited": "Kept — cited by a case: {{count}}",
+      "keptCited": "Kept — cited by an incident: {{count}}",
       "keptWatched": "Kept — followed by an active watch: {{count}}",
       "includeWatched": "Also retire the {{count}} findings that active watches follow",
-      "includeWatchedHint": "Those watches lose these matches. Findings a case cites are never retired.",
+      "includeWatchedHint": "Those watches lose these matches. Findings an incident cites are never retired.",
       "willRetire": "{{count}} findings will be resolved. No detector feedback is recorded, and they reopen automatically if the scope is widened again.",
       "notProvable": "What this check cannot judge",
       "retireButton": "Retire {{count}} findings",
@@ -2971,7 +2969,7 @@
       "sources": "Sources",
       "workflows": "Workflows",
       "agents": "Agents",
-      "cases": "Cases"
+      "cases": "Incidents"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "An automated agent needs your decision."
       },
       "cases": {
-        "title": "Cases and watches",
+        "title": "Incidents and watches",
         "hint": "Escalations and new matches of a watch."
       }
     },
@@ -3186,22 +3184,22 @@
     }
   },
   "cases": {
-    "search": "Search cases…",
-    "noInvestigations": "No cases found",
+    "search": "Search incidents…",
+    "noInvestigations": "No incidents found",
     "noInvestigationsHint": "Adjust filters to broaden your search.",
-    "loading": "Loading cases…",
+    "loading": "Loading incidents…",
     "page": {
-      "newCase": "New case",
+      "newCase": "New incident",
       "tabInquiries": "Watches"
     },
     "detail": {
-      "notFound": "Case not found or you do not have access to view it.",
-      "backToCases": "Back to cases"
+      "notFound": "Incident not found or you do not have access to view it.",
+      "backToCases": "Back to incidents"
     },
     "statusLabels": {
       "OPEN": "Open",
       "IN_PROGRESS": "In Progress",
-      "CLOSED": "Closed",
+      "CLOSED": "Resolved",
       "ARCHIVED": "Archived"
     },
     "severityLabels": {
@@ -3248,21 +3246,21 @@
           "findingLabel": "Finding type that was detected",
           "detectorType": "Detector type that fired on this finding",
           "matchedContent": "Content snippet that triggered this finding",
-          "severity": "How much this finding matters to the investigation",
+          "severity": "How much this finding matters to the incident",
           "note": "Analyst note, click pencil to edit",
-          "added": "When this finding was attached to the case"
+          "added": "When this finding was attached to the incident"
         }
       }
     },
     "card": {
       "boardAlt": "The board of {{title}}, drawn small",
-      "notDrawn": "Open the case to draw its board",
+      "notDrawn": "Open the incident to draw its board",
       "emptyBoard": "Nothing on the board yet",
       "noDescription": "No description yet",
       "unassigned": "Unassigned",
       "updatedAt": "Updated {{when}}",
       "newMatches": "New matches: {{count}}",
-      "newMatchesHint": "New matches in the linked watches, waiting to be pulled into the case",
+      "newMatchesHint": "New matches in the linked watches, waiting to be pulled into the incident",
       "stats": {
         "assets": "Assets",
         "findings": "Findings",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "All cases",
-      "rest": "All other cases",
-      "results": "Matching cases",
+      "all": "All incidents",
+      "rest": "All other incidents",
+      "results": "Matching incidents",
       "perPage": "Per page",
       "range": "{{from}}–{{to}} of {{total}}",
-      "emptyHint": "Start one with New case, or let a watch open one."
+      "emptyHint": "Open one with New incident, or let Classifyre open one when a scan, workflow or Data Product keeps failing."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Send events to your other systems",
     "listDesc": "Each webhook sends the events you choose, from the workspaces you choose, to one URL: signed, retried for about a day and a half, and logged try by try.",
     "emptyTitle": "No webhooks yet",
-    "empty": "Create one to send scan, case, access or request events to a SIEM, a ticket system or an automation tool.",
+    "empty": "Create one to send scan, incident, access or request events to a SIEM, a ticket system or an automation tool.",
     "emptyNoRight": "Webhooks are created by people who may send a workspace's events (webhook.manage). Ask a workspace admin.",
     "allWorkspaces": "All workspaces",
     "workspaceCount": "{{count}} workspaces",
@@ -3955,7 +3953,7 @@
       "find": "Find",
       "suggestions": "Worth adding next",
       "details": "Details",
-      "marks": "Cases and watches"
+      "marks": "Incidents and watches"
     },
     "rail": "Beside the canvas",
     "railCollapse": "Close the panel",
@@ -4020,7 +4018,7 @@
       "down": "Downstream, hop {{count}}"
     },
     "walk": "Double-click to add as a starting point",
-    "caseMark": "CASE",
+    "caseMark": "INCIDENT",
     "inCase": "Evidence in",
     "watchMark": "WATCH",
     "watchedLead": "Answers",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit to view",
-    "allToCase": "All {{count}} to a case",
+    "allToCase": "All {{count}} to an incident",
     "loading": "Loading…",
     "error": "Could not load the connections",
     "retry": "Try again",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Each kind of connection has its own line, the one in the bar above the canvas. Fainter means a weaker score. Point at a line to read why it is there; click a kind to see it alone.",
     "howToReadYours": "Drag from one asset's edge to another, or use Link to…, to draw a link the data does not know about.",
     "startOver": "Explore from here",
-    "toCase": "Add to a case",
+    "toCase": "Add to an incident",
     "openAsset": "Open asset",
     "openTerm": "Open in the glossary",
     "partOf": "Part of",
@@ -4060,8 +4058,8 @@
     "removeLink": "Remove this link",
     "linkRemoved": "Link removed",
     "linkRemoveFailed": "Could not remove the link",
-    "marksNone": "Nothing on the canvas is evidence in a case or answers a watch.",
-    "marksCases": "Cases holding these assets",
+    "marksNone": "Nothing on the canvas is evidence in an incident or answers a watch.",
+    "marksCases": "Incidents holding these assets",
     "marksWatches": "Watches these assets answer",
     "showOnCanvas": "Show on canvas",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "repeated text · {{percent}}%"
     },
     "linkTitle": "Link two assets",
-    "linkDescription": "Say what connects them. The link shows on Explore, on case boards, and in lineage when it means lineage.",
+    "linkDescription": "Say what connects them. The link shows on Explore, on incident boards, and in lineage when it means lineage.",
     "linkFrom": "From",
     "linkToField": "To",
     "linkOne": "One asset",
@@ -4255,7 +4253,7 @@
       "details": "Details",
       "suggestions": "Suggested",
       "find": "Find",
-      "marks": "Cases"
+      "marks": "Incidents"
     },
     "adjustMatching": "Adjust how duplicates are found"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Evidence",
     "add": "Add",
     "new": "New",
-    "cases": "Cases",
+    "cases": "Incidents",
     "showPath": "Show the full path",
     "dataProducts": "Data Products",
     "build": "Build",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Watches"
     },
     "caseDetail": {
-      "conclusion": "Conclusion",
-      "caseClosed": "Case closed",
-      "noConclusion": "No conclusion recorded.",
-      "conclusionDesc": "Summarize what the evidence shows, which hypothesis it supports, and how strongly. Closing the case archives its watch.",
-      "closeCase": "Close case",
-      "closeCaseTitle": "Close this case?",
-      "closeCaseDesc": "The conclusion is recorded, the case is marked closed and its linked watch is archived (it stops surfacing new matches). You can reopen later.",
-      "conclusionRequired": "a conclusion is required to close",
+      "conclusion": "Resolution",
+      "caseClosed": "Incident resolved",
+      "noConclusion": "No resolution recorded.",
+      "conclusionDesc": "Say what caused it, how it was fixed and what the evidence shows. Resolving the incident archives its watch.",
+      "closeCase": "Resolve incident",
+      "closeCaseTitle": "Resolve this incident?",
+      "closeCaseDesc": "The resolution is recorded, the incident is marked resolved and its linked watch is archived (it stops surfacing new matches). You can reopen later.",
+      "conclusionRequired": "a resolution is required to resolve it",
       "noInquiryLinked": "No watch linked — evidence is added manually. Link one below to pull its matches as evidence.",
       "archived": "archived",
       "editInquiryQuery": "Edit watch",
       "unlinkInquiry": "Unlink watch",
       "unlinkInquiryTitle": "Unlink \"{{title}}\"?",
-      "unlinkInquiryDesc": "The watch and the evidence already pulled from it are kept — only the link to this case is removed.",
+      "unlinkInquiryDesc": "The watch and the evidence already pulled from it are kept — only the link to this incident is removed.",
       "unlink": "Unlink",
       "selectMatchesToPull": "Select matches to pull",
       "pullAllMatches": "Pull all current matches",
@@ -4317,22 +4315,22 @@
       "pulled": "Pulled {{count}} finding(s) into evidence",
       "failedToPull": "Failed to pull matches",
       "autoPull": "Auto-add new answers",
-      "autoPullOn": "New answers will be added to this case as scans land them.",
+      "autoPullOn": "New answers will be added to this incident as scans land them.",
       "autoPullOff": "New answers wait here until you add them.",
       "autoPullUpdated": "Auto-add updated",
       "failedToSetAutoPull": "Could not change auto-add",
       "goneMatch": "gone",
-      "goneWarning": "{{count}} answer(s) of this case's watches are no longer found by their source. What the case cites of them stays, marked gone.",
-      "inquiriesTabDesc": "The standing questions driving this case. Review what the latest scans landed without leaving the case.",
+      "goneWarning": "{{count}} answer(s) of this incident's watches are no longer found by their source. What the incident cites of them stays, marked gone.",
+      "inquiriesTabDesc": "The standing questions that feed this incident. Review what the latest scans landed without leaving it.",
       "selectInquiry": "Select a watch to review its answers",
-      "addSelectedToCase": "Add selected to case"
+      "addSelectedToCase": "Add selected to incident"
     },
     "addEvidence": {
-      "backToCase": "Back to case",
+      "backToCase": "Back to incident",
       "title": "Add evidence",
       "attachFindingsTo": "Attach findings to",
-      "attachFindingsDesc": "Findings already in the case are hidden. The matching asset is added as evidence automatically.",
-      "loading": "Loading case…",
+      "attachFindingsDesc": "Findings already in the incident are hidden. The matching asset is added as evidence automatically.",
+      "loading": "Loading incident…",
       "attachSelected": "Attach selected",
       "attachCount": "Attach {{count}} finding(s)",
       "attached": "Attached {{count}} finding(s) as evidence",
@@ -4344,23 +4342,23 @@
       "rescan": "Re-scan",
       "archive": "Archive",
       "deleteTitle": "Delete this watch?",
-      "deleteDesc": "The watch and its match history are removed. Evidence already pulled into cases is kept.",
-      "casesDriven": "Cases driven by this watch",
-      "openNewCase": "Open new case",
-      "matchesLiveDesc": "Matches are computed live — they are not evidence yet. Open a case to start an investigation and keep a snapshot of what you select.",
+      "deleteDesc": "The watch and its match history are removed. Evidence already pulled into incidents is kept.",
+      "casesDriven": "Incidents fed by this watch",
+      "openNewCase": "Open new incident",
+      "matchesLiveDesc": "Matches are computed live — they are not evidence yet. Open an incident to work on them and keep a snapshot of what you select.",
       "thisQueryLands": "This watch lands findings from",
       "allSources": "all sources",
       "anyFindingType": "any finding type",
       "valueIs": "whose value is",
       "matchesTab": "Matches",
       "timelineTab": "History",
-      "targetCase": "Target case…",
-      "addToCase": "Add to case",
-      "alreadyInCase": "Rows marked \"in case\" are already evidence in {{title}}.",
+      "targetCase": "Incident to add to…",
+      "addToCase": "Add to incident",
+      "alreadyInCase": "Rows marked \"in incident\" are already evidence in {{title}}.",
       "rescanned": "Re-scanned — {{count}} new match(es)",
       "rescanFailed": "Re-scan failed",
-      "addedToCase": "Added {{count}} finding(s) to the case",
-      "failedToAddToCase": "Failed to add to case",
+      "addedToCase": "Added {{count}} finding(s) to the incident",
+      "failedToAddToCase": "Failed to add to incident",
       "archived": "Watch archived",
       "deleted": "Watch deleted",
       "failedToLoadInquiries": "Failed to load watches",
@@ -4404,54 +4402,54 @@
       "rematched": "Recomputed",
       "matchesLanded": "{{count}} new answer(s) landed",
       "matchesRetired": "{{count}} answer(s) retired",
-      "caseLinked": "Linked to a case",
-      "caseUnlinked": "Unlinked from a case",
-      "pulledToCase": "{{count}} added to a case",
-      "autoPulled": "{{count}} added to a case automatically",
+      "caseLinked": "Linked to an incident",
+      "caseUnlinked": "Unlinked from an incident",
+      "pulledToCase": "{{count}} added to an incident",
+      "autoPulled": "{{count}} added to an incident automatically",
       "cappedNote": "Capped — {{available}} were available",
       "diffAdded": "added",
       "diffRemoved": "removed",
       "showDiff": "What changed"
     },
     "newCase": {
-      "title": "Open a case",
-      "description": "Name the investigation, choose the standing questions that drive it, then pick which of their answers open the case.",
-      "navLabel": "Case creation steps",
-      "back": "Investigations",
+      "title": "Open an incident",
+      "description": "Say what is wrong and what it affects. Watches can bring in the findings that belong to it.",
+      "navLabel": "Steps to open an incident",
+      "back": "Incidents",
       "stepDetails": "Details",
-      "stepDetailsDesc": "What is being investigated.",
-      "stepInquiries": "Driving watches",
-      "stepInquiriesDesc": "The standing questions that feed this case.",
+      "stepDetailsDesc": "What is wrong.",
+      "stepInquiries": "Watches",
+      "stepInquiriesDesc": "The standing questions that feed this incident.",
       "stepEvidence": "Opening evidence",
       "stepEvidenceDesc": "Which current answers come in with it.",
       "newInquiry": "New watch",
       "newInquiryHint": "Opens in a new tab. Come back here and it will be waiting in the list.",
-      "autoPullLabel": "Keep this case topped up",
-      "autoPullDesc": "Later scans add this watch’s new answers to the case by themselves. Off by default — a case that grows its own evidence base is a surprise unless you asked for it.",
+      "autoPullLabel": "Keep this incident topped up",
+      "autoPullDesc": "Later scans add this watch’s new answers to the incident by themselves. Off by default — an incident that grows its own evidence is a surprise unless you asked for it.",
       "noInquiriesSelected": "No watches selected yet",
-      "noInquiriesSelectedDesc": "Choose one in the previous step to see its current answers here, or open the case empty and add evidence from its workspace.",
-      "creating": "Opening case…",
+      "noInquiriesSelectedDesc": "Choose one in the previous step to see its current answers here, or open the incident without them and add evidence on its board.",
+      "creating": "Opening incident…",
       "titleLabel": "Title",
-      "titlePlaceholder": "What is being investigated?",
+      "titlePlaceholder": "What is wrong?",
       "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Context, scope, what triggered this investigation…",
+      "descriptionPlaceholder": "What happened, since when, who is affected…",
       "severityLabel": "Priority",
       "assigneeLabel": "Assignee",
-      "assigneePlaceholder": "Who leads this case? (optional)",
-      "drivingInquiries": "Driving watches",
+      "assigneePlaceholder": "Who takes care of it? (optional)",
+      "drivingInquiries": "Watches",
       "selectInquiries": "Select watches (optional)",
       "searchInquiries": "Search watches…",
       "noInquiriesFound": "No watches found",
       "matchCount": "({{count}} match(es))",
-      "inquiryDrivesMany": "A watch can drive several cases at once.",
-      "openCase": "Open case",
-      "emptyStartDesc": "This case starts empty. Select watches on the left to bring their matches in as initial evidence — or add evidence directly from the case workspace later.",
-      "selectionDesc": "Selected matches are copied into the case as evidence — the case keeps its own snapshot, and you can pull newer matches at any time.",
-      "caseOpened": "Case opened",
-      "caseOpenedWithFindings": "Case opened — {{count}} finding(s) added as evidence",
-      "pullFailed": "Case opened, but some evidence could not be pulled — pull again from the case.",
-      "failedToOpenCase": "Failed to open case",
-      "titleRequired": "Give the case a title",
+      "inquiryDrivesMany": "A watch can feed several incidents at once.",
+      "openCase": "Open incident",
+      "emptyStartDesc": "This incident starts empty. Select watches on the left to bring their matches in as evidence — or add evidence on its board later.",
+      "selectionDesc": "Selected matches are copied into the incident as evidence — the incident keeps its own snapshot, and you can pull newer matches at any time.",
+      "caseOpened": "Incident opened",
+      "caseOpenedWithFindings": "Incident opened — {{count}} finding(s) added as evidence",
+      "pullFailed": "Incident opened, but some evidence could not be pulled — pull again from the incident.",
+      "failedToOpenCase": "Failed to open incident",
+      "titleRequired": "Give the incident a title",
       "failedToLoadInquiries": "Failed to load watches",
       "failedToLoadMatches": "Failed to load watch matches"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Reviews all existing open findings — not just new ones — and manages watches and cases. Items set to “Observe only” are never touched.",
+        "descGeneral": "Reviews all existing open findings — not just new ones — and manages watches and incidents. Items set to “Observe only” are never touched.",
         "placeholderGeneral": "e.g. Create a watch for exposed database credentials if any exist…",
         "agentInquiryOnly": "Watch agent only",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Reviews open findings and keeps watches up to date."
           },
           "case": {
-            "desc": "Builds and enriches investigation cases from watches with new matches."
+            "desc": "Opens and enriches incidents from watches with new matches."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Watch steps",
       "createTitle": "New watch",
       "editTitle": "Edit watch",
-      "createDescription": "A watch is a saved question. Findings that match it are tracked so you can pull them into a case. Tune the filters and preview what currently matches before saving.",
+      "createDescription": "A watch is a saved question. Findings that match it are tracked so you can pull them into an incident. Tune the filters and preview what currently matches before saving.",
       "editDescription": "Update the saved query. Changing filters will recompute matches.",
       "stepDefine": "Define",
       "stepDefineDesc": "Name the question you are asking.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Decide which findings land here.",
       "stepPreview": "Preview",
       "stepPreviewDesc": "Check what matches right now.",
-      "stepCases": "Cases",
+      "stepCases": "Incidents",
       "stepCasesDesc": "Where this watch is used.",
       "defineCardTitle": "Define the watch",
       "defineCardDesc": "The question this watch keeps answering",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Advanced",
       "advancedDesc": "Regex filters on the finding type and the detected value",
       "unobservedType": "not currently observed",
-      "casesTitle": "Cases it drives",
-      "casesDescEdit": "Link this watch to a case, or unlink it. Changes apply at once; the case keeps what it already pulled.",
-      "casesDescCreate": "The cases this watch should drive. They are linked once you create it."
+      "casesTitle": "Incidents it feeds",
+      "casesDescEdit": "Link this watch to an incident, or unlink it. Changes apply at once; the incident keeps what it already pulled.",
+      "casesDescCreate": "The incidents this watch should feed. They are linked once you create it."
     },
     "inquiries": {
       "searchPlaceholder": "Search watches…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "The saved question and its scope",
       "colMatches": "Matches",
       "colMatchesHint": "Findings currently matching this watch",
-      "colCases": "Cases",
-      "colCasesHint": "Cases driven by this watch",
+      "colCases": "Incidents",
+      "colCasesHint": "Incidents driven by this watch",
       "scopeAllSources": "all sources",
       "scopeSources": "{{count}} sources",
       "scopeAnyFinding": "any finding",
@@ -4572,8 +4570,8 @@
       "newCount": "{{count}} new",
       "statusActive": "active",
       "statusArchived": "archived",
-      "openCase": "Open case",
-      "openCaseFromInquiry": "Open case from watch",
+      "openCase": "Open incident",
+      "openCaseFromInquiry": "Open incident from watch",
       "editInquiry": "Edit watch",
       "editQuery": "Edit query",
       "noInquiries": "0 watches"
@@ -4584,15 +4582,15 @@
     "arranging": "Arranging {{count}} items on the board…",
     "loadError": "The board could not be loaded.",
     "retry": "Try again",
-    "boardLabel": "Case board",
+    "boardLabel": "Incident board",
     "empty": {
       "title": "Nothing on this board yet",
-      "body": "Evidence, hypotheses and notes you add appear here. Arrange them however the case makes sense to you.",
+      "body": "What the incident affects, its evidence, hypotheses and notes appear here. Arrange them however it makes sense to you.",
       "linkWatch": "Link a watch",
       "addEvidence": "Add evidence",
       "addNote": "Add a note"
     },
-    "readOnly": "Closed · the board is read-only. Reopen the case to edit.",
+    "readOnly": "Resolved · the board is read-only. Reopen the incident to edit.",
     "reopen": "Reopen",
     "save": {
       "saving": "Saving…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Board snapshots",
       "takeSnapshot": "Take snapshot",
       "exportPng": "Export PNG",
-      "closeCase": "Close case…",
+      "closeCase": "Resolve incident…",
       "alsoHere": "Also here: {{names}}",
       "cheatSheet": "Shortcuts and visual key",
       "ledger": "On the board",
       "findings": "Findings",
       "hypotheses": "Hypotheses",
       "spotlightEvidence": "Light up every piece of evidence",
-      "spotlightFindings": "Light up every finding in the case",
+      "spotlightFindings": "Light up every finding in the incident",
       "spotlightHypotheses": "Light up every hypothesis",
       "spotlightClear": "Show everything again",
       "searchPlaceholder": "Search the board or add evidence…",
-      "openCaseFile": "Open the case file: {{title}}"
+      "openCaseFile": "Open the overview: {{title}}"
     },
     "tools": {
       "select": "Select",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Unknown asset",
       "showFewer": "Show fewer",
       "moreOnAsset": "+ {{count}} more on this asset",
-      "hideMore": "Hide findings not in the case",
+      "hideMore": "Hide findings not in the incident",
       "attach": "Attach",
-      "attachHint": "Attach this finding to the case",
+      "attachHint": "Attach this finding to the incident",
       "newCount": "{{count}} new",
       "incoming": "New from a watch",
-      "notInCase": "On this asset, not in the case",
+      "notInCase": "On this asset, not in the incident",
       "foldedHint": "{{count}} findings not shown: show them",
       "newBadge": "NEW"
     },
@@ -4676,7 +4674,7 @@
       "reference": "References",
       "usage": "Used by",
       "system": "System link — can't be deleted",
-      "global": "Global relationship · visible in all cases",
+      "global": "Global relationship · visible in all incidents",
       "globalBadge": "Global relationship",
       "suspected": "suspected",
       "stanceSupports": "Supports {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Edit link",
       "confidence": "Confidence",
       "promote": "Promote to global relationship",
-      "promoteHint": "Copies this link into the global graph, where every case and lineage can see it.",
+      "promoteHint": "Copies this link into the global graph, where every incident and lineage can see it.",
       "promoted": "Global relationship",
       "deleteEverywhere": "Delete everywhere…",
       "deleteEverywhereTitle": "Delete this relationship everywhere?",
-      "deleteEverywhereBody": "It was drawn in the global graph, so every case and the lineage view show it. Deleting removes it for all of them.",
+      "deleteEverywhereBody": "It was drawn in the global graph, so every incident and the lineage view show it. Deleting removes it for all of them.",
       "delete": "Delete link"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "No frame",
       "bringToFront": "Bring to front",
       "sendToBack": "Send to back",
-      "removeFromCase": "Remove from case…",
-      "removeFromCaseTitle": "Remove this evidence from the case?",
-      "removeFromCaseBody": "Its attached findings leave the case too. The timeline records it, and Undo restores everything, notes and stances included.",
-      "detach": "Detach from case…",
-      "detachTitle": "Detach this finding from the case?",
-      "detachBody": "The finding stays in its source; only its place in this case goes. The timeline records it, and Undo brings it back.",
-      "attach": "Attach to case",
+      "removeFromCase": "Remove from incident…",
+      "removeFromCaseTitle": "Remove this evidence from the incident?",
+      "removeFromCaseBody": "Its attached findings leave the incident too. The timeline records it, and Undo restores everything, notes and stances included.",
+      "detach": "Detach from incident…",
+      "detachTitle": "Detach this finding from the incident?",
+      "detachBody": "The finding stays in its source; only its place in this incident goes. The timeline records it, and Undo brings it back.",
+      "attach": "Attach to incident",
       "markResolved": "Mark resolved",
       "markFalsePositive": "Mark false positive",
       "reopenFinding": "Reopen finding",
-      "pin": "Add to case",
+      "pin": "Add to incident",
       "hideSuggestion": "Hide this suggestion",
       "editText": "Edit",
       "duplicate": "Duplicate",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Show resolved comments",
       "expandAll": "Expand all",
       "collapseAll": "Collapse all",
-      "neighbours": "Neighbours not in the case",
+      "neighbours": "Neighbours not in the incident",
       "tracing": "Tracing…",
       "neighboursShown": "{{count}} shown",
       "hopsOff": "Off",
@@ -4858,7 +4856,7 @@
       "newFrame": "New frame",
       "openTimeline": "Open timeline",
       "openLeads": "Open leads",
-      "openCaseFile": "Open case file",
+      "openCaseFile": "Open overview",
       "openEvidence": "Open evidence table",
       "tidyUp": "Tidy up board",
       "addWithFilters": "Add evidence with filters…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Hypothesis",
         "note": "Note",
         "frame": "Frame",
-        "comment": "Comment"
+        "comment": "Comment",
+        "affected": "Affected"
       },
       "scope": {
         "all": "All",
@@ -4892,7 +4891,7 @@
       "unlock": "Unlock (.)"
     },
     "cheatSheet": {
-      "title": "Case board: shortcuts and visual key",
+      "title": "Incident board: shortcuts and visual key",
       "shortcuts": "Shortcuts",
       "key": "Visual key",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Green / red / grey: a hypothesis stance (supports / contradicts / neutral)",
         "double": "Grey dashed, no arrow: duplicate or same content",
         "lineage": "Grey arrow, words along it: a relation in the data (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Globe — global relationship, visible in all cases",
+        "global": "Globe — global relationship, visible in all incidents",
         "lock": "Lock — system link, can't be deleted",
         "settled": "Hollow: resolved (its colour) or dismissed (grey); red dashed ring: gone from the source",
         "donut": "Ring of colours: the asset's findings are folded away; ▸n shows them",
-        "inCase": "Lime ring: the asset is in the case",
-        "neighbour": "No ring: connected to the evidence, not in the case; + adds it",
+        "inCase": "Lime ring: the asset is in the incident",
+        "neighbour": "No ring: connected to the evidence, not in the incident; + adds it",
         "finding": "Small circle: a finding; colour is priority, letters name the detector",
-        "more": "+n: findings of the asset that are not in the case yet",
+        "more": "+n: findings of the asset that are not in the incident yet",
         "relation": "Every line says how two things relate, written along it"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Chronology",
       "threads": "Threads",
       "leads": "Leads",
-      "caseFile": "Case file",
+      "caseFile": "Overview",
       "inquiries": "Watches",
       "evidence": "Evidence",
       "hypothesis": "Hypothesis",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Place on board",
       "onBoard": "On board",
       "noThreads": "No discussions yet.",
-      "noSnapshots": "No snapshots yet. One is taken automatically when the case closes.",
+      "noSnapshots": "No snapshots yet. One is taken automatically when the incident is resolved.",
       "snapshotReason": {
-        "CASE_CLOSED": "Case closed",
+        "CASE_CLOSED": "Incident resolved",
         "MANUAL": "Taken by hand"
       },
       "viewSnapshot": "View",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "All hypotheses",
       "close": "Close panel",
       "detailsEmpty": "Click an asset or a finding on the board to see its details here.",
-      "hypothesesHint": "Every hypothesis of the case, on the board or not.",
+      "hypothesesHint": "Every hypothesis of the incident, on the board or not.",
       "newHypothesis": "New hypothesis",
       "noHypotheses": "No hypotheses yet.",
       "discussions": "Discussions",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "The board could not be arranged: {{reason}}"
     },
     "suggested": {
-      "add": "Add to case",
-      "hint": "Connected to the evidence, not in the case"
+      "add": "Add to incident",
+      "hint": "Connected to the evidence, not in the incident"
     },
     "rail": {
       "label": "Side panels",
@@ -4994,7 +4993,7 @@
     "addEvidence": {
       "placeholder": "Asset name or finding text…",
       "kind": "Look for",
-      "both": "Both",
+      "both": "All",
       "assets": "Assets",
       "findings": "Findings",
       "hint": "Type at least two characters. The filters narrow both lists.",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Delete hypothesis",
       "deleteDiscussion": "Delete discussion",
       "deleteTitle": "Delete this thread?",
-      "deleteBody": "Its notes, history and evidence links are removed. The evidence itself stays in the case.",
+      "deleteBody": "Its notes, history and evidence links are removed. The evidence itself stays in the incident.",
       "delete": "Delete",
       "deletedWithEvidence": "Hypothesis deleted. Took out {{findings}} finding(s) and {{assets}} asset(s) with it.",
       "deleteRules": "{{count}} hypothesis rule(s) of watches go with it.",
-      "deleteKeep": "Keep the evidence in the case",
-      "deleteKeepHint": "{{findings}} finding(s) and {{assets}} asset(s) are linked to it. They stay in the case and on the board, without a stance.",
+      "deleteKeep": "Keep the evidence in the incident",
+      "deleteKeepHint": "{{findings}} finding(s) and {{assets}} asset(s) are linked to it. They stay in the incident and on the board, without a stance.",
       "deleteRemove": "Also take out its evidence: {{findings}} finding(s), {{assets}} asset(s)",
       "deleteRemoveHint": "Only what nothing else stands on.",
       "deleteKeptShared": "{{count}} finding(s) another hypothesis is linked to stay.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "{{count}} hops upstream",
       "hopsDown": "{{count}} hops downstream",
       "hopsSide": "alongside, {{count}} hops away",
-      "add": "Add to case",
+      "add": "Add to incident",
       "addPath": "Add the route to it",
       "traceFromHere": "Trace from here",
       "empty": "Pick \"Show connections\" on an asset to trace it.",
@@ -5069,7 +5068,7 @@
       "follow": "Follow",
       "none": "Nothing connects to it this way. Try more hops or more kinds.",
       "count": "{{count}} connections",
-      "notInCase": "{{count}} not in the case",
+      "notInCase": "{{count}} not in the incident",
       "addAll": "Add {{count}}",
       "addSide": "Add {{count}} connections",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "The same content somewhere else",
         "similar": "Content that overlaps (near neighbours)"
       },
-      "inCase": "In case",
+      "inCase": "In incident",
       "upstream": "Upstream",
       "both": "Both",
       "downstream": "Downstream",
@@ -5123,7 +5122,7 @@
       "saved": "Saved",
       "saveFailed": "Not saved — retry",
       "notSaved": "Not saved",
-      "saveError": "Could not save the case",
+      "saveError": "Could not save the incident",
       "opened": "Opened {{when}}",
       "openedBy": "Opened {{when}} by {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "In case",
+        "inCase": "In incident",
         "other": "Other findings",
         "duplicates": "Duplicates",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Similar",
         "whereElse": "Where else"
       },
-      "noneInCase": "None of this asset's findings are in the case yet.",
+      "noneInCase": "None of this asset's findings are in the incident yet.",
       "browseOther": "Browse its other findings",
       "searchOther": "Search this asset's findings…",
       "includeResolved": "Resolved too",
       "loadingOther": "Loading findings…",
       "otherFailed": "Could not load the asset's findings.",
-      "noOther": "Every finding of this asset is in the case.",
+      "noOther": "Every finding of this asset is in the incident.",
       "noOtherMatch": "No finding of this asset matches.",
       "select": "Select",
       "selected": "{{count}} selected",
       "attachSelected": "Attach",
-      "attachedOne": "Finding attached to the case",
-      "attachedMany": "{{count}} findings attached to the case",
+      "attachedOne": "Finding attached to the incident",
+      "attachedMany": "{{count}} findings attached to the incident",
       "loadMore": "Load more ({{count}} left)",
       "backToAsset": "Back to the asset",
       "openFindingPage": "Finding page",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Global relationship",
-          "body": "Someone made this link a relationship of the whole workspace: every case that holds both sees it."
+          "body": "Someone made this link a relationship of the whole workspace: every incident that holds both sees it."
         }
       },
       "valuesHidden": "The values are hidden: reading them needs access to finding content."
@@ -5234,37 +5233,37 @@
   },
   "caseCleanup": {
     "title": "Automatic clean-up",
-    "stepDesc": "What the case lets go of by itself.",
-    "description": "Let this case let go of evidence that no longer holds. Everything is off by default: nothing leaves the case unless you switch it on here.",
+    "stepDesc": "What the incident lets go of by itself.",
+    "description": "Let this incident let go of evidence that no longer holds. Everything is off by default: nothing leaves the incident unless you switch it on here.",
     "rules": {
       "removeGoneFindings": {
         "label": "Remove findings that disappear",
-        "hint": "A finding a scan no longer detects, or one that was deleted, leaves this case."
+        "hint": "A finding a scan no longer detects, or one that was deleted, leaves this incident."
       },
       "removeResolvedFindings": {
         "label": "Remove resolved findings",
-        "hint": "A finding someone marks resolved leaves this case. False positives and ignored findings stay."
+        "hint": "A finding someone marks resolved leaves this incident. False positives and ignored findings stay."
       },
       "removeGoneAssets": {
         "label": "Remove assets that disappear",
-        "hint": "An asset deleted from its source leaves this case, together with its findings."
+        "hint": "An asset deleted from its source leaves this incident, together with its findings."
       }
     },
-    "timelineNote": "Whatever leaves the case is written on its timeline: which finding, and why.",
+    "timelineNote": "Whatever leaves the incident is written on its timeline: which finding, and why.",
     "previewChecking": "Checking what this would take out…",
-    "previewNothing": "Nothing in this case qualifies right now. From now on it applies as soon as something does.",
-    "previewNow": "Saving takes these out of the case right away:",
+    "previewNothing": "Nothing in this incident qualifies right now. From now on it applies as soon as something does.",
+    "previewNow": "Saving takes these out of the incident right away:",
     "previewGone": "{{count}} finding(s) no longer detected",
     "previewResolved": "{{count}} resolved finding(s)",
     "previewAssets": "{{count}} asset(s) gone from their source, with {{findings}} finding(s)",
-    "savedWithRemovals": "Saved. {{count}} item(s) left the case; the timeline lists them.",
+    "savedWithRemovals": "Saved. {{count}} item(s) left the incident; the timeline lists them.",
     "filters": "{{count}} finding filter(s)",
     "noFilters": "No finding filters",
     "manageFilters": "Filters…",
     "panelHint": "Each switch applies as soon as you flip it; the timeline lists what leaves.",
     "confirmTitle": "Turn on “{{rule}}”?",
-    "confirmBody": "The rule applies right away: what already qualifies leaves the case now.",
-    "previewTurnOn": "Turning it on takes these out of the case:",
+    "confirmBody": "The rule applies right away: what already qualifies leaves the incident now.",
+    "previewTurnOn": "Turning it on takes these out of the incident:",
     "confirmAction": "Turn on"
   },
   "caseFilters": {
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Filter out findings",
       "editTitle": "Edit value filter",
-      "description": "Findings that match leave this case now, and no watch adds them again, neither by itself nor with “pull all”. Attaching one by hand still works.",
+      "description": "Findings that match leave this incident now, and no watch adds them again, neither by itself nor with “pull all”. Attaching one by hand still works.",
       "scope": "Applies to",
-      "scopeCase": "Every watch in this case",
+      "scopeCase": "Every watch in this incident",
       "scopeWatch": "Only “{{title}}”",
       "by": "Filter by",
       "byType": "Finding type",
       "byValue": "Value",
-      "typesHint": "Types this case holds or its watches answer.",
+      "typesHint": "Types this incident holds or its watches answer.",
       "typesSearch": "Search types…",
       "typesEmpty": "No finding types to pick from.",
       "typesLoading": "Loading types…",
-      "inCase": "{{count}} in case",
+      "inCase": "{{count}} in incident",
       "answers": "{{count}} answers",
       "approximate": "Answer counts are estimates: a watch also filters by value.",
       "alreadyFiltered": "already filtered",
@@ -5301,10 +5300,10 @@
       "patternHint": "Tested against the matched value. Use ^…$ to match the whole value; matching is case-sensitive.",
       "addPattern": "Add another pattern",
       "removePattern": "Remove this pattern",
-      "ruleMatches": "matches {{count}} in this case",
+      "ruleMatches": "matches {{count}} in this incident",
       "checking": "Checking…",
-      "previewNone": "Nothing in this case matches right now. Answers that match are skipped from now on.",
-      "previewSome": "{{count}} finding(s) in this case match and will be detached now:",
+      "previewNone": "Nothing in this incident matches right now. Answers that match are skipped from now on.",
+      "previewSome": "{{count}} finding(s) in this incident match and will be detached now:",
       "previewMore": "and {{count}} more",
       "submit": "Filter out",
       "submitDetach": "Filter out & detach {{count}}",
@@ -5317,7 +5316,7 @@
       "failed": "Could not save the filter",
       "removeEmptied": "Also take out assets left without findings",
       "removeEmptiedCount": "{{count}} asset(s) now",
-      "removeEmptiedHint": "An asset whose only findings in the case are the ones filtered out leaves the case too. It applies once, now; assets you added without findings stay.",
+      "removeEmptiedHint": "An asset whose only findings in the incident are the ones filtered out leaves the incident too. It applies once, now; assets you added without findings stay.",
       "submitAssets": "remove {{count}} asset(s)",
       "assetsRemoved": "{{count}} asset(s) left without findings were taken out too."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "{{count}} kept out by filters",
     "rulesCaseWide": "Rules for every watch",
     "rulesWatch": "Rules",
-    "rulesHint": "Filters keep matching findings out of the case. Escalations mark them, highlight them on the board and bring them in even when auto-add is off. When both match, the filter wins.",
+    "rulesHint": "Filters keep matching findings out of the incident. Escalations mark them, highlight them on the board and bring them in even when auto-add is off. When both match, the filter wins.",
     "rowFilter": "Filter out",
     "rowEscalate": "Escalate",
     "addFilter": "Add filter",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Link to hypothesis",
-    "none": "None yet — this watch’s answers are only added to the case.",
-    "noHypotheses": "Add a hypothesis to the case first, then answers can be linked to it.",
+    "none": "None yet — this watch’s answers are only added to the incident.",
+    "noHypotheses": "Add a hypothesis to the incident first, then answers can be linked to it.",
     "add": "Add hypothesis rule",
     "edit": "Edit rule",
     "remove": "Remove rule",
-    "hint": "As this watch’s answers come into the case they are linked to the hypothesis as supporting, contradicting or neutral, and land next to it on the board — inside its frame, if it has one.",
+    "hint": "As this watch’s answers come into the incident they are linked to the hypothesis as supporting, contradicting or neutral, and land next to it on the board — inside its frame, if it has one.",
     "everyAnswer": "every answer",
     "linkCount": "{{count}} link(s) made by this rule",
     "removed": "Rule removed. The links it made stay.",
     "removedUnlinked": "Rule removed, and {{count}} link(s) it made were taken away.",
     "failedToRemove": "Could not remove the rule",
     "removeTitle": "Remove this rule?",
-    "removeBody": "New answers of this watch stop being linked to “{{hypothesis}}”. The {{count}} link(s) the rule made so far stay as they are; evidence is never taken out of the case.",
+    "removeBody": "New answers of this watch stop being linked to “{{hypothesis}}”. The {{count}} link(s) the rule made so far stay as they are; evidence is never taken out of the incident.",
     "removeLinks": "Also take away the {{count}} link(s) this rule made",
-    "removeLinksHint": "The findings and assets stay in the case and on the board; only their stance on the hypothesis goes.",
+    "removeLinksHint": "The findings and assets stay in the incident and on the board; only their stance on the hypothesis goes.",
     "removeConfirm": "Remove rule",
     "stance": {
       "SUPPORTS": "Supports",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Link answers to a hypothesis",
       "editTitle": "Edit hypothesis rule",
-      "description": "Answers of “{{watch}}” that come into this case are linked to the hypothesis you pick, with the stance you choose, and land next to it on the board. Other cases keep their own handling of the same watch.",
-      "noHypotheses": "This case has no hypothesis yet. Add one on the board, then come back.",
+      "description": "Answers of “{{watch}}” that come into this incident are linked to the hypothesis you pick, with the stance you choose, and land next to it on the board. Other incidents keep their own handling of the same watch.",
+      "noHypotheses": "This incident has no hypothesis yet. Add one on the board, then come back.",
       "hypothesis": "Hypothesis",
       "pickHypothesis": "Pick a hypothesis",
       "stance": "Stance",
@@ -5379,7 +5378,7 @@
       "pickType": "Pick a finding type",
       "why": "Why (optional)",
       "whyPlaceholder": "e.g. a negative equity trend points to a shell company",
-      "applyExisting": "Also link what the case already holds from this watch",
+      "applyExisting": "Also link what the incident already holds from this watch",
       "applyExistingHint": "Links you made by hand are never changed.",
       "editHint": "A new stance or hypothesis carries the links this rule already made. A new filter on the answers applies from now on.",
       "submit": "Add rule",
@@ -5400,7 +5399,7 @@
     "matched": "Matched {{rule}}",
     "clear": "Clear escalation",
     "clearAll": "Clear all escalations",
-    "cleared": "Escalation cleared. The finding stays in the case.",
+    "cleared": "Escalation cleared. The finding stays in the incident.",
     "clearedAll": "{{count}} escalation(s) cleared.",
     "failedToClear": "Could not clear the escalation",
     "summary": "{{count}} escalated finding(s)",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Escalate findings",
       "editTitle": "Edit escalation",
-      "description": "Matching findings are marked escalated and highlighted on the board. The ones already in the case are marked now; new answers that match come in by themselves, even when auto-add is off, and a notification goes out.",
-      "previewSome": "{{count}} finding(s) in this case match and will be escalated now:",
-      "previewNone": "Nothing in this case matches yet. New answers that match will come in escalated.",
+      "description": "Matching findings are marked escalated and highlighted on the board. The ones already in the incident are marked now; new answers that match come in by themselves, even when auto-add is off, and a notification goes out.",
+      "previewSome": "{{count}} finding(s) in this incident match and will be escalated now:",
+      "previewNone": "Nothing in this incident matches yet. New answers that match will come in escalated.",
       "submit": "Escalate",
       "submitCount": "Escalate {{count}}",
       "save": "Save",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Suggestions for this case. They refresh by themselves when its evidence or watches change, and when you open the board.",
+    "intro": "Suggestions for this incident. They refresh by themselves when its evidence or watches change, and when you open the board.",
     "refresh": "Refresh",
     "refreshHint": "Look for new leads now",
     "refreshed": "{{count}} new leads",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "in {{asset}}",
     "accept": "Accept",
-    "acceptHint": "Add to the case, next to what it relates to",
+    "acceptHint": "Add to the incident, next to what it relates to",
     "dismiss": "Dismiss",
     "showOnBoard": "Show what it relates to on the board",
     "openWatch": "Open the watch",
     "dismissTitle": "Dismiss this lead?",
     "dismissManyTitle": "Dismiss {{count}} leads?",
-    "dismissBody": "They will not be suggested for this case again. Say why if you like: Autopilot learns from it.",
+    "dismissBody": "They will not be suggested for this incident again. Say why if you like: Autopilot learns from it.",
     "reasonPlaceholder": "Reason (optional)…",
     "dismissConfirm": "Dismiss",
     "dismissShown": "Dismiss all {{count}} shown",
-    "accepted": "Added to the case",
+    "accepted": "Added to the incident",
     "acceptFailed": "Could not accept the lead",
     "dismissed": "Lead dismissed",
     "dismissedMany": "{{count}} leads dismissed",
     "dismissFailed": "Could not dismiss",
     "emptyTitle": "Nothing to review",
-    "emptyBody": "Leads appear by themselves as the case grows: documents that look like your evidence, findings similar to it, and important answers of your watches.",
+    "emptyBody": "Leads appear by themselves as the incident grows: documents that look like your evidence, findings similar to it, and important answers of your watches.",
     "noMatch": "No leads match these filters.",
     "reviewed": "Reviewed ({{count}})",
     "status": {
       "ACCEPTED": "Accepted",
       "DISMISSED": "Dismissed",
-      "inCase": "Already in the case"
+      "inCase": "Already in the incident"
     },
     "drag": "Drag onto the board to add it there",
     "loading": "Loading leads…",
     "resolved": "Finding resolved",
-    "reviewedHint": "Anything not in the case any more can be dragged onto the board (or added) again; its review stays as it was.",
-    "inCaseShort": "In case",
-    "inCaseNow": "What this lead points at is in the case now",
+    "reviewedHint": "Anything not in the incident any more can be dragged onto the board (or added) again; its review stays as it was.",
+    "inCaseShort": "In incident",
+    "inCaseNow": "What this lead points at is in the incident now",
     "addAgain": "Add",
     "addAgainHint": "Put it on the board (the review stays)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Link colour = similarity strength between assets.",
       "excludeHelp": "Right-click a value to exclude noise (e.g. \"null\").",
       "recomputing": "Recomputing…",
-      "useFocusedInCase": "Use focused in case",
-      "addVisibleHere": "Add visible to this case",
-      "addFocusedHere": "Add focused to this case",
-      "useVisibleInCase": "Use visible in case",
+      "useFocusedInCase": "Use focused in incident",
+      "addVisibleHere": "Add visible to this incident",
+      "addFocusedHere": "Add focused to this incident",
+      "useVisibleInCase": "Use visible in incident",
       "resetView": "Reset"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Failed to add exclusion"
     },
     "caseAction": {
-      "title": "Assets → case",
-      "desc": "Use {{count}} asset(s) in an investigation case.",
-      "newCase": "New case",
-      "existingCase": "Existing case",
+      "title": "Assets → incident",
+      "desc": "Use {{count}} asset(s) in an incident.",
+      "newCase": "New incident",
+      "existingCase": "Existing incident",
       "caseTitle": "Title",
       "caseTitlePlaceholder": "e.g. Cross-source identity leak",
       "description": "Description",
       "severity": "Priority",
-      "pickCase": "Case",
-      "pickCasePlaceholder": "Select a case…",
+      "pickCase": "Incident",
+      "pickCasePlaceholder": "Select an incident…",
       "attachFindings": "Also attach the assets' findings",
       "assetChecklist": "Assets to attach",
       "assetChecklistCount": "{{selected}} of {{total}} selected",
       "submit": "Apply",
       "working": "Applying…",
-      "titleRequired": "Enter a case title",
-      "caseRequired": "Pick a case",
+      "titleRequired": "Enter an incident title",
+      "caseRequired": "Pick an incident",
       "done": "Added {{assets}} asset(s) and {{findings}} finding(s)",
-      "failed": "Case action failed"
+      "failed": "Could not add the assets to the incident"
     },
     "occurrences": {
       "title": "Where else found",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "The case agent reads the watches the watch agent just created or widened."
+          "case": "The incident agent reads the watches the watch agent just created or widened."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Re-embed this workspace?",
       "confirmBody": "This change redefines the vector space, so existing vectors can no longer be compared against new ones. Classifyre will delete them and embed the corpus again in the background.",
       "confirmDeletes": "Deletes {{vectors}} vectors ({{size}}) and every evidence-ranking score derived from them.",
-      "confirmKeeps": "Findings, assets and cases are not touched. Ranking reads as zero until re-embedding and the recalibration pass behind it finish.",
+      "confirmKeeps": "Findings, assets and incidents are not touched. Ranking reads as zero until re-embedding and the recalibration pass behind it finish.",
       "confirmChanges": "Changing: {{fields}}",
       "confirmProceed": "Delete and re-embed",
       "confirmCancel": "Cancel",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Watches and cases"
+        "investigations": "Watches and incidents"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Shared upstream",
       "pathHint": "A derived copy — one of these comes from the other, or both come from the same place. Expected, not a problem.",
       "noPath": "No path — both sides have lineage",
-      "noPathHint": "Two teams appear to have built the same thing independently. This is the case worth chasing.",
+      "noPathHint": "Two teams appear to have built the same thing independently. This is the pair worth chasing.",
       "unknown": "Lineage unknown",
       "unknownHint": "We have no lineage for at least one of these assets. That is a coverage gap, not evidence either way.",
       "coverage": "{{count}} lineage edges",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – Sovereign Data Governance Platform",
       "ogDescription": "Sovereign data governance across your existing databases, lakehouses, and files — live masking, governed SQL/BI & AI access, and complete audit logging on your own infrastructure.",
       "twitterTitle": "Classifyre – Sovereign Data Governance Platform",
-      "twitterDescription": "Sovereign data governance platform for in-place classification, live masking, governed SQL/BI & AI access, and leak cases."
+      "twitterDescription": "Sovereign data governance platform for in-place classification, live masking, governed SQL/BI & AI access, and leak incidents."
     },
     "workspaces": {
       "title": "Workspaces",
       "description": "Choose a workspace. Each one has its own sources, access rules and findings.",
-      "ogTitle": "Workspaces — Isolated Case Files | Classifyre",
-      "ogDescription": "Every workspace has its own sources, scans and findings — pick one to continue, or open a fresh case file."
+      "ogTitle": "Workspaces — Each With Its Own Sources | Classifyre",
+      "ogDescription": "Every workspace has its own sources, scans and findings — pick one to continue, or set up a new one."
     },
     "dashboard": {
       "title": "Dashboard — Governance, Quality & Usage",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}} — Detector Details",
       "descriptionWithEntity": "{{name}} — configuration, training history and test scenarios."
     },
-    "investigations": {
-      "title": "Investigations — Cases, Watches & AI Autopilot",
-      "description": "Run investigations where findings become answers: watches look for matches, fingerprints link duplicates across systems, and cases collect evidence, hypotheses and a conclusion — with or without the AI autopilot.",
-      "ogTitle": "Investigations — Cases & Watches | Classifyre",
-      "ogDescription": "Watches that look for matches, duplicate fingerprints and evidence-backed cases — autopilot or manual."
-    },
     "caseDetail": {
-      "title": "Case Details — Evidence Graph, Hypotheses & Timeline",
-      "description": "Investigate a case with its evidence graph, threads, chronology and case file. Link watches, pull matches, add hypotheses and capture a conclusion — or let the AI harness run on the case.",
-      "ogTitle": "Case Details — Evidence & Hypotheses | Classifyre",
-      "ogDescription": "Evidence graph, linked watches, hypotheses and activity timeline for one investigation case.",
-      "titleWithEntity": "{{name}} — Case Details",
+      "title": "Incident — Affected Objects, Evidence & Timeline",
+      "description": "One incident: the sources, workflows and Data Products it affects, its evidence on a board, hypotheses, watches and timeline, up to how it was resolved.",
+      "ogTitle": "Incident — Affected Objects & Evidence | Classifyre",
+      "ogDescription": "What an incident affects, its evidence on a board, hypotheses and timeline.",
+      "titleWithEntity": "{{name}} — Incident",
       "descriptionWithEntity": "{{name}} — evidence graph, hypotheses, linked watches and activity timeline."
     },
     "inquiryDetail": {
-      "title": "Watch Details — Saved Question, Matches & Linked Cases",
-      "description": "A saved question that follows all findings matching its filters. Review live matches, see cases it drives, rescan for new hits and pull findings into a case as evidence.",
-      "ogTitle": "Watch Details — Matches & Cases | Classifyre",
-      "ogDescription": "Live matches for a saved finding query — plus cases it drives and one-click evidence pull.",
+      "title": "Watch Details — Saved Question, Matches & Linked Incidents",
+      "description": "A saved question that follows all findings matching its filters. Review live matches, see the incidents it feeds, rescan for new hits and pull findings into an incident as evidence.",
+      "ogTitle": "Watch Details — Matches & Incidents | Classifyre",
+      "ogDescription": "Live matches for a saved question — plus the incidents it feeds and one-click evidence pull.",
       "titleWithEntity": "{{name}} — Watch Details",
-      "descriptionWithEntity": "{{name}} — live matches for this saved query and the cases it drives."
+      "descriptionWithEntity": "{{name}} — live matches for this saved question and the incidents it feeds."
     },
     "inquiryNew": {
       "title": "New Watch — Save a Question over Your Findings",
       "description": "Create a watch that follows all future findings matching its filters — by source, detector, type and value. Preview live matches before saving.",
       "ogTitle": "New Watch — a Saved Question | Classifyre",
-      "ogDescription": "Define a question that keeps answering — filters, preview and one-click case creation."
+      "ogDescription": "Define a question that keeps answering — filters, preview and one click to an incident."
     },
     "caseNew": {
-      "title": "Open a Case — Collect Evidence & Hypotheses",
-      "description": "Open a new investigation case. Add a title, description, priority and driving watches — pull their live matches as initial evidence or start empty and attach findings later.",
-      "ogTitle": "Open a Case — New Investigation | Classifyre",
-      "ogDescription": "Title, priority, watches and evidence — start a new investigation case."
+      "title": "Open an Incident — What Is Wrong and What It Affects",
+      "description": "Open an incident: say what is wrong, name the sources, workflows and Data Products it affects, and bring in findings from watches.",
+      "ogTitle": "Open an Incident | Classifyre",
+      "ogDescription": "Title, priority, affected objects, watches and evidence."
     },
     "cases": {
-      "title": "Cases — Investigations & Watches",
-      "description": "Manage investigations in one place: collect evidence on the case board and let watches bring new findings to you.",
-      "ogTitle": "Cases — Investigations | Classifyre",
-      "ogDescription": "Investigations with evidence on a case board, and watches."
+      "title": "Incidents — Failing Scans, Workflows & Data Products",
+      "description": "See what is wrong with your data and what it affects. Incidents open by themselves when scans, workflows or Data Products keep failing, and keep evidence and timeline together until they are resolved.",
+      "ogTitle": "Incidents | Classifyre",
+      "ogDescription": "What is wrong with your data, what it affects, and how it was resolved."
     },
     "settings": {
       "title": "Settings — Workspace, Agents & AI Configuration",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Glossary — Canonical Vocabulary & Entity Map",
-      "description": "Canonical vocabulary shared by operators, cases and every AI Harness run. Add terms, aliases and entity types — person, organization, location — and verify what the autopilot should treat as ground truth.",
+      "description": "Canonical vocabulary shared by operators, incidents and every AI Harness run. Add terms, aliases and entity types — person, organization, location — and verify what the autopilot should treat as ground truth.",
       "ogTitle": "Glossary — Canonical Vocabulary | Classifyre",
-      "ogDescription": "Shared terms, aliases and entity annotations that operators, cases and the AI Harness all rely on.",
+      "ogDescription": "Shared terms, aliases and entity annotations that operators, incidents and the AI Harness all rely on.",
       "tabs": {
         "concepts": {
           "title": "Glossary Concepts — Canonical Terms & Definitions",
-          "description": "Browse every concept in the glossary: canonical terms, aliases, codes and definitions that operators, cases and the AI Harness share.",
+          "description": "Browse every concept in the glossary: canonical terms, aliases, codes and definitions that operators, incidents and the AI Harness share.",
           "ogTitle": "Glossary Concepts — Canonical Terms & Definitions",
-          "ogDescription": "Browse every concept in the glossary: canonical terms, aliases, codes and definitions that operators, cases and the AI Harness share."
+          "ogDescription": "Browse every concept in the glossary: canonical terms, aliases, codes and definitions that operators, incidents and the AI Harness share."
         },
         "entities": {
           "title": "Glossary Entities — People, Organizations & Places",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Glossary Map — Concepts, Evidence & Connections",
-          "description": "Every approved concept on one map, grouped by scheme and sized by the evidence behind it. See what your data is about, what turns up together, and act on it: watch a concept or bring it into a case.",
+          "description": "Every approved concept on one map, grouped by scheme and sized by the evidence behind it. See what your data is about, what turns up together, and act on it: watch a concept or bring it into an incident.",
           "ogTitle": "Glossary Map — Concepts, Evidence & Connections",
           "ogDescription": "Every approved concept on one map, grouped by scheme and sized by the evidence behind it."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Glossary Term — Definition, Evidence & Bindings",
-      "description": "One glossary term: its definition, aliases and codes, the documents that are evidence of it, and the detectors, cases and watches that rely on it.",
+      "description": "One glossary term: its definition, aliases and codes, the documents that are evidence of it, and the detectors, incidents and watches that rely on it.",
       "ogTitle": "Glossary Term — Definition & Evidence | Classifyre",
-      "ogDescription": "A glossary term with its definition, aliases, evidence in your data and the cases that rely on it.",
+      "ogDescription": "A glossary term with its definition, aliases, evidence in your data and the incidents that rely on it.",
       "titleWithEntity": "{{name}} — Glossary Term",
-      "descriptionWithEntity": "{{name}} — definition, aliases, evidence in your data and the cases and watches that rely on this glossary term.",
+      "descriptionWithEntity": "{{name}} — definition, aliases, evidence in your data and the incidents and watches that rely on this glossary term.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} — Glossary Term",
-          "descriptionWithEntity": "{{name}} — definition, aliases, codes and relations in the glossary, with the data and cases that rely on it."
+          "descriptionWithEntity": "{{name}} — definition, aliases, codes and relations in the glossary, with the data and incidents that rely on it."
         },
         "properties": {
           "titleWithEntity": "{{name}} — Properties",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}} — the detectors, fields and lookups that bind data to this glossary term."
         },
         "usage": {
-          "titleWithEntity": "{{name}} — Cases & Watches",
-          "descriptionWithEntity": "{{name}} — the cases and watches that rely on this glossary term."
+          "titleWithEntity": "{{name}} — Incidents & Watches",
+          "descriptionWithEntity": "{{name}} — the incidents and watches that rely on this glossary term."
         },
         "activity": {
           "titleWithEntity": "{{name}} — Activity",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Documentation — Connect, Scan & Investigate with Classifyre",
-      "description": "Classifyre documentation — how the app works, section by section: connect Confluence, Jira, SharePoint and more, run scans, triage findings, dedupe assets and investigate with the AI autopilot.",
-      "ogTitle": "Documentation — Connect, Scan & Investigate | Classifyre",
-      "ogDescription": "Connect sources, scan them, review findings and investigate what matters — with an AI autopilot doing the legwork. Guides for every workflow."
+      "title": "Documentation — Connect, Scan & Govern with Classifyre",
+      "description": "Classifyre documentation — how the app works, section by section: connect Confluence, Jira, SharePoint and more, run scans, triage findings, dedupe assets and handle incidents.",
+      "ogTitle": "Documentation — Connect, Scan & Govern | Classifyre",
+      "ogDescription": "Connect sources, scan them, review findings and handle incidents. Guides for every workflow."
     },
     "dataProducts": {
       "title": "Data Products",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Add to a case",
-    "description": "{{count}} item(s) go into the case you pick. An asset joins as evidence; a finding brings its asset along.",
-    "existing": "Existing case",
-    "new": "New case",
-    "search": "Search open cases…",
-    "loading": "Loading cases…",
-    "noCases": "No open case matches.",
+    "title": "Add to an incident",
+    "description": "{{count}} item(s) go into the incident you pick. An asset joins as evidence; a finding brings its asset along.",
+    "existing": "Existing incident",
+    "new": "New incident",
+    "search": "Search open incidents…",
+    "loading": "Loading incidents…",
+    "noCases": "No open incident matches.",
     "submit": "Add {{count}}",
     "added": "{{count}} added to “{{title}}”.",
-    "openCase": "Open case",
-    "failed": "Could not add to the case",
-    "inCaseShort": "In case",
+    "openCase": "Open incident",
+    "failed": "Could not add to the incident",
+    "inCaseShort": "In incident",
     "addShort": "Add",
     "attachShort": "Attach",
     "menu": {
-      "addToCase": "Add to case…",
-      "addHere": "Add to this case",
-      "addManyHere": "Add {{count}} to this case",
-      "attach": "Attach to its asset in this case",
-      "inCase": "Already in this case",
-      "allInCase": "All already in this case"
+      "addToCase": "Add to incident…",
+      "addHere": "Add to this incident",
+      "addManyHere": "Add {{count}} to this incident",
+      "attach": "Attach to its asset in this incident",
+      "inCase": "Already in this incident",
+      "allInCase": "All already in this incident"
     },
-    "boardAdded": "Added to the case: {{label}}",
-    "boardAddedMany": "{{count}} added to the case"
+    "boardAdded": "Added to the incident: {{label}}",
+    "boardAddedMany": "{{count}} added to the incident",
+    "descriptionAffected": "{{name}} is listed as affected on the incident you open or pick."
   },
   "caseWatches": {
     "heading": "Watches · {{count}}",
@@ -6463,14 +6457,14 @@
     "loadingList": "Loading watches…"
   },
   "inquiryCases": {
-    "none": "This watch drives no case yet.",
-    "noneYet": "Pick the cases this watch should drive; it is linked to them once created.",
-    "link": "Link to a case",
-    "unlink": "Unlink from this case",
+    "none": "This watch feeds no incident yet.",
+    "noneYet": "Pick the incidents this watch should feed; it is linked to them once created.",
+    "link": "Link to an incident",
+    "unlink": "Unlink from this incident",
     "remove": "Don't link",
-    "unlinkTitle": "Stop driving “{{title}}”?",
-    "linked": "Now drives “{{title}}”.",
-    "unlinked": "No longer drives “{{title}}”.",
+    "unlinkTitle": "Stop feeding “{{title}}”?",
+    "linked": "Now feeds “{{title}}”.",
+    "unlinked": "No longer feeds “{{title}}”.",
     "linkFailed": "Created, but could not link it to: {{titles}}",
     "open": "Open “{{title}}” at this watch",
     "more": "+{{count}} more"
@@ -6508,12 +6502,12 @@
     "searchSources": "Search sources…",
     "noMatches": "Nothing matches.",
     "allSources": "All sources",
-    "highlightCase": "Highlight a case",
-    "noCase": "No case highlighted",
+    "highlightCase": "Highlight an incident",
+    "noCase": "No incident highlighted",
     "layout": "Layout",
     "expand": "Full screen",
     "collapse": "Exit full screen",
-    "caseLens": "{{title}} · {{count}} concepts in the case",
+    "caseLens": "{{title}} · {{count}} concepts in the incident",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit the map",
@@ -6530,7 +6524,7 @@
       "built": "Built {{when}}",
       "notBuilt": "Not built yet",
       "hint": "Hover a concept to light up what it connects to. Click it for its evidence and actions; double-click opens it.",
-      "addToCase": "Add to case…",
+      "addToCase": "Add to incident…",
       "watch": "Watch",
       "evidence": "Evidence",
       "copyLink": "Copy link",
@@ -6548,15 +6542,15 @@
       "howToRead": "How to read the map"
     },
     "addToCase": {
-      "title": "Add “{{concept}}” to a case",
-      "description": "Pick the case, or start one, and choose what joining it means.",
-      "about": "The case is about this concept",
-      "aboutHint": "The concept lists the case, and the case's meaning panel lists the concept.",
-      "pin": "Pin it on the case board",
+      "title": "Add “{{concept}}” to an incident",
+      "description": "Pick the incident, or start one, and choose what joining it means.",
+      "about": "The incident is about this concept",
+      "aboutHint": "The concept lists the incident, and the incident's meaning panel lists the concept.",
+      "pin": "Pin it on the incident board",
       "pinHint": "Its card lands on the board, ready to link evidence to.",
       "watch": "Then watch for new findings about it",
-      "watchHint": "Opens a new watch about this concept, linked to the case.",
-      "submit": "Add to case",
+      "watchHint": "Opens a new watch about this concept, linked to the incident.",
+      "submit": "Add to incident",
       "submitAndWatch": "Add and set up the watch",
       "added": "“{{concept}}” added to “{{title}}”."
     },
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "The entity could not be loaded",
     "mergedInto": "Merged into",
-    "notLinking": "This entity is not approved yet. Its mentions are listed here so you can judge it, but they link to documents, watches and cases only once it is approved.",
+    "notLinking": "This entity is not approved yet. Its mentions are listed here so you can judge it, but they link to documents, watches and incidents only once it is approved.",
     "anchor": "Anchor record",
     "sources": "Sources",
     "sourceCounts": "{{mentions}} mentions · {{assets}} assets",
@@ -7232,7 +7226,7 @@
     "label": "Public, read-only",
     "description": "Everyone of your tenant can read it without a grant, and people who have not signed in can too when it is in the installation's first tenant. Nobody gains any right to change it, and no other tenant ever sees it.",
     "confirmTitle": "Make this workspace public?",
-    "confirmDescription": "Its sources, findings, cases and everything else become readable, read-only, for everyone of your tenant and, in the first tenant, for anyone who opens Classifyre without signing in. You can make it private again at any time.",
+    "confirmDescription": "Its sources, findings, incidents and everything else become readable, read-only, for everyone of your tenant and, in the first tenant, for anyone who opens Classifyre without signing in. You can make it private again at any time.",
     "confirm": "Make public",
     "published": "The workspace is public, read-only.",
     "unpublished": "The workspace is private again.",
@@ -10317,6 +10311,102 @@
       "other_kind": "This file describes tables and metrics. Import it on the Metrics tab of a Data Product.",
       "twice": "Two of these files are of the same kind. Import one after the other.",
       "no_model": "None of these files describes tables and metrics. Business objects are imported in the glossary."
+    }
+  },
+  "incidents": {
+    "affected": "Affected",
+    "objects": "Sources, workflows, Data Products",
+    "nothingAffected": "No source, workflow or Data Product is listed yet.",
+    "add": "Add",
+    "remove": "Remove from incident",
+    "seeWhy": "See why",
+    "types": {
+      "source": "Source",
+      "workflow": "Workflow",
+      "data_product": "Data Product"
+    },
+    "open": {
+      "source": "Open source",
+      "workflow": "Open workflow",
+      "data_product": "Open Data Product"
+    },
+    "states": {
+      "failing": "Failing",
+      "recovered": "Recovered",
+      "none": "Listed",
+      "missing": "Deleted"
+    },
+    "signals": {
+      "scan_failed": "Scans fail",
+      "findings_spike": "Sudden rise in findings",
+      "workflow_failed": "Scheduled runs fail"
+    },
+    "health": {
+      "degraded": "Health is degraded",
+      "blocked": "Blocked by a failed check",
+      "unavailable": "Not available"
+    },
+    "reasons": {
+      "unreachable": "The system could not be reached.",
+      "sign_in": "The system refused the sign-in.",
+      "access_denied": "The account has no access to the data.",
+      "rate_limited": "The system limits how often it can be asked.",
+      "timeout": "The system did not answer in time.",
+      "certificate": "The certificate of the system was not accepted."
+    },
+    "inARow": "{{count}} in a row",
+    "spike": "{{findings}} findings, usually {{usual}}",
+    "startedWhen": "started {{when}}",
+    "recoveredWhen": "recovered {{when}}",
+    "noSignals": "Nothing has been wrong with it since it was added.",
+    "lines": {
+      "feeds": "feeds",
+      "holds": "holds",
+      "feedsDescribe": "{{from}} feeds {{to}}",
+      "holdsDescribe": "{{from}} holds {{to}}",
+      "feedsTitle": "One is built on the other",
+      "feedsBody": "When the first fails, the second is likely to suffer. Classifyre knows this from how the two are set up.",
+      "holdsTitle": "The source of this evidence",
+      "holdsBody": "The asset was found in this source."
+    },
+    "pick": {
+      "placeholder": "Search sources, workflows, Data Products…",
+      "none": "Nothing found"
+    },
+    "filters": {
+      "automatic": "Opened automatically",
+      "automaticHint": "Only incidents Classifyre opened by itself",
+      "affected": "What it affects",
+      "anyAffected": "Anything"
+    },
+    "automatic": "Opened automatically",
+    "automaticHint": "Classifyre opened it because something it affects kept failing or changed suddenly.",
+    "andMore": "+{{count}} more",
+    "button": {
+      "open": "Open incident",
+      "show": "Incident: {{title}}",
+      "showMany": "{{count}} open incidents"
+    },
+    "form": {
+      "step": "What is affected",
+      "stepDesc": "The sources, workflows and Data Products that have the problem.",
+      "hint": "You can add more later. They appear on the board, with what is wrong with them right now."
+    },
+    "settings": {
+      "title": "Automatic incidents",
+      "description": "Classifyre opens an incident by itself when something keeps going wrong. What belongs together shares one incident. It resolves itself when everything has recovered, unless somebody has worked on it.",
+      "scanFailures": "Failing scans",
+      "scanFailuresDesc": "Scans of a source fail several times in a row.",
+      "workflowFailures": "Failing workflows",
+      "workflowFailuresDesc": "Scheduled runs of a workflow fail several times in a row. Runs started by hand do not count.",
+      "dataProductHealth": "Unhealthy Data Products",
+      "dataProductHealthDesc": "The measured health of an active Data Product is degraded, blocked or not available.",
+      "findingsSpikes": "Sudden rise in findings",
+      "findingsSpikesDesc": "A scan finds far more than usual. A person has to resolve this one.",
+      "failuresInARow": "Failures in a row",
+      "failuresInARowDesc": "How many scans or scheduled runs have to fail before an incident opens.",
+      "saved": "Automatic incidents updated",
+      "failed": "Could not save the settings for automatic incidents"
     }
   }
 }

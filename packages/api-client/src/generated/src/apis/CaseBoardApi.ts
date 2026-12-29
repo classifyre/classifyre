@@ -142,7 +142,7 @@ export class CaseBoardApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case board: items, links, evidence, the live graph layer, stances and thread summaries
+     * The incident board: items, links, evidence, the live graph layer, stances and thread summaries
      */
     async caseBoardControllerGetRaw(requestParameters: CaseBoardControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseBoardResponseDto>> {
         if (requestParameters['id'] == null) {
@@ -171,7 +171,7 @@ export class CaseBoardApi extends runtime.BaseAPI {
     }
 
     /**
-     * The case board: items, links, evidence, the live graph layer, stances and thread summaries
+     * The incident board: items, links, evidence, the live graph layer, stances and thread summaries
      */
     async caseBoardControllerGet(requestParameters: CaseBoardControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseBoardResponseDto> {
         const response = await this.caseBoardControllerGetRaw(requestParameters, initOverrides);
@@ -308,7 +308,7 @@ export class CaseBoardApi extends runtime.BaseAPI {
     }
 
     /**
-     * Store the board drawn small for its case card (a sketch the client builds from its canvas)
+     * Store the board drawn small for its incident card (a sketch the client builds from its canvas)
      */
     async caseBoardControllerSaveThumbnailRaw(requestParameters: CaseBoardControllerSaveThumbnailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BoardThumbnailStateDto>> {
         if (requestParameters['id'] == null) {
@@ -347,7 +347,7 @@ export class CaseBoardApi extends runtime.BaseAPI {
     }
 
     /**
-     * Store the board drawn small for its case card (a sketch the client builds from its canvas)
+     * Store the board drawn small for its incident card (a sketch the client builds from its canvas)
      */
     async caseBoardControllerSaveThumbnail(requestParameters: CaseBoardControllerSaveThumbnailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BoardThumbnailStateDto> {
         const response = await this.caseBoardControllerSaveThumbnailRaw(requestParameters, initOverrides);

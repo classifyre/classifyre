@@ -125,7 +125,7 @@ export function FingerprintsCaseDialog({
         }),
       );
       onOpenChange(false);
-      router.push(nsPath(`/cases/${res.caseId}`));
+      router.push(nsPath(`/incidents/${res.caseId}`));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("correlation.caseAction.failed"));
     } finally {

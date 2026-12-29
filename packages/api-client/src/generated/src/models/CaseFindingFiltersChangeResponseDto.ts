@@ -34,13 +34,13 @@ export interface CaseFindingFiltersChangeResponseDto {
      */
     filters: Array<CaseFindingFilterDto>;
     /**
-     * Findings the change took out of the case (filters)
+     * Findings the change took out of the incident (filters)
      * @type {number}
      * @memberof CaseFindingFiltersChangeResponseDto
      */
     detached: number;
     /**
-     * Findings already in the case the change marked escalated (escalations)
+     * Findings already in the incident the change marked escalated (escalations)
      * @type {number}
      * @memberof CaseFindingFiltersChangeResponseDto
      */

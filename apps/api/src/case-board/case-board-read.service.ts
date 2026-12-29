@@ -17,6 +17,7 @@ import { PrismaService } from '../prisma.service';
 import { GraphService } from '../graph.service';
 import { CaseActivityService } from '../case-activity.service';
 import {
+  BoardAffectedLineDto,
   BoardItemDto,
   BoardLinkDto,
   BoardSupportDto,
@@ -26,6 +27,10 @@ import {
   CaseBoardSnapshotSummaryDto,
 } from '../dto/case-board.dto';
 import { CaseEvidenceDto } from '../dto/case.dto';
+import type { CaseSubjectDto } from '../dto/case-subjects.dto';
+import { IncidentRelationsService } from '../incidents/incident-relations.service';
+import { IncidentSubjectsService } from '../incidents/incident-subjects.service';
+import { subjectKey } from '../incidents/incident-rules';
 
 import { asRecord, isReadOnlyCase, unparentChildren } from './board-rows';
 
@@ -106,11 +111,13 @@ export class CaseBoardReadService {
     private readonly graph: GraphService,
     private readonly activity: CaseActivityService,
     @Optional() private readonly semanticLayer?: SemanticBoardLayerService,
+    @Optional() private readonly subjects?: IncidentSubjectsService,
+    @Optional() private readonly relations?: IncidentRelationsService,
   ) {}
 
   /**
-   * Make sure the case has a board and that every evidence row and every
-   * hypothesis thread has exactly one item on it (unplaced until a client
+   * Make sure the case has a board and that every evidence row, affected
+   * object and hypothesis thread has exactly one item on it (unplaced until a client
    * lays it out). Items whose domain row disappeared — evidence removed or a
    * thread deleted over REST/MCP — are soft-deleted with their links.
    *
@@ -141,6 +148,12 @@ export class CaseBoardReadService {
             FROM case_threads t
            WHERE t.case_id = ${caseId} AND t.kind = 'HYPOTHESIS'::"CaseThreadKind"
           ON CONFLICT (board_id, kind, ref_id) DO NOTHING`;
+        await tx.$executeRaw`
+          INSERT INTO case_board_items (id, board_id, kind, ref_id, created_at, updated_at)
+          SELECT gen_random_uuid()::text, ${board.id}, 'SUBJECT'::"CaseBoardItemKind", s.id, now(), now()
+            FROM case_subjects s
+           WHERE s.case_id = ${caseId}
+          ON CONFLICT (board_id, kind, ref_id) DO NOTHING`;
         const gone = await tx.$queryRaw<{ id: string }[]>`
           SELECT i.id
             FROM case_board_items i
@@ -149,6 +162,8 @@ export class CaseBoardReadService {
              AND (
                (i.kind = 'EVIDENCE'::"CaseBoardItemKind"
                  AND NOT EXISTS (SELECT 1 FROM case_evidence e WHERE e.id = i.ref_id))
+               OR (i.kind = 'SUBJECT'::"CaseBoardItemKind"
+                 AND NOT EXISTS (SELECT 1 FROM case_subjects s WHERE s.id = i.ref_id))
                OR (i.kind IN ('HYPOTHESIS'::"CaseBoardItemKind", 'COMMENT'::"CaseBoardItemKind")
                  AND NOT EXISTS (SELECT 1 FROM case_threads t WHERE t.id = i.ref_id))
              )`;
@@ -364,6 +379,9 @@ export class CaseBoardReadService {
       };
     });
 
+    const affected =
+      (await this.subjects?.ofCases([caseId]))?.get(caseId) ?? [];
+
     // The Meaning layer rides along whatever the lens says, so switching the
     // lens needs no round trip and snapshots keep it (SL5 A2).
     const semantic = this.semanticLayer
@@ -386,7 +404,59 @@ export class CaseBoardReadService {
       graph,
       supports,
       threads,
+      affected,
+      affectedLines: await this.affectedLines(affected, items, evidenceRows),
     };
+  }
+
+  /** How the affected objects feed each other, and whose the evidence is. */
+  private async affectedLines(
+    affected: readonly CaseSubjectDto[],
+    items: readonly CaseBoardItem[],
+    evidence: ReadonlyArray<{
+      id: string;
+      entityType: string;
+      entityId: string;
+    }>,
+  ): Promise<BoardAffectedLineDto[]> {
+    if (!this.relations || !affected.length) return [];
+    const itemOf = new Map(items.map((i) => [`${i.kind}:${i.refId}`, i.id]));
+    const refs = affected.map((s) => ({
+      type: s.subjectType,
+      id: s.subjectId,
+    }));
+    const cardOf = new Map(
+      affected.map((s, i) => [
+        subjectKey(refs[i]),
+        itemOf.get(`SUBJECT:${s.id}`),
+      ]),
+    );
+    const assets = evidence.filter((e) => e.entityType === 'asset');
+    const [feeds, owners] = await Promise.all([
+      this.relations.links(refs),
+      this.relations.ownersOfAssets(assets.map((e) => e.entityId)),
+    ]);
+    const lines: BoardAffectedLineDto[] = [];
+    const draw = (
+      kind: BoardAffectedLineDto['kind'],
+      sourceItemId: string | undefined,
+      targetItemId: string | undefined,
+    ) => {
+      if (sourceItemId && targetItemId)
+        lines.push({ kind, sourceItemId, targetItemId });
+    };
+    for (const { from, to } of feeds)
+      draw('feeds', cardOf.get(subjectKey(from)), cardOf.get(subjectKey(to)));
+    for (const e of assets) {
+      const owner = owners.get(e.entityId);
+      if (owner)
+        draw(
+          'holds',
+          cardOf.get(subjectKey(owner)),
+          itemOf.get(`EVIDENCE:${e.id}`),
+        );
+    }
+    return lines;
   }
 
   // ─── Snapshots ────────────────────────────────────────────────────────────
@@ -429,7 +499,7 @@ export class CaseBoardReadService {
       return row;
     });
     this.logger.log(
-      `Board snapshot ${snapshot.id} taken for case ${caseId} (${reason}, v${snapshot.version})`,
+      `Board snapshot ${snapshot.id} taken for incident ${caseId} (${reason}, v${snapshot.version})`,
     );
     return snapshot;
   }
@@ -458,7 +528,7 @@ export class CaseBoardReadService {
     });
     if (!row) {
       throw new NotFoundException(
-        `Snapshot ${snapshotId} not found on case ${caseId}`,
+        `Snapshot ${snapshotId} not found on incident ${caseId}`,
       );
     }
     return {

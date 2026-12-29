@@ -67,7 +67,7 @@
     "crm": "CRM-Datenzugriff steuern",
     "salesforce": "Salesforce-Daten maskieren",
     "sources": "Unterstützte Quellen",
-    "incident": "Vorfallbearbeitung (Add-on)",
+    "incident": "Vorfälle",
     "allPosts": "Alle Publikationen",
     "articles": "Artikel",
     "cases": "Live-Showcase & Fallakten"
@@ -156,7 +156,7 @@
     "kicker": "Souveräne Data-Governance-Plattform",
     "home": "Klare Datenregeln.\nDurchgesetzt bei jeder Abfrage.",
     "dataProducts": "Vier Wege zum\nDatenprodukt.",
-    "incident": "Wenn sensible Daten abfließen,\nschnell aufklären."
+    "incident": "Wenn Daten ausfallen,\nsehen, was betroffen ist."
   },
   "categories": {
     "CRM & Revenue": {

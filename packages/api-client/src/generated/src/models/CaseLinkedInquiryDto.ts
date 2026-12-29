@@ -56,7 +56,7 @@ export interface CaseLinkedInquiryDto {
      */
     goneMatchCount: number;
     /**
-     * New matches land in this case by themselves
+     * New matches land in this incident by themselves
      * @type {boolean}
      * @memberof CaseLinkedInquiryDto
      */

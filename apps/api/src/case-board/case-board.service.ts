@@ -44,6 +44,7 @@ import { BoardOpRejected } from './board-op-rejected';
 import { SemanticBoardLayerService } from '../semantic/board/semantic-board-layer.service';
 import { GlossaryRelationsService } from '../glossary/glossary-relations.service';
 import { SemanticSuggestionsService } from '../semantic/suggestions/semantic-suggestions.service';
+import { IncidentSubjectsService } from '../incidents/incident-subjects.service';
 import { SemanticJobsScheduler } from '../semantic/semantic-jobs.scheduler';
 import {
   caseFindingTombstone,
@@ -112,6 +113,7 @@ const LINKABLE_KINDS: ReadonlySet<CaseBoardItemKind> = new Set([
   CaseBoardItemKind.HYPOTHESIS,
   // Links to a term can be promoted into meaning (SL5 A8).
   CaseBoardItemKind.TERM,
+  CaseBoardItemKind.SUBJECT,
 ]);
 
 /** Board writes made by an agent rather than a person (D7: agents propose). */
@@ -152,6 +154,7 @@ export class CaseBoardService {
     @Optional() private readonly glossaryRelations?: GlossaryRelationsService,
     @Optional() private readonly suggestions?: SemanticSuggestionsService,
     @Optional() private readonly semanticJobs?: SemanticJobsScheduler,
+    @Optional() private readonly subjects?: IncidentSubjectsService,
   ) {}
 
   async applyOps(
@@ -180,7 +183,7 @@ export class CaseBoardService {
       throw new NotFoundException(`Case with ID ${caseId} not found`);
     if (isReadOnlyCase(caseRow.status)) {
       throw new ConflictException(
-        `This case is ${caseRow.status.toLowerCase()}. Reopen it to change its board.`,
+        `This incident is ${caseRow.status.toLowerCase()}. Reopen it to change its board.`,
       );
     }
     const { boardId } = await this.read.reconcile(caseId);
@@ -389,6 +392,10 @@ export class CaseBoardService {
         return this.threadPlace(ctx, op);
       case 'term.place':
         return this.termPlace(ctx, op);
+      case 'subject.add':
+        return this.subjectAdd(ctx, op);
+      case 'subject.remove':
+        return this.subjectRemove(ctx, op);
     }
   }
 
@@ -556,7 +563,13 @@ export class CaseBoardService {
       );
     if (item.kind === CaseBoardItemKind.EVIDENCE) {
       throw new BoardOpRejected(
-        'Evidence leaves the board only by being removed from the case (evidence.remove).',
+        'Evidence leaves the board only by being removed from the incident (evidence.remove).',
+        'READ_ONLY_KIND',
+      );
+    }
+    if (item.kind === CaseBoardItemKind.SUBJECT) {
+      throw new BoardOpRejected(
+        'An affected object leaves the board only by being taken off the incident (subject.remove).',
         'READ_ONLY_KIND',
       );
     }
@@ -592,6 +605,11 @@ export class CaseBoardService {
     if (!item.deletedAt) return { id: item.id, updatedAt: item.updatedAt };
     if (item.kind === CaseBoardItemKind.EVIDENCE) {
       return this.restoreEvidence(ctx, item);
+    }
+    if (item.kind === CaseBoardItemKind.SUBJECT) {
+      throw new BoardOpRejected(
+        'Add the affected object again instead (subject.add)',
+      );
     }
     if (item.refId && (item.kind === 'HYPOTHESIS' || item.kind === 'COMMENT')) {
       const thread = await ctx.tx.caseThread.findFirst({
@@ -980,7 +998,9 @@ export class CaseBoardService {
       );
     }
     if (item.kind !== CaseBoardItemKind.EVIDENCE) {
-      throw new BoardOpRejected('Only evidence can be removed from the case');
+      throw new BoardOpRejected(
+        'Only evidence can be removed from the incident',
+      );
     }
     if (item.deletedAt) return { id: item.id };
     const evidence = item.refId
@@ -1040,7 +1060,7 @@ export class CaseBoardService {
         select: { id: true },
       });
       throw new BoardOpRejected(
-        'This evidence was added back to the case meanwhile',
+        'This evidence was added back to the incident meanwhile',
         'ALREADY_ON_BOARD',
         { itemId: bubble?.id ?? null },
       );
@@ -1371,7 +1391,7 @@ export class CaseBoardService {
       : null;
     if (!evidence || evidence.caseId !== ctx.caseId) {
       throw new BoardOpRejected(
-        'That evidence is no longer on the case',
+        'That evidence is no longer on the incident',
         'NOT_FOUND',
       );
     }
@@ -1496,7 +1516,10 @@ export class CaseBoardService {
       select: { id: true, kind: true },
     });
     if (!thread)
-      throw new BoardOpRejected('Thread not found on this case', 'NOT_FOUND');
+      throw new BoardOpRejected(
+        'Thread not found on this incident',
+        'NOT_FOUND',
+      );
     const kind =
       thread.kind === CaseThreadKind.HYPOTHESIS
         ? CaseBoardItemKind.HYPOTHESIS
@@ -1629,6 +1652,97 @@ export class CaseBoardService {
     return { id: item.id, updatedAt: item.updatedAt };
   }
 
+  // ─── Affected objects ─────────────────────────────────────────────────────
+
+  /**
+   * Put a source, workflow or Data Product on the incident and place its card.
+   * One that is on it already is only placed, whoever added it.
+   */
+  private async subjectAdd(
+    ctx: OpContext,
+    op: BoardOpOf<'subject.add'>,
+  ): Promise<OpOutcome> {
+    if (!this.subjects)
+      throw new BoardOpRejected('Affected objects are not available here');
+    const spot = {
+      ...(op.x !== undefined ? { x: op.x } : {}),
+      ...(op.y !== undefined ? { y: op.y } : {}),
+      updatedBy: ctx.actor ?? null,
+    };
+    const ref = { type: op.subjectType, id: op.subjectId };
+    const held = await ctx.tx.caseSubject.findUnique({
+      where: {
+        caseId_subjectType_subjectId: {
+          caseId: ctx.caseId,
+          subjectType: ref.type,
+          subjectId: ref.id,
+        },
+      },
+      select: { id: true },
+    });
+    const refId =
+      held?.id ??
+      (
+        await this.subjects
+          .add(ctx.caseId, [ref], ctx.actor, ctx.tx)
+          .catch((error: unknown) => {
+            if (error instanceof BadRequestException)
+              throw new BoardOpRejected(error.message, 'NOT_FOUND');
+            throw error;
+          })
+      )[0].id;
+    const card =
+      (await ctx.tx.caseBoardItem.findFirst({
+        where: { boardId: ctx.boardId, kind: CaseBoardItemKind.SUBJECT, refId },
+      })) ?? (await this.findItem(ctx, op.itemId));
+    if (card) {
+      if (card.kind !== CaseBoardItemKind.SUBJECT)
+        throw new BoardOpRejected(
+          `Item ${op.itemId} already exists as ${card.kind}`,
+        );
+      // Undo of a removal: the card comes back for the object's new entry.
+      if (card.deletedAt) await this.reviveItem(ctx, card);
+      const placed = await ctx.tx.caseBoardItem.update({
+        where: { id: card.id },
+        data: { ...spot, refId },
+      });
+      return {
+        id: placed.id,
+        updatedAt: placed.updatedAt,
+        arranged: Boolean(held),
+      };
+    }
+    const item = await ctx.tx.caseBoardItem.create({
+      data: {
+        ...spot,
+        id: op.itemId,
+        boardId: ctx.boardId,
+        kind: CaseBoardItemKind.SUBJECT,
+        refId,
+        createdBy: ctx.actor ?? null,
+      },
+    });
+    return { id: item.id, updatedAt: item.updatedAt };
+  }
+
+  private async subjectRemove(
+    ctx: OpContext,
+    op: BoardOpOf<'subject.remove'>,
+  ): Promise<OpOutcome> {
+    const item = await this.findItem(ctx, op.itemId);
+    if (!item || item.kind !== CaseBoardItemKind.SUBJECT)
+      throw new BoardOpRejected(
+        `Affected object ${op.itemId} is not on this board`,
+        'NOT_FOUND',
+      );
+    if (item.deletedAt) return { id: item.id };
+    if (!this.subjects || !item.refId)
+      throw new BoardOpRejected('Affected objects are not available here');
+    await this.subjects.remove(ctx.caseId, item.refId, ctx.actor, ctx.tx);
+    await this.softDeleteItem(ctx, item);
+    return { id: item.id };
+  }
+
   /**
    * Promote a board link that touches a TERM card (SL5 A8):
    * evidence or a finding ↔ term becomes a MANUAL ABOUT link (an agent's
@@ -1679,7 +1793,7 @@ export class CaseBoardService {
           label: custom ? (link.label ?? link.kind).slice(0, 64) : undefined,
           origin: agent ? 'AGENT' : 'OPERATOR',
           actor: ctx.actor ?? 'operator',
-          note: link.note ?? `Promoted from a case board link`,
+          note: link.note ?? `Promoted from an incident board link`,
         })
         .catch((error: unknown) => {
           throw new BoardOpRejected(
@@ -1895,7 +2009,7 @@ export class CaseBoardService {
     });
     if (!evidence || evidence.caseId !== ctx.caseId) {
       throw new BoardOpRejected(
-        'That evidence is no longer on the case',
+        'That evidence is no longer on the incident',
         'NOT_FOUND',
       );
     }

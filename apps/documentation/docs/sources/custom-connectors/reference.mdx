@@ -349,7 +349,7 @@ the text *before* yielding, for example to skip empty documents.
 A connector that extracts a long document itself (an annual report, a scanned
 file, a book) yields **one asset** and separates its pages with a form feed,
 `"\f"`, the convention of `pdftotext`. Do not yield one asset per page: a
-document is one thing to search, to attach to a case and to find on its entity
+document is one thing to search, to attach to an incident and to find on its entity
 page.
 
 ```python
@@ -657,7 +657,7 @@ yield Asset(
 
 Each entry becomes a finding on the asset, carrying that detector's label and
 priority, and behaves like any other finding from there: it appears on the asset,
-filters by priority, and can be cited in a case.
+filters by priority, and can be cited in an incident.
 
 Build the dict from what the source told you, and skip a key rather than
 asserting an empty value:

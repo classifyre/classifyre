@@ -99,7 +99,7 @@ showcaseAngle: "Wissen, welcher Lieferant wankt — bevor Ihre Anzahlung weg ist
   ]}
   proves="Fachliche Risikofragen beantwortet durch Live-Verknüpfung von strukturierten ERP-Daten, unstrukturierten Verträgen und externem Firmenbuch — mit Custom-Detektoren für die Begriffe des Unternehmens."
   quickLinks={[
-    { label: "CFO-Watchlist & NIS2-Fälle", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "CFO-Watchlist & NIS2-Vorfälle", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Eigene Risiko- & Betrugsdetektoren", path: "/dach-supplier-insolvency-nis2/detectors" },
     { label: "CFO-Watchlist-Datensatz", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
     { label: "Verbundene Quellen", path: "/dach-supplier-insolvency-nis2/sources" },
@@ -123,13 +123,13 @@ Weil diese Fakten auf ERP, Register-Feed und PDF-Ordner verteilt sind, merken Ei
 - **Drei verbundene Quellen:** `ERP payables` (PostgreSQL), ein **Firmenbuch-Feed** über einen kompakten Python-Konnektor und `Supplier contracts` (S3).
 - **Vier Custom-Detektoren:** Insolvenzsignale, Aufforderungen zur Änderung der Bankverbindung, NIS2-Sicherheitszusatz und interne Freigabecodes (`approval_code`, als sensibel eingestuft und maskiert).
 - **Drei gespeicherte Beobachtungen (stehende Fragen)**, darunter **„Did a supplier ask us to pay to another account?“**.
-- **Der zertifizierte Datensatz `CFO watchlist: high-exposure suppliers`** (Qualitätsregel: nur Lieferanten über 50.000 € Risiko; inzwischen ersetzt durch [Datenprodukte](/de/data-products/), siehe die [Dokumentation zu Datenprodukten](https://docs.classifyre.com/data-products/)) und **zwei Fälle**: **„CFO watchlist: suppliers with warning signs and open payments“** sowie **„NIS2 supply chain: critical suppliers without a security addendum“**.
+- **Der zertifizierte Datensatz `CFO watchlist: high-exposure suppliers`** (Qualitätsregel: nur Lieferanten über 50.000 € Risiko; inzwischen ersetzt durch [Datenprodukte](/de/data-products/), siehe die [Dokumentation zu Datenprodukten](https://docs.classifyre.com/data-products/)) und **zwei Vorfälle**: **„CFO watchlist: suppliers with warning signs and open payments“** sowie **„NIS2 supply chain: critical suppliers without a security addendum“**.
 
 <WorkspaceScreen
   locale="de"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
-  alt="Fallübersicht im Workspace Supplier Risk & NIS2 mit der CFO-Watchlist zu Warnsignalen und offenen Zahlungen sowie dem NIS2-Lieferkettenfall"
-  caption="Finanzielles Risiko aus dem ERP und Vertrags-Lücken aus den PDFs landen gebündelt in zwei zugeordneten Fällen für CFO und NIS2-Verantwortliche."
+  alt="Vorfallübersicht im Workspace Supplier Risk & NIS2 mit der CFO-Watchlist zu Warnsignalen und offenen Zahlungen sowie dem NIS2-Lieferkettenvorfall"
+  caption="Finanzielles Risiko aus dem ERP und Vertrags-Lücken aus den PDFs landen gebündelt in zwei zugeordneten Vorfällen für CFO und NIS2-Verantwortliche."
   livePath="/dach-supplier-insolvency-nis2/cases"
 />
 

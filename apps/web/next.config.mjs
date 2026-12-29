@@ -149,23 +149,27 @@ const nextConfig = {
       // static docs pages (`/docs/investigations/...`) never redirect.
       const ns = `:ns((?!(?:${LOCALE_ALTERNATION}|docs|api|_next)(?:/|$))[^/]+)`;
       const nonDefaultLocales = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
-      const investigationsRedirects = (prefix) => [
-        {
-          source: `${prefix}/${ns}/investigations/cases/new`,
-          destination: `${prefix}/:ns/cases/new/investigation`,
-          permanent: false,
-        },
-        {
-          source: `${prefix}/${ns}/investigations`,
-          destination: `${prefix}/:ns/cases`,
-          permanent: false,
-        },
-        {
-          source: `${prefix}/${ns}/investigations/:path*`,
-          destination: `${prefix}/:ns/cases/:path*`,
-          permanent: false,
-        },
-      ];
+      // Incidents were cases before, and investigations before that. Links in
+      // mails, notifications and bookmarks go on working; the query string is
+      // carried over by Next itself.
+      const oldIncidentLinks = (prefix) =>
+        ["investigations/cases", "investigations", "cases"].flatMap((old) => [
+          {
+            source: `${prefix}/${ns}/${old}/new/investigation`,
+            destination: `${prefix}/:ns/incidents/new`,
+            permanent: false,
+          },
+          {
+            source: `${prefix}/${ns}/${old}/inquiries/:path*`,
+            destination: `${prefix}/:ns/incidents/watches/:path*`,
+            permanent: false,
+          },
+          {
+            source: `${prefix}/${ns}/${old}/:path*`,
+            destination: `${prefix}/:ns/incidents/:path*`,
+            permanent: false,
+          },
+        ]);
       return [
         { source: `/${DEFAULT_LOCALE}`, destination: "/", permanent: true },
         {
@@ -173,10 +177,8 @@ const nextConfig = {
           destination: "/:path*",
           permanent: true,
         },
-        ...investigationsRedirects(""),
-        ...nonDefaultLocales.flatMap((locale) =>
-          investigationsRedirects(`/${locale}`),
-        ),
+        ...oldIncidentLinks(""),
+        ...nonDefaultLocales.flatMap((locale) => oldIncidentLinks(`/${locale}`)),
       ];
   },
 };

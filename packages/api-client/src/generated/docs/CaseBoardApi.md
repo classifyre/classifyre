@@ -5,11 +5,11 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**caseBoardControllerApplyOps**](CaseBoardApi.md#caseboardcontrollerapplyops) | **POST** /cases/{id}/board/ops | Apply a batch of board ops in one transaction; refused ops are reported per op |
-| [**caseBoardControllerGet**](CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The case board: items, links, evidence, the live graph layer, stances and thread summaries |
+| [**caseBoardControllerGet**](CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The incident board: items, links, evidence, the live graph layer, stances and thread summaries |
 | [**caseBoardControllerGetSnapshot**](CaseBoardApi.md#caseboardcontrollergetsnapshot) | **GET** /cases/{id}/board/snapshots/{snapshotId} | One board snapshot, exactly as it was captured |
 | [**caseBoardControllerListSnapshots**](CaseBoardApi.md#caseboardcontrollerlistsnapshots) | **GET** /cases/{id}/board/snapshots | Board snapshots, newest first |
 | [**caseBoardControllerNeighbours**](CaseBoardApi.md#caseboardcontrollerneighbours) | **POST** /cases/{id}/board/neighbours | Live depth-1 neighbourhood of one evidence bubble (drawn as suggested items) |
-| [**caseBoardControllerSaveThumbnail**](CaseBoardApi.md#caseboardcontrollersavethumbnail) | **PUT** /cases/{id}/board/thumbnail | Store the board drawn small for its case card (a sketch the client builds from its canvas) |
+| [**caseBoardControllerSaveThumbnail**](CaseBoardApi.md#caseboardcontrollersavethumbnail) | **PUT** /cases/{id}/board/thumbnail | Store the board drawn small for its incident card (a sketch the client builds from its canvas) |
 | [**caseBoardControllerTakeSnapshot**](CaseBoardApi.md#caseboardcontrollertakesnapshot) | **POST** /cases/{id}/board/snapshots | Capture the board as it is now |
 | [**caseBoardControllerTrace**](CaseBoardApi.md#caseboardcontrollertrace) | **POST** /cases/{id}/board/trace | Trace assets\&#39; connections: upstream, downstream and sideways through lineage, links, duplicates and similarity |
 
@@ -87,7 +87,7 @@ No authorization required
 
 > CaseBoardResponseDto caseBoardControllerGet(id)
 
-The case board: items, links, evidence, the live graph layer, stances and thread summaries
+The incident board: items, links, evidence, the live graph layer, stances and thread summaries
 
 ### Example
 
@@ -353,7 +353,7 @@ No authorization required
 
 > BoardThumbnailStateDto caseBoardControllerSaveThumbnail(id, putBoardThumbnailDto)
 
-Store the board drawn small for its case card (a sketch the client builds from its canvas)
+Store the board drawn small for its incident card (a sketch the client builds from its canvas)
 
 ### Example
 

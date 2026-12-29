@@ -175,7 +175,7 @@ export class CorrelationController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Create a case (or add to one) from assets selected in the fingerprints graph',
+      'Create an incident (or add to one) from assets selected in the fingerprints graph',
   })
   @ApiResponse({ status: 200, type: CaseActionResponseDto })
   async caseAction(

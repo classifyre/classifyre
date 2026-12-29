@@ -1,149 +1,103 @@
 ---
-title: Investigations
-description: How it all connects — from sources and detectors to findings, duplicates, watches, cases, and hypotheses, with an AI autopilot doing the legwork.
+title: Incidents
+description: An incident says what is wrong with your data, which sources, workflows and Data Products are affected, and how it was resolved. It opens by hand or by itself.
 ---
 
 import { Callout } from "@site/src/components/doc-components"
 
-# Investigations (Optional Add-on)
+# Incidents
 
-<Callout type="info">
-An **Investigation** is a case: triaging findings, duplicates, and data leaks. In the app, Investigations live under **Cases** (`/cases/...`), and existing `/investigations/...` links redirect automatically.
-</Callout>
+An **incident** is one place for one problem with your data. It says **what is
+wrong**, **what is affected**, what the evidence is, and how it was
+**resolved**. You find incidents at the foot of the sidebar, above *All
+workspaces*.
 
-**Investigations** is an optional secondary module built on the same connectors,
-asset catalog, and detectors as Classifyre's core data access governance
-platform. When sensitive data or credentials leak outside governed query paths,
-Investigations turns raw findings into structured incident response: tracked
-over time, connected to one another, grouped into cases, and explained —
-turning *"here are 4,000 findings"* into *"here are the three things you
-actually need to deal with, and why."*
+An incident opens in two ways:
+
+- **By itself**, when a source, a workflow or a Data Product keeps going wrong.
+  See [Automatic incidents](/investigations/automatic/).
+- **By hand**, with **Open incident** on the page of a source, a workflow or a
+  Data Product, or with **New incident** in the list.
+
+Typical ones: the nightly scan of the shop database has failed three times, a
+Data Product that reports rely on is degraded, a scan suddenly finds a hundred
+times more card numbers than usual, or credentials turned up in a shared folder.
 
 ---
 
 ## How it all connects
 
-Everything in Classifyre is one connected pipeline. Investigations are the
-right-hand side of it:
-
 ```mermaid
 graph LR
-    Source["Sources<br/>systems you connect"] --> Asset["Assets<br/>items + metadata"]
-    Asset --> Detect["Detectors"]
-    Detect --> Finding["Findings<br/>signals to triage"]
+    Source["Sources"] --> Asset["Assets"]
+    Asset --> Finding["Findings"]
+    Asset --> Workflow["Workflows"]
+    Asset --> Product["Data Products"]
+    Workflow --> Product
 
     Finding --> Inquiry["Watches<br/>standing questions"]
-    Finding --> FP["Duplicates<br/>the same thing, twice"]
 
-    Inquiry --> Case["Cases<br/>investigation case files"]
-    FP --> Case
-    Case --> Hyp["Hypotheses<br/>explanations, tested against evidence"]
-
-    Harness["Autopilot — AI agents that work the whole right-hand side"]
-    Harness -.-> Inquiry
-    Harness -.-> FP
-    Harness -.-> Case
-    Harness -.-> Hyp
+    Source -- "affected" --> Incident["Incident"]
+    Workflow -- "affected" --> Incident
+    Product -- "affected" --> Incident
+    Inquiry -- "feeds" --> Incident
+    Incident --> Hyp["Hypotheses<br/>what caused it?"]
+    Hyp --> Resolution["Resolution"]
 ```
 
-Reading it left to right:
-
-1. **[Sources](/sources/)** connect the systems you run and scan them into
-   **[assets](/sources/assets-and-metadata/)**.
-2. **[Detectors](/detectors/)** read each asset and raise
-   **[findings](/detectors/findings/)** — the signals worth looking at.
-3. **[Watches](/investigations/inquiry/)** keep watch over findings by
-   rule, and **[duplicate detection](/duplicates/)** connects assets by shared
-   identity — the same thing showing up more than once.
-4. **[Cases](/investigations/cases/)** are the case files where evidence is
-   collected and **[hypotheses](/investigations/cases/hypothesis/)** are
-   weighed until you reach a conclusion.
-5. **[Autopilot](/agents/)** wraps the whole right-hand
-   side: AI agents open watches, keep duplicates current, build cases, and draft
-   hypotheses — automatically, after every scan.
-
-> If detectors answer *"what did we find?"*, investigations answer *"what does it
-> mean, and what should we do?"*
+1. **What is affected.** An incident lists [sources](/sources/),
+   [workflows](/workflows/) and [Data Products](/data-products/), as many as
+   have the problem. It shows for each one whether it still fails or has
+   recovered.
+2. **What the evidence is.** Assets and their
+   [findings](/detectors/findings/), added by hand, by a
+   [watch](/investigations/inquiry/), or by the incident itself when it opened.
+3. **What caused it.** [Hypotheses](/investigations/cases/hypothesis/) weigh
+   the evidence for and against an explanation.
+4. **How it was resolved.** A written resolution, kept with a picture of the
+   board.
 
 ---
 
 ## The building blocks
 
-The investigation layer is made of four ideas. Each has its own page.
-
 | Building block | What it does | When you reach for it |
 |---|---|---|
-| **[Watch](/investigations/inquiry/)** | A saved question that continuously surfaces matching findings | You want to *keep watching* for a class of issue |
-| **[Duplicates](/duplicates/)** | Assets that are the same thing, found by themselves after every scan | You want to find *the same thing showing up in many places* |
-| **[Cases](/investigations/cases/)** | A workspace collecting evidence, hypotheses, and a conclusion | You're ready to *investigate and resolve* something |
-| **[Autopilot](/agents/)** | AI agents that run the above for you | You want the legwork *done automatically* |
-
-```mermaid
-graph TD
-    Findings["Findings<br/>Raw signals from detectors"]
-    Inquiry["Watch<br/>A saved question over findings"]
-    FP["Duplicates<br/>Matching assets"]
-    Case["Case<br/>An investigation case file"]
-    Evidence["Evidence<br/>Snapshotted assets attached to a case"]
-    CaseFinding["Case Finding<br/>A finding pulled into evidence"]
-    Thread["Thread<br/>Hypothesis or discussion"]
-    Board["Case board<br/>Evidence, hypotheses & relations on one canvas"]
-
-    Findings -- "matched by" --> Inquiry
-    Findings -- "correlated by" --> FP
-    Inquiry -- "drives" --> Case
-    FP -- "suggested as leads" --> Case
-    Case -- "contains" --> Evidence
-    Evidence -- "has" --> CaseFinding
-    CaseFinding -- "linked to" --> Thread
-    Case -- "worked on" --> Board
-    Thread -- "linked to" --> CaseFinding
-```
+| **[Incident](/investigations/cases/)** | Holds what is affected, the evidence, the hypotheses and the resolution, on one board | Something is wrong and someone has to deal with it |
+| **[Automatic incidents](/investigations/automatic/)** | Open an incident when something keeps failing, and resolve it when it works again | You want to hear about a problem once, in one place |
+| **[Watch](/investigations/inquiry/)** | A saved question that follows matching findings and can feed them into incidents | You want to *keep an eye on* a kind of finding |
+| **[Duplicates](/duplicates/)** | Assets that are the same thing, found after every scan | You want to know *where else* the same data is |
+| **[Autopilot](/agents/)** | AI agents that do the legwork and give a reason for each step | You want a first look *before* you start |
 
 ---
 
-## A typical lifecycle
+## From open to resolved
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Watch: A watch follows findings / duplicates are linked
-    Watch --> Case: Open a case (from a watch or an asset)
-    Case --> EvidenceAdded: Pull matches in as evidence
-    Case --> HypothesisProposed: Propose hypotheses
-    EvidenceAdded --> HypothesisProposed
-    HypothesisProposed --> ConclusionReached: Weigh evidence & conclude
-    ConclusionReached --> CaseClosed: Close the case
-    CaseClosed --> [*]
-
-    note right of Watch
-        Runs continuously — new findings
-        are auto-matched and re-clustered
-    end note
+    [*] --> Open: Something is wrong
+    Open --> InProgress: Someone works on it
+    InProgress --> Resolved: The cause is found and fixed
+    Open --> Resolved: Everything recovered by itself
+    Resolved --> InProgress: Reopened
 ```
 
-- **Watch** — Define what you want to watch and get a live count of matching
-  findings, refreshed every scan.
-- **Duplicates** — Found after every scan. A case suggests the documents that
-  look like its evidence.
-- **Case** — Collect evidence, weigh hypotheses, and reach a conclusion. Linked
-  watches keep it fed with fresh matches.
-- **Evidence & threads** — Snapshotted assets with their findings, and
-  hypothesis threads that link to the evidence supporting or contradicting them.
-- **[Case board](/investigations/cases/board/)** — The canvas every case opens
-  on: evidence, findings, hypotheses and notes, the relations between them, and
-  what else is connected but not in the case yet.
+- **Open.** The incident is there, nobody has taken it yet.
+- **In progress.** Someone looks for the cause: which source failed first, what
+  is built on it, what changed.
+- **Resolved.** The resolution is written down, the board becomes read-only and
+  a snapshot of it is kept. An automatic incident nobody has touched resolves
+  itself once everything works again.
 
----
+<Callout type="info">
+Incidents used to be called **cases**. Links to `/cases/…` and
+`/investigations/…` in the app lead to the same incident. The REST paths,
+webhook events (`case.*`), MCP tools (`create_case`) and rights (`case.view`)
+keep their names, so nothing you have built on them has to change.
+</Callout>
 
-## Don't want to do it by hand?
-
-Every step above can run on **[Autopilot](/agents/)**. Its
-AI agents keep watches tidy, keep duplicates current, build cases, and draft
-hypotheses after each scan — with a written reason for every action. You stay in
-control with observe-only mode and can steer it whenever you like.
-
-Start anywhere: **[Watch](/investigations/inquiry/)** ·
-**[Duplicates](/duplicates/)** ·
-**[Cases](/investigations/cases/)** ·
+Start anywhere: **[Work an incident](/investigations/cases/)** ·
+**[Automatic incidents](/investigations/automatic/)** ·
+**[Watches](/investigations/inquiry/)** ·
 **[Autopilot](/agents/)**

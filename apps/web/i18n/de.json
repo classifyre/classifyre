@@ -214,7 +214,7 @@
     "linksEmpty": "Noch keine Links. Fügen Sie einen hinzu, damit er auf der Karte dieses Arbeitsbereichs erscheint.",
     "linksHint": "Links öffnen sich von der Arbeitsbereichskarte aus in einem neuen Tab.",
     "linkName": "Name",
-    "linkNamePlaceholder": "Fall-Tracker",
+    "linkNamePlaceholder": "Ticketsystem",
     "linkUrl": "URL",
     "linkAdd": "Link hinzufügen",
     "linkRemoveAria": "Link {{name}} entfernen",
@@ -325,13 +325,11 @@
     "query": "Daten abfragen",
     "sources": "Quellen",
     "detectors": "Custom-Detektoren",
-    "cases": "Fälle",
-    "investigations": "Untersuchungen",
+    "cases": "Vorfälle",
     "glossary": "Entitäten & Glossar",
     "documentation": "Dokumentation",
     "group": {
       "intelligence": "Erkenntnisse",
-      "casework": "Fallarbeit",
       "pipeline": "Pipeline"
     },
     "agents": "Agenten",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Entitäten & Glossar",
-    "description": "Die benannten Dinge, auf die sich Ihre Daten beziehen, und das gemeinsame Vokabular für Team, Fälle und jeden KI-Harness-Lauf.",
+    "description": "Die benannten Dinge, auf die sich Ihre Daten beziehen, und das gemeinsame Vokabular für Team, Vorfälle und jeden KI-Harness-Lauf.",
     "addTerm": "Begriff hinzufügen",
     "editTerm": "Begriff bearbeiten",
     "searchPlaceholder": "Begriffe, Synonyme oder Notizen suchen…",
@@ -670,7 +668,7 @@
         "evidence": "Beweismittel",
         "bindings": "Bindungen",
         "activity": "Aktivität",
-        "usage": "Fälle & Beobachtungen",
+        "usage": "Vorfälle & Beobachtungen",
         "entity": "Erwähnungen"
       },
       "noDefinition": "Noch keine Definition.",
@@ -863,13 +861,13 @@
         "assets": "Assets",
         "findings": "Befunde",
         "bindings": "Bindungen",
-        "cases": "Fälle",
+        "cases": "Vorfälle",
         "watches": "Beobachtungen"
       },
       "unusedHint": "Noch ist nichts mit diesem Begriff verknüpft. Binden Sie unter „Bindungen“ eine Detektor-Ausgabe oder ein Metadatenfeld daran, oder nutzen Sie „Im Text finden“ – die Verknüpfungen entstehen ohne erneuten Scan.",
-      "cases": "Fälle",
-      "noCases": "Kein Fall verwendet diesen Begriff",
-      "noCasesHint": "Ein Fall erscheint hier, wenn seine Beweismittel mit dem Begriff verknüpft sind oder der Fall selbst auf dem Board damit verknüpft wurde.",
+      "cases": "Vorfälle",
+      "noCases": "Kein Vorfall verwendet diesen Begriff",
+      "noCasesHint": "Ein Vorfall erscheint hier, wenn seine Beweismittel mit dem Begriff verknüpft sind oder der Vorfall selbst auf dem Board damit verknüpft wurde.",
       "about": "handelt von diesem Begriff",
       "caseAssets": "{{count}} Beweismittel-Asset(s)",
       "watches": "Beobachtungen",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Speicher & Bereinigung",
-      "description": "Wie viel Speicher dieser Arbeitsbereich belegt und wie Sie ihn sicher freigeben. Die Untersuchung selbst – Quellen, Befunde, Assets, Fälle, Beobachtungen, Glossar – wird gemessen, aber hier nie gelöscht.",
+      "description": "Wie viel Speicher dieser Arbeitsbereich belegt und wie Sie ihn sicher freigeben. Die Arbeit selbst – Quellen, Befunde, Assets, Vorfälle, Beobachtungen, Glossar – wird gemessen, aber hier nie gelöscht.",
       "totalData": "{{size}} Arbeitsbereichsdaten",
       "totalQueues": "{{size}} abgeschlossene Queue-Jobs",
       "colDataset": "Dataset",
@@ -987,9 +985,9 @@
       "colSize": "Größe",
       "colAction": "Aktion",
       "cleanableTitle": "Kann bereinigt werden",
-      "cleanableSubtitle": "Flüchtige oder abgeleitete Daten. Beim Bereinigen wird der Verlauf neu aufgebaut oder verworfen – die Untersuchung selbst bleibt unberührt.",
+      "cleanableSubtitle": "Flüchtige oder abgeleitete Daten. Beim Bereinigen wird der Verlauf neu aufgebaut oder verworfen – die Arbeit selbst bleibt unberührt.",
       "protectedTitle": "Wird hier nie gelöscht",
-      "protectedSubtitle": "Die Untersuchung selbst. Nur zur Größenanzeige, ohne Bereinigungsaktion.",
+      "protectedSubtitle": "Die Arbeit selbst. Nur die Größe wird gemessen, bereinigt wird hier nichts.",
       "kept": "Bleibt",
       "keptNote": "Wird nie gelöscht",
       "clean": "Bereinigen",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Befunde",
-          "desc": "Erkannte Probleme mit Beweismitteln und Detektor-Feedback – das Protokoll der Untersuchung."
+          "desc": "Erkannte Probleme mit Beweismitteln und Rückmeldungen zu Detektoren."
         },
         "assets": {
           "name": "Assets",
           "desc": "Gefundene Dokumente, Personen, Firmen und ihr Beziehungsgraph."
         },
         "cases": {
-          "name": "Fälle",
-          "desc": "Fallakten mit Hinweisen, Threads, Beweismittel-Verknüpfungen und Hypothesen."
+          "name": "Vorfälle",
+          "desc": "Vorfälle mit dem, was sie betreffen, samt Hinweisen, Threads, Beweismitteln und Hypothesen."
         },
         "inquiries": {
           "name": "Beobachtungen",
-          "desc": "Gespeicherte Untersuchungsfragen."
+          "desc": "Gespeicherte Fragen."
         },
         "glossary": {
           "name": "Glossar",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Region & Format",
     "regionDesc": "Sprache, Uhrzeit und Zeitzone für die gesamte Instanz.",
     "autopilot": {
-      "description": "Autonome KI-Agenten, die nach jedem Scan Beobachtungen und Fälle verwalten. Alle Aktionen werden der KI zugeordnet und vollständig protokolliert.",
+      "description": "Autonome KI-Agenten, die nach jedem Scan Beobachtungen und Vorfälle verwalten. Alle Aktionen werden der KI zugeordnet und vollständig protokolliert.",
       "inquiryEnable": "Automatische Verwaltung der Beobachtungen",
-      "inquiryEnableDesc": "Nach jedem Scan prüft die KI neue Befunde, erstellt oder erweitert Beobachtungen, vermeidet Duplikate und meldet, wenn ein Fall angebracht ist.",
-      "caseEnableDesc": "Die KI erstellt Fälle aus Beobachtungen und führt sie weiter: Hypothesen, Beweismittel, Befunde, Notizen, Verbindungen und Statusänderungen.",
-      "caseGuidancePlaceholder": "Zusätzliche Anweisungen für die Fallverwaltung, z. B. Konventionen für Prioritäten, wann ein Fall geschlossen wird, Namensregeln…",
+      "inquiryEnableDesc": "Nach jedem Scan prüft die KI neue Befunde, erstellt oder erweitert Beobachtungen, vermeidet Duplikate und meldet, wenn ein Vorfall angebracht ist.",
+      "caseEnableDesc": "Die KI eröffnet Vorfälle aus Beobachtungen und führt sie weiter: Hypothesen, Beweismittel, Befunde, Notizen, Verbindungen und Statusänderungen.",
+      "caseGuidancePlaceholder": "Zusätzliche Anweisungen für Vorfälle, z. B. Konventionen für Prioritäten, wann ein Vorfall behoben ist, Namensregeln…",
       "aiBadge": "KI",
-      "aiBadgeTooltip": "Vom Untersuchungs-Autopilot ausgeführt"
+      "aiBadgeTooltip": "Vom Autopiloten erledigt"
     },
     "huggingFace": {
       "heading": "Hugging-Face-Token",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Funktionen",
     "titleOne": "An oder aus",
-    "subtitle": "Die Hintergrund-Engines, die den Großteil der abgeleiteten Daten dieses Arbeitsbereichs erzeugen. Wird eine ausgeschaltet, stoppt ihre Arbeit und ihre Worker pausieren; die Untersuchung selbst – Quellen, Befunde, Assets, Fälle, Beobachtungen, Glossar – bleibt immer unberührt.",
+    "subtitle": "Die Hintergrund-Engines, die den Großteil der abgeleiteten Daten dieses Arbeitsbereichs erzeugen. Wird eine ausgeschaltet, stoppt ihre Arbeit und ihre Worker pausieren; die Arbeit selbst – Quellen, Befunde, Assets, Vorfälle, Beobachtungen, Glossar – bleibt immer unberührt.",
     "loading": "Funktionsschalter werden gelesen…",
     "loadFailed": "Die Funktionsschalter konnten nicht geladen werden",
     "retry": "Erneut versuchen",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embeddings",
-        "desc": "Die semantische Ebene: Wichtigkeits-Ranking, Gruppen nahezu identischer Texte, semantische Suche, ähnliche Befunde, Fall-Hinweise und die Belegsuche des KI-Harness.",
+        "desc": "Die semantische Ebene: Wichtigkeits-Ranking, Gruppen nahezu identischer Texte, semantische Suche, ähnliche Befunde, Vorfall-Hinweise und die Belegsuche des KI-Harness.",
         "configure": "Modell & Leistung"
       },
       "duplicates": {
         "name": "Duplikaterkennung",
-        "desc": "Findet nach jedem Scan von selbst gleiche und ähnliche Assets. Zu sehen bei Assets, auf der Asset-Karte, in Explore und als Fallvorschläge.",
+        "desc": "Findet nach jedem Scan von selbst gleiche und ähnliche Assets. Zu sehen bei Assets, auf der Asset-Karte, in Explore und als Vorschläge in Vorfällen.",
         "configure": "Was als Duplikat zählt"
       },
       "entities": {
         "name": "Entitäten",
-        "desc": "Verknüpft Befunde mit den benannten Dingen, auf die sie sich beziehen: Jeder Befund, der den Namen oder einen Identifikator einer Entität trägt, ist eine Erwähnung. Speist Entitätsseiten, die Kandidatenprüfung, Beobachtungen zu Entitäten und Fall-Hinweise.",
+        "desc": "Verknüpft Befunde mit den benannten Dingen, auf die sie sich beziehen: Jeder Befund, der den Namen oder einen Identifikator einer Entität trägt, ist eine Erwähnung. Speist Entitätsseiten, die Kandidatenprüfung, Beobachtungen zu Entitäten und Vorfall-Hinweise.",
         "configure": "Entitäten"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Ausschalten und löschen",
       "embeddings": {
         "stop1": "Keine neuen Vektoren: neu gescannte Befunde bleiben ohne Ranking, bestehende Wichtigkeitswerte werden eingefroren.",
-        "stop2": "Die semantische Suche fällt auf exakten Text zurück; ähnliche Befunde, Gruppen nahezu identischer Texte und semantische Fall-Hinweise entfallen.",
+        "stop2": "Die semantische Suche fällt auf exakten Text zurück; ähnliche Befunde, Gruppen nahezu identischer Texte und semantische Vorfall-Hinweise entfallen.",
         "stop3": "Das KI-Harness verliert seine semantische Belegsuche.",
         "stop4": "Die Embedding- und Rekalibrierungs-Worker werden pausiert (Einstellungen → Worker) und lassen sich dort nicht fortsetzen.",
         "keep": "Behalten werden Vektoren, Rankings und Text-Chunks der Dokumente. Scans speichern weiterhin Text-Chunks, sodass nach dem Wiedereinschalten ohne erneuten Scan aufgeholt wird.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "Keine Duplikatprüfung nach Scans; geänderte Einstellungen warten bis zum Wiedereinschalten.",
-        "stop2": "Duplikate bei Assets, auf der Asset-Karte, in Explore und in Fallvorschlägen werden nicht mehr aktualisiert, ebenso „Wo sonst gefunden“.",
+        "stop2": "Duplikate bei Assets, auf der Asset-Karte, in Explore und in den Vorschlägen von Vorfällen werden nicht mehr aktualisiert, ebenso „Wo sonst gefunden“.",
         "stop3": "Scans werden weiterhin an das KI-Harness übergeben – nur die Duplikatprüfung entfällt.",
         "stop4": "Der Worker correlation.scan wird pausiert (Einstellungen → Worker) und lässt sich dort nicht fortsetzen.",
         "keep": "Behalten werden alle Treffer im aktuellen Stand.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "Keine Entitätsauflösung nach Scans: Erwähnungszähler, Kandidaten und Erwähnungsverknüpfungen werden nicht mehr aktualisiert.",
-        "stop2": "Beobachtungen zu Entitäten und Fall-Hinweise erfassen keine neuen Erwähnungen mehr.",
+        "stop2": "Beobachtungen zu Entitäten und Vorfall-Hinweise erfassen keine neuen Erwähnungen mehr.",
         "stop3": "Ist auch die Duplikaterkennung aus, werden Befundwerte überhaupt nicht mehr indexiert.",
         "stop4": "Die Worker entities.resolve und entities.recount werden pausiert (Einstellungen → Worker) und lassen sich dort nicht fortsetzen.",
         "keep": "Behalten werden alle Entitäten, alle bestätigten und abgelehnten Werte, offene Kandidaten, Erwähnungsverknüpfungen und Zähler im aktuellen Stand.",
@@ -2634,10 +2632,10 @@
       "candidates": "{{count}} offene Befunde kann dieser Detektor nicht mehr erzeugen.",
       "reasonAssetKind": "Asset-Art „{{value}}“ liegt außerhalb des Geltungsbereichs",
       "reasonPatternRemoved": "Muster „{{value}}“ wurde entfernt",
-      "keptCited": "Behalten – in einem Fall zitiert: {{count}}",
+      "keptCited": "Behalten – in einem Vorfall zitiert: {{count}}",
       "keptWatched": "Behalten – im Blick einer aktiven Beobachtung: {{count}}",
       "includeWatched": "Auch die {{count}} Befunde zurückziehen, die zu aktiven Beobachtungen gehören",
-      "includeWatchedHint": "Diese Beobachtungen verlieren die Treffer. In einem Fall zitierte Befunde werden nie zurückgezogen.",
+      "includeWatchedHint": "Diese Beobachtungen verlieren die Treffer. In einem Vorfall zitierte Befunde werden nie zurückgezogen.",
       "willRetire": "{{count}} Befunde werden als behoben markiert. Es wird kein Detektor-Feedback gespeichert, und sie öffnen sich automatisch wieder, wenn der Geltungsbereich erneut erweitert wird.",
       "notProvable": "Was diese Prüfung nicht beurteilen kann",
       "retireButton": "{{count}} Befunde zurückziehen",
@@ -2971,7 +2969,7 @@
       "sources": "Quellen",
       "workflows": "Workflows",
       "agents": "Agenten",
-      "cases": "Fälle"
+      "cases": "Vorfälle"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "Ein automatisierter Agent braucht Ihre Entscheidung."
       },
       "cases": {
-        "title": "Fälle und Beobachtungen",
+        "title": "Vorfälle und Beobachtungen",
         "hint": "Eskalationen und neue Treffer einer Beobachtung."
       }
     },
@@ -3186,22 +3184,22 @@
     }
   },
   "cases": {
-    "search": "Fälle suchen…",
-    "noInvestigations": "Keine Fälle gefunden",
+    "search": "Vorfälle suchen…",
+    "noInvestigations": "Keine Vorfälle gefunden",
     "noInvestigationsHint": "Filter anpassen, um die Suche zu erweitern.",
-    "loading": "Fälle werden geladen…",
+    "loading": "Vorfälle werden geladen…",
     "page": {
-      "newCase": "Neuer Fall",
+      "newCase": "Neuer Vorfall",
       "tabInquiries": "Beobachtungen"
     },
     "detail": {
-      "notFound": "Fall nicht gefunden oder keine Berechtigung zur Ansicht.",
-      "backToCases": "Zurück zu Fällen"
+      "notFound": "Vorfall nicht gefunden oder keine Berechtigung zur Ansicht.",
+      "backToCases": "Zurück zu Vorfällen"
     },
     "statusLabels": {
       "OPEN": "Offen",
       "IN_PROGRESS": "In Bearbeitung",
-      "CLOSED": "Geschlossen",
+      "CLOSED": "Behoben",
       "ARCHIVED": "Archiviert"
     },
     "severityLabels": {
@@ -3248,21 +3246,21 @@
           "findingLabel": "Erkannter Befundtyp",
           "detectorType": "Detektortyp, der diesen Befund ausgelöst hat",
           "matchedContent": "Inhaltsfragment, das diesen Befund ausgelöst hat",
-          "severity": "Wie wichtig dieser Befund für die Untersuchung ist",
+          "severity": "Wie wichtig dieser Befund für den Vorfall ist",
           "note": "Notiz zur Analyse, zum Bearbeiten auf den Stift klicken",
-          "added": "Wann dieser Befund dem Fall hinzugefügt wurde"
+          "added": "Wann dieser Befund dem Vorfall hinzugefügt wurde"
         }
       }
     },
     "card": {
       "boardAlt": "Das Board von {{title}}, verkleinert",
-      "notDrawn": "Fall öffnen, um sein Board zu zeichnen",
+      "notDrawn": "Vorfall öffnen, um sein Board zu zeichnen",
       "emptyBoard": "Noch nichts auf dem Board",
       "noDescription": "Noch keine Beschreibung",
       "unassigned": "Nicht zugewiesen",
       "updatedAt": "Aktualisiert {{when}}",
       "newMatches": "Neue Treffer: {{count}}",
-      "newMatchesHint": "Neue Treffer in den verknüpften Beobachtungen, bereit zur Übernahme in den Fall",
+      "newMatchesHint": "Neue Treffer in den verknüpften Beobachtungen, bereit zur Übernahme in den Vorfall",
       "stats": {
         "assets": "Assets",
         "findings": "Befunde",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "Alle Fälle",
-      "rest": "Alle weiteren Fälle",
-      "results": "Passende Fälle",
+      "all": "Alle Vorfälle",
+      "rest": "Alle weiteren Vorfälle",
+      "results": "Passende Vorfälle",
       "perPage": "Pro Seite",
       "range": "{{from}}–{{to}} von {{total}}",
-      "emptyHint": "Legen Sie mit „Neuer Fall“ einen an oder lassen Sie eine Beobachtung einen eröffnen."
+      "emptyHint": "Eröffnen Sie einen mit „Neuer Vorfall“. Oder Classifyre eröffnet einen, wenn ein Scan, ein Workflow oder ein Datenprodukt wiederholt fehlschlägt."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Ereignisse an Ihre anderen Systeme senden",
     "listDesc": "Jeder Webhook sendet die gewählten Ereignisse aus den gewählten Arbeitsbereichen an eine URL: signiert, etwa anderthalb Tage lang wiederholt und Versuch für Versuch protokolliert.",
     "emptyTitle": "Noch keine Webhooks",
-    "empty": "Legen Sie einen an, um Scan-, Fall-, Zugriffs- oder Anfrageereignisse an ein SIEM, ein Ticketsystem oder ein Automatisierungswerkzeug zu senden.",
+    "empty": "Legen Sie einen an, um Scan-, Vorfall-, Zugriffs- oder Anfrageereignisse an ein SIEM, ein Ticketsystem oder ein Automatisierungswerkzeug zu senden.",
     "emptyNoRight": "Webhooks kann anlegen, wer die Ereignisse eines Arbeitsbereichs senden darf (webhook.manage). Wenden Sie sich an die Administration des Arbeitsbereichs.",
     "allWorkspaces": "Alle Arbeitsbereiche",
     "workspaceCount": "{{count}} Arbeitsbereiche",
@@ -3955,7 +3953,7 @@
       "find": "Suchen",
       "suggestions": "Lohnt sich als Nächstes",
       "details": "Details",
-      "marks": "Fälle und Beobachtungen"
+      "marks": "Vorfälle und Beobachtungen"
     },
     "rail": "Neben der Arbeitsfläche",
     "railCollapse": "Bereich schließen",
@@ -4020,7 +4018,7 @@
       "down": "Nachgelagert, Schritt {{count}}"
     },
     "walk": "Doppelklick fügt es als Ausgangspunkt hinzu",
-    "caseMark": "FALL",
+    "caseMark": "VORFALL",
     "inCase": "Beweismittel in",
     "watchMark": "BEOBACHTET",
     "watchedLead": "Beantwortet",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Einpassen",
-    "allToCase": "Alle {{count}} in einen Fall",
+    "allToCase": "Alle {{count}} in einen Vorfall",
     "loading": "Wird geladen…",
     "error": "Die Verbindungen konnten nicht geladen werden",
     "retry": "Erneut versuchen",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Jede Art von Verbindung hat ihre eigene Linie, wie in der Leiste über der Arbeitsfläche. Blasser heißt niedrigerer Score. Zeigen Sie auf eine Linie, um zu lesen, warum sie da ist; klicken Sie auf eine Art, um sie allein zu sehen.",
     "howToReadYours": "Ziehen Sie vom Rand eines Assets zu einem anderen oder nutzen Sie „Verbinden mit…“, um eine Verbindung zu ziehen, die die Daten nicht kennen.",
     "startOver": "Von hier aus erkunden",
-    "toCase": "Zu einem Fall hinzufügen",
+    "toCase": "Zu einem Vorfall hinzufügen",
     "openAsset": "Asset öffnen",
     "openTerm": "Im Glossar öffnen",
     "partOf": "Teil von",
@@ -4060,8 +4058,8 @@
     "removeLink": "Diese Verbindung entfernen",
     "linkRemoved": "Verbindung entfernt",
     "linkRemoveFailed": "Die Verbindung konnte nicht entfernt werden",
-    "marksNone": "Nichts auf der Arbeitsfläche ist Beweismittel in einem Fall oder beantwortet eine Beobachtung.",
-    "marksCases": "Fälle mit diesen Assets",
+    "marksNone": "Nichts auf der Arbeitsfläche ist Beweismittel in einem Vorfall oder beantwortet eine Beobachtung.",
+    "marksCases": "Vorfälle mit diesen Assets",
     "marksWatches": "Beobachtungen, die diese Assets beantworten",
     "showOnCanvas": "Auf der Arbeitsfläche zeigen",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "wiederholter Text · {{percent}} %"
     },
     "linkTitle": "Zwei Assets verbinden",
-    "linkDescription": "Sagen Sie, was sie verbindet. Die Verbindung erscheint unter „Erkunden“, auf Fall-Boards und, wenn sie Lineage bedeutet, auch in der Lineage.",
+    "linkDescription": "Sagen Sie, was sie verbindet. Die Verbindung erscheint unter „Erkunden“, auf Vorfall-Boards und, wenn sie Lineage bedeutet, auch in der Lineage.",
     "linkFrom": "Von",
     "linkToField": "Nach",
     "linkOne": "Ein Asset",
@@ -4255,7 +4253,7 @@
       "details": "Details",
       "suggestions": "Vorschläge",
       "find": "Suchen",
-      "marks": "Fälle"
+      "marks": "Vorfälle"
     },
     "adjustMatching": "Duplikatsuche anpassen"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Beweismittel",
     "add": "Hinzufügen",
     "new": "Neu",
-    "cases": "Fälle",
+    "cases": "Vorfälle",
     "showPath": "Ganzen Pfad zeigen",
     "dataProducts": "Datenprodukte",
     "build": "Entwerfen",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Beobachtungen"
     },
     "caseDetail": {
-      "conclusion": "Schlussfolgerung",
-      "caseClosed": "Fall geschlossen",
-      "noConclusion": "Keine Schlussfolgerung erfasst.",
-      "conclusionDesc": "Fassen Sie zusammen, was die Beweismittel zeigen, welche Hypothese sie stützen und wie stark. Mit dem Schließen des Falls wird seine Beobachtung archiviert.",
-      "closeCase": "Fall schließen",
-      "closeCaseTitle": "Diesen Fall schließen?",
-      "closeCaseDesc": "Die Schlussfolgerung wird festgehalten, der Fall als geschlossen markiert und die verknüpfte Beobachtung archiviert (sie zeigt keine neuen Treffer mehr). Sie können ihn später wieder öffnen.",
-      "conclusionRequired": "Eine Schlussfolgerung ist zum Schließen erforderlich",
+      "conclusion": "Lösung",
+      "caseClosed": "Vorfall behoben",
+      "noConclusion": "Keine Lösung festgehalten.",
+      "conclusionDesc": "Halten Sie fest, was die Ursache war, wie sie behoben wurde und was die Beweismittel zeigen. Mit dem Vorfall wird auch seine Beobachtung archiviert.",
+      "closeCase": "Vorfall beheben",
+      "closeCaseTitle": "Diesen Vorfall als behoben markieren?",
+      "closeCaseDesc": "Die Lösung wird festgehalten, der Vorfall als behoben markiert und die verknüpfte Beobachtung archiviert (sie zeigt keine neuen Treffer mehr). Sie können ihn später wieder öffnen.",
+      "conclusionRequired": "zum Beheben ist eine Lösung nötig",
       "noInquiryLinked": "Keine Beobachtung verknüpft – Beweismittel werden manuell hinzugefügt. Verknüpfen Sie unten eine, um ihre Treffer als Beweismittel zu übernehmen.",
       "archived": "archiviert",
       "editInquiryQuery": "Beobachtung bearbeiten",
       "unlinkInquiry": "Verknüpfung der Beobachtung lösen",
       "unlinkInquiryTitle": "„{{title}}“ trennen?",
-      "unlinkInquiryDesc": "Die Beobachtung und die bereits daraus übernommenen Beweismittel bleiben erhalten – nur die Verknüpfung mit diesem Fall wird entfernt.",
+      "unlinkInquiryDesc": "Die Beobachtung und die bereits daraus übernommenen Beweismittel bleiben erhalten – nur die Verknüpfung mit diesem Vorfall wird entfernt.",
       "unlink": "Trennen",
       "selectMatchesToPull": "Zu übernehmende Treffer auswählen",
       "pullAllMatches": "Alle aktuellen Treffer übernehmen",
@@ -4317,22 +4315,22 @@
       "pulled": "{{count}} Befund(e) als Beweismittel übernommen",
       "failedToPull": "Treffer konnten nicht übernommen werden",
       "autoPull": "Neue Antworten automatisch hinzufügen",
-      "autoPullOn": "Neue Antworten werden diesem Fall hinzugefügt, sobald Scans sie liefern.",
+      "autoPullOn": "Neue Antworten werden diesem Vorfall hinzugefügt, sobald Scans sie liefern.",
       "autoPullOff": "Neue Antworten warten hier, bis Sie sie hinzufügen.",
       "autoPullUpdated": "Automatisches Hinzufügen aktualisiert",
       "failedToSetAutoPull": "Automatisches Hinzufügen konnte nicht geändert werden",
       "goneMatch": "verschwunden",
-      "goneWarning": "{{count}} Antwort(en) der Beobachtungen dieses Falls sind in ihrer Quelle nicht mehr zu finden. Was der Fall davon zitiert, bleibt erhalten und ist als verschwunden markiert.",
-      "inquiriesTabDesc": "Die laufenden Fragen hinter diesem Fall. Prüfen Sie, was die letzten Scans geliefert haben, ohne den Fall zu verlassen.",
+      "goneWarning": "{{count}} Antwort(en) der Beobachtungen dieses Vorfalls sind in ihrer Quelle nicht mehr zu finden. Was der Vorfall davon zitiert, bleibt erhalten und ist als verschwunden markiert.",
+      "inquiriesTabDesc": "Die laufenden Fragen, die diesen Vorfall speisen. Prüfen Sie, was die letzten Scans geliefert haben, ohne ihn zu verlassen.",
       "selectInquiry": "Wählen Sie eine Beobachtung, um ihre Antworten zu prüfen",
-      "addSelectedToCase": "Auswahl zum Fall hinzufügen"
+      "addSelectedToCase": "Auswahl zum Vorfall hinzufügen"
     },
     "addEvidence": {
-      "backToCase": "Zurück zum Fall",
+      "backToCase": "Zurück zum Vorfall",
       "title": "Beweismittel hinzufügen",
       "attachFindingsTo": "Befunde anhängen an",
-      "attachFindingsDesc": "Befunde, die bereits im Fall sind, werden ausgeblendet. Das zugehörige Asset wird automatisch als Beweismittel hinzugefügt.",
-      "loading": "Fall wird geladen…",
+      "attachFindingsDesc": "Befunde, die bereits im Vorfall sind, werden ausgeblendet. Das zugehörige Asset wird automatisch als Beweismittel hinzugefügt.",
+      "loading": "Vorfall wird geladen…",
       "attachSelected": "Ausgewählte anhängen",
       "attachCount": "{{count}} Befund(e) anhängen",
       "attached": "{{count}} Befund(e) als Beweismittel angehängt",
@@ -4344,23 +4342,23 @@
       "rescan": "Erneut scannen",
       "archive": "Archivieren",
       "deleteTitle": "Diese Beobachtung löschen?",
-      "deleteDesc": "Die Beobachtung und ihr Trefferverlauf werden entfernt. Bereits in Fälle übernommene Beweismittel bleiben erhalten.",
-      "casesDriven": "Fälle zu dieser Beobachtung",
-      "openNewCase": "Neuen Fall eröffnen",
-      "matchesLiveDesc": "Treffer werden live berechnet und sind noch keine Beweismittel. Eröffnen Sie einen Fall, um eine Untersuchung zu beginnen und einen Snapshot Ihrer Auswahl zu behalten.",
+      "deleteDesc": "Die Beobachtung und ihr Trefferverlauf werden entfernt. Bereits in Vorfälle übernommene Beweismittel bleiben erhalten.",
+      "casesDriven": "Vorfälle, die diese Beobachtung speist",
+      "openNewCase": "Neuen Vorfall eröffnen",
+      "matchesLiveDesc": "Treffer werden live berechnet und sind noch keine Beweismittel. Eröffnen Sie einen Vorfall, um damit zu arbeiten und einen Snapshot Ihrer Auswahl zu behalten.",
       "thisQueryLands": "Diese Beobachtung liefert Befunde aus",
       "allSources": "allen Quellen",
       "anyFindingType": "beliebiger Befundtyp",
       "valueIs": "mit dem Wert",
       "matchesTab": "Treffer",
       "timelineTab": "Verlauf",
-      "targetCase": "Zielfall…",
-      "addToCase": "Zum Fall hinzufügen",
-      "alreadyInCase": "Zeilen mit „im Fall“ sind bereits Beweismittel in {{title}}.",
+      "targetCase": "Zu welchem Vorfall…",
+      "addToCase": "Zum Vorfall hinzufügen",
+      "alreadyInCase": "Zeilen mit „im Vorfall“ sind bereits Beweismittel in {{title}}.",
       "rescanned": "Erneut gescannt – {{count}} neue Treffer",
       "rescanFailed": "Erneuter Scan fehlgeschlagen",
-      "addedToCase": "{{count}} Befund(e) zum Fall hinzugefügt",
-      "failedToAddToCase": "Konnte nicht zum Fall hinzugefügt werden",
+      "addedToCase": "{{count}} Befund(e) zum Vorfall hinzugefügt",
+      "failedToAddToCase": "Konnte nicht zum Vorfall hinzugefügt werden",
       "archived": "Beobachtung archiviert",
       "deleted": "Beobachtung gelöscht",
       "failedToLoadInquiries": "Beobachtungen konnten nicht geladen werden",
@@ -4404,54 +4402,54 @@
       "rematched": "Neu berechnet",
       "matchesLanded": "{{count}} neue Antwort(en) eingetroffen",
       "matchesRetired": "{{count}} Antwort(en) entfallen",
-      "caseLinked": "Mit einem Fall verknüpft",
-      "caseUnlinked": "Von einem Fall getrennt",
-      "pulledToCase": "{{count}} zu einem Fall hinzugefügt",
-      "autoPulled": "{{count}} automatisch zu einem Fall hinzugefügt",
+      "caseLinked": "Mit einem Vorfall verknüpft",
+      "caseUnlinked": "Von einem Vorfall getrennt",
+      "pulledToCase": "{{count}} zu einem Vorfall hinzugefügt",
+      "autoPulled": "{{count}} automatisch zu einem Vorfall hinzugefügt",
       "cappedNote": "Begrenzt – {{available}} waren verfügbar",
       "diffAdded": "hinzugefügt",
       "diffRemoved": "entfernt",
       "showDiff": "Was sich geändert hat"
     },
     "newCase": {
-      "title": "Fall eröffnen",
-      "description": "Benennen Sie die Untersuchung, wählen Sie die laufenden Fragen dazu und dann die Antworten, mit denen der Fall eröffnet wird.",
-      "navLabel": "Schritte zur Fallerstellung",
-      "back": "Untersuchungen",
+      "title": "Vorfall eröffnen",
+      "description": "Sagen Sie, was nicht stimmt und was betroffen ist. Beobachtungen können die passenden Befunde mitbringen.",
+      "navLabel": "Schritte zum Eröffnen eines Vorfalls",
+      "back": "Vorfälle",
       "stepDetails": "Details",
-      "stepDetailsDesc": "Was untersucht wird.",
-      "stepInquiries": "Beobachtungen des Falls",
-      "stepInquiriesDesc": "Die laufenden Fragen, die diesen Fall speisen.",
+      "stepDetailsDesc": "Was nicht stimmt.",
+      "stepInquiries": "Beobachtungen",
+      "stepInquiriesDesc": "Die laufenden Fragen, die diesen Vorfall speisen.",
       "stepEvidence": "Erste Beweismittel",
       "stepEvidenceDesc": "Welche aktuellen Antworten mitkommen.",
       "newInquiry": "Neue Beobachtung",
       "newInquiryHint": "Wird in einem neuen Tab geöffnet. Danach steht sie hier in der Liste bereit.",
-      "autoPullLabel": "Diesen Fall aktuell halten",
-      "autoPullDesc": "Spätere Scans fügen die neuen Antworten dieser Beobachtung selbst hinzu. Standardmäßig aus – ein Fall, der seine Beweismittel selbst erweitert, ist sonst eine Überraschung.",
+      "autoPullLabel": "Diesen Vorfall aktuell halten",
+      "autoPullDesc": "Spätere Scans fügen die neuen Antworten dieser Beobachtung selbst zum Vorfall hinzu. Standardmäßig aus – ein Vorfall, der seine Beweismittel selbst erweitert, ist sonst eine Überraschung.",
       "noInquiriesSelected": "Noch keine Beobachtungen ausgewählt",
-      "noInquiriesSelectedDesc": "Wählen Sie im vorherigen Schritt eine aus, um hier ihre aktuellen Antworten zu sehen. Oder eröffnen Sie den Fall leer und fügen Sie Beweismittel später im Fall hinzu.",
-      "creating": "Fall wird eröffnet…",
+      "noInquiriesSelectedDesc": "Wählen Sie im vorherigen Schritt eine aus, um hier ihre aktuellen Antworten zu sehen. Oder eröffnen Sie den Vorfall ohne Beobachtung und fügen Sie Beweismittel auf seinem Board hinzu.",
+      "creating": "Vorfall wird eröffnet…",
       "titleLabel": "Titel",
-      "titlePlaceholder": "Was wird untersucht?",
+      "titlePlaceholder": "Was stimmt nicht?",
       "descriptionLabel": "Beschreibung",
-      "descriptionPlaceholder": "Kontext, Umfang, was diese Untersuchung ausgelöst hat…",
+      "descriptionPlaceholder": "Was ist passiert, seit wann, wer ist betroffen…",
       "severityLabel": "Priorität",
       "assigneeLabel": "Zugewiesen an",
-      "assigneePlaceholder": "Wer leitet diesen Fall? (optional)",
-      "drivingInquiries": "Beobachtungen des Falls",
+      "assigneePlaceholder": "Wer kümmert sich darum? (optional)",
+      "drivingInquiries": "Beobachtungen",
       "selectInquiries": "Beobachtungen auswählen (optional)",
       "searchInquiries": "Beobachtungen suchen…",
       "noInquiriesFound": "Keine Beobachtungen gefunden",
       "matchCount": "({{count}} Treffer)",
-      "inquiryDrivesMany": "Eine Beobachtung kann mehrere Fälle gleichzeitig speisen.",
-      "openCase": "Fall eröffnen",
-      "emptyStartDesc": "Dieser Fall startet leer. Wählen Sie links Beobachtungen aus, um deren Treffer als erste Beweismittel zu übernehmen – oder fügen Sie Beweismittel später direkt im Fall hinzu.",
-      "selectionDesc": "Ausgewählte Treffer werden als Beweismittel in den Fall kopiert. Der Fall behält seinen eigenen Snapshot, und Sie können jederzeit neuere Treffer übernehmen.",
-      "caseOpened": "Fall eröffnet",
-      "caseOpenedWithFindings": "Fall eröffnet – {{count}} Befund(e) als Beweismittel hinzugefügt",
-      "pullFailed": "Fall eröffnet, aber einige Beweismittel konnten nicht übernommen werden. Übernehmen Sie sie im Fall erneut.",
-      "failedToOpenCase": "Fall konnte nicht eröffnet werden",
-      "titleRequired": "Geben Sie dem Fall einen Titel",
+      "inquiryDrivesMany": "Eine Beobachtung kann mehrere Vorfälle gleichzeitig speisen.",
+      "openCase": "Vorfall eröffnen",
+      "emptyStartDesc": "Dieser Vorfall startet leer. Wählen Sie links Beobachtungen aus, um deren Treffer als Beweismittel zu übernehmen – oder fügen Sie später Beweismittel auf seinem Board hinzu.",
+      "selectionDesc": "Ausgewählte Treffer werden als Beweismittel in den Vorfall kopiert. Der Vorfall behält seinen eigenen Snapshot, und Sie können jederzeit neuere Treffer übernehmen.",
+      "caseOpened": "Vorfall eröffnet",
+      "caseOpenedWithFindings": "Vorfall eröffnet – {{count}} Befund(e) als Beweismittel hinzugefügt",
+      "pullFailed": "Vorfall eröffnet, aber einige Beweismittel konnten nicht übernommen werden. Übernehmen Sie sie im Vorfall erneut.",
+      "failedToOpenCase": "Vorfall konnte nicht eröffnet werden",
+      "titleRequired": "Geben Sie dem Vorfall einen Titel",
       "failedToLoadInquiries": "Beobachtungen konnten nicht geladen werden",
       "failedToLoadMatches": "Treffer der Beobachtung konnten nicht geladen werden"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Prüft alle vorhandenen offenen Befunde – nicht nur neue – und verwaltet Beobachtungen und Fälle. Auf „Nur beobachten“ gesetzte Elemente werden nie verändert.",
+        "descGeneral": "Prüft alle vorhandenen offenen Befunde – nicht nur neue – und verwaltet Beobachtungen und Vorfälle. Auf „Nur beobachten“ gesetzte Elemente werden nie verändert.",
         "placeholderGeneral": "z. B. Eine Beobachtung für offengelegte Datenbank-Zugangsdaten erstellen, falls es welche gibt…",
         "agentInquiryOnly": "Nur Beobachtungs-Agent",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Prüft offene Befunde und hält Beobachtungen aktuell."
           },
           "case": {
-            "desc": "Erstellt und erweitert Fälle aus Beobachtungen mit neuen Treffern."
+            "desc": "Eröffnet und erweitert Vorfälle aus Beobachtungen mit neuen Treffern."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Schritte der Beobachtung",
       "createTitle": "Neue Beobachtung",
       "editTitle": "Beobachtung bearbeiten",
-      "createDescription": "Eine Beobachtung ist eine gespeicherte Frage. Passende Befunde werden verfolgt, sodass Sie sie in einen Fall übernehmen können. Passen Sie die Filter an und prüfen Sie vor dem Speichern, was aktuell passt.",
+      "createDescription": "Eine Beobachtung ist eine gespeicherte Frage. Passende Befunde werden verfolgt, sodass Sie sie in einen Vorfall übernehmen können. Passen Sie die Filter an und prüfen Sie vor dem Speichern, was aktuell passt.",
       "editDescription": "Aktualisieren Sie die gespeicherte Abfrage. Wenn Sie Filter ändern, werden die Treffer neu berechnet.",
       "stepDefine": "Definieren",
       "stepDefineDesc": "Benennen Sie die Frage, die Sie stellen.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Legen Sie fest, welche Befunde hier landen.",
       "stepPreview": "Vorschau",
       "stepPreviewDesc": "Prüfen Sie, was aktuell passt.",
-      "stepCases": "Fälle",
+      "stepCases": "Vorfälle",
       "stepCasesDesc": "Wo diese Beobachtung genutzt wird.",
       "defineCardTitle": "Beobachtung definieren",
       "defineCardDesc": "Die Frage, die diese Beobachtung laufend beantwortet",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Erweitert",
       "advancedDesc": "Regex-Filter auf Befundtyp und erkannten Wert",
       "unobservedType": "derzeit nicht beobachtet",
-      "casesTitle": "Fälle zu dieser Beobachtung",
-      "casesDescEdit": "Verknüpfen Sie diese Beobachtung mit einem Fall oder trennen Sie sie. Änderungen gelten sofort; der Fall behält, was er schon übernommen hat.",
-      "casesDescCreate": "Die Fälle, die diese Beobachtung speisen soll. Sie werden verknüpft, sobald Sie sie anlegen."
+      "casesTitle": "Vorfälle, die sie speist",
+      "casesDescEdit": "Verknüpfen Sie diese Beobachtung mit einem Vorfall oder trennen Sie sie. Änderungen gelten sofort; der Vorfall behält, was er schon übernommen hat.",
+      "casesDescCreate": "Die Vorfälle, die diese Beobachtung speisen soll. Sie werden verknüpft, sobald Sie sie anlegen."
     },
     "inquiries": {
       "searchPlaceholder": "Beobachtungen suchen…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "Die gespeicherte Frage und ihr Umfang",
       "colMatches": "Treffer",
       "colMatchesHint": "Befunde, die aktuell zu dieser Beobachtung passen",
-      "colCases": "Fälle",
-      "colCasesHint": "Fälle zu dieser Beobachtung",
+      "colCases": "Vorfälle",
+      "colCasesHint": "Vorfälle zu dieser Beobachtung",
       "scopeAllSources": "alle Quellen",
       "scopeSources": "{{count}} Quellen",
       "scopeAnyFinding": "beliebiger Befund",
@@ -4572,8 +4570,8 @@
       "newCount": "{{count}} neu",
       "statusActive": "aktiv",
       "statusArchived": "archiviert",
-      "openCase": "Fall eröffnen",
-      "openCaseFromInquiry": "Fall aus Beobachtung eröffnen",
+      "openCase": "Vorfall eröffnen",
+      "openCaseFromInquiry": "Vorfall aus Beobachtung eröffnen",
       "editInquiry": "Beobachtung bearbeiten",
       "editQuery": "Abfrage bearbeiten",
       "noInquiries": "0 Beobachtungen"
@@ -4584,15 +4582,15 @@
     "arranging": "{{count}} Elemente werden auf dem Board angeordnet…",
     "loadError": "Das Board konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
-    "boardLabel": "Fall-Board",
+    "boardLabel": "Vorfall-Board",
     "empty": {
       "title": "Noch nichts auf diesem Board",
-      "body": "Beweismittel, Hypothesen und Notizen, die Sie hinzufügen, erscheinen hier. Ordnen Sie sie so an, wie der Fall für Sie Sinn ergibt.",
+      "body": "Was der Vorfall betrifft, seine Beweismittel, Hypothesen und Notizen erscheinen hier. Ordnen Sie alles so an, wie es für Sie Sinn ergibt.",
       "linkWatch": "Beobachtung verknüpfen",
       "addEvidence": "Beweismittel hinzufügen",
       "addNote": "Notiz hinzufügen"
     },
-    "readOnly": "Geschlossen · das Board ist schreibgeschützt. Öffnen Sie den Fall wieder, um es zu bearbeiten.",
+    "readOnly": "Behoben · das Board ist schreibgeschützt. Öffnen Sie den Vorfall wieder, um es zu bearbeiten.",
     "reopen": "Wieder öffnen",
     "save": {
       "saving": "Wird gespeichert…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Board-Snapshots",
       "takeSnapshot": "Snapshot erstellen",
       "exportPng": "Als PNG exportieren",
-      "closeCase": "Fall schließen…",
+      "closeCase": "Vorfall beheben…",
       "alsoHere": "Auch hier: {{names}}",
       "cheatSheet": "Tastenkürzel und Legende",
       "ledger": "Auf dem Board",
       "findings": "Befunde",
       "hypotheses": "Hypothesen",
       "spotlightEvidence": "Alle Beweismittel hervorheben",
-      "spotlightFindings": "Alle Befunde im Fall hervorheben",
+      "spotlightFindings": "Alle Befunde im Vorfall hervorheben",
       "spotlightHypotheses": "Alle Hypothesen hervorheben",
       "spotlightClear": "Wieder alles zeigen",
       "searchPlaceholder": "Board durchsuchen oder Beweismittel hinzufügen…",
-      "openCaseFile": "Fallakte öffnen: {{title}}"
+      "openCaseFile": "Überblick öffnen: {{title}}"
     },
     "tools": {
       "select": "Auswählen",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Unbekanntes Asset",
       "showFewer": "Weniger anzeigen",
       "moreOnAsset": "+ {{count}} weitere in diesem Asset",
-      "hideMore": "Befunde außerhalb des Falls ausblenden",
+      "hideMore": "Befunde außerhalb des Vorfalls ausblenden",
       "attach": "Anhängen",
-      "attachHint": "Diesen Befund an den Fall anhängen",
+      "attachHint": "Diesen Befund an den Vorfall anhängen",
       "newCount": "{{count}} neu",
       "incoming": "Neu aus einer Beobachtung",
-      "notInCase": "Am Asset, nicht im Fall",
+      "notInCase": "Am Asset, nicht im Vorfall",
       "foldedHint": "{{count}} ausgeblendete Befunde einblenden",
       "newBadge": "NEU"
     },
@@ -4676,7 +4674,7 @@
       "reference": "Verweist auf",
       "usage": "Verwendet von",
       "system": "Systemverknüpfung – kann nicht gelöscht werden",
-      "global": "Globale Beziehung · in allen Fällen sichtbar",
+      "global": "Globale Beziehung · in allen Vorfällen sichtbar",
       "globalBadge": "Globale Beziehung",
       "suspected": "vermutet",
       "stanceSupports": "Stützt {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Verknüpfung bearbeiten",
       "confidence": "Konfidenz",
       "promote": "Zur globalen Beziehung machen",
-      "promoteHint": "Kopiert diese Verknüpfung in den globalen Graphen, wo sie in jedem Fall und in der Lineage sichtbar ist.",
+      "promoteHint": "Kopiert diese Verknüpfung in den globalen Graphen, wo sie in jedem Vorfall und in der Lineage sichtbar ist.",
       "promoted": "Globale Beziehung",
       "deleteEverywhere": "Überall löschen…",
       "deleteEverywhereTitle": "Diese Beziehung überall löschen?",
-      "deleteEverywhereBody": "Sie wurde im globalen Graphen angelegt, daher zeigen sie jeder Fall und die Lineage-Ansicht. Löschen entfernt sie für alle.",
+      "deleteEverywhereBody": "Sie wurde im globalen Graphen angelegt, daher zeigen sie jeder Vorfall und die Lineage-Ansicht. Löschen entfernt sie für alle.",
       "delete": "Verknüpfung löschen"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "Kein Rahmen",
       "bringToFront": "Nach vorne holen",
       "sendToBack": "Nach hinten stellen",
-      "removeFromCase": "Aus dem Fall entfernen…",
-      "removeFromCaseTitle": "Dieses Beweismittel aus dem Fall entfernen?",
-      "removeFromCaseBody": "Die angehängten Befunde verlassen den Fall ebenfalls. Die Zeitleiste hält es fest, und „Rückgängig“ stellt alles wieder her, samt Notizen und Haltungen.",
-      "detach": "Vom Fall lösen…",
-      "detachTitle": "Diesen Befund vom Fall lösen?",
-      "detachBody": "Der Befund bleibt in seiner Quelle; nur sein Platz in diesem Fall entfällt. Die Zeitleiste hält es fest, und „Rückgängig“ holt ihn zurück.",
-      "attach": "An den Fall anhängen",
+      "removeFromCase": "Aus dem Vorfall entfernen…",
+      "removeFromCaseTitle": "Dieses Beweismittel aus dem Vorfall entfernen?",
+      "removeFromCaseBody": "Die angehängten Befunde verlassen den Vorfall ebenfalls. Die Zeitleiste hält es fest, und „Rückgängig“ stellt alles wieder her, samt Notizen und Haltungen.",
+      "detach": "Vom Vorfall lösen…",
+      "detachTitle": "Diesen Befund vom Vorfall lösen?",
+      "detachBody": "Der Befund bleibt in seiner Quelle; nur sein Platz in diesem Vorfall entfällt. Die Zeitleiste hält es fest, und „Rückgängig“ holt ihn zurück.",
+      "attach": "An den Vorfall anhängen",
       "markResolved": "Als behoben markieren",
       "markFalsePositive": "Als Fehlalarm markieren",
       "reopenFinding": "Befund wieder öffnen",
-      "pin": "Zum Fall hinzufügen",
+      "pin": "Zum Vorfall hinzufügen",
       "hideSuggestion": "Diesen Vorschlag ausblenden",
       "editText": "Bearbeiten",
       "duplicate": "Duplizieren",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Erledigte Kommentare anzeigen",
       "expandAll": "Alle ausklappen",
       "collapseAll": "Alle einklappen",
-      "neighbours": "Nachbarn außerhalb des Falls",
+      "neighbours": "Nachbarn außerhalb des Vorfalls",
       "tracing": "Wird verfolgt…",
       "neighboursShown": "{{count}} angezeigt",
       "hopsOff": "Aus",
@@ -4858,7 +4856,7 @@
       "newFrame": "Neuer Rahmen",
       "openTimeline": "Zeitleiste öffnen",
       "openLeads": "Hinweise anzeigen",
-      "openCaseFile": "Fallakte öffnen",
+      "openCaseFile": "Überblick öffnen",
       "openEvidence": "Tabelle der Beweismittel öffnen",
       "tidyUp": "Board aufräumen",
       "addWithFilters": "Beweismittel mit Filtern hinzufügen…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Hypothese",
         "note": "Notiz",
         "frame": "Rahmen",
-        "comment": "Kommentar"
+        "comment": "Kommentar",
+        "affected": "Betroffen"
       },
       "scope": {
         "all": "Alles",
@@ -4892,7 +4891,7 @@
       "unlock": "Entsperren (.)"
     },
     "cheatSheet": {
-      "title": "Fall-Board: Tastenkürzel und Legende",
+      "title": "Vorfall-Board: Tastenkürzel und Legende",
       "shortcuts": "Tastenkürzel",
       "key": "Legende",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Grün / rot / grau: Haltung zu einer Hypothese (stützt / widerspricht / neutral)",
         "double": "Grau gestrichelt, ohne Pfeil: Duplikat oder gleicher Inhalt",
         "lineage": "Grauer Pfeil, Wörter daran: eine Beziehung aus den Daten (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Globus – globale Beziehung, in allen Fällen sichtbar",
+        "global": "Globus – globale Beziehung, in allen Vorfällen sichtbar",
         "lock": "Schloss – Systemverknüpfung, nicht löschbar",
         "settled": "Hohl: behoben (in seiner Farbe) oder verworfen (grau); rot gestrichelter Ring: aus der Quelle verschwunden",
         "donut": "Farbring: die Befunde des Assets sind eingeklappt; ▸n zeigt sie",
-        "inCase": "Hellgrüner Ring: das Asset ist im Fall",
-        "neighbour": "Kein Ring: mit den Beweismitteln verbunden, nicht im Fall; + fügt es hinzu",
+        "inCase": "Hellgrüner Ring: das Asset ist im Vorfall",
+        "neighbour": "Kein Ring: mit den Beweismitteln verbunden, nicht im Vorfall; + fügt es hinzu",
         "finding": "Kleiner Kreis: ein Befund; die Farbe zeigt die Priorität, die Buchstaben nennen den Detektor",
-        "more": "+n: Befunde des Assets, die noch nicht im Fall sind",
+        "more": "+n: Befunde des Assets, die noch nicht im Vorfall sind",
         "relation": "An jeder Linie steht, wie zwei Dinge zusammenhängen"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Chronologie",
       "threads": "Threads",
       "leads": "Hinweise",
-      "caseFile": "Fallakte",
+      "caseFile": "Überblick",
       "inquiries": "Beobachtungen",
       "evidence": "Beweismittel",
       "hypothesis": "Hypothese",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Auf das Board setzen",
       "onBoard": "Auf dem Board",
       "noThreads": "Noch keine Diskussionen.",
-      "noSnapshots": "Noch keine Snapshots. Beim Schließen des Falls wird automatisch einer erstellt.",
+      "noSnapshots": "Noch keine Snapshots. Sobald der Vorfall behoben ist, wird automatisch einer erstellt.",
       "snapshotReason": {
-        "CASE_CLOSED": "Fall geschlossen",
+        "CASE_CLOSED": "Vorfall behoben",
         "MANUAL": "Von Hand erstellt"
       },
       "viewSnapshot": "Ansehen",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "Alle Hypothesen",
       "close": "Bereich schließen",
       "detailsEmpty": "Klicken Sie auf ein Asset oder einen Befund auf dem Board, um hier die Details zu sehen.",
-      "hypothesesHint": "Alle Hypothesen des Falls, ob auf dem Board oder nicht.",
+      "hypothesesHint": "Alle Hypothesen des Vorfalls, ob auf dem Board oder nicht.",
       "newHypothesis": "Neue Hypothese",
       "noHypotheses": "Noch keine Hypothesen.",
       "discussions": "Diskussionen",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "Das Board konnte nicht angeordnet werden: {{reason}}"
     },
     "suggested": {
-      "add": "Zum Fall hinzufügen",
-      "hint": "Mit den Beweismitteln verbunden, nicht im Fall"
+      "add": "Zum Vorfall hinzufügen",
+      "hint": "Mit den Beweismitteln verbunden, nicht im Vorfall"
     },
     "rail": {
       "label": "Seitenbereiche",
@@ -4994,7 +4993,7 @@
     "addEvidence": {
       "placeholder": "Asset-Name oder Befundtext…",
       "kind": "Suchen nach",
-      "both": "Beides",
+      "both": "Alle",
       "assets": "Assets",
       "findings": "Befunde",
       "hint": "Mindestens zwei Zeichen eingeben. Die Filter grenzen beide Listen ein.",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Hypothese löschen",
       "deleteDiscussion": "Diskussion löschen",
       "deleteTitle": "Diesen Thread löschen?",
-      "deleteBody": "Notizen, Verlauf und Verknüpfungen mit Beweismitteln werden entfernt. Die Beweismittel selbst bleiben im Fall.",
+      "deleteBody": "Notizen, Verlauf und Verknüpfungen mit Beweismitteln werden entfernt. Die Beweismittel selbst bleiben im Vorfall.",
       "delete": "Löschen",
       "deletedWithEvidence": "Hypothese gelöscht. {{findings}} Befund(e) und {{assets}} Asset(s) wurden mit entfernt.",
       "deleteRules": "{{count}} Hypothesen-Regel(n) von Beobachtungen werden mit gelöscht.",
-      "deleteKeep": "Beweismittel im Fall behalten",
-      "deleteKeepHint": "{{findings}} Befund(e) und {{assets}} Asset(s) sind damit verknüpft. Sie bleiben im Fall und auf dem Board, ohne Haltung.",
+      "deleteKeep": "Beweismittel im Vorfall behalten",
+      "deleteKeepHint": "{{findings}} Befund(e) und {{assets}} Asset(s) sind damit verknüpft. Sie bleiben im Vorfall und auf dem Board, ohne Haltung.",
       "deleteRemove": "Auch ihre Beweismittel entfernen: {{findings}} Befund(e), {{assets}} Asset(s)",
       "deleteRemoveHint": "Nur, worauf sich nichts anderes stützt.",
       "deleteKeptShared": "{{count}} Befund(e), mit denen eine andere Hypothese verknüpft ist, bleiben.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "{{count}} Schritte vorgelagert",
       "hopsDown": "{{count}} Schritte nachgelagert",
       "hopsSide": "daneben, {{count}} Schritte entfernt",
-      "add": "Zum Fall hinzufügen",
+      "add": "Zum Vorfall hinzufügen",
       "addPath": "Den Weg dorthin hinzufügen",
       "traceFromHere": "Von hier aus verfolgen",
       "empty": "Wählen Sie bei einem Asset „Verbindungen zeigen“, um sie zu verfolgen.",
@@ -5069,7 +5068,7 @@
       "follow": "Folgen",
       "none": "Auf diesem Weg ist nichts damit verbunden. Mehr Schritte oder Arten probieren.",
       "count": "{{count}} Verbindungen",
-      "notInCase": "{{count}} nicht im Fall",
+      "notInCase": "{{count}} nicht im Vorfall",
       "addAll": "{{count}} hinzufügen",
       "addSide": "{{count}} Verbindungen hinzufügen",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "Derselbe Inhalt an anderer Stelle",
         "similar": "Inhalt, der sich überschneidet (nahe Nachbarn)"
       },
-      "inCase": "Im Fall",
+      "inCase": "Im Vorfall",
       "upstream": "Vorgelagert",
       "both": "Beides",
       "downstream": "Nachgelagert",
@@ -5123,7 +5122,7 @@
       "saved": "Gespeichert",
       "saveFailed": "Nicht gespeichert – erneut versuchen",
       "notSaved": "Nicht gespeichert",
-      "saveError": "Fall konnte nicht gespeichert werden",
+      "saveError": "Vorfall konnte nicht gespeichert werden",
       "opened": "Eröffnet {{when}}",
       "openedBy": "Eröffnet {{when}} von {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "Im Fall",
+        "inCase": "Im Vorfall",
         "other": "Weitere Befunde",
         "duplicates": "Duplikate",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Ähnlich",
         "whereElse": "Wo sonst"
       },
-      "noneInCase": "Noch keiner der Befunde dieses Assets ist im Fall.",
+      "noneInCase": "Noch keiner der Befunde dieses Assets ist im Vorfall.",
       "browseOther": "Weitere Befunde durchsehen",
       "searchOther": "Befunde dieses Assets suchen…",
       "includeResolved": "Auch behobene",
       "loadingOther": "Befunde werden geladen…",
       "otherFailed": "Die Befunde des Assets konnten nicht geladen werden.",
-      "noOther": "Alle Befunde dieses Assets sind im Fall.",
+      "noOther": "Alle Befunde dieses Assets sind im Vorfall.",
       "noOtherMatch": "Kein Befund dieses Assets passt.",
       "select": "Auswählen",
       "selected": "{{count}} ausgewählt",
       "attachSelected": "Anhängen",
-      "attachedOne": "Befund an den Fall angehängt",
-      "attachedMany": "{{count}} Befunde an den Fall angehängt",
+      "attachedOne": "Befund an den Vorfall angehängt",
+      "attachedMany": "{{count}} Befunde an den Vorfall angehängt",
       "loadMore": "Mehr laden ({{count}} übrig)",
       "backToAsset": "Zurück zum Asset",
       "openFindingPage": "Befundseite",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Globale Beziehung",
-          "body": "Jemand hat diese Verbindung zu einer Beziehung des ganzen Arbeitsbereichs gemacht: Jeder Fall mit beiden sieht sie."
+          "body": "Jemand hat diese Verbindung zu einer Beziehung des ganzen Arbeitsbereichs gemacht: Jeder Vorfall mit beiden sieht sie."
         }
       },
       "valuesHidden": "Die Werte sind ausgeblendet: Sie zu lesen erfordert Zugriff auf Befundinhalte."
@@ -5234,37 +5233,37 @@
   },
   "caseCleanup": {
     "title": "Automatisches Aufräumen",
-    "stepDesc": "Was automatisch aus dem Fall entfernt wird.",
-    "description": "Entfernt Beweismittel aus diesem Fall, die nicht mehr zutreffen. Standardmäßig ist alles aus: Nichts verlässt den Fall, solange Sie es hier nicht einschalten.",
+    "stepDesc": "Was automatisch aus dem Vorfall entfernt wird.",
+    "description": "Entfernt Beweismittel aus diesem Vorfall, die nicht mehr zutreffen. Standardmäßig ist alles aus: Nichts verlässt den Vorfall, solange Sie es hier nicht einschalten.",
     "rules": {
       "removeGoneFindings": {
         "label": "Verschwundene Befunde entfernen",
-        "hint": "Ein Befund, den ein Scan nicht mehr erkennt oder der gelöscht wurde, verlässt diesen Fall."
+        "hint": "Ein Befund, den ein Scan nicht mehr erkennt oder der gelöscht wurde, verlässt diesen Vorfall."
       },
       "removeResolvedFindings": {
         "label": "Behobene Befunde entfernen",
-        "hint": "Ein Befund, den jemand als behoben markiert, verlässt diesen Fall. Fehlalarme und ignorierte Befunde bleiben."
+        "hint": "Ein Befund, den jemand als behoben markiert, verlässt diesen Vorfall. Fehlalarme und ignorierte Befunde bleiben."
       },
       "removeGoneAssets": {
         "label": "Verschwundene Assets entfernen",
-        "hint": "Ein Asset, das aus seiner Quelle gelöscht wurde, verlässt diesen Fall samt seinen Befunden."
+        "hint": "Ein Asset, das aus seiner Quelle gelöscht wurde, verlässt diesen Vorfall samt seinen Befunden."
       }
     },
-    "timelineNote": "Was den Fall verlässt, steht in seiner Zeitleiste: welcher Befund und warum.",
+    "timelineNote": "Was den Vorfall verlässt, steht in seiner Zeitleiste: welcher Befund und warum.",
     "previewChecking": "Es wird geprüft, was das entfernen würde…",
-    "previewNothing": "Derzeit ist nichts in diesem Fall betroffen. Ab jetzt greift die Regel, sobald etwas darunter fällt.",
-    "previewNow": "Beim Speichern verlassen diese den Fall sofort:",
+    "previewNothing": "Derzeit ist nichts in diesem Vorfall betroffen. Ab jetzt greift die Regel, sobald etwas darunter fällt.",
+    "previewNow": "Beim Speichern verlassen diese den Vorfall sofort:",
     "previewGone": "{{count}} Befund(e) nicht mehr erkannt",
     "previewResolved": "{{count}} behobene(r) Befund(e)",
     "previewAssets": "{{count}} Asset(s) aus der Quelle verschwunden, mit {{findings}} Befund(en)",
-    "savedWithRemovals": "Gespeichert. {{count}} Element(e) aus dem Fall entfernt; die Zeitleiste listet sie auf.",
+    "savedWithRemovals": "Gespeichert. {{count}} Element(e) aus dem Vorfall entfernt; die Zeitleiste listet sie auf.",
     "filters": "{{count}} Befundfilter",
     "noFilters": "Keine Befundfilter",
     "manageFilters": "Filter…",
-    "panelHint": "Jeder Schalter wirkt, sobald Sie ihn umlegen; die Zeitleiste listet auf, was den Fall verlässt.",
+    "panelHint": "Jeder Schalter wirkt, sobald Sie ihn umlegen; die Zeitleiste listet auf, was den Vorfall verlässt.",
     "confirmTitle": "„{{rule}}“ einschalten?",
-    "confirmBody": "Die Regel wirkt sofort: Was schon darunter fällt, verlässt den Fall jetzt.",
-    "previewTurnOn": "Beim Einschalten verlassen diese den Fall:",
+    "confirmBody": "Die Regel wirkt sofort: Was schon darunter fällt, verlässt den Vorfall jetzt.",
+    "previewTurnOn": "Beim Einschalten verlassen diese den Vorfall:",
     "confirmAction": "Einschalten"
   },
   "caseFilters": {
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Befunde herausfiltern",
       "editTitle": "Wertfilter bearbeiten",
-      "description": "Passende Befunde verlassen diesen Fall jetzt, und keine Beobachtung fügt sie wieder hinzu, weder von selbst noch mit „Alle übernehmen“. Von Hand anhängen funktioniert weiterhin.",
+      "description": "Passende Befunde verlassen diesen Vorfall jetzt, und keine Beobachtung fügt sie wieder hinzu, weder von selbst noch mit „Alle übernehmen“. Von Hand anhängen funktioniert weiterhin.",
       "scope": "Gilt für",
-      "scopeCase": "Alle Beobachtungen dieses Falls",
+      "scopeCase": "Alle Beobachtungen dieses Vorfalls",
       "scopeWatch": "Nur „{{title}}“",
       "by": "Filtern nach",
       "byType": "Befundtyp",
       "byValue": "Wert",
-      "typesHint": "Typen, die dieser Fall enthält oder seine Beobachtungen liefern.",
+      "typesHint": "Typen, die dieser Vorfall enthält oder seine Beobachtungen liefern.",
       "typesSearch": "Typen suchen…",
       "typesEmpty": "Keine Befundtypen zur Auswahl.",
       "typesLoading": "Typen werden geladen…",
-      "inCase": "{{count}} im Fall",
+      "inCase": "{{count}} im Vorfall",
       "answers": "{{count}} Antworten",
       "approximate": "Antwortzahlen sind Schätzungen: Eine Beobachtung filtert auch nach Wert.",
       "alreadyFiltered": "bereits gefiltert",
@@ -5301,10 +5300,10 @@
       "patternHint": "Wird gegen den gefundenen Wert geprüft. Mit ^…$ passt nur der ganze Wert; Groß-/Kleinschreibung zählt.",
       "addPattern": "Weiteres Muster hinzufügen",
       "removePattern": "Dieses Muster entfernen",
-      "ruleMatches": "{{count}} Treffer in diesem Fall",
+      "ruleMatches": "{{count}} Treffer in diesem Vorfall",
       "checking": "Wird geprüft…",
-      "previewNone": "Derzeit passt nichts in diesem Fall. Passende Antworten werden ab jetzt übersprungen.",
-      "previewSome": "{{count}} Befund(e) in diesem Fall passen und werden jetzt vom Fall gelöst:",
+      "previewNone": "Derzeit passt nichts in diesem Vorfall. Passende Antworten werden ab jetzt übersprungen.",
+      "previewSome": "{{count}} Befund(e) in diesem Vorfall passen und werden jetzt vom Vorfall gelöst:",
       "previewMore": "und {{count}} weitere",
       "submit": "Herausfiltern",
       "submitDetach": "Herausfiltern & {{count}} lösen",
@@ -5317,7 +5316,7 @@
       "failed": "Filter konnte nicht gespeichert werden",
       "removeEmptied": "Auch Assets ohne verbleibende Befunde entfernen",
       "removeEmptiedCount": "jetzt {{count}} Asset(s)",
-      "removeEmptiedHint": "Ein Asset, dessen einzige Befunde im Fall die herausgefilterten sind, verlässt den Fall ebenfalls. Das geschieht nur jetzt, einmalig; Assets, die Sie ohne Befunde hinzugefügt haben, bleiben.",
+      "removeEmptiedHint": "Ein Asset, dessen einzige Befunde im Vorfall die herausgefilterten sind, verlässt den Vorfall ebenfalls. Das geschieht nur jetzt, einmalig; Assets, die Sie ohne Befunde hinzugefügt haben, bleiben.",
       "submitAssets": "{{count}} Asset(s) entfernen",
       "assetsRemoved": "{{count}} Asset(s) ohne verbleibende Befunde wurden ebenfalls entfernt."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "{{count}} durch Filter ausgeschlossen",
     "rulesCaseWide": "Regeln für alle Beobachtungen",
     "rulesWatch": "Regeln",
-    "rulesHint": "Filter halten passende Befunde aus dem Fall heraus. Eskalationen markieren sie, heben sie auf dem Board hervor und nehmen sie auf, auch wenn automatisches Hinzufügen aus ist. Trifft beides zu, gilt der Filter.",
+    "rulesHint": "Filter halten passende Befunde aus dem Vorfall heraus. Eskalationen markieren sie, heben sie auf dem Board hervor und nehmen sie auf, auch wenn automatisches Hinzufügen aus ist. Trifft beides zu, gilt der Filter.",
     "rowFilter": "Herausfiltern",
     "rowEscalate": "Eskalieren",
     "addFilter": "Filter hinzufügen",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Mit Hypothese verknüpfen",
-    "none": "Noch keine – die Treffer dieser Beobachtung werden nur dem Fall hinzugefügt.",
-    "noHypotheses": "Legen Sie zuerst eine Hypothese im Fall an, dann können Treffer damit verknüpft werden.",
+    "none": "Noch keine – die Treffer dieser Beobachtung werden nur dem Vorfall hinzugefügt.",
+    "noHypotheses": "Legen Sie zuerst eine Hypothese im Vorfall an, dann können Treffer damit verknüpft werden.",
     "add": "Hypothesenregel hinzufügen",
     "edit": "Regel bearbeiten",
     "remove": "Regel entfernen",
-    "hint": "Kommen Treffer dieser Beobachtung in den Fall, werden sie mit der Hypothese als stützend, widersprechend oder neutral verknüpft und landen auf dem Board neben ihr – in ihrem Rahmen, falls sie einen hat.",
+    "hint": "Kommen Treffer dieser Beobachtung in den Vorfall, werden sie mit der Hypothese als stützend, widersprechend oder neutral verknüpft und landen auf dem Board neben ihr – in ihrem Rahmen, falls sie einen hat.",
     "everyAnswer": "jeder Treffer",
     "linkCount": "{{count}} Verknüpfung(en) durch diese Regel",
     "removed": "Regel entfernt. Die Verknüpfungen bleiben bestehen.",
     "removedUnlinked": "Regel entfernt, und {{count}} von ihr erstellte Verknüpfung(en) wurden gelöst.",
     "failedToRemove": "Regel konnte nicht entfernt werden",
     "removeTitle": "Diese Regel entfernen?",
-    "removeBody": "Neue Treffer dieser Beobachtung werden nicht mehr mit „{{hypothesis}}“ verknüpft. Die bisher erstellten {{count}} Verknüpfung(en) bleiben bestehen; Beweismittel werden nie aus dem Fall entfernt.",
+    "removeBody": "Neue Treffer dieser Beobachtung werden nicht mehr mit „{{hypothesis}}“ verknüpft. Die bisher erstellten {{count}} Verknüpfung(en) bleiben bestehen; Beweismittel werden nie aus dem Vorfall entfernt.",
     "removeLinks": "Auch die {{count}} von dieser Regel erstellte(n) Verknüpfung(en) lösen",
-    "removeLinksHint": "Die Befunde und Assets bleiben im Fall und auf dem Board; nur ihre Haltung zur Hypothese entfällt.",
+    "removeLinksHint": "Die Befunde und Assets bleiben im Vorfall und auf dem Board; nur ihre Haltung zur Hypothese entfällt.",
     "removeConfirm": "Regel entfernen",
     "stance": {
       "SUPPORTS": "Stützt",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Treffer mit einer Hypothese verknüpfen",
       "editTitle": "Hypothesenregel bearbeiten",
-      "description": "Treffer von „{{watch}}“, die in diesen Fall kommen, werden mit der gewählten Hypothese und Haltung verknüpft und landen auf dem Board neben ihr. Andere Fälle behandeln dieselbe Beobachtung weiterhin eigenständig.",
-      "noHypotheses": "Dieser Fall hat noch keine Hypothese. Legen Sie auf dem Board eine an und kommen Sie dann zurück.",
+      "description": "Treffer von „{{watch}}“, die in diesen Vorfall kommen, werden mit der gewählten Hypothese und Haltung verknüpft und landen auf dem Board neben ihr. Andere Vorfälle behandeln dieselbe Beobachtung weiterhin eigenständig.",
+      "noHypotheses": "Dieser Vorfall hat noch keine Hypothese. Legen Sie auf dem Board eine an und kommen Sie dann zurück.",
       "hypothesis": "Hypothese",
       "pickHypothesis": "Hypothese wählen",
       "stance": "Haltung",
@@ -5379,7 +5378,7 @@
       "pickType": "Befundtyp wählen",
       "why": "Warum (optional)",
       "whyPlaceholder": "z. B. negatives Eigenkapital deutet auf eine Scheinfirma",
-      "applyExisting": "Auch verknüpfen, was der Fall von dieser Beobachtung schon enthält",
+      "applyExisting": "Auch verknüpfen, was der Vorfall von dieser Beobachtung schon enthält",
       "applyExistingHint": "Von Hand gesetzte Verknüpfungen werden nie geändert.",
       "editHint": "Eine neue Haltung oder Hypothese übernimmt die bereits erstellten Verknüpfungen. Ein neuer Filter auf die Treffer gilt ab jetzt.",
       "submit": "Regel hinzufügen",
@@ -5400,7 +5399,7 @@
     "matched": "Passt zu: {{rule}}",
     "clear": "Eskalation aufheben",
     "clearAll": "Alle Eskalationen aufheben",
-    "cleared": "Eskalation aufgehoben. Der Befund bleibt im Fall.",
+    "cleared": "Eskalation aufgehoben. Der Befund bleibt im Vorfall.",
     "clearedAll": "{{count}} Eskalation(en) aufgehoben.",
     "failedToClear": "Eskalation konnte nicht aufgehoben werden",
     "summary": "{{count}} eskalierte(r) Befund(e)",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Befunde eskalieren",
       "editTitle": "Eskalation bearbeiten",
-      "description": "Passende Befunde werden als eskaliert markiert und auf dem Board hervorgehoben. Die bereits im Fall enthaltenen werden sofort markiert. Neue passende Antworten werden automatisch aufgenommen, auch wenn automatisches Hinzufügen aus ist, und es wird eine Benachrichtigung gesendet.",
-      "previewSome": "{{count}} Befund(e) in diesem Fall passen und werden jetzt eskaliert:",
-      "previewNone": "Derzeit passt nichts in diesem Fall. Neue passende Antworten werden als eskaliert aufgenommen.",
+      "description": "Passende Befunde werden als eskaliert markiert und auf dem Board hervorgehoben. Die bereits im Vorfall enthaltenen werden sofort markiert. Neue passende Antworten werden automatisch aufgenommen, auch wenn automatisches Hinzufügen aus ist, und es wird eine Benachrichtigung gesendet.",
+      "previewSome": "{{count}} Befund(e) in diesem Vorfall passen und werden jetzt eskaliert:",
+      "previewNone": "Derzeit passt nichts in diesem Vorfall. Neue passende Antworten werden als eskaliert aufgenommen.",
       "submit": "Eskalieren",
       "submitCount": "{{count}} eskalieren",
       "save": "Speichern",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Vorschläge für diesen Fall. Sie aktualisieren sich von selbst, wenn sich Beweismittel oder Beobachtungen ändern, und wenn Sie das Board öffnen.",
+    "intro": "Vorschläge für diesen Vorfall. Sie aktualisieren sich von selbst, wenn sich Beweismittel oder Beobachtungen ändern, und wenn Sie das Board öffnen.",
     "refresh": "Aktualisieren",
     "refreshHint": "Jetzt nach neuen Hinweisen suchen",
     "refreshed": "{{count}} neue Hinweise",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "in {{asset}}",
     "accept": "Annehmen",
-    "acceptHint": "Zum Fall hinzufügen, neben das, worauf es sich bezieht",
+    "acceptHint": "Zum Vorfall hinzufügen, neben das, worauf es sich bezieht",
     "dismiss": "Verwerfen",
     "showOnBoard": "Auf dem Board zeigen, worauf es sich bezieht",
     "openWatch": "Beobachtung öffnen",
     "dismissTitle": "Diesen Hinweis verwerfen?",
     "dismissManyTitle": "{{count}} Hinweise verwerfen?",
-    "dismissBody": "Sie werden für diesen Fall nicht mehr vorgeschlagen. Nennen Sie gern den Grund: Der Autopilot lernt daraus.",
+    "dismissBody": "Sie werden für diesen Vorfall nicht mehr vorgeschlagen. Nennen Sie gern den Grund: Der Autopilot lernt daraus.",
     "reasonPlaceholder": "Grund (optional)…",
     "dismissConfirm": "Verwerfen",
     "dismissShown": "Alle {{count}} angezeigten verwerfen",
-    "accepted": "Zum Fall hinzugefügt",
+    "accepted": "Zum Vorfall hinzugefügt",
     "acceptFailed": "Hinweis konnte nicht angenommen werden",
     "dismissed": "Hinweis verworfen",
     "dismissedMany": "{{count}} Hinweise verworfen",
     "dismissFailed": "Konnte nicht verworfen werden",
     "emptyTitle": "Nichts zu prüfen",
-    "emptyBody": "Hinweise entstehen von selbst, während der Fall wächst: Dokumente, die Ihren Beweismitteln ähneln, ähnliche Befunde und wichtige Antworten Ihrer Beobachtungen.",
+    "emptyBody": "Hinweise entstehen von selbst, während der Vorfall wächst: Dokumente, die Ihren Beweismitteln ähneln, ähnliche Befunde und wichtige Antworten Ihrer Beobachtungen.",
     "noMatch": "Keine Hinweise passen zu diesen Filtern.",
     "reviewed": "Geprüft ({{count}})",
     "status": {
       "ACCEPTED": "Angenommen",
       "DISMISSED": "Verworfen",
-      "inCase": "Schon im Fall"
+      "inCase": "Schon im Vorfall"
     },
     "drag": "Auf das Board ziehen, um es dort hinzuzufügen",
     "loading": "Hinweise werden geladen…",
     "resolved": "Befund behoben",
-    "reviewedHint": "Was nicht mehr im Fall ist, lässt sich erneut auf das Board ziehen (oder hinzufügen); seine Prüfung bleibt, wie sie war.",
-    "inCaseShort": "Im Fall",
-    "inCaseNow": "Worauf dieser Hinweis zeigt, ist jetzt im Fall",
+    "reviewedHint": "Was nicht mehr im Vorfall ist, lässt sich erneut auf das Board ziehen (oder hinzufügen); seine Prüfung bleibt, wie sie war.",
+    "inCaseShort": "Im Vorfall",
+    "inCaseNow": "Worauf dieser Hinweis zeigt, ist jetzt im Vorfall",
     "addAgain": "Hinzufügen",
     "addAgainHint": "Auf das Board setzen (die Prüfung bleibt)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Linienfarbe = Ähnlichkeitsstärke zwischen Assets.",
       "excludeHelp": "Rechtsklick auf einen Wert, um Rauschen auszuschließen (z. B. „null“).",
       "recomputing": "Wird neu berechnet…",
-      "useFocusedInCase": "Fokussierte im Fall verwenden",
-      "addVisibleHere": "Sichtbare zu diesem Fall hinzufügen",
-      "addFocusedHere": "Fokussierte zu diesem Fall hinzufügen",
-      "useVisibleInCase": "Sichtbare im Fall verwenden",
+      "useFocusedInCase": "Fokussierte im Vorfall verwenden",
+      "addVisibleHere": "Sichtbare zu diesem Vorfall hinzufügen",
+      "addFocusedHere": "Fokussierte zu diesem Vorfall hinzufügen",
+      "useVisibleInCase": "Sichtbare im Vorfall verwenden",
       "resetView": "Zurücksetzen"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Ausschluss konnte nicht hinzugefügt werden"
     },
     "caseAction": {
-      "title": "Assets → Fall",
-      "desc": "{{count}} Asset(s) in einem Untersuchungsfall verwenden.",
-      "newCase": "Neuer Fall",
-      "existingCase": "Bestehender Fall",
+      "title": "Assets → Vorfall",
+      "desc": "{{count}} Asset(s) in einem Vorfall verwenden.",
+      "newCase": "Neuer Vorfall",
+      "existingCase": "Bestehender Vorfall",
       "caseTitle": "Titel",
       "caseTitlePlaceholder": "z. B. Quellenübergreifendes Identitätsleck",
       "description": "Beschreibung",
       "severity": "Priorität",
-      "pickCase": "Fall",
-      "pickCasePlaceholder": "Fall auswählen…",
+      "pickCase": "Vorfall",
+      "pickCasePlaceholder": "Vorfall auswählen…",
       "attachFindings": "Auch die Befunde der Assets anhängen",
       "assetChecklist": "Anzuhängende Assets",
       "assetChecklistCount": "{{selected}} von {{total}} ausgewählt",
       "submit": "Anwenden",
       "working": "Wird angewendet…",
-      "titleRequired": "Falltitel eingeben",
-      "caseRequired": "Fall auswählen",
+      "titleRequired": "Titel für den Vorfall eingeben",
+      "caseRequired": "Vorfall auswählen",
       "done": "{{assets}} Asset(s) und {{findings}} Befund(e) hinzugefügt",
-      "failed": "Fallaktion fehlgeschlagen"
+      "failed": "Die Assets konnten nicht zum Vorfall hinzugefügt werden"
     },
     "occurrences": {
       "title": "Wo sonst gefunden",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "Der Fall-Agent liest die Beobachtungen, die der Beobachtungs-Agent gerade erstellt oder erweitert hat."
+          "case": "Der Vorfall-Agent liest die Beobachtungen, die der Beobachtungs-Agent gerade erstellt oder erweitert hat."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Embeddings dieses Arbeitsbereichs neu erzeugen?",
       "confirmBody": "Diese Änderung definiert den Vektorraum neu, bestehende Vektoren sind daher nicht mehr mit neuen vergleichbar. Classifyre löscht sie und erzeugt sie für den Korpus im Hintergrund neu.",
       "confirmDeletes": "Löscht {{vectors}} Vektoren ({{size}}) und alle daraus abgeleiteten Bewertungen der Beweismittel.",
-      "confirmKeeps": "Befunde, Assets und Fälle bleiben unberührt. Bewertungen zeigen null, bis die Embeddings neu erzeugt sind und die anschließende Kalibrierung abgeschlossen ist.",
+      "confirmKeeps": "Befunde, Assets und Vorfälle bleiben unberührt. Bewertungen zeigen null, bis die Embeddings neu erzeugt sind und die anschließende Kalibrierung abgeschlossen ist.",
       "confirmChanges": "Wird geändert: {{fields}}",
       "confirmProceed": "Löschen und neu erzeugen",
       "confirmCancel": "Abbrechen",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Beobachtungen und Fälle"
+        "investigations": "Beobachtungen und Vorfälle"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Gemeinsamer Ursprung",
       "pathHint": "Eine abgeleitete Kopie – eines stammt vom anderen ab, oder beide aus derselben Quelle. Erwartbar, kein Problem.",
       "noPath": "Kein Pfad – beide Seiten haben Lineage",
-      "noPathHint": "Offenbar haben zwei Teams unabhängig voneinander dasselbe gebaut. Diesem Fall nachzugehen lohnt sich.",
+      "noPathHint": "Offenbar haben zwei Teams unabhängig voneinander dasselbe gebaut. Diesem Paar nachzugehen lohnt sich.",
       "unknown": "Lineage unbekannt",
       "unknownHint": "Für mindestens eines dieser Assets fehlt die Lineage. Das ist eine Lücke in der Abdeckung, kein Beweismittel in die eine oder andere Richtung.",
       "coverage": "{{count}} Lineage-Kanten",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – Souveräne Data-Governance-Plattform",
       "ogDescription": "Souveräne Data-Governance-Plattform für Ihre bestehenden Datenbanken, Lakehouses und Dateien – Live-Maskierung, geregelter SQL/BI- & KI-Zugriff und lückenlose Protokollierung auf Ihrer eigenen Infrastruktur.",
       "twitterTitle": "Classifyre – Souveräne Data-Governance-Plattform",
-      "twitterDescription": "Souveräne Data-Governance-Plattform für Klassifizierung an der Quelle, Live-Maskierung, geregelten SQL/BI- & KI-Zugriff und Fälle zu Datenabflüssen."
+      "twitterDescription": "Souveräne Data-Governance-Plattform für Klassifizierung an der Quelle, Live-Maskierung, geregelten SQL/BI- & KI-Zugriff und Vorfälle zu Datenabflüssen."
     },
     "workspaces": {
       "title": "Arbeitsbereiche",
       "description": "Wählen Sie einen Arbeitsbereich. Jeder hat eigene Quellen, Zugriffsregeln und Befunde.",
-      "ogTitle": "Arbeitsbereiche – isolierte Fallakten | Classifyre",
-      "ogDescription": "Jeder Arbeitsbereich hat eigene Quellen, Scans und Befunde – wählen Sie einen aus oder legen Sie eine neue Fallakte an."
+      "ogTitle": "Arbeitsbereiche – jeder mit eigenen Quellen | Classifyre",
+      "ogDescription": "Jeder Arbeitsbereich hat eigene Quellen, Scans und Befunde – wählen Sie einen aus oder richten Sie einen neuen ein."
     },
     "dashboard": {
       "title": "Dashboard – Governance, Qualität & Nutzung",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}} – Detektordetails",
       "descriptionWithEntity": "{{name}} – Konfiguration, Trainingsverlauf und Testszenarien."
     },
-    "investigations": {
-      "title": "Untersuchungen – Fälle, Beobachtungen & KI-Autopilot",
-      "description": "Führen Sie Untersuchungen, in denen aus Befunden Antworten werden: Beobachtungen achten auf Treffer, Fingerabdrücke verknüpfen Duplikate systemübergreifend, und Fälle sammeln Beweismittel, Hypothesen und ein Fazit – mit oder ohne KI-Autopilot.",
-      "ogTitle": "Untersuchungen – Fälle & Beobachtungen | Classifyre",
-      "ogDescription": "Beobachtungen, die auf Treffer achten, Fingerabdrücke von Duplikaten und gut belegte Fälle – mit Autopilot oder manuell."
-    },
     "caseDetail": {
-      "title": "Falldetails – Belegdiagramm, Hypothesen & Zeitleiste",
-      "description": "Untersuchen Sie einen Fall mit dem Graphen der Beweismittel, Threads, Chronologie und Fallakte. Verknüpfen Sie Beobachtungen, übernehmen Sie Treffer, ergänzen Sie Hypothesen und halten Sie ein Fazit fest – oder lassen Sie das KI-Harness am Fall arbeiten.",
-      "ogTitle": "Falldetails – Beweismittel & Hypothesen | Classifyre",
-      "ogDescription": "Graph der Beweismittel, verknüpfte Beobachtungen, Hypothesen und Aktivitätsverlauf zu einer Untersuchung.",
-      "titleWithEntity": "{{name}} – Falldetails",
+      "title": "Vorfall – Betroffenes, Beweismittel & Zeitleiste",
+      "description": "Ein Vorfall: die betroffenen Quellen, Workflows und Datenprodukte, seine Beweismittel auf einem Board, Hypothesen, Beobachtungen und Zeitleiste, bis zur Lösung.",
+      "ogTitle": "Vorfall – Betroffenes & Beweismittel | Classifyre",
+      "ogDescription": "Was ein Vorfall betrifft, seine Beweismittel auf einem Board, Hypothesen und Zeitleiste.",
+      "titleWithEntity": "{{name}} – Vorfall",
       "descriptionWithEntity": "{{name}} – Graph der Beweismittel, Hypothesen, verknüpfte Beobachtungen und Aktivitätsverlauf."
     },
     "inquiryDetail": {
-      "title": "Beobachtung – gespeicherte Frage, Treffer & verknüpfte Fälle",
-      "description": "Eine gespeicherte Frage, die alle Befunde verfolgt, die ihren Filtern entsprechen. Prüfen Sie aktuelle Treffer, sehen Sie die zugehörigen Fälle, scannen Sie erneut und übernehmen Sie Befunde als Beweismittel in einen Fall.",
-      "ogTitle": "Beobachtung – Treffer & Fälle | Classifyre",
-      "ogDescription": "Aktuelle Treffer einer gespeicherten Abfrage nach Befunden – samt zugehöriger Fälle und Belegübernahme mit einem Klick.",
+      "title": "Beobachtung – gespeicherte Frage, Treffer & verknüpfte Vorfälle",
+      "description": "Eine gespeicherte Frage, die alle Befunde verfolgt, die ihren Filtern entsprechen. Prüfen Sie aktuelle Treffer, sehen Sie die Vorfälle, die sie speist, scannen Sie erneut und übernehmen Sie Befunde als Beweismittel in einen Vorfall.",
+      "ogTitle": "Beobachtung – Treffer & Vorfälle | Classifyre",
+      "ogDescription": "Aktuelle Treffer einer gespeicherten Frage – dazu die Vorfälle, die sie speist, und Beweismittel mit einem Klick.",
       "titleWithEntity": "{{name}} – Beobachtung",
-      "descriptionWithEntity": "{{name}} – aktuelle Treffer dieser gespeicherten Abfrage und die Fälle dazu."
+      "descriptionWithEntity": "{{name}} – aktuelle Treffer dieser gespeicherten Frage und die Vorfälle, die sie speist."
     },
     "inquiryNew": {
       "title": "Neue Beobachtung – eine Frage an Ihre Befunde speichern",
       "description": "Legen Sie eine Beobachtung an, die alle künftigen Befunde verfolgt, die ihren Filtern entsprechen – nach Quelle, Detektor, Typ und Wert. Sehen Sie aktuelle Treffer schon vor dem Speichern.",
       "ogTitle": "Neue Beobachtung – eine gespeicherte Frage | Classifyre",
-      "ogDescription": "Formulieren Sie eine Frage, die laufend beantwortet wird – mit Filtern, Vorschau und neuem Fall per Klick."
+      "ogDescription": "Formulieren Sie eine Frage, die laufend beantwortet wird – mit Filtern, Vorschau und Vorfall per Klick."
     },
     "caseNew": {
-      "title": "Fall eröffnen – Beweismittel & Hypothesen sammeln",
-      "description": "Eröffnen Sie einen neuen Fall. Ergänzen Sie Titel, Beschreibung, Priorität und Beobachtungen – übernehmen Sie deren aktuelle Treffer als erste Beweismittel oder beginnen Sie leer und hängen Sie Befunde später an.",
-      "ogTitle": "Fall eröffnen – neue Untersuchung | Classifyre",
-      "ogDescription": "Titel, Priorität, Beobachtungen und Beweismittel – beginnen Sie eine neue Untersuchung."
+      "title": "Vorfall eröffnen – was nicht stimmt und was betroffen ist",
+      "description": "Eröffnen Sie einen Vorfall: Sagen Sie, was nicht stimmt, nennen Sie die betroffenen Quellen, Workflows und Datenprodukte und übernehmen Sie Befunde aus Beobachtungen.",
+      "ogTitle": "Vorfall eröffnen | Classifyre",
+      "ogDescription": "Titel, Priorität, Betroffenes, Beobachtungen und Beweismittel."
     },
     "cases": {
-      "title": "Fälle – Untersuchungen & Beobachtungen",
-      "description": "Verwalten Sie Untersuchungen an einem Ort: Sammeln Sie Beweismittel auf dem Fall-Board, und lassen Sie sich neue Befunde von Beobachtungen bringen.",
-      "ogTitle": "Fälle – Untersuchungen | Classifyre",
-      "ogDescription": "Untersuchungen mit Beweismitteln auf dem Fall-Board, und Beobachtungen."
+      "title": "Vorfälle – fehlgeschlagene Scans, Workflows & Datenprodukte",
+      "description": "Sehen Sie, was mit Ihren Daten nicht stimmt und was betroffen ist. Vorfälle eröffnen sich von selbst, wenn Scans, Workflows oder Datenprodukte wiederholt fehlschlagen, und halten Beweismittel und Zeitleiste zusammen, bis sie behoben sind.",
+      "ogTitle": "Vorfälle | Classifyre",
+      "ogDescription": "Was mit Ihren Daten nicht stimmt, was betroffen ist und wie es behoben wurde."
     },
     "settings": {
       "title": "Einstellungen – Arbeitsbereich, Agenten & KI-Konfiguration",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Glossar – verbindliches Vokabular & Entitätskarte",
-      "description": "Verbindliches Vokabular für Bearbeitende, Fälle und jeden Lauf des KI-Harness. Ergänzen Sie Begriffe, Synonyme und Entitätstypen – Person, Organisation, Ort – und legen Sie fest, was der Autopilot als gesichert behandeln soll.",
+      "description": "Verbindliches Vokabular für Bearbeitende, Vorfälle und jeden Lauf des KI-Harness. Ergänzen Sie Begriffe, Synonyme und Entitätstypen – Person, Organisation, Ort – und legen Sie fest, was der Autopilot als gesichert behandeln soll.",
       "ogTitle": "Glossar – verbindliches Vokabular | Classifyre",
-      "ogDescription": "Gemeinsame Begriffe, Synonyme und Entitätsangaben, auf die sich Bearbeitende, Fälle und das KI-Harness stützen.",
+      "ogDescription": "Gemeinsame Begriffe, Synonyme und Entitätsangaben, auf die sich Bearbeitende, Vorfälle und das KI-Harness stützen.",
       "tabs": {
         "concepts": {
           "title": "Glossar-Konzepte – verbindliche Begriffe & Definitionen",
-          "description": "Alle Konzepte des Glossars: verbindliche Begriffe, Synonyme, Codes und Definitionen, die Bearbeitende, Fälle und das KI-Harness gemeinsam nutzen.",
+          "description": "Alle Konzepte des Glossars: verbindliche Begriffe, Synonyme, Codes und Definitionen, die Bearbeitende, Vorfälle und das KI-Harness gemeinsam nutzen.",
           "ogTitle": "Glossar-Konzepte – verbindliche Begriffe & Definitionen",
-          "ogDescription": "Alle Konzepte des Glossars: verbindliche Begriffe, Synonyme, Codes und Definitionen, die Bearbeitende, Fälle und das KI-Harness gemeinsam nutzen."
+          "ogDescription": "Alle Konzepte des Glossars: verbindliche Begriffe, Synonyme, Codes und Definitionen, die Bearbeitende, Vorfälle und das KI-Harness gemeinsam nutzen."
         },
         "entities": {
           "title": "Glossar-Entitäten – Personen, Organisationen & Orte",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Glossar-Karte – Konzepte, Beweismittel & Verbindungen",
-          "description": "Alle genehmigten Konzepte auf einer Karte, nach Schema gruppiert und nach ihren Beweismitteln gewichtet. Sehen Sie, wovon Ihre Daten handeln, was gemeinsam auftritt, und handeln Sie: ein Konzept beobachten oder in einen Fall aufnehmen.",
+          "description": "Alle genehmigten Konzepte auf einer Karte, nach Schema gruppiert und nach ihren Beweismitteln gewichtet. Sehen Sie, wovon Ihre Daten handeln, was gemeinsam auftritt, und handeln Sie: ein Konzept beobachten oder in einen Vorfall aufnehmen.",
           "ogTitle": "Glossar-Karte – Konzepte, Beweismittel & Verbindungen",
           "ogDescription": "Alle genehmigten Konzepte auf einer Karte, nach Schema gruppiert und nach ihren Beweismitteln gewichtet."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Glossarbegriff – Definition, Beweismittel & Bindungen",
-      "description": "Ein Glossarbegriff: Definition, Aliasse und Codes, die Dokumente, die ihn belegen, sowie die Detektoren, Fälle und Beobachtungen, die sich darauf stützen.",
+      "description": "Ein Glossarbegriff: Definition, Aliasse und Codes, die Dokumente, die ihn belegen, sowie die Detektoren, Vorfälle und Beobachtungen, die sich darauf stützen.",
       "ogTitle": "Glossarbegriff – Definition & Beweismittel | Classifyre",
-      "ogDescription": "Ein Glossarbegriff mit Definition, Synonymen, Beweismitteln in Ihren Daten und den Fällen, die sich darauf stützen.",
+      "ogDescription": "Ein Glossarbegriff mit Definition, Synonymen, Beweismitteln in Ihren Daten und den Vorfällen, die sich darauf stützen.",
       "titleWithEntity": "{{name}} – Glossarbegriff",
-      "descriptionWithEntity": "{{name}} – Definition, Aliasse, Beweismittel in Ihren Daten sowie die Fälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen.",
+      "descriptionWithEntity": "{{name}} – Definition, Aliasse, Beweismittel in Ihren Daten sowie die Vorfälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} – Glossarbegriff",
-          "descriptionWithEntity": "{{name}} – Definition, Synonyme, Codes und Beziehungen im Glossar, mit den Daten und Fällen, die sich darauf stützen."
+          "descriptionWithEntity": "{{name}} – Definition, Synonyme, Codes und Beziehungen im Glossar, mit den Daten und Vorfällen, die sich darauf stützen."
         },
         "properties": {
           "titleWithEntity": "{{name}} – Eigenschaften",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}} – die Detektoren, Felder und Lookups, die Daten an diesen Glossarbegriff binden."
         },
         "usage": {
-          "titleWithEntity": "{{name}} – Fälle & Beobachtungen",
-          "descriptionWithEntity": "{{name}} – die Fälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen."
+          "titleWithEntity": "{{name}} – Vorfälle & Beobachtungen",
+          "descriptionWithEntity": "{{name}} – die Vorfälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen."
         },
         "activity": {
           "titleWithEntity": "{{name}} – Verlauf",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Dokumentation – mit Classifyre anbinden, scannen & untersuchen",
-      "description": "Die Classifyre-Dokumentation – wie die Anwendung Abschnitt für Abschnitt funktioniert: Confluence, Jira, SharePoint und mehr anbinden, Scans ausführen, Befunde bewerten, doppelte Assets bereinigen und Untersuchungen mit dem KI-Autopiloten führen.",
-      "ogTitle": "Dokumentation – anbinden, scannen & untersuchen | Classifyre",
-      "ogDescription": "Quellen anbinden, scannen, Befunde prüfen und dem Wesentlichen nachgehen – mit einem KI-Autopiloten, der die Kleinarbeit übernimmt. Anleitungen für jeden Arbeitsablauf."
+      "title": "Dokumentation – anbinden, scannen und regeln mit Classifyre",
+      "description": "Die Classifyre-Dokumentation – wie die Anwendung Abschnitt für Abschnitt funktioniert: Confluence, Jira, SharePoint und mehr anbinden, Scans ausführen, Befunde bewerten, doppelte Assets bereinigen und Vorfälle bearbeiten.",
+      "ogTitle": "Dokumentation – anbinden, scannen & regeln | Classifyre",
+      "ogDescription": "Quellen anbinden, scannen, Befunde prüfen und Vorfälle bearbeiten. Anleitungen für jeden Ablauf."
     },
     "dataProducts": {
       "title": "Datenprodukte",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Zu einem Fall hinzufügen",
-    "description": "{{count}} Element(e) kommen in den gewählten Fall. Ein Asset wird zum Beweismittel; ein Befund bringt sein Asset mit.",
-    "existing": "Bestehender Fall",
-    "new": "Neuer Fall",
-    "search": "Offene Fälle suchen…",
-    "loading": "Fälle werden geladen…",
-    "noCases": "Kein offener Fall passt.",
+    "title": "Zu einem Vorfall hinzufügen",
+    "description": "{{count}} Element(e) kommen in den gewählten Vorfall. Ein Asset wird zum Beweismittel; ein Befund bringt sein Asset mit.",
+    "existing": "Bestehender Vorfall",
+    "new": "Neuer Vorfall",
+    "search": "Offene Vorfälle suchen…",
+    "loading": "Vorfälle werden geladen…",
+    "noCases": "Kein offener Vorfall passt.",
     "submit": "{{count}} hinzufügen",
     "added": "{{count}} zu „{{title}}“ hinzugefügt.",
-    "openCase": "Fall öffnen",
-    "failed": "Konnte nicht zum Fall hinzugefügt werden",
-    "inCaseShort": "Im Fall",
+    "openCase": "Vorfall eröffnen",
+    "failed": "Konnte nicht zum Vorfall hinzugefügt werden",
+    "inCaseShort": "Im Vorfall",
     "addShort": "Hinzufügen",
     "attachShort": "Anhängen",
     "menu": {
-      "addToCase": "Zu einem Fall hinzufügen…",
-      "addHere": "Zu diesem Fall hinzufügen",
-      "addManyHere": "{{count}} zu diesem Fall hinzufügen",
-      "attach": "An sein Asset in diesem Fall anhängen",
-      "inCase": "Schon in diesem Fall",
-      "allInCase": "Alle schon in diesem Fall"
+      "addToCase": "Zu einem Vorfall hinzufügen…",
+      "addHere": "Zu diesem Vorfall hinzufügen",
+      "addManyHere": "{{count}} zu diesem Vorfall hinzufügen",
+      "attach": "An sein Asset in diesem Vorfall anhängen",
+      "inCase": "Schon in diesem Vorfall",
+      "allInCase": "Alle schon in diesem Vorfall"
     },
-    "boardAdded": "Zum Fall hinzugefügt: {{label}}",
-    "boardAddedMany": "{{count}} zum Fall hinzugefügt"
+    "boardAdded": "Zum Vorfall hinzugefügt: {{label}}",
+    "boardAddedMany": "{{count}} zum Vorfall hinzugefügt",
+    "descriptionAffected": "{{name}} wird in dem Vorfall, den Sie eröffnen oder auswählen, als betroffen aufgeführt."
   },
   "caseWatches": {
     "heading": "Beobachtungen · {{count}}",
@@ -6463,10 +6457,10 @@
     "loadingList": "Beobachtungen werden geladen…"
   },
   "inquiryCases": {
-    "none": "Diese Beobachtung speist noch keinen Fall.",
-    "noneYet": "Wählen Sie die Fälle, die diese Beobachtung speisen soll; sie wird nach dem Anlegen mit ihnen verknüpft.",
-    "link": "Mit einem Fall verknüpfen",
-    "unlink": "Von diesem Fall trennen",
+    "none": "Diese Beobachtung speist noch keinen Vorfall.",
+    "noneYet": "Wählen Sie die Vorfälle, die diese Beobachtung speisen soll; sie wird nach dem Anlegen mit ihnen verknüpft.",
+    "link": "Mit einem Vorfall verknüpfen",
+    "unlink": "Von diesem Vorfall trennen",
     "remove": "Nicht verknüpfen",
     "unlinkTitle": "„{{title}}“ nicht mehr speisen?",
     "linked": "Speist jetzt „{{title}}“.",
@@ -6508,12 +6502,12 @@
     "searchSources": "Quellen suchen…",
     "noMatches": "Keine Treffer.",
     "allSources": "Alle Quellen",
-    "highlightCase": "Fall hervorheben",
-    "noCase": "Kein Fall hervorgehoben",
+    "highlightCase": "Vorfall hervorheben",
+    "noCase": "Kein Vorfall hervorgehoben",
     "layout": "Anordnung",
     "expand": "Vollbild",
     "collapse": "Vollbild verlassen",
-    "caseLens": "{{title}} · {{count}} Konzepte im Fall",
+    "caseLens": "{{title}} · {{count}} Konzepte im Vorfall",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Karte einpassen",
@@ -6530,7 +6524,7 @@
       "built": "Aufgebaut {{when}}",
       "notBuilt": "Noch nicht aufgebaut",
       "hint": "Fahren Sie über ein Konzept, um seine Verbindungen hervorzuheben. Ein Klick zeigt Beweismittel und Aktionen; ein Doppelklick öffnet es.",
-      "addToCase": "Zu einem Fall hinzufügen…",
+      "addToCase": "Zu einem Vorfall hinzufügen…",
       "watch": "Beobachten",
       "evidence": "Beweismittel",
       "copyLink": "Link kopieren",
@@ -6548,15 +6542,15 @@
       "howToRead": "So liest man die Karte"
     },
     "addToCase": {
-      "title": "„{{concept}}“ zu einem Fall hinzufügen",
-      "description": "Wählen Sie den Fall oder legen Sie einen an, und bestimmen Sie, was die Aufnahme bedeutet.",
-      "about": "Der Fall handelt von diesem Konzept",
-      "aboutHint": "Das Konzept führt den Fall auf, und das Bedeutungs-Panel des Falls das Konzept.",
-      "pin": "Auf dem Fall-Board anheften",
+      "title": "„{{concept}}“ zu einem Vorfall hinzufügen",
+      "description": "Wählen Sie den Vorfall oder legen Sie einen an, und bestimmen Sie, was die Aufnahme bedeutet.",
+      "about": "Der Vorfall handelt von diesem Konzept",
+      "aboutHint": "Das Konzept führt den Vorfall auf, und das Bedeutungs-Panel des Vorfalls das Konzept.",
+      "pin": "Auf dem Vorfall-Board anheften",
       "pinHint": "Seine Karte landet auf dem Board, bereit für Verknüpfungen mit Beweismitteln.",
       "watch": "Danach neue Befunde dazu beobachten",
-      "watchHint": "Öffnet eine neue Beobachtung zu diesem Konzept, verknüpft mit dem Fall.",
-      "submit": "Zum Fall hinzufügen",
+      "watchHint": "Öffnet eine neue Beobachtung zu diesem Konzept, verknüpft mit dem Vorfall.",
+      "submit": "Zum Vorfall hinzufügen",
       "submitAndWatch": "Hinzufügen und Beobachtung anlegen",
       "added": "„{{concept}}“ zu „{{title}}“ hinzugefügt."
     },
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "Die Entität konnte nicht geladen werden",
     "mergedInto": "Zusammengeführt mit",
-    "notLinking": "Diese Entität ist noch nicht genehmigt. Ihre Erwähnungen stehen hier, damit Sie sie beurteilen können; mit Dokumenten, Beobachtungen und Fällen werden sie erst nach der Genehmigung verknüpft.",
+    "notLinking": "Diese Entität ist noch nicht genehmigt. Ihre Erwähnungen stehen hier, damit Sie sie beurteilen können; mit Dokumenten, Beobachtungen und Vorfällen werden sie erst nach der Genehmigung verknüpft.",
     "anchor": "Ankerdatensatz",
     "sources": "Quellen",
     "sourceCounts": "{{mentions}} Erwähnungen · {{assets}} Assets",
@@ -7232,7 +7226,7 @@
     "label": "Öffentlich, nur lesbar",
     "description": "Alle in Ihrem Mandanten können ihn ohne Berechtigung lesen; liegt er im ersten Mandanten der Installation, auch Personen ohne Anmeldung. Niemand erhält ein Recht, ihn zu ändern, und kein anderer Mandant sieht ihn je.",
     "confirmTitle": "Diesen Arbeitsbereich öffentlich machen?",
-    "confirmDescription": "Seine Quellen, Befunde, Fälle und alles andere werden nur lesend sichtbar: für alle in Ihrem Mandanten und, im ersten Mandanten, für alle, die Classifyre ohne Anmeldung öffnen. Sie können ihn jederzeit wieder privat machen.",
+    "confirmDescription": "Seine Quellen, Befunde, Vorfälle und alles andere werden nur lesend sichtbar: für alle in Ihrem Mandanten und, im ersten Mandanten, für alle, die Classifyre ohne Anmeldung öffnen. Sie können ihn jederzeit wieder privat machen.",
     "confirm": "Öffentlich machen",
     "published": "Der Arbeitsbereich ist öffentlich, nur lesbar.",
     "unpublished": "Der Arbeitsbereich ist wieder privat.",
@@ -10317,6 +10311,102 @@
       "other_kind": "Diese Datei beschreibt Tabellen und Kennzahlen. Importieren Sie sie im Tab „Kennzahlen“ eines Datenprodukts.",
       "twice": "Zwei dieser Dateien sind von derselben Art. Importieren Sie sie nacheinander.",
       "no_model": "Keine dieser Dateien beschreibt Tabellen und Kennzahlen. Geschäftsobjekte werden im Glossar importiert."
+    }
+  },
+  "incidents": {
+    "affected": "Betroffen",
+    "objects": "Quellen, Workflows, Datenprodukte",
+    "nothingAffected": "Noch ist keine Quelle, kein Workflow und kein Datenprodukt aufgeführt.",
+    "add": "Hinzufügen",
+    "remove": "Aus dem Vorfall entfernen",
+    "seeWhy": "Ursache ansehen",
+    "types": {
+      "source": "Quelle",
+      "workflow": "Workflow",
+      "data_product": "Datenprodukt"
+    },
+    "open": {
+      "source": "Quelle öffnen",
+      "workflow": "Workflow öffnen",
+      "data_product": "Datenprodukt öffnen"
+    },
+    "states": {
+      "failing": "Gestört",
+      "recovered": "Wieder in Ordnung",
+      "none": "Aufgeführt",
+      "missing": "Gelöscht"
+    },
+    "signals": {
+      "scan_failed": "Scans schlagen fehl",
+      "findings_spike": "Plötzlich mehr Befunde",
+      "workflow_failed": "Geplante Läufe schlagen fehl"
+    },
+    "health": {
+      "degraded": "Zustand ist beeinträchtigt",
+      "blocked": "Durch eine fehlgeschlagene Prüfung blockiert",
+      "unavailable": "Nicht verfügbar"
+    },
+    "reasons": {
+      "unreachable": "Das System war nicht erreichbar.",
+      "sign_in": "Das System hat die Anmeldung abgelehnt.",
+      "access_denied": "Das Konto hat keinen Zugriff auf die Daten.",
+      "rate_limited": "Das System begrenzt, wie oft es abgefragt werden kann.",
+      "timeout": "Das System hat nicht rechtzeitig geantwortet.",
+      "certificate": "Das Zertifikat des Systems wurde nicht akzeptiert."
+    },
+    "inARow": "{{count}} in Folge",
+    "spike": "{{findings}} Befunde, sonst {{usual}}",
+    "startedWhen": "begann {{when}}",
+    "recoveredWhen": "wieder in Ordnung {{when}}",
+    "noSignals": "Seit dem Hinzufügen war damit alles in Ordnung.",
+    "lines": {
+      "feeds": "speist",
+      "holds": "enthält",
+      "feedsDescribe": "{{from}} speist {{to}}",
+      "holdsDescribe": "{{from}} enthält {{to}}",
+      "feedsTitle": "Das eine baut auf dem anderen auf",
+      "feedsBody": "Fällt das erste aus, leidet wahrscheinlich auch das zweite. Classifyre weiß das daraus, wie beide eingerichtet sind.",
+      "holdsTitle": "Die Quelle dieses Beweismittels",
+      "holdsBody": "Das Asset wurde in dieser Quelle gefunden."
+    },
+    "pick": {
+      "placeholder": "Quellen, Workflows, Datenprodukte suchen…",
+      "none": "Nichts gefunden"
+    },
+    "filters": {
+      "automatic": "Automatisch eröffnet",
+      "automaticHint": "Nur Vorfälle, die Classifyre selbst eröffnet hat",
+      "affected": "Was betroffen ist",
+      "anyAffected": "Alles"
+    },
+    "automatic": "Automatisch eröffnet",
+    "automaticHint": "Classifyre hat ihn eröffnet, weil etwas Betroffenes wiederholt fehlschlug oder sich plötzlich verändert hat.",
+    "andMore": "+{{count}} weitere",
+    "button": {
+      "open": "Vorfall eröffnen",
+      "show": "Vorfall: {{title}}",
+      "showMany": "{{count}} offene Vorfälle"
+    },
+    "form": {
+      "step": "Was betroffen ist",
+      "stepDesc": "Die Quellen, Workflows und Datenprodukte, die das Problem haben.",
+      "hint": "Sie können später weitere hinzufügen. Sie erscheinen auf dem Board, zusammen mit dem, was gerade nicht stimmt."
+    },
+    "settings": {
+      "title": "Automatische Vorfälle",
+      "description": "Classifyre eröffnet von selbst einen Vorfall, wenn etwas wiederholt schiefgeht. Was zusammengehört, teilt sich einen Vorfall. Ist alles wieder in Ordnung, wird er von selbst als behoben markiert, außer jemand hat daran gearbeitet.",
+      "scanFailures": "Fehlschlagende Scans",
+      "scanFailuresDesc": "Scans einer Quelle schlagen mehrmals in Folge fehl.",
+      "workflowFailures": "Fehlschlagende Workflows",
+      "workflowFailuresDesc": "Geplante Läufe eines Workflows schlagen mehrmals in Folge fehl. Von Hand gestartete Läufe zählen nicht.",
+      "dataProductHealth": "Gestörte Datenprodukte",
+      "dataProductHealthDesc": "Der gemessene Zustand eines aktiven Datenprodukts ist beeinträchtigt, blockiert oder nicht verfügbar.",
+      "findingsSpikes": "Plötzlich mehr Befunde",
+      "findingsSpikesDesc": "Ein Scan findet weit mehr als üblich. Diesen Vorfall muss eine Person beheben.",
+      "failuresInARow": "Fehlschläge in Folge",
+      "failuresInARowDesc": "Wie viele Scans oder geplante Läufe fehlschlagen müssen, bevor ein Vorfall eröffnet wird.",
+      "saved": "Automatische Vorfälle aktualisiert",
+      "failed": "Die Einstellungen für automatische Vorfälle konnten nicht gespeichert werden"
     }
   }
 }

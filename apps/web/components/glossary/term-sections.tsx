@@ -399,7 +399,7 @@ export function TermCasesAndWatches({
             {usage.cases.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <Link
-                  href={nsPath(`/cases/${entry.id}`)}
+                  href={nsPath(`/incidents/${entry.id}`)}
                   className="min-w-0 truncate text-sm font-medium hover:underline"
                 >
                   {entry.title}
@@ -425,7 +425,7 @@ export function TermCasesAndWatches({
             <Button asChild size="sm" variant="outline" className="h-7 rounded-[4px] text-xs">
               <Link
                 href={nsPath(
-                  `/cases/inquiries/new?term=${encodeURIComponent(term.key)}`,
+                  `/incidents/watches/new?term=${encodeURIComponent(term.key)}`,
                 )}
               >
                 <Eye className="h-3.5 w-3.5" />
@@ -445,7 +445,7 @@ export function TermCasesAndWatches({
             {usage.watches.map((watch) => (
               <li key={watch.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <Link
-                  href={nsPath(`/cases/inquiries/${watch.id}`)}
+                  href={nsPath(`/incidents/watches/${watch.id}`)}
                   className="min-w-0 truncate text-sm font-medium hover:underline"
                 >
                   {watch.title}

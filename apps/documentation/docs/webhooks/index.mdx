@@ -1,6 +1,6 @@
 ---
 title: Webhooks
-description: Send scan, finding, case, governance, access and read events from Classifyre to a SIEM, a ticket system or an automation tool, signed per Standard Webhooks.
+description: Send scan, finding, incident, governance, access and read events from Classifyre to a SIEM, a ticket system or an automation tool, signed per Standard Webhooks.
 ---
 
 import { Badge } from "@workspace/ui/components/badge";
@@ -13,7 +13,7 @@ import { WebhookEventCount } from "@/components/webhooks/webhook-events"
 <Badge variant="secondary">Standard Webhooks · at-least-once · per tenant</Badge>
 
 A webhook sends what happens in your workspaces to a URL of yours: a scan that
-failed, a case that was escalated, a grant that was added, a table that was
+failed, an incident that was escalated, a grant that was added, a table that was
 read. Your SIEM, ticket system or automation tool (n8n, Zapier, a Lambda, a
 script) takes it from there. Or it posts a formatted message to Slack,
 Microsoft Teams, Telegram or Discord: see
@@ -52,7 +52,7 @@ everyone who can read a workspace can make a webhook for it.
 Two more checks, made whenever a webhook is created or changed:
 
 - **Every event must be one you can see** in every workspace the webhook covers.
-  `data.read` needs `activity.view`, case events need `case.view`, and so on
+  `data.read` needs `activity.view`, incident events need `case.view`, and so on
   (the **Needs** column in [Events](/webhooks/events/)). A webhook cannot send
   what its creator could not read.
 - **Changing, pausing, deleting a webhook, or showing its secret** needs

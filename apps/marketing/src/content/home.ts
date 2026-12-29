@@ -61,7 +61,7 @@ const layer = {
     {
       name: "Remembers who read what",
       say: "Person, table, tool and time. When something leaks, you start from facts.",
-      link: "Incident response",
+      link: "Incidents",
       href: "/use-cases/incident-response",
     },
   ],
@@ -334,8 +334,8 @@ const cases = {
     },
     {
       name: "A customer list got out",
-      say: "Classifyre finds the other copies of it across your systems. You collect them in one case and see who had read the table.",
-      link: "Data leak response",
+      say: "Classifyre finds the other copies of it across your systems. You collect them in one incident and see who had read the table.",
+      link: "How incidents work",
       href: "/use-cases/incident-response",
     },
   ],

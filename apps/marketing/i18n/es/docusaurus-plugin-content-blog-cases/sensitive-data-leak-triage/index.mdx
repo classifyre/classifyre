@@ -39,7 +39,7 @@ showcaseAngle: "Tu lista de clientes está en más sitios que tu CRM."
   image="/blog/assets/showcase/covers/sensitive-data-leak-triage-es.webp"
   eyebrow="Demo en vivo · Riesgo y cumplimiento"
   title="Datos personales y secretos: sigue el rastro de exportaciones perdidas, claves filtradas y contratos con proveedores"
-  description="Escanea de una sola pasada una base de datos de clientes, carpetas compartidas, una wiki de ingeniería y exportaciones de configuración; distingue las copias reales de una exportación filtrada del CRM de los archivos que solo se le parecen, y reúne todos los hallazgos en un caso con responsable."
+  description="Escanea de una sola pasada una base de datos de clientes, carpetas compartidas, una wiki de ingeniería y exportaciones de configuración; distingue las copias reales de una exportación filtrada del CRM de los archivos que solo se le parecen, y reúne todos los hallazgos en un incidente con responsable."
 />
 
 {/* truncate */}
@@ -58,7 +58,7 @@ showcaseAngle: "Tu lista de clientes está en más sitios que tu CRM."
     "Detección de datos personales",
     "Detección de secretos en archivos y wikis",
     "Detección de copias de exportaciones filtradas",
-    "Gestión de casos en la respuesta a incidentes",
+    "Gestión de incidentes de datos",
   ]}
   mentions={[
     {
@@ -97,9 +97,9 @@ showcaseAngle: "Tu lista de clientes está en más sitios que tu CRM."
     "David Okafor (Atención al cliente)",
     "Jakob Lindner (Ingeniería de plataforma)",
   ]}
-  proves="Una misma detección para bases de datos, carpetas compartidas, wikis y buckets de configuración; datos personales y secretos filtrados en el mismo escaneo; y detección de copias junto a consultas SQL en vivo que demuestran cuántos clientes coinciden exactamente, todo dentro de casos con responsable."
+  proves="Una misma detección para bases de datos, carpetas compartidas, wikis y buckets de configuración; datos personales y secretos filtrados en el mismo escaneo; y detección de copias junto a consultas SQL en vivo que demuestran cuántos clientes coinciden exactamente, todo dentro de incidentes con responsable."
   quickLinks={[
-    { label: "Casos de incidente e inventario", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Incidentes: filtración e inventario", path: "/sensitive-data-leak-triage/cases" },
     { label: "Todos los hallazgos de las 4 fuentes", path: "/sensitive-data-leak-triage/findings" },
     { label: "Revisión de duplicados y copias", path: "/sensitive-data-leak-triage/duplicates" },
     { label: "Fuentes conectadas", path: "/sensitive-data-leak-triage/sources" },
@@ -127,7 +127,7 @@ Abre [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
   1. ¿Dónde hay claves y contraseñas sueltas?
   2. ¿Qué contratos tratan datos personales sin un acuerdo que lo cubra?
   3. ¿Dónde hay cuentas bancarias de clientes fuera de la base de datos?
-- **Dos casos de investigación con responsable y toda su evidencia:**
+- **Dos incidentes con responsable y toda su evidencia:**
   - **«Exposed customer export and access keys in shared folders»**, sobre la exportación de clientes y las claves expuestas en carpetas compartidas (198 hallazgos)
   - **«Q4 inventory: personal data in forty supplier contracts»**, el inventario del cuarto trimestre de datos personales en cuarenta contratos con proveedores (23 hallazgos)
 - **Detección automática de copias:** distingue qué archivos son copias reales de la tabla de clientes y cuáles solo comparten una estructura parecida.
@@ -136,8 +136,8 @@ Abre [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
 <WorkspaceScreen
   locale="es"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
-  alt="Vista de casos del espacio de trabajo Personal Data & Secrets Discovery con «Exposed customer export and access keys in shared folders» (198 hallazgos) y «Q4 inventory: personal data in forty supplier contracts» (23 hallazgos)"
-  caption="Los hallazgos no se pierden en una lista plana de alertas en CSV: pasan directamente a casos con responsable, con su cronología, sus activos vinculados y sus seguimientos guardados."
+  alt="Vista de incidentes del espacio de trabajo Personal Data & Secrets Discovery con «Exposed customer export and access keys in shared folders» (198 hallazgos) y «Q4 inventory: personal data in forty supplier contracts» (23 hallazgos)"
+  caption="Los hallazgos no se pierden en una lista plana de alertas en CSV: pasan directamente a incidentes con responsable, con su cronología, sus activos vinculados y sus seguimientos guardados."
   livePath="/sensitive-data-leak-triage/cases"
 />
 
@@ -157,7 +157,7 @@ Fíjate en todo lo que ocurre a la vez:
 
 - **Los detectores incluidos y los personalizados trabajan juntos.** Las claves de acceso de AWS, las contraseñas, los IBAN y los identificadores personales se detectan al mismo tiempo que lo que buscan los detectores personalizados: cláusulas de tratamiento de datos en los contratos y nombres en clave de proyectos internos.
 - **La detección de copias evita las conjeturas.** Una huella compara la estructura y los valores de los archivos, y así quien responde al incidente separa las copias exactas o casi exactas de la exportación filtrada de las hojas de cálculo que solo tienen cabeceras parecidas.
-- **La evidencia siempre tiene un responsable.** Stefan Reiter lleva el caso de la filtración; los hallazgos y los seguimientos quedan vinculados, de modo que la corrección se verifica en el siguiente escaneo en lugar de olvidarse en un hilo de chat.
+- **La evidencia siempre tiene un responsable.** Stefan Reiter lleva el incidente de la filtración; los hallazgos y los seguimientos quedan vinculados, de modo que la corrección se verifica en el siguiente escaneo en lugar de olvidarse en un hilo de chat.
 
 <WorkspaceScreen
   locale="es"
@@ -169,12 +169,12 @@ Fíjate en todo lo que ocurre a la vez:
 
 <WorkspaceCallout
   eyebrow="Por qué no basta con detectar"
-  title="Un hallazgo sin caso ni responsable es solo una alerta más"
+  title="Un hallazgo sin incidente ni responsable es solo una alerta más"
   pose="stop"
   poseAlt="Mr. Fyre levanta la mano para avisar de exportaciones y claves de acceso filtradas"
 >
 
-La detección es solo el primer paso del gobierno del dato. En cuanto Classifyre señala dónde han acabado cuentas bancarias y claves de acceso fuera de la base de datos, puedes calcular con SQL cuántos clientes están afectados, separar las copias reales de las que solo lo parecen y seguir la corrección en un caso auditable.
+La detección es solo el primer paso del gobierno del dato. En cuanto Classifyre señala dónde han acabado cuentas bancarias y claves de acceso fuera de la base de datos, puedes calcular con SQL cuántos clientes están afectados, separar las copias reales de las que solo lo parecen y seguir la corrección en un incidente auditable.
 
 </WorkspaceCallout>
 

@@ -100,7 +100,7 @@ showcaseAngle: "Un sistema de permisos que el comité de empresa puede comprobar
   ]}
   proves="Informes de RR. HH. conformes con lo pactado con el comité de empresa que se pueden comprobar técnicamente, no solo prometer sobre el papel; solicitudes de acceso del art. 15 del RGPD respondidas con hallazgos reales en bases de datos, listas de Excel y tickets; y Power BI conectado a datos gobernados."
   quickLinks={[
-    { label: "Acuerdo de empresa y casos del art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Acuerdo de empresa e incidentes del art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
     { label: "Indicadores aprobados por el comité", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
     { label: "Detector de Personalnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
     { label: "Glosario de RR. HH. (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
@@ -109,7 +109,7 @@ showcaseAngle: "Un sistema de permisos que el comité de empresa puede comprobar
 
 ## El punto de partida
 
-*(Nota: este espacio de trabajo está en alemán, pensado para empresas de la región DACH, es decir, Alemania, Austria y Suiza. Sus casos, la solicitud de datos y el glosario están en ese idioma, y también puedes leer el [recorrido completo en alemán](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+*(Nota: este espacio de trabajo está en alemán, pensado para empresas de la región DACH, es decir, Alemania, Austria y Suiza. Sus incidentes, la solicitud de datos y el glosario están en ese idioma, y también puedes leer el [recorrido completo en alemán](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
 
 Control de gestión quiere ver en **Power BI** la rotación de personal y las ausencias por departamento. En Austria y Alemania, el **comité de empresa (Betriebsrat)** tiene derecho de codecisión y solo firma un acuerdo de empresa (*Betriebsvereinbarung*) si ningún informe permite señalar a un empleado concreto. Y cada vez más quiere **ver el control técnico configurado**, no solo leer un párrafo en un documento de Word.
 
@@ -124,13 +124,13 @@ Abre [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classi
 - **Tres fuentes con datos de personal:** `HR core` (PostgreSQL), `HR shared drive` (listas de personal en Excel) y `Service desk` (tickets en PostgreSQL), escaneadas con un detector personalizado para números de personal (`Personalnummer`).
 - **Salarios bloqueados y números de personal con hash:** `gehalt_brutto` (salario bruto) sigue cerrado para BI y Control de gestión: `Ana Petrović` recibe un bloqueo tajante al consultarlo, mientras que `Lena Brunner`, de Personas y Cultura, conserva sus derechos de propietaria. A `personalnummer` se le aplica un hash determinista.
 - **El dataset compartido y certificado `Betriebsrat-approved department KPIs`** y la solicitud de datos de la que nació (ambos sustituidos hoy por los [productos de datos](/es/data-products/) y sus propuestas; consulta la [documentación de productos de datos](https://docs.classifyre.com/data-products/)), **«Fluktuation je Abteilung für das Controlling»** (rotación por departamento para Control de gestión). Incluye un control de calidad automático que garantiza que no hay ninguna fila con menos de 5 empleados (`beschaeftigte < 5` debe dar `0`).
-- **Caso 1, «Betriebsvereinbarung: technischer Nachweis für Power BI»** (acuerdo de empresa: evidencia técnica para Power BI): relaciona cada cláusula del acuerdo con la configuración técnica que la hace cumplir y con su evidencia.
-- **Caso 2, «Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217»** (solicitud de acceso según el art. 15 del RGPD): enumera todas las tablas, archivos de Excel y tickets en los que aparecieron datos del empleado `PNR-104217`.
+- **Incidente 1, «Betriebsvereinbarung: technischer Nachweis für Power BI»** (acuerdo de empresa: evidencia técnica para Power BI): relaciona cada cláusula del acuerdo con la configuración técnica que la hace cumplir y con su evidencia.
+- **Incidente 2, «Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217»** (solicitud de acceso según el art. 15 del RGPD): enumera todas las tablas, archivos de Excel y tickets en los que aparecieron datos del empleado `PNR-104217`.
 
 <WorkspaceScreen
   locale="es"
   src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
-  alt="Vista de casos del espacio de trabajo HR Data Governance (DSGVO) con tres fichas en alemán: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI y la solicitud de datos ya entregada Fluktuation je Abteilung für das Controlling"
+  alt="Vista de incidentes del espacio de trabajo HR Data Governance (DSGVO) con tres fichas en alemán: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI y la solicitud de datos ya entregada Fluktuation je Abteilung für das Controlling"
   caption="Las tres piezas en un solo espacio de trabajo: la investigación por el derecho de acceso del art. 15 del RGPD, la evidencia técnica cláusula por cláusula para el comité de empresa y la solicitud ya entregada del dataset para Power BI."
   livePath="/dach-betriebsrat-dsgvo-bi/cases"
 />
@@ -182,7 +182,7 @@ Dos evidencias técnicas dan al comité de empresa algo concreto que revisar:
   poseAlt="Mr. Fyre protege los controles de RR. HH. y del comité de empresa"
 >
 
-La aprobación del comité de empresa se atasca cuando TI pide un acto de fe: creer que nadie modificará después un informe de Power BI. Como las máscaras de la fuente son un mínimo que ningún dataset derivado puede rebajar, Thomas Gruber puede revisar en cualquier momento la evidencia técnica en el caso del acuerdo de empresa.
+La aprobación del comité de empresa se atasca cuando TI pide un acto de fe: creer que nadie modificará después un informe de Power BI. Como las máscaras de la fuente son un mínimo que ningún dataset derivado puede rebajar, Thomas Gruber puede revisar en cualquier momento la evidencia técnica en el incidente del acuerdo de empresa.
 
 </WorkspaceCallout>
 
@@ -204,7 +204,7 @@ La aprobación del comité de empresa se atasca cuando TI pide un acto de fe: cr
   items={[
     {
       question: "¿Cómo ayuda este espacio de trabajo a responder a una solicitud de acceso del art. 15 del RGPD?",
-      answer: "Un detector personalizado para Personalnummer escanea a la vez las tablas centrales de RR. HH., los archivos de Excel de la carpeta compartida y los tickets del centro de soporte. Cuando el empleado PNR-104217 presenta una solicitud del art. 15, todos los activos que contienen su identificador se reúnen en un único caso auditable."
+      answer: "Un detector personalizado para Personalnummer escanea a la vez las tablas centrales de RR. HH., los archivos de Excel de la carpeta compartida y los tickets del centro de soporte. Cuando el empleado PNR-104217 presenta una solicitud del art. 15, todos los activos que contienen su identificador se reúnen en un único incidente auditable."
     },
     {
       question: "¿Puede un analista de BI cambiar la consulta de Power BI para sacar los salarios de hr_core.employees?",

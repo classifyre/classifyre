@@ -274,13 +274,13 @@ export class CaseActionRequestDto {
   assetIds!: string[];
 
   @ApiPropertyOptional({
-    description: 'Existing case to extend; omit to create one',
+    description: 'Existing incident to extend; omit to create one',
   })
   @IsOptional()
   @IsString()
   caseId?: string;
 
-  @ApiPropertyOptional({ description: 'Title for a newly created case' })
+  @ApiPropertyOptional({ description: 'Title for a newly created incident' })
   @IsOptional()
   @IsString()
   title?: string;

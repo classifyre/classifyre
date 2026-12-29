@@ -12,6 +12,9 @@ export enum NotificationEvent {
   FINDINGS_SPIKE = 'findings.spike',
   FINDINGS_MASS_RESOLVED = 'findings.mass_resolved',
   SOURCE_FIRST_SCAN = 'source.first_scan',
+  /** An incident opened by itself, or everything on it works again. */
+  CASE_OPENED = 'case.opened',
+  CASE_RECOVERED = 'case.recovered',
   CASE_ESCALATED = 'case.escalated',
   // A case's escalation rules marked findings a watch brought in by itself.
   // Distinct from CASE_ESCALATED, which the autopilot's escalation agent

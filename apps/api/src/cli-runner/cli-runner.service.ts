@@ -82,6 +82,7 @@ import {
   type NotebookInputFile,
 } from './kubernetes-cli-job.service';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
+import { knownScanError } from './known-scan-error';
 import { RunnerLogStorageService } from './runner-log-storage.service';
 import { buildNotebookEnvironment } from './notebook-env';
 import { encodeSamplingCursor } from './sampling-cursor';
@@ -4736,7 +4737,8 @@ export class CliRunnerService {
 
       const failCount = updatedSource.consecutiveFailures;
       const sourceName = runner.source.name;
-      const knownError = this.knownErrorMessage(normalizedMessage);
+      const known = knownScanError(normalizedMessage);
+      const knownError = known?.message;
       const countLabel =
         failCount > 1
           ? ` (${this.ordinal(failCount)} consecutive failure)`
@@ -4762,6 +4764,8 @@ export class CliRunnerService {
           isImportant: true,
           metadata: {
             consecutiveFailures: failCount,
+            // Safe to pass on: which known problem it is, in one word.
+            ...(known ? { reason: known.reason } : {}),
             errorMessage: normalizedMessage,
             errorDetails: normalizedDetails,
           },
@@ -4831,42 +4835,6 @@ export class CliRunnerService {
           }
         : {}),
     });
-  }
-
-  /** What went wrong in our words, when we know the error. */
-  private knownErrorMessage(raw: string): string | null {
-    const lower = raw.toLowerCase();
-    if (
-      lower.includes('econnrefused') ||
-      lower.includes('enotfound') ||
-      lower.includes('connect etimedout') ||
-      lower.includes('network')
-    ) {
-      return 'Could not reach the source — check network connectivity.';
-    }
-    if (
-      lower.includes('401') ||
-      lower.includes('unauthorized') ||
-      lower.includes('invalid_token') ||
-      lower.includes('invalid token') ||
-      lower.includes('authentication failed') ||
-      lower.includes('invalid credentials')
-    ) {
-      return 'Authentication failed — check the source credentials.';
-    }
-    if (lower.includes('403') || lower.includes('forbidden')) {
-      return 'Access denied — the configured account lacks permission.';
-    }
-    if (lower.includes('429') || lower.includes('rate limit')) {
-      return 'Rate limited by the source API — will retry on next scheduled run.';
-    }
-    if (lower.includes('timeout') || lower.includes('etimedout')) {
-      return 'Scan timed out — the source may be slow or unresponsive.';
-    }
-    if (lower.includes('ssl') || lower.includes('certificate')) {
-      return 'SSL/TLS error — check the source URL and certificate configuration.';
-    }
-    return null;
   }
 
   private ordinal(n: number): string {

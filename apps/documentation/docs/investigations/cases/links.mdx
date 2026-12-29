@@ -1,6 +1,6 @@
 ---
 title: Lines & links
-description: Every line on the case board says how two things relate. This page covers the relations the platform found, the links you draw, and the stance of a hypothesis, plus how to draw, edit and remove them.
+description: Every line on the incident board says how two things relate. This page covers the relations the platform found, the links you draw, and the stance of a hypothesis, plus how to draw, edit and remove them.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components"
@@ -25,7 +25,7 @@ covered in [Connections & neighbours](/investigations/cases/connections/).
 <CaseBoardDemo
   scene="relations"
   height={500}
-  caption="Top: relations the platform found (lineage, a reference, a duplicate). Bottom: links people drew (a contradiction, a confident one-way link shared with every case, and a suspected link). Point at an asset and drag from one of its small ports to another asset to draw a link yourself."
+  caption="Top: relations the platform found (lineage, a reference, a duplicate). Bottom: links people drew (a contradiction, a confident one-way link shared with every incident, and a suspected link). Point at an asset and drag from one of its small ports to another asset to draw a link yourself."
 />
 
 ---
@@ -55,7 +55,7 @@ Several relations between the same two assets are folded into one line marked
 **Point at a relation** to read it in plain words, such as *Lineage · data
 flows payroll.xlsx → export.csv* or *Duplicate · 97% similar*, with a lock: the
 platform's relations cannot be deleted from a board, because they are facts
-about your data rather than opinions about the case. **Right-click** one for
+about your data rather than opinions about the incident. **Right-click** one for
 **Why is this here?** and **Open both** (both assets, each in a new tab).
 
 **Why is this here?**, or a double-click on the line, opens the relation in the
@@ -120,9 +120,9 @@ Right-click a link:
 | Action | What it does |
 |---|---|
 | **Edit link** | Change its kind or label, switch between **Confirmed** and **Suspected**, set its **confidence** (the line gets thicker the more confident it is) |
-| **Promote to global relationship** | Copies the link into the shared graph of your data, where every case and the lineage view can see it. It gets a globe |
+| **Promote to global relationship** | Copies the link into the shared graph of your data, where every incident and the lineage view can see it. It gets a globe |
 | **Delete link** | Removes it from this board. **Undo** brings it back |
-| **Delete everywhere…** | For a global relationship: removes it for every case and the lineage view, after asking you to confirm |
+| **Delete everywhere…** | For a global relationship: removes it for every incident and the lineage view, after asking you to confirm |
 
 Point at a link to see who drew it. **Double-click** it, or choose
 **Details**, to edit it in the Details panel instead: kind, label, certainty,

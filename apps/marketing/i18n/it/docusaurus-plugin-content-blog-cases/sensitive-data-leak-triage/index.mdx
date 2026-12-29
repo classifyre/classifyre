@@ -39,7 +39,7 @@ showcaseAngle: "La tua lista clienti non sta solo nel CRM."
   image="/blog/assets/showcase/covers/sensitive-data-leak-triage-it.webp"
   eyebrow="Demo live · Rischio e compliance"
   title="Trovare dati personali e secret: export sparsi, chiavi esposte e contratti con i fornitori"
-  description="Scansiona in un solo passaggio il database clienti, le cartelle condivise, il wiki tecnico e gli export di configurazione: distingui le vere copie di un export del CRM dai file che ci somigliano e raccogli ogni rilevamento in un caso con un owner."
+  description="Scansiona in un solo passaggio il database clienti, le cartelle condivise, il wiki tecnico e gli export di configurazione: distingui le vere copie di un export del CRM dai file che ci somigliano e raccogli ogni rilevamento in un incidente con un owner."
 />
 
 {/* truncate */}
@@ -58,7 +58,7 @@ showcaseAngle: "La tua lista clienti non sta solo nel CRM."
     "Rilevamento dei dati personali",
     "Rilevamento dei secret in file e wiki",
     "Rilevamento delle copie di export trapelati",
-    "Gestione dei casi nell’incident response",
+    "Gestione degli incidenti sui dati",
   ]}
   mentions={[
     {
@@ -97,9 +97,9 @@ showcaseAngle: "La tua lista clienti non sta solo nel CRM."
     "David Okafor (Customer Care)",
     "Jakob Lindner (Platform Engineering)",
   ]}
-  proves="Un’unica ricerca su database, cartelle condivise, wiki e bucket di configurazione; dati personali e secret esposti trovati nella stessa scansione; rilevamento delle copie e join SQL live che dimostrano quali clienti coincidono, dentro casi con un owner."
+  proves="Un’unica ricerca su database, cartelle condivise, wiki e bucket di configurazione; dati personali e secret esposti trovati nella stessa scansione; rilevamento delle copie e join SQL live che dimostrano quali clienti coincidono, dentro incidenti con un owner."
   quickLinks={[
-    { label: "Casi aperti: incidente e inventario", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Incidenti aperti: fuga di dati e inventario", path: "/sensitive-data-leak-triage/cases" },
     { label: "Tutti i rilevamenti in 4 sorgenti", path: "/sensitive-data-leak-triage/findings" },
     { label: "Verifica di duplicati e copie", path: "/sensitive-data-leak-triage/duplicates" },
     { label: "Sorgenti collegate", path: "/sensitive-data-leak-triage/sources" },
@@ -127,7 +127,7 @@ Apri [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
   1. Dove sono in giro chiavi e password?
   2. Quali contratti prevedono il trattamento di dati personali senza un accordo?
   3. Dove si trovano i conti bancari dei clienti fuori dal database?
-- **Due casi di indagine, ognuno con un owner e con tutte le evidenze:**
+- **Due incidenti, ognuno con un owner e con tutte le evidenze:**
   - **«Exposed customer export and access keys in shared folders»** (export dei clienti e chiavi di accesso esposti nelle cartelle condivise; 198 rilevamenti)
   - **«Q4 inventory: personal data in forty supplier contracts»** (inventario del quarto trimestre: dati personali in quaranta contratti con i fornitori; 23 rilevamenti)
 - **Rilevamento automatico delle copie:** distingue i file che sono davvero copie della tabella clienti da quelli che hanno solo una struttura simile.
@@ -136,8 +136,8 @@ Apri [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.class
 <WorkspaceScreen
   locale="it"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
-  alt="Vista dei casi nel workspace Personal Data & Secrets Discovery, con «Exposed customer export and access keys in shared folders» (198 rilevamenti) e «Q4 inventory: personal data in forty supplier contracts» (23 rilevamenti)"
-  caption="I rilevamenti non si perdono in un interminabile elenco di avvisi in CSV: confluiscono direttamente in casi con un owner, una cronologia, gli asset collegati e i monitoraggi salvati."
+  alt="Vista degli incidenti nel workspace Personal Data & Secrets Discovery, con «Exposed customer export and access keys in shared folders» (198 rilevamenti) e «Q4 inventory: personal data in forty supplier contracts» (23 rilevamenti)"
+  caption="I rilevamenti non si perdono in un interminabile elenco di avvisi in CSV: confluiscono direttamente in incidenti con un owner, una cronologia, gli asset collegati e i monitoraggi salvati."
   livePath="/sensitive-data-leak-triage/cases"
 />
 
@@ -157,7 +157,7 @@ Nota che cosa succede nello stesso momento:
 
 - **I rilevatori inclusi e quelli personalizzati lavorano insieme.** Chiavi di accesso AWS, password, IBAN e identificativi personali vengono trovati accanto a ciò che cercano i rilevatori personalizzati: le clausole contrattuali sul trattamento dei dati e i nomi in codice dei progetti interni.
 - **Il rilevamento delle copie toglie di mezzo le supposizioni.** Il fingerprinting confronta struttura e valori dei file: chi gestisce l’incidente può così separare le copie esatte o quasi esatte dell’export trapelato dai fogli di calcolo che non c’entrano e hanno solo intestazioni di colonna simili.
-- **Le evidenze restano legate a una persona.** L’owner del caso sulla fuga di dati è Stefan Reiter; rilevamenti e monitoraggi restano collegati, così la correzione si verifica alla scansione successiva invece di perdersi in una chat.
+- **Le evidenze restano legate a una persona.** L’owner dell’incidente sulla fuga di dati è Stefan Reiter; rilevamenti e monitoraggi restano collegati, così la correzione si verifica alla scansione successiva invece di perdersi in una chat.
 
 <WorkspaceScreen
   locale="it"
@@ -169,12 +169,12 @@ Nota che cosa succede nello stesso momento:
 
 <WorkspaceCallout
   eyebrow="Perché trovare i dati non basta"
-  title="Un rilevamento senza un caso e senza un owner è solo l’ennesimo avviso"
+  title="Un rilevamento senza un incidente e senza un owner è solo l’ennesimo avviso"
   pose="stop"
   poseAlt="Mr. Fyre alza una mano per segnalare export e chiavi di accesso esposti"
 >
 
-Trovare i dati è solo il primo passo della governance. Appena Classifyre segnala dove conti bancari e chiavi di accesso sono usciti dal database, puoi contare subito in SQL i clienti coinvolti, separare le vere copie dai file che ci somigliano e seguire la correzione in un caso verificabile.
+Trovare i dati è solo il primo passo della governance. Appena Classifyre segnala dove conti bancari e chiavi di accesso sono usciti dal database, puoi contare subito in SQL i clienti coinvolti, separare le vere copie dai file che ci somigliano e seguire la correzione in un incidente verificabile.
 
 </WorkspaceCallout>
 

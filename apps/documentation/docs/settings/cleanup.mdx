@@ -1,7 +1,7 @@
 ---
 title: Storage & Cleanup
 sidebar_label: Storage & Cleanup
-description: Decide which storage-heavy engines run in a workspace, see how much space each dataset takes, and reclaim it safely — never the investigation itself.
+description: Decide which storage-heavy engines run in a workspace, see how much space each dataset takes, and reclaim it safely — never the work itself.
 ---
 
 # Storage & Cleanup
@@ -17,8 +17,8 @@ description: Decide which storage-heavy engines run in a workspace, see how much
   workspace total, and a safe way to wipe the ones that can be rebuilt or are
   only history.
 
-Neither part ever touches the investigation itself: sources, findings,
-assets, cases, watches and the glossary.
+Neither part ever touches the work itself: sources, findings,
+assets, incidents, watches and the glossary.
 
 ---
 
@@ -26,9 +26,9 @@ assets, cases, watches and the glossary.
 
 | Feature | What it builds | What reads it |
 | --- | --- | --- |
-| **Embeddings** | Vectors of finding evidence, document text and (on a model that embeds them) pictures and sound; the importance rankings derived from them; and the document text chunks and prepared pictures and clips they are embedded from | Importance ranking, near-duplicate text groups, semantic search, similar findings, semantic case leads, automated agent evidence lookups |
-| **Duplicate detection** | Correlation values, signatures, clusters and the scored duplicate links in the asset graph | [Duplicates](/duplicates/#where-you-see-them) on assets, the asset map and in Explore, "where else found", similar-asset links in the graph, look-alike [case leads](/investigations/cases/leads/), duplicate lookup tools |
-| **Entities** | Alias and identifier values of entities, spelling-variant candidates, mention counters and the semantic links that mentions create | [Entity pages and review](/how-it-works/glossary/#entities-from-mentions-to-things), entity watches, entity-based [case leads](/investigations/cases/leads/), "Make entity" |
+| **Embeddings** | Vectors of finding evidence, document text and (on a model that embeds them) pictures and sound; the importance rankings derived from them; and the document text chunks and prepared pictures and clips they are embedded from | Importance ranking, near-duplicate text groups, semantic search, similar findings, semantic incident leads, automated agent evidence lookups |
+| **Duplicate detection** | Correlation values, signatures, clusters and the scored duplicate links in the asset graph | [Duplicates](/duplicates/#where-you-see-them) on assets, the asset map and in Explore, "where else found", similar-asset links in the graph, look-alike [incident leads](/investigations/cases/leads/), duplicate lookup tools |
+| **Entities** | Alias and identifier values of entities, spelling-variant candidates, mention counters and the semantic links that mentions create | [Entity pages and review](/how-it-works/glossary/#entities-from-mentions-to-things), entity watches, entity-based [incident leads](/investigations/cases/leads/), "Make entity" |
 
 All three are on in a new workspace; in an existing workspace the entities switch starts off. (Embeddings follow the deployment's default
 until a workspace chooses; a deployment that ships them off shows **Off by
@@ -59,8 +59,8 @@ Either way:
   cannot be resumed there — the API answers `409` — because resuming them
   would run work the workspace switched off. Turning the feature back on
   releases them.
-- **The investigation is never touched**, and neither is anything a person
-  decided: cases, watches, links drawn by hand.
+- **The work itself is never touched**, and neither is anything a person
+  decided: incidents, watches, links drawn by hand.
 
 #### Embeddings
 
@@ -70,7 +70,7 @@ Either way:
 | Stored vectors and importance rankings | Kept, frozen | Deleted; importance scores reset to 0 |
 | Document text chunks | Kept — and scans keep saving them | Deleted — and scans stop saving them |
 | Stored pictures and sound clips | Kept. No new ones are collected while paused; a picture first scanned during the pause is collected the next time a scan reads it | Deleted |
-| Semantic search, similar findings, near-duplicate text groups, semantic case leads | Unavailable (search falls back to exact text) | Unavailable |
+| Semantic search, similar findings, near-duplicate text groups, semantic incident leads | Unavailable (search falls back to exact text) | Unavailable |
 | Workers held | `semantic-embeddings-…`, `semantic-recalibrate-…` | The same |
 | Turning back on | A catch-up pass embeds whatever arrived while off | Every finding is re-embedded (hours of worker CPU on a large corpus); document text comes back only by rescanning sources with **Full rescan** (in the scan wizard) |
 
@@ -90,7 +90,7 @@ the evidence as it stands.
 | Duplicate check after scans | Skipped | Skipped |
 | Full checks and changed settings | Wait (settings are still saved) | Wait |
 | Duplicates, "where else found", graph similarity links | Frozen as of turning off | Empty |
-| Look-alike case leads | None suggested (waiting ones stay) | None suggested |
+| Look-alike incident leads | None suggested (waiting ones stay) | None suggested |
 | Duplicate settings and asset lineage | Kept | Kept |
 | Workers held | `correlation.scan` | The same |
 | Turning back on | One full recompute | One full recompute |
@@ -104,7 +104,7 @@ completes quietly without failing.
 | | Keep data (pause) | Delete data |
 | --- | --- | --- |
 | Entity resolution after scans, candidates, counters | Stopped | Stopped |
-| Mentions on entity pages, entity watches, entity case leads | Frozen as of turning off | Empty |
+| Mentions on entity pages, entity watches, entity incident leads | Frozen as of turning off | Empty |
 | Pending candidates, mention links, counters | Kept | Deleted |
 | The entities themselves and every confirmed or rejected value | Kept | Kept |
 | "Make entity" and creating entities | Unavailable | Unavailable |
@@ -151,7 +151,7 @@ suggests turning the feature off instead if the goal is to keep it empty.
 | Settings → Duplicates | The switch reads *Off*; changed settings wait. While embeddings are off, *Repeated text* says it has no effect |
 | Finding detail → Similar findings | Says embeddings are off instead of silently hiding the card |
 | Findings and Assets search | *Semantic* ranking notes that results match exact text only |
-| Case → Leads | Semantic neighbours are not suggested; leads come from linked watches |
+| Incident → Leads | Semantic neighbours are not suggested; leads come from linked watches |
 | Finding detail → Where else found | Notes that shared-value lookups come from duplicate detection |
 | Settings → AI & Models → Semantic index | Reindex and recalibrate are disabled |
 | Settings → AI & Models | Shows the state (on, off with the corpus kept, off with it deleted) and links here |
@@ -189,9 +189,9 @@ recomputes until it is turned back on.
 The dataset tables list every storage dataset of the workspace. Two groups, two
 rules:
 
-- **Measured, never deleted.** Sources, findings, assets, cases, watches
+- **Measured, never deleted.** Sources, findings, assets, incidents, watches
   and glossary carry a Kept badge and have no action — the API has no cleanup
-  path for them at all, so a misclick cannot destroy the investigation.
+  path for them at all, so a misclick cannot destroy your work.
 - **Cleanable.** Scan history, duplicate artefacts, embeddings,
   finished queue jobs, derived stats/graphs.
   Each row explains what goes, what stays, and what rebuilds itself.
@@ -236,7 +236,7 @@ all of it previously counted as protected assets.
 
 ### Side effects
 
-Case and watch rows are never touched by any cleanup: no case or watch
+Incident and watch rows are never touched by any cleanup: no incident or watch
 table references cleanable storage, so triage work always survives whatever
 you wipe. What each wipe does change, besides freeing space:
 

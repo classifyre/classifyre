@@ -307,50 +307,81 @@ const enFaq = {
   ],
 } as const;
 
-/* ── Incident response (secondary use-case page) ────────────────────────── */
+/* ── Incidents (a page of its own) ──────────────────────────────────────── */
 
 const enIncident = {
-  metaTitle: "Open-Source Data Leak Incident Response",
+  metaTitle: "Open-Source Data Incident Management",
   metaDescription:
-    "When personal data or credentials leak: ranked findings, cross-system fingerprints, structured cases with evidence, and transparent automated triage.",
-  breadcrumb: "Incident response",
-  chip: "Use case · Incident response",
-  titleLead: "When sensitive data leaks,",
-  titleHighlight: "trace it fast.",
-  lede: "Daily governance prevents most exposure. When a customer export leaves by email or an API key appears in a shared repository, Classifyre's detection engine feeds structured incident response: standing watches, cross-system duplicate fingerprints, evidence-backed cases, and transparent triage.",
-  ctaPrimary: "Explore live case",
-  ctaSecondary: "Read case files",
+    "When a source, workflow or Data Product keeps failing, Classifyre opens one incident: what is affected, the evidence, the cause and how it was resolved.",
+  breadcrumb: "Incidents",
+  titleLead: "When data breaks,",
+  titleHighlight: "see what it affects.",
+  lede: "Classifyre scans your sources, runs your workflows and measures your Data Products, so it notices when one of them stops working. If that keeps happening, it opens an incident that lists everything affected and brings the evidence. Related failures share one incident. When everything works again and nobody has worked on it, it resolves itself. Otherwise it stays open until a person writes down what happened.",
+  ctaPrimary: "Explore the live showcase",
+  ctaSecondary: "Read the docs",
   points: {
-    marker: "Capabilities",
-    title: "From initial alert to defensible conclusion.",
+    title: "From the first failure to the resolution.",
     items: [
       {
-        title: "Standing watches",
-        body: "Saved queries (such as “PII leaving the organisation”) that automatically surface matching findings across every scan.",
-        href: docs.inquiry,
+        title: "Noticed without you",
+        body: "Three failed scans or scheduled runs in a row, a Data Product that is no longer healthy, or a sudden rise in findings open an incident by themselves. You can open one by hand at any time.",
+        href: docs.automaticIncidents,
       },
       {
-        title: "Cross-system fingerprints",
-        body: "Deterministic duplicate and near-duplicate matching that links leaked files back to their internal source across systems.",
-        href: docs.duplicates,
+        title: "Not one alert each",
+        body: "The source, the workflow and the Data Product built on it stand on one board, and lines show what feeds what. If it fails again, that counts up on the same incident.",
+        href: docs.incidentBoard,
       },
       {
-        title: "Cases & evidence",
-        body: "Structured workspaces that gather exhibits, weigh competing explanations, and document how a conclusion was reached.",
-        href: docs.cases,
+        title: "Look where it started",
+        body: "Put tables and findings next to it as evidence, write down what you think happened, and weigh what speaks for and against it.",
+        href: docs.hypotheses,
       },
       {
-        title: "Supervised autopilot",
-        body: "Automated agents that maintain fingerprints and draft case summaries between scans — logging every step and keeping humans in control.",
-        href: docs.autopilot,
+        title: "Nothing left open",
+        body: "An incident nobody has touched resolves itself once everything works again. In all others a person writes the resolution, and a picture of the board is kept.",
+        href: docs.resolving,
       },
     ],
     linkLabel: "Read the docs",
   },
+  leak: {
+    title: "Also for the day a file gets out.",
+    items: [
+      {
+        title: "Find the copies",
+        body: "After every scan, Classifyre finds files that are the same or almost the same, in all your systems.",
+      },
+      {
+        title: "See who read it",
+        body: "The log names the person, the table, the tool and the time of every read through Classifyre.",
+      },
+      {
+        title: "Keep watching",
+        body: "A watch looks for matching findings in every new scan and can add them to the incident.",
+      },
+      {
+        title: "Let agents prepare it",
+        body: "They suggest evidence and explanations, with a reason for each. You accept or dismiss them.",
+      },
+    ],
+  },
   faq: [
     {
-      q: "How does incident response relate to Classifyre's data governance platform?",
-      a: "It runs on the exact same open-source connectors and detection engine. Governance controls who accesses data every day; incident response is ready whenever a detector flags an unexpected leak or exposed secret.",
+      q: "What opens an incident by itself?",
+      a: "Three failed scans of a source in a row, three failed scheduled runs of a workflow in a row, an active Data Product whose measured health is degraded, blocked or not available, and a scan that finds far more than usual. In each workspace you can switch these off one by one and change the number of failures.",
+    },
+    {
+      q: "Does every failure become an incident of its own?",
+      a: "No. A failure joins the open incident about the same source, workflow or Data Product, or about something connected to it. If several sources fail within an hour, for example because of a broken network, they share one incident too.",
+    },
+    {
+      q: "Can an incident reveal data somebody may not see?",
+      a: "It does not copy error messages, because they can contain the data a job was reading. The incident says what failed and links to the scan or run, where the usual rights apply.",
+    },
+    {
+      q: "Can we send incidents to Slack, Teams or our ticket system?",
+      a: "Yes, with webhooks. They report when an incident opens, changes or is resolved, signed for your own tools, or as a message in Slack and Microsoft Teams.",
     },
     {
       q: "Does the autopilot act without human approval?",

@@ -193,7 +193,7 @@ Für Q4-Kundengespräche braucht Camille eine verknüpfte Sicht aus französisch
 
 Sie bittet ChatGPT, einen geteilten Datensatz (inzwischen ersetzt durch [Data Products](/de/data-products/) und Data-Product-Vorschläge) bei den Data Ownern in Deutschland anzufragen. Ihr Assistent nutzt dazu zwei MCP-Werkzeuge:
 1. `create_data_request` – erstellt die Drei-Tabellen-Anfrage (`commerce.customers`, `commerce.orders`, `crm.service_contracts`) mit Filter `country = 'FR'`, geroutet an `/data-owners-de` für die Zielgruppe `/sales-france`.
-2. `submit_data_request` – setzt den Fall (`62eb4f3c`) auf `SUBMITTED` und löst `data_request.submitted` aus.
+2. `submit_data_request` – setzt die Anfrage (`62eb4f3c`) auf `SUBMITTED` und löst `data_request.submitted` aus.
 
 ---
 

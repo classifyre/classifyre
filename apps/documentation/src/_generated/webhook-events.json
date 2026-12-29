@@ -230,12 +230,12 @@
     },
     {
       "id": "cases",
-      "title": "Cases",
-      "description": "Cases opened, changed, closed, reopened or escalated.",
+      "title": "Incidents",
+      "description": "Incidents opened, changed, resolved, reopened or escalated.",
       "events": [
         {
           "type": "case.created",
-          "description": "A case was opened.",
+          "description": "An incident was opened, by someone or by itself.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -248,7 +248,7 @@
         },
         {
           "type": "case.updated",
-          "description": "A case was changed: title, priority, assignee or status.",
+          "description": "An incident was changed: title, priority, assignee or status.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -260,7 +260,7 @@
         },
         {
           "type": "case.evidence_added",
-          "description": "Evidence or findings were added to a case.",
+          "description": "Evidence or findings were added to an incident.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -272,7 +272,7 @@
         },
         {
           "type": "case.closed",
-          "description": "A case was closed.",
+          "description": "An incident was resolved, by someone or by itself.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -284,7 +284,7 @@
         },
         {
           "type": "case.reopened",
-          "description": "A closed case was reopened.",
+          "description": "A resolved incident was opened again.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -296,7 +296,7 @@
         },
         {
           "type": "case.deleted",
-          "description": "A case was deleted.",
+          "description": "An incident was deleted.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
@@ -306,12 +306,12 @@
         },
         {
           "type": "case.escalated",
-          "description": "A case was escalated by the case's escalation rules.",
+          "description": "An incident was escalated by its escalation rules.",
           "viewCapability": "case.view",
           "subjectType": "case",
           "example": {
             "severity": "HIGH",
-            "title": "Case escalated: Vendor payments",
+            "title": "Incident escalated: Vendor payments",
             "message": "3 findings matched an escalation rule."
           }
         }
@@ -419,7 +419,7 @@
     {
       "id": "governance",
       "title": "Governance",
-      "description": "Owners and stewards named, status changes, failing checks.",
+      "description": "Owners and stewards named, status changes, failing checks and workflows.",
       "events": [
         {
           "type": "governance.role_assigned",
@@ -465,8 +465,27 @@
           }
         },
         {
+          "type": "workflow.failed",
+          "description": "A scheduled run of a workflow failed, and how many did in a row. Never its error.",
+          "viewCapability": "workflow.view",
+          "subjectType": "workflow",
+          "example": {
+            "runId": "0f5b…",
+            "consecutiveFailures": 3
+          }
+        },
+        {
+          "type": "workflow.recovered",
+          "description": "A workflow works again after scheduled runs of it failed.",
+          "viewCapability": "workflow.view",
+          "subjectType": "workflow",
+          "example": {
+            "runId": "0f5b…"
+          }
+        },
+        {
           "type": "data_product.health_changed",
-          "description": "A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).",
+          "description": "The health of a Data Product changed (e.g. healthy -> degraded/blocked/unavailable), or what was measured behind it did.",
           "viewCapability": "data_product.view",
           "subjectType": "data_product",
           "example": {

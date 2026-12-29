@@ -26,13 +26,13 @@ export interface ThreadRemovalResultDto {
      */
     deleted: boolean;
     /**
-     * Findings taken out of the case with it
+     * Findings taken out of the incident with it
      * @type {number}
      * @memberof ThreadRemovalResultDto
      */
     findingsRemoved: number;
     /**
-     * Assets taken out of the case with it
+     * Assets taken out of the incident with it
      * @type {number}
      * @memberof ThreadRemovalResultDto
      */

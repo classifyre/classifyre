@@ -39,7 +39,7 @@ showcaseAngle: "Votre liste de clients ne se trouve pas que dans votre CRM."
   image="/blog/assets/showcase/covers/sensitive-data-leak-triage-fr.webp"
   eyebrow="Démo en ligne · Risque et conformité"
   title="Données personnelles et secrets : retrouver exports égarés, clés exposées et contrats fournisseurs"
-  description="Scannez en une seule passe une base clients, des dossiers partagés, un wiki technique et des exports de configuration. Distinguez les vraies copies d’un export du CRM des fichiers qui leur ressemblent, et réunissez chaque détection dans un dossier qui a un propriétaire."
+  description="Scannez en une seule passe une base clients, des dossiers partagés, un wiki technique et des exports de configuration. Distinguez les vraies copies d’un export du CRM des fichiers qui leur ressemblent, et réunissez chaque détection dans un incident qui a un propriétaire."
 />
 
 {/* truncate */}
@@ -58,7 +58,7 @@ showcaseAngle: "Votre liste de clients ne se trouve pas que dans votre CRM."
     "Détection de données personnelles",
     "Détection de secrets dans les fichiers et les wikis",
     "Détection des copies d’exports divulgués",
-    "Suivi des dossiers de réponse aux incidents",
+    "Gestion des incidents de données",
   ]}
   mentions={[
     {
@@ -97,9 +97,9 @@ showcaseAngle: "Votre liste de clients ne se trouve pas que dans votre CRM."
     "David Okafor (service client)",
     "Jakob Lindner (ingénierie plateforme)",
   ]}
-  proves="Une seule recherche dans les bases, les dossiers partagés, les wikis et les buckets de configuration ; données personnelles et secrets repérés au cours du même scan ; détection des copies et jointures SQL en direct pour établir exactement quels clients sont concernés, le tout dans des dossiers qui ont un propriétaire."
+  proves="Une seule recherche dans les bases, les dossiers partagés, les wikis et les buckets de configuration ; données personnelles et secrets repérés au cours du même scan ; détection des copies et jointures SQL en direct pour établir exactement quels clients sont concernés, le tout dans des incidents qui ont un propriétaire."
   quickLinks={[
-    { label: "Dossiers ouverts : incident et inventaire", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Incidents ouverts : fuite et inventaire", path: "/sensitive-data-leak-triage/cases" },
     { label: "Toutes les détections des 4 sources", path: "/sensitive-data-leak-triage/findings" },
     { label: "Examen des doublons et des copies", path: "/sensitive-data-leak-triage/duplicates" },
     { label: "Sources connectées", path: "/sensitive-data-leak-triage/sources" },
@@ -127,7 +127,7 @@ Ouvrez [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.cla
   1. Où traînent des clés et des mots de passe ?
   2. Quels contrats portent sur un traitement de données personnelles sans accord ?
   3. Où trouve-t-on des comptes bancaires de clients en dehors de la base ?
-- **Deux dossiers d’enquête, chacun avec un propriétaire et toutes ses preuves :**
+- **Deux incidents, chacun avec un propriétaire et toutes ses preuves :**
   - **« Exposed customer export and access keys in shared folders »** (198 détections)
   - **« Q4 inventory: personal data in forty supplier contracts »** (23 détections)
 - **La détection automatique des copies :** elle distingue les fichiers qui sont de vraies copies de la table des clients de ceux qui ont seulement une structure proche.
@@ -136,8 +136,8 @@ Ouvrez [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.cla
 <WorkspaceScreen
   locale="fr"
   src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
-  alt="Vue des dossiers dans l’espace de travail Personal Data & Secrets Discovery, avec « Exposed customer export and access keys in shared folders » (198 détections) et « Q4 inventory: personal data in forty supplier contracts » (23 détections)"
-  caption="Les détections ne se perdent pas dans une liste d’alertes en CSV : elles alimentent directement des dossiers qui ont un propriétaire, une chronologie, des objets liés et des veilles enregistrées."
+  alt="Vue des incidents dans l’espace de travail Personal Data & Secrets Discovery, avec « Exposed customer export and access keys in shared folders » (198 détections) et « Q4 inventory: personal data in forty supplier contracts » (23 détections)"
+  caption="Les détections ne se perdent pas dans une liste d’alertes en CSV : elles alimentent directement des incidents qui ont un propriétaire, une chronologie, des objets liés et des veilles enregistrées."
   livePath="/sensitive-data-leak-triage/cases"
 />
 
@@ -157,7 +157,7 @@ Trois choses se passent en même temps :
 
 - **Détecteurs intégrés et personnalisés travaillent ensemble.** Les clés d’accès AWS, les mots de passe, les IBAN et les identifiants personnels sont repérés en même temps que ce que cherchent les détecteurs personnalisés : clauses de traitement dans les contrats et noms de code de projets internes.
 - **La détection des copies évite les suppositions.** Les empreintes comparent la structure et les valeurs des fichiers. L’équipe qui traite l’incident sépare ainsi les copies exactes ou proches de l’export divulgué des tableurs sans rapport qui ont juste des en-têtes de colonnes similaires.
-- **Les preuves restent rattachées à une personne.** Stefan Reiter est propriétaire du dossier sur la fuite. Détections et veilles y restent liées : le scan suivant permet de vérifier que la correction est faite, au lieu de la laisser se perdre dans un fil de discussion.
+- **Les preuves restent rattachées à une personne.** Stefan Reiter est propriétaire de l’incident sur la fuite. Détections et veilles y restent liées : le scan suivant permet de vérifier que la correction est faite, au lieu de la laisser se perdre dans un fil de discussion.
 
 <WorkspaceScreen
   locale="fr"
@@ -169,12 +169,12 @@ Trois choses se passent en même temps :
 
 <WorkspaceCallout
   eyebrow="Pourquoi détecter ne suffit pas"
-  title="Sans dossier ni propriétaire, une détection n’est qu’une alerte de plus"
+  title="Sans incident ni propriétaire, une détection n’est qu’une alerte de plus"
   pose="stop"
   poseAlt="Mr. Fyre lève la main pour signaler des exports divulgués et des clés d’accès"
 >
 
-Détecter n’est que la première étape de la gouvernance. Dès que Classifyre signale où des comptes bancaires et des clés d’accès sont sortis de la base, vous pouvez compter les clients touchés en SQL, séparer les vraies copies des fichiers ressemblants et suivre la correction dans un dossier auditable.
+Détecter n’est que la première étape de la gouvernance. Dès que Classifyre signale où des comptes bancaires et des clés d’accès sont sortis de la base, vous pouvez compter les clients touchés en SQL, séparer les vraies copies des fichiers ressemblants et suivre la correction dans un incident auditable.
 
 </WorkspaceCallout>
 

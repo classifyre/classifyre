@@ -60,7 +60,7 @@ export class RetireOutOfScopeFindingsDto {
   @ApiPropertyOptional({
     description:
       'Retire only, operator decision: also retire findings an ACTIVE inquiry ' +
-      'watches. Findings a case cites are never retired.',
+      'watches. Findings an incident cites are never retired.',
   })
   @IsOptional()
   @IsBoolean()

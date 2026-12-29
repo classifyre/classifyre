@@ -29,7 +29,7 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 - **A page's name** is uppercase. **A record's name** takes `record` and is shown as written.
 - On a record page the heading is the record's name, not its kind. "Asset Details" tells nobody which asset.
 - Below it: `SectionHeading` for a list on the page, `CardTitle` or `panelHeadingClass` for a card. Do not skip a level.
-- Exceptions with their own size: the workspace directory and its categories, `/docs`, and the slim bars of the query page, Explore and the case board.
+- Exceptions with their own size: the workspace directory and its categories, `/docs`, and the slim bars of the query page, Explore and the incident board.
 - A record page calls `useEntityDocumentTitle(name)`, which names the browser tab and the last crumb. Never pass it detected content.
 
 ## Tab, section, drawer, dialog or page

@@ -95,7 +95,7 @@ showcaseAngle: "Quaranta formati. Una scansione. Niente resta fuori per il tipo 
   proves="Una copertura davvero ampia in una sola scansione: documenti, scansioni lette con l’OCR, registrazioni audio e video trascritte, archivi annidati, allegati email, file di codice e configurazione, mappe geospaziali e formati di tabelle per l’analisi. I file tabellari diventano automaticamente tabelle SQL mascherate."
   quickLinks={[
     { label: "Oltre 1.050 rilevamenti in 55 file", path: "/file-formats/findings" },
-    { label: "Caso: dati dei clienti per tipo di file", path: "/file-formats/cases" },
+    { label: "Incidente: dati dei clienti per tipo di file", path: "/file-formats/cases" },
     { label: "Dataset SQL governato su 5 formati", path: "/file-formats/assets?tab=governed" },
     { label: "Rilevatore personalizzato: Project Nightjar", path: "/file-formats/detectors" },
   ]}
@@ -133,7 +133,7 @@ Apri [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file
   1. Quali chiavi e password ci sono nei file?
   2. Dove si trovano coordinate bancarie fuori dall’esportazione della banca?
   3. Dove viene citato il progetto riservato **«Project Nightjar»**? (intercettato da un rilevatore personalizzato in documenti, testi e file)
-- **Il caso «Customer data outside the systems, by file type»** (dati dei clienti fuori dai sistemi, per tipo di file)**:** raggruppa per formato i dati personali sparsi, così DPO e IT possono stabilire le priorità e fare pulizia con metodo.
+- **L’incidente «Customer data outside the systems, by file type»** (dati dei clienti fuori dai sistemi, per tipo di file)**:** raggruppa per formato i dati personali sparsi, così DPO e IT possono stabilire le priorità e fare pulizia con metodo.
 - **Un dataset SQL condiviso e live** (oggi sostituito dai [data product](/it/data-products/); vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)) che mette in join i record dei clienti direttamente tra **Parquet, Avro, JSON Lines, JSON e Delta** dentro il file share, con i nomi mascherati e le email con hash deterministico in base al nome della colonna.
 
 <WorkspaceScreen
@@ -186,8 +186,8 @@ Cinque formati diversi per l’analisi dentro la stessa cartella condivisa, unit
 <WorkspaceScreen
   locale="it"
   src="/blog/assets/showcase/screens/file-formats-cases.webp"
-  alt="Vista dei casi nel workspace Personal Data in Every File Type, con il caso «Customer data outside the systems, by file type»"
-  caption="Il caso di indagine raggruppa per formato i dati personali trovati fuori dai database principali, così IT e DPO possono sistemare ogni categoria con metodo."
+  alt="Vista degli incidenti nel workspace Personal Data in Every File Type, con l’incidente «Customer data outside the systems, by file type»"
+  caption="L’incidente raggruppa per formato i dati personali trovati fuori dai database principali, così IT e DPO possono sistemare ogni categoria con metodo."
   livePath="/file-formats/cases"
 />
 
@@ -206,7 +206,7 @@ I file share veri contengono vent’anni di formati mescolati. Applicare l’OCR
 
 - **La scansione copre tutti gli oltre 40 formati; l’SQL live sui bucket ne copre una parte precisa.** Parquet, Avro, JSON Lines, JSON, CSV e le tabelle Delta e Iceberg si possono interrogare direttamente in SQL dall’object storage. I file di database DuckDB, ORC, Arrow IPC, Lance e Paimon vengono scansionati per la classificazione e i rilevamenti, ma non si possono ancora interrogare in SQL da un bucket.
 - **Mascherare è pseudonimizzare, non anonimizzare.** Mascherare i nomi e applicare un hash alle email nei file tabellari protegge il lavoro degli analisti e mantiene integri i join; non rende legalmente anonimi i file sottostanti su disco.
-- **OCR e trascrizione dipendono dalla qualità di partenza.** Audio rumoroso o scansioni a bassa risoluzione peggiorano l’estrazione del testo; le evidenze critiche vanno riviste direttamente nei rilevamenti e nei casi collegati.
+- **OCR e trascrizione dipendono dalla qualità di partenza.** Audio rumoroso o scansioni a bassa risoluzione peggiorano l’estrazione del testo; le evidenze critiche vanno riviste direttamente nei rilevamenti e negli incidenti collegati.
 
 ## Per approfondire
 

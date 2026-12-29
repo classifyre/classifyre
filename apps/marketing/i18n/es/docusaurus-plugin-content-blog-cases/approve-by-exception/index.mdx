@@ -128,12 +128,12 @@ Abre [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.
 - **Cuatro agentes acotados, con sus instrucciones exactas:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` y `Finding Spike Triage`. Cada uno actúa dentro del mandato limitado que le da su propietario y deja un rastro que se puede revisar.
 - **Dos solicitudes de acceso, una junto a otra:** la de **pedidos enmascarados**, que el agente ha aprobado solo, con su motivo por escrito y una fecha de fin, y la de **pagos con el número de cuenta completo**, retenida hasta que decida una persona.
 - **Tres solicitudes de datos y sus datasets compartidos certificados** (hoy sustituidos por los [productos de datos](/es/data-products/) y sus propuestas; consulta [cómo crear y proponer productos de datos](https://docs.classifyre.com/data-products/creating-and-proposing/)): ingresos de la UE por mes (`certified_eu_customer_revenue_v2`), pagos con cuentas bancarias y pedidos por canal. Se ve cuándo basta con reutilizar un dataset certificado en lugar de volver a crearlo.
-- **Controles de calidad que fallan y un caso de investigación abierto:** las comprobaciones que detectan los pedidos duplicados y los clientes que faltan, y el caso **«Sign-up file of 10 December holds e-mails in clear»** (el archivo de altas del 10 de diciembre contiene correos sin enmascarar).
+- **Controles de calidad que fallan y un incidente abierto:** las comprobaciones que detectan los pedidos duplicados y los clientes que faltan, y el incidente **«Sign-up file of 10 December holds e-mails in clear»** (el archivo de altas del 10 de diciembre contiene correos sin enmascarar).
 
 <WorkspaceScreen
   locale="es"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Tablero de casos y solicitudes de datos del espacio de trabajo Data Access Requests, con solicitudes de acceso, solicitudes de datos y la investigación abierta sobre los correos sin enmascarar de un archivo de altas"
+  alt="Tablero de incidentes y solicitudes de datos del espacio de trabajo Data Access Requests, con solicitudes de acceso, solicitudes de datos y la investigación abierta sobre los correos sin enmascarar de un archivo de altas"
   caption="Solicitudes, investigaciones y decisiones de los agentes comparten una sola cola auditable: las lecturas enmascaradas de rutina se aprueban solas, con motivo y fecha de fin; las cuentas bancarias sin enmascarar esperan a una persona."
   livePath="/approve-by-exception/cases"
 />
@@ -174,7 +174,7 @@ Además de ese control, el dataset certificado de ingresos hace cumplir reglas e
   poseAlt="Mr. Fyre explica los límites de la aprobación por excepción"
 >
 
-Cada solicitud de acceso lleva un motivo de negocio y una fecha de fin explícita. Los agentes trabajan con permisos muy limitados: pueden aprobar solicitudes de poco riesgo sobre datasets enmascarados que cumplen la política, comparar las solicitudes de datos que entran con los datasets certificados que ya existen y abrir casos cuando falla la calidad o se disparan los hallazgos. Lo que nunca hacen es conceder a escondidas acceso sin enmascarar a columnas financieras restringidas.
+Cada solicitud de acceso lleva un motivo de negocio y una fecha de fin explícita. Los agentes trabajan con permisos muy limitados: pueden aprobar solicitudes de poco riesgo sobre datasets enmascarados que cumplen la política, comparar las solicitudes de datos que entran con los datasets certificados que ya existen y abrir incidentes cuando falla la calidad o se disparan los hallazgos. Lo que nunca hacen es conceder a escondidas acceso sin enmascarar a columnas financieras restringidas.
 
 </WorkspaceCallout>
 

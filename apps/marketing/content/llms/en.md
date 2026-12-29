@@ -52,7 +52,7 @@ Organisations run Classifyre themselves, with their own team or integrator. Ques
 - [Security](https://www.classifyre.com/security/): Self-hosted Apache-2.0 security model, stored data (scan findings & 24h query results on your infra), offboarding windows (<=30d directory-only; <1m identity server), SQL read logging, SECURITY.md, and explicit boundaries (no SOC 2 / ISO 27001 yet)
 - [Support & Contact](https://www.classifyre.com/support/): Self-service resources, GitHub issues, and direct engineering questions (community / no-offer)
 - [About Classifyre](https://www.classifyre.com/made-in-europe/): Built in Austria, European privacy & security standards, global reach
-- [Incident Response](https://www.classifyre.com/use-cases/incident-response/): Data leak tracing, cross-system fingerprints, and cases
+- [Incidents](https://www.classifyre.com/use-cases/incident-response/): What happens when a source, workflow or Data Product fails: one incident with everything affected, the evidence and the resolution
 - [German site](https://www.classifyre.com/de/) · [Data Products (DE)](https://www.classifyre.com/de/data-products/) · [Sicherheit (DE)](https://www.classifyre.com/de/security/) · [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/) · [Automatisierte Data Governance](https://www.classifyre.com/de/automatisierte-data-governance/)
 
 ## Documentation & code

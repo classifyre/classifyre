@@ -67,7 +67,7 @@
     "crm": "Data governance per il CRM",
     "salesforce": "Data governance per Salesforce",
     "sources": "Sorgenti supportate",
-    "incident": "Gestione degli incidenti (add-on)",
+    "incident": "Incidenti",
     "allPosts": "Tutte le pubblicazioni",
     "articles": "Articoli",
     "cases": "Showcase live e casi"
@@ -156,7 +156,7 @@
     "kicker": "Piattaforma di data governance sovrana",
     "home": "Decidi chi vede cosa.\nE vale per ogni query.",
     "dataProducts": "Quattro modi per creare\nun data product.",
-    "incident": "Se trapelano dati sensibili,\nricostruisci subito i fatti."
+    "incident": "Quando i dati si fermano,\nvedi che cosa è coinvolto."
   },
   "categories": {
     "CRM & Revenue": {

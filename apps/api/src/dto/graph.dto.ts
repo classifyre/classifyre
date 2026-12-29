@@ -115,10 +115,10 @@ export class GraphNodeDto {
     enum: ['NEW', 'GONE'],
     description:
       "For finding nodes on a CASE graph: how the latest run of the finding's " +
-      "source changed it, relative to the case's driving inquiries. NEW means " +
-      'that run created it; GONE means that run retired it, so the case still ' +
+      "source changed it, relative to the incident's driving inquiries. NEW means " +
+      'that run created it; GONE means that run retired it, so the incident still ' +
       'cites evidence the scan no longer finds. Absent when neither applies, ' +
-      'and absent entirely outside a case graph.',
+      'and absent entirely outside an incident graph.',
   })
   matchState?: string;
 
@@ -133,7 +133,7 @@ export class GraphNodeDto {
   @ApiPropertyOptional({
     type: [String],
     description:
-      'Hypothesis IDs this node is directly affiliated with (as evidence or case finding)',
+      'Hypothesis IDs this node is directly affiliated with (as evidence or incident finding)',
   })
   hypothesisIds?: string[];
 

@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface SetInquiryAutoPullDto {
     /**
-     * Pull this inquiry's new matches into the case as later scans land them, without anyone re-opening the inquiry.
+     * Pull this inquiry's new matches into the incident as later scans land them, without anyone re-opening the inquiry.
      * @type {boolean}
      * @memberof SetInquiryAutoPullDto
      */

@@ -32,7 +32,7 @@ export interface CaseFindingFilterDto {
      */
     kind: CaseFindingFilterDtoKindEnum;
     /**
-     * EXCLUDE: a filter (matches leave the case and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off.
+     * EXCLUDE: a filter (matches leave the incident and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off.
      * @type {string}
      * @memberof CaseFindingFilterDto
      */
@@ -50,7 +50,7 @@ export interface CaseFindingFilterDto {
      */
     description?: string | null;
     /**
-     * Null: case-wide (every watch, and the case's own findings). Otherwise the one watch it applies to.
+     * Null: case-wide (every watch, and the incident's own findings). Otherwise the one watch it applies to.
      * @type {string}
      * @memberof CaseFindingFilterDto
      */

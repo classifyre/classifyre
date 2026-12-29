@@ -93,7 +93,7 @@ const SYSTEM_REASONS: Record<string, string> = {
   '#file-deleted': 'Uploaded source file deleted',
   '#retained':
     'Detector removed from source configuration, but this finding is kept ' +
-    'because a case cites it or an active inquiry watches it',
+    'because an incident cites it or an active inquiry watches it',
   '#manual-status': 'Manual status change',
   '#manual-severity': 'Manual severity change',
   '#bulk-status': 'Bulk status change',

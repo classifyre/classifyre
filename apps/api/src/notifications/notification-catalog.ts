@@ -149,7 +149,8 @@ export const NOTIFICATION_KINDS = {
     needsAction: true,
     email: true,
   },
-  // Cases and watches: in the app only until cases are refactored.
+  // Incidents and watches: in the app only. The failure an incident is about
+  // was emailed already, by the scan, workflow or Data Product.
   cases: {
     topic: 'cases',
     view: 'case.view',
@@ -193,6 +194,8 @@ export const EVENT_KINDS: Readonly<
   [NotificationEvent.SOURCE_CONFIG_CHANGED]: 'source_changes',
   [NotificationEvent.SOURCE_CHANGED]: 'source_changes',
   [NotificationEvent.SOURCE_DELETED]: 'source_changes',
+  [NotificationEvent.CASE_OPENED]: 'cases',
+  [NotificationEvent.CASE_RECOVERED]: 'cases',
   [NotificationEvent.CASE_ESCALATED]: 'cases',
   [NotificationEvent.CASE_FINDINGS_ESCALATED]: 'cases',
   [NotificationEvent.INQUIRY_NEW_MATCHES]: 'cases',

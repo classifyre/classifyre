@@ -278,9 +278,9 @@ export class CustomDetectorsController {
       'After narrowing scope.asset_kinds or removing regex patterns, the old ' +
       'findings stay OPEN. Both steps run in the background; follow the ' +
       'returned operation with GET /findings/bulk-operations/:operationId. ' +
-      '(1) dryRun (default) counts candidates by reason, case citations and ' +
+      '(1) dryRun (default) counts candidates by reason, incident citations and ' +
       'inquiry matches. (2) dryRun: false with fromOperationId, expectedCount ' +
-      'and confirm: true resolves them. Findings a case cites are never ' +
+      'and confirm: true resolves them. Findings an incident cites are never ' +
       'retired; findings an ACTIVE inquiry watches only with includeInquiryWatched.',
   })
   @ApiParam({ name: 'id', description: 'Custom detector UUID' })

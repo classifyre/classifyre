@@ -133,7 +133,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a case (or add to one) from assets selected in the fingerprints graph
+     * Create an incident (or add to one) from assets selected in the fingerprints graph
      */
     async correlationControllerCaseActionRaw(requestParameters: CorrelationControllerCaseActionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CaseActionResponseDto>> {
         if (requestParameters['caseActionRequestDto'] == null) {
@@ -164,7 +164,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Create a case (or add to one) from assets selected in the fingerprints graph
+     * Create an incident (or add to one) from assets selected in the fingerprints graph
      */
     async correlationControllerCaseAction(requestParameters: CorrelationControllerCaseActionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseActionResponseDto> {
         const response = await this.correlationControllerCaseActionRaw(requestParameters, initOverrides);

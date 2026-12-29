@@ -235,6 +235,26 @@ export function drawBoardSketch(
     ctx.globalAlpha = 1;
   }
 
+  for (const object of of("o")) {
+    const x = X(object.x);
+    const y = Y(object.y);
+    const w = object.w * s;
+    const h = object.h * s;
+    ctx.fillStyle = p.card;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = object.b ? p.contradicts : p.ink;
+    ctx.lineWidth = Math.max(1.2, 3 * s);
+    ctx.strokeRect(x, y, w, h);
+    if (object.l && w >= 40 && h >= 12) {
+      const size = clamp(15 * s, 7, 10.5);
+      ctx.fillStyle = p.ink;
+      ctx.font = `600 ${size}px ${p.sans}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fit(ctx, object.l, w - 10), x + 5, y + h / 2);
+    }
+  }
+
   const assetR = Math.max(ASSET_NODE.r * s, 2.2);
   const ringR = Math.max(ASSET_NODE.ring * s, assetR + 1.4);
   for (const asset of of("a")) {

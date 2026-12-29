@@ -1,6 +1,6 @@
 ---
 title: Leads
-description: What a case may be missing, suggested by the case itself — documents that look like your evidence, important answers of your watches, findings similar to what you have. Leads refresh by themselves; accept one, drag it onto the board, or dismiss it for good.
+description: What an incident may be missing, suggested by the incident itself — documents that look like your evidence, important answers of your watches, findings similar to what you have. Leads refresh by themselves; accept one, drag it onto the board, or dismiss it for good.
 ---
 
 import { Callout } from "@site/src/components/doc-components"
@@ -8,14 +8,14 @@ import { LeadCards, LeadFilters } from "@/components/case-board/board-key"
 
 # Leads
 
-A **lead** is something the case suggests it may be missing: a document that
+A **lead** is something the incident suggests it may be missing: a document that
 looks like a piece of your evidence, an important new answer of one of its
-watches, a finding similar to one already in the case, or something
+watches, a finding similar to one already in the incident, or something
 [Autopilot](/agents/) wants a person to check.
 
-Nothing joins the case by itself. You **accept** a lead, or drag it onto the
+Nothing joins the incident by itself. You **accept** a lead, or drag it onto the
 board, and it becomes evidence. Or you **dismiss** it, and it is never suggested
-for this case again.
+for this incident again.
 
 Open the **Leads** panel from the rail on the right of the board. Its badge
 counts the leads waiting for you.
@@ -32,10 +32,10 @@ filter by it.
 | Reason | What it is | Comes from |
 |---|---|---|
 | **Look-alike** | A document that is an identical copy of a piece of evidence, or shares most of its key values: the same account numbers, e-mail addresses, names | [Duplicate detection](/duplicates/) |
-| **Watch answer** | An important answer of a watch linked to the case (importance 85 or more) that is not in the case yet | The case's [watches](/investigations/inquiry/) |
-| **Similar** | A finding whose content is close to a finding in the case | [Embeddings](/settings/embeddings/) |
-| **Same value** | A similar finding that carries *the very same value* as one in the case, in another document. The same IBAN turning up elsewhere is a thread to pull, not just a resemblance, so it is named apart | Embeddings |
-| **Autopilot** | Something the case agent found and wants a person to check, with its reasoning | [Autopilot](/agents/) |
+| **Watch answer** | An important answer of a watch linked to the incident (importance 85 or more) that is not in the incident yet | The incident's [watches](/investigations/inquiry/) |
+| **Similar** | A finding whose content is close to a finding in the incident | [Embeddings](/settings/embeddings/) |
+| **Same value** | A similar finding that carries *the very same value* as one in the incident, in another document. The same IBAN turning up elsewhere is a thread to pull, not just a resemblance, so it is named apart | Embeddings |
+| **Autopilot** | Something the incident agent found and wants a person to check, with its reasoning | [Autopilot](/agents/) |
 | **Bookmarked** | A finding someone put on the list by hand, through MCP or the API | People |
 
 Similar and same-value leads need embeddings. While
@@ -46,7 +46,7 @@ watch answers still come in.
 
 ## They refresh by themselves
 
-You don't have to ask for leads. The case looks for new ones:
+You don't have to ask for leads. The incident looks for new ones:
 
 - whenever its **evidence changes**: something added on the board, a watch's
   auto-add, a lead accepted, a finding attached from anywhere;
@@ -60,15 +60,15 @@ seconds after the last one. The panel picks up new leads within a minute.
 **Refresh** at the top of the panel looks right away.
 
 Each refresh proposes at most **ten leads of each kind**, so one kind never
-crowds out the others, and a case holds at most **60 leads waiting for
-review**. When it is full, review some to make room. A closed case gets no new
+crowds out the others, and an incident holds at most **60 leads waiting for
+review**. When it is full, review some to make room. A resolved incident gets no new
 leads.
 
-The case also keeps its list honest:
+The incident also keeps its list honest:
 
-- a lead whose finding or document joined the case another way (added from the
+- a lead whose finding or document joined the incident another way (added from the
   board, brought in by a watch) moves to **Reviewed** as **Already in the
-  case**;
+  incident**;
 - a lead whose finding was resolved, deleted or filtered out, or whose document
   is gone from its source, disappears. If the finding comes back, it can be
   suggested again.
@@ -79,16 +79,16 @@ The case also keeps its list honest:
 
 | Part | Example | What it tells you |
 |---|---|---|
-| **Reason** | **LOOK-ALIKE** | Why the case suggests it (see above). Same-value leads have a darker outline |
+| **Reason** | **LOOK-ALIKE** | Why the incident suggests it (see above). Same-value leads have a darker outline |
 | **Score** | *Match 80%* · *Importance 91* · *87% similar* · *Identical* | How strong the reason is: a look-alike's match weight, a finding's importance, or its similarity |
 | **Priority** | **HIGH** | The finding's priority (not shown for documents) |
 | **What** | `IBAN DE44 5001…` or a document's name | The finding and its value, or the document |
 | **Where** | *in payments-2024.xlsx · Accounting* | The document it is in and its source |
-| **Why** | *↳ Answer to the watch "Payments to offshore accounts" · new* | What in the case it relates to |
+| **Why** | *↳ Answer to the watch "Payments to offshore accounts" · new* | What in the incident it relates to |
 
 At the foot of the card:
 
-- **Accept** adds it to the case.
+- **Accept** adds it to the incident.
 - **Dismiss** takes it off the list for good.
 - **⌖** flies the board to the evidence the lead relates to, so you can judge it
   in context.
@@ -108,14 +108,14 @@ There are two ways, and both are the same decision:
 Either way the lead leaves the list at once, the badge goes down, and the
 [timeline](/investigations/cases/timeline/) records who accepted it.
 
-What joins the case depends on the kind of lead:
+What joins the incident depends on the kind of lead:
 
 | Lead | What is added |
 |---|---|
-| A finding (watch answer, similar, same value, Autopilot, bookmarked) | The finding, attached to the case. Its document comes with it if it was not on the board yet; if it was, the finding joins it there |
+| A finding (watch answer, similar, same value, Autopilot, bookmarked) | The finding, attached to the incident. Its document comes with it if it was not on the board yet; if it was, the finding joins it there |
 | A look-alike document | The document, as evidence. Its findings wait around it as **+n** ghosts, to [attach](/investigations/cases/evidence/#attaching-and-detaching-findings) one by one |
 
-An accepted lead is treated like any other finding that arrives: a case-wide
+An accepted lead is treated like any other finding that arrives: an incident-wide
 [escalation rule](/investigations/cases/escalation/) that matches marks it
 straight away.
 
@@ -124,17 +124,17 @@ straight away.
 ## Dismissing a lead
 
 **Dismiss** asks for a reason. The reason is optional, and it teaches
-Autopilot what does not belong in this case. A dismissed lead is never
-suggested for this case again, by the case or by Autopilot.
+Autopilot what does not belong in this incident. A dismissed lead is never
+suggested for this incident again, by the incident or by Autopilot.
 
 Under the list, **Dismiss all *n* shown** dismisses everything the current
 filters show. For example, after checking the two *Similar* leads that matter,
 dismiss the rest in one go.
 
 The **Reviewed** section at the bottom lists what was accepted and dismissed,
-by whom and when, and the leads that joined the case another way. Those in the
-case say **In case**. Any other (dismissed, or taken out of the case since) can
-be dragged onto the board again, or put back with **Add**: it joins the case,
+by whom and when, and the leads that joined the incident another way. Those in the
+incident say **In incident**. Any other (dismissed, or taken out of the incident since) can
+be dragged onto the board again, or put back with **Add**: it joins the incident,
 and its review stays as it was.
 
 ---
@@ -157,7 +157,7 @@ and which values it ignores, is set in
 [Settings → Duplicates](/duplicates/settings/). Turning it off stops look-alike
 leads.
 
-A look-alike you dismiss is never suggested for this case again.
+A look-alike you dismiss is never suggested for this incident again.
 
 ---
 
@@ -171,23 +171,23 @@ on the canvas. The two do different jobs:
 |---|---|---|
 | **Where** | On the canvas, around your evidence | In the Leads panel |
 | **What** | Assets connected to the evidence: lineage, links, duplicates, similar | Findings and documents worth adding, each with a reason and a score |
-| **Decision** | None. Add one with **+**, or hide it until you reload | Accept or dismiss. Dismissals are remembered for the case |
-| **Best for** | Seeing the neighbourhood while you work | Working through what the case may be missing |
+| **Decision** | None. Add one with **+**, or hide it until you reload | Accept or dismiss. Dismissals are remembered for the incident |
+| **Best for** | Seeing the neighbourhood while you work | Working through what the incident may be missing |
 
 Adding a neighbour that is also a lead settles the lead: it moves to
-**Reviewed** as **Already in the case**.
+**Reviewed** as **Already in the incident**.
 
 ---
 
 ## Leads and watches
 
-A watch with **auto-add on** brings its new answers straight into the case, so
+A watch with **auto-add on** brings its new answers straight into the incident, so
 they never become leads. With **auto-add off**, new answers wait in the
 **Watches** panel, and the important ones also appear as leads, so they do not
 drown among the rest.
 
 [Finding filters](/investigations/cases/cleanup/#finding-filters) apply to leads
-as they do to watches: a kind of finding the case filters out is not suggested,
+as they do to watches: a kind of finding the incident filters out is not suggested,
 and waiting leads it matches go away when the filter is added. A lead you
 bookmarked yourself stays; picking something by hand is your call.
 
@@ -198,7 +198,7 @@ bookmarked yourself stays; picking something by hand is your call.
 Autopilot proposes a lead instead of attaching a finding it has not verified,
 and writes its reasoning into the lead. It checks the list first and never
 proposes something that was dismissed. It does not need to ask for refreshes:
-the case does that by itself.
+the incident does that by itself.
 
 Over [MCP](/settings/mcp-server/), the same list is available to any client:
 `list_case_leads`, `review_case_lead`, `propose_case_lead` and
@@ -206,7 +206,7 @@ Over [MCP](/settings/mcp-server/), the same list is available to any client:
 
 <Callout type="info">
 **In the timeline.** Automatic refreshes appear as **one** *New leads* entry
-per stretch of refreshes, by *the case's own lead refresh*. It says how many
+per stretch of refreshes, by *the incident's own lead refresh*. It says how many
 leads of each kind arrived and names a few. A refresh you ask for is an entry
 under your name. Every accept and dismiss is its own entry, with the reason
 when one was given.

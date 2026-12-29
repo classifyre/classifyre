@@ -97,7 +97,7 @@ export interface ExploreNeighbourhoodResponseDto {
      */
     truncated: boolean;
     /**
-     * Cases holding assets of this view as evidence
+     * Incidents holding assets of this view as evidence
      * @type {Array<ExploreMarkDto>}
      * @memberof ExploreNeighbourhoodResponseDto
      */

@@ -888,7 +888,7 @@ export class CaseLeadsService {
         findingId: row.finding_id,
         assetId: row.asset_id,
         title: leadTitle(row.finding_type, row.matched_content),
-        rationale: `Mentions ${short(row.term)}, an entity of this case`,
+        rationale: `Mentions ${short(row.term)}, an entity of this incident`,
         importance: row.importance_score,
         similarity: null,
         details: { entity: row.term },
@@ -1254,7 +1254,7 @@ export class CaseLeadsService {
       );
     } catch (error) {
       this.logger.warn(
-        `Could not record the lead refresh of case ${caseId}: ${String(error)}`,
+        `Could not record the lead refresh of incident ${caseId}: ${String(error)}`,
       );
     }
   }

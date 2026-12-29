@@ -7,7 +7,7 @@ All URIs are relative to *http://localhost*
 | [**semanticControllerApproveBinding**](SemanticApi.md#semanticcontrollerapprovebinding) | **POST** /semantic/bindings/{id}/approve |  |
 | [**semanticControllerAssetMeaning**](SemanticApi.md#semanticcontrollerassetmeaning) | **GET** /semantic/assets/{assetId}/meaning | An asset\&#39;s current links, grouped by term; GONE links with history&#x3D;true |
 | [**semanticControllerAssetTermEvidence**](SemanticApi.md#semanticcontrollerassettermevidence) | **GET** /semantic/assets/{assetId}/terms/{termId}/evidence | Why this asset is about this term |
-| [**semanticControllerCaseLinks**](SemanticApi.md#semanticcontrollercaselinks) | **GET** /semantic/cases/{caseId}/links | Terms a case is about (case ABOUT links) |
+| [**semanticControllerCaseLinks**](SemanticApi.md#semanticcontrollercaselinks) | **GET** /semantic/cases/{caseId}/links | Terms an incident is about (incident ABOUT links) |
 | [**semanticControllerCoverage**](SemanticApi.md#semanticcontrollercoverage) | **GET** /semantic/coverage | Semantic coverage: the share of open findings that carry a meaning |
 | [**semanticControllerCreateBinding**](SemanticApi.md#semanticcontrollercreatebinding) | **POST** /semantic/bindings | Create a binding (APPROVED for operators unless status DRAFT) |
 | [**semanticControllerDeleteBinding**](SemanticApi.md#semanticcontrollerdeletebinding) | **DELETE** /semantic/bindings/{id} | Delete a DRAFT or DISABLED binding |
@@ -33,7 +33,7 @@ All URIs are relative to *http://localhost*
 | [**semanticControllerTermEvidence**](SemanticApi.md#semanticcontrollertermevidence) | **GET** /semantic/terms/{termId}/evidence | Assets linked to a term, by severity then support |
 | [**semanticControllerTermRefs**](SemanticApi.md#semanticcontrollertermrefs) | **GET** /semantic/term-refs | Unknown term references declared by connectors |
 | [**semanticControllerTermSummary**](SemanticApi.md#semanticcontrollertermsummary) | **GET** /semantic/terms/{termId}/summary | Counts by method, source and severity, and a weekly trend |
-| [**semanticControllerTermUsage**](SemanticApi.md#semanticcontrollertermusage) | **GET** /semantic/terms/{termId}/usage | Cases and watches that use a term |
+| [**semanticControllerTermUsage**](SemanticApi.md#semanticcontrollertermusage) | **GET** /semantic/terms/{termId}/usage | Incidents and watches that use a term |
 | [**semanticControllerUninstallPack**](SemanticApi.md#semanticcontrolleruninstallpack) | **DELETE** /semantic/packs/{key} | Uninstall a pack: untouched items go, edited ones are detached |
 | [**semanticControllerUnlink**](SemanticApi.md#semanticcontrollerunlink) | **DELETE** /semantic/links/{referenceId} |  |
 | [**semanticControllerUpdateBinding**](SemanticApi.md#semanticcontrollerupdatebinding) | **PATCH** /semantic/bindings/{id} | Edit a DRAFT binding |
@@ -253,7 +253,7 @@ No authorization required
 
 > semanticControllerCaseLinks(caseId)
 
-Terms a case is about (case ABOUT links)
+Terms an incident is about (incident ABOUT links)
 
 ### Example
 
@@ -1923,7 +1923,7 @@ No authorization required
 
 > semanticControllerTermUsage(termId)
 
-Cases and watches that use a term
+Incidents and watches that use a term
 
 ### Example
 

@@ -4,6 +4,7 @@ import type {
   BoardStance,
 } from "@workspace/schemas/case-board";
 import type { FindingVisualState, SeverityKey } from "@workspace/case-board/lib/geometry";
+import type { AffectedObject } from "@/lib/incidents";
 
 /**
  * The client-side board domain (docs/architecture/CASE_BOARD_PRD.md §8.3).
@@ -21,7 +22,9 @@ export type ItemKind =
   | "NOTE"
   | "FRAME"
   /** A glossary term pinned to the board (SL5 A3); `refId` is the term id. */
-  | "TERM";
+  | "TERM"
+  /** A source, workflow or Data Product the incident affects; `refId` is its entry on the incident. */
+  | "SUBJECT";
 
 export interface BoardItemStyle {
   color?: BoardColor;
@@ -160,7 +163,10 @@ export interface BoardSupport {
 /** A platform-produced edge (lineage, duplicate, reference) or a legacy global manual edge. */
 export interface SystemEdge {
   id: string;
-  /** Node keys, `asset:<id>` / `finding:<id>` / `external:<urn>`. */
+  /**
+   * Node keys, `asset:<id>` / `finding:<id>` / `external:<urn>`, or
+   * `item:<id>` for a line between affected objects and their evidence.
+   */
   from: string;
   to: string;
   relationType: string;
@@ -209,6 +215,8 @@ export interface BoardDomain {
   supports: Map<string, BoardSupport>;
   systemEdges: Map<string, SystemEdge>;
   suggested: Map<string, SuggestedAsset>;
+  /** What the incident affects, by its SUBJECT item. */
+  affected: Map<string, AffectedObject>;
   /** assetId → evidence item id */
   itemByAsset: Map<string, string>;
   /** findingId → evidence item id (attached or unattached row) */

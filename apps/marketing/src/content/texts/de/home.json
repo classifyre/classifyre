@@ -49,7 +49,7 @@
       "5": {
         "name": "Merkt sich, wer was las",
         "say": "Person, Tabelle, Werkzeug und Zeit. Wenn etwas nach außen gelangt, beginnen Sie mit Fakten.",
-        "link": "Vorfallbearbeitung"
+        "link": "Vorfälle"
       }
     },
     "base": "Anmeldung und Gruppen aus Entra ID, Active Directory oder Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "Eine Kundenliste ist draußen",
-        "say": "Classifyre findet die weiteren Kopien in Ihren Systemen. Sie sammeln sie in einem Fall und sehen, wer die Tabelle gelesen hatte.",
-        "link": "Datenleck bearbeiten"
+        "say": "Classifyre findet die weiteren Kopien in Ihren Systemen. Sie sammeln sie in einem Vorfall und sehen, wer die Tabelle gelesen hatte.",
+        "link": "So funktionieren Vorfälle"
       }
     },
     "scene": {

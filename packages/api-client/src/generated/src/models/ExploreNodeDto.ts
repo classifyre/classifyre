@@ -94,7 +94,7 @@ export interface ExploreNodeDto {
      */
     kinds: Array<ExploreKind>;
     /**
-     * Cases this asset is evidence in (ids into `cases`)
+     * Incidents this asset is evidence in (ids into `cases`)
      * @type {Array<string>}
      * @memberof ExploreNodeDto
      */

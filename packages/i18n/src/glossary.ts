@@ -111,7 +111,11 @@ export function neverIn(
 export function replacedIn(id: string, text: string, glossary: Glossary = GLOSSARY): string[] {
   if (glossary.replacedExceptions[id]) return [];
   // An address keeps the old word: `/investigations/inquiry/`, `inquiry-watch.webp`.
-  const prose = text.replace(/`[^`]*`/g, "…").replace(/\]\([^)]*\)|https?:\/\/\S+|\/[\w./-]+/g, "…");
+  // So does a component's attribute: `section="cases"`.
+  const prose = text
+    .replace(/\bsection="[^"]*"/g, "…")
+    .replace(/`[^`]*`/g, "…")
+    .replace(/\]\([^)]*\)|https?:\/\/\S+|\/[\w./-]+/g, "…");
   return glossary.replaced.flatMap(({ find, say }) =>
     [...prose.matchAll(regex(find, "gu"))].map((hit) => `"${hit[0]}"; say "${say}"`),
   );

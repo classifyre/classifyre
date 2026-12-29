@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `mcpEnabled` | boolean
 `certifiedNeedsGovernedInputs` | boolean
+`incidentRules` | [UpdateIncidentRulesDto](UpdateIncidentRulesDto.md)
 `language` | string
 `timezone` | string
 `timeFormat` | string
@@ -24,6 +25,7 @@ import type { UpdateInstanceSettingsDto } from '@workspace/api-client'
 const example = {
   "mcpEnabled": true,
   "certifiedNeedsGovernedInputs": false,
+  "incidentRules": null,
   "language": ENGLISH,
   "timezone": America/New_York,
   "timeFormat": TWELVE_HOUR,

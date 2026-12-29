@@ -47,7 +47,7 @@ export class CaseCleanupItemDto {
       'EMPTIED',
     ],
     description:
-      'FILTER_EMPTIED: an asset a filter left without any finding in the case. ' +
+      'FILTER_EMPTIED: an asset a filter left without any finding in the incident. ' +
       'EMPTIED: an asset the clean-up rules left without any finding (one that ' +
       'carries a note stays)',
   })
@@ -81,11 +81,14 @@ export class CaseCleanupItemDto {
 
 export class CaseCleanupPreviewDto {
   @ApiProperty({
-    description: 'Findings the scans no longer see that would leave the case',
+    description:
+      'Findings the scans no longer see that would leave the incident',
   })
   goneFindings!: number;
 
-  @ApiProperty({ description: 'Resolved findings that would leave the case' })
+  @ApiProperty({
+    description: 'Resolved findings that would leave the incident',
+  })
   resolvedFindings!: number;
 
   @ApiProperty({
@@ -124,7 +127,7 @@ export class CaseFindingFilterDto {
   @ApiProperty({
     enum: CaseFindingRuleAction,
     description:
-      'EXCLUDE: a filter (matches leave the case and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off.',
+      'EXCLUDE: a filter (matches leave the incident and are not pulled again). ESCALATE: matches are marked escalated and highlighted, and a watch brings them in even with auto-add off.',
   })
   action!: CaseFindingRuleAction;
 
@@ -140,7 +143,7 @@ export class CaseFindingFilterDto {
   @ApiPropertyOptional({
     nullable: true,
     description:
-      "Null: case-wide (every watch, and the case's own findings). Otherwise the one watch it applies to.",
+      "Null: case-wide (every watch, and the incident's own findings). Otherwise the one watch it applies to.",
   })
   inquiryId?: string | null;
 
@@ -187,7 +190,7 @@ export class AddCaseFindingFiltersDto {
   @ApiPropertyOptional({
     nullable: true,
     description:
-      'Scope: omit or null for the whole case, or a linked inquiry id to filter only that watch',
+      'Scope: omit or null for the whole incident, or a linked inquiry id to filter only that watch',
   })
   @IsOptional()
   @IsString()
@@ -200,8 +203,8 @@ export class AddCaseFindingFiltersDto {
   @ApiPropertyOptional({
     default: false,
     description:
-      'Filters only: also take out of the case every asset the filter leaves without a finding in it. ' +
-      'An asset that had no finding in the case to begin with is left alone.',
+      'Filters only: also take out of the incident every asset the filter leaves without a finding in it. ' +
+      'An asset that had no finding in the incident to begin with is left alone.',
   })
   @IsOptional()
   @IsBoolean()
@@ -232,8 +235,8 @@ export class UpdateCaseFindingFilterDto {
   @ApiPropertyOptional({
     default: false,
     description:
-      'Filters only: also take out of the case every asset the filter leaves without a finding in it. ' +
-      'An asset that had no finding in the case to begin with is left alone.',
+      'Filters only: also take out of the incident every asset the filter leaves without a finding in it. ' +
+      'An asset that had no finding in the incident to begin with is left alone.',
   })
   @IsOptional()
   @IsBoolean()
@@ -250,13 +253,13 @@ export class CaseFindingFiltersChangeResponseDto {
   filters!: CaseFindingFilterDto[];
 
   @ApiProperty({
-    description: 'Findings the change took out of the case (filters)',
+    description: 'Findings the change took out of the incident (filters)',
   })
   detached!: number;
 
   @ApiProperty({
     description:
-      'Findings already in the case the change marked escalated (escalations)',
+      'Findings already in the incident the change marked escalated (escalations)',
   })
   escalated!: number;
 
@@ -289,7 +292,7 @@ export class PreviewCaseFindingFiltersDto {
 export class CaseFindingFiltersPreviewDto {
   @ApiProperty({
     description:
-      'Findings in the case these rules would take out (filters) or mark escalated (escalations) now',
+      'Findings in the incident these rules would take out (filters) or mark escalated (escalations) now',
   })
   matched!: number;
 
@@ -311,7 +314,7 @@ export class CaseFindingFiltersPreviewDto {
 
   @ApiProperty({
     description:
-      'Filters only: assets these rules would leave without a finding in the case',
+      'Filters only: assets these rules would leave without a finding in the incident',
   })
   emptiedAssets!: number;
 
@@ -336,7 +339,7 @@ export class CaseFindingTypeOptionDto {
   })
   detectorName?: string | null;
 
-  @ApiProperty({ description: 'Findings of this type in the case now' })
+  @ApiProperty({ description: 'Findings of this type in the incident now' })
   inCase!: number;
 
   @ApiProperty({
@@ -362,7 +365,7 @@ export class ClearCaseEscalationsDto {
   @ApiPropertyOptional({
     type: [String],
     description:
-      'Finding ids (not case-finding ids) to clear; omit to clear every escalation of the case',
+      'Finding ids (not case-finding ids) to clear; omit to clear every escalation of the incident',
   })
   @IsOptional()
   @IsArray()

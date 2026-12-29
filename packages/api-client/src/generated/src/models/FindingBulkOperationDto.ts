@@ -62,7 +62,7 @@ export interface FindingBulkOperationDto {
      */
     changed: number;
     /**
-     * Findings deliberately left alone (e.g. cited by a case). Always 0 for a plain status change.
+     * Findings deliberately left alone (e.g. cited by an incident). Always 0 for a plain status change.
      * @type {number}
      * @memberof FindingBulkOperationDto
      */

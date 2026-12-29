@@ -7,7 +7,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useBoard, useBoardStore, useUiStore } from "../store/board-context";
 import type { BoardState } from "../store/board-store";
 import { placeItems, type XY } from "../store/commands";
-import { ownerItem } from "../store/domain";
+import { drawnDirections, neighboursOf } from "../store/neighbours";
 import { absolutePosition } from "../store/ops";
 import { ASSET_NODE } from "../store/relations";
 import { estimateItemSize, HYPOTHESIS_WIDTH, itemExtent, type Rect } from "../store/geometry";
@@ -34,45 +34,6 @@ export function layoutBox(
 ): { dx: number; dy: number; width: number; height: number } {
   if (item.kind === "EVIDENCE" || !measured?.width || !measured.height) return itemExtent(s, item);
   return { dx: 0, dy: 0, width: measured.width, height: measured.height };
-}
-
-/** Items an item is connected to: through system edges, stances and links. */
-export function neighboursOf(s: BoardState, item: BoardItem): string[] {
-  const out = new Set<string>();
-  if (item.kind === "EVIDENCE") {
-    const bubble = s.bubbles.get(item.id);
-    const keys = new Set<string>();
-    if (bubble) {
-      keys.add(`asset:${bubble.assetId}`);
-      for (const r of bubble.rows) keys.add(`finding:${r.findingId}`);
-    }
-    for (const e of s.systemEdges.values()) {
-      if (keys.has(e.from)) {
-        const other = ownerItem(s, e.to);
-        if (other && other !== item.id) out.add(other);
-      }
-      if (keys.has(e.to)) {
-        const other = ownerItem(s, e.from);
-        if (other && other !== item.id) out.add(other);
-      }
-    }
-    for (const support of s.supports.values()) {
-      if (support.endpoint?.itemId !== item.id) continue;
-      const hyp = s.threads.get(support.threadId)?.itemId;
-      if (hyp) out.add(hyp);
-    }
-  }
-  if (item.kind === "HYPOTHESIS" && item.refId) {
-    for (const support of s.supports.values()) {
-      if (support.threadId === item.refId && support.endpoint) out.add(support.endpoint.itemId);
-    }
-  }
-  for (const link of s.links.values()) {
-    if (link.sourceItemId === item.id) out.add(link.targetItemId);
-    if (link.targetItemId === item.id) out.add(link.sourceItemId);
-  }
-  out.delete(item.id);
-  return [...out];
 }
 
 /**
@@ -157,6 +118,8 @@ export function useAutoPlace(): void {
         }
       }
 
+      const directions = drawnDirections(s);
+      const leadsTo = (from: string, to: string) => directions.has(`${from}|${to}`);
       if (firstOpen) {
         // First open of a case that predates the board: one layout for all.
         const boxes = new Map(floating.map((i) => [i.id, layoutBox(s, i)]));
@@ -166,6 +129,7 @@ export function useAutoPlace(): void {
         const edges = pairEdges(
           floating.map((i) => i.id),
           (id) => neighboursOf(s, byId.get(id)!),
+          leadsTo,
         );
         const laid = await elkLayout(nodes, edges);
         // ELK places boxes; an item's position is its box minus the reach of its findings.
@@ -201,6 +165,7 @@ export function useAutoPlace(): void {
           const edges = pairEdges(
             orphans.map((o) => o.id),
             (id) => neighbours.get(id) ?? [],
+            leadsTo,
           );
           const laid = await elkLayout(
             orphans.map((o) => ({ id: o.id, width: o.box.width, height: o.box.height })),

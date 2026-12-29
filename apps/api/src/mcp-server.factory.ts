@@ -83,6 +83,7 @@ import {
   searchSourcesPage,
 } from './mcp-tool-schemas';
 import { mcpOverview } from './mcp-overview';
+import { INCIDENT_SUBJECT_TYPES } from './incidents/incident-rules';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
 import { SchedulerService } from './scheduler/scheduler.service';
 import { SourceService } from './source.service';
@@ -451,7 +452,7 @@ resource explains how they compose.
 4. **Monitor with inquiries** — create_inquiry with matchers for the evidence
    class you care about; list_inquiry_matches to review; rematch_inquiry after
    new scans. Archive noisy inquiries instead of letting them accumulate matches.
-5. **Build a case** — create_case (or pull_case_from_inquiry), attach verified
+5. **Build an incident** — create_case (or pull_case_from_inquiry), attach verified
    findings (attach_case_findings), add evidence and hypotheses as threads
    (create_case_thread), and link support/contradiction per thread entry
    (link_case_thread_support); set a hypothesis's verdict and confidence
@@ -463,9 +464,9 @@ resource explains how they compose.
    and see what the evidence connects to beyond the board with
    trace_case_connections. Keep noise out with finding filters
    (preview_case_finding_filters, then add_case_finding_filters) and let the
-   case clean itself up (preview_case_cleanup, then update_case).
+   incident clean itself up (preview_case_cleanup, then update_case).
 6. **Conclude honestly** — close_case with a conclusion the evidence actually
-   supports. An empty or speculative case should be closed as such, not
+   supports. An empty or speculative incident should be closed as such, not
    escalated.
 `;
 
@@ -1051,9 +1052,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_leads',
       {
-        title: 'List Case Leads',
+        title: 'List Incident Leads',
         description:
-          "List a case's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AGENT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
+          "List an incident's lead queue: ranked candidates awaiting accept/dismiss review, plus reviewed history. Origins: SEMANTIC_NEIGHBOR (similar to evidence; details.sameValue when it is the very same value), INQUIRY (important answer of a linked watch), DUPLICATE (a look-alike document from the duplicates engine — an ASSET lead with findingId null), AGENT, MANUAL. Each lead names what it hangs off (viaFindingId / viaAssetId / viaInquiryId, viaLabel) and where it is (assetName, sourceName). For PROPOSED leads, state OPEN waits for review; IN_CASE and GONE are settled by the next refresh.",
         inputSchema: {
           caseId: z.string().uuid(),
           status: z.enum(['PROPOSED', 'ACCEPTED', 'DISMISSED']).optional(),
@@ -1067,9 +1068,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'propose_case_lead',
       {
-        title: 'Propose Case Lead',
+        title: 'Propose Incident Lead',
         description:
-          'Propose a finding as a lead for a case (instead of attaching it as evidence directly). Leads are reviewed by a human; a dismissed lead is never re-proposed.',
+          'Propose a finding as a lead for an incident (instead of attaching it as evidence directly). Leads are reviewed by a human; a dismissed lead is never re-proposed.',
         inputSchema: {
           caseId: z.string().uuid(),
           findingId: z.string().uuid(),
@@ -1092,9 +1093,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'generate_case_leads',
       {
-        title: 'Generate Case Leads',
+        title: 'Generate Incident Leads',
         description:
-          'Refresh leads for a case now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence. The case also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).',
+          'Refresh leads for an incident now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence. The incident also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).',
         inputSchema: { caseId: z.string().uuid() },
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
@@ -1108,9 +1109,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'review_case_lead',
       {
-        title: 'Review Case Lead',
+        title: 'Review Incident Lead',
         description:
-          'Accept a lead into case evidence (a finding lead attaches its finding; an asset lead adds the document) or dismiss it. Dismissals are remembered as precedents so agents stop re-proposing the finding or document.',
+          'Accept a lead into incident evidence (a finding lead attaches its finding; an asset lead adds the document) or dismiss it. Dismissals are remembered as precedents so agents stop re-proposing the finding or document.',
         inputSchema: {
           caseId: z.string().uuid(),
           leadId: z.string().uuid(),
@@ -1135,9 +1136,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_events',
       {
-        title: 'List Case Events',
+        title: 'List Incident Events',
         description:
-          'List the case chronology: dated real-world events reconstructed from evidence, ordered by date. Distinct from get_case_timeline (the app activity/audit log).',
+          'List the incident chronology: dated real-world events reconstructed from evidence, ordered by date. Distinct from get_case_timeline (the app activity/audit log).',
         inputSchema: { caseId: z.string().uuid() },
         annotations: { readOnlyHint: true, idempotentHint: true },
       },
@@ -1148,9 +1149,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'create_case_event',
       {
-        title: 'Create Case Event',
+        title: 'Create Incident Event',
         description:
-          'Add a dated real-world event to the case chronology. Cite the findingIds/evidenceIds the date came from; unsupported dates do not belong in a chronology.',
+          'Add a dated real-world event to the incident chronology. Cite the findingIds/evidenceIds the date came from; unsupported dates do not belong in a chronology.',
         inputSchema: {
           caseId: z.string().uuid(),
           occurredAt: z.string().describe('ISO date or datetime'),
@@ -1182,8 +1183,8 @@ export class McpServerFactoryService {
     server.registerTool(
       'delete_case_event',
       {
-        title: 'Delete Case Event',
-        description: 'Remove an event from the case chronology.',
+        title: 'Delete Incident Event',
+        description: 'Remove an event from the incident chronology.',
         inputSchema: z.strictObject({
           caseId: z.string().uuid(),
           eventId: z.string().uuid(),
@@ -1268,7 +1269,7 @@ export class McpServerFactoryService {
       {
         title: 'How to run an investigation with Classifyre',
         description:
-          'End-to-end workflow narrative for agents: coverage → ranked findings → inquiries → cases → threads → conclusion, with the evidence-judgment ground rules.',
+          'End-to-end workflow narrative for agents: coverage → ranked findings → inquiries → incidents → threads → conclusion, with the evidence-judgment ground rules.',
         mimeType: 'text/markdown',
       },
       () => ({
@@ -2240,7 +2241,7 @@ export class McpServerFactoryService {
       {
         title: 'Explore Connections',
         description:
-          'What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the cases it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: family, minScore, sourceId) to draw the matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.',
+          'What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the incidents it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: family, minScore, sourceId) to draw the matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.',
         inputSchema: {
           assetIds: z.array(z.string()).max(10).optional(),
           sourceId: z.string().optional(),
@@ -2562,7 +2563,7 @@ export class McpServerFactoryService {
           'wouldRetire and notProvable. ' +
           '(2) dryRun: false with fromOperationId (that COMPLETED dry run), ' +
           'expectedCount (its wouldRetire) and confirm: true. It never retires ' +
-          'more than expectedCount. Findings a case cites or an ACTIVE inquiry ' +
+          'more than expectedCount. Findings an incident cites or an ACTIVE inquiry ' +
           'watches are never retired by this tool. Retired findings are RESOLVED ' +
           'without detector feedback; widening the scope again lets re-detection ' +
           'reopen them.',
@@ -3316,7 +3317,7 @@ export class McpServerFactoryService {
       {
         title: 'Explain Finding',
         description:
-          'One-call evidence explanation for a finding: importance/quality ranking with its reasons and raw signals, duplicate-group size, top semantic neighbours, and the detector severity/confidence kept as a separate axis. Use before escalating or attaching a finding as case evidence. Similarity and importance are triage signals, not proof.',
+          'One-call evidence explanation for a finding: importance/quality ranking with its reasons and raw signals, duplicate-group size, top semantic neighbours, and the detector severity/confidence kept as a separate axis. Use before escalating or attaching a finding as incident evidence. Similarity and importance are triage signals, not proof.',
         inputSchema: {
           id: z.string().uuid(),
         },
@@ -3564,7 +3565,7 @@ export class McpServerFactoryService {
         title: 'Purge Source Findings',
         description:
           'Permanently delete EVERY finding of a source — all statuses, including ' +
-          'resolved and false-positive. Irreversible; finding history is lost. Case ' +
+          'resolved and false-positive. Irreversible; finding history is lost. Incident ' +
           'evidence snapshots survive by design, and correlation fingerprints are ' +
           'recomputed in the background afterwards. Useful when iterating on detector ' +
           'configurations and the accumulated findings are pure noise. To clean up ' +
@@ -3940,7 +3941,7 @@ export class McpServerFactoryService {
           caseId: z
             .string()
             .optional()
-            .describe('Filter to a linked case, or "none" for unlinked'),
+            .describe('Filter to a linked incident, or "none" for unlinked'),
           skip: z.number().int().min(0).optional(),
           limit: z.number().int().min(1).max(200).optional(),
         },
@@ -4133,8 +4134,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'search_cases',
       {
-        title: 'Search Cases',
-        description: 'Search cases with filters and pagination.',
+        title: 'Search Incidents',
+        description:
+          'Search incidents with filters and pagination. Each says what it affects (sources, workflows, Data Products) and whether that is failing or has recovered.',
         inputSchema: {
           search: z.string().optional(),
           status: z
@@ -4143,6 +4145,18 @@ export class McpServerFactoryService {
           severity: z
             .array(z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']))
             .optional(),
+          affectedType: z
+            .enum(INCIDENT_SUBJECT_TYPES)
+            .optional()
+            .describe('Only incidents that affect an object of this type'),
+          affectedId: z
+            .string()
+            .optional()
+            .describe('With affectedType: only those about this very object'),
+          automatic: z
+            .boolean()
+            .optional()
+            .describe('Only incidents that opened by themselves'),
           skip: z.number().int().min(0).optional(),
           limit: z.number().int().min(1).max(200).optional(),
         },
@@ -4157,9 +4171,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_case',
       {
-        title: 'Get Case',
+        title: 'Get Incident',
         description:
-          'Fetch a single case with evidence, findings, and linked questions.',
+          'Fetch a single incident with evidence, findings, and linked questions.',
         inputSchema: {
           id: z.string().uuid(),
         },
@@ -4180,9 +4194,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'create_case',
       {
-        title: 'Create Case',
+        title: 'Create Incident',
         description:
-          'Create an investigation case, optionally linking questions.',
+          'Open an incident, optionally naming the sources, workflows and Data Products it affects and linking questions. Failing scans and workflows, unhealthy Data Products and findings spikes open one by themselves: look with search_cases (affectedType, affectedId) first.',
         inputSchema: {
           title: z.string().max(300),
           description: z.string().optional(),
@@ -4193,22 +4207,32 @@ export class McpServerFactoryService {
             .enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'])
             .optional(),
           assignee: z.string().optional(),
+          affected: z
+            .array(
+              z.object({
+                type: z.enum(INCIDENT_SUBJECT_TYPES),
+                id: z.string(),
+              }),
+            )
+            .max(100)
+            .optional()
+            .describe('The sources, workflows and Data Products it affects'),
           inquiryIds: z.array(z.string()).optional(),
           removeGoneFindings: z
             .boolean()
             .optional()
             .describe(
-              'Clean-up: findings the scans no longer see (retired by a run, or deleted) leave the case by themselves',
+              'Clean-up: findings the scans no longer see (retired by a run, or deleted) leave the incident by themselves',
             ),
           removeResolvedFindings: z
             .boolean()
             .optional()
-            .describe('Clean-up: findings someone resolved leave the case'),
+            .describe('Clean-up: findings someone resolved leave the incident'),
           removeGoneAssets: z
             .boolean()
             .optional()
             .describe(
-              'Clean-up: assets deleted from their source leave the case, with their findings',
+              'Clean-up: assets deleted from their source leave the incident, with their findings',
             ),
         },
         annotations: {
@@ -4230,30 +4254,30 @@ export class McpServerFactoryService {
         .boolean()
         .optional()
         .describe(
-          'Clean-up: findings the scans no longer see (retired by a run, or deleted) leave the case by themselves',
+          'Clean-up: findings the scans no longer see (retired by a run, or deleted) leave the incident by themselves',
         ),
       removeResolvedFindings: z
         .boolean()
         .optional()
-        .describe('Clean-up: findings someone resolved leave the case'),
+        .describe('Clean-up: findings someone resolved leave the incident'),
       removeGoneAssets: z
         .boolean()
         .optional()
         .describe(
-          'Clean-up: assets deleted from their source leave the case, with their findings',
+          'Clean-up: assets deleted from their source leave the incident, with their findings',
         ),
     };
 
     server.registerTool(
       'update_case',
       {
-        title: 'Update Case',
+        title: 'Update Incident',
         description:
-          'Update case metadata, status, severity, AI mode, or its clean-up ' +
+          'Update incident metadata, status, severity, AI mode, or its clean-up ' +
           'switches. Switching a clean-up rule on applies it right away: what it ' +
-          'takes out is reported in `cleanup` and written on the case timeline — ' +
+          'takes out is reported in `cleanup` and written on the incident timeline — ' +
           'run preview_case_cleanup first to see how much that is. Closing a ' +
-          'case goes through close_case (it needs a conclusion and snapshots ' +
+          'incident goes through close_case (it needs a conclusion and snapshots ' +
           'the board), not through status here.',
         inputSchema: z.strictObject({
           id: z.string().uuid(),
@@ -4285,9 +4309,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'preview_case_cleanup',
       {
-        title: 'Preview Case Clean-up',
+        title: 'Preview Incident Clean-up',
         description:
-          "What a case's automatic clean-up would take out right now, without " +
+          "What an incident's automatic clean-up would take out right now, without " +
           'changing anything: findings the scans no longer see ' +
           '(removeGoneFindings), findings someone resolved ' +
           '(removeResolvedFindings), and assets deleted from their source, with ' +
@@ -4337,9 +4361,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'close_case',
       {
-        title: 'Close Case',
+        title: 'Resolve Incident',
         description:
-          'Close a case with a conclusion. Linked questions are archived unless they drive another open case, or keepInquiries is true (use it when the questions are standing checks that should keep running after the case is answered).',
+          'Resolve an incident and say how (conclusion). Linked questions are archived unless they drive another open incident, or keepInquiries is true (use it when the questions are standing checks that should keep running after the incident is answered).',
         inputSchema: {
           id: z.string().uuid(),
           conclusion: z.string(),
@@ -4359,9 +4383,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'reopen_case',
       {
-        title: 'Reopen Case',
+        title: 'Reopen Incident',
         description:
-          'Reopen a closed/archived case and reactivate the questions that were archived alongside it.',
+          'Reopen a resolved or archived incident and reactivate the questions that were archived alongside it.',
         inputSchema: {
           id: z.string().uuid(),
           note: z.string().optional(),
@@ -4380,8 +4404,8 @@ export class McpServerFactoryService {
     server.registerTool(
       'add_case_evidence',
       {
-        title: 'Add Case Evidence',
-        description: 'Attach an asset as evidence to a case.',
+        title: 'Add Incident Evidence',
+        description: 'Attach an asset as evidence to an incident.',
         inputSchema: {
           id: z.string().uuid(),
           entityType: z.string().describe('Must be "asset"'),
@@ -4402,9 +4426,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'attach_case_findings',
       {
-        title: 'Attach Case Findings',
+        title: 'Attach Incident Findings',
         description:
-          'Batch-attach findings to a case by ID. Asset evidence rows are created automatically.',
+          'Batch-attach findings to an incident by ID. Asset evidence rows are created automatically.',
         inputSchema: {
           id: z.string().uuid(),
           findingIds: z.array(z.string().uuid()),
@@ -4423,9 +4447,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'pull_case_from_inquiry',
       {
-        title: 'Pull Case From Watch',
+        title: 'Pull Incident From Watch',
         description:
-          "Pull a linked question's current matches into the case as evidence and findings.",
+          "Pull a linked question's current matches into the incident as evidence and findings.",
         inputSchema: {
           id: z.string().uuid(),
           inquiryId: z.string(),
@@ -4447,11 +4471,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'link_case_inquiries',
       {
-        title: 'Link Case Watches',
+        title: 'Link Incident Watches',
         description:
-          'Link additional questions to a case. Already-linked ones are ' +
+          'Link additional questions to an incident. Already-linked ones are ' +
           'ignored. Ids also named in autoPullInquiryIds will pull their new ' +
-          'matches into the case by themselves as later scans land them.',
+          'matches into the incident by themselves as later scans land them.',
         inputSchema: {
           id: z.string().uuid(),
           inquiryIds: z.array(z.string()),
@@ -4475,11 +4499,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'set_case_inquiry_auto_pull',
       {
-        title: 'Set Case Watch Auto-add',
+        title: 'Set Incident Watch Auto-add',
         description:
           "Turn automatic pulling of a linked question's new matches into a " +
-          "case on or off (the watch's auto-add). On: matches that later scans " +
-          "land join the case by themselves, subject to the case's filters. " +
+          "incident on or off (the watch's auto-add). On: matches that later scans " +
+          "land join the incident by themselves, subject to the incident's filters. " +
           'Off: they wait for pull_case_from_inquiry — escalation rules still ' +
           'bring matching answers in. The question must be linked already ' +
           '(link_case_inquiries).',
@@ -4509,12 +4533,12 @@ export class McpServerFactoryService {
     server.registerTool(
       'unlink_case_inquiry',
       {
-        title: 'Unlink Case Watch',
+        title: 'Unlink Incident Watch',
         description:
-          'Unlink a question (a watch) from a case: the case stops following ' +
+          'Unlink a question (a watch) from an incident: the incident stops following ' +
           'it. The question itself and the evidence it already brought in stay; ' +
           'the filters and escalation rules scoped to that watch are dropped ' +
-          'with the link. To end a case and archive its questions, use ' +
+          'with the link. To end an incident and archive its questions, use ' +
           'close_case instead.',
         inputSchema: z.strictObject({
           id: z.string().uuid(),
@@ -4535,14 +4559,14 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_finding_filters',
       {
-        title: 'List Case Finding Filters',
+        title: 'List Incident Finding Filters',
         description:
-          "A case's finding rules, case-wide (inquiryId null) or for one linked " +
+          "An incident's finding rules, incident-wide (inquiryId null) or for one linked " +
           'question: filters (action EXCLUDE — kinds of finding it does not want) ' +
           'and escalations (action ESCALATE — kinds that need attention). A ' +
           'FINDING_TYPE rule names a finding type exactly; a VALUE_PATTERN rule is ' +
           'a regular expression over the matched value. includeOptions also lists ' +
-          'the finding types the case holds and its questions answer, which is ' +
+          'the finding types the incident holds and its questions answer, which is ' +
           'what a FINDING_TYPE rule can pick from.',
         inputSchema: {
           id: z.string().uuid(),
@@ -4570,20 +4594,20 @@ export class McpServerFactoryService {
     server.registerTool(
       'add_case_finding_filters',
       {
-        title: 'Add Case Finding Rules',
+        title: 'Add Incident Finding Rules',
         description:
-          'Add finding rules to a case: filters (action EXCLUDE, the default) or ' +
+          'Add finding rules to an incident: filters (action EXCLUDE, the default) or ' +
           'escalations (action ESCALATE). A filter keeps a kind of finding out: ' +
-          'matches in the case are detached right away (the timeline lists them), ' +
-          "and pulls from the case's questions — automatic ones and pull-everything " +
+          'matches in the incident are detached right away (the timeline lists them), ' +
+          "and pulls from the incident's questions — automatic ones and pull-everything " +
           '— skip them from then on; attaching one by hand still works. An ' +
           'escalation marks a kind of finding that needs attention: matches already ' +
-          'in the case are marked escalated now, and a question brings in new ' +
+          'in the incident are marked escalated now, and a question brings in new ' +
           'matching answers by itself (even with auto-add off) and raises a ' +
           'notification; filters win over escalations. Scope: omit inquiryId for ' +
-          'the whole case, or give a linked question to apply to its answers only. ' +
+          'the whole incident, or give a linked question to apply to its answers only. ' +
           'removeEmptiedAssets (filters only) also takes out every asset the filter leaves ' +
-          'without a finding in the case. ' +
+          'without a finding in the incident. ' +
           'Run with dryRun first: it reports how many findings would be detached or escalated ' +
           '(and emptiedAssets: how many assets would be left without findings).',
         inputSchema: z.strictObject({
@@ -4637,11 +4661,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'clear_case_escalations',
       {
-        title: 'Clear Case Escalations',
+        title: 'Clear Incident Escalations',
         description:
-          'Take the escalation mark off findings of a case once a person has ' +
+          'Take the escalation mark off findings of an incident once a person has ' +
           'dealt with them (all escalated findings when findingIds is omitted). ' +
-          'The findings stay in the case; the timeline records the clearing.',
+          'The findings stay in the incident; the timeline records the clearing.',
         inputSchema: {
           id: z.string().uuid(),
           findingIds: z
@@ -4664,9 +4688,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'remove_case_finding_filter',
       {
-        title: 'Remove Case Finding Rule',
+        title: 'Remove Incident Finding Rule',
         description:
-          'Remove one finding rule (filter or escalation) from a case. Findings ' +
+          'Remove one finding rule (filter or escalation) from an incident. Findings ' +
           'a filter detached stay detached, and findings an escalation marked stay ' +
           'marked (clear_case_escalations clears them); the questions simply stop ' +
           'applying the rule.',
@@ -4693,9 +4717,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_hypothesis_rules',
       {
-        title: 'List Case Hypothesis Rules',
+        title: 'List Incident Hypothesis Rules',
         description:
-          "A case's hypothesis rules: what the case does, by itself, with the " +
+          "An incident's hypothesis rules: what the incident does, by itself, with the " +
           'answers of one of its linked questions. Each rule names the question ' +
           '(inquiryId), the hypothesis (threadId) and a stance (SUPPORTS, ' +
           'CONTRADICTS or NEUTRAL), and optionally narrows to some answers ' +
@@ -4712,19 +4736,19 @@ export class McpServerFactoryService {
     server.registerTool(
       'add_case_hypothesis_rule',
       {
-        title: 'Add Case Hypothesis Rule',
+        title: 'Add Incident Hypothesis Rule',
         description:
           'Make a linked question hand its answers to a hypothesis. From then on ' +
-          'every answer the question brings into the case (its auto-add, a ' +
+          'every answer the question brings into the incident (its auto-add, a ' +
           'pull-everything, or a person picking) is linked to the hypothesis ' +
           'with the stance — SUPPORTS, CONTRADICTS (a reject) or NEUTRAL — and ' +
           'its evidence lands on the board beside the hypothesis, inside the ' +
-          "hypothesis's frame when it has one. A rule is the case's own: the " +
-          'question is untouched and other cases keep their own handling. One ' +
+          "hypothesis's frame when it has one. A rule is the incident's own: the " +
+          'question is untouched and other incidents keep their own handling. One ' +
           'answer can go to several hypotheses with different stances. ' +
-          'applyToExisting also links what the case already holds from the ' +
+          'applyToExisting also links what the incident already holds from the ' +
           'question; links a person made are never changed. Needs the question ' +
-          'linked to the case and the hypothesis to be a HYPOTHESIS thread of it.',
+          'linked to the incident and the hypothesis to be a HYPOTHESIS thread of it.',
         inputSchema: z.strictObject({
           id: z.string().uuid(),
           inquiryId: z.string(),
@@ -4747,7 +4771,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'update_case_hypothesis_rule',
       {
-        title: 'Update Case Hypothesis Rule',
+        title: 'Update Incident Hypothesis Rule',
         description:
           "Change a hypothesis rule's hypothesis, stance, matcher or " +
           'description. A new stance or hypothesis carries the links the rule ' +
@@ -4780,11 +4804,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'remove_case_hypothesis_rule',
       {
-        title: 'Remove Case Hypothesis Rule',
+        title: 'Remove Incident Hypothesis Rule',
         description:
           'Remove a hypothesis rule. The links it made stay (they become the ' +
           "hypothesis's own links) unless removeLinks is true, which takes " +
-          'those links away; evidence stays in the case and on the board either way.',
+          'those links away; evidence stays in the incident and on the board either way.',
         inputSchema: {
           id: z.string().uuid(),
           ruleId: z.string().uuid(),
@@ -4813,14 +4837,14 @@ export class McpServerFactoryService {
     server.registerTool(
       'preview_case_finding_filters',
       {
-        title: 'Preview Case Finding Rules',
+        title: 'Preview Incident Finding Rules',
         description:
-          'What unsaved finding rules would do to a case right now, without ' +
-          'saving anything: how many findings in the case a filter (action ' +
+          'What unsaved finding rules would do to an incident right now, without ' +
+          'saving anything: how many findings in the incident a filter (action ' +
           'EXCLUDE, the default) would take out or an escalation (ESCALATE) ' +
           'would mark — in total and per rule — with a sample, why a rule ' +
           'could not be saved (`problems`, per rule), and for filters how many ' +
-          'assets would be left without a finding in the case (emptiedAssets). ' +
+          'assets would be left without a finding in the incident (emptiedAssets). ' +
           'Same rules as add_case_finding_filters; also use it to try a new ' +
           'pattern before update_case_finding_filter.',
         inputSchema: z.strictObject({
@@ -4831,7 +4855,7 @@ export class McpServerFactoryService {
             .nullable()
             .optional()
             .describe(
-              'A linked question to scope the rules to; omit for the whole case',
+              'A linked question to scope the rules to; omit for the whole incident',
             ),
           rules: z.array(findingRuleSchema).min(1).max(50),
         }),
@@ -4853,12 +4877,12 @@ export class McpServerFactoryService {
     server.registerTool(
       'update_case_finding_filter',
       {
-        title: 'Update Case Finding Rule',
+        title: 'Update Incident Finding Rule',
         description:
-          'Change one finding rule of a case (a filter or an escalation): its ' +
+          'Change one finding rule of an incident (a filter or an escalation): its ' +
           'pattern and/or description. A new pattern applies at once — a filter ' +
           'takes out the findings it now matches (removeEmptiedAssets also takes ' +
-          'out assets left without a finding in the case), an escalation marks ' +
+          'out assets left without a finding in the incident), an escalation marks ' +
           'them — and the timeline records the change. Try the new pattern with ' +
           "preview_case_finding_filters first. A rule's kind, action and scope " +
           'cannot change: remove it (remove_case_finding_filter) and add another.',
@@ -4912,8 +4936,8 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_case_graph',
       {
-        title: 'Get Case Graph',
-        description: 'Get the evidence neighbourhood graph for a case.',
+        title: 'Get Incident Graph',
+        description: 'Get the evidence neighbourhood graph for an incident.',
         inputSchema: {
           id: z.string().uuid(),
           depth: z.number().int().min(1).max(5).optional(),
@@ -4930,9 +4954,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_case_timeline',
       {
-        title: 'Get Case Timeline',
+        title: 'Get Incident Timeline',
         description:
-          'Paginated unified case activity feed (newest first). Narrow it with `types` (e.g. FINDINGS_ESCALATED, FINDINGS_AUTO_REMOVED) or to one linked watch with `inquiryId`.',
+          'Paginated unified incident activity feed (newest first). Narrow it with `types` (e.g. FINDINGS_ESCALATED, FINDINGS_AUTO_REMOVED) or to one linked watch with `inquiryId`.',
         inputSchema: {
           caseId: z.string().uuid(),
           cursor: z.string().optional(),
@@ -4965,8 +4989,8 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_threads',
       {
-        title: 'List Case Threads',
-        description: 'List threads (hypothesis + discussion) for a case.',
+        title: 'List Incident Threads',
+        description: 'List threads (hypothesis + discussion) for an incident.',
         inputSchema: {
           caseId: z.string().uuid(),
         },
@@ -4982,9 +5006,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'create_case_thread',
       {
-        title: 'Create Case Thread',
+        title: 'Create Incident Thread',
         description:
-          'Create a thread on a case: a HYPOTHESIS (with status/confidence) or a DISCUSSION.',
+          'Create a thread on an incident: a HYPOTHESIS (with status/confidence) or a DISCUSSION.',
         inputSchema: {
           caseId: z.string().uuid(),
           kind: z
@@ -5020,7 +5044,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'add_case_thread_entry',
       {
-        title: 'Add Case Thread Entry',
+        title: 'Add Incident Thread Entry',
         description:
           "Add an entry to a thread's log. NOTE is commentary and leaves the " +
           'title alone; STATEMENT revises the claim itself, and the thread ' +
@@ -5054,13 +5078,13 @@ export class McpServerFactoryService {
     server.registerTool(
       'update_case_thread',
       {
-        title: 'Update Case Thread',
+        title: 'Update Incident Thread',
         description:
           'Update a hypothesis or discussion thread: its title, its colour on ' +
           'the board, its verdict (status PROPOSED, SUPPORTED, REFUTED or ' +
           'INCONCLUSIVE), its confidence (0–1) or its testable predicate. A ' +
           "status or confidence change is written into the thread's log " +
-          '(STATUS_CHANGE / CONFIDENCE_CHANGE) and on the case timeline, so ' +
+          '(STATUS_CHANGE / CONFIDENCE_CHANGE) and on the incident timeline, so ' +
           'the evolution of a hypothesis stays on record. To revise the claim ' +
           'itself, add a STATEMENT entry (add_case_thread_entry) instead.',
         inputSchema: z.strictObject({
@@ -5097,7 +5121,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'link_case_thread_support',
       {
-        title: 'Link Case Thread Support',
+        title: 'Link Incident Thread Support',
         description:
           'Link evidence or a finding to a thread as supporting/contradicting/neutral.',
         inputSchema: {
@@ -5135,11 +5159,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_case_board',
       {
-        title: 'Get Case Board',
+        title: 'Get Incident Board',
         description:
-          "Read a case's board, the canvas the case is arranged on. By default " +
+          "Read an incident's board, the canvas the incident is arranged on. By default " +
           'a labelled summary: every item with what it stands for — EVIDENCE ' +
-          '(the asset, and the findings the case holds on it with their state: ' +
+          '(the asset, and the findings the incident holds on it with their state: ' +
           'open, new, gone, resolved, dismissed or deleted), HYPOTHESIS (title, ' +
           'status, confidence, stance counts), NOTE (its text), FRAME (title, ' +
           'number of members) and COMMENT pins (latest text, what they are ' +
@@ -5193,9 +5217,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'apply_case_board_ops',
       {
-        title: 'Apply Case Board Ops',
+        title: 'Apply Incident Board Ops',
         description: [
-          "Change a case's board with a batch of ops, applied in order in one",
+          "Change an incident's board with a batch of ops, applied in order in one",
           'transaction; each op succeeds or is rejected on its own (`rejected`,',
           'with a reason and a code such as NOT_FOUND, STALE or ALREADY_ON_BOARD).',
           'Read the board first (get_case_board) for item ids, and pass its',
@@ -5213,14 +5237,14 @@ export class McpServerFactoryService {
           'same_entity, communicates_with, derived_from, contradicts, precedes or',
           'your own; certainty CONFIRMED or SUSPECTED; confidence 0–1),',
           'link.promote (copies a link between evidence into the global graph,',
-          'for every case), evidence.add (an asset, or a finding, which brings its',
+          'for every incident), evidence.add (an asset, or a finding, which brings its',
           'asset) and evidence.remove, finding.attach/detach, hypothesis.create',
           '(optionally with supports), stance.set/remove (SUPPORTS, CONTRADICTS,',
           'NEUTRAL), comment.create/resolve and thread.place. x/y may be left out',
           'of evidence.add, hypothesis.create, comment.create and thread.place:',
           'then call place_case_board_items to give them a spot. x/y inside a',
           'frame are relative to the frame. Every delete can be undone with the',
-          'matching restore. Closed cases are read-only.',
+          'matching restore. Resolved incidents are read-only.',
         ].join(' '),
         inputSchema: z.strictObject({
           caseId: z.string().uuid(),
@@ -5263,9 +5287,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'place_case_board_items',
       {
-        title: 'Place Case Board Items',
+        title: 'Place Incident Board Items',
         description:
-          "Give every item on a case's board that has no position yet — " +
+          "Give every item on an incident's board that has no position yet — " +
           'evidence, hypotheses or comments added without x/y, by an agent, a ' +
           'watch or a lead — a spot next to what it connects to: what the board ' +
           'does by itself when someone opens it, done now. Comment pins go by ' +
@@ -5293,9 +5317,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'tidy_case_board',
       {
-        title: 'Tidy Up Case Board',
+        title: 'Tidy Up Incident Board',
         description:
-          "Tidy up a case's board, like the board's own Tidy up: lay everything " +
+          "Tidy up an incident's board, like the board's own Tidy up: lay everything " +
           'at the top level out again, left to right along its relations (what ' +
           'feeds or supports something sits left of it), each connected group ' +
           'together and the groups packed side by side; items in a frame move ' +
@@ -5326,9 +5350,9 @@ export class McpServerFactoryService {
     server.registerTool(
       'frame_case_board_items',
       {
-        title: 'Frame Case Board Items',
+        title: 'Frame Incident Board Items',
         description:
-          "Group items on a case's board into a frame, a named box whose members " +
+          "Group items on an incident's board into a frame, a named box whose members " +
           'move with it. Pass `title` (and optionally `color`) for a new frame, ' +
           'or `frameId` for one already on the board (a `title` then renames ' +
           'it). A new frame lays its members out anew inside, relations left to ' +
@@ -5365,19 +5389,19 @@ export class McpServerFactoryService {
     server.registerTool(
       'trace_case_connections',
       {
-        title: 'Trace Case Connections',
+        title: 'Trace Incident Connections',
         description:
-          'Show connections: what the assets of a case connect to beyond its ' +
+          'Show connections: what the assets of an incident connect to beyond its ' +
           'board, hop by hop through the global graph — upstream (what feeds ' +
           'them: lineage), downstream (what they feed) and alongside ' +
           '(duplicates, look-alikes, drawn links). Traces from every asset in ' +
-          'the case unless assetIds names some. kinds narrows which relations ' +
+          'the incident unless assetIds names some. kinds narrows which relations ' +
           'are followed; depth is hops (1–6, 6 meaning as far as it goes; ' +
           'default 2); limit caps the nodes returned (default 150, at most ' +
           '300), and `truncated` says when it was hit. Each node says whether ' +
-          'it is in the case already (inCase, with its board itemId), which ' +
+          'it is in the incident already (inCase, with its board itemId), which ' +
           'side it is on and which node it was reached from (via). Add one to ' +
-          'the case with apply_case_board_ops evidence.add.',
+          'the incident with apply_case_board_ops evidence.add.',
         inputSchema: {
           caseId: z.string().uuid(),
           assetIds: z.array(z.string().min(1).max(200)).max(500).optional(),
@@ -5406,10 +5430,10 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_case_board_snapshots',
       {
-        title: 'List Case Board Snapshots',
+        title: 'List Incident Board Snapshots',
         description:
-          "A case board's snapshots, newest first: frozen copies of the board " +
-          'taken when the case closed (reason CASE_CLOSED) or on request ' +
+          "An incident board's snapshots, newest first: frozen copies of the board " +
+          'taken when the incident closed (reason CASE_CLOSED) or on request ' +
           '(MANUAL). Read one with get_case_board and its snapshotId.',
         inputSchema: {
           caseId: z.string().uuid(),
@@ -5428,11 +5452,11 @@ export class McpServerFactoryService {
     server.registerTool(
       'take_case_board_snapshot',
       {
-        title: 'Take Case Board Snapshot',
+        title: 'Take Incident Board Snapshot',
         description:
-          "Capture a case's board as it is now in an immutable snapshot (kept " +
-          'for good; the case timeline records it). Take one before a big ' +
-          'rearrangement (tidy_case_board) or before handing a case over, so ' +
+          "Capture an incident's board as it is now in an immutable snapshot (kept " +
+          'for good; the incident timeline records it). Take one before a big ' +
+          'rearrangement (tidy_case_board) or before handing an incident over, so ' +
           'the arrangement a conclusion was drawn from survives later edits.',
         inputSchema: {
           caseId: z.string().uuid(),

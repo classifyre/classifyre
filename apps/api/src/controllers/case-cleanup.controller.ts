@@ -61,7 +61,7 @@ export class CaseCleanupController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'What the given clean-up switches would take out of the case right now (writes nothing)',
+      'What the given clean-up switches would take out of the incident right now (writes nothing)',
   })
   @ApiResponse({ status: 200, type: CaseCleanupPreviewDto })
   async previewCleanup(
@@ -82,7 +82,7 @@ export class CaseCleanupController {
 
   @Get('finding-filters')
   @ApiOperation({
-    summary: "The case's finding filters, case-wide and per watch",
+    summary: "The incident's finding filters, case-wide and per watch",
   })
   @ApiResponse({ status: 200, type: [CaseFindingFilterDto] })
   listFilters(@Param('id') id: string): Promise<CaseFindingFilterDto[]> {
@@ -92,7 +92,7 @@ export class CaseCleanupController {
   @Get('finding-filters/options')
   @ApiOperation({
     summary:
-      'Finding types a filter can pick from: what the case holds and what its watches (or one watch) answer',
+      'Finding types a filter can pick from: what the incident holds and what its watches (or one watch) answer',
   })
   @ApiQuery({ name: 'inquiryId', required: false })
   @ApiResponse({ status: 200, type: CaseFindingFilterOptionsDto })
@@ -109,7 +109,7 @@ export class CaseCleanupController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'How many findings in the case unsaved filter rules would take out now (writes nothing)',
+      'How many findings in the incident unsaved filter rules would take out now (writes nothing)',
   })
   @ApiResponse({ status: 200, type: CaseFindingFiltersPreviewDto })
   previewFilters(
@@ -123,7 +123,7 @@ export class CaseCleanupController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Add finding filters (case-wide or for one watch); matching findings leave the case now and are not pulled again',
+      'Add finding filters (case-wide or for one watch); matching findings leave the incident now and are not pulled again',
   })
   @ApiResponse({ status: 200, type: CaseFindingFiltersChangeResponseDto })
   addFilters(
@@ -168,7 +168,7 @@ export class CaseCleanupController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Take the escalation mark off findings of the case (all of them when findingIds is omitted); the findings stay',
+      'Take the escalation mark off findings of the incident (all of them when findingIds is omitted); the findings stay',
   })
   @ApiResponse({ status: 200, type: ClearCaseEscalationsResponseDto })
   async clearEscalations(

@@ -95,7 +95,7 @@
     "requestAriaLabel": "Solicitar acceso a {{caseName}}: escribe a contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "El proceso de Classifyre: las fuentes se convierten en activos, los detectores generan hallazgos, los hallazgos alimentan seguimientos y duplicados, y ambos confluyen en casos. Autopilot se encarga de la mitad dedicada a la investigación",
+    "ariaLabel": "El proceso de Classifyre: las fuentes se convierten en activos, los detectores generan hallazgos, los hallazgos alimentan seguimientos y duplicados, y ambos confluyen en incidentes. Autopilot se encarga de la mitad dedicada a la investigación",
     "autopilotSide": "AQUÍ TRABAJA AUTOPILOT",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Cada lectura con SQL, registrada"
   },
   "caseGraph": {
-    "ariaLabel": "Grafo del caso 42, una filtración de documentos clasificados por correo: las hipótesis sobre el remitente y el impacto, unidas a hallazgos de correo, identidad, marca de clasificación y duplicados, con un vínculo creado por un analista y la autoría de Autopilot",
+    "ariaLabel": "Grafo del incidente 42, una filtración de documentos clasificados por correo: las hipótesis sobre el remitente y el impacto, unidas a hallazgos de correo, identidad, marca de clasificación y duplicados, con un vínculo creado por un analista y la autoría de Autopilot",
     "analystLink": "VÍNCULO DEL ANALISTA",
     "duplicateMatch": "DUPLICADO · ARCHIVO ENVIADO = ARCHIVO INTERNO",
     "caseOpen": "CASO N.º 42 · ABIERTO",

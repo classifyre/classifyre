@@ -7,6 +7,7 @@ import {
   HypothesisStatus,
 } from '@prisma/client';
 import { CaseEvidenceDto } from './case.dto';
+import { CaseSubjectDto } from './case-subjects.dto';
 import { GraphResponseDto } from './graph.dto';
 
 // Swagger shapes for the case board (docs/architecture/CASE_BOARD_PRD.md §7).
@@ -29,11 +30,11 @@ export class CaseBoardMetaDto {
 
   @ApiProperty({
     description:
-      'True when the case is CLOSED or ARCHIVED: the board can be viewed but not changed.',
+      'True when the incident is CLOSED or ARCHIVED: the board can be viewed but not changed.',
   })
   readOnly!: boolean;
 
-  @ApiProperty({ description: 'Case status at read time' })
+  @ApiProperty({ description: 'Incident status at read time' })
   caseStatus!: string;
 
   @ApiPropertyOptional({
@@ -292,6 +293,22 @@ export class BoardThreadSummaryDto {
   createdAt!: Date;
 }
 
+/** How an affected object relates to another card. Computed, never stored. */
+export class BoardAffectedLineDto {
+  @ApiProperty()
+  sourceItemId!: string;
+
+  @ApiProperty()
+  targetItemId!: string;
+
+  @ApiProperty({
+    enum: ['feeds', 'holds'],
+    description:
+      'feeds: the target is built on the source, directly or through something not on the incident. holds: the evidence belongs to the object',
+  })
+  kind!: 'feeds' | 'holds';
+}
+
 export class CaseBoardResponseDto {
   @ApiProperty({ type: CaseBoardMetaDto })
   board!: CaseBoardMetaDto;
@@ -304,7 +321,8 @@ export class CaseBoardResponseDto {
 
   @ApiProperty({
     type: [CaseEvidenceDto],
-    description: 'Case evidence with attached-finding snapshots (the bubbles)',
+    description:
+      'Incident evidence with attached-finding snapshots (the bubbles)',
   })
   evidence!: CaseEvidenceDto[];
 
@@ -321,12 +339,22 @@ export class CaseBoardResponseDto {
   @ApiProperty({ type: [BoardThreadSummaryDto] })
   threads!: BoardThreadSummaryDto[];
 
+  @ApiProperty({
+    type: [CaseSubjectDto],
+    description:
+      'The sources, workflows and Data Products the incident affects, and how each is doing (the SUBJECT cards)',
+  })
+  affected!: CaseSubjectDto[];
+
+  @ApiProperty({ type: [BoardAffectedLineDto] })
+  affectedLines!: BoardAffectedLineDto[];
+
   @ApiPropertyOptional({
     type: 'object',
     additionalProperties: true,
     nullable: true,
     description:
-      "The Meaning layer (SL5 A2): terms the case's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the case's own ABOUT links.",
+      "The Meaning layer (SL5 A2): terms the incident's evidence is about, with the items they link to, relations between them, broader parents, links that went GONE and the incident's own ABOUT links.",
   })
   semantic?: Record<string, unknown> | null;
 }
@@ -346,7 +374,7 @@ export class ApplyBoardOpsDto {
     type: 'array',
     items: { type: 'object', additionalProperties: true },
     description:
-      'Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, thread.place.',
+      'Board ops (1–200), discriminated by `type`: item.create/update/delete/restore, link.create/update/delete/restore/promote, evidence.add/remove, finding.attach/detach, hypothesis.create, stance.set/remove, comment.create/resolve, subject.add/remove, thread.place, term.place.',
   })
   ops!: Record<string, unknown>[];
 }

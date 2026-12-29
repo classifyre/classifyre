@@ -103,7 +103,7 @@ export class CaseLeadsScheduler {
       });
     } catch (error) {
       this.logger.debug(
-        `Could not queue a lead refresh for case ${data.caseId} (${data.reason ?? 'unspecified'}): ${String(error)}`,
+        `Could not queue a lead refresh for incident ${data.caseId} (${data.reason ?? 'unspecified'}): ${String(error)}`,
       );
     }
   }

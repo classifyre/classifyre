@@ -50,7 +50,7 @@ export interface CaseLeadDto {
      */
     kind?: CaseLeadDtoKindEnum;
     /**
-     * For a PROPOSED lead: OPEN waits for review; IN_CASE joined the case another way; GONE lost its finding or asset. The next refresh settles the last two
+     * For a PROPOSED lead: OPEN waits for review; IN_CASE joined the incident another way; GONE lost its finding or asset. The next refresh settles the last two
      * @type {string}
      * @memberof CaseLeadDto
      */

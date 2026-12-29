@@ -52,7 +52,7 @@ Le organizzazioni gestiscono Classifyre in autonomia, con il proprio team o il p
 - [Sicurezza](https://www.classifyre.com/it/security/): modello di sicurezza self-hosted Apache-2.0, dati conservati (rilevamenti delle scansioni e risultati delle query per 24 ore sulla tua infrastruttura), finestre di offboarding (<=30g solo directory; <1m identity server), log delle letture SQL, SECURITY.md e confini espliciti (non ancora SOC 2 / ISO 27001)
 - [Supporto e contatti](https://www.classifyre.com/it/support/): risorse self-service, issue su GitHub e domande tecniche dirette (community / nessuna offerta commerciale)
 - [Chi siamo](https://www.classifyre.com/it/made-in-europe/): sviluppato in Austria, standard europei di privacy e sicurezza, diffusione globale
-- [Risposta agli incidenti](https://www.classifyre.com/it/use-cases/incident-response/): tracciamento di fughe di dati, impronte multi-sistema e casi
+- [Incidenti](https://www.classifyre.com/it/use-cases/incident-response/): che cosa succede quando una sorgente, un workflow o un data product fallisce: un incidente con tutto ciò che è coinvolto, le evidenze e la risoluzione
 
 ## Documentazione e codice
 

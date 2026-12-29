@@ -20,13 +20,13 @@ import { mapValues } from '../runtime';
  */
 export interface PullFromInquiryResponseDto {
     /**
-     * Number of findings pulled into the case
+     * Number of findings pulled into the incident
      * @type {number}
      * @memberof PullFromInquiryResponseDto
      */
     pulled: number;
     /**
-     * Matches the case's finding filters kept out (case-wide, or this watch's own)
+     * Matches the incident's finding filters kept out (case-wide, or this watch's own)
      * @type {number}
      * @memberof PullFromInquiryResponseDto
      */

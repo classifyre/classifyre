@@ -26,7 +26,7 @@ authors:
   - classifyre
 social:
   description: "Values, weights and two cutoffs in plain words, the noise tuned away on a real workspace, and two supplier invoices paid into one bank account."
-  twitterDescription: "What a weight is, what the two cutoffs decide, and how a match that matters gets from a score to a case."
+  twitterDescription: "What a weight is, what the two cutoffs decide, and how a match that matters gets from a score to an incident."
   tags: ["duplicates", "matching", "weights", "data quality"]
 ---
 
@@ -122,7 +122,7 @@ the values in them: names, dates, phone numbers, bank accounts. Then the two
 lists are compared.
 
 A value both documents hold is a thread between them. A value only one of them
-holds is a loose end. Values are tidied before they are compared (lower case,
+holds is a loose end. Values are tidied before they are compared (lowercase,
 spaces collapsed, a phone number reduced to its digits), so `020 7946 0588`
 and `02079460588` are the same value. "Orrin Fairweather" and "Oren
 Fairwether" are not: spelled differently, they are different values.
@@ -264,8 +264,8 @@ days, the same job.
 
 Open one of the invoices: its connections show the other one and the
 new-supplier request, each line saying what is shared. From there they go into
-a case. This one held 3 documents and their 23 findings. For pairs above the
-upper line a case does the looking itself: it suggests the copies of its
+an incident. This one held 3 documents and their 23 findings. For pairs above the
+upper line an incident does the looking itself: it suggests the copies of its
 evidence.
 
 To keep watching, save the bank account and the phone number as a watch. On
@@ -279,7 +279,7 @@ invoice that carries them lands there.
 - **It merges nothing and deletes nothing.** It shows you that there are two; your
   files stay as they are.
 - **It cannot tell you why there are two supplier records**: a mistake, a
-  rename, or not. That is what the case is for.
+  rename, or not. That is what the incident is for.
 - **It weighs what it is told to weigh.** The weights are yours; the
   defaults are a start, not an answer about your data.
 

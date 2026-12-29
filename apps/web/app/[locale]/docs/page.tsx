@@ -91,16 +91,16 @@ const docSections = [
     ],
   },
   {
-    title: "Investigations",
+    title: "Incidents",
     badge: "CORE WORKFLOW",
     description:
-      "Where findings become answers: inquiries keep watch, duplicates across systems are linked by themselves, and cases collect evidence toward a conclusion.",
+      "What is wrong with your data and what it affects: incidents open by themselves when scans, workflows or Data Products keep failing, and keep the evidence together until they are resolved.",
     href: "/docs/investigations/",
     items: [
       { label: "Overview", href: "/docs/investigations/" },
       { label: "Watches", href: "/docs/investigations/inquiry/" },
       { label: "Duplicates", href: "/docs/duplicates/" },
-      { label: "Cases & hypotheses", href: "/docs/investigations/cases/" },
+      { label: "Incidents & hypotheses", href: "/docs/investigations/cases/" },
     ],
   },
   {

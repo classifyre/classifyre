@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Wybierz krok",
-    "sceneLabel": "Plik z wycieku wpada do stalowego regału. Lampa przesuwa się wzdłuż szuflady i wyciąga trzy kopie, które razem z nim tworzą jedną sprawę, a na wierzchu ląduje robocza wersja raportu.",
-    "short": "Wyciekła lista klientów albo klucz trafił w publiczne miejsce. Classifyre znajduje kopie i zbiera dowody, a ty decydujesz, co to znaczy.",
+    "sceneLabel": "Trzy stalowe manometry na jednej rurze: źródło, workflow i produkt danych. Wskazówki opadają jedna po drugiej, a lampki zmieniają kolor na czerwony. Zjeżdża stalowa tablica z całą trójką, kartka podaje przyczynę, potem wskazówki znów się podnoszą, a na tablicy pojawia się pieczątka „rozwiązany”.",
+    "short": "Źródło staje, a za nim workflow i produkt danych. Classifyre łączy je w jeden incydent, więc widzisz, gdzie się zaczęło.",
     "steps": {
-      "0": "Alert",
-      "1": "Kopie",
-      "2": "Sprawa",
-      "3": "Raport"
+      "0": "Coś zawodzi",
+      "1": "Jeden incydent",
+      "2": "Przyczyna",
+      "3": "Rozwiązany"
     },
-    "leaked": "Eksport klientów",
-    "tag": "Wyciek",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Umowy 2025"
+        "part": "Źródło",
+        "name": "Baza sklepu"
       },
       "1": {
-        "name": "Lista klientów"
+        "part": "Workflow",
+        "name": "Nocne zamówienia"
       },
       "2": {
-        "name": "Klienci stare"
-      },
-      "3": {
-        "name": "Plan menu"
-      },
-      "4": {
-        "name": "Klienci test"
+        "part": "Produkt danych",
+        "name": "Dzienne zamówienia"
       }
     },
-    "caseName": "Sprawa 042",
-    "draft": "Wersja robocza gotowa. Decydujesz ty."
+    "board": "Incydent",
+    "cause": "Zmienione hasło",
+    "done": "Rozwiązany"
   },
   "making": {
     "label": "Wybierz krok",

@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Respuesta a fugas de datos con código abierto",
-    "metaDescription": "Cuando se filtran datos personales o credenciales: hallazgos priorizados, huellas entre sistemas, casos con evidencias y un triaje automático transparente.",
-    "breadcrumb": "Respuesta a incidentes",
-    "chip": "Caso de uso · Respuesta a incidentes",
-    "titleLead": "Si se filtran datos sensibles,",
-    "titleHighlight": "sigue el rastro cuanto antes.",
-    "lede": "El gobierno del dato diario evita la mayoría de las exposiciones. Cuando una exportación de clientes sale por correo o una clave de API aparece en un repositorio compartido, el motor de detección de Classifyre alimenta una respuesta estructurada: seguimientos permanentes, huellas que localizan duplicados entre sistemas, casos respaldados con evidencias y un triaje transparente.",
-    "ctaPrimary": "Explorar un caso en vivo",
-    "ctaSecondary": "Leer los casos",
+    "metaTitle": "Gestión de incidentes de datos con código abierto",
+    "metaDescription": "Si una fuente, un flujo de trabajo o un producto de datos falla una y otra vez, Classifyre abre un incidente: lo afectado, la evidencia, la causa y la resolución.",
+    "breadcrumb": "Incidentes",
+    "titleLead": "Cuando los datos fallan,",
+    "titleHighlight": "mira a qué afecta.",
+    "lede": "Classifyre escanea tus fuentes, ejecuta tus flujos de trabajo y mide tus productos de datos, así que se da cuenta cuando algo deja de funcionar. Si el fallo se repite, abre un incidente que enumera todo lo afectado y aporta la evidencia. Los fallos relacionados comparten un solo incidente. Cuando todo vuelve a funcionar y nadie ha trabajado en él, se resuelve solo. Si no, sigue abierto hasta que una persona escribe qué pasó.",
+    "ctaPrimary": "Explorar la demo en vivo",
+    "ctaSecondary": "Leer la documentación",
     "points": {
-      "marker": "Funciones",
-      "title": "De la primera alerta a una conclusión que puedas defender.",
+      "title": "Del primer fallo a la resolución.",
       "items": {
         "0": {
-          "title": "Seguimientos permanentes",
-          "body": "Consultas guardadas (como «PII que sale de la organización») que muestran automáticamente los hallazgos que coinciden en cada escaneo."
+          "title": "Se detecta sin ti",
+          "body": "Tres escaneos o ejecuciones programadas fallidos seguidos, un producto de datos que deja de estar sano o un aumento repentino de hallazgos abren un incidente por sí solos. También puedes abrir uno a mano cuando quieras."
         },
         "1": {
-          "title": "Huellas entre sistemas",
-          "body": "Una comparación determinista de duplicados y casi duplicados que vincula los archivos filtrados con su fuente interna, esté en el sistema que esté."
+          "title": "No una alerta por fallo",
+          "body": "La fuente, el flujo de trabajo y el producto de datos que depende de ellos están en un mismo tablero, y las líneas muestran qué alimenta a qué. Si algo vuelve a fallar, se suma al mismo incidente."
         },
         "2": {
-          "title": "Casos y evidencias",
-          "body": "Espacios de trabajo estructurados que reúnen las evidencias, sopesan las distintas explicaciones y documentan cómo se llegó a una conclusión."
+          "title": "Mira dónde empezó",
+          "body": "Pon al lado tablas y hallazgos como evidencia, escribe qué crees que pasó y sopesa lo que habla a favor y en contra."
         },
         "3": {
-          "title": "Autopilot supervisado",
-          "body": "Agentes automatizados que mantienen al día las huellas y preparan borradores de los resúmenes de cada caso entre un escaneo y otro. Cada paso queda registrado y las personas mantienen el control."
+          "title": "Nada queda sin cerrar",
+          "body": "Un incidente que nadie ha tocado se resuelve solo en cuanto todo vuelve a funcionar. En los demás, una persona escribe la resolución y se guarda una imagen del tablero."
         }
       },
       "linkLabel": "Leer la documentación"
     },
+    "leak": {
+      "title": "También para el día en que se filtra un archivo.",
+      "items": {
+        "0": {
+          "title": "Encuentra las copias",
+          "body": "Después de cada escaneo, Classifyre encuentra los archivos iguales o casi iguales en todos tus sistemas."
+        },
+        "1": {
+          "title": "Mira quién lo leyó",
+          "body": "El registro indica la persona, la tabla, la herramienta y la hora de cada lectura hecha a través de Classifyre."
+        },
+        "2": {
+          "title": "Sigue vigilando",
+          "body": "Un seguimiento busca hallazgos que coincidan en cada escaneo nuevo y puede añadirlos al incidente."
+        },
+        "3": {
+          "title": "Deja que los agentes lo preparen",
+          "body": "Proponen evidencia y explicaciones, cada una con su motivo. Tú las aceptas o las descartas."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "¿Qué relación tiene la respuesta a incidentes con la plataforma de gobierno del dato de Classifyre?",
-        "a": "Usa exactamente los mismos conectores de código abierto y el mismo motor de detección. El gobierno del dato controla quién accede a los datos cada día; la respuesta a incidentes está lista para cuando un detector avisa de una fuga inesperada o de un secreto expuesto."
+        "q": "¿Qué abre un incidente por sí solo?",
+        "a": "Tres escaneos fallidos seguidos de una fuente, tres ejecuciones programadas fallidas seguidas de un flujo de trabajo, un producto de datos activo cuyo estado medido es degradado, bloqueado o no disponible, y un escaneo que encuentra mucho más de lo habitual. En cada espacio de trabajo puedes desactivarlos uno a uno y cambiar el número de fallos."
       },
       "1": {
+        "q": "¿Cada fallo se convierte en un incidente aparte?",
+        "a": "No. Un fallo se suma al incidente abierto sobre la misma fuente, el mismo flujo de trabajo o producto de datos, o sobre algo conectado con ellos. Si varias fuentes fallan en menos de una hora, por ejemplo por un problema de red, también comparten un incidente."
+      },
+      "2": {
+        "q": "¿Puede un incidente revelar datos que alguien no debe ver?",
+        "a": "No copia los mensajes de error, porque pueden contener los datos que se estaban leyendo. El incidente dice qué falló y enlaza con el escaneo o la ejecución, donde se aplican los permisos de siempre."
+      },
+      "3": {
+        "q": "¿Podemos enviar los incidentes a Slack, Teams o nuestro sistema de tickets?",
+        "a": "Sí, con webhooks. Avisan cuando un incidente se abre, cambia o queda resuelto, firmados para tus propias herramientas o como mensaje en Slack y Microsoft Teams."
+      },
+      "4": {
         "q": "¿Actúa Autopilot sin que lo apruebe una persona?",
         "a": "No. En el modo de solo observación, cada acción se queda en una propuesta que un revisor acepta o descarta, cada paso queda registrado y los agentes en segundo plano nunca consultan directamente las filas de una tabla."
       },
-      "2": {
+      "5": {
         "q": "¿Pueden los equipos de seguridad usarlo por separado?",
         "a": "Sí. Conecta tus repositorios, buckets, pasarelas de correo o wikis, activa los detectores de secretos y datos personales y empieza enseguida con el triaje de los hallazgos. El acceso SQL gobernado y el enmascaramiento los añades cuando quieras."
       }

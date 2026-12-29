@@ -95,7 +95,7 @@
     "requestAriaLabel": "Zugang zu {{caseName}} anfragen: E-Mail an contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Die Classifyre-Pipeline: Aus Quellen werden Assets, Detektoren melden Befunde, Befunde speisen Beobachtungen und Duplikate, und beide münden in Fälle – der Autopilot übernimmt die Hälfte mit den Untersuchungen",
+    "ariaLabel": "Die Classifyre-Pipeline: Aus Quellen werden Assets, Detektoren melden Befunde, Befunde speisen Beobachtungen und Duplikate, und beide münden in Vorfälle – der Autopilot übernimmt die Hälfte mit den Untersuchungen",
     "autopilotSide": "AUTOPILOT ARBEITET HIER",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Jeder SQL-Lesezugriff protokolliert"
   },
   "caseGraph": {
-    "ariaLabel": "Fall-Graph für Fall 42, ein Leak geheimer Unterlagen per E-Mail: Absender- und Auswirkungs-Hypothesen, verknüpft mit E-Mail-, Identitäts-, Markierungs- und Duplikat-Befunden, mit Analysten-Link und Autopilot-Zuordnung",
+    "ariaLabel": "Vorfall-Graph für Vorfall 42, ein Leak geheimer Unterlagen per E-Mail: Absender- und Auswirkungs-Hypothesen, verknüpft mit E-Mail-, Identitäts-, Markierungs- und Duplikat-Befunden, mit Analysten-Link und Autopilot-Zuordnung",
     "analystLink": "ANALYSTEN-LINK",
     "duplicateMatch": "DUPLIKAT-TREFFER · VERSANDTE DATEI = INTERNE DATEI",
     "caseOpen": "FALL #42 · OFFEN",

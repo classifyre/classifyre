@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsIn,
@@ -10,9 +10,13 @@ import {
 import {
   INSTANCE_LANGUAGE_VALUES,
   INSTANCE_TIME_FORMAT_VALUES,
+  IncidentRulesDto,
   type InstanceLanguageValue,
   type InstanceTimeFormatValue,
 } from './instance-settings-response.dto';
+
+/** Only the rules it names change. */
+export class UpdateIncidentRulesDto extends PartialType(IncidentRulesDto) {}
 
 export class UpdateInstanceSettingsDto {
   @ApiPropertyOptional({
@@ -31,6 +35,13 @@ export class UpdateInstanceSettingsDto {
   @IsOptional()
   @IsBoolean()
   certifiedNeedsGovernedInputs?: boolean;
+
+  @ApiPropertyOptional({
+    type: UpdateIncidentRulesDto,
+    description: 'When incidents open by themselves',
+  })
+  @IsOptional()
+  incidentRules?: UpdateIncidentRulesDto;
 
   @ApiPropertyOptional({ enum: INSTANCE_LANGUAGE_VALUES, example: 'ENGLISH' })
   @IsOptional()

@@ -26,13 +26,13 @@ export interface CaseActionRequestDto {
      */
     assetIds: Array<string>;
     /**
-     * Existing case to extend; omit to create one
+     * Existing incident to extend; omit to create one
      * @type {string}
      * @memberof CaseActionRequestDto
      */
     caseId?: string;
     /**
-     * Title for a newly created case
+     * Title for a newly created incident
      * @type {string}
      * @memberof CaseActionRequestDto
      */

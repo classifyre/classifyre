@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes muss ein Array sein"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: Scans schlagen fehl",
+      "findings_spike": "{{name}}: weit mehr Befunde als üblich",
+      "workflow_failed": "{{name}}: geplante Läufe schlagen fehl",
+      "data_product_health": "{{name}}: Datenprodukt ist nicht in Ordnung"
+    },
+    "recovered": "Von selbst wieder in Ordnung."
+  },
   "webhookChat": {
     "locale": "de-DE",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Detektor geändert",
       "detector.deleted": "Detektor gelöscht",
       "detector.trained": "Detektor trainiert",
-      "case.created": "Fall angelegt",
-      "case.updated": "Fall geändert",
-      "case.evidence_added": "Beweismittel zum Fall hinzugefügt",
-      "case.closed": "Fall geschlossen",
-      "case.reopened": "Fall wieder geöffnet",
-      "case.deleted": "Fall gelöscht",
-      "case.escalated": "Fall eskaliert",
+      "case.created": "Vorfall eröffnet",
+      "case.updated": "Vorfall geändert",
+      "case.evidence_added": "Beweismittel zum Vorfall hinzugefügt",
+      "case.closed": "Vorfall behoben",
+      "case.reopened": "Vorfall wieder geöffnet",
+      "case.deleted": "Vorfall gelöscht",
+      "case.escalated": "Vorfall eskaliert",
       "inquiry.created": "Beobachtung angelegt",
       "inquiry.updated": "Beobachtung geändert",
       "inquiry.deleted": "Beobachtung gelöscht",
@@ -61,6 +70,8 @@
       "grant.removed": "Berechtigung entzogen",
       "connection.created": "SQL-Verbindung angelegt",
       "connection.revoked": "SQL-Verbindung widerrufen",
+      "workflow.failed": "Workflow fehlgeschlagen",
+      "workflow.recovered": "Workflow läuft wieder",
       "data_product.created": "Datenprodukt erstellt",
       "data_product.proposed": "Datenprodukt vorgeschlagen",
       "data_product.claimed": "Datenprodukt von einem Team übernommen",
@@ -89,7 +100,8 @@
       "scan": "Scan",
       "finding": "Befund",
       "detector": "Detektor",
-      "case": "Fall",
+      "case": "Vorfall",
+      "workflow": "Workflow",
       "inquiry": "Beobachtung",
       "agent": "Agent",
       "asset": "Asset",
@@ -139,7 +151,8 @@
       "from": "Von",
       "to": "Nach",
       "durationDays": "Dauer (Tage)",
-      "role": "Rolle"
+      "role": "Rolle",
+      "consecutiveFailures": "Fehlschläge in Folge"
     },
     "severities": {
       "CRITICAL": "Kritisch",

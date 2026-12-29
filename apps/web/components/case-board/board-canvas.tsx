@@ -59,6 +59,7 @@ import { TraceNode } from "./nodes/trace-node";
 import { ContainsEdge, SystemEdge } from "./edges/system-edge";
 import { LinkEdge } from "./edges/link-edge";
 import { StanceEdge } from "./edges/stance-edge";
+import { SubjectNode } from "./nodes/subject-node";
 import { TermNode } from "./nodes/term-node";
 import { TraceEdge } from "./edges/trace-edge";
 import { EdgeMarkers } from "@workspace/case-board/components/markers";
@@ -83,6 +84,7 @@ const nodeTypes = {
   suggested: SuggestedNode,
   trace: TraceNode,
   term: TermNode,
+  subject: SubjectNode,
 } satisfies NodeTypes;
 
 const edgeTypes = {
@@ -158,7 +160,7 @@ export function mergeNodes(prev: BoardNode[], next: BoardNode[]): BoardNode[] {
   return changed ? out : prev;
 }
 
-const LINKABLE: ReadonlySet<ItemKind> = new Set(["EVIDENCE", "NOTE", "HYPOTHESIS"]);
+const LINKABLE: ReadonlySet<ItemKind> = new Set(["EVIDENCE", "NOTE", "HYPOTHESIS", "SUBJECT"]);
 
 /** Which drops make sense (PRD §5.4); the server enforces the same rules. */
 export function validPair(
@@ -277,6 +279,7 @@ export function BoardCanvas({
   const supports = useBoard((s) => s.supports);
   const systemEdges = useBoard((s) => s.systemEdges);
   const suggested = useBoard((s) => s.suggested);
+  const affected = useBoard((s) => s.affected);
   const itemByAsset = useBoard((s) => s.itemByAsset);
   const itemByFinding = useBoard((s) => s.itemByFinding);
   const graveyard = useBoard((s) => s.graveyard);
@@ -305,12 +308,13 @@ export function BoardCanvas({
       supports,
       systemEdges,
       suggested,
+      affected,
       itemByAsset,
       itemByFinding,
       graveyard,
       truncated,
     }),
-    [items, links, bubbles, threads, supports, systemEdges, suggested, itemByAsset, itemByFinding, graveyard, truncated],
+    [items, links, bubbles, threads, supports, systemEdges, suggested, affected, itemByAsset, itemByFinding, graveyard, truncated],
   );
 
   // Until the viewer picks the hops, a crowded first hop stays hidden (D5) —
@@ -689,7 +693,7 @@ export function BoardCanvas({
         return { drawer: "details", opts: { details: { itemId: node.data.findingOf, findingId: node.data.findingId } } };
       }
       if (node.type === "suggested") return { drawer: "details", opts: { details: { suggestedKey: node.id } } };
-      if (node.type === "evidence") return { drawer: "details", opts: { details: { itemId: node.id } } };
+      if (node.type === "evidence" || node.type === "subject") return { drawer: "details", opts: { details: { itemId: node.id } } };
       if (node.type === "hypothesis" || node.type === "comment") {
         const threadId = store.getState().items.get(node.id)?.refId;
         return threadId ? { drawer: "thread", opts: { threadId } } : null;
@@ -971,7 +975,7 @@ export function BoardCanvas({
                 position="top-right"
                 className="!border-2 !border-border"
                 nodeColor={(n) =>
-                  n.type === "evidence" || n.type === "finding"
+                  n.type === "evidence" || n.type === "finding" || n.type === "subject"
                     ? "var(--foreground)"
                     : n.type === "hypothesis"
                       ? "var(--cb-violet)"

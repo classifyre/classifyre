@@ -1999,6 +1999,10 @@ model InstanceSettings {
 
   hfTokenEnc String? @map("hf_token_enc")
 
+  /// When incidents open by themselves (incidents/incident-rules.ts); null
+  /// uses the defaults.
+  incidentRules Json? @map("incident_rules") @db.JsonB
+
   // Scan limits of this workspace. Null follows the Helm chart / all-in-one
   // image (MAX_CONCURRENT_RUNNERS, MAX_RUNNERS_PER_SOURCE); a number replaces
   // it for this workspace.
@@ -2421,6 +2425,13 @@ enum CaseActivityType {
   FINDINGS_AUTO_LINKED
   // A hypothesis deleted together with the evidence that hung on it.
   THREAD_EVIDENCE_REMOVED
+  // What an incident affects, and how those things are doing. Payloads name the
+  // object and the kind of signal; the platform's own entries say
+  // `system:incidents`.
+  SUBJECT_ADDED
+  SUBJECT_REMOVED
+  SIGNAL_RAISED
+  SIGNAL_RECOVERED
 }
 
 enum EvidenceStance {
@@ -2776,6 +2787,10 @@ model Case {
   assignee    String?
   createdBy   String?    @map("created_by")
   conclusion  String?    @db.Text
+  /// When it was resolved and by whom; null while it is open. An incident that
+  /// resolved itself says `system:incidents`.
+  closedAt    DateTime?  @map("closed_at")
+  closedBy    String?    @map("closed_by")
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")
 
@@ -2804,6 +2819,7 @@ model Case {
   board           CaseBoard?
   findingFilters  CaseFindingFilter[]
   hypothesisRules CaseHypothesisRule[]
+  subjects        CaseSubject[]
 
   @@index([status])
   @@index([severity])
@@ -2822,6 +2838,51 @@ model Case {
 // normal attach flow; dismissing one is remembered so agents stop re-proposing
 // it. The case refreshes its own leads (CaseLeadsScheduler) whenever its
 // evidence or watches change.
+
+/// What an incident affects: a source, workflow or Data Product. No foreign key
+/// to it, so one that was deleted stays on the incident by its name.
+model CaseSubject {
+  id          String   @id @default(uuid())
+  caseId      String   @map("case_id")
+  /// `source` | `workflow` | `data_product`
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id")
+  /// Its name when it was added; the current one is read while it exists.
+  name        String
+  addedBy     String?  @map("added_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  investigation Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  signals       CaseSignal[]
+
+  @@unique([caseId, subjectType, subjectId])
+  @@index([subjectType, subjectId])
+  @@map("case_subjects")
+}
+
+/// Something that went wrong with an affected object: one row for as long as it
+/// lasts, however often it repeats. Holds our own words and numbers only, never
+/// what a system or someone's code answered.
+model CaseSignal {
+  id          String    @id @default(uuid())
+  subjectId   String    @map("case_subject_id")
+  /// `scan_failed` | `findings_spike` | `workflow_failed` | `data_product_health`
+  kind        String
+  severity    Severity  @default(MEDIUM)
+  /// Counts and states for the page to word: `{ failures, reason, status, … }`.
+  details     Json      @default("{}") @db.JsonB
+  /// The scan or page to look at, within the workspace.
+  path        String?
+  occurrences Int       @default(1)
+  firstSeenAt DateTime  @map("first_seen_at")
+  lastSeenAt  DateTime  @map("last_seen_at")
+  recoveredAt DateTime? @map("recovered_at")
+
+  subject CaseSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([subjectId, kind])
+  @@map("case_signals")
+}
 
 enum CaseLeadOrigin {
   SEMANTIC_NEIGHBOR
@@ -3288,6 +3349,7 @@ enum CaseBoardItemKind {
   NOTE // board-native; content.text
   FRAME // board-native; content.title
   TERM // ref_id → glossary_terms.id (SL5 A3)
+  SUBJECT // ref_id → case_subjects.id: an affected source, workflow or Data Product
 }
 
 enum BoardLinkCertainty {

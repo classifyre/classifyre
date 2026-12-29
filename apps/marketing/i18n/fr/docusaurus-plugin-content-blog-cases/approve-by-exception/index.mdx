@@ -128,12 +128,12 @@ Ouvrez [showcase.classifyre.com/approve-by-exception](https://showcase.classifyr
 - **Quatre agents de gouvernance encadrés, avec leurs instructions exactes :** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` et `Finding Spike Triage`. Chacun agit dans le mandat étroit que lui donne son propriétaire et laisse une trace que l’on peut consulter.
 - **Deux demandes d’accès côte à côte :** l’une porte sur des **commandes masquées**, approuvée automatiquement par l’agent, avec son raisonnement par écrit et une date de fin ; l’autre sur des **paiements avec numéros de compte complets**, en attente d’une décision humaine.
 - **Trois demandes de données et leurs jeux de données partagés certifiés** (remplacés depuis par les [produits de données](/fr/data-products/) et les propositions de produits de données, voir [Créer et proposer des produits de données](https://docs.classifyre.com/data-products/creating-and-proposing/)) : chiffre d’affaires UE par mois (`certified_eu_customer_revenue_v2`), paiements avec comptes bancaires et commandes par canal. On y voit quand un jeu de données certifié existant peut resservir au lieu d’être reconstruit.
-- **Des contrôles de qualité en échec et un dossier ouvert :** des règles qui repèrent les commandes en double et les clients manquants, et le dossier **« Sign-up file of 10 December holds e-mails in clear »**.
+- **Des contrôles de qualité en échec et un incident ouvert :** des règles qui repèrent les commandes en double et les clients manquants, et l’incident **« Sign-up file of 10 December holds e-mails in clear »**.
 
 <WorkspaceScreen
   locale="fr"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Tableau des dossiers et des demandes de données dans l’espace de travail Data Access Requests : demandes d’accès, demandes de données et dossier ouvert sur les e-mails en clair d’un fichier d’inscriptions"
+  alt="Tableau des incidents et des demandes de données dans l’espace de travail Data Access Requests : demandes d’accès, demandes de données et incident ouvert sur les e-mails en clair d’un fichier d’inscriptions"
   caption="Demandes, enquêtes et décisions des agents tiennent dans une seule file auditable : les lectures masquées courantes sont réglées automatiquement, avec un motif et une date de fin ; les comptes bancaires en clair attendent une personne."
   livePath="/approve-by-exception/cases"
 />
@@ -174,7 +174,7 @@ FROM shared.finance.recent_orders;
   poseAlt="Mr. Fyre explique les limites de la gouvernance par exception"
 >
 
-Chaque demande d’accès comporte un motif métier et une date de fin explicite. Les agents ont des droits strictement limités : ils peuvent régler les demandes peu risquées portant sur des jeux de données masqués et conformes aux règles, comparer les nouvelles demandes de données aux jeux de données certifiés existants, et ouvrir des dossiers en cas de pic de détections ou de problèmes de qualité. Jamais ils n’accordent en silence un accès en clair à des colonnes financières restreintes.
+Chaque demande d’accès comporte un motif métier et une date de fin explicite. Les agents ont des droits strictement limités : ils peuvent régler les demandes peu risquées portant sur des jeux de données masqués et conformes aux règles, comparer les nouvelles demandes de données aux jeux de données certifiés existants, et ouvrir des incidents en cas de pic de détections ou de problèmes de qualité. Jamais ils n’accordent en silence un accès en clair à des colonnes financières restreintes.
 
 </WorkspaceCallout>
 

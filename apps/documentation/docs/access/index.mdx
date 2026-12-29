@@ -57,7 +57,7 @@ under **Identity console** in the account menu.
 | Term           | What it is                                                                                                                                  |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tenant**     | A company, or a department that runs as its own company. In the identity server it is an **organization**. Tenants never see each other.    |
-| **Workspace**  | Where sources, findings and investigations live. A workspace belongs to exactly one tenant and is **owned by one group**.                     |
+| **Workspace**  | Where sources, findings and incidents live.     A workspace belongs to exactly one tenant and is **owned by one group**.                     |
 | **Group**      | People who belong together: a business unit (`/finance`), a team inside it (`/finance/accounts-payable`), or a group made only for access. |
 | **Role**       | A named set of things a person may do, such as _Viewer_ or _Investigator_. See [Roles and rights](/access/roles/).                          |
 | **Capability** | One thing Classifyre allows, such as `source.manage` or `case.edit`. A role is a list of capabilities.                                      |
@@ -181,7 +181,7 @@ Public means **read-only** for everyone who has no grant on it:
 ![A visitor reading public workspaces, read-only, with Sign in](./images/public-visitor.png)
 
 - Visitors **read**: workspaces, sources and their scans, assets, findings,
-  detectors, cases, watches, Data Products, the glossary and entities.
+  detectors, incidents, watches, Data Products, the glossary and entities.
   Anything more asks them to sign in.
 - What happens behind the scenes stays closed to them, in the app and in the
   API alike:
@@ -253,7 +253,7 @@ came from the web app, the API or an agent through MCP. Each entry says:
 
 - **who** made the change: the signed-in person, the MCP token an agent used,
   or the autopilot;
-- **what** changed: the source, case, detector or other item, and the action;
+- **what** changed: the source, incident, detector or other item, and the action;
 - **which fields** were sent. Their values are never stored, so secrets and
   matched content stay out of the trail.
 
@@ -268,7 +268,7 @@ to): a request cannot name someone else.
 ### Where to see it
 
 - **On a source or asset.** The **Governance** tab includes a filterable **Activity** table at the bottom showing governance updates, access grants, access requests, SQL connection changes and data reads for that source or asset, newest first.
-- **On other items.** Watches, detectors, findings, glossary terms and the case file show who created the item and who changed it last, with **History** opening every change to it.
+- **On other items.** Watches, detectors, findings, glossary terms and the Overview show who created the item and who changed it last, with **History** opening every change to it.
 - **For the whole workspace.** **Settings → Activity** lists every change in
   the workspace.
 - **For the tenant.** **Tenant access → Activity** lists every grant given or

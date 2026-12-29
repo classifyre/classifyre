@@ -11,10 +11,10 @@ What is known to be wrong with the structure. Add a row when you find something 
 | --- | --- | --- | --- | --- | --- |
 | IA-29 | The lowest priority has two names | `INFO` and `severityInfo` read "Routine" for detectors, "Info" on findings and in the API | "Info" everywhere | 3 | decide |
 | IA-5 | Settings has eleven flat tabs, and General and Cleanup are catch-alls | [map.md](map.md), "Settings tabs"; feature switches sit under Cleanup, pausing under Workers | Groups: Workspace, Access, AI, Connections, Data, Operations | 2 | decide |
-| IA-6 | The sidebar groups do not match the governance journey the documentation describes | "Intelligence", "Casework", "Pipeline"; the glossary sits under Pipeline, although metrics of Data Products now lead to its terms | "Data" (Dashboard, Data Products, Assets, Query, Glossary), "Setup" (Sources, Detectors, Workflows), "Investigate" (Findings, Cases) | 2 | decide |
+| IA-6 | The sidebar groups do not match the governance journey the documentation describes | "Intelligence", "Pipeline"; the glossary sits under Pipeline, although metrics of Data Products now lead to its terms | "Data" (Dashboard, Data Products, Assets, Query, Glossary), "Setup" (Sources, Detectors, Workflows), Findings apart; Incidents stay at the foot | 2 | decide |
 | IA-7 | The AI has several names | "Automated agents", "Agents", "Autopilot", "Harness capability", "AI chat", "In-app AI" | "Automated agents" and "AI chat"; drop Autopilot and Harness | 2 | decide |
 | IA-8 | `ACTIVE` reads "Certified" on an asset and "Active" on a Data Product, which has a certificate of its own | `governance.status`, `dataProducts.lifecycle`, `certification-card.tsx` | Name the asset status "Active" and keep "Certified" for the certificate | 1 | decide |
-| IA-10 | No search across objects | the only command palette is the case board's, `case-board/ui/command-palette.tsx` | ⌘K over assets, sources, Data Products, terms and cases | 1 | decide |
+| IA-10 | No search across objects | the only command palette is the incident board's, `case-board/ui/command-palette.tsx` | ⌘K over assets, sources, Data Products, terms and incidents | 1 | decide |
 
 ## Open
 
@@ -36,6 +36,7 @@ What is known to be wrong with the structure. Add a row when you find something 
 
 | ID | Gap | Fixed | Status |
 | --- | --- | --- | --- |
+| IA-35 | "Case" was read as a support ticket, and it could not say which source, workflow or Data Product it was about | 2026-12-29, `/incidents`, `components/case-target`, `components/case-board` | fixed |
 | IA-9 | German mixed words for one thing: "Datenprodukte" and "Data Product", "Beweismittel" and "Belege", "Fund" and "Befund" | 2026-12-25, `packages/i18n/glossary.json`, checked for every text | fixed |
 | IA-32 | The tables a workflow built could not be reached from its page, except under Scans | 2026-12-24, `workflow-facts.tsx` | fixed |
 | IA-33 | "Run scan" was offered on the results of a workflow, and failed; Spark sources could be selected for changes they do not have | 2026-12-24, `/sources/[id]`, `sources-table.tsx` | fixed |

@@ -95,7 +95,7 @@
     "requestAriaLabel": "Demander l’accès à {{caseName}} : écrire à contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Le pipeline Classifyre : les sources deviennent des objets, les détecteurs produisent des détections, qui alimentent les veilles et les doublons, et le tout converge vers des dossiers. L’Autopilot se charge de la partie enquête.",
+    "ariaLabel": "Le pipeline Classifyre : les sources deviennent des objets, les détecteurs produisent des détections, qui alimentent les veilles et les doublons, et le tout converge vers des incidents. L’Autopilot se charge de la partie enquête.",
     "autopilotSide": "CÔTÉ AUTOPILOT",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Toute lecture de table en SQL est journalisée"
   },
   "caseGraph": {
-    "ariaLabel": "Graphe du dossier 42, une fuite de documents classifiés par e-mail : les hypothèses sur l’expéditeur et sur l’impact sont reliées aux détections (e-mail, identité, marquage de classification, doublon), avec un lien posé par l’analyste et la mention d’Autopilot",
+    "ariaLabel": "Graphe de l’incident 42, une fuite de documents classifiés par e-mail : les hypothèses sur l’expéditeur et sur l’impact sont reliées aux détections (e-mail, identité, marquage de classification, doublon), avec un lien posé par l’analyste et la mention d’Autopilot",
     "analystLink": "LIEN DE L’ANALYSTE",
     "duplicateMatch": "DOUBLON · FICHIER ENVOYÉ = FICHIER INTERNE",
     "caseOpen": "DOSSIER N° 42 · OUVERT",

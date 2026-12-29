@@ -66,13 +66,9 @@ describe("crumbTrail", () => {
       ]);
   });
 
-  it("names the new case page once", () => {
-    expect(trail("/cases/new/investigation")).toEqual(["/cases", "/cases/new"]);
-  });
-
-  it("keeps a case's evidence and the inquiry list where they live", () => {
-    expect(trail("/cases/inquiries/new")[1]).toBe("/cases?tab=inquiries");
-    expect(trail("/cases/c1234567/evidence/add")[2]).toBe("/cases/c1234567");
+  it("keeps an incident's evidence and the list of watches where they live", () => {
+    expect(trail("/incidents/watches/new")[1]).toBe("/incidents?tab=inquiries");
+    expect(trail("/incidents/c1234567/evidence/add")[2]).toBe("/incidents/c1234567");
   });
 });
 

@@ -128,12 +128,12 @@ Otwórz [showcase.classifyre.com/approve-by-exception](https://showcase.classify
 - **Czterech agentów data governance z ich dokładnymi instrukcjami:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` i `Finding Spike Triage`. Każdy działa w wąskim zakresie uprawnień swojego właściciela i zostawia ślad, który można sprawdzić.
 - **Dwa wnioski o dostęp obok siebie:** wniosek o **zamaskowane zamówienia**, zatwierdzony automatycznie przez agenta, z pisemnym uzasadnieniem i datą końcową, a obok wniosek o **płatności z pełnymi numerami kont bankowych**, który czeka na decyzję człowieka.
 - **Trzy wnioski o dane i ich certyfikowane współdzielone zbiory danych** (jedno i drugie zastąpiły dziś [produkty danych](/pl/data-products/) i ich propozycje, zobacz [Tworzenie i proponowanie produktów danych](https://docs.classifyre.com/data-products/creating-and-proposing/)): przychody w UE według miesięcy (`certified_eu_customer_revenue_v2`), płatności z kontami bankowymi i zamówienia według kanałów. Widać tu, kiedy wystarczy użyć istniejącego certyfikowanego zbioru, zamiast budować go od nowa.
-- **Niespełnione kontrole jakości i otwartą sprawę:** reguły jakości, które wyłapują zdublowane zamówienia i brakujących klientów, oraz sprawę **„Sign-up file of 10 December holds e-mails in clear”** (plik z rejestracjami z 10 grudnia zawiera jawne adresy e-mail).
+- **Niespełnione kontrole jakości i otwarty incydent:** reguły jakości, które wyłapują zdublowane zamówienia i brakujących klientów, oraz incydent **„Sign-up file of 10 December holds e-mails in clear”** (plik z rejestracjami z 10 grudnia zawiera jawne adresy e-mail).
 
 <WorkspaceScreen
   locale="pl"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Tablica spraw i wniosków o dane w obszarze roboczym Data Access Requests: wnioski o dostęp, wnioski o dane i otwarta sprawa jawnych adresów e-mail w pliku z rejestracjami"
+  alt="Tablica incydentów i wniosków o dane w obszarze roboczym Data Access Requests: wnioski o dostęp, wnioski o dane i otwarty incydent dotyczący jawnych adresów e-mail w pliku z rejestracjami"
   caption="Wnioski, analizy i decyzje agentów są w jednej kolejce, którą można skontrolować: rutynowy odczyt z maskami jest zatwierdzany automatycznie, z uzasadnieniem i datą wygaśnięcia, a niezamaskowane konta bankowe czekają na człowieka."
   livePath="/approve-by-exception/cases"
 />
@@ -174,7 +174,7 @@ Oprócz tej kontroli certyfikowany zbiór danych o przychodach pilnuje jawnie za
   poseAlt="Mr. Fyre objaśnia granice zasady „rutyna dla agenta, wyjątki dla człowieka”"
 >
 
-Każdy wniosek o dostęp zawiera uzasadnienie biznesowe i konkretną datę końcową. Agenci mają ściśle ograniczone prawa: mogą zatwierdzać wnioski niskiego ryzyka o zamaskowane zbiory danych, gdy spełniają one reguły, porównywać nowe wnioski o dane z istniejącymi certyfikowanymi zbiorami i zakładać sprawy przy problemach z jakością lub nagłym wzroście liczby wykryć. Nigdy po cichu nie dadzą dostępu bez masek do zastrzeżonych kolumn finansowych.
+Każdy wniosek o dostęp zawiera uzasadnienie biznesowe i konkretną datę końcową. Agenci mają ściśle ograniczone prawa: mogą zatwierdzać wnioski niskiego ryzyka o zamaskowane zbiory danych, gdy spełniają one reguły, porównywać nowe wnioski o dane z istniejącymi certyfikowanymi zbiorami i otwierać incydenty przy problemach z jakością lub nagłym wzroście liczby wykryć. Nigdy po cichu nie dadzą dostępu bez masek do zastrzeżonych kolumn finansowych.
 
 </WorkspaceCallout>
 

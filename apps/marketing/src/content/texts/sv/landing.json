@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Incidenthantering vid dataläckor, med öppen källkod",
-    "metaDescription": "När personuppgifter eller inloggningsuppgifter läcker: rangordnade träffar, fingeravtryck över flera system, ärenden med bevis och öppen automatisk triage.",
-    "breadcrumb": "Incidenthantering",
-    "chip": "Användningsområde · Incidenthantering",
-    "titleLead": "När känsliga data läcker,",
-    "titleHighlight": "spåra det snabbt.",
-    "lede": "Med governance i vardagen undviks de flesta läckor. När en kundexport ändå skickas i väg med e-post eller en API-nyckel dyker upp i ett delat kodförråd ger detektorerna i Classifyre underlag för en strukturerad incidenthantering: stående bevakningar, fingeravtryck som avslöjar dubbletter i flera system, ärenden med bevis och triage med full insyn.",
-    "ctaPrimary": "Utforska ärendet live",
-    "ctaSecondary": "Läs praktikfall",
+    "metaTitle": "Hantering av dataincidenter med öppen källkod",
+    "metaDescription": "När en källa, ett arbetsflöde eller en dataprodukt slutar fungera gång på gång öppnar Classifyre en incident: vad som berörs, bevisen, orsaken och lösningen.",
+    "breadcrumb": "Incidenter",
+    "titleLead": "När data slutar fungera,",
+    "titleHighlight": "se vad som berörs.",
+    "lede": "Classifyre skannar dina källor, kör dina arbetsflöden och mäter dina dataprodukter, och märker därför när något slutar fungera. Om det upprepas öppnas en incident som listar allt som berörs och tar med bevisen. Fel som hör ihop delar på en incident. När allt fungerar igen och ingen har arbetat med den löses den av sig själv. Annars står den öppen tills en människa skriver ned vad som hände.",
+    "ctaPrimary": "Utforska livedemon",
+    "ctaSecondary": "Läs dokumentationen",
     "points": {
-      "marker": "Funktioner",
-      "title": "Från första larmet till en slutsats som håller.",
+      "title": "Från första felet till lösningen.",
       "items": {
         "0": {
-          "title": "Stående bevakningar",
-          "body": "Sparade frågor (som ”personuppgifter som lämnar organisationen”) som automatiskt lyfter fram matchande träffar i varje skanning."
+          "title": "Märks utan dig",
+          "body": "Tre misslyckade skanningar eller schemalagda körningar i rad, en dataprodukt som inte längre mår bra eller en plötslig ökning av träffar öppnar en incident av sig själv. Du kan också öppna en själv när som helst."
         },
         "1": {
-          "title": "Fingeravtryck över flera system",
-          "body": "Deterministisk matchning av dubbletter och nästan identiska filer kopplar läckta filer till den interna källan, oavsett system."
+          "title": "Inte ett larm per fel",
+          "body": "Källan, arbetsflödet och dataprodukten som bygger på dem står på samma tavla, och linjer visar vad som matar vad. Om något slutar fungera igen räknas det upp i samma incident."
         },
         "2": {
-          "title": "Ärenden och bevis",
-          "body": "Arbetsytor där du samlar bevis, väger olika förklaringar mot varandra och dokumenterar hur slutsatsen blev till."
+          "title": "Se var det började",
+          "body": "Lägg tabeller och träffar bredvid som bevis, skriv ned vad du tror har hänt och väg det som talar för mot det som talar emot."
         },
         "3": {
-          "title": "Autopilot under uppsikt",
-          "body": "Automatiserade agenter håller fingeravtrycken aktuella och skriver utkast till ärendesammanfattningar mellan skanningarna. Varje steg loggas och människor behåller kontrollen."
+          "title": "Inget blir liggande",
+          "body": "En incident som ingen har rört löses av sig själv så snart allt fungerar igen. I alla andra skriver en människa ned lösningen, och en bild av tavlan sparas."
         }
       },
       "linkLabel": "Läs dokumentationen"
     },
+    "leak": {
+      "title": "Också för dagen då en fil kommer på avvägar.",
+      "items": {
+        "0": {
+          "title": "Hitta kopiorna",
+          "body": "Efter varje skanning hittar Classifyre filer som är likadana eller nästan likadana, i alla dina system."
+        },
+        "1": {
+          "title": "Se vem som läste den",
+          "body": "Loggen anger person, tabell, verktyg och tid för varje läsning genom Classifyre."
+        },
+        "2": {
+          "title": "Fortsätt bevaka",
+          "body": "En bevakning letar efter matchande träffar i varje ny skanning och kan lägga till dem i incidenten."
+        },
+        "3": {
+          "title": "Låt agenter förbereda",
+          "body": "De föreslår bevis och förklaringar, var och en med en motivering. Du godtar eller avfärdar dem."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "Hur hänger incidenthanteringen ihop med Classifyres plattform för data governance?",
-        "a": "Den bygger på samma konnektorer med öppen källkod och samma detektorer. Governance styr vem som kommer åt data i vardagen, och incidenthanteringen finns redo när en detektor hittar en oväntad läcka eller en hemlighet som ligger öppet."
+        "q": "Vad öppnar en incident av sig själv?",
+        "a": "Tre misslyckade skanningar av en källa i rad, tre misslyckade schemalagda körningar av ett arbetsflöde i rad, en aktiv dataprodukt vars uppmätta hälsa är nedsatt, spärrad eller inte tillgänglig, och en skanning som hittar långt mer än vanligt. I varje arbetsyta kan du stänga av dem en och en och ändra antalet fel."
       },
       "1": {
+        "q": "Blir varje fel en egen incident?",
+        "a": "Nej. Ett fel hamnar i den öppna incidenten om samma källa, arbetsflöde eller dataprodukt, eller om något som hänger ihop med den. Om flera källor slutar fungera inom en timme, till exempel på grund av ett nätverksfel, delar även de på en incident."
+      },
+      "2": {
+        "q": "Kan en incident avslöja data som någon inte får se?",
+        "a": "Den kopierar inte felmeddelanden, eftersom de kan innehålla de data som just lästes. Incidenten säger vad som misslyckades och länkar till skanningen eller körningen, där de vanliga rättigheterna gäller."
+      },
+      "3": {
+        "q": "Kan vi skicka incidenter till Slack, Teams eller vårt ärendesystem?",
+        "a": "Ja, med webhooks. De meddelar när en incident öppnas, ändras eller blir löst, signerade för era egna verktyg eller som ett meddelande i Slack och Microsoft Teams."
+      },
+      "4": {
         "q": "Agerar Autopilot utan att en människa godkänner?",
         "a": "Nej. I observationsläget är varje åtgärd bara ett förslag som en granskare godtar eller avfärdar, varje steg loggas och bakgrundsagenterna ställer aldrig frågor direkt mot tabellrader."
       },
-      "2": {
+      "5": {
         "q": "Kan säkerhetsteam använda det här fristående?",
         "a": "Ja. Anslut era kodförråd, buckets, mejlgateways eller wikier, slå på detektorerna för hemligheter och personuppgifter och börja med triage av träffarna direkt. Styrd SQL-åtkomst och maskering kan ni lägga till när ni är redo."
       }

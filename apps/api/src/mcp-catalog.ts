@@ -193,9 +193,9 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   },
   {
     id: 'cases',
-    title: 'Cases',
+    title: 'Incidents',
     description:
-      'Investigation cases: evidence and findings, linked questions (watches), clean-up and finding rules, hypotheses and discussion threads, and the timeline. Pair with Case Board to arrange the canvas.',
+      'Incidents: the sources, workflows and Data Products they affect, evidence and findings, linked questions (watches), clean-up and finding rules, hypotheses and discussion threads, and the timeline. Pair with Incident Board to arrange the canvas.',
     toolNames: [
       'search_cases',
       'get_case',
@@ -229,19 +229,19 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
       'link_case_thread_support',
     ],
     operations: [
-      'Attach evidence and findings to a case',
-      "Pull a saved question's current matches into a case, link and unlink watches, and turn their auto-add on or off",
-      'Let a case clean itself up and keep kinds of finding out of it with filters — every change previewable first — and escalate the ones that need attention',
+      'Attach evidence and findings to an incident',
+      "Pull a saved question's current matches into an incident, link and unlink watches, and turn their auto-add on or off",
+      'Let an incident clean itself up and keep kinds of finding out of it with filters — every change previewable first — and escalate the ones that need attention',
       "Hand a watch's answers to a hypothesis: they are linked as supporting, contradicting or neutral as they arrive, and land beside it on the board",
       'Track hypotheses and discussion threads: supporting/contradicting links, verdicts and confidence on record',
-      'Close and reopen cases, archiving or reactivating linked questions',
+      'Resolve and reopen incidents, archiving or reactivating linked questions',
     ],
   },
   {
     id: 'case_board',
-    title: 'Case Board',
+    title: 'Incident Board',
     description:
-      'The canvas a case is arranged on: read it as a labelled summary; add notes, frames, links and hypothesis stances; place new items, tidy the board up and group items into frames; trace what the evidence connects to beyond the board; and take snapshots. Pair with Cases so a client can find cases and change what they hold.',
+      'The canvas an incident is arranged on: read it as a labelled summary; add notes, frames, links and hypothesis stances; place new items, tidy the board up and group items into frames; trace what the evidence connects to beyond the board; and take snapshots. Pair with Incidents so a client can find incidents and change what they hold.',
     toolNames: [
       'get_case_board',
       'apply_case_board_ops',
@@ -256,7 +256,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
       'Read the board: every item labelled, its findings with their state, links, stances and platform relations',
       'Add notes, frames, comment pins, links between items or single findings, and hypothesis stances',
       'Arrange: place new items next to what they connect to, tidy the whole board up, group items into frames',
-      'Trace connections upstream, downstream and alongside the evidence, and bring assets into the case',
+      'Trace connections upstream, downstream and alongside the evidence, and bring assets into the incident',
       'Snapshot the board, and read any snapshot back',
     ],
   },
@@ -365,9 +365,9 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   },
   {
     id: 'case_leads',
-    title: 'Case Leads',
+    title: 'Incident Leads',
     description:
-      'AI-proposed next steps for a case: generate, review, and track supporting events.',
+      'AI-proposed next steps for an incident: generate, review, and track supporting events.',
     toolNames: [
       'list_case_leads',
       'propose_case_lead',
@@ -378,7 +378,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
       'delete_case_event',
     ],
     operations: [
-      'Generate or propose candidate leads for a case',
+      'Generate or propose candidate leads for an incident',
       'Accept, reject, or otherwise review a lead',
       'Track the events a lead is based on',
     ],

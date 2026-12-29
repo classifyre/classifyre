@@ -95,7 +95,7 @@
     "requestAriaLabel": "Poproś o dostęp do {{caseName}}: napisz na contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Schemat działania Classifyre: źródła zamieniają się w zasoby, detektory zgłaszają wykrycia, wykrycia zasilają obserwacje i duplikaty, a jedne i drugie trafiają do spraw. Autopilot przejmuje część związaną z analizą",
+    "ariaLabel": "Schemat działania Classifyre: źródła zamieniają się w zasoby, detektory zgłaszają wykrycia, wykrycia zasilają obserwacje i duplikaty, a jedne i drugie trafiają do incydentów. Autopilot przejmuje część związaną z analizą",
     "autopilotSide": "TU PRACUJE AUTOPILOT",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Każdy odczyt tabeli przez SQL w logu"
   },
   "caseGraph": {
-    "ariaLabel": "Graf sprawy 42, wyciek niejawnych dokumentów e-mailem: hipotezy o nadawcy i skutkach połączone z wykryciami typu e-mail, tożsamość, klauzula i duplikat, z powiązaniem dodanym przez analityka i oznaczeniem pracy Autopilota",
+    "ariaLabel": "Graf incydentu 42, wyciek niejawnych dokumentów e-mailem: hipotezy o nadawcy i skutkach połączone z wykryciami typu e-mail, tożsamość, klauzula i duplikat, z powiązaniem dodanym przez analityka i oznaczeniem pracy Autopilota",
     "analystLink": "POWIĄZANIE ANALITYKA",
     "duplicateMatch": "DUPLIKAT · WYSŁANY PLIK = PLIK WEWNĘTRZNY",
     "caseOpen": "SPRAWA #42 · OTWARTA",

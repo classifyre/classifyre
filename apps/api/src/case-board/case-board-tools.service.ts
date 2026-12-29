@@ -457,7 +457,7 @@ export class CaseBoardToolsService {
         : evidence.map((e) => e.entityId);
     if (seeds.length === 0) {
       throw new BadRequestException(
-        'This case holds no assets to trace from. Pass assetIds, or add evidence to the case first.',
+        'This incident holds no assets to trace from. Pass assetIds, or add evidence to the incident first.',
       );
     }
     const result = await this.board.trace(caseId, {
@@ -552,7 +552,7 @@ export class CaseBoardToolsService {
     const res = await this.read.getBoard(caseId);
     if (res.board.readOnly) {
       throw new ConflictException(
-        `This case is ${res.board.caseStatus.toLowerCase()}, so its board is read-only. Reopen the case (reopen_case) to change it.`,
+        `This incident is ${res.board.caseStatus.toLowerCase()}, so its board is read-only. Reopen the incident (reopen_case) to change it.`,
       );
     }
     return res;

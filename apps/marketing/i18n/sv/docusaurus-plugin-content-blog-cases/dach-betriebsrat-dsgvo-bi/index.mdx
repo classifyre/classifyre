@@ -100,7 +100,7 @@ showcaseAngle: "Åtkomstregler som företagsrådet själv kan kontrollera."
   ]}
   proves="HR-rapportering som uppfyller företagsrådets krav och som går att granska tekniskt, inte bara lovas på papper. Registerutdrag enligt artikel 15 i GDPR besvaras med verkliga träffar från databaser, Excel-listor och supportärenden. Power BI är anslutet till styrda data."
   quickLinks={[
-    { label: "Ärenden om Betriebsvereinbarung och artikel 15 (på tyska)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Incidenter om Betriebsvereinbarung och artikel 15 (på tyska)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
     { label: "Nyckeltal per avdelning, godkända av företagsrådet", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
     { label: "Egen detektor för anställningsnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
     { label: "HR-ordlista (på tyska)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
@@ -109,7 +109,7 @@ showcaseAngle: "Åtkomstregler som företagsrådet själv kan kontrollera."
 
 ## Utgångsläget
 
-*(Arbetsytan är skriven på tyska för kunder i DACH-länderna: ärendena, databegäran och ordlistan är på tyska. Du kan också läsa hela [genomgången på tyska](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+*(Arbetsytan är skriven på tyska för kunder i DACH-länderna: incidenterna, databegäran och ordlistan är på tyska. Du kan också läsa hela [genomgången på tyska](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
 
 Controlling vill följa personalomsättning och frånvaro per avdelning i **Power BI**. I Österrike och Tyskland har **företagsrådet (Betriebsrat)** medbestämmanderätt. Det skriver bara under ett lokalt avtal (*Betriebsvereinbarung*) om ingen rapport kan peka ut en enskild anställd. Allt oftare vill företagsrådet dessutom **se hur den tekniska kontrollen är inställd**, inte bara läsa ett stycke i ett Word-dokument.
 
@@ -124,13 +124,13 @@ Gå till [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.cl
 - **Tre källor med HR-uppgifter:** `HR core` (PostgreSQL), `HR shared drive` (personallistor i Excel) och `Service desk` (ärenden i PostgreSQL), skannade med en egen detektor för anställningsnummer (`Personalnummer`).
 - **Spärrade löner och hashade anställningsnummer:** bruttolönen `gehalt_brutto` är stängd för BI och controlling. `Ana Petrović` får nej när hon frågar efter den, medan `Lena Brunner` på People & Culture behåller sina rättigheter som ägare till HR-uppgifterna. `personalnummer` är deterministiskt hashat.
 - **Det certifierade delade datasetet `Betriebsrat-approved department KPIs`** och databegäran som låg bakom det (båda numera ersatta av [dataprodukter](/sv/data-products/) och förslag på dataprodukter, se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): **”Fluktuation je Abteilung für das Controlling”** (personalomsättning per avdelning för controlling). En automatisk kvalitetsregel garanterar att ingen rad omfattar färre än 5 anställda (`beschaeftigte < 5` måste ge `0`).
-- **Ärende 1, ”Betriebsvereinbarung: technischer Nachweis für Power BI”** (tekniska bevis för Power BI): kopplar varje klausul i avtalet direkt till den tekniska inställning som upprätthåller den, med bevis.
-- **Ärende 2, ”Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (begäran om registerutdrag): listar varje tabell, Excel-fil och supportärende där det finns uppgifter om den anställda `PNR-104217`.
+- **Incident 1, ”Betriebsvereinbarung: technischer Nachweis für Power BI”** (tekniska bevis för Power BI): kopplar varje klausul i avtalet direkt till den tekniska inställning som upprätthåller den, med bevis.
+- **Incident 2, ”Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (begäran om registerutdrag): listar varje tabell, Excel-fil och supportärende där det finns uppgifter om den anställda `PNR-104217`.
 
 <WorkspaceScreen
   locale="sv"
   src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
-  alt="Ärendevyn i arbetsytan HR Data Governance (DSGVO) med tre kort på tyska: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI och den levererade databegäran Fluktuation je Abteilung für das Controlling"
+  alt="Incidentvyn i arbetsytan HR Data Governance (DSGVO) med tre kort på tyska: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI och den levererade databegäran Fluktuation je Abteilung für das Controlling"
   caption="Alla tre delarna i en arbetsyta: utredningen inför registerutdraget enligt artikel 15, de tekniska bevisen till företagsrådet klausul för klausul och den levererade begäran om ett dataset till Power BI."
   livePath="/dach-betriebsrat-dsgvo-bi/cases"
 />
@@ -182,7 +182,7 @@ Två tekniska bevis gör företagsrådets granskning konkret:
   poseAlt="Mr. Fyre vaktar kontrollerna för HR och företagsrådet"
 >
 
-Företagsrådets godkännande drar ut på tiden när IT ber alla att lita på att ingen ändrar en Power BI-arbetsbok i efterhand. Källans maskeringar är en fast lägstanivå som inget dataset längre ned i kedjan kan häva. Därför kan Thomas Gruber när som helst granska de tekniska bevisen i ärendet om Betriebsvereinbarung.
+Företagsrådets godkännande drar ut på tiden när IT ber alla att lita på att ingen ändrar en Power BI-arbetsbok i efterhand. Källans maskeringar är en fast lägstanivå som inget dataset längre ned i kedjan kan häva. Därför kan Thomas Gruber när som helst granska de tekniska bevisen i incidenten om Betriebsvereinbarung.
 
 </WorkspaceCallout>
 
@@ -204,7 +204,7 @@ Företagsrådets godkännande drar ut på tiden när IT ber alla att lita på at
   items={[
     {
       question: "Hur hjälper arbetsytan till att besvara en begäran om registerutdrag enligt artikel 15 i GDPR?",
-      answer: "En egen detektor för anställningsnummer (Personalnummer) skannar HR-databasens tabeller, Excel-filer i HR:s delade mapp och ärenden i servicedesken tillsammans. När den anställda PNR-104217 begär registerutdrag samlas varje tillgång som innehåller numret i ett enda ärende som går att granska."
+      answer: "En egen detektor för anställningsnummer (Personalnummer) skannar HR-databasens tabeller, Excel-filer i HR:s delade mapp och ärenden i servicedesken tillsammans. När den anställda PNR-104217 begär registerutdrag samlas varje tillgång som innehåller numret i en enda incident som går att granska."
     },
     {
       question: "Kan en BI-analytiker ändra frågan i Power BI och hämta löner ur hr_core.employees?",

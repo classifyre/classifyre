@@ -151,7 +151,7 @@ export class QueryInquiriesDto {
 
   @ApiPropertyOptional({
     description:
-      'Filter to inquiries linked to a case (or "none" for unlinked)',
+      'Filter to inquiries linked to an incident (or "none" for unlinked)',
   })
   @IsOptional()
   @IsString()
@@ -190,7 +190,7 @@ export class InquiryResponseDto {
 
   @ApiProperty({
     type: () => [InquiryLinkedCaseDto],
-    description: 'Cases this inquiry drives',
+    description: 'Incidents this inquiry drives',
   })
   cases!: InquiryLinkedCaseDto[];
 

@@ -214,7 +214,7 @@
     "linksEmpty": "Aucun lien. Ajoutez-en un pour l’afficher sur la carte de cet espace de travail.",
     "linksHint": "Depuis la carte de l’espace de travail, les liens s’ouvrent dans un nouvel onglet.",
     "linkName": "Nom",
-    "linkNamePlaceholder": "Suivi des dossiers",
+    "linkNamePlaceholder": "Outil de tickets",
     "linkUrl": "URL",
     "linkAdd": "Ajouter un lien",
     "linkRemoveAria": "Retirer le lien {{name}}",
@@ -325,13 +325,11 @@
     "query": "Interroger les données",
     "sources": "Sources",
     "detectors": "Détecteurs personnalisés",
-    "cases": "Dossiers",
-    "investigations": "Enquêtes",
+    "cases": "Incidents",
     "glossary": "Entités et glossaire",
     "documentation": "Documentation",
     "group": {
       "intelligence": "Exploration",
-      "casework": "Suivi des dossiers",
       "pipeline": "Pipeline"
     },
     "agents": "Agents",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Entités et glossaire",
-    "description": "Ce que vos données désignent, et le vocabulaire commun aux équipes, aux dossiers et à chaque exécution de Harness AI.",
+    "description": "Les choses précises que désignent vos données, et le vocabulaire commun aux équipes, aux incidents et à chaque exécution de Harness AI.",
     "addTerm": "Ajouter un terme",
     "editTerm": "Modifier le terme",
     "searchPlaceholder": "Rechercher dans les termes, synonymes ou notes…",
@@ -670,7 +668,7 @@
         "evidence": "Preuves",
         "bindings": "Rattachements",
         "activity": "Activité",
-        "usage": "Dossiers et veilles",
+        "usage": "Incidents et veilles",
         "entity": "Mentions"
       },
       "noDefinition": "Aucune définition.",
@@ -863,13 +861,13 @@
         "assets": "Objets",
         "findings": "Détections",
         "bindings": "Rattachements",
-        "cases": "Dossiers",
+        "cases": "Incidents",
         "watches": "Veilles"
       },
       "unusedHint": "Rien n’est encore relié à ce terme. Rattachez-lui une sortie de détecteur ou un champ de métadonnées sous « Rattachements », ou utilisez « Chercher dans le texte » : les liens apparaissent sans nouveau scan.",
-      "cases": "Dossiers",
-      "noCases": "Aucun dossier n’utilise ce terme",
-      "noCasesHint": "Un dossier apparaît ici quand ses preuves sont liées au terme, ou quand le dossier lui-même y est relié depuis son tableau.",
+      "cases": "Incidents",
+      "noCases": "Aucun incident n’utilise ce terme",
+      "noCasesHint": "Un incident apparaît ici quand ses preuves sont liées au terme, ou quand l’incident lui-même y est relié depuis son tableau.",
       "about": "porte sur ce terme",
       "caseAssets": "Objets servant de preuve : {{count}}",
       "watches": "Veilles",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Stockage et nettoyage",
-      "description": "L’espace occupé par cet espace de travail, et un moyen sûr d’en libérer. L’enquête elle-même (sources, détections, objets, dossiers, veilles, glossaire) est mesurée, mais jamais supprimée ici.",
+      "description": "L’espace occupé par cet espace de travail, et un moyen sûr d’en libérer. Le travail lui-même (sources, détections, objets, incidents, veilles, glossaire) est mesuré, mais jamais supprimé ici.",
       "totalData": "{{size}} de données dans l’espace de travail",
       "totalQueues": "{{size}} de tâches terminées dans la file d’attente",
       "colDataset": "Jeu de données",
@@ -987,9 +985,9 @@
       "colSize": "Taille",
       "colAction": "Action",
       "cleanableTitle": "Peut être nettoyé",
-      "cleanableSubtitle": "Données éphémères ou dérivées. Le nettoyage les reconstruit ou en efface l’historique ; il ne touche jamais à l’enquête elle-même.",
+      "cleanableSubtitle": "Données éphémères ou dérivées. Le nettoyage les reconstruit ou en efface l’historique ; il ne touche jamais au travail lui-même.",
       "protectedTitle": "Jamais supprimé ici",
-      "protectedSubtitle": "L’enquête elle-même. Taille affichée à titre indicatif, sans nettoyage possible.",
+      "protectedSubtitle": "Le travail lui-même. Seule sa taille est mesurée ; rien n’est nettoyé ici.",
       "kept": "Conservé",
       "keptNote": "Jamais supprimé",
       "clean": "Nettoyer",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Détections",
-          "desc": "Problèmes détectés, avec leurs preuves et les retours sur les détecteurs : la mémoire de l’enquête."
+          "desc": "Problèmes détectés, avec leurs preuves et les retours sur les détecteurs."
         },
         "assets": {
           "name": "Objets",
           "desc": "Documents, personnes et entreprises repérés, avec le graphe de leurs relations."
         },
         "cases": {
-          "name": "Dossiers",
-          "desc": "Dossiers avec leurs pistes, fils de discussion, liens vers les preuves et hypothèses."
+          "name": "Incidents",
+          "desc": "Incidents avec ce qu’ils touchent, pistes, fils de discussion, preuves et hypothèses."
         },
         "inquiries": {
           "name": "Veilles",
-          "desc": "Questions d’enquête enregistrées."
+          "desc": "Questions enregistrées."
         },
         "glossary": {
           "name": "Glossaire",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Région et format",
     "regionDesc": "Langue, heure et fuseau horaire utilisés dans toute l’instance.",
     "autopilot": {
-      "description": "Des agents IA autonomes qui gèrent les veilles et les dossiers d’enquête après chaque scan. Toutes les actions sont attribuées à l’IA et entièrement journalisées.",
+      "description": "Des agents IA autonomes qui gèrent les veilles et les incidents après chaque scan. Toutes les actions sont attribuées à l’IA et entièrement journalisées.",
       "inquiryEnable": "Gestion automatique des veilles",
-      "inquiryEnableDesc": "Après chaque scan, l’IA examine les nouvelles détections, crée ou enrichit des veilles, évite les doublons et signale quand un dossier se justifie.",
-      "caseEnableDesc": "À partir des veilles, l’IA constitue et fait avancer les dossiers d’enquête : hypothèses, preuves, détections, notes, liens et changements de statut.",
-      "caseGuidancePlaceholder": "Consignes supplémentaires pour la gestion des dossiers, p. ex. conventions de priorité, critères de clôture d’un dossier, règles de nommage…",
+      "inquiryEnableDesc": "Après chaque scan, l’IA examine les nouvelles détections, crée ou enrichit des veilles, évite les doublons et signale quand un incident se justifie.",
+      "caseEnableDesc": "À partir des veilles, l’IA ouvre des incidents et les fait avancer : hypothèses, preuves, détections, notes, liens et changements de statut.",
+      "caseGuidancePlaceholder": "Consignes supplémentaires pour les incidents, p. ex. conventions de priorité, quand résoudre un incident, règles de nommage…",
       "aiBadge": "IA",
-      "aiBadgeTooltip": "Effectué par l’Autopilot d’enquête"
+      "aiBadgeTooltip": "Fait par Autopilot"
     },
     "huggingFace": {
       "heading": "Token Hugging Face",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Fonctionnalités",
     "titleOne": "Activer ou désactiver",
-    "subtitle": "Les moteurs d’arrière-plan qui produisent l’essentiel des données dérivées de cet espace de travail. Si vous en désactivez un, son travail s’arrête et ses workers sont mis en pause ; l’enquête elle-même (sources, détections, objets, dossiers, veilles, glossaire) reste intacte.",
+    "subtitle": "Les moteurs d’arrière-plan qui produisent l’essentiel des données dérivées de cet espace de travail. Si vous en désactivez un, son travail s’arrête et ses workers sont mis en pause ; le travail lui-même (sources, détections, objets, incidents, veilles, glossaire) reste intact.",
     "loading": "Lecture de l’état des fonctionnalités…",
     "loadFailed": "Impossible de charger l’état des fonctionnalités",
     "retry": "Réessayer",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embeddings",
-        "desc": "La couche sémantique : classement par importance, groupes de textes quasi identiques, recherche sémantique, détections similaires, pistes pour les dossiers et recherche de preuves par Harness AI.",
+        "desc": "La couche sémantique : classement par importance, groupes de textes quasi identiques, recherche sémantique, détections similaires, pistes pour les incidents et recherche de preuves par Harness AI.",
         "configure": "Modèle et performances"
       },
       "duplicates": {
         "name": "Recherche de doublons",
-        "desc": "Trouve d’elle-même les objets identiques ou similaires après chaque scan. Visible sur les objets, dans la carte des objets, dans « Explorer » et comme suggestions pour les dossiers.",
+        "desc": "Trouve d’elle-même les objets identiques ou similaires après chaque scan. Visible sur les objets, dans la carte des objets, dans « Explorer » et comme suggestions dans les incidents.",
         "configure": "Critères de doublon"
       },
       "entities": {
         "name": "Entités",
-        "desc": "Relie les détections aux choses précises qu’elles désignent : toute détection qui contient le nom ou l’identifiant d’une entité en est une mention. Alimente les pages d’entités, la vérification des entités candidates, les veilles sur entités et les pistes pour les dossiers.",
+        "desc": "Relie les détections aux choses précises qu’elles désignent : toute détection qui contient le nom ou l’identifiant d’une entité en est une mention. Alimente les pages d’entités, la vérification des entités candidates, les veilles sur entités et les pistes pour les incidents.",
         "configure": "Entités"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Désactiver et supprimer",
       "embeddings": {
         "stop1": "Plus de nouveaux vecteurs : les détections des nouveaux scans ne sont pas classées et les scores d’importance existants sont figés.",
-        "stop2": "La recherche sémantique se limite au texte exact. Les détections similaires, les groupes de textes quasi identiques et les pistes sémantiques des dossiers s’arrêtent.",
+        "stop2": "La recherche sémantique se limite au texte exact. Les détections similaires, les groupes de textes quasi identiques et les pistes sémantiques des incidents s’arrêtent.",
         "stop3": "Harness AI n’a plus de recherche sémantique de preuves.",
         "stop4": "Les workers d’embedding et de recalibrage sont en pause (Paramètres → Workers) et ne peuvent pas être relancés depuis cette page.",
         "keep": "Conservé : vecteurs, classements et fragments de texte des documents. Les scans continuent d’enregistrer les fragments de texte ; la réactivation rattrape donc le retard sans nouveau scan.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "Aucune recherche de doublons après les scans ; les paramètres modifiés attendent la réactivation.",
-        "stop2": "Les doublons ne sont plus mis à jour sur les objets, dans la carte des objets, dans « Explorer » ni dans les suggestions pour les dossiers. Il en va de même pour « Autres occurrences ».",
+        "stop2": "Les doublons ne sont plus mis à jour sur les objets, dans la carte des objets, dans « Explorer » ni dans les suggestions des incidents. Il en va de même pour « Autres occurrences ».",
         "stop3": "Les scans transmettent toujours leurs résultats à Harness AI ; seule la recherche de doublons est ignorée.",
         "stop4": "Le worker correlation.scan est en pause (Paramètres → Workers) et ne peut pas être relancé depuis cette page.",
         "keep": "Conservé : toutes les correspondances dans leur état actuel.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "Plus de résolution d’entités après les scans : les compteurs de mentions, les entités candidates et les liens de mention ne sont plus mis à jour.",
-        "stop2": "Les veilles sur entités et les pistes des dossiers ne voient plus les nouvelles mentions.",
+        "stop2": "Les veilles sur entités et les pistes des incidents ne voient plus les nouvelles mentions.",
         "stop3": "Si la recherche de doublons est également désactivée, les valeurs des détections ne sont plus indexées du tout.",
         "stop4": "Les workers entities.resolve et entities.recount sont en pause (Paramètres → Workers) et ne peuvent pas être relancés depuis cette page.",
         "keep": "Conservé : toutes les entités, toutes les valeurs confirmées ou rejetées, les entités candidates en attente, les liens de mention et les compteurs dans leur état actuel.",
@@ -2634,10 +2632,10 @@
       "candidates": "{{count}} détections ouvertes ne peuvent plus être produites par ce détecteur.",
       "reasonAssetKind": "Le type d’objet « {{value}} » est hors périmètre",
       "reasonPatternRemoved": "Le motif « {{value}} » a été retiré",
-      "keptCited": "Conservées, car citées dans un dossier : {{count}}",
+      "keptCited": "Conservées, car citées dans un incident : {{count}}",
       "keptWatched": "Conservées, car suivies par une veille active : {{count}}",
       "includeWatched": "Retirer aussi les {{count}} détections suivies par des veilles actives",
-      "includeWatchedHint": "Ces veilles perdront ces correspondances. Les détections citées dans un dossier ne sont jamais retirées.",
+      "includeWatchedHint": "Ces veilles perdront ces correspondances. Les détections citées dans un incident ne sont jamais retirées.",
       "willRetire": "{{count}} détections seront marquées comme résolues. Aucun retour sur le détecteur n’est enregistré, et elles se rouvrent automatiquement si le périmètre est de nouveau élargi.",
       "notProvable": "Ce que cette vérification ne peut pas évaluer",
       "retireButton": "Retirer {{count}} détections",
@@ -2971,7 +2969,7 @@
       "sources": "Sources",
       "workflows": "Workflows",
       "agents": "Agents",
-      "cases": "Dossiers"
+      "cases": "Incidents"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "Un agent automatisé a besoin de votre décision."
       },
       "cases": {
-        "title": "Dossiers et veilles",
+        "title": "Incidents et veilles",
         "hint": "Escalades et nouvelles correspondances d’une veille."
       }
     },
@@ -3186,22 +3184,22 @@
     }
   },
   "cases": {
-    "search": "Rechercher des dossiers…",
-    "noInvestigations": "Aucun dossier",
+    "search": "Rechercher des incidents…",
+    "noInvestigations": "Aucun incident",
     "noInvestigationsHint": "Modifiez les filtres pour élargir la recherche.",
-    "loading": "Chargement des dossiers…",
+    "loading": "Chargement des incidents…",
     "page": {
-      "newCase": "Nouveau dossier",
+      "newCase": "Nouvel incident",
       "tabInquiries": "Veilles"
     },
     "detail": {
-      "notFound": "Ce dossier est introuvable ou vous n’avez pas l’autorisation de le consulter.",
-      "backToCases": "Retour aux dossiers"
+      "notFound": "Cet incident est introuvable ou vous n’avez pas l’autorisation de le consulter.",
+      "backToCases": "Retour aux incidents"
     },
     "statusLabels": {
       "OPEN": "Ouvert",
       "IN_PROGRESS": "En cours",
-      "CLOSED": "Clos",
+      "CLOSED": "Résolu",
       "ARCHIVED": "Archivé"
     },
     "severityLabels": {
@@ -3248,21 +3246,21 @@
           "findingLabel": "Type de détection relevé",
           "detectorType": "Type du détecteur à l’origine de cette détection",
           "matchedContent": "Extrait du contenu qui a déclenché cette détection",
-          "severity": "Importance de cette détection pour l’enquête",
+          "severity": "L’importance de cette détection pour l’incident",
           "note": "Note d’analyse, cliquez sur le crayon pour la modifier",
-          "added": "Date d’ajout de cette détection au dossier"
+          "added": "Date d’ajout de cette détection à l’incident"
         }
       }
     },
     "card": {
       "boardAlt": "Le tableau de {{title}}, en réduction",
-      "notDrawn": "Ouvrez le dossier pour dessiner son tableau",
+      "notDrawn": "Ouvrez l’incident pour dessiner son tableau",
       "emptyBoard": "Le tableau est encore vide",
       "noDescription": "Aucune description",
       "unassigned": "Non attribué",
       "updatedAt": "Mis à jour {{when}}",
       "newMatches": "Nouvelles correspondances : {{count}}",
-      "newMatchesHint": "Nouvelles correspondances dans les veilles liées, prêtes à être reprises dans le dossier",
+      "newMatchesHint": "Nouvelles correspondances dans les veilles liées, prêtes à être reprises dans l’incident",
       "stats": {
         "assets": "Objets",
         "findings": "Détections",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "Tous les dossiers",
-      "rest": "Tous les autres dossiers",
-      "results": "Dossiers correspondants",
+      "all": "Tous les incidents",
+      "rest": "Tous les autres incidents",
+      "results": "Incidents correspondants",
       "perPage": "Par page",
       "range": "{{from}}–{{to}} sur {{total}}",
-      "emptyHint": "Créez-en un avec « Nouveau dossier » ou laissez une veille en ouvrir un."
+      "emptyHint": "Ouvrez-en un avec « Nouvel incident », ou laissez Classifyre l’ouvrir quand un scan, un workflow ou un produit de données échoue à répétition."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Envoyez des événements à vos autres systèmes",
     "listDesc": "Chaque webhook envoie à une seule URL les événements que vous choisissez, depuis les espaces de travail que vous choisissez. Les envois sont signés, retentés pendant environ un jour et demi, et chaque tentative est inscrite au journal.",
     "emptyTitle": "Aucun webhook",
-    "empty": "Créez-en un pour envoyer les événements liés aux scans, dossiers, accès ou demandes vers un SIEM, un outil de ticketing ou d’automatisation.",
+    "empty": "Créez-en un pour envoyer les événements liés aux scans, incidents, accès ou demandes vers un SIEM, un outil de ticketing ou d’automatisation.",
     "emptyNoRight": "Les webhooks sont créés par les personnes autorisées à envoyer les événements d’un espace de travail (webhook.manage). Adressez-vous à un admin de l’espace de travail.",
     "allWorkspaces": "Tous les espaces de travail",
     "workspaceCount": "{{count}} espaces de travail",
@@ -3955,7 +3953,7 @@
       "find": "Rechercher",
       "suggestions": "À ajouter ensuite",
       "details": "Détails",
-      "marks": "Dossiers et veilles"
+      "marks": "Incidents et veilles"
     },
     "rail": "À côté du canevas",
     "railCollapse": "Fermer le panneau",
@@ -4020,7 +4018,7 @@
       "down": "En aval, étape {{count}}"
     },
     "walk": "Double-cliquez pour ajouter comme point de départ",
-    "caseMark": "DOSSIER",
+    "caseMark": "INCIDENT",
     "inCase": "Preuve dans",
     "watchMark": "VEILLE",
     "watchedLead": "Répond à",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fit": "Ajuster à la vue",
-    "allToCase": "Tout ajouter à un dossier ({{count}})",
+    "allToCase": "Tout ajouter à un incident ({{count}})",
     "loading": "Chargement…",
     "error": "Impossible de charger les connexions",
     "retry": "Réessayer",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Chaque type de connexion a sa propre ligne, comme dans la barre au-dessus du canevas. Plus la ligne est pâle, plus le score est faible. Survolez une ligne pour savoir pourquoi elle existe ; cliquez sur un type pour l’afficher seul.",
     "howToReadYours": "Faites glisser le bord d’un objet vers un autre, ou utilisez « Relier à… », pour tracer un lien que les données ne connaissent pas.",
     "startOver": "Explorer à partir d’ici",
-    "toCase": "Ajouter à un dossier",
+    "toCase": "Ajouter à un incident",
     "openAsset": "Ouvrir l’objet",
     "openTerm": "Ouvrir dans le glossaire",
     "partOf": "Fait partie de",
@@ -4060,8 +4058,8 @@
     "removeLink": "Retirer ce lien",
     "linkRemoved": "Lien retiré",
     "linkRemoveFailed": "Impossible de retirer le lien",
-    "marksNone": "Rien sur le canevas ne sert de preuve dans un dossier ni ne répond à une veille.",
-    "marksCases": "Dossiers contenant ces objets",
+    "marksNone": "Rien sur le canevas ne sert de preuve dans un incident ni ne répond à une veille.",
+    "marksCases": "Incidents contenant ces objets",
     "marksWatches": "Veilles auxquelles ces objets répondent",
     "showOnCanvas": "Afficher sur le canevas",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "texte répété · {{percent}} %"
     },
     "linkTitle": "Relier deux objets",
-    "linkDescription": "Indiquez ce qui les relie. Le lien apparaît dans « Explorer », sur les tableaux des dossiers et, s’il s’agit de lineage, dans le lineage.",
+    "linkDescription": "Indiquez ce qui les relie. Le lien apparaît dans « Explorer », sur les tableaux des incidents et, s’il s’agit de lineage, dans le lineage.",
     "linkFrom": "De",
     "linkToField": "Vers",
     "linkOne": "Un objet",
@@ -4255,7 +4253,7 @@
       "details": "Détails",
       "suggestions": "Suggestions",
       "find": "Rechercher",
-      "marks": "Dossiers"
+      "marks": "Incidents"
     },
     "adjustMatching": "Ajuster la recherche de doublons"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Preuves",
     "add": "Ajouter",
     "new": "Nouveau",
-    "cases": "Dossiers",
+    "cases": "Incidents",
     "showPath": "Afficher le chemin complet",
     "dataProducts": "Produits de données",
     "build": "Conception",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Veilles"
     },
     "caseDetail": {
-      "conclusion": "Conclusion",
-      "caseClosed": "Dossier clos",
-      "noConclusion": "Aucune conclusion enregistrée.",
-      "conclusionDesc": "Résumez ce que montrent les preuves, l’hypothèse qu’elles soutiennent et avec quelle force. La clôture du dossier archive sa veille.",
-      "closeCase": "Clore le dossier",
-      "closeCaseTitle": "Clore ce dossier ?",
-      "closeCaseDesc": "La conclusion est enregistrée, le dossier est marqué comme clos et sa veille liée est archivée (elle ne signale plus de nouvelles correspondances). Vous pourrez rouvrir le dossier plus tard.",
-      "conclusionRequired": "une conclusion est obligatoire pour clore le dossier",
+      "conclusion": "Résolution",
+      "caseClosed": "Incident résolu",
+      "noConclusion": "Aucune résolution enregistrée.",
+      "conclusionDesc": "Indiquez la cause, comment elle a été corrigée et ce que montrent les preuves. Résoudre l’incident archive sa veille.",
+      "closeCase": "Résoudre l’incident",
+      "closeCaseTitle": "Résoudre cet incident ?",
+      "closeCaseDesc": "La résolution est enregistrée, l’incident est marqué comme résolu et sa veille liée est archivée (elle ne signale plus de nouvelles correspondances). Vous pourrez rouvrir l’incident plus tard.",
+      "conclusionRequired": "une résolution est nécessaire pour le résoudre",
       "noInquiryLinked": "Aucune veille liée : les preuves sont ajoutées manuellement. Reliez-en une ci-dessous pour reprendre ses correspondances comme preuves.",
       "archived": "archivée",
       "editInquiryQuery": "Modifier la veille",
       "unlinkInquiry": "Dissocier la veille",
       "unlinkInquiryTitle": "Dissocier « {{title}} » ?",
-      "unlinkInquiryDesc": "La veille et les preuves déjà reprises sont conservées ; seul le lien avec ce dossier est retiré.",
+      "unlinkInquiryDesc": "La veille et les preuves déjà reprises sont conservées ; seul le lien avec cet incident est retiré.",
       "unlink": "Dissocier",
       "selectMatchesToPull": "Choisir les correspondances à reprendre",
       "pullAllMatches": "Reprendre toutes les correspondances actuelles",
@@ -4317,22 +4315,22 @@
       "pulled": "Détections reprises comme preuves : {{count}}",
       "failedToPull": "Impossible de reprendre les correspondances",
       "autoPull": "Ajouter automatiquement les nouvelles réponses",
-      "autoPullOn": "Les nouvelles réponses seront ajoutées à ce dossier au fil des scans.",
+      "autoPullOn": "Les nouvelles réponses seront ajoutées à cet incident au fil des scans.",
       "autoPullOff": "Les nouvelles réponses attendent ici que vous les ajoutiez.",
       "autoPullUpdated": "Ajout automatique mis à jour",
       "failedToSetAutoPull": "Impossible de modifier l’ajout automatique",
       "goneMatch": "disparue",
-      "goneWarning": "Réponses des veilles de ce dossier que leur source ne trouve plus : {{count}}. Celles que le dossier cite y restent, marquées comme disparues.",
-      "inquiriesTabDesc": "Les questions permanentes qui font avancer ce dossier. Passez en revue les résultats des derniers scans sans quitter le dossier.",
+      "goneWarning": "Réponses des veilles de cet incident que leur source ne trouve plus : {{count}}. Celles que l’incident cite y restent, marquées comme disparues.",
+      "inquiriesTabDesc": "Les questions permanentes qui alimentent cet incident. Passez en revue les résultats des derniers scans sans le quitter.",
       "selectInquiry": "Choisissez une veille pour examiner ses réponses",
-      "addSelectedToCase": "Ajouter la sélection au dossier"
+      "addSelectedToCase": "Ajouter la sélection à l’incident"
     },
     "addEvidence": {
-      "backToCase": "Retour au dossier",
+      "backToCase": "Retour à l’incident",
       "title": "Ajouter une preuve",
       "attachFindingsTo": "Joindre des détections à",
-      "attachFindingsDesc": "Les détections déjà présentes dans le dossier ne sont pas affichées. L’objet correspondant est automatiquement ajouté comme preuve.",
-      "loading": "Chargement du dossier…",
+      "attachFindingsDesc": "Les détections déjà présentes dans l’incident ne sont pas affichées. L’objet correspondant est automatiquement ajouté comme preuve.",
+      "loading": "Chargement de l’incident…",
       "attachSelected": "Joindre la sélection",
       "attachCount": "Joindre les détections ({{count}})",
       "attached": "Détections jointes comme preuves : {{count}}",
@@ -4344,23 +4342,23 @@
       "rescan": "Relancer le scan",
       "archive": "Archiver",
       "deleteTitle": "Supprimer cette veille ?",
-      "deleteDesc": "La veille et l’historique de ses correspondances sont supprimés. Les preuves déjà reprises dans des dossiers sont conservées.",
-      "casesDriven": "Dossiers alimentés par cette veille",
-      "openNewCase": "Ouvrir un nouveau dossier",
-      "matchesLiveDesc": "Les correspondances sont calculées en direct : ce ne sont pas encore des preuves. Ouvrez un dossier pour commencer une enquête et conserver un instantané de votre sélection.",
+      "deleteDesc": "La veille et l’historique de ses correspondances sont supprimés. Les preuves déjà reprises dans des incidents sont conservées.",
+      "casesDriven": "Incidents alimentés par cette veille",
+      "openNewCase": "Ouvrir un nouvel incident",
+      "matchesLiveDesc": "Les correspondances sont calculées en direct : ce ne sont pas encore des preuves. Ouvrez un incident pour y travailler et conserver un instantané de votre sélection.",
       "thisQueryLands": "Cette veille retient les détections de",
       "allSources": "toutes les sources",
       "anyFindingType": "tout type de détection",
       "valueIs": "dont la valeur est",
       "matchesTab": "Correspondances",
       "timelineTab": "Historique",
-      "targetCase": "Dossier cible…",
-      "addToCase": "Ajouter au dossier",
-      "alreadyInCase": "Les lignes marquées « dans le dossier » sont déjà des preuves dans {{title}}.",
+      "targetCase": "Incident à compléter…",
+      "addToCase": "Ajouter à l’incident",
+      "alreadyInCase": "Les lignes marquées « dans l’incident » sont déjà des preuves dans {{title}}.",
       "rescanned": "Nouveau scan terminé. Nouvelles correspondances : {{count}}",
       "rescanFailed": "Échec du nouveau scan",
-      "addedToCase": "Détections ajoutées au dossier : {{count}}",
-      "failedToAddToCase": "Impossible d’ajouter au dossier",
+      "addedToCase": "Détections ajoutées à l’incident : {{count}}",
+      "failedToAddToCase": "Impossible d’ajouter à l’incident",
       "archived": "Veille archivée",
       "deleted": "Veille supprimée",
       "failedToLoadInquiries": "Impossible de charger les veilles",
@@ -4404,54 +4402,54 @@
       "rematched": "Recalculée",
       "matchesLanded": "Nouvelles réponses reçues : {{count}}",
       "matchesRetired": "Réponses retirées : {{count}}",
-      "caseLinked": "Reliée à un dossier",
-      "caseUnlinked": "Dissociée d’un dossier",
-      "pulledToCase": "Ajoutées à un dossier : {{count}}",
-      "autoPulled": "Ajoutées automatiquement à un dossier : {{count}}",
+      "caseLinked": "Reliée à un incident",
+      "caseUnlinked": "Dissociée d’un incident",
+      "pulledToCase": "Ajoutées à un incident : {{count}}",
+      "autoPulled": "Ajoutées automatiquement à un incident : {{count}}",
       "cappedNote": "Limité : {{available}} étaient disponibles",
       "diffAdded": "ajouté",
       "diffRemoved": "retiré",
       "showDiff": "Ce qui a changé"
     },
     "newCase": {
-      "title": "Ouvrir un dossier",
-      "description": "Nommez l’enquête, choisissez les questions permanentes qui l’alimentent, puis les réponses avec lesquelles ouvrir le dossier.",
-      "navLabel": "Étapes de création du dossier",
-      "back": "Enquêtes",
+      "title": "Ouvrir un incident",
+      "description": "Dites ce qui ne va pas et ce qui est touché. Les veilles peuvent apporter les détections correspondantes.",
+      "navLabel": "Étapes pour ouvrir un incident",
+      "back": "Incidents",
       "stepDetails": "Détails",
-      "stepDetailsDesc": "L’objet de l’enquête.",
-      "stepInquiries": "Veilles du dossier",
-      "stepInquiriesDesc": "Les questions permanentes qui alimentent ce dossier.",
+      "stepDetailsDesc": "Ce qui ne va pas.",
+      "stepInquiries": "Veilles",
+      "stepInquiriesDesc": "Les questions permanentes qui alimentent cet incident.",
       "stepEvidence": "Premières preuves",
       "stepEvidenceDesc": "Les réponses actuelles à inclure d’emblée.",
       "newInquiry": "Nouvelle veille",
       "newInquiryHint": "S’ouvre dans un nouvel onglet. À votre retour, elle sera dans la liste.",
-      "autoPullLabel": "Alimenter ce dossier en continu",
-      "autoPullDesc": "Les prochains scans ajouteront d’eux-mêmes les nouvelles réponses de cette veille au dossier. Désactivé par défaut, car un dossier qui accumule ses propres preuves surprend quand on ne l’a pas demandé.",
+      "autoPullLabel": "Alimenter cet incident en continu",
+      "autoPullDesc": "Les prochains scans ajouteront d’eux-mêmes les nouvelles réponses de cette veille à l’incident. Désactivé par défaut, car un incident qui accumule ses propres preuves surprend quand on ne l’a pas demandé.",
       "noInquiriesSelected": "Aucune veille sélectionnée",
-      "noInquiriesSelectedDesc": "Choisissez-en une à l’étape précédente pour voir ici ses réponses actuelles, ou ouvrez le dossier vide et ajoutez des preuves plus tard depuis le dossier.",
-      "creating": "Ouverture du dossier…",
+      "noInquiriesSelectedDesc": "Choisissez-en une à l’étape précédente pour voir ici ses réponses actuelles, ou ouvrez l’incident sans veille et ajoutez des preuves sur son tableau.",
+      "creating": "Ouverture de l’incident…",
       "titleLabel": "Titre",
-      "titlePlaceholder": "Sur quoi porte l’enquête ?",
+      "titlePlaceholder": "Qu’est-ce qui ne va pas ?",
       "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Contexte, périmètre, ce qui a déclenché cette enquête…",
+      "descriptionPlaceholder": "Ce qui s’est passé, depuis quand, qui est touché…",
       "severityLabel": "Priorité",
       "assigneeLabel": "Attribué à",
-      "assigneePlaceholder": "Qui dirige ce dossier ? (facultatif)",
-      "drivingInquiries": "Veilles qui alimentent le dossier",
+      "assigneePlaceholder": "Qui s’en occupe ? (facultatif)",
+      "drivingInquiries": "Veilles",
       "selectInquiries": "Choisir des veilles (facultatif)",
       "searchInquiries": "Rechercher des veilles…",
       "noInquiriesFound": "Aucune veille",
       "matchCount": "(correspondances : {{count}})",
-      "inquiryDrivesMany": "Une veille peut alimenter plusieurs dossiers à la fois.",
-      "openCase": "Ouvrir le dossier",
-      "emptyStartDesc": "Ce dossier est vide au départ. Choisissez des veilles à gauche pour reprendre leurs correspondances comme premières preuves, ou ajoutez des preuves plus tard, directement dans le dossier.",
-      "selectionDesc": "Les correspondances sélectionnées sont copiées dans le dossier comme preuves. Le dossier garde son propre instantané, et vous pouvez reprendre des correspondances plus récentes à tout moment.",
-      "caseOpened": "Dossier ouvert",
-      "caseOpenedWithFindings": "Dossier ouvert. Détections ajoutées comme preuves : {{count}}",
-      "pullFailed": "Dossier ouvert, mais certaines preuves n’ont pas pu être reprises. Recommencez depuis le dossier.",
-      "failedToOpenCase": "Impossible d’ouvrir le dossier",
-      "titleRequired": "Donnez un titre au dossier",
+      "inquiryDrivesMany": "Une veille peut alimenter plusieurs incidents à la fois.",
+      "openCase": "Ouvrir un incident",
+      "emptyStartDesc": "Cet incident est vide au départ. Choisissez des veilles à gauche pour reprendre leurs correspondances comme preuves, ou ajoutez des preuves plus tard sur son tableau.",
+      "selectionDesc": "Les correspondances sélectionnées sont copiées dans l’incident comme preuves. L’incident garde son propre instantané, et vous pouvez reprendre des correspondances plus récentes à tout moment.",
+      "caseOpened": "Incident ouvert",
+      "caseOpenedWithFindings": "Incident ouvert. Détections ajoutées comme preuves : {{count}}",
+      "pullFailed": "Incident ouvert, mais certaines preuves n’ont pas pu être reprises. Recommencez depuis l’incident.",
+      "failedToOpenCase": "Impossible d’ouvrir l’incident",
+      "titleRequired": "Donnez un titre à l’incident",
       "failedToLoadInquiries": "Impossible de charger les veilles",
       "failedToLoadMatches": "Impossible de charger les correspondances des veilles"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Examine toutes les détections ouvertes existantes, pas seulement les nouvelles, et gère les veilles et les dossiers. Les éléments réglés sur « Observer seulement » ne sont jamais touchés.",
+        "descGeneral": "Examine toutes les détections ouvertes existantes, pas seulement les nouvelles, et gère les veilles et les incidents. Les éléments réglés sur « Observer seulement » ne sont jamais touchés.",
         "placeholderGeneral": "p. ex. Créer une veille sur les identifiants de base de données exposés, s’il y en a…",
         "agentInquiryOnly": "Agent de veille uniquement",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Examine les détections ouvertes et tient les veilles à jour."
           },
           "case": {
-            "desc": "Constitue et enrichit les dossiers d’enquête à partir des veilles qui ont de nouvelles correspondances."
+            "desc": "Ouvre et enrichit des incidents à partir des veilles qui ont de nouvelles correspondances."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Étapes de la veille",
       "createTitle": "Nouvelle veille",
       "editTitle": "Modifier la veille",
-      "createDescription": "Une veille est une question enregistrée. Les détections correspondantes sont suivies pour que vous puissiez les reprendre dans un dossier. Réglez les filtres et vérifiez dans l’aperçu ce qui correspond actuellement avant d’enregistrer.",
+      "createDescription": "Une veille est une question enregistrée. Les détections correspondantes sont suivies pour que vous puissiez les reprendre dans un incident. Réglez les filtres et vérifiez dans l’aperçu ce qui correspond actuellement avant d’enregistrer.",
       "editDescription": "Modifiez la requête enregistrée. Si vous changez les filtres, les correspondances sont recalculées.",
       "stepDefine": "Définir",
       "stepDefineDesc": "Formulez la question que vous posez.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Décidez quelles détections sont retenues.",
       "stepPreview": "Aperçu",
       "stepPreviewDesc": "Vérifiez ce qui correspond actuellement.",
-      "stepCases": "Dossiers",
+      "stepCases": "Incidents",
       "stepCasesDesc": "Où cette veille est utilisée.",
       "defineCardTitle": "Définir la veille",
       "defineCardDesc": "La question à laquelle cette veille répond en continu",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Options avancées",
       "advancedDesc": "Filtres regex sur le type de détection et la valeur détectée",
       "unobservedType": "non observé actuellement",
-      "casesTitle": "Dossiers alimentés par cette veille",
-      "casesDescEdit": "Reliez cette veille à un dossier ou dissociez-la. Les changements s’appliquent immédiatement ; le dossier garde ce qu’il a déjà repris.",
-      "casesDescCreate": "Les dossiers que cette veille doit alimenter. Ils seront reliés dès que vous l’aurez créée."
+      "casesTitle": "Incidents qu’elle alimente",
+      "casesDescEdit": "Reliez cette veille à un incident ou dissociez-la. Les changements s’appliquent immédiatement ; l’incident garde ce qu’il a déjà repris.",
+      "casesDescCreate": "Les incidents que cette veille doit alimenter. Ils sont reliés dès que vous la créez."
     },
     "inquiries": {
       "searchPlaceholder": "Rechercher des veilles…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "La question enregistrée et son périmètre",
       "colMatches": "Correspondances",
       "colMatchesHint": "Détections correspondant actuellement à cette veille",
-      "colCases": "Dossiers",
-      "colCasesHint": "Dossiers alimentés par cette veille",
+      "colCases": "Incidents",
+      "colCasesHint": "Incidents alimentés par cette veille",
       "scopeAllSources": "toutes les sources",
       "scopeSources": "{{count}} sources",
       "scopeAnyFinding": "toutes les détections",
@@ -4572,8 +4570,8 @@
       "newCount": "{{count}} nouvelles",
       "statusActive": "active",
       "statusArchived": "archivée",
-      "openCase": "Ouvrir un dossier",
-      "openCaseFromInquiry": "Ouvrir un dossier à partir de la veille",
+      "openCase": "Ouvrir un incident",
+      "openCaseFromInquiry": "Ouvrir un incident à partir de la veille",
       "editInquiry": "Modifier la veille",
       "editQuery": "Modifier la requête",
       "noInquiries": "0 veille"
@@ -4584,15 +4582,15 @@
     "arranging": "Disposition de {{count}} éléments sur le tableau…",
     "loadError": "Impossible de charger le tableau.",
     "retry": "Réessayer",
-    "boardLabel": "Tableau du dossier",
+    "boardLabel": "Tableau de l’incident",
     "empty": {
       "title": "Le tableau est encore vide",
-      "body": "Les preuves, hypothèses et notes que vous ajoutez apparaissent ici. Disposez-les comme cela vous semble logique pour le dossier.",
+      "body": "Ce que l’incident touche, ses preuves, ses hypothèses et ses notes apparaissent ici. Disposez le tout comme cela vous semble logique.",
       "linkWatch": "Relier une veille",
       "addEvidence": "Ajouter une preuve",
       "addNote": "Ajouter une note"
     },
-    "readOnly": "Dossier clos · le tableau est en lecture seule. Rouvrez le dossier pour le modifier.",
+    "readOnly": "Résolu · le tableau est en lecture seule. Rouvrez l’incident pour le modifier.",
     "reopen": "Rouvrir",
     "save": {
       "saving": "Enregistrement…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Instantanés du tableau",
       "takeSnapshot": "Prendre un instantané",
       "exportPng": "Exporter en PNG",
-      "closeCase": "Clore le dossier…",
+      "closeCase": "Résoudre l’incident…",
       "alsoHere": "Également ici : {{names}}",
       "cheatSheet": "Raccourcis et légende",
       "ledger": "Sur le tableau",
       "findings": "Détections",
       "hypotheses": "Hypothèses",
       "spotlightEvidence": "Faire ressortir toutes les preuves",
-      "spotlightFindings": "Faire ressortir toutes les détections du dossier",
+      "spotlightFindings": "Faire ressortir toutes les détections de l’incident",
       "spotlightHypotheses": "Faire ressortir toutes les hypothèses",
       "spotlightClear": "Tout réafficher",
       "searchPlaceholder": "Rechercher sur le tableau ou ajouter une preuve…",
-      "openCaseFile": "Ouvrir la fiche du dossier : {{title}}"
+      "openCaseFile": "Ouvrir la vue d’ensemble : {{title}}"
     },
     "tools": {
       "select": "Sélectionner",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Objet inconnu",
       "showFewer": "Afficher moins",
       "moreOnAsset": "+ {{count}} autres sur cet objet",
-      "hideMore": "Masquer les détections absentes du dossier",
+      "hideMore": "Masquer les détections absentes de l’incident",
       "attach": "Joindre",
-      "attachHint": "Joindre cette détection au dossier",
+      "attachHint": "Joindre cette détection à l’incident",
       "newCount": "{{count}} nouvelles",
       "incoming": "Nouvelle, issue d’une veille",
-      "notInCase": "Sur cet objet, pas dans le dossier",
+      "notInCase": "Sur cet objet, pas dans l’incident",
       "foldedHint": "Afficher les {{count}} détections masquées",
       "newBadge": "NOUVEAU"
     },
@@ -4676,7 +4674,7 @@
       "reference": "Fait référence à",
       "usage": "Utilisé par",
       "system": "Lien système, impossible à supprimer",
-      "global": "Relation globale · visible dans tous les dossiers",
+      "global": "Relation globale · visible dans tous les incidents",
       "globalBadge": "Relation globale",
       "suspected": "supposé",
       "stanceSupports": "Soutient {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Modifier le lien",
       "confidence": "Confiance",
       "promote": "Transformer en relation globale",
-      "promoteHint": "Copie ce lien dans le graphe global, où il est visible dans tous les dossiers et dans le lineage.",
+      "promoteHint": "Copie ce lien dans le graphe global, où il est visible dans tous les incidents et dans le lineage.",
       "promoted": "Relation globale",
       "deleteEverywhere": "Supprimer partout…",
       "deleteEverywhereTitle": "Supprimer cette relation partout ?",
-      "deleteEverywhereBody": "Elle a été tracée dans le graphe global : tous les dossiers et la vue du lineage l’affichent. La suppression la retire partout.",
+      "deleteEverywhereBody": "Elle a été tracée dans le graphe global : tous les incidents et la vue du lineage l’affichent. La suppression la retire partout.",
       "delete": "Supprimer le lien"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "Aucun cadre",
       "bringToFront": "Mettre au premier plan",
       "sendToBack": "Mettre à l’arrière-plan",
-      "removeFromCase": "Retirer du dossier…",
-      "removeFromCaseTitle": "Retirer cette preuve du dossier ?",
-      "removeFromCaseBody": "Les détections jointes quittent aussi le dossier. La chronologie en garde la trace, et « Annuler » rétablit tout, y compris les notes et les positions.",
-      "detach": "Détacher du dossier…",
-      "detachTitle": "Détacher cette détection du dossier ?",
-      "detachBody": "La détection reste dans sa source ; seule sa place dans ce dossier disparaît. La chronologie en garde la trace, et « Annuler » la rétablit.",
-      "attach": "Joindre au dossier",
+      "removeFromCase": "Retirer de l’incident…",
+      "removeFromCaseTitle": "Retirer cette preuve de l’incident ?",
+      "removeFromCaseBody": "Les détections jointes quittent aussi l’incident. La chronologie en garde la trace, et « Annuler » rétablit tout, y compris les notes et les positions.",
+      "detach": "Détacher de l’incident…",
+      "detachTitle": "Détacher cette détection de l’incident ?",
+      "detachBody": "La détection reste dans sa source ; seule sa place dans cet incident disparaît. La chronologie en garde la trace, et « Annuler » la rétablit.",
+      "attach": "Joindre à l’incident",
       "markResolved": "Marquer comme résolue",
       "markFalsePositive": "Marquer comme faux positif",
       "reopenFinding": "Rouvrir la détection",
-      "pin": "Ajouter au dossier",
+      "pin": "Ajouter à l’incident",
       "hideSuggestion": "Masquer cette suggestion",
       "editText": "Modifier",
       "duplicate": "Dupliquer",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Afficher les commentaires résolus",
       "expandAll": "Tout déplier",
       "collapseAll": "Tout replier",
-      "neighbours": "Voisins absents du dossier",
+      "neighbours": "Voisins absents de l’incident",
       "tracing": "Recherche des liens…",
       "neighboursShown": "{{count}} affichés",
       "hopsOff": "Désactivé",
@@ -4858,7 +4856,7 @@
       "newFrame": "Nouveau cadre",
       "openTimeline": "Ouvrir la chronologie",
       "openLeads": "Ouvrir les pistes",
-      "openCaseFile": "Ouvrir la fiche du dossier",
+      "openCaseFile": "Ouvrir la vue d’ensemble",
       "openEvidence": "Ouvrir la table des preuves",
       "tidyUp": "Ranger le tableau",
       "addWithFilters": "Ajouter une preuve avec des filtres…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Hypothèse",
         "note": "Note",
         "frame": "Cadre",
-        "comment": "Commentaire"
+        "comment": "Commentaire",
+        "affected": "Touché"
       },
       "scope": {
         "all": "Tout",
@@ -4892,7 +4891,7 @@
       "unlock": "Déverrouiller (.)"
     },
     "cheatSheet": {
-      "title": "Tableau du dossier : raccourcis et légende",
+      "title": "Tableau de l’incident : raccourcis et légende",
       "shortcuts": "Raccourcis",
       "key": "Légende",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Vert / rouge / gris : position par rapport à une hypothèse (soutient / contredit / neutre)",
         "double": "Tirets gris, sans flèche : doublon ou contenu identique",
         "lineage": "Flèche grise avec texte : une relation présente dans les données (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Globe : relation globale, visible dans tous les dossiers",
+        "global": "Globe : relation globale, visible dans tous les incidents",
         "lock": "Cadenas : lien système, impossible à supprimer",
         "settled": "Cercle vide : résolue (dans sa couleur) ou écartée (gris) ; anneau rouge en tirets : absente de la source",
         "donut": "Anneau de couleurs : les détections de l’objet sont repliées ; ▸n les affiche",
-        "inCase": "Anneau vert clair : l’objet est dans le dossier",
-        "neighbour": "Sans anneau : relié aux preuves, mais absent du dossier ; + l’ajoute",
+        "inCase": "Anneau vert clair : l’objet est dans l’incident",
+        "neighbour": "Sans anneau : relié aux preuves, mais absent de l’incident ; + l’ajoute",
         "finding": "Petit cercle : une détection ; la couleur indique la priorité, les lettres le détecteur",
-        "more": "+n : détections de l’objet qui ne sont pas encore dans le dossier",
+        "more": "+n : détections de l’objet qui ne sont pas encore dans l’incident",
         "relation": "Le texte le long de chaque ligne indique la relation entre deux éléments"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Déroulé des faits",
       "threads": "Fils de discussion",
       "leads": "Pistes",
-      "caseFile": "Fiche du dossier",
+      "caseFile": "Vue d’ensemble",
       "inquiries": "Veilles",
       "evidence": "Preuves",
       "hypothesis": "Hypothèse",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Placer sur le tableau",
       "onBoard": "Sur le tableau",
       "noThreads": "Aucune discussion.",
-      "noSnapshots": "Aucun instantané. Il en est créé un automatiquement à la clôture du dossier.",
+      "noSnapshots": "Aucun instantané. Il en est créé un automatiquement quand l’incident est résolu.",
       "snapshotReason": {
-        "CASE_CLOSED": "Dossier clos",
+        "CASE_CLOSED": "Incident résolu",
         "MANUAL": "Pris manuellement"
       },
       "viewSnapshot": "Voir",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "Toutes les hypothèses",
       "close": "Fermer le panneau",
       "detailsEmpty": "Cliquez sur un objet ou une détection du tableau pour en voir les détails ici.",
-      "hypothesesHint": "Toutes les hypothèses du dossier, sur le tableau ou non.",
+      "hypothesesHint": "Toutes les hypothèses de l’incident, sur le tableau ou non.",
       "newHypothesis": "Nouvelle hypothèse",
       "noHypotheses": "Aucune hypothèse.",
       "discussions": "Discussions",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "Impossible d’organiser le tableau : {{reason}}"
     },
     "suggested": {
-      "add": "Ajouter au dossier",
-      "hint": "Relié aux preuves, mais absent du dossier"
+      "add": "Ajouter à l’incident",
+      "hint": "Relié aux preuves, mais absent de l’incident"
     },
     "rail": {
       "label": "Panneaux latéraux",
@@ -4994,7 +4993,7 @@
     "addEvidence": {
       "placeholder": "Nom d’objet ou texte d’une détection…",
       "kind": "Rechercher",
-      "both": "Les deux",
+      "both": "Tout",
       "assets": "Objets",
       "findings": "Détections",
       "hint": "Saisissez au moins deux caractères. Les filtres affinent les deux listes.",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Supprimer l’hypothèse",
       "deleteDiscussion": "Supprimer la discussion",
       "deleteTitle": "Supprimer ce fil de discussion ?",
-      "deleteBody": "Ses notes, son historique et ses liens vers les preuves sont supprimés. Les preuves elles-mêmes restent dans le dossier.",
+      "deleteBody": "Ses notes, son historique et ses liens vers les preuves sont supprimés. Les preuves elles-mêmes restent dans l’incident.",
       "delete": "Supprimer",
       "deletedWithEvidence": "Hypothèse supprimée. Éléments retirés avec elle : {{findings}} détections, {{assets}} objets.",
       "deleteRules": "Règles de veille liées à cette hypothèse et supprimées avec elle : {{count}}.",
-      "deleteKeep": "Conserver les preuves dans le dossier",
-      "deleteKeepHint": "Éléments reliés : {{findings}} détections, {{assets}} objets. Ils restent dans le dossier et sur le tableau, sans position.",
+      "deleteKeep": "Conserver les preuves dans l’incident",
+      "deleteKeepHint": "Éléments reliés : {{findings}} détections, {{assets}} objets. Ils restent dans l’incident et sur le tableau, sans position.",
       "deleteRemove": "Retirer aussi ses preuves : {{findings}} détections, {{assets}} objets",
       "deleteRemoveHint": "Uniquement ce sur quoi rien d’autre ne s’appuie.",
       "deleteKeptShared": "Détections conservées, car reliées à une autre hypothèse : {{count}}.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "{{count}} étapes en amont",
       "hopsDown": "{{count}} étapes en aval",
       "hopsSide": "en parallèle, à {{count}} étapes",
-      "add": "Ajouter au dossier",
+      "add": "Ajouter à l’incident",
       "addPath": "Ajouter le chemin qui y mène",
       "traceFromHere": "Suivre à partir d’ici",
       "empty": "Choisissez « Afficher les connexions » sur un objet pour les suivre.",
@@ -5069,7 +5068,7 @@
       "follow": "Suivre",
       "none": "Rien n’y est relié de cette façon. Essayez avec plus d’étapes ou de types.",
       "count": "{{count}} connexions",
-      "notInCase": "{{count}} absents du dossier",
+      "notInCase": "{{count}} absents de l’incident",
       "addAll": "Ajouter ({{count}})",
       "addSide": "Ajouter {{count}} connexions",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "Le même contenu ailleurs",
         "similar": "Contenus qui se recoupent (voisins proches)"
       },
-      "inCase": "Dans le dossier",
+      "inCase": "Dans l’incident",
       "upstream": "En amont",
       "both": "Les deux",
       "downstream": "En aval",
@@ -5123,7 +5122,7 @@
       "saved": "Enregistré",
       "saveFailed": "Non enregistré, réessayer",
       "notSaved": "Non enregistré",
-      "saveError": "Impossible d’enregistrer le dossier",
+      "saveError": "Impossible d’enregistrer l’incident",
       "opened": "Ouvert {{when}}",
       "openedBy": "Ouvert {{when}} par {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "Dans le dossier",
+        "inCase": "Dans l’incident",
         "other": "Autres détections",
         "duplicates": "Doublons",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Similaires",
         "whereElse": "Ailleurs"
       },
-      "noneInCase": "Aucune des détections de cet objet n’est encore dans le dossier.",
+      "noneInCase": "Aucune des détections de cet objet n’est encore dans l’incident.",
       "browseOther": "Parcourir ses autres détections",
       "searchOther": "Rechercher dans les détections de cet objet…",
       "includeResolved": "Inclure les résolues",
       "loadingOther": "Chargement des détections…",
       "otherFailed": "Impossible de charger les détections de l’objet.",
-      "noOther": "Toutes les détections de cet objet sont dans le dossier.",
+      "noOther": "Toutes les détections de cet objet sont dans l’incident.",
       "noOtherMatch": "Aucune détection de cet objet ne correspond.",
       "select": "Sélectionner",
       "selected": "{{count}} sélectionnées",
       "attachSelected": "Joindre",
-      "attachedOne": "Détection jointe au dossier",
-      "attachedMany": "{{count}} détections jointes au dossier",
+      "attachedOne": "Détection jointe à l’incident",
+      "attachedMany": "{{count}} détections jointes à l’incident",
       "loadMore": "Charger plus ({{count}} restantes)",
       "backToAsset": "Retour à l’objet",
       "openFindingPage": "Page de la détection",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Relation globale",
-          "body": "Une personne a étendu ce lien à tout l’espace de travail : tous les dossiers qui contiennent ces deux éléments l’affichent."
+          "body": "Une personne a étendu ce lien à tout l’espace de travail : tous les incidents qui contiennent ces deux éléments l’affichent."
         }
       },
       "valuesHidden": "Les valeurs sont cachées : pour les lire, il faut avoir accès au contenu des détections."
@@ -5234,43 +5233,43 @@
   },
   "caseCleanup": {
     "title": "Nettoyage automatique",
-    "stepDesc": "Ce que le dossier laisse partir de lui-même.",
-    "description": "Laissez ce dossier se défaire des preuves qui ne tiennent plus. Tout est désactivé par défaut : rien ne quitte le dossier tant que vous ne l’avez pas activé ici.",
+    "stepDesc": "Ce que l’incident laisse partir de lui-même.",
+    "description": "Laissez cet incident se défaire des preuves qui ne tiennent plus. Tout est désactivé par défaut : rien ne quitte l’incident tant que vous ne l’avez pas activé ici.",
     "rules": {
       "removeGoneFindings": {
         "label": "Retirer les détections qui disparaissent",
-        "hint": "Une détection qu’un scan ne trouve plus, ou qui a été supprimée, quitte ce dossier."
+        "hint": "Une détection qu’un scan ne trouve plus, ou qui a été supprimée, quitte cet incident."
       },
       "removeResolvedFindings": {
         "label": "Retirer les détections résolues",
-        "hint": "Une détection marquée comme résolue quitte ce dossier. Les faux positifs et les détections ignorées restent."
+        "hint": "Une détection marquée comme résolue quitte cet incident. Les faux positifs et les détections ignorées restent."
       },
       "removeGoneAssets": {
         "label": "Retirer les objets qui disparaissent",
-        "hint": "Un objet supprimé de sa source quitte ce dossier avec ses détections."
+        "hint": "Un objet supprimé de sa source quitte cet incident avec ses détections."
       }
     },
-    "timelineNote": "Tout ce qui quitte le dossier est inscrit dans sa chronologie : quelle détection, et pourquoi.",
+    "timelineNote": "Tout ce qui quitte l’incident est inscrit dans sa chronologie : quelle détection, et pourquoi.",
     "previewChecking": "Vérification de ce qui serait retiré…",
-    "previewNothing": "Rien dans ce dossier n’est concerné pour l’instant. La règle s’appliquera dès que ce sera le cas.",
-    "previewNow": "À l’enregistrement, ces éléments quittent immédiatement le dossier :",
+    "previewNothing": "Rien dans cet incident n’est concerné pour l’instant. La règle s’appliquera dès que ce sera le cas.",
+    "previewNow": "À l’enregistrement, ces éléments quittent immédiatement l’incident :",
     "previewGone": "Détections qui ne sont plus trouvées : {{count}}",
     "previewResolved": "Détections résolues : {{count}}",
     "previewAssets": "Objets disparus de leur source : {{count}}, avec leurs détections : {{findings}}",
-    "savedWithRemovals": "Enregistré. Éléments retirés du dossier : {{count}}. La chronologie en donne la liste.",
+    "savedWithRemovals": "Enregistré. Éléments retirés de l’incident : {{count}}. La chronologie en donne la liste.",
     "filters": "Filtres de détections : {{count}}",
     "noFilters": "Aucun filtre de détections",
     "manageFilters": "Filtres…",
-    "panelHint": "Chaque option s’applique dès que vous la changez ; la chronologie liste ce qui quitte le dossier.",
+    "panelHint": "Chaque option s’applique dès que vous la changez ; la chronologie liste ce qui quitte l’incident.",
     "confirmTitle": "Activer « {{rule}} » ?",
-    "confirmBody": "La règle s’applique immédiatement : ce qui est déjà concerné quitte le dossier maintenant.",
-    "previewTurnOn": "Avec l’activation, ces éléments quittent le dossier :",
+    "confirmBody": "La règle s’applique immédiatement : ce qui est déjà concerné quitte l’incident maintenant.",
+    "previewTurnOn": "Avec l’activation, ces éléments quittent l’incident :",
     "confirmAction": "Activer"
   },
   "caseFilters": {
     "remove": "Retirer le filtre",
     "edit": "Modifier le filtre",
-    "removed": "Filtre retiré. Ce qu’il a écarté reste hors du dossier ; reprenez-le si vous en avez besoin.",
+    "removed": "Filtre retiré. Ce qu’il a écarté reste hors de l’incident ; reprenez-le si vous en avez besoin.",
     "failedToRemove": "Impossible de retirer le filtre",
     "kind": {
       "FINDING_TYPE": "type",
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Exclure des détections",
       "editTitle": "Modifier le filtre de valeur",
-      "description": "Les détections correspondantes quittent ce dossier maintenant, et aucune veille ne les y ajoute à nouveau, ni d’elle-même ni avec « Reprendre toutes les correspondances actuelles ». Vous pouvez toujours en joindre une manuellement.",
+      "description": "Les détections correspondantes quittent cet incident maintenant, et aucune veille ne les y ajoute à nouveau, ni d’elle-même ni avec « Reprendre toutes les correspondances actuelles ». Vous pouvez toujours en joindre une manuellement.",
       "scope": "S’applique à",
-      "scopeCase": "Toutes les veilles de ce dossier",
+      "scopeCase": "Toutes les veilles de cet incident",
       "scopeWatch": "Uniquement « {{title}} »",
       "by": "Filtrer par",
       "byType": "Type de détection",
       "byValue": "Valeur",
-      "typesHint": "Types présents dans ce dossier ou dans les réponses de ses veilles.",
+      "typesHint": "Types présents dans cet incident ou dans les réponses de ses veilles.",
       "typesSearch": "Rechercher des types…",
       "typesEmpty": "Aucun type de détection à choisir.",
       "typesLoading": "Chargement des types…",
-      "inCase": "{{count}} dans le dossier",
+      "inCase": "{{count}} dans l’incident",
       "answers": "{{count}} réponses",
       "approximate": "Le nombre de réponses est une estimation : une veille filtre aussi par valeur.",
       "alreadyFiltered": "déjà filtré",
@@ -5301,10 +5300,10 @@
       "patternHint": "Appliqué à la valeur trouvée. Utilisez ^…$ pour couvrir la valeur entière ; la casse est prise en compte.",
       "addPattern": "Ajouter un autre motif",
       "removePattern": "Retirer ce motif",
-      "ruleMatches": "{{count}} correspondances dans ce dossier",
+      "ruleMatches": "{{count}} correspondances dans cet incident",
       "checking": "Vérification…",
-      "previewNone": "Rien dans ce dossier ne correspond pour l’instant. Désormais, les réponses correspondantes sont ignorées.",
-      "previewSome": "Détections de ce dossier qui correspondent et vont être détachées : {{count}}",
+      "previewNone": "Rien dans cet incident ne correspond pour l’instant. Désormais, les réponses correspondantes sont ignorées.",
+      "previewSome": "Détections de cet incident qui correspondent et vont être détachées : {{count}}",
       "previewMore": "et {{count}} autres",
       "submit": "Exclure",
       "submitDetach": "Exclure et détacher ({{count}})",
@@ -5317,7 +5316,7 @@
       "failed": "Impossible d’enregistrer le filtre",
       "removeEmptied": "Retirer aussi les objets qui n’ont plus de détection",
       "removeEmptiedCount": "{{count}} objet(s) actuellement",
-      "removeEmptiedHint": "Un objet dont les seules détections du dossier sont exclues par ce filtre quitte lui aussi le dossier. Cela se fait une seule fois, maintenant. Les objets que vous avez ajoutés sans détection restent.",
+      "removeEmptiedHint": "Un objet dont les seules détections de l’incident sont exclues par ce filtre quitte lui aussi l’incident. Cela se fait une seule fois, maintenant. Les objets que vous avez ajoutés sans détection restent.",
       "submitAssets": "retirer {{count}} objet(s)",
       "assetsRemoved": "Objets restés sans détection, également retirés : {{count}}."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "Exclus par les filtres : {{count}}",
     "rulesCaseWide": "Règles pour toutes les veilles",
     "rulesWatch": "Règles",
-    "rulesHint": "Les filtres écartent du dossier les détections qui y correspondent. Les escalades les signalent, les mettent en évidence sur le tableau et les font entrer dans le dossier même si l’ajout automatique est désactivé. Si les deux s’appliquent, le filtre l’emporte.",
+    "rulesHint": "Les filtres écartent de l’incident les détections qui y correspondent. Les escalades les signalent, les mettent en évidence sur le tableau et les font entrer dans l’incident même si l’ajout automatique est désactivé. Si les deux s’appliquent, le filtre l’emporte.",
     "rowFilter": "Exclure",
     "rowEscalate": "Escalader",
     "addFilter": "Ajouter un filtre",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Relier à une hypothèse",
-    "none": "Aucune pour l’instant : les réponses de cette veille sont simplement ajoutées au dossier.",
-    "noHypotheses": "Ajoutez d’abord une hypothèse au dossier. Vous pourrez ensuite y relier des réponses.",
+    "none": "Aucune pour l’instant : les réponses de cette veille sont simplement ajoutées à l’incident.",
+    "noHypotheses": "Ajoutez d’abord une hypothèse à l’incident. Vous pourrez ensuite y relier des réponses.",
     "add": "Ajouter une règle d’hypothèse",
     "edit": "Modifier la règle",
     "remove": "Retirer la règle",
-    "hint": "Quand des réponses de cette veille entrent dans le dossier, elles sont reliées à l’hypothèse comme favorables, contraires ou neutres, et placées à côté d’elle sur le tableau (dans son cadre, si elle en a un).",
+    "hint": "Quand des réponses de cette veille entrent dans l’incident, elles sont reliées à l’hypothèse comme favorables, contraires ou neutres, et placées à côté d’elle sur le tableau (dans son cadre, si elle en a un).",
     "everyAnswer": "toutes les réponses",
     "linkCount": "Liens créés par cette règle : {{count}}",
     "removed": "Règle retirée. Les liens qu’elle a créés restent.",
     "removedUnlinked": "Règle retirée. Liens créés par elle et supprimés : {{count}}.",
     "failedToRemove": "Impossible de retirer la règle",
     "removeTitle": "Retirer cette règle ?",
-    "removeBody": "Les nouvelles réponses de cette veille ne seront plus reliées à « {{hypothesis}} ». Les liens déjà créés par la règle ({{count}}) restent tels quels. Les preuves ne sont jamais retirées du dossier.",
+    "removeBody": "Les nouvelles réponses de cette veille ne seront plus reliées à « {{hypothesis}} ». Les liens déjà créés par la règle ({{count}}) restent tels quels. Les preuves ne sont jamais retirées de l’incident.",
     "removeLinks": "Supprimer aussi les liens créés par cette règle ({{count}})",
-    "removeLinksHint": "Les détections et les objets restent dans le dossier et sur le tableau. Seule leur position sur l’hypothèse disparaît.",
+    "removeLinksHint": "Les détections et les objets restent dans l’incident et sur le tableau. Seule leur position sur l’hypothèse disparaît.",
     "removeConfirm": "Retirer la règle",
     "stance": {
       "SUPPORTS": "Soutient",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Relier des réponses à une hypothèse",
       "editTitle": "Modifier la règle d’hypothèse",
-      "description": "Les réponses de « {{watch}} » qui entrent dans ce dossier sont reliées à l’hypothèse choisie, avec la position choisie, et placées à côté d’elle sur le tableau. Les autres dossiers continuent de traiter cette veille à leur façon.",
-      "noHypotheses": "Ce dossier n’a pas encore d’hypothèse. Ajoutez-en une sur le tableau, puis revenez ici.",
+      "description": "Les réponses de « {{watch}} » qui entrent dans cet incident sont reliées à l’hypothèse choisie, avec la position choisie, et placées à côté d’elle sur le tableau. Les autres incidents continuent de traiter cette veille à leur façon.",
+      "noHypotheses": "Cet incident n’a pas encore d’hypothèse. Ajoutez-en une sur le tableau, puis revenez ici.",
       "hypothesis": "Hypothèse",
       "pickHypothesis": "Choisir une hypothèse",
       "stance": "Position",
@@ -5379,7 +5378,7 @@
       "pickType": "Choisir un type de détection",
       "why": "Pourquoi (facultatif)",
       "whyPlaceholder": "p. ex. des capitaux propres durablement négatifs évoquent une société écran",
-      "applyExisting": "Relier aussi ce que le dossier contient déjà de cette veille",
+      "applyExisting": "Relier aussi ce que l’incident contient déjà de cette veille",
       "applyExistingHint": "Les liens créés à la main ne sont jamais modifiés.",
       "editHint": "Une nouvelle position ou une nouvelle hypothèse s’applique aussi aux liens déjà créés par cette règle. Un nouveau filtre sur les réponses ne vaut qu’à partir de maintenant.",
       "submit": "Ajouter la règle",
@@ -5400,7 +5399,7 @@
     "matched": "Correspond à {{rule}}",
     "clear": "Lever l’escalade",
     "clearAll": "Lever toutes les escalades",
-    "cleared": "Escalade levée. La détection reste dans le dossier.",
+    "cleared": "Escalade levée. La détection reste dans l’incident.",
     "clearedAll": "Escalades levées : {{count}}.",
     "failedToClear": "Impossible de lever l’escalade",
     "summary": "Détections escaladées : {{count}}",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Escalader des détections",
       "editTitle": "Modifier l’escalade",
-      "description": "Les détections correspondantes sont marquées comme escaladées et mises en évidence sur le tableau. Celles qui sont déjà dans le dossier sont marquées tout de suite. Les nouvelles réponses correspondantes entrent d’elles-mêmes, même si l’ajout automatique est désactivé, et une notification est envoyée.",
-      "previewSome": "Détections de ce dossier qui correspondent et seront escaladées maintenant : {{count}}",
-      "previewNone": "Rien ne correspond encore dans ce dossier. Les nouvelles réponses correspondantes entreront déjà escaladées.",
+      "description": "Les détections correspondantes sont marquées comme escaladées et mises en évidence sur le tableau. Celles qui sont déjà dans l’incident sont marquées tout de suite. Les nouvelles réponses correspondantes entrent d’elles-mêmes, même si l’ajout automatique est désactivé, et une notification est envoyée.",
+      "previewSome": "Détections de cet incident qui correspondent et seront escaladées maintenant : {{count}}",
+      "previewNone": "Rien ne correspond encore dans cet incident. Les nouvelles réponses correspondantes entreront déjà escaladées.",
       "submit": "Escalader",
       "submitCount": "Escalader ({{count}})",
       "save": "Enregistrer",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Des suggestions pour ce dossier. Elles s’actualisent d’elles-mêmes quand ses preuves ou ses veilles changent, et à l’ouverture du tableau.",
+    "intro": "Des suggestions pour cet incident. Elles s’actualisent d’elles-mêmes quand ses preuves ou ses veilles changent, et à l’ouverture du tableau.",
     "refresh": "Actualiser",
     "refreshHint": "Chercher de nouvelles pistes maintenant",
     "refreshed": "{{count}} nouvelles pistes",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "dans {{asset}}",
     "accept": "Accepter",
-    "acceptHint": "Ajouter au dossier, à côté des éléments auxquels la piste se rapporte",
+    "acceptHint": "Ajouter à l’incident, à côté des éléments auxquels la piste se rapporte",
     "dismiss": "Écarter",
     "showOnBoard": "Montrer sur le tableau à quoi la piste se rapporte",
     "openWatch": "Ouvrir la veille",
     "dismissTitle": "Écarter cette piste ?",
     "dismissManyTitle": "Écarter {{count}} pistes ?",
-    "dismissBody": "Elles ne seront plus proposées pour ce dossier. Si vous le souhaitez, indiquez pourquoi : Autopilot en tire des enseignements.",
+    "dismissBody": "Elles ne seront plus proposées pour cet incident. Si vous le souhaitez, indiquez pourquoi : Autopilot en tire des enseignements.",
     "reasonPlaceholder": "Motif (facultatif)…",
     "dismissConfirm": "Écarter",
     "dismissShown": "Écarter les {{count}} pistes affichées",
-    "accepted": "Ajoutée au dossier",
+    "accepted": "Ajoutée à l’incident",
     "acceptFailed": "Impossible d’accepter la piste",
     "dismissed": "Piste écartée",
     "dismissedMany": "Pistes écartées : {{count}}",
     "dismissFailed": "Impossible d’écarter",
     "emptyTitle": "Rien à examiner",
-    "emptyBody": "Les pistes apparaissent d’elles-mêmes à mesure que le dossier s’étoffe : documents qui ressemblent à vos preuves, détections similaires et réponses importantes de vos veilles.",
+    "emptyBody": "Les pistes apparaissent d’elles-mêmes à mesure que l’incident s’étoffe : documents qui ressemblent à vos preuves, détections similaires et réponses importantes de vos veilles.",
     "noMatch": "Aucune piste ne correspond à ces filtres.",
     "reviewed": "Examinées ({{count}})",
     "status": {
       "ACCEPTED": "Acceptée",
       "DISMISSED": "Écartée",
-      "inCase": "Déjà dans le dossier"
+      "inCase": "Déjà dans l’incident"
     },
     "drag": "Faites glisser sur le tableau pour ajouter la piste à cet endroit",
     "loading": "Chargement des pistes…",
     "resolved": "Détection résolue",
-    "reviewedHint": "Ce qui n’est plus dans le dossier peut être remis sur le tableau par glisser-déposer (ou ajouté) ; la décision prise reste inchangée.",
-    "inCaseShort": "Au dossier",
-    "inCaseNow": "Ce que cette piste désigne se trouve maintenant dans le dossier",
+    "reviewedHint": "Ce qui n’est plus dans l’incident peut être remis sur le tableau par glisser-déposer (ou ajouté) ; la décision prise reste inchangée.",
+    "inCaseShort": "À l’incident",
+    "inCaseNow": "Ce que cette piste désigne se trouve maintenant dans l’incident",
     "addAgain": "Ajouter",
     "addAgainHint": "Placer sur le tableau (la décision prise reste)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Couleur du lien = degré de similarité entre objets.",
       "excludeHelp": "Clic droit sur une valeur pour exclure le bruit (p. ex. « null »).",
       "recomputing": "Nouveau calcul…",
-      "useFocusedInCase": "Utiliser la sélection dans un dossier",
-      "addVisibleHere": "Ajouter les objets visibles à ce dossier",
-      "addFocusedHere": "Ajouter la sélection à ce dossier",
-      "useVisibleInCase": "Utiliser les objets visibles dans un dossier",
+      "useFocusedInCase": "Utiliser la sélection dans un incident",
+      "addVisibleHere": "Ajouter les objets visibles à cet incident",
+      "addFocusedHere": "Ajouter la sélection à cet incident",
+      "useVisibleInCase": "Utiliser les objets visibles dans un incident",
       "resetView": "Réinitialiser"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Impossible d’ajouter l’exclusion"
     },
     "caseAction": {
-      "title": "Objets → dossier",
-      "desc": "Objets à utiliser dans un dossier d’enquête : {{count}}.",
-      "newCase": "Nouveau dossier",
-      "existingCase": "Dossier existant",
+      "title": "Objets → incident",
+      "desc": "Objets à utiliser dans un incident : {{count}}.",
+      "newCase": "Nouvel incident",
+      "existingCase": "Incident existant",
       "caseTitle": "Titre",
       "caseTitlePlaceholder": "p. ex. Fuite d’identités entre plusieurs sources",
       "description": "Description",
       "severity": "Priorité",
-      "pickCase": "Dossier",
-      "pickCasePlaceholder": "Choisir un dossier…",
+      "pickCase": "Incident",
+      "pickCasePlaceholder": "Choisir un incident…",
       "attachFindings": "Joindre aussi les détections de ces objets",
       "assetChecklist": "Objets à joindre",
       "assetChecklistCount": "{{selected}} sur {{total}} sélectionnés",
       "submit": "Appliquer",
       "working": "Application…",
-      "titleRequired": "Saisissez un titre de dossier",
-      "caseRequired": "Choisissez un dossier",
+      "titleRequired": "Saisissez un titre d’incident",
+      "caseRequired": "Choisissez un incident",
       "done": "Ajoutés : {{assets}} objet(s) et {{findings}} détection(s)",
-      "failed": "Impossible d’effectuer cette action sur le dossier"
+      "failed": "Impossible d’ajouter les objets à l’incident"
     },
     "occurrences": {
       "title": "Autres occurrences",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "L’agent des dossiers lit les veilles que l’agent de veille vient de créer ou d’élargir."
+          "case": "L’agent des incidents lit les veilles que l’agent de veille vient de créer ou d’élargir."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Recalculer les embeddings de cet espace de travail ?",
       "confirmBody": "Cette modification redéfinit l’espace vectoriel : les vecteurs existants ne sont plus comparables aux nouveaux. Classifyre va les supprimer et recalculer les embeddings du corpus en arrière-plan.",
       "confirmDeletes": "Supprime {{vectors}} vecteurs ({{size}}) et tous les scores de classement des preuves qui en découlent.",
-      "confirmKeeps": "Les détections, les objets et les dossiers ne sont pas touchés. Le classement affiche zéro jusqu’à la fin du recalcul des embeddings et de l’étalonnage qui le suit.",
+      "confirmKeeps": "Les détections, les objets et les incidents ne sont pas touchés. Le classement affiche zéro jusqu’à la fin du recalcul des embeddings et de l’étalonnage qui le suit.",
       "confirmChanges": "Modifications : {{fields}}",
       "confirmProceed": "Supprimer et recalculer",
       "confirmCancel": "Annuler",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Veilles et dossiers"
+        "investigations": "Veilles et incidents"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Origine commune en amont",
       "pathHint": "Une copie dérivée : l’un des objets provient de l’autre, ou les deux ont la même origine. C’est attendu, pas un problème.",
       "noPath": "Aucun chemin, lineage connu des deux côtés",
-      "noPathHint": "Deux équipes semblent avoir construit la même chose chacune de leur côté. C’est la situation qui mérite d’être creusée.",
+      "noPathHint": "Deux équipes semblent avoir construit la même chose chacune de leur côté. C’est la paire qui mérite d’être creusée.",
       "unknown": "Lineage inconnu",
       "unknownHint": "Le lineage manque pour au moins un de ces objets. C’est un défaut de couverture, pas une preuve dans un sens ou dans l’autre.",
       "coverage": "{{count}} relations de lineage",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
       "ogDescription": "La gouvernance souveraine de vos bases de données, lakehouses et fichiers existants : masquage à la volée, accès SQL, BI et IA gouverné, journal d’audit complet, sur votre propre infrastructure.",
       "twitterTitle": "Classifyre – Plateforme souveraine de gouvernance des données",
-      "twitterDescription": "Plateforme souveraine de gouvernance des données : classification à la source, masquage à la volée, accès SQL, BI et IA gouverné, dossiers de fuite."
+      "twitterDescription": "Plateforme souveraine de gouvernance des données : classification à la source, masquage à la volée, accès SQL, BI et IA gouverné, incidents de fuite."
     },
     "workspaces": {
       "title": "Espaces de travail",
       "description": "Choisissez un espace de travail. Chacun a ses propres sources, règles d’accès et détections.",
-      "ogTitle": "Espaces de travail : des dossiers bien séparés | Classifyre",
-      "ogDescription": "Chaque espace de travail a ses propres sources, scans et détections. Choisissez-en un pour continuer ou ouvrez un nouveau dossier."
+      "ogTitle": "Espaces de travail : chacun avec ses propres sources | Classifyre",
+      "ogDescription": "Chaque espace de travail a ses propres sources, scans et détections : choisissez-en un pour continuer ou configurez-en un nouveau."
     },
     "dashboard": {
       "title": "Tableau de bord : gouvernance, qualité et utilisation",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}} – Détails du détecteur",
       "descriptionWithEntity": "{{name}} : configuration, historique d’entraînement et scénarios de test."
     },
-    "investigations": {
-      "title": "Enquêtes : dossiers, veilles et Autopilot IA",
-      "description": "Des enquêtes qui transforment les détections en réponses : les veilles cherchent des correspondances, les empreintes relient les doublons d’un système à l’autre et les dossiers réunissent preuves, hypothèses et conclusion, avec ou sans l’Autopilot IA.",
-      "ogTitle": "Enquêtes : dossiers et veilles | Classifyre",
-      "ogDescription": "Des veilles qui cherchent des correspondances, des empreintes qui repèrent les doublons et des dossiers étayés par des preuves, avec Autopilot ou à la main."
-    },
     "caseDetail": {
-      "title": "Détails du dossier : graphe des preuves et hypothèses",
-      "description": "Menez l’enquête d’un dossier avec son graphe des preuves, ses fils de discussion, sa chronologie et ses pièces. Reliez des veilles, reprenez leurs correspondances, ajoutez des hypothèses et consignez une conclusion, ou confiez le dossier aux agents IA.",
-      "ogTitle": "Détails du dossier : preuves et hypothèses | Classifyre",
-      "ogDescription": "Graphe des preuves, veilles reliées, hypothèses et chronologie d’un dossier d’enquête.",
-      "titleWithEntity": "{{name}} – Détails du dossier",
+      "title": "Incident : éléments touchés, preuves et chronologie",
+      "description": "Un incident : les sources, workflows et produits de données touchés, ses preuves sur un tableau, ses hypothèses, ses veilles et sa chronologie, jusqu’à sa résolution.",
+      "ogTitle": "Incident : éléments touchés et preuves | Classifyre",
+      "ogDescription": "Ce qu’un incident touche, ses preuves sur un tableau, ses hypothèses et sa chronologie.",
+      "titleWithEntity": "{{name}} – Incident",
       "descriptionWithEntity": "{{name}} : graphe des preuves, hypothèses, veilles reliées et chronologie."
     },
     "inquiryDetail": {
-      "title": "Détails de la veille : question, correspondances et dossiers liés",
-      "description": "Une question enregistrée qui suit toutes les détections correspondant à ses filtres. Consultez les correspondances en direct et les dossiers qu’elle alimente, relancez un scan et versez des détections à un dossier comme preuves.",
-      "ogTitle": "Détails de la veille : correspondances et dossiers | Classifyre",
-      "ogDescription": "Les correspondances en direct d’une requête enregistrée sur les détections, les dossiers qu’elle alimente et l’ajout de preuves en un clic.",
+      "title": "Détails de la veille : question, correspondances et incidents liés",
+      "description": "Une question enregistrée qui suit toutes les détections correspondant à ses filtres. Consultez les correspondances en direct et les incidents qu’elle alimente, relancez un scan et versez des détections à un incident comme preuves.",
+      "ogTitle": "Détails de la veille : correspondances et incidents | Classifyre",
+      "ogDescription": "Les correspondances en direct d’une question enregistrée, les incidents qu’elle alimente et des preuves en un clic.",
       "titleWithEntity": "{{name}} – Détails de la veille",
-      "descriptionWithEntity": "{{name}} : les correspondances en direct de cette requête enregistrée et les dossiers qu’elle alimente."
+      "descriptionWithEntity": "{{name}} : les correspondances en direct de cette question enregistrée et les incidents qu’elle alimente."
     },
     "inquiryNew": {
       "title": "Nouvelle veille : une question enregistrée sur vos détections",
       "description": "Créez une veille qui suit toutes les détections à venir correspondant à ses filtres : source, détecteur, type et valeur. Un aperçu des correspondances est disponible avant l’enregistrement.",
       "ogTitle": "Nouvelle veille : une question enregistrée | Classifyre",
-      "ogDescription": "Posez une question dont la réponse se met à jour en continu : filtres, aperçu et création d’un dossier en un clic."
+      "ogDescription": "Définissez une question qui continue de répondre : filtres, aperçu et un incident en un clic."
     },
     "caseNew": {
-      "title": "Ouvrir un dossier : réunir preuves et hypothèses",
-      "description": "Ouvrez un nouveau dossier d’enquête. Ajoutez un titre, une description, une priorité et des veilles. Reprenez leurs correspondances actuelles comme premières preuves, ou partez d’un dossier vide et joignez des détections plus tard.",
-      "ogTitle": "Ouvrir un dossier : nouvelle enquête | Classifyre",
-      "ogDescription": "Titre, priorité, veilles et preuves : ouvrez un nouveau dossier d’enquête."
+      "title": "Ouvrir un incident : ce qui ne va pas et ce qui est touché",
+      "description": "Ouvrez un incident : dites ce qui ne va pas, nommez les sources, workflows et produits de données touchés, et reprenez les détections des veilles.",
+      "ogTitle": "Ouvrir un incident | Classifyre",
+      "ogDescription": "Titre, priorité, éléments touchés, veilles et preuves."
     },
     "cases": {
-      "title": "Dossiers : enquêtes et veilles",
-      "description": "Gérez vos enquêtes au même endroit : réunissez les preuves sur le tableau du dossier et laissez les veilles vous apporter les nouvelles détections.",
-      "ogTitle": "Dossiers : vos enquêtes | Classifyre",
-      "ogDescription": "Des enquêtes avec leurs preuves sur le tableau du dossier, et des veilles."
+      "title": "Incidents : scans, workflows et produits de données en échec",
+      "description": "Voyez ce qui ne va pas dans vos données et ce qui est touché. Les incidents s’ouvrent d’eux-mêmes quand des scans, des workflows ou des produits de données échouent à répétition, et réunissent preuves et chronologie jusqu’à leur résolution.",
+      "ogTitle": "Incidents | Classifyre",
+      "ogDescription": "Ce qui ne va pas dans vos données, ce qui est touché et comment c’est résolu."
     },
     "settings": {
       "title": "Paramètres : espace de travail, agents et IA",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Glossaire : vocabulaire de référence et carte des entités",
-      "description": "Le vocabulaire de référence commun aux équipes, aux dossiers et à chaque exécution des agents IA. Ajoutez des termes, des synonymes et des types d’entités (personne, organisation, lieu) et précisez ce qu’Autopilot doit tenir pour établi.",
+      "description": "Le vocabulaire de référence commun aux équipes, aux incidents et à chaque exécution des agents IA. Ajoutez des termes, des synonymes et des types d’entités (personne, organisation, lieu) et précisez ce qu’Autopilot doit tenir pour établi.",
       "ogTitle": "Glossaire : vocabulaire de référence | Classifyre",
-      "ogDescription": "Les termes, synonymes et annotations d’entités sur lesquels s’appuient les équipes, les dossiers et les agents IA.",
+      "ogDescription": "Les termes, synonymes et annotations d’entités sur lesquels s’appuient les équipes, les incidents et les agents IA.",
       "tabs": {
         "concepts": {
           "title": "Concepts du glossaire : termes de référence et définitions",
-          "description": "Tous les concepts du glossaire : les termes de référence, synonymes, codes et définitions communs aux équipes, aux dossiers et aux agents IA.",
+          "description": "Tous les concepts du glossaire : les termes de référence, synonymes, codes et définitions communs aux équipes, aux incidents et aux agents IA.",
           "ogTitle": "Concepts du glossaire : termes de référence et définitions",
-          "ogDescription": "Tous les concepts du glossaire : les termes de référence, synonymes, codes et définitions communs aux équipes, aux dossiers et aux agents IA."
+          "ogDescription": "Tous les concepts du glossaire : les termes de référence, synonymes, codes et définitions communs aux équipes, aux incidents et aux agents IA."
         },
         "entities": {
           "title": "Entités du glossaire : personnes, organisations et lieux",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Carte du glossaire : concepts, preuves et liens",
-          "description": "Tous les concepts approuvés sur une même carte, groupés par schéma et dimensionnés selon les preuves qui les appuient. Voyez de quoi parlent vos données et ce qui apparaît ensemble, puis agissez : créez une veille sur un concept ou ajoutez-le à un dossier.",
+          "description": "Tous les concepts approuvés sur une même carte, groupés par schéma et dimensionnés selon les preuves qui les appuient. Voyez de quoi parlent vos données et ce qui apparaît ensemble, puis agissez : créez une veille sur un concept ou ajoutez-le à un incident.",
           "ogTitle": "Carte du glossaire : concepts, preuves et liens",
           "ogDescription": "Tous les concepts approuvés sur une même carte, groupés par schéma et dimensionnés selon les preuves qui les appuient."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Terme du glossaire : définition, preuves et rattachements",
-      "description": "Un terme du glossaire : sa définition, ses synonymes et ses codes, les documents qui en sont la preuve, et les détecteurs, dossiers et veilles qui s’appuient dessus.",
+      "description": "Un terme du glossaire : sa définition, ses synonymes et ses codes, les documents qui en sont la preuve, et les détecteurs, incidents et veilles qui s’appuient dessus.",
       "ogTitle": "Terme du glossaire : définition et preuves | Classifyre",
-      "ogDescription": "Un terme du glossaire avec sa définition, ses synonymes, ses preuves dans vos données et les dossiers qui s’appuient dessus.",
+      "ogDescription": "Un terme du glossaire avec sa définition, ses synonymes, ses preuves dans vos données et les incidents qui s’appuient dessus.",
       "titleWithEntity": "{{name}} – Terme du glossaire",
-      "descriptionWithEntity": "{{name}} : définition, synonymes, preuves dans vos données, dossiers et veilles qui s’appuient sur ce terme du glossaire.",
+      "descriptionWithEntity": "{{name}} : définition, synonymes, preuves dans vos données, incidents et veilles qui s’appuient sur ce terme du glossaire.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} – Terme du glossaire",
-          "descriptionWithEntity": "{{name}} : définition, synonymes, codes et relations dans le glossaire, avec les données et les dossiers qui s’appuient dessus."
+          "descriptionWithEntity": "{{name}} : définition, synonymes, codes et relations dans le glossaire, avec les données et les incidents qui s’appuient dessus."
         },
         "properties": {
           "titleWithEntity": "{{name}} – Propriétés",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}} : les détecteurs, champs et tables de correspondance qui rattachent des données à ce terme du glossaire."
         },
         "usage": {
-          "titleWithEntity": "{{name}} – Dossiers et veilles",
-          "descriptionWithEntity": "{{name}} : les dossiers et veilles qui s’appuient sur ce terme du glossaire."
+          "titleWithEntity": "{{name}} – Incidents et veilles",
+          "descriptionWithEntity": "{{name}} : les incidents et veilles qui s’appuient sur ce terme du glossaire."
         },
         "activity": {
           "titleWithEntity": "{{name}} – Activité",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Documentation : connecter, scanner et enquêter",
-      "description": "La documentation de Classifyre, section par section : connectez Confluence, Jira, SharePoint et d’autres systèmes, lancez des scans, triez les détections, dédoublonnez les objets et menez l’enquête avec Autopilot.",
-      "ogTitle": "Documentation : connecter, scanner et enquêter | Classifyre",
-      "ogDescription": "Connectez vos sources, scannez-les, examinez les détections et enquêtez sur l’essentiel : Autopilot, l’agent IA, fait le travail de fond. Un guide pour chaque étape."
+      "title": "Documentation : connecter, scanner et gouverner avec Classifyre",
+      "description": "La documentation de Classifyre, section par section : connectez Confluence, Jira, SharePoint et d’autres systèmes, lancez des scans, triez les détections, dédoublonnez les objets et traitez les incidents.",
+      "ogTitle": "Documentation : connecter, scanner et gouverner | Classifyre",
+      "ogDescription": "Connectez des sources, scannez-les, examinez les détections et traitez les incidents. Des guides pour chaque tâche."
     },
     "dataProducts": {
       "title": "Produits de données",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Ajouter à un dossier",
-    "description": "Éléments à ajouter au dossier choisi : {{count}}. Un objet devient une preuve ; une détection amène son objet avec elle.",
-    "existing": "Dossier existant",
-    "new": "Nouveau dossier",
-    "search": "Rechercher un dossier ouvert…",
-    "loading": "Chargement des dossiers…",
-    "noCases": "Aucun dossier ouvert ne correspond.",
+    "title": "Ajouter à un incident",
+    "description": "Éléments à ajouter à l’incident choisi : {{count}}. Un objet devient une preuve ; une détection amène son objet avec elle.",
+    "existing": "Incident existant",
+    "new": "Nouvel incident",
+    "search": "Rechercher un incident ouvert…",
+    "loading": "Chargement des incidents…",
+    "noCases": "Aucun incident ouvert ne correspond.",
     "submit": "Ajouter ({{count}})",
     "added": "Ajoutés à « {{title}} » : {{count}}.",
-    "openCase": "Ouvrir le dossier",
-    "failed": "Impossible d’ajouter au dossier",
-    "inCaseShort": "Au dossier",
+    "openCase": "Ouvrir un incident",
+    "failed": "Impossible d’ajouter à l’incident",
+    "inCaseShort": "À l’incident",
     "addShort": "Ajouter",
     "attachShort": "Joindre",
     "menu": {
-      "addToCase": "Ajouter à un dossier…",
-      "addHere": "Ajouter à ce dossier",
-      "addManyHere": "Ajouter à ce dossier ({{count}})",
-      "attach": "Joindre à son objet dans ce dossier",
-      "inCase": "Déjà dans ce dossier",
-      "allInCase": "Déjà tous dans ce dossier"
+      "addToCase": "Ajouter à un incident…",
+      "addHere": "Ajouter à cet incident",
+      "addManyHere": "Ajouter à cet incident ({{count}})",
+      "attach": "Joindre à son objet dans cet incident",
+      "inCase": "Déjà dans cet incident",
+      "allInCase": "Déjà tous dans cet incident"
     },
-    "boardAdded": "Ajout au dossier : {{label}}",
-    "boardAddedMany": "Ajoutés au dossier : {{count}}"
+    "boardAdded": "Ajout à l’incident : {{label}}",
+    "boardAddedMany": "Ajoutés à l’incident : {{count}}",
+    "descriptionAffected": "{{name}} sera indiqué comme touché dans l’incident que vous ouvrez ou choisissez."
   },
   "caseWatches": {
     "heading": "Veilles · {{count}}",
@@ -6463,13 +6457,13 @@
     "loadingList": "Chargement des veilles…"
   },
   "inquiryCases": {
-    "none": "Cette veille n’alimente encore aucun dossier.",
-    "noneYet": "Choisissez les dossiers que cette veille doit alimenter. Elle leur sera reliée dès sa création.",
-    "link": "Relier à un dossier",
-    "unlink": "Dissocier de ce dossier",
+    "none": "Cette veille n’alimente encore aucun incident.",
+    "noneYet": "Choisissez les incidents que cette veille doit alimenter. Elle leur sera reliée dès sa création.",
+    "link": "Relier à un incident",
+    "unlink": "Dissocier de cet incident",
     "remove": "Ne pas relier",
     "unlinkTitle": "Ne plus alimenter « {{title}} » ?",
-    "linked": "Alimente désormais « {{title}} ».",
+    "linked": "Alimente maintenant « {{title}} ».",
     "unlinked": "N’alimente plus « {{title}} ».",
     "linkFailed": "Veille créée, mais impossible de la relier à : {{titles}}",
     "open": "Ouvrir « {{title}} » sur cette veille",
@@ -6508,12 +6502,12 @@
     "searchSources": "Rechercher des sources…",
     "noMatches": "Aucun résultat.",
     "allSources": "Toutes les sources",
-    "highlightCase": "Mettre un dossier en évidence",
-    "noCase": "Aucun dossier en évidence",
+    "highlightCase": "Mettre un incident en évidence",
+    "noCase": "Aucun incident en évidence",
     "layout": "Disposition",
     "expand": "Plein écran",
     "collapse": "Quitter le plein écran",
-    "caseLens": "{{title}} · {{count}} concepts dans le dossier",
+    "caseLens": "{{title}} · {{count}} concepts dans l’incident",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fit": "Ajuster la carte à l’écran",
@@ -6530,7 +6524,7 @@
       "built": "Construite {{when}}",
       "notBuilt": "Pas encore construite",
       "hint": "Survolez un concept pour faire ressortir ses liens. Un clic affiche ses preuves et ses actions, un double-clic l’ouvre.",
-      "addToCase": "Ajouter à un dossier…",
+      "addToCase": "Ajouter à un incident…",
       "watch": "Créer une veille",
       "evidence": "Preuves",
       "copyLink": "Copier le lien",
@@ -6548,15 +6542,15 @@
       "howToRead": "Comment lire la carte"
     },
     "addToCase": {
-      "title": "Ajouter « {{concept}} » à un dossier",
-      "description": "Choisissez un dossier ou créez-en un, puis précisez ce que l’ajout implique.",
-      "about": "Le dossier porte sur ce concept",
-      "aboutHint": "Le concept mentionne le dossier, et le panneau « Sens » du dossier mentionne le concept.",
-      "pin": "Épingler sur le tableau du dossier",
+      "title": "Ajouter « {{concept}} » à un incident",
+      "description": "Choisissez un incident ou créez-en un, puis précisez ce que l’ajout implique.",
+      "about": "L’incident porte sur ce concept",
+      "aboutHint": "Le concept mentionne l’incident, et le panneau « Sens » de l’incident mentionne le concept.",
+      "pin": "Épingler sur le tableau de l’incident",
       "pinHint": "Sa carte est placée sur le tableau, prête à être reliée à des preuves.",
       "watch": "Créer ensuite une veille sur ses nouvelles détections",
-      "watchHint": "Ouvre une nouvelle veille sur ce concept, reliée au dossier.",
-      "submit": "Ajouter au dossier",
+      "watchHint": "Ouvre une nouvelle veille sur ce concept, reliée à l’incident.",
+      "submit": "Ajouter à l’incident",
       "submitAndWatch": "Ajouter et créer la veille",
       "added": "« {{concept}} » ajouté à « {{title}} »."
     },
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "Impossible de charger l’entité",
     "mergedInto": "Fusionnée avec",
-    "notLinking": "Cette entité n’est pas encore approuvée. Ses mentions figurent ici pour vous aider à en juger, mais elles ne seront reliées à des documents, des veilles et des dossiers qu’après approbation.",
+    "notLinking": "Cette entité n’est pas encore approuvée. Ses mentions figurent ici pour vous aider à en juger, mais elles ne seront reliées à des documents, des veilles et des incidents qu’après approbation.",
     "anchor": "Enregistrement de référence",
     "sources": "Sources",
     "sourceCounts": "{{mentions}} mentions · {{assets}} objets",
@@ -7232,7 +7226,7 @@
     "label": "Public, en lecture seule",
     "description": "Tous les membres de votre tenant peuvent le lire sans autorisation. S’il se trouve dans le premier tenant de l’installation, les personnes non connectées le peuvent aussi. Personne n’obtient le droit de le modifier, et aucun autre tenant ne le voit jamais.",
     "confirmTitle": "Rendre cet espace de travail public ?",
-    "confirmDescription": "Ses sources, ses détections, ses dossiers et tout le reste deviennent lisibles, en lecture seule, par tous les membres de votre tenant et, dans le premier tenant, par quiconque ouvre Classifyre sans se connecter. Vous pouvez le rendre de nouveau privé à tout moment.",
+    "confirmDescription": "Ses sources, ses détections, ses incidents et tout le reste deviennent lisibles, en lecture seule, par tous les membres de votre tenant et, dans le premier tenant, par quiconque ouvre Classifyre sans se connecter. Vous pouvez le rendre de nouveau privé à tout moment.",
     "confirm": "Rendre public",
     "published": "L’espace de travail est public, en lecture seule.",
     "unpublished": "L’espace de travail est de nouveau privé.",
@@ -10317,6 +10311,102 @@
       "other_kind": "Ce fichier décrit des tables et des indicateurs. Importez-le dans l’onglet Indicateurs d’un produit de données.",
       "twice": "Deux de ces fichiers sont du même type. Importez-les l’un après l’autre.",
       "no_model": "Aucun de ces fichiers ne décrit des tables et des indicateurs. Les objets métier s’importent dans le glossaire."
+    }
+  },
+  "incidents": {
+    "affected": "Touché",
+    "objects": "Sources, workflows, produits de données",
+    "nothingAffected": "Aucune source, aucun workflow ni aucun produit de données pour l’instant.",
+    "add": "Ajouter",
+    "remove": "Retirer de l’incident",
+    "seeWhy": "Voir pourquoi",
+    "types": {
+      "source": "Source",
+      "workflow": "Workflow",
+      "data_product": "Produit de données"
+    },
+    "open": {
+      "source": "Ouvrir la source",
+      "workflow": "Ouvrir le workflow",
+      "data_product": "Ouvrir le produit de données"
+    },
+    "states": {
+      "failing": "En échec",
+      "recovered": "Rétabli",
+      "none": "Dans la liste",
+      "missing": "Supprimé"
+    },
+    "signals": {
+      "scan_failed": "Les scans échouent",
+      "findings_spike": "Hausse soudaine des détections",
+      "workflow_failed": "Les exécutions planifiées échouent"
+    },
+    "health": {
+      "degraded": "État dégradé",
+      "blocked": "Bloqué par un contrôle en échec",
+      "unavailable": "Indisponible"
+    },
+    "reasons": {
+      "unreachable": "Le système était injoignable.",
+      "sign_in": "Le système a refusé la connexion.",
+      "access_denied": "Le compte n’a pas accès aux données.",
+      "rate_limited": "Le système limite la fréquence des demandes.",
+      "timeout": "Le système n’a pas répondu à temps.",
+      "certificate": "Le certificat du système n’a pas été accepté."
+    },
+    "inARow": "{{count}} d’affilée",
+    "spike": "{{findings}} détections, d’habitude {{usual}}",
+    "startedWhen": "depuis {{when}}",
+    "recoveredWhen": "rétabli {{when}}",
+    "noSignals": "Aucun problème depuis son ajout.",
+    "lines": {
+      "feeds": "alimente",
+      "holds": "contient",
+      "feedsDescribe": "{{from}} alimente {{to}}",
+      "holdsDescribe": "{{from}} contient {{to}}",
+      "feedsTitle": "L’un repose sur l’autre",
+      "feedsBody": "Quand le premier échoue, le second risque d’en souffrir. Classifyre le déduit de leur configuration.",
+      "holdsTitle": "La source de cette preuve",
+      "holdsBody": "L’objet a été trouvé dans cette source."
+    },
+    "pick": {
+      "placeholder": "Rechercher des sources, workflows, produits de données…",
+      "none": "Aucun résultat"
+    },
+    "filters": {
+      "automatic": "Ouvert automatiquement",
+      "automaticHint": "Uniquement les incidents ouverts par Classifyre",
+      "affected": "Ce qui est touché",
+      "anyAffected": "Peu importe"
+    },
+    "automatic": "Ouvert automatiquement",
+    "automaticHint": "Classifyre l’a ouvert parce qu’un élément touché échouait à répétition ou a changé soudainement.",
+    "andMore": "+{{count}} autres",
+    "button": {
+      "open": "Ouvrir un incident",
+      "show": "Incident : {{title}}",
+      "showMany": "{{count}} incidents ouverts"
+    },
+    "form": {
+      "step": "Ce qui est touché",
+      "stepDesc": "Les sources, workflows et produits de données qui ont le problème.",
+      "hint": "Vous pourrez en ajouter d’autres plus tard. Ils apparaissent sur le tableau, avec ce qui ne va pas en ce moment."
+    },
+    "settings": {
+      "title": "Incidents automatiques",
+      "description": "Classifyre ouvre un incident de lui-même quand quelque chose échoue à répétition. Ce qui va ensemble partage un même incident. Il se résout de lui-même quand tout est rétabli, sauf si quelqu’un y a travaillé.",
+      "scanFailures": "Scans en échec",
+      "scanFailuresDesc": "Les scans d’une source échouent plusieurs fois d’affilée.",
+      "workflowFailures": "Workflows en échec",
+      "workflowFailuresDesc": "Les exécutions planifiées d’un workflow échouent plusieurs fois d’affilée. Celles lancées à la main ne comptent pas.",
+      "dataProductHealth": "Produits de données en mauvais état",
+      "dataProductHealthDesc": "L’état mesuré d’un produit de données actif est dégradé, bloqué ou indisponible.",
+      "findingsSpikes": "Hausse soudaine des détections",
+      "findingsSpikesDesc": "Un scan trouve bien plus que d’habitude. C’est à une personne de résoudre cet incident.",
+      "failuresInARow": "Échecs d’affilée",
+      "failuresInARowDesc": "Le nombre de scans ou d’exécutions planifiées qui doivent échouer avant l’ouverture d’un incident.",
+      "saved": "Incidents automatiques mis à jour",
+      "failed": "Impossible d’enregistrer les paramètres des incidents automatiques"
     }
   }
 }

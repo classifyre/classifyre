@@ -100,7 +100,7 @@ showcaseAngle: "Permessi che il Betriebsrat può verificare di persona."
   ]}
   proves="Un reporting HR conforme agli accordi con il consiglio aziendale, che si può ispezionare tecnicamente e non solo promettere sulla carta; richieste di accesso ex art. 15 GDPR a cui si risponde con rilevamenti reali da database, elenchi Excel e ticket; Power BI collegato a dati governati."
   quickLinks={[
-    { label: "Casi Betriebsvereinbarung e art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Incidenti Betriebsvereinbarung e art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
     { label: "KPI per reparto approvati dal Betriebsrat", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
     { label: "Rilevatore personalizzato Personalnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
     { label: "Glossario HR (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
@@ -109,7 +109,7 @@ showcaseAngle: "Permessi che il Betriebsrat può verificare di persona."
 
 ## Il punto di partenza
 
-*(Nota: questo workspace è scritto in tedesco per i clienti dell’area DACH. Casi, richiesta di dati e glossario sono in tedesco; puoi leggere anche la [versione tedesca completa di questo articolo](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+*(Nota: questo workspace è scritto in tedesco per i clienti dell’area DACH. Incidenti, richiesta di dati e glossario sono in tedesco; puoi leggere anche la [versione tedesca completa di questo articolo](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
 
 Il controllo di gestione vuole in **Power BI** i dati su turnover e ferie per reparto. In Austria e in Germania il **consiglio aziendale (Betriebsrat)** ha diritti di codeterminazione e firma un accordo aziendale (*Betriebsvereinbarung*) solo se nessun report permette di risalire al singolo dipendente. E sempre più spesso vuole **vedere configurato il controllo tecnico**, non leggere un paragrafo in un documento Word.
 
@@ -124,13 +124,13 @@ Apri [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classi
 - **Tre sorgenti legate all’HR:** `HR core` (PostgreSQL), `HR shared drive` (elenchi del personale in Excel) e `Service desk` (ticket in PostgreSQL), scansionate con un rilevatore personalizzato per i numeri di matricola (`Personalnummer`).
 - **Stipendi bloccati e matricole con hash:** `gehalt_brutto` resta chiuso per BI e controllo di gestione (`Ana Petrović` riceve un blocco netto quando lo interroga, mentre `Lena Brunner` di People & Culture mantiene i diritti di owner HR), e `personalnummer` passa per un hash deterministico.
 - **Il dataset condiviso certificato `Betriebsrat-approved department KPIs`** e la richiesta di dati da cui è nato (oggi sostituiti dai [data product](/it/data-products/) e dalle proposte di data product; vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)), **«Fluktuation je Abteilung für das Controlling»** (turnover per reparto per il controllo di gestione), con un controllo di qualità automatico che garantisce zero righe con meno di 5 dipendenti (`beschaeftigte < 5` deve dare `0`).
-- **Caso 1, «Betriebsvereinbarung: technischer Nachweis für Power BI»** (accordo aziendale: prova tecnica per Power BI)**:** associa ogni clausola dell’accordo all’impostazione tecnica che la fa rispettare e alla relativa evidenza.
-- **Caso 2, «Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217»** (richiesta di accesso ex art. 15 GDPR)**:** elenca ogni tabella, file Excel e ticket in cui sono stati trovati i dati di `PNR-104217`.
+- **Incidente 1, «Betriebsvereinbarung: technischer Nachweis für Power BI»** (accordo aziendale: prova tecnica per Power BI)**:** associa ogni clausola dell’accordo all’impostazione tecnica che la fa rispettare e alla relativa evidenza.
+- **Incidente 2, «Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217»** (richiesta di accesso ex art. 15 GDPR)**:** elenca ogni tabella, file Excel e ticket in cui sono stati trovati i dati di `PNR-104217`.
 
 <WorkspaceScreen
   locale="it"
   src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
-  alt="Vista dei casi nel workspace HR Data Governance (DSGVO) con tre schede in tedesco: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI e la richiesta di dati evasa Fluktuation je Abteilung für das Controlling"
+  alt="Vista degli incidenti nel workspace HR Data Governance (DSGVO) con tre schede in tedesco: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI e la richiesta di dati evasa Fluktuation je Abteilung für das Controlling"
   caption="Tutti e tre gli elementi di governance in un solo workspace: l’indagine sulla richiesta di accesso ex art. 15 GDPR, la prova tecnica clausola per clausola per il consiglio aziendale e la richiesta del dataset per Power BI, già evasa."
   livePath="/dach-betriebsrat-dsgvo-bi/cases"
 />
@@ -182,7 +182,7 @@ Due prove tecniche rendono concreta la verifica del consiglio aziendale:
   poseAlt="Mr. Fyre protegge i dati HR e i controlli di compliance per il consiglio aziendale"
 >
 
-L’approvazione del consiglio aziendale si blocca quando l’IT chiede di fidarsi che nessuno modificherà il file Power BI in un secondo momento. Le maschere definite sulla sorgente sono invece un livello minimo rigoroso, che nessun dataset a valle può togliere: per questo la prova tecnica nel caso Betriebsvereinbarung resta ispezionabile da Thomas Gruber in qualsiasi momento.
+L’approvazione del consiglio aziendale si blocca quando l’IT chiede di fidarsi che nessuno modificherà il file Power BI in un secondo momento. Le maschere definite sulla sorgente sono invece un livello minimo rigoroso, che nessun dataset a valle può togliere: per questo la prova tecnica nell’incidente Betriebsvereinbarung resta ispezionabile da Thomas Gruber in qualsiasi momento.
 
 </WorkspaceCallout>
 
@@ -204,7 +204,7 @@ L’approvazione del consiglio aziendale si blocca quando l’IT chiede di fidar
   items={[
     {
       question: "In che modo questo workspace aiuta a rispondere a una richiesta di accesso ex art. 15 GDPR?",
-      answer: "Un rilevatore personalizzato per la Personalnummer scansiona insieme le tabelle del gestionale HR, i file Excel della cartella condivisa HR e i ticket del service desk. Quando PNR-104217 presenta una richiesta ex art. 15, tutti gli asset che contengono quel numero di matricola vengono raccolti in un unico caso verificabile."
+      answer: "Un rilevatore personalizzato per la Personalnummer scansiona insieme le tabelle del gestionale HR, i file Excel della cartella condivisa HR e i ticket del service desk. Quando PNR-104217 presenta una richiesta ex art. 15, tutti gli asset che contengono quel numero di matricola vengono raccolti in un unico incidente verificabile."
     },
     {
       question: "Un analista BI può modificare la query di Power BI per estrarre gli stipendi da hr_core.employees?",

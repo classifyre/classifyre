@@ -15,11 +15,11 @@ graph LR
     Findings["All findings"]
     Matchers["Watch criteria<br/>sources, detectors, patterns"]
     Inquiry["Watch<br/>live match count"]
-    Case["Case"]
+    Incident["Incident"]
 
     Findings -- "filtered by" --> Matchers
     Matchers -- "produces" --> Inquiry
-    Inquiry -- "drives" --> Case
+    Inquiry -- "feeds" --> Incident
 ```
 
 ---
@@ -91,7 +91,7 @@ stateDiagram-v2
 |---|---|
 | **Active** | Continuously tracking matches. A **"new matches"** badge appears when fresh findings match since you last looked. |
 | **Archived** | Hidden from default views but kept. You can bring it back at any time. |
-| **Deleted** | Permanently removed. Any cases it was driving simply lose the link. |
+| **Deleted** | Permanently removed. Any incidents it was feeding simply lose the link. |
 
 Because watches keep matching as new scans land, an active watch is a
 standing watch — set it once and it keeps answering its question over time. If
@@ -100,35 +100,35 @@ you ever change its criteria or want a fresh result after a quiet spell, you can
 
 ---
 
-## Driving cases
+## Feeding incidents
 
-A watch can drive one or more [cases](/investigations/cases/). Linked to a
-case, it is one of the case's **watches**, in the **Watches** panel of its board:
+A watch can feed one or more [incidents](/investigations/cases/). Linked to an
+incident, it is one of the incident's **watches**, in the **Watches** panel of its board:
 
 - **Select matches to pull** or **All** copies the watch's current matches into
-  the case as evidence.
-- **Auto-add new answers** lets later scans add its new matches to the case by
+  the incident as evidence.
+- **Auto-add new answers** lets later scans add its new matches to the incident by
   themselves. It is off by default, and switching it on or off is written on the
-  case timeline.
+  incident timeline.
 - **Rules** decide what the watch may bring in: [filters](/investigations/cases/cleanup/#finding-filters)
   keep a kind of finding out, and [escalations](/investigations/cases/escalation/)
   mark the kinds that need attention and bring them in even with auto-add off.
-- **Link to hypothesis** hands the watch's answers to one of the case's
+- **Link to hypothesis** hands the watch's answers to one of the incident's
   [hypotheses](/investigations/cases/hypothesis-rules/): each answer that comes
   in is linked as supporting, contradicting or neutral, and lands next to that
   hypothesis on the board.
 - Any **new matches** since the last scan are flagged, so nothing slips by while
   you work.
 
-You can link a watch from either side. On the case board, the **Link a watch**
+You can link a watch from either side. On the incident board, the **Link a watch**
 card in the Watches panel links an existing watch, or creates a new one in a
-new tab, already set to drive the case. On the watch's own page, and when you
-create or edit it, **Cases it drives** lists its cases: **Link to a case**
-adds one, and the unlink button stops it driving one (the case keeps what it
+new tab, already set to feed the incident. On the watch's own page, and when you
+create or edit it, **Incidents it feeds** lists its incidents: **Link to an incident**
+adds one, and the unlink button stops it feeding one (the incident keeps what it
 already pulled). The watch list shows, for each watch, the names of the
-cases it drives; click one to open that case at the watch.
+incidents it feeds; click one to open that incident at the watch.
 
-Editing a watch from a case brings you back to the case when you save or
+Editing a watch from an incident brings you back to the incident when you save or
 cancel.
 
 ---
@@ -143,6 +143,6 @@ complementary ways to make sense of findings:
 - **Duplicate detection** groups assets by **shared identity** — *"show me everything
   that looks like the same entity."*
 
-Both feed [cases](/investigations/cases/), and both can be maintained for
+Both feed [incidents](/investigations/cases/), and both can be maintained for
 you automatically by [Autopilot](/agents/) — which keeps
 watches tidy and de-duplicated after every scan.

@@ -39,6 +39,11 @@ const VERBS: Partial<Record<BoardOp['type'], [string, string]>> = {
   'stance.remove': ['removed a stance', 'removed {n} stances'],
   'comment.create': ['commented', 'added {n} comments'],
   'comment.resolve': ['resolved a comment', 'resolved {n} comments'],
+  'subject.add': ['added what is affected', 'added {n} affected objects'],
+  'subject.remove': [
+    'took out an affected object',
+    'took out {n} affected objects',
+  ],
   'thread.place': ['placed a thread', 'placed {n} threads'],
 };
 

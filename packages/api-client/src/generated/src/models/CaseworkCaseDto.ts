@@ -38,7 +38,7 @@ export interface CaseworkCaseDto {
      */
     status: CaseworkCaseDtoStatusEnum;
     /**
-     * How much this case matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output.
+     * How much this incident matters — a priority level, not a threat level. Distinct from a finding's importance score, which is the ranking pass's output.
      * @type {string}
      * @memberof CaseworkCaseDto
      */

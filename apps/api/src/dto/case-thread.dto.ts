@@ -61,7 +61,7 @@ export class CreateThreadDto {
 
   @ApiPropertyOptional({
     description:
-      'Display colour (hypothesis cards and chips on the case board)',
+      'Display colour (hypothesis cards and chips on the incident board)',
     maxLength: 32,
   })
   @IsOptional()

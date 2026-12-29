@@ -102,9 +102,9 @@ export const AGENT_ACTION_GROUPS: readonly AgentActionGroupDef[] = [
   },
   {
     id: 'cases',
-    title: 'Cases & investigations',
+    title: 'Incidents',
     description:
-      'Search existing cases and open or update cases with evidence, notes, and threads.',
+      'Search existing incidents and open or update incidents with evidence, notes, and threads.',
     readCapability: 'case.view',
     writeCapability: 'case.edit',
     readTools: [
@@ -353,7 +353,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
     name: 'Finding Spike Triage',
     category: 'SECURITY',
     summary:
-      'Reviews sudden spikes of sensitive findings or first scans, separates noise from real exposure, and opens a case or flags you for review.',
+      'Reviews sudden spikes of sensitive findings or first scans, separates noise from real exposure, and works on the incident or flags you for review.',
     description:
       'Investigates unusual finding surges, checks for boilerplate/false positives, and escalates genuine exposure.',
     eventTypes: ['findings.spike', 'source.first_scan'],
@@ -368,7 +368,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplateDef[] = [
       'When a finding spike or first scan occurs:',
       '1. Call search_findings and get_findings_discovery for the affected source to see what types and severities appeared.',
       '2. Check find_boilerplate_clusters to distinguish repetitive template/test noise from genuine sensitive exposure.',
-      '3. If genuine high-severity exposure is found (e.g. credentials, payment data, or unmasked customer PII), open or update an investigation case (create_case / attach_case_findings) and call flag_for_human_review with HIGH urgency.',
+      '3. If genuine high-severity exposure is found (e.g. credentials, payment data, or unmasked customer PII), first look for the open incident about this source: call search_cases with affectedType "source", affectedId the source id and status OPEN and IN_PROGRESS, since a spike usually opened one already. Add what you found to it with attach_case_findings; only when there is none, call create_case with affected naming the source. Then call flag_for_human_review with HIGH urgency.',
       '4. If it looks like benign noise or test data, call flag_for_human_review with LOW urgency recommending a detector adjustment.',
     ].join('\n'),
   },

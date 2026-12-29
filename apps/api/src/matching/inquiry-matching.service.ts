@@ -630,7 +630,7 @@ export class InquiryMatchingService {
         );
       } catch (error) {
         this.logger.warn(
-          `Auto-pull into case ${link.caseId} from inquiry ${q.id} failed: ${String(error)}`,
+          `Auto-pull into incident ${link.caseId} from inquiry ${q.id} failed: ${String(error)}`,
         );
       }
     }
@@ -735,7 +735,7 @@ export class InquiryMatchingService {
           `${added} new finding(s) answer "${inquiry.title}" ` +
           `(${counts.newCount} from the latest run, ${counts.total} in total).`,
         sourceId: counts.sourceId,
-        actionUrl: `/cases/inquiries/${inquiry.id}`,
+        actionUrl: `/incidents/watches/${inquiry.id}`,
         isImportant: true,
         metadata: {
           inquiryId: inquiry.id,

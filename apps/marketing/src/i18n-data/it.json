@@ -95,7 +95,7 @@
     "requestAriaLabel": "Richiedi l’accesso a {{caseName}}: scrivi a contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "La pipeline di Classifyre: le sorgenti diventano asset, i rilevatori generano rilevamenti, i rilevamenti alimentano monitoraggi e duplicati, e tutto confluisce nei casi. Della metà dedicata alle indagini si occupa l’Autopilot",
+    "ariaLabel": "La pipeline di Classifyre: le sorgenti diventano asset, i rilevatori generano rilevamenti, i rilevamenti alimentano monitoraggi e duplicati, e tutto confluisce negli incidenti. Della metà dedicata alle indagini si occupa l’Autopilot",
     "autopilotSide": "QUI LAVORA L’AUTOPILOT",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Ogni lettura SQL nel log"
   },
   "caseGraph": {
-    "ariaLabel": "Grafo del caso 42, una fuga di documenti classificati via email: le ipotesi sul mittente e sull’impatto sono collegate a rilevamenti di email, identità, etichette di classificazione e duplicati, con un collegamento aggiunto dall’analista e uno attribuito all’Autopilot",
+    "ariaLabel": "Grafo dell’incidente 42, una fuga di documenti classificati via email: le ipotesi sul mittente e sull’impatto sono collegate a rilevamenti di email, identità, etichette di classificazione e duplicati, con un collegamento aggiunto dall’analista e uno attribuito all’Autopilot",
     "analystLink": "COLLEGAMENTO DELL’ANALISTA",
     "duplicateMatch": "DUPLICATO · FILE INVIATO = FILE INTERNO",
     "caseOpen": "CASO #42 · APERTO",

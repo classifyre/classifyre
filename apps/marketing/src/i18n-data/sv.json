@@ -95,7 +95,7 @@
     "requestAriaLabel": "Begär åtkomst till {{caseName}}: mejla contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Flödet i Classifyre: källor blir tillgångar, detektorer ger träffar, träffar leder till bevakningar och dubbletter, och båda samlas i ärenden – och Autopilot sköter utredningshalvan",
+    "ariaLabel": "Flödet i Classifyre: källor blir tillgångar, detektorer ger träffar, träffar leder till bevakningar och dubbletter, och båda samlas i incidenter – och Autopilot sköter utredningshalvan",
     "autopilotSide": "HÄR ARBETAR AUTOPILOT",
     "nodes": {
       "sources": {
@@ -180,7 +180,7 @@
     "confirmed": "Varje tabelläsning med SQL loggas"
   },
   "caseGraph": {
-    "ariaLabel": "Ärendegraf för ärende 42, hemligstämplat material som läckt via e-post: hypoteser om avsändare och konsekvenser kopplade till träffar för e-post, identitet, sekretessmarkering och dubbletter, med en analytikers koppling och markering för Autopilot",
+    "ariaLabel": "Incidentgraf för incident 42, hemligstämplat material som läckt via e-post: hypoteser om avsändare och konsekvenser kopplade till träffar för e-post, identitet, sekretessmarkering och dubbletter, med en analytikers koppling och markering för Autopilot",
     "analystLink": "AV ANALYTIKER",
     "duplicateMatch": "DUBBLETT · SKICKAD FIL = INTERN FIL",
     "caseOpen": "ÄRENDE #42 · ÖPPET",

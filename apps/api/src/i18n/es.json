@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes debe ser un array"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: los escaneos fallan",
+      "findings_spike": "{{name}}: muchos más hallazgos de lo habitual",
+      "workflow_failed": "{{name}}: las ejecuciones programadas fallan",
+      "data_product_health": "{{name}}: el producto de datos no está en buen estado"
+    },
+    "recovered": "Se recuperó por sí solo."
+  },
   "webhookChat": {
     "locale": "es-ES",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Detector actualizado",
       "detector.deleted": "Detector eliminado",
       "detector.trained": "Detector entrenado",
-      "case.created": "Caso creado",
-      "case.updated": "Caso actualizado",
-      "case.evidence_added": "Evidencia añadida al caso",
-      "case.closed": "Caso cerrado",
-      "case.reopened": "Caso reabierto",
-      "case.deleted": "Caso eliminado",
-      "case.escalated": "Caso escalado",
+      "case.created": "Incidente abierto",
+      "case.updated": "Incidente actualizado",
+      "case.evidence_added": "Evidencia añadida al incidente",
+      "case.closed": "Incidente resuelto",
+      "case.reopened": "Incidente reabierto",
+      "case.deleted": "Incidente eliminado",
+      "case.escalated": "Incidente escalado",
       "inquiry.created": "Seguimiento creado",
       "inquiry.updated": "Seguimiento actualizado",
       "inquiry.deleted": "Seguimiento eliminado",
@@ -61,6 +70,8 @@
       "grant.removed": "Permiso retirado",
       "connection.created": "Conexión creada",
       "connection.revoked": "Conexión revocada",
+      "workflow.failed": "Flujo de trabajo fallido",
+      "workflow.recovered": "El flujo de trabajo vuelve a funcionar",
       "data_product.created": "Producto de datos creado",
       "data_product.proposed": "Producto de datos propuesto",
       "data_product.claimed": "Un equipo ha asumido un producto de datos",
@@ -89,7 +100,8 @@
       "scan": "Escaneo",
       "finding": "Hallazgo",
       "detector": "Detector",
-      "case": "Caso",
+      "case": "Incidente",
+      "workflow": "Flujo de trabajo",
       "inquiry": "Seguimiento",
       "agent": "Agente",
       "asset": "Activo",
@@ -139,7 +151,8 @@
       "from": "De",
       "to": "A",
       "durationDays": "Duración (días)",
-      "role": "Rol"
+      "role": "Rol",
+      "consecutiveFailures": "Fallos seguidos"
     },
     "severities": {
       "CRITICAL": "Crítica",

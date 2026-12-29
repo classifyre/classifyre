@@ -237,9 +237,9 @@ Jednej strzałki nie zgłosił nikt. Nocne zadanie kopiuje opiekunów klientów 
 
 ![Ta sama kanwa z bliska: bursztynowa strzałka z lab_hr.employees w MySQL do account_managers w Postgres, z etykietą nightly copy](/blog/assets/images/classifyre-hand-drawn-link.webp)
 
-Jedna ścieżka, trzy rodzaje dowodów. [Sprawa](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) przechowuje rozstrzygnięcia: hipoteza z CRM obalona, `customers` potwierdzona, skala naprawy znana.
+Jedna ścieżka, trzy rodzaje dowodów. [Incydent](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) przechowuje rozstrzygnięcia: hipoteza z CRM obalona, `customers` potwierdzona, skala naprawy znana.
 
-![Tablica sprawy: hipoteza o CRM obalona na czerwono, hipoteza o customers i skala naprawy potwierdzone na zielono, na dole bursztynowe powiązanie](/blog/assets/images/classifyre-lineage-case-board.webp)
+![Tablica incydentu: hipoteza o CRM obalona na czerwono, hipoteza o customers i skala naprawy potwierdzone na zielono, na dole bursztynowe powiązanie](/blog/assets/images/classifyre-lineage-case-board.webp)
 
 ## Czego lineage ci nie powie
 
@@ -257,7 +257,7 @@ Zadawaj te dwa pytania o kolumnę, a nie o tabelę, i sprawdzaj, skąd wiadomo o
 
 ## Otwórz to samodzielnie
 
-Wszystko z tej sprawy działa na żywo w [obszarze roboczym all-sources-test](https://showcase.classifyre.com/all-sources-test/sources/).
+Wszystko z tego incydentu działa na żywo w [obszarze roboczym all-sources-test](https://showcase.classifyre.com/all-sources-test/sources/).
 
 | Zacznij tutaj | Na co patrzeć |
 |---|---|
@@ -265,9 +265,9 @@ Wszystko z tej sprawy działa na żywo w [obszarze roboczym all-sources-test](ht
 | [`lab_core.customers`](https://showcase.classifyre.com/all-sources-test/assets/399156f1-ce3a-4a76-84e1-4da8ac229aaf/?tab=connections) | Idź downstream: wszystko, co ją czyta, w obu systemach |
 | [`lab_hr.employees`](https://showcase.classifyre.com/all-sources-test/assets/df18467d-febc-41a5-8d87-83750ad09ea5/?tab=connections) | Ręcznie narysowana strzałka wychodząca z MySQL |
 | [`supplier_costs`](https://showcase.classifyre.com/all-sources-test/assets/43c1a59c-44c7-4d04-86a7-c135fab634f4/?tab=connections) | Strzałka, która czekała na schemat i sama się połączyła |
-| [Sprawa](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | Hipotezy, ich rozstrzygnięcia i dowody |
+| [Incydent](https://showcase.classifyre.com/all-sources-test/investigations/527b21f7-1a31-479d-b3eb-c2a4c0250800/) | Hipotezy, ich rozstrzygnięcia i dowody |
 
-Pełny przewodnik jest w dokumentacji: [Lineage i powiązania](https://docs.classifyre.com/sources/lineage/), [Lineage na poziomie kolumn](https://docs.classifyre.com/sources/lineage/column-level/) oraz strony źródeł [Databricks](https://docs.classifyre.com/sources/databricks/), [PostgreSQL](https://docs.classifyre.com/sources/postgresql/) i [MySQL](https://docs.classifyre.com/sources/mysql/). Sprawy opisuje strona [Powiązania na tablicy](https://docs.classifyre.com/investigations/cases/links/).
+Pełny przewodnik jest w dokumentacji: [Lineage i powiązania](https://docs.classifyre.com/sources/lineage/), [Lineage na poziomie kolumn](https://docs.classifyre.com/sources/lineage/column-level/) oraz strony źródeł [Databricks](https://docs.classifyre.com/sources/databricks/), [PostgreSQL](https://docs.classifyre.com/sources/postgresql/) i [MySQL](https://docs.classifyre.com/sources/mysql/). Incydenty opisuje strona [Powiązania na tablicy](https://docs.classifyre.com/investigations/cases/links/).
 
 <RelatedCasePosts
   section="articles"

@@ -3672,6 +3672,7 @@
       "iban",
       "id",
       "Importance",
+      "Incident", "Incidents", "INCIDENT", "Incidents | Classifyre",
       "Info",
       "Infrastructure",
       "Instructions",
@@ -3817,6 +3818,7 @@
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "iban",
       "id",
+      "Incident", "INCIDENT",
       "Lakehouses",
       "Layout",
       "LF / Bitol ODPS v1.1 · ODCS v3.2",
@@ -4201,12 +4203,38 @@
     {
       "find": "Discover [Aa]ssets",
       "say": "Assets"
+    },
+    {
+      "find": "(?<!\\b[Uu]se[ -])(?<!\\b[Ii]n )(?<!\\b[Tt]est )(?<!\\bany )(?<!\\b[Ss]upport )(?<!\\b[Ll]ower[- ])(?<!\\b(?:[Bb]est|[Mm]ost) )\\b[Cc]ases?\\b(?![- ]?(in)?sensitiv)(?! stud| [Ff]iles?)|\\b[Ii]nvestigation file",
+      "say": "incident"
     }
   ],
   "replacedExceptions": {
     "findings.metadata.banditSeverity": "Bandit's own field.",
     "detectors.code.testsExpectedHint": "A key in the JSON of a test.",
     "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard.",
-    "cases/from-9601-clinton-email-files-to-eight-open-cases": "Quotes the agent's own notes."
+    "site.menu.cases": "The stories of the showcase.",
+    "posters.scrub.label": "Salesforce's own object.",
+    "posters.scrub.views.0.say": "Salesforce's own object.",
+    "posters.scrub.field": "Salesforce's own object.",
+    "posters.topics.salesforce-data-governance": "Salesforce's own object.",
+    "topics.topics.salesforce-data-governance.points.0.body": "Salesforce's own object.",
+    "topics.topics.salesforce-data-governance.points.3.body": "Salesforce's own object.",
+    "topics.topics.salesforce-data-governance.points.4.body": "Salesforce's own object.",
+    "topics.topics.salesforce-data-governance.detail.paragraphs.0": "Salesforce's own object.",
+    "topics.topics.salesforce-data-governance.detail.paragraphs.1": "Salesforce's own object.",
+    "cases/from-9601-clinton-email-files-to-eight-open-cases": "Quotes the agent's own notes.",
+    "articles/what-is-in-your-salesforce-cases": "Salesforce's own object.",
+    "articles/data-governance-on-your-laptop-docker": "Salesforce's own object.",
+    "articles/five-surprises-in-governed-sql": "Letter case.",
+    "articles/follow-the-data-lineage": "Every kind of lineage, not the app's object.",
+    "articles/column-level-lineage-sql-views-crms": "The SQL function.",
+    "articles/decision-models-system-one-explained": "Hard cases of a test.",
+    "cases/crm-revenue-governance": "Salesforce's own object.",
+    "cases/britains-free-cash-flow": "A story from the archive: its workspace is offline and showed the app of its time.",
+    "cases/why-germanys-official-numbers-tell-the-wrong-story": "A story from the archive: its workspace is offline and showed the app of its time.",
+    "cases/nova-manufacturing-one-bad-friday": "A story from the archive: its workspace is offline and showed the app of its time.",
+    "cases/two-hundred-contracts-one-pass": "A story from the archive: its workspace is offline and showed the app of its time.",
+    "cases/austrian-firmenbuch-counterparty-due-diligence": "A story from the archive: its workspace is offline and showed the app of its time."
   }
 }

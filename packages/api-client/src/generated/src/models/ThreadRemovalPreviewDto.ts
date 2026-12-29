@@ -20,19 +20,19 @@ import { mapValues } from '../runtime';
  */
 export interface ThreadRemovalPreviewDto {
     /**
-     * Findings of the case linked to the hypothesis (directly or through their asset)
+     * Findings of the incident linked to the hypothesis (directly or through their asset)
      * @type {number}
      * @memberof ThreadRemovalPreviewDto
      */
     linkedFindings: number;
     /**
-     * Assets of the case linked to the hypothesis
+     * Assets of the incident linked to the hypothesis
      * @type {number}
      * @memberof ThreadRemovalPreviewDto
      */
     linkedAssets: number;
     /**
-     * Findings that would leave the case with the hypothesis: not linked to another hypothesis and without a note
+     * Findings that would leave the incident with the hypothesis: not linked to another hypothesis and without a note
      * @type {number}
      * @memberof ThreadRemovalPreviewDto
      */

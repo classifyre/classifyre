@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Elige un paso",
-    "sceneLabel": "Un archivo filtrado cae en una estantería de acero. Una lámpara recorre un cajón y saca tres copias, que se unen al archivo filtrado en un solo caso, y encima cae el borrador de un informe.",
-    "short": "Una lista de clientes ha salido a la luz o hay una clave en un sitio público. Classifyre encuentra las copias y reúne las evidencias; tú decides qué significa.",
+    "sceneLabel": "Tres manómetros de acero en una misma tubería: una fuente, un flujo de trabajo y un producto de datos. Las agujas caen una tras otra y las luces se ponen rojas. Baja un tablero de acero con los tres, una nota dice la causa, las agujas vuelven a subir y el tablero recibe el sello de resuelto.",
+    "short": "Una fuente se detiene, y también el flujo de trabajo y el producto de datos que dependen de ella. Classifyre los reúne en un incidente para que veas dónde empezó.",
     "steps": {
-      "0": "Alerta",
-      "1": "Copias",
-      "2": "Caso",
-      "3": "Informe"
+      "0": "Algo falla",
+      "1": "Un incidente",
+      "2": "La causa",
+      "3": "Resuelto"
     },
-    "leaked": "Exportación clientes",
-    "tag": "Filtrado",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Contratos 2025"
+        "part": "Fuente",
+        "name": "Base de la tienda"
       },
       "1": {
-        "name": "Lista clientes"
+        "part": "Flujo de trabajo",
+        "name": "Pedidos nocturnos"
       },
       "2": {
-        "name": "Clientes antiguo"
-      },
-      "3": {
-        "name": "Menú semanal"
-      },
-      "4": {
-        "name": "Clientes prueba"
+        "part": "Producto de datos",
+        "name": "Pedidos diarios"
       }
     },
-    "caseName": "Caso 042",
-    "draft": "Borrador listo. Decides tú."
+    "board": "Incidente",
+    "cause": "Contraseña cambiada",
+    "done": "Resuelto"
   },
   "making": {
     "label": "Elige un paso",

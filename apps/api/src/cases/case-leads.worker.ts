@@ -49,7 +49,7 @@ export class CaseLeadsWorker {
       });
       if (result.proposed > 0 || result.settled > 0) {
         this.logger.log(
-          `Leads of case ${caseId} refreshed (${reason}): ${result.proposed} new, ${result.settled} settled.`,
+          `Leads of incident ${caseId} refreshed (${reason}): ${result.proposed} new, ${result.settled} settled.`,
         );
       }
     }

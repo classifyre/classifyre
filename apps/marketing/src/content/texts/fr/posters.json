@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Choisir une étape",
-    "sceneLabel": "Un fichier divulgué tombe dans un rayonnage en acier. Une lampe parcourt un tiroir et en sort trois copies ; elles rejoignent le fichier dans un même dossier, sur lequel se pose un projet de rapport.",
-    "short": "Une liste de clients a fuité, ou une clé traîne dans un lieu public. Classifyre trouve les copies et réunit les preuves. À vous de dire ce que cela signifie.",
+    "sceneLabel": "Trois manomètres en acier sur un même tuyau : une source, un workflow et un produit de données. Les aiguilles tombent l’une après l’autre et les lampes passent au rouge. Un tableau en acier descend avec les trois, une note indique la cause, puis les aiguilles remontent et le tableau reçoit le tampon « résolu ».",
+    "short": "Une source s’arrête, et avec elle le workflow et le produit de données qui en dépendent. Classifyre les réunit dans un incident : vous voyez où tout a commencé.",
     "steps": {
-      "0": "Alerte",
-      "1": "Copies",
-      "2": "Dossier",
-      "3": "Rapport"
+      "0": "Quelque chose échoue",
+      "1": "Un incident",
+      "2": "La cause",
+      "3": "Résolu"
     },
-    "leaked": "Export clients",
-    "tag": "Divulgué",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Contrats 2025"
+        "part": "Source",
+        "name": "Base de la boutique"
       },
       "1": {
-        "name": "Liste clients"
+        "part": "Workflow",
+        "name": "Commandes de nuit"
       },
       "2": {
-        "name": "Clients (ancien)"
-      },
-      "3": {
-        "name": "Menu cantine"
-      },
-      "4": {
-        "name": "Clients test"
+        "part": "Produit de données",
+        "name": "Commandes du jour"
       }
     },
-    "caseName": "Dossier 042",
-    "draft": "Brouillon prêt. À vous de décider."
+    "board": "Incident",
+    "cause": "Mot de passe changé",
+    "done": "Résolu"
   },
   "making": {
     "label": "Choisir une étape",

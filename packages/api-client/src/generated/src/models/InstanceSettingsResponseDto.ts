@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { IncidentRulesDto } from './IncidentRulesDto';
+import {
+    IncidentRulesDtoFromJSON,
+    IncidentRulesDtoFromJSONTyped,
+    IncidentRulesDtoToJSON,
+    IncidentRulesDtoToJSONTyped,
+} from './IncidentRulesDto';
+
 /**
  * 
  * @export
@@ -37,6 +45,12 @@ export interface InstanceSettingsResponseDto {
      * @memberof InstanceSettingsResponseDto
      */
     certifiedNeedsGovernedInputs: boolean;
+    /**
+     * When incidents open by themselves
+     * @type {IncidentRulesDto}
+     * @memberof InstanceSettingsResponseDto
+     */
+    incidentRules: IncidentRulesDto;
     /**
      * 
      * @type {string}
@@ -127,6 +141,7 @@ export function instanceOfInstanceSettingsResponseDto(value: object): value is I
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('mcpEnabled' in value) || value['mcpEnabled'] === undefined) return false;
     if (!('certifiedNeedsGovernedInputs' in value) || value['certifiedNeedsGovernedInputs'] === undefined) return false;
+    if (!('incidentRules' in value) || value['incidentRules'] === undefined) return false;
     if (!('language' in value) || value['language'] === undefined) return false;
     if (!('timezone' in value) || value['timezone'] === undefined) return false;
     if (!('timeFormat' in value) || value['timeFormat'] === undefined) return false;
@@ -152,6 +167,7 @@ export function InstanceSettingsResponseDtoFromJSONTyped(json: any, ignoreDiscri
         'id': json['id'],
         'mcpEnabled': json['mcpEnabled'],
         'certifiedNeedsGovernedInputs': json['certifiedNeedsGovernedInputs'],
+        'incidentRules': IncidentRulesDtoFromJSON(json['incidentRules']),
         'language': json['language'],
         'timezone': json['timezone'],
         'timeFormat': json['timeFormat'],
@@ -178,6 +194,7 @@ export function InstanceSettingsResponseDtoToJSONTyped(value?: InstanceSettingsR
         'id': value['id'],
         'mcpEnabled': value['mcpEnabled'],
         'certifiedNeedsGovernedInputs': value['certifiedNeedsGovernedInputs'],
+        'incidentRules': IncidentRulesDtoToJSON(value['incidentRules']),
         'language': value['language'],
         'timezone': value['timezone'],
         'timeFormat': value['timeFormat'],

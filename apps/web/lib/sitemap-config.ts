@@ -69,12 +69,12 @@ const ENTITY_CONFIG: Record<SitemapEntityType, EntitySitemapConfig> = {
   },
   // Cases are the investigations detail route; inquiries sit one level deeper.
   case: {
-    path: (id) => `/cases/${encodeURIComponent(id)}`,
+    path: (id) => `/incidents/${encodeURIComponent(id)}`,
     changeFrequency: "weekly",
     priority: 0.7,
   },
   inquiry: {
-    path: (id) => `/cases/inquiries/${encodeURIComponent(id)}`,
+    path: (id) => `/incidents/watches/${encodeURIComponent(id)}`,
     changeFrequency: "weekly",
     priority: 0.6,
   },
@@ -127,7 +127,7 @@ export const NAMESPACE_STATIC_PATHS: ReadonlyArray<{
   { path: "/assets", changeFrequency: "daily", priority: 0.8 },
   { path: "/findings", changeFrequency: "daily", priority: 0.8 },
   { path: "/dashboard", changeFrequency: "daily", priority: 0.7 },
-  { path: "/cases", changeFrequency: "daily", priority: 0.7 },
+  { path: "/incidents", changeFrequency: "daily", priority: 0.7 },
   { path: "/detectors", changeFrequency: "weekly", priority: 0.6 },
   { path: "/glossary", changeFrequency: "weekly", priority: 0.5 },
   // Each glossary tab is its own address with its own title and description.

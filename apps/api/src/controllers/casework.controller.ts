@@ -14,10 +14,10 @@ export class CaseworkController {
   @Get('summary')
   @ReadOnlyEndpoint()
   @ApiOperation({
-    summary: 'Counts and recent activity across cases, inquiries and leads',
+    summary: 'Counts and recent activity across incidents, inquiries and leads',
     description:
       'What is being investigated right now, for the workspace dashboard. ' +
-      'Grouped counts plus the five most recent cases and the five inquiries ' +
+      'Grouped counts plus the five most recent incidents and the five inquiries ' +
       'with the most unseen matches — no scan over findings.',
   })
   @ApiResponse({ status: 200, type: CaseworkSummaryDto })

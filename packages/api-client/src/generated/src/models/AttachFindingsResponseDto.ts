@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface AttachFindingsResponseDto {
     /**
-     * Findings newly attached to the case
+     * Findings newly attached to the incident
      * @type {number}
      * @memberof AttachFindingsResponseDto
      */

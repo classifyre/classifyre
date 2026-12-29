@@ -214,7 +214,7 @@
     "linksEmpty": "Ancora nessun link. Aggiungine uno per mostrarlo sulla scheda di questo workspace.",
     "linksHint": "I link si aprono in una nuova scheda dalla scheda del workspace.",
     "linkName": "Nome",
-    "linkNamePlaceholder": "Registro dei casi",
+    "linkNamePlaceholder": "Sistema di ticket",
     "linkUrl": "URL",
     "linkAdd": "Aggiungi link",
     "linkRemoveAria": "Rimuovi il link {{name}}",
@@ -325,13 +325,11 @@
     "query": "Interroga i dati",
     "sources": "Sorgenti",
     "detectors": "Rilevatori personalizzati",
-    "cases": "Casi",
-    "investigations": "Indagini",
+    "cases": "Incidenti",
     "glossary": "Entità e glossario",
     "documentation": "Documentazione",
     "group": {
       "intelligence": "Analisi",
-      "casework": "Gestione dei casi",
       "pipeline": "Pipeline"
     },
     "agents": "Agenti",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Entità e glossario",
-    "description": "Le cose e le persone a cui si riferiscono i tuoi dati e il vocabolario condiviso da team, casi e ogni esecuzione di Harness AI.",
+    "description": "Le cose e le persone a cui si riferiscono i tuoi dati, e il vocabolario condiviso da persone, incidenti e ogni esecuzione di Harness AI.",
     "addTerm": "Aggiungi termine",
     "editTerm": "Modifica termine",
     "searchPlaceholder": "Cerca termini, alias o note…",
@@ -670,7 +668,7 @@
         "evidence": "Evidenze",
         "bindings": "Associazioni",
         "activity": "Attività",
-        "usage": "Casi e monitoraggi",
+        "usage": "Incidenti e monitoraggi",
         "entity": "Menzioni"
       },
       "noDefinition": "Ancora nessuna definizione.",
@@ -863,13 +861,13 @@
         "assets": "Asset",
         "findings": "Rilevamenti",
         "bindings": "Associazioni",
-        "cases": "Casi",
+        "cases": "Incidenti",
         "watches": "Monitoraggi"
       },
       "unusedHint": "Nulla è ancora collegato a questo termine. Associa l’output di un rilevatore o un campo dei metadati in «Associazioni», oppure usa «Trova nel testo»: i collegamenti compaiono senza una nuova scansione.",
-      "cases": "Casi",
-      "noCases": "Nessun caso usa questo termine",
-      "noCasesHint": "Un caso compare qui quando le sue evidenze sono collegate al termine o quando il caso stesso viene collegato al termine dalla lavagna.",
+      "cases": "Incidenti",
+      "noCases": "Nessun incidente usa questo termine",
+      "noCasesHint": "Un incidente compare qui quando le sue evidenze sono collegate al termine o quando l’incidente stesso viene collegato al termine dalla lavagna.",
       "about": "riguarda questo termine",
       "caseAssets": "{{count}} asset come evidenza",
       "watches": "Monitoraggi",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Spazio e pulizia",
-      "description": "Quanto spazio usa questo workspace e un modo sicuro per liberarlo. L’indagine vera e propria (sorgenti, rilevamenti, asset, casi, monitoraggi, glossario) viene misurata ma qui non viene mai eliminata.",
+      "description": "Quanto spazio usa questo workspace e un modo sicuro per liberarlo. Il lavoro vero e proprio (sorgenti, rilevamenti, asset, incidenti, monitoraggi, glossario) viene misurato ma qui non viene mai eliminato.",
       "totalData": "{{size}} di dati del workspace",
       "totalQueues": "{{size}} di job in coda completati",
       "colDataset": "Dataset",
@@ -987,9 +985,9 @@
       "colSize": "Dimensione",
       "colAction": "Azione",
       "cleanableTitle": "Dati che puoi eliminare",
-      "cleanableSubtitle": "Dati temporanei o derivati. Con la pulizia la cronologia viene ricostruita o eliminata; l’indagine vera e propria non viene mai toccata.",
+      "cleanableSubtitle": "Dati temporanei o derivati. Con la pulizia la cronologia viene ricostruita o eliminata; il lavoro vero e proprio non viene mai toccato.",
       "protectedTitle": "Dati mai eliminati da qui",
-      "protectedSubtitle": "L’indagine vera e propria. Se ne misura solo la dimensione, senza azioni di pulizia.",
+      "protectedSubtitle": "Il lavoro vero e proprio. Viene misurato solo lo spazio, senza alcuna pulizia.",
       "kept": "Conservati",
       "keptNote": "Mai eliminati",
       "clean": "Pulisci",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Rilevamenti",
-          "desc": "Problemi rilevati, con evidenze e feedback sui rilevatori: la documentazione dell’indagine."
+          "desc": "Problemi individuati, con evidenze e feedback sui rilevatori."
         },
         "assets": {
           "name": "Asset",
           "desc": "Documenti, persone e aziende trovati, con il grafo delle loro relazioni."
         },
         "cases": {
-          "name": "Casi",
-          "desc": "Fascicoli dei casi con piste, thread, collegamenti alle evidenze e ipotesi."
+          "name": "Incidenti",
+          "desc": "Incidenti con ciò che è coinvolto, piste, thread, evidenze e ipotesi."
         },
         "inquiries": {
           "name": "Monitoraggi",
-          "desc": "Domande di indagine salvate."
+          "desc": "Domande salvate."
         },
         "glossary": {
           "name": "Glossario",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Area geografica e formato",
     "regionDesc": "Lingua, formato dell’ora e fuso orario usati in tutta l’istanza.",
     "autopilot": {
-      "description": "Agenti AI autonomi che gestiscono monitoraggi e casi di indagine dopo ogni scansione. Tutte le azioni sono attribuite all’AI e registrate per intero nell’audit.",
+      "description": "Agenti AI autonomi che gestiscono monitoraggi e incidenti dopo ogni scansione. Tutte le azioni sono attribuite all’AI e registrate per intero nell’audit.",
       "inquiryEnable": "Gestione automatica dei monitoraggi",
-      "inquiryEnableDesc": "Dopo ogni scansione l’AI esamina i nuovi rilevamenti, crea o arricchisce i monitoraggi, evita i duplicati e segnala quando è il momento di aprire un caso.",
-      "caseEnableDesc": "L’AI crea e porta avanti i casi di indagine a partire dai monitoraggi: ipotesi, evidenze, rilevamenti, note, collegamenti e cambi di stato.",
-      "caseGuidancePlaceholder": "Istruzioni aggiuntive per la gestione dei casi, ad es. criteri di priorità, quando chiudere un caso, regole per i nomi…",
+      "inquiryEnableDesc": "Dopo ogni scansione l’AI esamina i nuovi rilevamenti, crea o arricchisce i monitoraggi, evita i duplicati e segnala quando è il momento di aprire un incidente.",
+      "caseEnableDesc": "L’AI apre e porta avanti gli incidenti a partire dai monitoraggi: ipotesi, evidenze, rilevamenti, note, collegamenti e cambi di stato.",
+      "caseGuidancePlaceholder": "Istruzioni aggiuntive per gli incidenti, ad es. criteri di priorità, quando risolvere un incidente, regole per i nomi…",
       "aiBadge": "AI",
-      "aiBadgeTooltip": "Eseguito dall’Autopilot delle indagini"
+      "aiBadgeTooltip": "Fatto da Autopilot"
     },
     "huggingFace": {
       "heading": "Token Hugging Face",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Funzionalità",
     "titleOne": "Attiva o disattiva",
-    "subtitle": "I motori in background che producono la maggior parte dei dati derivati di questo workspace. Se ne disattivi uno, il suo lavoro si ferma e i suoi worker vanno in pausa; l’indagine vera e propria (sorgenti, rilevamenti, asset, casi, monitoraggi, glossario) non viene mai toccata.",
+    "subtitle": "I motori in background che producono la maggior parte dei dati derivati di questo workspace. Se ne disattivi uno, il suo lavoro si ferma e i suoi worker vanno in pausa; il lavoro vero e proprio (sorgenti, rilevamenti, asset, incidenti, monitoraggi, glossario) non viene mai toccato.",
     "loading": "Lettura dello stato delle funzionalità…",
     "loadFailed": "Impossibile caricare lo stato delle funzionalità",
     "retry": "Riprova",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embedding",
-        "desc": "Il livello semantico: classifica per importanza, gruppi di testi quasi duplicati, ricerca semantica, rilevamenti simili, piste per i casi e ricerca delle evidenze di Harness AI.",
+        "desc": "Il livello semantico: classifica per importanza, gruppi di testi quasi duplicati, ricerca semantica, rilevamenti simili, piste per gli incidenti e ricerca delle evidenze di Harness AI.",
         "configure": "Modello e prestazioni"
       },
       "duplicates": {
         "name": "Rilevamento dei duplicati",
-        "desc": "Trova da solo gli asset uguali e simili dopo ogni scansione. Li vedi negli asset, nella mappa degli asset, in «Esplora» e come suggerimenti per i casi.",
+        "desc": "Trova da solo gli asset uguali e simili dopo ogni scansione. Li vedi negli asset, nella mappa degli asset, in «Esplora» e come suggerimenti negli incidenti.",
         "configure": "Cosa conta come duplicato"
       },
       "entities": {
         "name": "Entità",
-        "desc": "Collega i rilevamenti alle cose e alle persone a cui si riferiscono: ogni rilevamento che contiene il nome o un identificatore di un’entità ne è una menzione. Alimenta le pagine delle entità, la verifica delle entità candidate, i monitoraggi sulle entità e le piste per i casi.",
+        "desc": "Collega i rilevamenti alle cose e alle persone a cui si riferiscono: ogni rilevamento che contiene il nome o un identificatore di un’entità ne è una menzione. Alimenta le pagine delle entità, la verifica delle entità candidate, i monitoraggi sulle entità e le piste per gli incidenti.",
         "configure": "Entità"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Disattiva ed elimina",
       "embeddings": {
         "stop1": "Nessun nuovo vettore: i nuovi rilevamenti restano senza classifica e i punteggi di importanza esistenti non cambiano più.",
-        "stop2": "La ricerca semantica cerca solo il testo esatto; rilevamenti simili, gruppi di testi quasi duplicati e piste semantiche per i casi si fermano.",
+        "stop2": "La ricerca semantica cerca solo il testo esatto; rilevamenti simili, gruppi di testi quasi duplicati e piste semantiche per gli incidenti si fermano.",
         "stop3": "Harness AI non può più cercare evidenze per significato.",
         "stop4": "I worker di embedding e ricalibrazione vanno in pausa (Impostazioni → Worker) e da lì non si possono riattivare.",
         "keep": "Conservati: vettori, classifiche e chunk di testo dei documenti. Le scansioni continuano a salvare i chunk di testo, quindi alla riattivazione si recupera senza ripetere le scansioni.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "Nessun controllo dei duplicati dopo le scansioni; le impostazioni modificate restano in attesa fino alla riattivazione.",
-        "stop2": "I duplicati negli asset, nella mappa degli asset, in «Esplora» e nei suggerimenti per i casi non si aggiornano più, e nemmeno «Dove altro si trova».",
+        "stop2": "I duplicati negli asset, nella mappa degli asset, in «Esplora» e nei suggerimenti degli incidenti non si aggiornano più, e nemmeno «Dove altro si trova».",
         "stop3": "Le scansioni passano comunque i risultati a Harness AI: viene saltato solo il controllo dei duplicati.",
         "stop4": "Il worker correlation.scan va in pausa (Impostazioni → Worker) e da lì non si può riattivare.",
         "keep": "Conservate: tutte le corrispondenze così come sono ora.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "Nessun riconoscimento delle entità dopo le scansioni: contatori delle menzioni, entità candidate e collegamenti alle menzioni non si aggiornano più.",
-        "stop2": "I monitoraggi sulle entità e le piste per i casi non vedono più le nuove menzioni.",
+        "stop2": "I monitoraggi sulle entità e le piste per gli incidenti non vedono più le nuove menzioni.",
         "stop3": "Se è disattivato anche il rilevamento dei duplicati, i valori dei rilevamenti non vengono più indicizzati.",
         "stop4": "I worker entities.resolve ed entities.recount vanno in pausa (Impostazioni → Worker) e da lì non si possono riattivare.",
         "keep": "Conservati: tutte le entità, tutti i valori confermati e rifiutati, le entità candidate in sospeso, i collegamenti alle menzioni e i contatori così come sono ora.",
@@ -2634,10 +2632,10 @@
       "candidates": "{{count}} rilevamenti aperti non possono più essere prodotti da questo rilevatore.",
       "reasonAssetKind": "Il tipo di asset «{{value}}» è fuori ambito",
       "reasonPatternRemoved": "Il pattern «{{value}}» è stato rimosso",
-      "keptCited": "Conservati perché citati in un caso: {{count}}",
+      "keptCited": "Conservati perché citati in un incidente: {{count}}",
       "keptWatched": "Conservati perché seguiti da un monitoraggio attivo: {{count}}",
       "includeWatched": "Chiudi anche i {{count}} rilevamenti seguiti da monitoraggi attivi",
-      "includeWatchedHint": "Questi monitoraggi perderanno le relative corrispondenze. I rilevamenti citati in un caso non vengono mai chiusi.",
+      "includeWatchedHint": "Questi monitoraggi perderanno le relative corrispondenze. I rilevamenti citati in un incidente non vengono mai chiusi.",
       "willRetire": "{{count}} rilevamenti verranno segnati come risolti. Non viene registrato alcun feedback sul rilevatore e, se l’ambito viene ampliato di nuovo, si riaprono automaticamente.",
       "notProvable": "Cosa questa verifica non può valutare",
       "retireButton": "Chiudi {{count}} rilevamenti",
@@ -2971,7 +2969,7 @@
       "sources": "Sorgenti",
       "workflows": "Workflow",
       "agents": "Agenti",
-      "cases": "Casi"
+      "cases": "Incidenti"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "Un agente automatizzato ha bisogno della tua decisione."
       },
       "cases": {
-        "title": "Casi e monitoraggi",
+        "title": "Incidenti e monitoraggi",
         "hint": "Escalation e nuove corrispondenze di un monitoraggio."
       }
     },
@@ -3186,22 +3184,22 @@
     }
   },
   "cases": {
-    "search": "Cerca casi…",
-    "noInvestigations": "Nessun caso trovato",
+    "search": "Cerca incidenti…",
+    "noInvestigations": "Nessun incidente trovato",
     "noInvestigationsHint": "Modifica i filtri per ampliare la ricerca.",
-    "loading": "Caricamento dei casi…",
+    "loading": "Caricamento degli incidenti…",
     "page": {
-      "newCase": "Nuovo caso",
+      "newCase": "Nuovo incidente",
       "tabInquiries": "Monitoraggi"
     },
     "detail": {
-      "notFound": "Caso non trovato o non hai accesso per visualizzarlo.",
-      "backToCases": "Torna ai casi"
+      "notFound": "Incidente non trovato o non hai accesso per visualizzarlo.",
+      "backToCases": "Torna agli incidenti"
     },
     "statusLabels": {
       "OPEN": "Aperto",
       "IN_PROGRESS": "In corso",
-      "CLOSED": "Chiuso",
+      "CLOSED": "Risolto",
       "ARCHIVED": "Archiviato"
     },
     "severityLabels": {
@@ -3248,21 +3246,21 @@
           "findingLabel": "Tipo di rilevamento individuato",
           "detectorType": "Tipo di rilevatore che ha prodotto questo rilevamento",
           "matchedContent": "Frammento di contenuto che ha generato questo rilevamento",
-          "severity": "Quanto conta questo rilevamento per l’indagine",
+          "severity": "Quanto conta questo rilevamento per l’incidente",
           "note": "Nota dell’analista: fai clic sulla matita per modificarla",
-          "added": "Quando questo rilevamento è stato allegato al caso"
+          "added": "Quando questo rilevamento è stato allegato all’incidente"
         }
       }
     },
     "card": {
       "boardAlt": "La lavagna di {{title}} in miniatura",
-      "notDrawn": "Apri il caso per disegnarne la lavagna",
+      "notDrawn": "Apri l’incidente per disegnarne la lavagna",
       "emptyBoard": "La lavagna è ancora vuota",
       "noDescription": "Ancora nessuna descrizione",
       "unassigned": "Non assegnato",
       "updatedAt": "Aggiornato {{when}}",
       "newMatches": "Nuove corrispondenze: {{count}}",
-      "newMatchesHint": "Nuove corrispondenze nei monitoraggi collegati, da importare nel caso",
+      "newMatchesHint": "Nuove corrispondenze nei monitoraggi collegati, da importare nell’incidente",
       "stats": {
         "assets": "Asset",
         "findings": "Rilevamenti",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "Tutti i casi",
-      "rest": "Tutti gli altri casi",
-      "results": "Casi corrispondenti",
+      "all": "Tutti gli incidenti",
+      "rest": "Tutti gli altri incidenti",
+      "results": "Incidenti corrispondenti",
       "perPage": "Per pagina",
       "range": "{{from}}–{{to}} di {{total}}",
-      "emptyHint": "Creane uno con «Nuovo caso» o lascia che sia un monitoraggio ad aprirne uno."
+      "emptyHint": "Aprine uno con «Nuovo incidente», oppure lascia che lo apra Classifyre quando una scansione, un workflow o un data product continua a non riuscire."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Invia eventi agli altri tuoi sistemi",
     "listDesc": "Ogni webhook invia gli eventi che scegli, dai workspace che scegli, a un solo URL: firmati, ritentati per circa un giorno e mezzo e registrati tentativo per tentativo.",
     "emptyTitle": "Ancora nessun webhook",
-    "empty": "Creane uno per inviare eventi su scansioni, casi, accessi o richieste a un SIEM, a un sistema di ticketing o a uno strumento di automazione.",
+    "empty": "Creane uno per inviare eventi su scansioni, incidenti, accessi o richieste a un SIEM, a un sistema di ticketing o a uno strumento di automazione.",
     "emptyNoRight": "I webhook può crearli chi è autorizzato a inviare gli eventi di un workspace (webhook.manage). Chiedi a un amministratore del workspace.",
     "allWorkspaces": "Tutti i workspace",
     "workspaceCount": "{{count}} workspace",
@@ -3955,7 +3953,7 @@
       "find": "Trova",
       "suggestions": "Prossimi da aggiungere",
       "details": "Dettagli",
-      "marks": "Casi e monitoraggi"
+      "marks": "Incidenti e monitoraggi"
     },
     "rail": "Accanto al canvas",
     "railCollapse": "Chiudi il pannello",
@@ -4020,7 +4018,7 @@
       "down": "A valle, passaggio {{count}}"
     },
     "walk": "Fai doppio clic per aggiungerlo come punto di partenza",
-    "caseMark": "CASO",
+    "caseMark": "INCIDENTE",
     "inCase": "Evidenza in",
     "watchMark": "MONITORATO",
     "watchedLead": "Risponde a",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci",
     "fit": "Adatta alla vista",
-    "allToCase": "Aggiungi tutti e {{count}} a un caso",
+    "allToCase": "Aggiungi tutti e {{count}} a un incidente",
     "loading": "Caricamento…",
     "error": "Impossibile caricare i collegamenti",
     "retry": "Riprova",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Ogni tipo di collegamento ha la propria linea, come nella barra sopra il canvas. Una linea più tenue indica un punteggio più basso. Passa il puntatore su una linea per leggere perché c’è; fai clic su un tipo per vedere solo quello.",
     "howToReadYours": "Trascina dal bordo di un asset a un altro, oppure usa «Collega a…», per creare un collegamento che i dati non conoscono.",
     "startOver": "Esplora da qui",
-    "toCase": "Aggiungi a un caso",
+    "toCase": "Aggiungi a un incidente",
     "openAsset": "Apri asset",
     "openTerm": "Apri nel glossario",
     "partOf": "Parte di",
@@ -4060,8 +4058,8 @@
     "removeLink": "Rimuovi questo collegamento",
     "linkRemoved": "Collegamento rimosso",
     "linkRemoveFailed": "Impossibile rimuovere il collegamento",
-    "marksNone": "Nulla sul canvas è evidenza in un caso o risponde a un monitoraggio.",
-    "marksCases": "Casi che contengono questi asset",
+    "marksNone": "Nulla sul canvas è evidenza in un incidente o risponde a un monitoraggio.",
+    "marksCases": "Incidenti che contengono questi asset",
     "marksWatches": "Monitoraggi a cui rispondono questi asset",
     "showOnCanvas": "Mostra sul canvas",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "testo ripetuto · {{percent}}%"
     },
     "linkTitle": "Collega due asset",
-    "linkDescription": "Indica cosa li collega. Il collegamento compare in «Esplora», sulle lavagne dei casi e, se rappresenta un lineage, anche nel lineage.",
+    "linkDescription": "Indica cosa li collega. Il collegamento compare in «Esplora», sulle lavagne degli incidenti e, se rappresenta un lineage, anche nel lineage.",
     "linkFrom": "Da",
     "linkToField": "A",
     "linkOne": "Un asset",
@@ -4255,7 +4253,7 @@
       "details": "Dettagli",
       "suggestions": "Suggeriti",
       "find": "Trova",
-      "marks": "Casi"
+      "marks": "Incidenti"
     },
     "adjustMatching": "Regola la ricerca dei duplicati"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Evidenze",
     "add": "Aggiungi",
     "new": "Nuovo",
-    "cases": "Casi",
+    "cases": "Incidenti",
     "showPath": "Mostra il percorso completo",
     "dataProducts": "Data product",
     "build": "Progetta",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Monitoraggi"
     },
     "caseDetail": {
-      "conclusion": "Conclusione",
-      "caseClosed": "Caso chiuso",
-      "noConclusion": "Nessuna conclusione registrata.",
-      "conclusionDesc": "Riassumi cosa mostrano le evidenze, quale ipotesi sostengono e con quanta forza. Alla chiusura del caso, il suo monitoraggio viene archiviato.",
-      "closeCase": "Chiudi caso",
-      "closeCaseTitle": "Chiudere questo caso?",
-      "closeCaseDesc": "La conclusione viene registrata, il caso viene segnato come chiuso e il monitoraggio collegato viene archiviato (non segnala più nuove corrispondenze). Potrai riaprirlo in seguito.",
-      "conclusionRequired": "per chiudere serve una conclusione",
+      "conclusion": "Risoluzione",
+      "caseClosed": "Incidente risolto",
+      "noConclusion": "Nessuna risoluzione registrata.",
+      "conclusionDesc": "Spiega qual era la causa, come è stata corretta e cosa mostrano le evidenze. Quando risolvi l’incidente, il suo monitoraggio viene archiviato.",
+      "closeCase": "Risolvi incidente",
+      "closeCaseTitle": "Risolvere questo incidente?",
+      "closeCaseDesc": "La risoluzione viene registrata, l’incidente viene segnato come risolto e il monitoraggio collegato viene archiviato (non segnala più nuove corrispondenze). Potrai riaprirlo in seguito.",
+      "conclusionRequired": "per risolverlo serve una risoluzione",
       "noInquiryLinked": "Nessun monitoraggio collegato: le evidenze si aggiungono manualmente. Collegane uno qui sotto per importarne le corrispondenze come evidenze.",
       "archived": "archiviato",
       "editInquiryQuery": "Modifica monitoraggio",
       "unlinkInquiry": "Scollega monitoraggio",
       "unlinkInquiryTitle": "Scollegare «{{title}}»?",
-      "unlinkInquiryDesc": "Il monitoraggio e le evidenze già importate vengono conservati: viene rimosso solo il collegamento a questo caso.",
+      "unlinkInquiryDesc": "Il monitoraggio e le evidenze già importate vengono conservati: viene rimosso solo il collegamento a questo incidente.",
       "unlink": "Scollega",
       "selectMatchesToPull": "Seleziona le corrispondenze da importare",
       "pullAllMatches": "Importa tutte le corrispondenze attuali",
@@ -4317,22 +4315,22 @@
       "pulled": "{{count}} rilevamenti importati tra le evidenze",
       "failedToPull": "Impossibile importare le corrispondenze",
       "autoPull": "Aggiungi automaticamente le nuove risposte",
-      "autoPullOn": "Le nuove risposte verranno aggiunte a questo caso man mano che arrivano dalle scansioni.",
+      "autoPullOn": "Le nuove risposte verranno aggiunte a questo incidente man mano che arrivano dalle scansioni.",
       "autoPullOff": "Le nuove risposte restano qui finché non le aggiungi.",
       "autoPullUpdated": "Aggiunta automatica aggiornata",
       "failedToSetAutoPull": "Impossibile modificare l’aggiunta automatica",
       "goneMatch": "scomparsa",
-      "goneWarning": "{{count}} risposte dei monitoraggi di questo caso non si trovano più nella loro sorgente. Ciò che il caso ne cita resta, segnato come scomparso.",
-      "inquiriesTabDesc": "Le domande permanenti che guidano questo caso. Verifica cosa hanno portato le ultime scansioni senza uscire dal caso.",
+      "goneWarning": "{{count}} risposte dei monitoraggi di questo incidente non si trovano più nella loro sorgente. Ciò che l’incidente ne cita resta, segnato come scomparso.",
+      "inquiriesTabDesc": "Le domande permanenti che alimentano questo incidente. Verifica cosa hanno portato le ultime scansioni senza uscirne.",
       "selectInquiry": "Seleziona un monitoraggio per verificarne le risposte",
-      "addSelectedToCase": "Aggiungi selezionate al caso"
+      "addSelectedToCase": "Aggiungi selezionate all’incidente"
     },
     "addEvidence": {
-      "backToCase": "Torna al caso",
+      "backToCase": "Torna all’incidente",
       "title": "Aggiungi evidenza",
       "attachFindingsTo": "Allega rilevamenti a",
-      "attachFindingsDesc": "I rilevamenti già presenti nel caso sono nascosti. L’asset corrispondente viene aggiunto automaticamente come evidenza.",
-      "loading": "Caricamento del caso…",
+      "attachFindingsDesc": "I rilevamenti già presenti nell’incidente sono nascosti. L’asset corrispondente viene aggiunto automaticamente come evidenza.",
+      "loading": "Caricamento dell’incidente…",
       "attachSelected": "Allega selezionati",
       "attachCount": "Allega {{count}} rilevamenti",
       "attached": "{{count}} rilevamenti allegati come evidenze",
@@ -4344,23 +4342,23 @@
       "rescan": "Ripeti scansione",
       "archive": "Archivia",
       "deleteTitle": "Eliminare questo monitoraggio?",
-      "deleteDesc": "Il monitoraggio e la cronologia delle sue corrispondenze vengono rimossi. Le evidenze già importate nei casi vengono conservate.",
-      "casesDriven": "Casi alimentati da questo monitoraggio",
-      "openNewCase": "Apri un nuovo caso",
-      "matchesLiveDesc": "Le corrispondenze vengono calcolate in tempo reale e non sono ancora evidenze. Apri un caso per avviare un’indagine e conservare uno snapshot di ciò che selezioni.",
+      "deleteDesc": "Il monitoraggio e la cronologia delle sue corrispondenze vengono rimossi. Le evidenze già importate negli incidenti vengono conservate.",
+      "casesDriven": "Incidenti alimentati da questo monitoraggio",
+      "openNewCase": "Apri un nuovo incidente",
+      "matchesLiveDesc": "Le corrispondenze vengono calcolate in tempo reale e non sono ancora evidenze. Apri un incidente per lavorarci e conservare uno snapshot di ciò che selezioni.",
       "thisQueryLands": "Questo monitoraggio raccoglie rilevamenti da",
       "allSources": "tutte le sorgenti",
       "anyFindingType": "qualsiasi tipo di rilevamento",
       "valueIs": "con valore",
       "matchesTab": "Corrispondenze",
       "timelineTab": "Cronologia",
-      "targetCase": "Caso di destinazione…",
-      "addToCase": "Aggiungi al caso",
-      "alreadyInCase": "Le righe con l’indicazione «nel caso» sono già evidenze in {{title}}.",
+      "targetCase": "Incidente a cui aggiungere…",
+      "addToCase": "Aggiungi all’incidente",
+      "alreadyInCase": "Le righe con l’indicazione «nell’incidente» sono già evidenze in {{title}}.",
       "rescanned": "Scansione ripetuta: {{count}} nuove corrispondenze",
       "rescanFailed": "Nuova scansione non riuscita",
-      "addedToCase": "{{count}} rilevamenti aggiunti al caso",
-      "failedToAddToCase": "Impossibile aggiungere al caso",
+      "addedToCase": "{{count}} rilevamenti aggiunti all’incidente",
+      "failedToAddToCase": "Impossibile aggiungere all’incidente",
       "archived": "Monitoraggio archiviato",
       "deleted": "Monitoraggio eliminato",
       "failedToLoadInquiries": "Impossibile caricare i monitoraggi",
@@ -4404,54 +4402,54 @@
       "rematched": "Ricalcolato",
       "matchesLanded": "{{count}} nuove risposte arrivate",
       "matchesRetired": "{{count}} risposte ritirate",
-      "caseLinked": "Collegato a un caso",
-      "caseUnlinked": "Scollegato da un caso",
-      "pulledToCase": "{{count}} aggiunte a un caso",
-      "autoPulled": "{{count}} aggiunte automaticamente a un caso",
+      "caseLinked": "Collegato a un incidente",
+      "caseUnlinked": "Scollegato da un incidente",
+      "pulledToCase": "{{count}} aggiunte a un incidente",
+      "autoPulled": "{{count}} aggiunte automaticamente a un incidente",
       "cappedNote": "Limite raggiunto: ne erano disponibili {{available}}",
       "diffAdded": "aggiunto",
       "diffRemoved": "rimosso",
       "showDiff": "Cosa è cambiato"
     },
     "newCase": {
-      "title": "Apri un caso",
-      "description": "Dai un nome all’indagine, scegli le domande permanenti che la guidano e poi le risposte con cui aprire il caso.",
-      "navLabel": "Passaggi per creare il caso",
-      "back": "Indagini",
+      "title": "Apri un incidente",
+      "description": "Indica cosa non va e cosa è coinvolto. I monitoraggi possono portare i rilevamenti collegati.",
+      "navLabel": "Passaggi per aprire un incidente",
+      "back": "Incidenti",
       "stepDetails": "Dettagli",
-      "stepDetailsDesc": "Su cosa si indaga.",
-      "stepInquiries": "Monitoraggi di riferimento",
-      "stepInquiriesDesc": "Le domande permanenti che alimentano questo caso.",
+      "stepDetailsDesc": "Cosa non va.",
+      "stepInquiries": "Monitoraggi",
+      "stepInquiriesDesc": "Le domande permanenti che alimentano questo incidente.",
       "stepEvidence": "Evidenze iniziali",
-      "stepEvidenceDesc": "Quali risposte attuali entrano nel caso.",
+      "stepEvidenceDesc": "Quali risposte attuali entrano nell’incidente.",
       "newInquiry": "Nuovo monitoraggio",
       "newInquiryHint": "Si apre in una nuova scheda. Quando torni qui, lo trovi nell’elenco.",
-      "autoPullLabel": "Mantieni aggiornato questo caso",
-      "autoPullDesc": "Le scansioni successive aggiungono da sole al caso le nuove risposte di questo monitoraggio. L’opzione è disattivata per impostazione predefinita: un caso che raccoglie evidenze da solo può sorprendere, se non l’hai chiesto tu.",
+      "autoPullLabel": "Mantieni aggiornato questo incidente",
+      "autoPullDesc": "Le scansioni successive aggiungono da sole all’incidente le nuove risposte di questo monitoraggio. L’opzione è disattivata per impostazione predefinita: un incidente che raccoglie evidenze da solo può sorprendere, se non l’hai chiesto tu.",
       "noInquiriesSelected": "Ancora nessun monitoraggio selezionato",
-      "noInquiriesSelectedDesc": "Scegline uno nel passaggio precedente per vedere qui le sue risposte attuali, oppure apri il caso vuoto e aggiungi le evidenze dalla pagina del caso.",
-      "creating": "Apertura del caso…",
+      "noInquiriesSelectedDesc": "Scegline uno nel passaggio precedente per vedere qui le sue risposte attuali, oppure apri l’incidente senza monitoraggi e aggiungi le evidenze sulla sua lavagna.",
+      "creating": "Apertura dell’incidente…",
       "titleLabel": "Titolo",
-      "titlePlaceholder": "Su cosa si indaga?",
+      "titlePlaceholder": "Cosa non va?",
       "descriptionLabel": "Descrizione",
-      "descriptionPlaceholder": "Contesto, ambito, cosa ha dato origine a questa indagine…",
+      "descriptionPlaceholder": "Cosa è successo, da quando, chi è coinvolto…",
       "severityLabel": "Priorità",
       "assigneeLabel": "Assegnatario",
-      "assigneePlaceholder": "Chi guida questo caso? (facoltativo)",
-      "drivingInquiries": "Monitoraggi di riferimento",
+      "assigneePlaceholder": "Chi se ne occupa? (facoltativo)",
+      "drivingInquiries": "Monitoraggi",
       "selectInquiries": "Seleziona i monitoraggi (facoltativo)",
       "searchInquiries": "Cerca monitoraggi…",
       "noInquiriesFound": "Nessun monitoraggio trovato",
       "matchCount": "({{count}} corrispondenze)",
-      "inquiryDrivesMany": "Un monitoraggio può alimentare più casi contemporaneamente.",
-      "openCase": "Apri caso",
-      "emptyStartDesc": "Questo caso parte vuoto. Seleziona i monitoraggi a sinistra per importarne le corrispondenze come prime evidenze, oppure aggiungi le evidenze in seguito, direttamente dal workspace del caso.",
-      "selectionDesc": "Le corrispondenze selezionate vengono copiate nel caso come evidenze: il caso conserva il proprio snapshot e puoi importare in qualsiasi momento quelle più recenti.",
-      "caseOpened": "Caso aperto",
-      "caseOpenedWithFindings": "Caso aperto: {{count}} rilevamenti aggiunti come evidenze",
-      "pullFailed": "Caso aperto, ma non è stato possibile importare alcune evidenze: ripeti l’importazione dal caso.",
-      "failedToOpenCase": "Impossibile aprire il caso",
-      "titleRequired": "Dai un titolo al caso",
+      "inquiryDrivesMany": "Un monitoraggio può alimentare più incidenti contemporaneamente.",
+      "openCase": "Apri un incidente",
+      "emptyStartDesc": "Questo incidente parte vuoto. Seleziona i monitoraggi a sinistra per importarne le corrispondenze come evidenze, oppure aggiungi le evidenze più tardi sulla sua lavagna.",
+      "selectionDesc": "Le corrispondenze selezionate vengono copiate nell’incidente come evidenze: l’incidente conserva il proprio snapshot e puoi importare in qualsiasi momento quelle più recenti.",
+      "caseOpened": "Incidente aperto",
+      "caseOpenedWithFindings": "Incidente aperto: {{count}} rilevamenti aggiunti come evidenze",
+      "pullFailed": "Incidente aperto, ma non è stato possibile importare alcune evidenze: ripeti l’importazione dall’incidente.",
+      "failedToOpenCase": "Impossibile aprire l’incidente",
+      "titleRequired": "Dai un titolo all’incidente",
       "failedToLoadInquiries": "Impossibile caricare i monitoraggi",
       "failedToLoadMatches": "Impossibile caricare le corrispondenze del monitoraggio"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Esamina tutti i rilevamenti aperti, non solo quelli nuovi, e gestisce monitoraggi e casi. Gli elementi impostati su «Solo osservare» non vengono mai toccati.",
+        "descGeneral": "Esamina tutti i rilevamenti aperti, non solo quelli nuovi, e gestisce monitoraggi e incidenti. Gli elementi impostati su «Solo osservare» non vengono mai toccati.",
         "placeholderGeneral": "ad es. Crea un monitoraggio per le credenziali di database esposte, se ce ne sono…",
         "agentInquiryOnly": "Solo agente dei monitoraggi",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Esamina i rilevamenti aperti e tiene aggiornati i monitoraggi."
           },
           "case": {
-            "desc": "Crea e arricchisce i casi di indagine a partire dai monitoraggi con nuove corrispondenze."
+            "desc": "Apre e arricchisce gli incidenti a partire dai monitoraggi con nuove corrispondenze."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Passaggi del monitoraggio",
       "createTitle": "Nuovo monitoraggio",
       "editTitle": "Modifica monitoraggio",
-      "createDescription": "Un monitoraggio è una domanda salvata. I rilevamenti corrispondenti vengono seguiti, così puoi importarli in un caso. Regola i filtri e guarda in anteprima le corrispondenze attuali prima di salvare.",
+      "createDescription": "Un monitoraggio è una domanda salvata. I rilevamenti corrispondenti vengono seguiti, così puoi importarli in un incidente. Regola i filtri e guarda in anteprima le corrispondenze attuali prima di salvare.",
       "editDescription": "Aggiorna la query salvata. Se modifichi i filtri, le corrispondenze vengono ricalcolate.",
       "stepDefine": "Definizione",
       "stepDefineDesc": "Dai un nome alla domanda che ti poni.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Decidi quali rilevamenti arrivano qui.",
       "stepPreview": "Anteprima",
       "stepPreviewDesc": "Controlla le corrispondenze attuali.",
-      "stepCases": "Casi",
+      "stepCases": "Incidenti",
       "stepCasesDesc": "Dove viene usato questo monitoraggio.",
       "defineCardTitle": "Definisci il monitoraggio",
       "defineCardDesc": "La domanda a cui questo monitoraggio continua a rispondere",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Avanzate",
       "advancedDesc": "Filtri regex sul tipo di rilevamento e sul valore rilevato",
       "unobservedType": "attualmente non osservato",
-      "casesTitle": "Casi che alimenta",
-      "casesDescEdit": "Collega questo monitoraggio a un caso o scollegalo. Le modifiche hanno effetto subito; il caso conserva ciò che ha già importato.",
-      "casesDescCreate": "I casi che questo monitoraggio deve alimentare. Vengono collegati quando lo crei."
+      "casesTitle": "Incidenti che alimenta",
+      "casesDescEdit": "Collega questo monitoraggio a un incidente o scollegalo. Le modifiche hanno effetto subito; l’incidente conserva ciò che ha già importato.",
+      "casesDescCreate": "Gli incidenti che questo monitoraggio deve alimentare. Vengono collegati appena lo crei."
     },
     "inquiries": {
       "searchPlaceholder": "Cerca monitoraggi…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "La domanda salvata e il suo ambito",
       "colMatches": "Corrispondenze",
       "colMatchesHint": "Rilevamenti che attualmente corrispondono a questo monitoraggio",
-      "colCases": "Casi",
-      "colCasesHint": "Casi alimentati da questo monitoraggio",
+      "colCases": "Incidenti",
+      "colCasesHint": "Incidenti alimentati da questo monitoraggio",
       "scopeAllSources": "tutte le sorgenti",
       "scopeSources": "{{count}} sorgenti",
       "scopeAnyFinding": "qualsiasi rilevamento",
@@ -4572,8 +4570,8 @@
       "newCount": "{{count}} nuove",
       "statusActive": "attivo",
       "statusArchived": "archiviato",
-      "openCase": "Apri caso",
-      "openCaseFromInquiry": "Apri un caso dal monitoraggio",
+      "openCase": "Apri un incidente",
+      "openCaseFromInquiry": "Apri un incidente dal monitoraggio",
       "editInquiry": "Modifica monitoraggio",
       "editQuery": "Modifica query",
       "noInquiries": "0 monitoraggi"
@@ -4584,15 +4582,15 @@
     "arranging": "Disposizione di {{count}} elementi sulla lavagna…",
     "loadError": "Impossibile caricare la lavagna.",
     "retry": "Riprova",
-    "boardLabel": "Lavagna del caso",
+    "boardLabel": "Lavagna dell’incidente",
     "empty": {
       "title": "Questa lavagna è ancora vuota",
-      "body": "Qui compaiono le evidenze, le ipotesi e le note che aggiungi. Disponile nel modo più utile per il caso.",
+      "body": "Qui compaiono ciò che è coinvolto nell’incidente, le evidenze, le ipotesi e le note. Disponi tutto nel modo più chiaro per te.",
       "linkWatch": "Collega un monitoraggio",
       "addEvidence": "Aggiungi evidenza",
       "addNote": "Aggiungi una nota"
     },
-    "readOnly": "Chiuso · la lavagna è in sola lettura. Riapri il caso per modificarla.",
+    "readOnly": "Risolto · la lavagna è in sola lettura. Riapri l’incidente per modificarla.",
     "reopen": "Riapri",
     "save": {
       "saving": "Salvataggio…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Snapshot della lavagna",
       "takeSnapshot": "Crea snapshot",
       "exportPng": "Esporta PNG",
-      "closeCase": "Chiudi caso…",
+      "closeCase": "Risolvi incidente…",
       "alsoHere": "Anche qui: {{names}}",
       "cheatSheet": "Scorciatoie e legenda",
       "ledger": "Sulla lavagna",
       "findings": "Rilevamenti",
       "hypotheses": "Ipotesi",
       "spotlightEvidence": "Evidenzia tutte le evidenze",
-      "spotlightFindings": "Evidenzia tutti i rilevamenti del caso",
+      "spotlightFindings": "Evidenzia tutti i rilevamenti dell’incidente",
       "spotlightHypotheses": "Evidenzia tutte le ipotesi",
       "spotlightClear": "Mostra di nuovo tutto",
       "searchPlaceholder": "Cerca nella lavagna o aggiungi evidenze…",
-      "openCaseFile": "Apri il fascicolo del caso: {{title}}"
+      "openCaseFile": "Apri la panoramica: {{title}}"
     },
     "tools": {
       "select": "Seleziona",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Asset sconosciuto",
       "showFewer": "Mostra meno",
       "moreOnAsset": "+ altri {{count}} su questo asset",
-      "hideMore": "Nascondi i rilevamenti non presenti nel caso",
+      "hideMore": "Nascondi i rilevamenti non presenti nell’incidente",
       "attach": "Allega",
-      "attachHint": "Allega questo rilevamento al caso",
+      "attachHint": "Allega questo rilevamento all’incidente",
       "newCount": "{{count}} nuovi",
       "incoming": "Nuovo da un monitoraggio",
-      "notInCase": "Su questo asset, non nel caso",
+      "notInCase": "Su questo asset, non nell’incidente",
       "foldedHint": "{{count}} rilevamenti non mostrati: mostrali",
       "newBadge": "NUOVO"
     },
@@ -4676,7 +4674,7 @@
       "reference": "Fa riferimento a",
       "usage": "Usato da",
       "system": "Collegamento di sistema: non può essere eliminato",
-      "global": "Relazione globale · visibile in tutti i casi",
+      "global": "Relazione globale · visibile in tutti gli incidenti",
       "globalBadge": "Relazione globale",
       "suspected": "sospetto",
       "stanceSupports": "Sostiene {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Modifica collegamento",
       "confidence": "Confidenza",
       "promote": "Trasforma in relazione globale",
-      "promoteHint": "Copia questo collegamento nel grafo globale, dove è visibile da tutti i casi e nel lineage.",
+      "promoteHint": "Copia questo collegamento nel grafo globale, dove è visibile da tutti gli incidenti e nel lineage.",
       "promoted": "Relazione globale",
       "deleteEverywhere": "Elimina ovunque…",
       "deleteEverywhereTitle": "Eliminare questa relazione ovunque?",
-      "deleteEverywhereBody": "È stata creata nel grafo globale, quindi compare in tutti i casi e nella vista del lineage. Se la elimini, scompare ovunque.",
+      "deleteEverywhereBody": "È stata creata nel grafo globale, quindi compare in tutti gli incidenti e nella vista del lineage. Se la elimini, scompare ovunque.",
       "delete": "Elimina collegamento"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "Nessun riquadro",
       "bringToFront": "Porta in primo piano",
       "sendToBack": "Porta in secondo piano",
-      "removeFromCase": "Rimuovi dal caso…",
-      "removeFromCaseTitle": "Rimuovere questa evidenza dal caso?",
-      "removeFromCaseBody": "Anche i rilevamenti allegati escono dal caso. L’operazione viene registrata nella cronologia e «Annulla» ripristina tutto, comprese note e posizioni.",
-      "detach": "Stacca dal caso…",
-      "detachTitle": "Staccare questo rilevamento dal caso?",
-      "detachBody": "Il rilevamento resta nella sua sorgente: esce solo da questo caso. L’operazione viene registrata nella cronologia e «Annulla» lo riporta nel caso.",
-      "attach": "Allega al caso",
+      "removeFromCase": "Rimuovi dall’incidente…",
+      "removeFromCaseTitle": "Rimuovere questa evidenza dall’incidente?",
+      "removeFromCaseBody": "Anche i rilevamenti allegati escono dall’incidente. L’operazione viene registrata nella cronologia e «Annulla» ripristina tutto, comprese note e posizioni.",
+      "detach": "Stacca dall’incidente…",
+      "detachTitle": "Staccare questo rilevamento dall’incidente?",
+      "detachBody": "Il rilevamento resta nella sua sorgente: esce solo da questo incidente. L’operazione viene registrata nella cronologia e «Annulla» lo riporta nell’incidente.",
+      "attach": "Allega all’incidente",
       "markResolved": "Segna come risolto",
       "markFalsePositive": "Segna come falso positivo",
       "reopenFinding": "Riapri rilevamento",
-      "pin": "Aggiungi al caso",
+      "pin": "Aggiungi all’incidente",
       "hideSuggestion": "Nascondi questo suggerimento",
       "editText": "Modifica",
       "duplicate": "Duplica",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Mostra commenti risolti",
       "expandAll": "Espandi tutto",
       "collapseAll": "Comprimi tutto",
-      "neighbours": "Elementi vicini non presenti nel caso",
+      "neighbours": "Elementi vicini non presenti nell’incidente",
       "tracing": "Ricerca dei collegamenti…",
       "neighboursShown": "{{count}} visualizzati",
       "hopsOff": "Disattivati",
@@ -4858,7 +4856,7 @@
       "newFrame": "Nuovo riquadro",
       "openTimeline": "Apri cronologia",
       "openLeads": "Apri piste",
-      "openCaseFile": "Apri fascicolo del caso",
+      "openCaseFile": "Apri la panoramica",
       "openEvidence": "Apri tabella delle evidenze",
       "tidyUp": "Riordina la lavagna",
       "addWithFilters": "Aggiungi evidenza con filtri…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Ipotesi",
         "note": "Nota",
         "frame": "Riquadro",
-        "comment": "Commento"
+        "comment": "Commento",
+        "affected": "Coinvolto"
       },
       "scope": {
         "all": "Tutto",
@@ -4892,7 +4891,7 @@
       "unlock": "Sblocca (.)"
     },
     "cheatSheet": {
-      "title": "Lavagna del caso: scorciatoie e legenda",
+      "title": "Lavagna dell’incidente: scorciatoie e legenda",
       "shortcuts": "Scorciatoie",
       "key": "Legenda",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Verde / rossa / grigia: posizione rispetto a un’ipotesi (sostiene / contraddice / neutrale)",
         "double": "Grigia tratteggiata, senza freccia: duplicato o stesso contenuto",
         "lineage": "Freccia grigia con parole lungo la linea: una relazione presente nei dati (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Globo: relazione globale, visibile in tutti i casi",
+        "global": "Globo: relazione globale, visibile in tutti gli incidenti",
         "lock": "Lucchetto: collegamento di sistema, non può essere eliminato",
         "settled": "Cerchio vuoto: risolto (nel suo colore) o scartato (grigio); anello rosso tratteggiato: non più nella sorgente",
         "donut": "Anello di colori: i rilevamenti dell’asset sono compressi; ▸n li mostra",
-        "inCase": "Anello lime: l’asset è nel caso",
-        "neighbour": "Nessun anello: collegato alle evidenze, ma non nel caso; + lo aggiunge",
+        "inCase": "Anello lime: l’asset è nell’incidente",
+        "neighbour": "Nessun anello: collegato alle evidenze, ma non nell’incidente; + lo aggiunge",
         "finding": "Cerchio piccolo: un rilevamento; il colore indica la priorità, le lettere il rilevatore",
-        "more": "+n: rilevamenti dell’asset non ancora nel caso",
+        "more": "+n: rilevamenti dell’asset non ancora nell’incidente",
         "relation": "Ogni linea riporta come sono in relazione due elementi"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Sequenza degli eventi",
       "threads": "Thread",
       "leads": "Piste",
-      "caseFile": "Fascicolo del caso",
+      "caseFile": "Panoramica",
       "inquiries": "Monitoraggi",
       "evidence": "Evidenze",
       "hypothesis": "Ipotesi",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Metti sulla lavagna",
       "onBoard": "Sulla lavagna",
       "noThreads": "Ancora nessuna discussione.",
-      "noSnapshots": "Ancora nessuno snapshot. Ne viene creato uno automaticamente alla chiusura del caso.",
+      "noSnapshots": "Ancora nessuno snapshot. Ne viene creato uno automaticamente quando l’incidente viene risolto.",
       "snapshotReason": {
-        "CASE_CLOSED": "Caso chiuso",
+        "CASE_CLOSED": "Incidente risolto",
         "MANUAL": "Creato a mano"
       },
       "viewSnapshot": "Vedi",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "Tutte le ipotesi",
       "close": "Chiudi pannello",
       "detailsEmpty": "Fai clic su un asset o su un rilevamento sulla lavagna per vederne qui i dettagli.",
-      "hypothesesHint": "Tutte le ipotesi del caso, presenti o meno sulla lavagna.",
+      "hypothesesHint": "Tutte le ipotesi dell’incidente, presenti o meno sulla lavagna.",
       "newHypothesis": "Nuova ipotesi",
       "noHypotheses": "Ancora nessuna ipotesi.",
       "discussions": "Discussioni",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "Impossibile riordinare la lavagna: {{reason}}"
     },
     "suggested": {
-      "add": "Aggiungi al caso",
-      "hint": "Collegato alle evidenze, non nel caso"
+      "add": "Aggiungi all’incidente",
+      "hint": "Collegato alle evidenze, non nell’incidente"
     },
     "rail": {
       "label": "Pannelli laterali",
@@ -4994,7 +4993,7 @@
     "addEvidence": {
       "placeholder": "Nome dell’asset o testo del rilevamento…",
       "kind": "Cerca",
-      "both": "Entrambi",
+      "both": "Tutto",
       "assets": "Asset",
       "findings": "Rilevamenti",
       "hint": "Scrivi almeno due caratteri. I filtri restringono entrambi gli elenchi.",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Elimina ipotesi",
       "deleteDiscussion": "Elimina discussione",
       "deleteTitle": "Eliminare questo thread?",
-      "deleteBody": "Vengono rimossi le note, la cronologia e i collegamenti alle evidenze. Le evidenze stesse restano nel caso.",
+      "deleteBody": "Vengono rimossi le note, la cronologia e i collegamenti alle evidenze. Le evidenze stesse restano nell’incidente.",
       "delete": "Elimina",
       "deletedWithEvidence": "Ipotesi eliminata, insieme a {{findings}} rilevamenti e {{assets}} asset.",
       "deleteRules": "Vengono eliminate anche {{count}} regole dei monitoraggi legate all’ipotesi.",
-      "deleteKeep": "Mantieni le evidenze nel caso",
-      "deleteKeepHint": "{{findings}} rilevamenti e {{assets}} asset sono collegati all’ipotesi. Restano nel caso e sulla lavagna, senza una posizione.",
+      "deleteKeep": "Mantieni le evidenze nell’incidente",
+      "deleteKeepHint": "{{findings}} rilevamenti e {{assets}} asset sono collegati all’ipotesi. Restano nell’incidente e sulla lavagna, senza una posizione.",
       "deleteRemove": "Rimuovi anche le sue evidenze: {{findings}} rilevamenti, {{assets}} asset",
       "deleteRemoveHint": "Solo ciò su cui non si basa nient’altro.",
       "deleteKeptShared": "{{count}} rilevamenti collegati a un’altra ipotesi restano.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "{{count}} passaggi a monte",
       "hopsDown": "{{count}} passaggi a valle",
       "hopsSide": "di lato, a {{count}} passaggi",
-      "add": "Aggiungi al caso",
+      "add": "Aggiungi all’incidente",
       "addPath": "Aggiungi il percorso fino a qui",
       "traceFromHere": "Segui da qui",
       "empty": "Scegli «Mostra collegamenti» su un asset per seguirli.",
@@ -5069,7 +5068,7 @@
       "follow": "Segui",
       "none": "In questo modo non c’è nulla di collegato. Prova con più passaggi o più tipi.",
       "count": "{{count}} collegamenti",
-      "notInCase": "{{count}} non nel caso",
+      "notInCase": "{{count}} non nell’incidente",
       "addAll": "Aggiungi {{count}}",
       "addSide": "Aggiungi {{count}} collegamenti",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "Lo stesso contenuto altrove",
         "similar": "Contenuti che si sovrappongono (elementi vicini)"
       },
-      "inCase": "Nel caso",
+      "inCase": "Nell’incidente",
       "upstream": "A monte",
       "both": "Entrambi",
       "downstream": "A valle",
@@ -5123,7 +5122,7 @@
       "saved": "Salvato",
       "saveFailed": "Non salvato: riprova",
       "notSaved": "Non salvato",
-      "saveError": "Impossibile salvare il caso",
+      "saveError": "Impossibile salvare l’incidente",
       "opened": "Aperto {{when}}",
       "openedBy": "Aperto {{when}} da {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "Nel caso",
+        "inCase": "Nell’incidente",
         "other": "Altri rilevamenti",
         "duplicates": "Duplicati",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Simili",
         "whereElse": "Dove altro"
       },
-      "noneInCase": "Nessuno dei rilevamenti di questo asset è ancora nel caso.",
+      "noneInCase": "Nessuno dei rilevamenti di questo asset è ancora nell’incidente.",
       "browseOther": "Sfoglia gli altri rilevamenti",
       "searchOther": "Cerca tra i rilevamenti di questo asset…",
       "includeResolved": "Anche risolti",
       "loadingOther": "Caricamento dei rilevamenti…",
       "otherFailed": "Impossibile caricare i rilevamenti dell’asset.",
-      "noOther": "Tutti i rilevamenti di questo asset sono nel caso.",
+      "noOther": "Tutti i rilevamenti di questo asset sono nell’incidente.",
       "noOtherMatch": "Nessun rilevamento di questo asset corrisponde.",
       "select": "Seleziona",
       "selected": "{{count}} selezionati",
       "attachSelected": "Allega",
-      "attachedOne": "Rilevamento allegato al caso",
-      "attachedMany": "{{count}} rilevamenti allegati al caso",
+      "attachedOne": "Rilevamento allegato all’incidente",
+      "attachedMany": "{{count}} rilevamenti allegati all’incidente",
       "loadMore": "Carica altri ({{count}} rimasti)",
       "backToAsset": "Torna all’asset",
       "openFindingPage": "Pagina del rilevamento",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Relazione globale",
-          "body": "Qualcuno ha trasformato questo collegamento in una relazione dell’intero workspace: la vedono tutti i casi che contengono entrambi gli elementi."
+          "body": "Qualcuno ha trasformato questo collegamento in una relazione dell’intero workspace: la vedono tutti gli incidenti che contengono entrambi gli elementi."
         }
       },
       "valuesHidden": "I valori sono nascosti: per leggerli serve l’accesso al contenuto dei rilevamenti."
@@ -5234,37 +5233,37 @@
   },
   "caseCleanup": {
     "title": "Pulizia automatica",
-    "stepDesc": "Cosa esce dal caso da solo.",
-    "description": "Lascia che da questo caso escano le evidenze non più valide. Per impostazione predefinita è tutto disattivato: nulla esce dal caso finché non lo attivi qui.",
+    "stepDesc": "Cosa esce dall’incidente da solo.",
+    "description": "Lascia che da questo incidente escano le evidenze non più valide. Per impostazione predefinita è tutto disattivato: nulla esce dall’incidente finché non lo attivi qui.",
     "rules": {
       "removeGoneFindings": {
         "label": "Rimuovi i rilevamenti scomparsi",
-        "hint": "Un rilevamento che una scansione non trova più, o che è stato eliminato, esce da questo caso."
+        "hint": "Un rilevamento che una scansione non trova più, o che è stato eliminato, esce da questo incidente."
       },
       "removeResolvedFindings": {
         "label": "Rimuovi i rilevamenti risolti",
-        "hint": "Un rilevamento segnato come risolto esce da questo caso. I falsi positivi e i rilevamenti ignorati restano."
+        "hint": "Un rilevamento segnato come risolto esce da questo incidente. I falsi positivi e i rilevamenti ignorati restano."
       },
       "removeGoneAssets": {
         "label": "Rimuovi gli asset scomparsi",
-        "hint": "Un asset eliminato dalla sua sorgente esce da questo caso insieme ai suoi rilevamenti."
+        "hint": "Un asset eliminato dalla sua sorgente esce da questo incidente insieme ai suoi rilevamenti."
       }
     },
-    "timelineNote": "Tutto ciò che esce dal caso viene registrato nella cronologia: quale rilevamento e perché.",
+    "timelineNote": "Tutto ciò che esce dall’incidente viene registrato nella cronologia: quale rilevamento e perché.",
     "previewChecking": "Verifica di cosa verrebbe rimosso…",
-    "previewNothing": "Al momento in questo caso non c’è nulla da rimuovere. D’ora in poi la regola si applica appena qualcosa vi rientra.",
-    "previewNow": "Al salvataggio, questi elementi escono subito dal caso:",
+    "previewNothing": "Al momento in questo incidente non c’è nulla da rimuovere. D’ora in poi la regola si applica appena qualcosa vi rientra.",
+    "previewNow": "Al salvataggio, questi elementi escono subito dall’incidente:",
     "previewGone": "{{count}} rilevamenti non più trovati",
     "previewResolved": "{{count}} rilevamenti risolti",
     "previewAssets": "{{count}} asset scomparsi dalla loro sorgente, con {{findings}} rilevamenti",
-    "savedWithRemovals": "Salvato. {{count}} elementi sono usciti dal caso; li trovi nella cronologia.",
+    "savedWithRemovals": "Salvato. {{count}} elementi sono usciti dall’incidente; li trovi nella cronologia.",
     "filters": "{{count}} filtri sui rilevamenti",
     "noFilters": "Nessun filtro sui rilevamenti",
     "manageFilters": "Filtri…",
-    "panelHint": "Ogni opzione ha effetto appena la attivi; ciò che esce dal caso compare nella cronologia.",
+    "panelHint": "Ogni opzione ha effetto appena la attivi; ciò che esce dall’incidente compare nella cronologia.",
     "confirmTitle": "Attivare «{{rule}}»?",
-    "confirmBody": "La regola si applica subito: ciò che già vi rientra esce ora dal caso.",
-    "previewTurnOn": "Se la attivi, questi elementi escono dal caso:",
+    "confirmBody": "La regola si applica subito: ciò che già vi rientra esce ora dall’incidente.",
+    "previewTurnOn": "Se la attivi, questi elementi escono dall’incidente:",
     "confirmAction": "Attiva"
   },
   "caseFilters": {
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Escludi rilevamenti",
       "editTitle": "Modifica filtro sul valore",
-      "description": "I rilevamenti corrispondenti escono ora da questo caso e nessun monitoraggio li aggiunge di nuovo, né da solo né con «Importa tutte le corrispondenze attuali». Puoi comunque allegarne uno a mano.",
+      "description": "I rilevamenti corrispondenti escono ora da questo incidente e nessun monitoraggio li aggiunge di nuovo, né da solo né con «Importa tutte le corrispondenze attuali». Puoi comunque allegarne uno a mano.",
       "scope": "Si applica a",
-      "scopeCase": "Tutti i monitoraggi di questo caso",
+      "scopeCase": "Tutti i monitoraggi di questo incidente",
       "scopeWatch": "Solo «{{title}}»",
       "by": "Filtra per",
       "byType": "Tipo di rilevamento",
       "byValue": "Valore",
-      "typesHint": "Tipi presenti in questo caso o nelle risposte dei suoi monitoraggi.",
+      "typesHint": "Tipi presenti in questo incidente o nelle risposte dei suoi monitoraggi.",
       "typesSearch": "Cerca tipi…",
       "typesEmpty": "Nessun tipo di rilevamento da scegliere.",
       "typesLoading": "Caricamento dei tipi…",
-      "inCase": "{{count}} nel caso",
+      "inCase": "{{count}} nell’incidente",
       "answers": "{{count}} risposte",
       "approximate": "Il numero di risposte è una stima: un monitoraggio filtra anche per valore.",
       "alreadyFiltered": "già filtrato",
@@ -5301,10 +5300,10 @@
       "patternHint": "Confrontato con il valore della corrispondenza. Usa ^…$ per far corrispondere l’intero valore; maiuscole e minuscole contano.",
       "addPattern": "Aggiungi un altro pattern",
       "removePattern": "Rimuovi questo pattern",
-      "ruleMatches": "{{count}} corrispondenze in questo caso",
+      "ruleMatches": "{{count}} corrispondenze in questo incidente",
       "checking": "Verifica…",
-      "previewNone": "Al momento in questo caso non c’è nessuna corrispondenza. D’ora in poi le risposte corrispondenti vengono saltate.",
-      "previewSome": "{{count}} rilevamenti di questo caso corrispondono e verranno staccati ora:",
+      "previewNone": "Al momento in questo incidente non c’è nessuna corrispondenza. D’ora in poi le risposte corrispondenti vengono saltate.",
+      "previewSome": "{{count}} rilevamenti di questo incidente corrispondono e verranno staccati ora:",
       "previewMore": "e altri {{count}}",
       "submit": "Escludi",
       "submitDetach": "Escludi e stacca {{count}}",
@@ -5317,7 +5316,7 @@
       "failed": "Impossibile salvare il filtro",
       "removeEmptied": "Rimuovi anche gli asset rimasti senza rilevamenti",
       "removeEmptiedCount": "{{count}} asset al momento",
-      "removeEmptiedHint": "Esce dal caso anche ogni asset i cui unici rilevamenti nel caso sono quelli esclusi dal filtro. Vale una sola volta, adesso; gli asset che hai aggiunto senza rilevamenti restano.",
+      "removeEmptiedHint": "Esce dall’incidente anche ogni asset i cui unici rilevamenti nell’incidente sono quelli esclusi dal filtro. Vale una sola volta, adesso; gli asset che hai aggiunto senza rilevamenti restano.",
       "submitAssets": "rimuovi {{count}} asset",
       "assetsRemoved": "Rimossi anche {{count}} asset rimasti senza rilevamenti."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "{{count}} esclusi dai filtri",
     "rulesCaseWide": "Regole per tutti i monitoraggi",
     "rulesWatch": "Regole",
-    "rulesHint": "I filtri tengono fuori dal caso i rilevamenti corrispondenti. Le escalation li contrassegnano, li evidenziano sulla lavagna e li aggiungono anche quando l’aggiunta automatica è disattivata. Se valgono entrambi, prevale il filtro.",
+    "rulesHint": "I filtri tengono fuori dall’incidente i rilevamenti corrispondenti. Le escalation li contrassegnano, li evidenziano sulla lavagna e li aggiungono anche quando l’aggiunta automatica è disattivata. Se valgono entrambi, prevale il filtro.",
     "rowFilter": "Escludi",
     "rowEscalate": "Metti in escalation",
     "addFilter": "Aggiungi filtro",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Collega a un’ipotesi",
-    "none": "Ancora nessuna: le risposte di questo monitoraggio vengono solo aggiunte al caso.",
-    "noHypotheses": "Aggiungi prima un’ipotesi al caso, poi potrai collegarle le risposte.",
+    "none": "Ancora nessuna: le risposte di questo monitoraggio vengono solo aggiunte all’incidente.",
+    "noHypotheses": "Aggiungi prima un’ipotesi all’incidente, poi potrai collegarle le risposte.",
     "add": "Aggiungi regola per ipotesi",
     "edit": "Modifica regola",
     "remove": "Rimuovi regola",
-    "hint": "Quando le risposte di questo monitoraggio entrano nel caso, vengono collegate all’ipotesi con una posizione (sostiene, contraddice o neutrale) e compaiono accanto a lei sulla lavagna, dentro il suo riquadro se ne ha uno.",
+    "hint": "Quando le risposte di questo monitoraggio entrano nell’incidente, vengono collegate all’ipotesi con una posizione (sostiene, contraddice o neutrale) e compaiono accanto a lei sulla lavagna, dentro il suo riquadro se ne ha uno.",
     "everyAnswer": "ogni risposta",
     "linkCount": "Collegamenti creati da questa regola: {{count}}",
     "removed": "Regola rimossa. I collegamenti che ha creato restano.",
     "removedUnlinked": "Regola rimossa, insieme ai collegamenti che aveva creato ({{count}}).",
     "failedToRemove": "Impossibile rimuovere la regola",
     "removeTitle": "Rimuovere questa regola?",
-    "removeBody": "Le nuove risposte di questo monitoraggio non verranno più collegate a «{{hypothesis}}». I collegamenti già creati dalla regola ({{count}}) restano come sono; le evidenze non vengono mai tolte dal caso.",
+    "removeBody": "Le nuove risposte di questo monitoraggio non verranno più collegate a «{{hypothesis}}». I collegamenti già creati dalla regola ({{count}}) restano come sono; le evidenze non vengono mai tolte dall’incidente.",
     "removeLinks": "Rimuovi anche i collegamenti creati da questa regola ({{count}})",
-    "removeLinksHint": "I rilevamenti e gli asset restano nel caso e sulla lavagna; sparisce solo la loro posizione rispetto all’ipotesi.",
+    "removeLinksHint": "I rilevamenti e gli asset restano nell’incidente e sulla lavagna; sparisce solo la loro posizione rispetto all’ipotesi.",
     "removeConfirm": "Rimuovi regola",
     "stance": {
       "SUPPORTS": "Sostiene",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Collega le risposte a un’ipotesi",
       "editTitle": "Modifica la regola per l’ipotesi",
-      "description": "Le risposte di «{{watch}}» che entrano in questo caso vengono collegate all’ipotesi che scegli, con la posizione che indichi, e compaiono accanto a lei sulla lavagna. Gli altri casi continuano a gestire lo stesso monitoraggio a modo loro.",
-      "noHypotheses": "Questo caso non ha ancora un’ipotesi. Aggiungine una sulla lavagna, poi torna qui.",
+      "description": "Le risposte di «{{watch}}» che entrano in questo incidente vengono collegate all’ipotesi che scegli, con la posizione che indichi, e compaiono accanto a lei sulla lavagna. Gli altri incidenti continuano a gestire lo stesso monitoraggio a modo loro.",
+      "noHypotheses": "Questo incidente non ha ancora un’ipotesi. Aggiungine una sulla lavagna, poi torna qui.",
       "hypothesis": "Ipotesi",
       "pickHypothesis": "Scegli un’ipotesi",
       "stance": "Posizione",
@@ -5379,7 +5378,7 @@
       "pickType": "Scegli un tipo di rilevamento",
       "why": "Perché (facoltativo)",
       "whyPlaceholder": "ad es. un patrimonio netto negativo e in calo fa pensare a una società di comodo",
-      "applyExisting": "Collega anche ciò che il caso contiene già da questo monitoraggio",
+      "applyExisting": "Collega anche ciò che l’incidente contiene già da questo monitoraggio",
       "applyExistingHint": "I collegamenti che hai creato a mano non vengono mai modificati.",
       "editHint": "Se cambi posizione o ipotesi, i collegamenti già creati da questa regola si aggiornano di conseguenza. Un nuovo filtro sulle risposte vale da ora in poi.",
       "submit": "Aggiungi regola",
@@ -5400,7 +5399,7 @@
     "matched": "Corrisponde a {{rule}}",
     "clear": "Annulla escalation",
     "clearAll": "Annulla tutte le escalation",
-    "cleared": "Escalation annullata. Il rilevamento resta nel caso.",
+    "cleared": "Escalation annullata. Il rilevamento resta nell’incidente.",
     "clearedAll": "Escalation annullate: {{count}}.",
     "failedToClear": "Impossibile annullare l’escalation",
     "summary": "Rilevamenti in escalation: {{count}}",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Metti i rilevamenti in escalation",
       "editTitle": "Modifica escalation",
-      "description": "I rilevamenti corrispondenti vengono messi in escalation ed evidenziati sulla lavagna. Quelli già nel caso vengono contrassegnati subito; le nuove risposte corrispondenti entrano da sole, anche quando l’aggiunta automatica è disattivata, e parte una notifica.",
-      "previewSome": "Rilevamenti di questo caso che corrispondono e vanno subito in escalation: {{count}}",
-      "previewNone": "Per ora nel caso non c’è nessuna corrispondenza. Le nuove risposte corrispondenti entreranno già in escalation.",
+      "description": "I rilevamenti corrispondenti vengono messi in escalation ed evidenziati sulla lavagna. Quelli già nell’incidente vengono contrassegnati subito; le nuove risposte corrispondenti entrano da sole, anche quando l’aggiunta automatica è disattivata, e parte una notifica.",
+      "previewSome": "Rilevamenti di questo incidente che corrispondono e vanno subito in escalation: {{count}}",
+      "previewNone": "Per ora nell’incidente non c’è nessuna corrispondenza. Le nuove risposte corrispondenti entreranno già in escalation.",
       "submit": "Metti in escalation",
       "submitCount": "Metti in escalation ({{count}})",
       "save": "Salva",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Suggerimenti per questo caso. Si aggiornano da soli quando cambiano le evidenze o i monitoraggi e quando apri la lavagna.",
+    "intro": "Suggerimenti per questo incidente. Si aggiornano da soli quando cambiano le evidenze o i monitoraggi e quando apri la lavagna.",
     "refresh": "Aggiorna",
     "refreshHint": "Cerca subito nuove piste",
     "refreshed": "{{count}} nuove piste",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "in {{asset}}",
     "accept": "Accetta",
-    "acceptHint": "Aggiungi al caso, accanto a ciò a cui si riferisce",
+    "acceptHint": "Aggiungi all’incidente, accanto a ciò a cui si riferisce",
     "dismiss": "Scarta",
     "showOnBoard": "Mostra sulla lavagna a cosa si riferisce",
     "openWatch": "Apri il monitoraggio",
     "dismissTitle": "Scartare questa pista?",
     "dismissManyTitle": "Scartare {{count}} piste?",
-    "dismissBody": "Non verranno più suggerite per questo caso. Se vuoi, scrivi perché: Autopilot ne tiene conto.",
+    "dismissBody": "Non verranno più suggerite per questo incidente. Se vuoi, scrivi perché: Autopilot ne tiene conto.",
     "reasonPlaceholder": "Motivo (facoltativo)…",
     "dismissConfirm": "Scarta",
     "dismissShown": "Scarta tutte le {{count}} visualizzate",
-    "accepted": "Aggiunta al caso",
+    "accepted": "Aggiunta all’incidente",
     "acceptFailed": "Impossibile accettare la pista",
     "dismissed": "Pista scartata",
     "dismissedMany": "{{count}} piste scartate",
     "dismissFailed": "Impossibile scartare",
     "emptyTitle": "Niente da esaminare",
-    "emptyBody": "Le piste compaiono da sole man mano che il caso cresce: documenti che somigliano alle tue evidenze, rilevamenti simili e risposte importanti dei tuoi monitoraggi.",
+    "emptyBody": "Le piste compaiono da sole man mano che l’incidente cresce: documenti che somigliano alle tue evidenze, rilevamenti simili e risposte importanti dei tuoi monitoraggi.",
     "noMatch": "Nessuna pista corrisponde a questi filtri.",
     "reviewed": "Esaminate ({{count}})",
     "status": {
       "ACCEPTED": "Accettata",
       "DISMISSED": "Scartata",
-      "inCase": "Già nel caso"
+      "inCase": "Già nell’incidente"
     },
     "drag": "Trascina sulla lavagna per aggiungerla",
     "loading": "Caricamento delle piste…",
     "resolved": "Rilevamento risolto",
-    "reviewedHint": "Ciò che non è più nel caso si può trascinare di nuovo sulla lavagna (o aggiungere); l’esito dell’esame non cambia.",
-    "inCaseShort": "Nel caso",
-    "inCaseNow": "Ciò che questa pista indica ora è nel caso",
+    "reviewedHint": "Ciò che non è più nell’incidente si può trascinare di nuovo sulla lavagna (o aggiungere); l’esito dell’esame non cambia.",
+    "inCaseShort": "Nell’incidente",
+    "inCaseNow": "Ciò che questa pista indica ora è nell’incidente",
     "addAgain": "Aggiungi",
     "addAgainHint": "Mettila sulla lavagna (l’esito dell’esame resta)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Colore del collegamento = grado di similarità tra gli asset.",
       "excludeHelp": "Fai clic con il tasto destro su un valore per escludere il rumore (ad es. «null»).",
       "recomputing": "Ricalcolo…",
-      "useFocusedInCase": "Usa quelli in evidenza in un caso",
-      "addVisibleHere": "Aggiungi quelli visibili a questo caso",
-      "addFocusedHere": "Aggiungi quelli in evidenza a questo caso",
-      "useVisibleInCase": "Usa quelli visibili in un caso",
+      "useFocusedInCase": "Usa quelli in evidenza in un incidente",
+      "addVisibleHere": "Aggiungi quelli visibili a questo incidente",
+      "addFocusedHere": "Aggiungi quelli in evidenza a questo incidente",
+      "useVisibleInCase": "Usa quelli visibili in un incidente",
       "resetView": "Reimposta"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Impossibile aggiungere l’esclusione"
     },
     "caseAction": {
-      "title": "Asset → caso",
-      "desc": "Usa {{count}} asset in un caso di indagine.",
-      "newCase": "Nuovo caso",
-      "existingCase": "Caso esistente",
+      "title": "Asset → incidente",
+      "desc": "Usa {{count}} asset in un incidente.",
+      "newCase": "Nuovo incidente",
+      "existingCase": "Incidente esistente",
       "caseTitle": "Titolo",
       "caseTitlePlaceholder": "ad es. Identità esposta in più sorgenti",
       "description": "Descrizione",
       "severity": "Priorità",
-      "pickCase": "Caso",
-      "pickCasePlaceholder": "Seleziona un caso…",
+      "pickCase": "Incidente",
+      "pickCasePlaceholder": "Seleziona un incidente…",
       "attachFindings": "Allega anche i rilevamenti degli asset",
       "assetChecklist": "Asset da allegare",
       "assetChecklistCount": "{{selected}} di {{total}} selezionati",
       "submit": "Applica",
       "working": "Applicazione…",
-      "titleRequired": "Inserisci un titolo per il caso",
-      "caseRequired": "Scegli un caso",
+      "titleRequired": "Inserisci un titolo per l’incidente",
+      "caseRequired": "Scegli un incidente",
       "done": "Aggiunti: {{assets}} asset e {{findings}} rilevamenti",
-      "failed": "Operazione sul caso non riuscita"
+      "failed": "Impossibile aggiungere gli asset all’incidente"
     },
     "occurrences": {
       "title": "Dove altro si trova",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "L’agente dei casi legge i monitoraggi che l’agente dei monitoraggi ha appena creato o ampliato."
+          "case": "L’agente degli incidenti legge i monitoraggi che l’agente dei monitoraggi ha appena creato o ampliato."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Ricreare gli embedding di questo workspace?",
       "confirmBody": "Questa modifica ridefinisce lo spazio vettoriale: i vettori esistenti non sono più confrontabili con quelli nuovi. Classifyre li eliminerà e ricreerà in background gli embedding del corpus.",
       "confirmDeletes": "Elimina {{vectors}} vettori ({{size}}) e tutti i punteggi di ranking delle evidenze che ne derivano.",
-      "confirmKeeps": "Rilevamenti, asset e casi non vengono toccati. Il ranking resta a zero finché non finiscono la ricreazione degli embedding e la successiva ricalibrazione.",
+      "confirmKeeps": "Rilevamenti, asset e incidenti non vengono toccati. Il ranking resta a zero finché non finiscono la ricreazione degli embedding e la successiva ricalibrazione.",
       "confirmChanges": "Modifiche: {{fields}}",
       "confirmProceed": "Elimina e ricrea",
       "confirmCancel": "Annulla",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Monitoraggi e casi"
+        "investigations": "Monitoraggi e incidenti"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Origine comune a monte",
       "pathHint": "Una copia derivata: uno dei due deriva dall’altro, oppure entrambi vengono dallo stesso punto. È previsto, non è un problema.",
       "noPath": "Nessun percorso, ma entrambi hanno un lineage",
-      "noPathHint": "A quanto pare due team hanno costruito la stessa cosa in modo indipendente. È la situazione che merita un approfondimento.",
+      "noPathHint": "A quanto pare due team hanno costruito la stessa cosa in modo indipendente. È la coppia che merita un approfondimento.",
       "unknown": "Lineage sconosciuto",
       "unknownHint": "Per almeno uno di questi asset non abbiamo il lineage. È una lacuna di copertura, non un’evidenza in un senso o nell’altro.",
       "coverage": "{{count}} archi di lineage",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – Piattaforma di data governance sovrana",
       "ogDescription": "Data governance sovrana sui database, i lakehouse e i file che hai già: mascheramento live, accesso governato per SQL, BI e AI e un audit log completo sulla tua infrastruttura.",
       "twitterTitle": "Classifyre – Piattaforma di data governance sovrana",
-      "twitterDescription": "Data governance sovrana: classificazione dei dati dove si trovano, mascheramento live, accesso governato per SQL, BI e AI e casi."
+      "twitterDescription": "Data governance sovrana: classificazione dei dati dove si trovano, mascheramento live, accesso governato per SQL, BI e AI, incidenti di fuga di dati."
     },
     "workspaces": {
       "title": "Workspace",
       "description": "Scegli un workspace. Ognuno ha le proprie sorgenti, regole di accesso e rilevamenti.",
-      "ogTitle": "Workspace: fascicoli isolati | Classifyre",
-      "ogDescription": "Ogni workspace ha le proprie sorgenti, scansioni e rilevamenti: scegline uno per continuare o apri un nuovo fascicolo."
+      "ogTitle": "Workspace: ognuno con le proprie sorgenti | Classifyre",
+      "ogDescription": "Ogni workspace ha le proprie sorgenti, scansioni e rilevamenti: scegline uno per continuare o configurane uno nuovo."
     },
     "dashboard": {
       "title": "Dashboard: governance, qualità e utilizzo",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}}: dettagli del rilevatore",
       "descriptionWithEntity": "{{name}}: configurazione, cronologia degli addestramenti e scenari di test."
     },
-    "investigations": {
-      "title": "Indagini: casi, monitoraggi e Autopilot AI",
-      "description": "Conduci indagini in cui i rilevamenti diventano risposte: i monitoraggi cercano corrispondenze, le impronte collegano i duplicati tra sistemi e i casi raccolgono evidenze, ipotesi e una conclusione, con o senza l’Autopilot AI.",
-      "ogTitle": "Indagini: casi e monitoraggi | Classifyre",
-      "ogDescription": "Monitoraggi che cercano corrispondenze, impronte dei duplicati e casi fondati su evidenze, con l’Autopilot o a mano."
-    },
     "caseDetail": {
-      "title": "Dettagli del caso: evidenze, ipotesi e cronologia",
-      "description": "Lavora su un caso con grafo delle evidenze, discussioni, cronologia e fascicolo. Collega monitoraggi, aggiungi le corrispondenze, formula ipotesi e scrivi una conclusione, oppure lascia che sia Harness AI a lavorare sul caso.",
-      "ogTitle": "Dettagli del caso: evidenze e ipotesi | Classifyre",
-      "ogDescription": "Grafo delle evidenze, monitoraggi collegati, ipotesi e cronologia delle attività di un caso di indagine.",
-      "titleWithEntity": "{{name}}: dettagli del caso",
+      "title": "Incidente: cosa è coinvolto, evidenze e cronologia",
+      "description": "Un incidente: le sorgenti, i workflow e i data product coinvolti, le evidenze su una lavagna, ipotesi, monitoraggi e cronologia, fino alla risoluzione.",
+      "ogTitle": "Incidente: cosa è coinvolto ed evidenze | Classifyre",
+      "ogDescription": "Cosa è coinvolto in un incidente, le evidenze su una lavagna, ipotesi e cronologia.",
+      "titleWithEntity": "{{name}}: incidente",
       "descriptionWithEntity": "{{name}}: grafo delle evidenze, ipotesi, monitoraggi collegati e cronologia delle attività."
     },
     "inquiryDetail": {
-      "title": "Dettagli del monitoraggio: domanda, corrispondenze e casi",
-      "description": "Una domanda salvata che segue tutti i rilevamenti corrispondenti ai suoi filtri. Rivedi le corrispondenze attuali, guarda i casi che alimenta, cercane di nuove e aggiungi i rilevamenti a un caso come evidenze.",
-      "ogTitle": "Dettagli del monitoraggio: corrispondenze e casi | Classifyre",
-      "ogDescription": "Le corrispondenze attuali di una query salvata sui rilevamenti, i casi che alimenta e le evidenze da aggiungere con un clic.",
+      "title": "Dettagli del monitoraggio: domanda, corrispondenze e incidenti",
+      "description": "Una domanda salvata che segue tutti i rilevamenti corrispondenti ai suoi filtri. Rivedi le corrispondenze attuali, guarda gli incidenti che alimenta, cercane di nuove e aggiungi i rilevamenti a un incidente come evidenze.",
+      "ogTitle": "Dettagli del monitoraggio: corrispondenze e incidenti | Classifyre",
+      "ogDescription": "Le corrispondenze attuali di una domanda salvata, gli incidenti che alimenta ed evidenze con un clic.",
       "titleWithEntity": "{{name}}: dettagli del monitoraggio",
-      "descriptionWithEntity": "{{name}}: corrispondenze attuali di questa query salvata e casi che alimenta."
+      "descriptionWithEntity": "{{name}}: le corrispondenze attuali di questa domanda salvata e gli incidenti che alimenta."
     },
     "inquiryNew": {
       "title": "Nuovo monitoraggio: salva una domanda sui rilevamenti",
       "description": "Crea un monitoraggio che segue tutti i futuri rilevamenti corrispondenti ai suoi filtri: per sorgente, rilevatore, tipo e valore. Controlla le corrispondenze attuali prima di salvare.",
       "ogTitle": "Nuovo monitoraggio: una domanda salvata | Classifyre",
-      "ogDescription": "Definisci una domanda che continua a dare risposte: filtri, anteprima e creazione di un caso con un clic."
+      "ogDescription": "Definisci una domanda che continua a dare risposte: filtri, anteprima e un incidente con un clic."
     },
     "caseNew": {
-      "title": "Apri un caso: raccogli evidenze e ipotesi",
-      "description": "Apri un nuovo caso di indagine. Aggiungi titolo, descrizione, priorità e i monitoraggi che lo alimentano: usa le loro corrispondenze attuali come prime evidenze oppure parti da un caso vuoto e allega i rilevamenti in seguito.",
-      "ogTitle": "Apri un caso: nuova indagine | Classifyre",
-      "ogDescription": "Titolo, priorità, monitoraggi ed evidenze: avvia un nuovo caso di indagine."
+      "title": "Apri un incidente: cosa non va e cosa è coinvolto",
+      "description": "Apri un incidente: indica cosa non va, elenca le sorgenti, i workflow e i data product coinvolti e importa i rilevamenti dai monitoraggi.",
+      "ogTitle": "Apri un incidente | Classifyre",
+      "ogDescription": "Titolo, priorità, cosa è coinvolto, monitoraggi ed evidenze."
     },
     "cases": {
-      "title": "Casi: indagini e monitoraggi",
-      "description": "Gestisci le indagini in un unico posto: raccogli le evidenze sulla lavagna del caso e lascia che i monitoraggi ti portino i nuovi rilevamenti.",
-      "ogTitle": "Casi: indagini | Classifyre",
-      "ogDescription": "Indagini con le evidenze sulla lavagna di un caso, e monitoraggi."
+      "title": "Incidenti: scansioni, workflow e data product che non riescono",
+      "description": "Scopri cosa non va nei tuoi dati e cosa è coinvolto. Gli incidenti si aprono da soli quando scansioni, workflow o data product continuano a non riuscire, e tengono insieme evidenze e cronologia fino alla risoluzione.",
+      "ogTitle": "Incidenti | Classifyre",
+      "ogDescription": "Cosa non va nei tuoi dati, cosa è coinvolto e come è stato risolto."
     },
     "settings": {
       "title": "Impostazioni: workspace, agenti e configurazione AI",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Glossario: vocabolario canonico e mappa delle entità",
-      "description": "Il vocabolario canonico condiviso da operatori, casi e ogni esecuzione di Harness AI. Aggiungi termini, alias e tipi di entità (persona, organizzazione, luogo) e verifica che cosa Autopilot deve considerare come riferimento certo.",
+      "description": "Il vocabolario canonico condiviso da operatori, incidenti e ogni esecuzione di Harness AI. Aggiungi termini, alias e tipi di entità (persona, organizzazione, luogo) e verifica che cosa Autopilot deve considerare come riferimento certo.",
       "ogTitle": "Glossario: vocabolario canonico | Classifyre",
-      "ogDescription": "Termini, alias e annotazioni di entità condivisi, su cui si basano operatori, casi e Harness AI.",
+      "ogDescription": "Termini, alias e annotazioni di entità condivisi, su cui si basano operatori, incidenti e Harness AI.",
       "tabs": {
         "concepts": {
           "title": "Concetti del glossario: termini e definizioni",
-          "description": "Sfoglia tutti i concetti del glossario: termini canonici, alias, codici e definizioni condivisi da operatori, casi e Harness AI.",
+          "description": "Sfoglia tutti i concetti del glossario: termini canonici, alias, codici e definizioni condivisi da operatori, incidenti e Harness AI.",
           "ogTitle": "Concetti del glossario: termini e definizioni",
-          "ogDescription": "Sfoglia tutti i concetti del glossario: termini canonici, alias, codici e definizioni condivisi da operatori, casi e Harness AI."
+          "ogDescription": "Sfoglia tutti i concetti del glossario: termini canonici, alias, codici e definizioni condivisi da operatori, incidenti e Harness AI."
         },
         "entities": {
           "title": "Entità del glossario: persone, organizzazioni, luoghi",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Mappa del glossario: concetti, evidenze e connessioni",
-          "description": "Tutti i concetti approvati su un’unica mappa, raggruppati per schema e con una dimensione che dipende dalle evidenze. Scopri di che cosa parlano i tuoi dati e che cosa compare insieme, poi agisci: attiva un monitoraggio su un concetto o aggiungilo a un caso.",
+          "description": "Tutti i concetti approvati su un’unica mappa, raggruppati per schema e con una dimensione che dipende dalle evidenze. Scopri di che cosa parlano i tuoi dati e che cosa compare insieme, poi agisci: attiva un monitoraggio su un concetto o aggiungilo a un incidente.",
           "ogTitle": "Mappa del glossario: concetti, evidenze e connessioni",
           "ogDescription": "Tutti i concetti approvati su un’unica mappa, raggruppati per schema e con una dimensione che dipende dalle evidenze."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Termine del glossario: definizione, evidenze e associazioni",
-      "description": "Un termine del glossario: definizione, alias e codici, i documenti che ne sono evidenza e i rilevatori, i casi e i monitoraggi che ne dipendono.",
+      "description": "Un termine del glossario: definizione, alias e codici, i documenti che ne sono evidenza e i rilevatori, gli incidenti e i monitoraggi che ne dipendono.",
       "ogTitle": "Termine del glossario: definizione ed evidenze | Classifyre",
-      "ogDescription": "Un termine del glossario con definizione, alias, evidenze nei tuoi dati e casi che ne dipendono.",
+      "ogDescription": "Un termine del glossario con definizione, alias, evidenze nei tuoi dati e incidenti che ne dipendono.",
       "titleWithEntity": "{{name}}: termine del glossario",
-      "descriptionWithEntity": "{{name}}: definizione, alias, evidenze nei tuoi dati e i casi e i monitoraggi che dipendono da questo termine del glossario.",
+      "descriptionWithEntity": "{{name}}: definizione, alias, evidenze nei tuoi dati e gli incidenti e i monitoraggi che dipendono da questo termine del glossario.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}}: termine del glossario",
-          "descriptionWithEntity": "{{name}}: definizione, alias, codici e relazioni nel glossario, con i dati e i casi che ne dipendono."
+          "descriptionWithEntity": "{{name}}: definizione, alias, codici e relazioni nel glossario, con i dati e gli incidenti che ne dipendono."
         },
         "properties": {
           "titleWithEntity": "{{name}}: proprietà",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}}: i rilevatori, i campi e le ricerche di valori che associano i dati a questo termine del glossario."
         },
         "usage": {
-          "titleWithEntity": "{{name}}: casi e monitoraggi",
-          "descriptionWithEntity": "{{name}}: i casi e i monitoraggi che dipendono da questo termine del glossario."
+          "titleWithEntity": "{{name}}: incidenti e monitoraggi",
+          "descriptionWithEntity": "{{name}}: gli incidenti e i monitoraggi che dipendono da questo termine del glossario."
         },
         "activity": {
           "titleWithEntity": "{{name}}: attività",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Documentazione: collega, scansiona e indaga",
-      "description": "La documentazione di Classifyre spiega l’app sezione per sezione: collega Confluence, Jira, SharePoint e altro, avvia scansioni, fai il triage dei rilevamenti, deduplica gli asset e conduci indagini con l’AI di Autopilot.",
-      "ogTitle": "Documentazione: collega, scansiona e indaga | Classifyre",
-      "ogDescription": "Collega e scansiona le sorgenti, rivedi i rilevamenti e indaga su ciò che conta, con l’AI di Autopilot al lavoro per te. Guide per ogni flusso."
+      "title": "Documentazione: collega, scansiona e governa con Classifyre",
+      "description": "La documentazione di Classifyre spiega l’app sezione per sezione: collega Confluence, Jira, SharePoint e altro, avvia scansioni, fai il triage dei rilevamenti, deduplica gli asset e gestisci gli incidenti.",
+      "ogTitle": "Documentazione: collega, scansiona e governa | Classifyre",
+      "ogDescription": "Collega le sorgenti, scansionale, esamina i rilevamenti e gestisci gli incidenti. Guide per ogni attività."
     },
     "dataProducts": {
       "title": "Data product",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Aggiungi a un caso",
-    "description": "{{count}} elementi verranno aggiunti al caso che scegli. Un asset entra come evidenza; un rilevamento porta con sé il suo asset.",
-    "existing": "Caso esistente",
-    "new": "Nuovo caso",
-    "search": "Cerca casi aperti…",
-    "loading": "Caricamento dei casi…",
-    "noCases": "Nessun caso aperto corrisponde.",
+    "title": "Aggiungi a un incidente",
+    "description": "{{count}} elementi verranno aggiunti all’incidente che scegli. Un asset entra come evidenza; un rilevamento porta con sé il suo asset.",
+    "existing": "Incidente esistente",
+    "new": "Nuovo incidente",
+    "search": "Cerca incidenti aperti…",
+    "loading": "Caricamento degli incidenti…",
+    "noCases": "Nessun incidente aperto corrisponde.",
     "submit": "Aggiungi {{count}}",
     "added": "{{count}} aggiunti a «{{title}}».",
-    "openCase": "Apri caso",
-    "failed": "Impossibile aggiungere al caso",
-    "inCaseShort": "Nel caso",
+    "openCase": "Apri un incidente",
+    "failed": "Impossibile aggiungere all’incidente",
+    "inCaseShort": "Nell’incidente",
     "addShort": "Aggiungi",
     "attachShort": "Allega",
     "menu": {
-      "addToCase": "Aggiungi a un caso…",
-      "addHere": "Aggiungi a questo caso",
-      "addManyHere": "Aggiungi {{count}} a questo caso",
-      "attach": "Allega al suo asset in questo caso",
-      "inCase": "Già in questo caso",
-      "allInCase": "Tutti già in questo caso"
+      "addToCase": "Aggiungi a un incidente…",
+      "addHere": "Aggiungi a questo incidente",
+      "addManyHere": "Aggiungi {{count}} a questo incidente",
+      "attach": "Allega al suo asset in questo incidente",
+      "inCase": "Già in questo incidente",
+      "allInCase": "Tutti già in questo incidente"
     },
-    "boardAdded": "Aggiunto al caso: {{label}}",
-    "boardAddedMany": "{{count}} aggiunti al caso"
+    "boardAdded": "Aggiunto all’incidente: {{label}}",
+    "boardAddedMany": "{{count}} aggiunti all’incidente",
+    "descriptionAffected": "{{name}} compare come coinvolto nell’incidente che apri o scegli."
   },
   "caseWatches": {
     "heading": "Monitoraggi · {{count}}",
@@ -6463,10 +6457,10 @@
     "loadingList": "Caricamento dei monitoraggi…"
   },
   "inquiryCases": {
-    "none": "Questo monitoraggio non alimenta ancora nessun caso.",
-    "noneYet": "Scegli i casi che questo monitoraggio deve alimentare; verrà collegato quando lo crei.",
-    "link": "Collega a un caso",
-    "unlink": "Scollega da questo caso",
+    "none": "Questo monitoraggio non alimenta ancora nessun incidente.",
+    "noneYet": "Scegli gli incidenti che questo monitoraggio deve alimentare; verrà collegato quando lo crei.",
+    "link": "Collega a un incidente",
+    "unlink": "Scollega da questo incidente",
     "remove": "Non collegare",
     "unlinkTitle": "Non alimentare più «{{title}}»?",
     "linked": "Ora alimenta «{{title}}».",
@@ -6508,12 +6502,12 @@
     "searchSources": "Cerca sorgenti…",
     "noMatches": "Nessuna corrispondenza.",
     "allSources": "Tutte le sorgenti",
-    "highlightCase": "Evidenzia un caso",
-    "noCase": "Nessun caso evidenziato",
+    "highlightCase": "Evidenzia un incidente",
+    "noCase": "Nessun incidente evidenziato",
     "layout": "Disposizione",
     "expand": "Schermo intero",
     "collapse": "Esci da schermo intero",
-    "caseLens": "{{title}} · {{count}} concetti nel caso",
+    "caseLens": "{{title}} · {{count}} concetti nell’incidente",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci",
     "fit": "Adatta la mappa",
@@ -6530,7 +6524,7 @@
       "built": "Costruita {{when}}",
       "notBuilt": "Non ancora costruita",
       "hint": "Passa il mouse su un concetto per evidenziare le sue connessioni. Fai clic per vedere evidenze e azioni; doppio clic per aprirlo.",
-      "addToCase": "Aggiungi a un caso…",
+      "addToCase": "Aggiungi a un incidente…",
       "watch": "Monitora",
       "evidence": "Evidenze",
       "copyLink": "Copia link",
@@ -6548,15 +6542,15 @@
       "howToRead": "Come leggere la mappa"
     },
     "addToCase": {
-      "title": "Aggiungi «{{concept}}» a un caso",
-      "description": "Scegli il caso, o creane uno, e decidi che cosa comporta l’aggiunta.",
-      "about": "Il caso riguarda questo concetto",
-      "aboutHint": "Il caso compare nel concetto e il concetto compare nel pannello Significato del caso.",
-      "pin": "Fissalo sulla lavagna del caso",
+      "title": "Aggiungi «{{concept}}» a un incidente",
+      "description": "Scegli l’incidente, o creane uno, e decidi che cosa comporta l’aggiunta.",
+      "about": "L’incidente riguarda questo concetto",
+      "aboutHint": "L’incidente compare nel concetto e il concetto compare nel pannello Significato dell’incidente.",
+      "pin": "Fissalo sulla lavagna dell’incidente",
       "pinHint": "La sua scheda compare sulla lavagna, pronta per collegarci le evidenze.",
       "watch": "Poi monitora i nuovi rilevamenti che lo riguardano",
-      "watchHint": "Apre un nuovo monitoraggio su questo concetto, collegato al caso.",
-      "submit": "Aggiungi al caso",
+      "watchHint": "Apre un nuovo monitoraggio su questo concetto, collegato all’incidente.",
+      "submit": "Aggiungi all’incidente",
       "submitAndWatch": "Aggiungi e configura il monitoraggio",
       "added": "«{{concept}}» aggiunto a «{{title}}»."
     },
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "Impossibile caricare l’entità",
     "mergedInto": "Unita a",
-    "notLinking": "Questa entità non è ancora approvata. Le sue menzioni sono elencate qui per aiutarti a valutarla, ma si collegano a documenti, monitoraggi e casi solo dopo l’approvazione.",
+    "notLinking": "Questa entità non è ancora approvata. Le sue menzioni sono elencate qui per aiutarti a valutarla, ma si collegano a documenti, monitoraggi e incidenti solo dopo l’approvazione.",
     "anchor": "Record di riferimento",
     "sources": "Sorgenti",
     "sourceCounts": "{{mentions}} menzioni · {{assets}} asset",
@@ -7232,7 +7226,7 @@
     "label": "Pubblico, in sola lettura",
     "description": "Chiunque nel tuo tenant può leggerlo senza autorizzazione; se si trova nel primo tenant dell’installazione, può leggerlo anche chi non ha effettuato l’accesso. Nessuno ottiene il diritto di modificarlo e nessun altro tenant lo vede mai.",
     "confirmTitle": "Rendere pubblico questo workspace?",
-    "confirmDescription": "Sorgenti, rilevamenti, casi e tutto il resto diventano leggibili, in sola lettura, per chiunque nel tuo tenant e, nel primo tenant, per chiunque apra Classifyre senza accedere. Puoi renderlo di nuovo privato in qualsiasi momento.",
+    "confirmDescription": "Sorgenti, rilevamenti, incidenti e tutto il resto diventano leggibili, in sola lettura, per chiunque nel tuo tenant e, nel primo tenant, per chiunque apra Classifyre senza accedere. Puoi renderlo di nuovo privato in qualsiasi momento.",
     "confirm": "Rendi pubblico",
     "published": "Il workspace è pubblico, in sola lettura.",
     "unpublished": "Il workspace è di nuovo privato.",
@@ -10317,6 +10311,102 @@
       "other_kind": "Questo file descrive tabelle e metriche. Importalo nella scheda Metriche di un data product.",
       "twice": "Due di questi file sono dello stesso tipo. Importali uno dopo l'altro.",
       "no_model": "Nessuno di questi file descrive tabelle e metriche. Gli oggetti di business si importano nel glossario."
+    }
+  },
+  "incidents": {
+    "affected": "Coinvolto",
+    "objects": "Sorgenti, workflow, data product",
+    "nothingAffected": "Ancora nessuna sorgente, nessun workflow e nessun data product in elenco.",
+    "add": "Aggiungi",
+    "remove": "Rimuovi dall’incidente",
+    "seeWhy": "Vedi perché",
+    "types": {
+      "source": "Sorgente",
+      "workflow": "Workflow",
+      "data_product": "Data product"
+    },
+    "open": {
+      "source": "Apri la sorgente",
+      "workflow": "Apri il workflow",
+      "data_product": "Apri il data product"
+    },
+    "states": {
+      "failing": "In errore",
+      "recovered": "Ripristinato",
+      "none": "In elenco",
+      "missing": "Eliminato"
+    },
+    "signals": {
+      "scan_failed": "Le scansioni non riescono",
+      "findings_spike": "Aumento improvviso dei rilevamenti",
+      "workflow_failed": "Le esecuzioni pianificate non riescono"
+    },
+    "health": {
+      "degraded": "Lo stato è peggiorato",
+      "blocked": "Bloccato da un controllo non superato",
+      "unavailable": "Non disponibile"
+    },
+    "reasons": {
+      "unreachable": "Impossibile raggiungere il sistema.",
+      "sign_in": "Il sistema ha rifiutato l’accesso.",
+      "access_denied": "L’account non ha accesso ai dati.",
+      "rate_limited": "Il sistema limita la frequenza delle richieste.",
+      "timeout": "Il sistema non ha risposto in tempo.",
+      "certificate": "Il certificato del sistema non è stato accettato."
+    },
+    "inARow": "{{count}} di seguito",
+    "spike": "{{findings}} rilevamenti, di solito {{usual}}",
+    "startedWhen": "iniziato {{when}}",
+    "recoveredWhen": "ripristinato {{when}}",
+    "noSignals": "Da quando è stato aggiunto non ha avuto problemi.",
+    "lines": {
+      "feeds": "alimenta",
+      "holds": "contiene",
+      "feedsDescribe": "{{from}} alimenta {{to}}",
+      "holdsDescribe": "{{from}} contiene {{to}}",
+      "feedsTitle": "Uno si basa sull’altro",
+      "feedsBody": "Se il primo ha un problema, è probabile che ne risenta anche il secondo. Classifyre lo sa da come sono configurati.",
+      "holdsTitle": "La sorgente di questa evidenza",
+      "holdsBody": "L’asset è stato trovato in questa sorgente."
+    },
+    "pick": {
+      "placeholder": "Cerca sorgenti, workflow, data product…",
+      "none": "Nessun risultato"
+    },
+    "filters": {
+      "automatic": "Aperto automaticamente",
+      "automaticHint": "Solo gli incidenti aperti da Classifyre",
+      "affected": "Cosa è coinvolto",
+      "anyAffected": "Qualsiasi cosa"
+    },
+    "automatic": "Aperto automaticamente",
+    "automaticHint": "Classifyre l’ha aperto perché qualcosa continuava a non riuscire o è cambiato all’improvviso.",
+    "andMore": "+{{count}} altri",
+    "button": {
+      "open": "Apri un incidente",
+      "show": "Incidente: {{title}}",
+      "showMany": "{{count}} incidenti aperti"
+    },
+    "form": {
+      "step": "Cosa è coinvolto",
+      "stepDesc": "Le sorgenti, i workflow e i data product che hanno il problema.",
+      "hint": "Puoi aggiungerne altri in seguito. Compaiono sulla lavagna, con ciò che non va in questo momento."
+    },
+    "settings": {
+      "title": "Incidenti automatici",
+      "description": "Classifyre apre un incidente da solo quando qualcosa continua ad andare storto. Ciò che è collegato condivide un unico incidente. Si risolve da solo quando tutto è ripristinato, a meno che qualcuno ci abbia lavorato.",
+      "scanFailures": "Scansioni non riuscite",
+      "scanFailuresDesc": "Le scansioni di una sorgente non riescono più volte di seguito.",
+      "workflowFailures": "Workflow non riusciti",
+      "workflowFailuresDesc": "Le esecuzioni pianificate di un workflow non riescono più volte di seguito. Quelle avviate a mano non contano.",
+      "dataProductHealth": "Data product in cattivo stato",
+      "dataProductHealthDesc": "Lo stato misurato di un data product attivo è peggiorato, bloccato o non disponibile.",
+      "findingsSpikes": "Aumento improvviso dei rilevamenti",
+      "findingsSpikesDesc": "Una scansione trova molto più del solito. Questo incidente deve risolverlo una persona.",
+      "failuresInARow": "Errori consecutivi",
+      "failuresInARowDesc": "Quante scansioni o esecuzioni pianificate devono non riuscire prima che si apra un incidente.",
+      "saved": "Incidenti automatici aggiornati",
+      "failed": "Impossibile salvare le impostazioni degli incidenti automatici"
     }
   }
 }

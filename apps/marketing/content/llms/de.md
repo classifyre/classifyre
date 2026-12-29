@@ -52,7 +52,7 @@ Organisationen betreiben Classifyre selbst, mit dem eigenen Team oder einem Inte
 - [Sicherheit](https://www.classifyre.com/de/security/): Sicherheitsmodell, gespeicherte Daten, Offboarding, SQL-Leseprotokolle und klare Grenzen
 - [Support & Kontakt](https://www.classifyre.com/de/support/): Dokumentation, GitHub-Issues und direkter Draht zu den Entwicklern
 - [Über Classifyre](https://www.classifyre.com/de/made-in-europe/): Entwickelt in Österreich, nach europäischen Datenschutz- und Sicherheitsstandards
-- [Incident Response](https://www.classifyre.com/de/use-cases/incident-response/): Datenabflüsse aufklären, systemübergreifende Fingerprints, Fallakten
+- [Vorfälle](https://www.classifyre.com/de/use-cases/incident-response/): Was passiert, wenn eine Quelle, ein Workflow oder ein Datenprodukt ausfällt: ein Vorfall mit allem Betroffenen, Beweismitteln und Lösung
 
 ## Dokumentation & Code
 

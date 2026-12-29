@@ -23,7 +23,8 @@ export const CaseBoardItemKind = {
     Comment: 'COMMENT',
     Note: 'NOTE',
     Frame: 'FRAME',
-    Term: 'TERM'
+    Term: 'TERM',
+    Subject: 'SUBJECT'
 } as const;
 export type CaseBoardItemKind = typeof CaseBoardItemKind[keyof typeof CaseBoardItemKind];
 

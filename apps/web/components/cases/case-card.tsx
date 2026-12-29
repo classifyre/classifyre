@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Radar, UserRound } from "lucide-react";
+import { ArrowRight, Radar, UserRound, Zap } from "lucide-react";
 import type { CaseResponseDto } from "@workspace/api-client";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -10,10 +10,12 @@ import { SeverityBadge, Tooltip, TooltipContent, TooltipTrigger } from "@workspa
 import { cn } from "@workspace/ui/lib/utils";
 import { AiActorBadge, isAiActor } from "@/components/ai-actor-badge";
 import { CaseStatusBadge } from "@/components/case-status-badge";
+import { affectedIcon, useAffectedText } from "@/components/incidents/affected";
 import { OpenedBadge } from "@/components/opened-badge";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { formatDate, formatRelative } from "@/lib/date";
+import { toAffected } from "@/lib/incidents";
 import { useNsPath } from "@/lib/ns-path";
 import { STATUS_TONE, statusBadgeClass } from "@/lib/status-tone";
 import { plainText } from "@/lib/plain-text";
@@ -32,10 +34,10 @@ const DOT_GRID: React.CSSProperties = {
 };
 
 /**
- * One case on the investigations page: its board drawn small on top, then
+ * One incident on the list: its board drawn small on top, then
  * what decides whether to open it now — priority and status, what it is
  * about, how much it holds, what is waiting in it, who has it and how fresh
- * it is. The whole card opens the case.
+ * it is. The whole card opens the incident.
  */
 export function CaseCard({
   item,
@@ -62,7 +64,7 @@ export function CaseCard({
 
   return (
     <Link
-      href={nsPath(`/cases/${item.id}`)}
+      href={nsPath(`/incidents/${item.id}`)}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-summary`}
       className="group block h-full rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -95,6 +97,16 @@ export function CaseCard({
               {t(`cases.severityLabels.${item.severity}` as TranslationKey)}
             </SeverityBadge>
             {isAiActor(item.createdBy) && <AiActorBadge />}
+            {item.automatic && (
+              <span
+                className={cn(statusBadgeClass, "inline-flex items-center gap-1 border-border px-1.5 py-0.5 text-muted-foreground")}
+                title={t("incidents.automaticHint")}
+                data-testid="case-automatic"
+              >
+                <Zap className="size-3" aria-hidden />
+                {t("incidents.automatic")}
+              </span>
+            )}
             <CaseStatusBadge status={item.status} className="ml-auto" />
           </div>
 
@@ -115,6 +127,8 @@ export function CaseCard({
               {summary || t("cases.card.noDescription")}
             </p>
           </div>
+
+          {item.affected.length > 0 && <AffectedLine affected={item.affected} />}
 
           {/* The rules between cells are the gaps showing the border colour
               through, so they hold whether the strip is one row or two. */}
@@ -178,6 +192,41 @@ export function CaseCard({
         </CardContent>
       </Card>
     </Link>
+  );
+}
+
+/** Names on one card; the rest is a number. */
+const AFFECTED_SHOWN = 3;
+
+/** What the incident affects, by name, the failing ones first and marked. */
+function AffectedLine({ affected }: { affected: CaseResponseDto["affected"] }) {
+  const { t } = useTranslation();
+  const text = useAffectedText();
+  const objects = affected.map(toAffected).sort((a, b) => Number(b.state === "failing") - Number(a.state === "failing"));
+  const more = objects.length - AFFECTED_SHOWN;
+  return (
+    <ul className="flex flex-wrap items-center gap-1.5 text-xs" aria-label={t("incidents.affected")} data-testid="case-affected">
+      {objects.slice(0, AFFECTED_SHOWN).map((object) => {
+        const Icon = affectedIcon(object);
+        return (
+          <li
+            key={object.entryId}
+            className={cn(
+              "inline-flex max-w-full min-w-0 items-center gap-1 rounded-[4px] border px-1.5 py-0.5",
+              object.state === "failing" ? "border-destructive/60" : "border-border",
+            )}
+            title={`${text.kind(object.type)}: ${object.name} · ${text.state(object.state)}`}
+          >
+            <Icon
+              className={cn("size-3 shrink-0", object.state === "failing" ? "text-destructive" : "text-muted-foreground")}
+              aria-hidden
+            />
+            <span className="max-w-40 truncate">{object.name}</span>
+          </li>
+        );
+      })}
+      {more > 0 && <li className="text-muted-foreground">{t("incidents.andMore", { count: more })}</li>}
+    </ul>
   );
 }
 

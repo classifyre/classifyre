@@ -95,7 +95,7 @@ showcaseAngle: "Czterdzieści formatów. Jeden skan. Nic nie wypada przez typ pl
   proves="Pełna szerokość w jednym skanie: dokumenty, skany czytane przez OCR, transkrypcje nagrań audio i wideo, zagnieżdżone archiwa, załączniki e-maili, kod i konfiguracje, mapy i formaty tabel analitycznych. Pliki z tabelami automatycznie stają się zamaskowanymi tabelami SQL."
   quickLinks={[
     { label: "Ponad 1050 wykryć w 55 plikach", path: "/file-formats/findings" },
-    { label: "Sprawa: dane klientów według typu pliku", path: "/file-formats/cases" },
+    { label: "Incydent: dane klientów według typu pliku", path: "/file-formats/cases" },
     { label: "Kontrolowany zbiór danych SQL z 5 formatów", path: "/file-formats/assets?tab=governed" },
     { label: "Własny detektor: Project Nightjar", path: "/file-formats/detectors" },
   ]}
@@ -133,7 +133,7 @@ Otwórz [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/f
   1. Jakie klucze i hasła są w plikach?
   2. Gdzie poza eksportem z banku są konta bankowe?
   3. Gdzie pojawia się poufna nazwa **„Project Nightjar”**? (własny detektor znajduje ją w dokumentach, tekstach i plikach)
-- **Sprawę „Customer data outside the systems, by file type”** (dane klientów poza systemami, według typu pliku): grupuje rozproszone dane osobowe według formatu, żeby inspektor ochrony danych i IT mogli po kolei ustalić priorytety porządków.
+- **Incydent „Customer data outside the systems, by file type”** (dane klientów poza systemami, według typu pliku): grupuje rozproszone dane osobowe według formatu, żeby inspektor ochrony danych i IT mogli po kolei ustalić priorytety porządków.
 - **Jeden współdzielony zbiór danych SQL na żywo** (dziś jego miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)), który łączy rekordy klientów bezpośrednio z plików **Parquet, Avro, JSON Lines, JSON i Delta** na zasobie plikowym. Nazwiska klientów są zamaskowane, a e-maile zamienione na deterministyczny hash na podstawie nazwy kolumny.
 
 <WorkspaceScreen
@@ -186,8 +186,8 @@ Pięć różnych formatów analitycznych z jednego dysku współdzielonego, poł
 <WorkspaceScreen
   locale="pl"
   src="/blog/assets/showcase/screens/file-formats-cases.webp"
-  alt="Widok spraw w obszarze roboczym Personal Data in Every File Type ze sprawą „Customer data outside the systems, by file type”"
-  caption="Sprawa grupuje dane osobowe znalezione poza głównymi bazami według formatu pliku, więc IT i inspektor ochrony danych mogą porządkować kategorię po kategorii."
+  alt="Widok incydentów w obszarze roboczym Personal Data in Every File Type z incydentem „Customer data outside the systems, by file type”"
+  caption="Incydent grupuje dane osobowe znalezione poza głównymi bazami według formatu pliku, więc IT i inspektor ochrony danych mogą porządkować kategorię po kategorii."
   livePath="/file-formats/cases"
 />
 
@@ -206,7 +206,7 @@ Na prawdziwych zasobach plikowych leży dwadzieścia lat pomieszanych formatów.
 
 - **Skan obejmuje wszystkie ponad 40 formatów, a SQL na żywo z bucketu tylko część z nich.** Tabele Parquet, Avro, JSON Lines, JSON, CSV oraz Delta i Iceberg można odpytywać w SQL bezpośrednio z magazynu obiektowego. Pliki baz DuckDB, ORC, Arrow IPC, Lance i Paimon są skanowane, klasyfikowane i dają wykrycia, ale nie da się ich jeszcze odpytać w SQL z bucketu.
 - **Maskowanie to pseudonimizacja, nie anonimizacja.** Maskowanie nazwisk i hashowanie e-maili w plikach tabelarycznych chroni pracę analityków i pozwala nadal łączyć dane, ale nie anonimizuje w sensie prawnym plików na dysku.
-- **OCR i transkrypcja zależą od jakości źródła.** Zaszumione nagrania i skany o niskiej rozdzielczości pogarszają odczyt tekstu. Najważniejsze dowody warto sprawdzić bezpośrednio w powiązanych wykryciach i sprawach.
+- **OCR i transkrypcja zależą od jakości źródła.** Zaszumione nagrania i skany o niskiej rozdzielczości pogarszają odczyt tekstu. Najważniejsze dowody warto sprawdzić bezpośrednio w powiązanych wykryciach i incydentach.
 
 ## Czytaj dalej
 

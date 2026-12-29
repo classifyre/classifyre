@@ -36,7 +36,7 @@ export class FindingBulkOperationDto {
 
   @ApiProperty({
     description:
-      'Findings deliberately left alone (e.g. cited by a case). Always 0 for a plain status change.',
+      'Findings deliberately left alone (e.g. cited by an incident). Always 0 for a plain status change.',
   })
   exempted: number;
 

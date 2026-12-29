@@ -21,11 +21,11 @@ export default function IncidentResponseRoute() {
         path="/use-cases/incident-response/"
         locale={locale}
         keywords={[
+          "data incident management",
+          "open source data incident management",
+          "data pipeline incident",
+          "data quality incident",
           "data leak incident response",
-          "data breach investigation",
-          "leaked secrets",
-          "duplicate detection across systems",
-          "case management for data leaks",
         ]}
         ogImagePath={img.url}
         ogTitle={copy.metaTitle}

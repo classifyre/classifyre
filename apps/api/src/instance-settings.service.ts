@@ -4,6 +4,7 @@ import { MaskedConfigCryptoService } from './masked-config-crypto.service';
 import type { InstanceSettings, Prisma } from '@prisma/client';
 import { InstanceSettingsResponseDto } from './dto/instance-settings-response.dto';
 import { UpdateInstanceSettingsDto } from './dto/update-instance-settings.dto';
+import { parseIncidentRules } from './incidents/incident-rules';
 
 const INSTANCE_SETTINGS_ID = 1;
 
@@ -23,6 +24,7 @@ export class InstanceSettingsService {
       id: settings.id,
       mcpEnabled: settings.mcpEnabled,
       certifiedNeedsGovernedInputs: settings.certifiedNeedsGovernedInputs,
+      incidentRules: parseIncidentRules(settings.incidentRules),
       language: settings.language,
       timezone: settings.timezone,
       timeFormat: settings.timeFormat,
@@ -57,7 +59,7 @@ export class InstanceSettingsService {
   async updateSettings(
     updateDto: UpdateInstanceSettingsDto,
   ): Promise<InstanceSettingsResponseDto> {
-    await this.ensureSingleton();
+    const current = await this.ensureSingleton();
 
     const rawTimezone = updateDto.timezone?.trim();
     if (updateDto.timezone !== undefined && !rawTimezone) {
@@ -121,6 +123,16 @@ export class InstanceSettingsService {
         ? {
             certifiedNeedsGovernedInputs:
               updateDto.certifiedNeedsGovernedInputs,
+          }
+        : {}),
+      ...(updateDto.incidentRules !== undefined
+        ? {
+            incidentRules: {
+              ...parseIncidentRules(
+                updateDto.incidentRules,
+                parseIncidentRules(current.incidentRules),
+              ),
+            },
           }
         : {}),
       ...(updateDto.language !== undefined

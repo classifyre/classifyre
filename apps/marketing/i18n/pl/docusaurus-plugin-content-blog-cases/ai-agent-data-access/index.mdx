@@ -101,7 +101,7 @@ showcaseAngle: "Zdecyduj, co twoja AI może czytać, zanim to przeczyta."
   proves="Asystenta AI obowiązują przez MCP dokładnie te same reguły dostępu i maskowania co człowieka, niezależnie od tego, czy ktoś używa Claude, ChatGPT czy Copilota. Dane osobowe są usuwane, zanim trafią do modelu, a nie po fakcie."
   quickLinks={[
     { label: "Współdzielone zbiory danych bezpieczne dla AI", path: "/ai-agent-data-access/assets?tab=governed" },
-    { label: "Sprawa: audyt przed uruchomieniem", path: "/ai-agent-data-access/cases" },
+    { label: "Incydent: audyt przed uruchomieniem", path: "/ai-agent-data-access/cases" },
     { label: "Glosariusz dla ludzi i AI", path: "/ai-agent-data-access/glossary" },
     { label: "Wykrycia w zgłoszeniach", path: "/ai-agent-data-access/findings" },
   ]}
@@ -120,7 +120,7 @@ W tej typowej konfiguracji zespół AI musi pokazać CISO i zespołowi ochrony d
 Otwórz [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access) bez zakładania konta i obejrzyj:
 
 - **Dwa współdzielone zbiory danych bezpieczne dla AI** (dziś ich miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)): `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) i `AI-safe account health` (`shared.assistants.ai_safe_account_health`). To je odpytują asystenci zamiast surowych tabel klientów i HR.
-- **Sprawę audytu przed uruchomieniem:** **„Pre-launch audit: may assistants read support data?”** (czy asystenci mogą czytać dane obsługi klienta?), z dowodami, że dane osobowe są usuwane z treści zgłoszeń, a pensje pozostają zamknięte dla wszystkich spoza HR.
+- **Incydent z audytem przed uruchomieniem:** **„Pre-launch audit: may assistants read support data?”** (czy asystenci mogą czytać dane obsługi klienta?), z dowodami, że dane osobowe są usuwane z treści zgłoszeń, a pensje pozostają zamknięte dla wszystkich spoza HR.
 - **Wspólny glosariusz biznesowy dla ludzi i asystentów:** dzięki niemu asystent AI, który pyta o kondycję klientów, używa dokładnie tej samej definicji ryzyka odejścia i rocznej wartości umowy co BI i controlling.
 - **Dostęp do `employees` rozdzielony według ról:** Lena Brunner (People & Culture) może w razie potrzeby czytać pensje. Osoby z BI i zespołu AI widzą tylko liczbę osób w zespołach, a przy `salary_eur` dostają twardą odmowę.
 
@@ -157,8 +157,8 @@ Asystent AI łączy się przez serwer MCP Classifyre **tokenem zalogowanej osoby
 <WorkspaceScreen
   locale="pl"
   src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
-  alt="Widok spraw w obszarze roboczym Data Governance for AI Assistants ze sprawą audytu prywatności i bezpieczeństwa przed włączeniem asystentów AI"
-  caption="Sprawa audytu zawiera dokładnie te kontrole, które ochrona danych i bezpieczeństwo sprawdziły, zanim zatwierdziły dostęp asystentów do zgłoszeń i danych o klientach."
+  alt="Widok incydentów w obszarze roboczym Data Governance for AI Assistants z incydentem dotyczącym audytu prywatności i bezpieczeństwa przed włączeniem asystentów AI"
+  caption="Incydent z audytem zawiera dokładnie te kontrole, które ochrona danych i bezpieczeństwo sprawdziły, zanim zatwierdziły dostęp asystentów do zgłoszeń i danych o klientach."
   livePath="/ai-agent-data-access/cases"
 />
 

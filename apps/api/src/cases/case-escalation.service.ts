@@ -403,7 +403,7 @@ export class CaseEscalationService {
         message:
           `${hits.length} finding(s) matched an escalation rule (${rules.join('; ')})` +
           (inquiry ? ` and came in through “${inquiry.title}”.` : '.'),
-        actionUrl: `/cases/${caseId}`,
+        actionUrl: `/incidents/${caseId}`,
         isImportant: true,
         metadata: {
           caseId,
@@ -416,7 +416,7 @@ export class CaseEscalationService {
     } catch (error) {
       // The escalation is recorded; a failed notification must not undo it.
       this.logger.warn(
-        `Escalation notification for case ${caseId} failed: ${String(error)}`,
+        `Escalation notification for incident ${caseId} failed: ${String(error)}`,
       );
     }
   }

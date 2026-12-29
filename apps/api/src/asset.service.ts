@@ -2861,7 +2861,7 @@ export class AssetService {
               )} no longer configured on the source`,
           )
           .join('; ') +
-        `. They resolve at the end of this run unless a case cites them or ` +
+        `. They resolve at the end of this run unless an incident cites them or ` +
         `an active inquiry watches them.`,
     );
 
@@ -2951,7 +2951,7 @@ export class AssetService {
         `finding(s) from detectors no longer configured on the source ` +
         `(cleanup_removed_detector_findings is enabled)` +
         (retained > 0
-          ? `; retained ${retained} that a case cites or an active ` +
+          ? `; retained ${retained} that an incident cites or an active ` +
             `inquiry watches`
           : '') +
         `.`,
@@ -3053,7 +3053,7 @@ export class AssetService {
   ): Promise<void> {
     const note =
       'Detector removed from source configuration, but this finding is kept ' +
-      'because a case cites it or an active inquiry watches it';
+      'because an incident cites it or an active inquiry watches it';
     const needsNote = retained.filter((finding) => {
       // Rendered, so the comparison is against the sentence in both stored
       // shapes — the compact one holds a reason CODE, not this text.

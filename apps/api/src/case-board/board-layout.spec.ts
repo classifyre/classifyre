@@ -1,6 +1,7 @@
 import {
   FRAME_PADDING,
   FRAME_TITLE_HEIGHT,
+  SUBJECT_CARD_SIZE,
   layeredLayout,
 } from '@workspace/schemas/case-board';
 import type { BoardItemDto, CaseBoardResponseDto } from '../dto/case-board.dto';
@@ -284,6 +285,26 @@ describe('planPlacement', () => {
         evidenceItems.map((i) => i.id),
       ),
     ).toEqual([]);
+  });
+
+  it('puts a newly affected object next to what it is linked to', () => {
+    const placed = item('SUBJECT', { refId: 's-1' });
+    const added = item('SUBJECT', { refId: 's-2', x: null, y: null });
+    const { res } = board({ items: [placed, added] });
+    res.affectedLines = [
+      { sourceItemId: placed.id, targetItemId: added.id, kind: 'feeds' },
+    ];
+    const model = buildBoardModel(res);
+    const positions = planPlacement(model);
+    expect([...positions.keys()]).toEqual([added.id]);
+    expect(boxOf(model, added)).toMatchObject({
+      width: SUBJECT_CARD_SIZE.width,
+      height: SUBJECT_CARD_SIZE.height,
+    });
+    apply(model, positions);
+    const at = rectOf(model, model.items.get(added.id)!);
+    expect(Math.hypot(at.x, at.y)).toBeLessThan(800);
+    expect(overlapping(model, [placed.id, added.id])).toEqual([]);
   });
 
   it('hangs a comment pin off its item and sends loners right of the board', () => {

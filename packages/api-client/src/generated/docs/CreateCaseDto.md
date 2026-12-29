@@ -11,6 +11,7 @@ Name | Type
 `status` | string
 `severity` | string
 `assignee` | string
+`affected` | [Array&lt;CaseSubjectRefDto&gt;](CaseSubjectRefDto.md)
 `inquiryIds` | Array&lt;string&gt;
 `autoPullInquiryIds` | Array&lt;string&gt;
 `removeGoneFindings` | boolean
@@ -29,6 +30,7 @@ const example = {
   "status": null,
   "severity": null,
   "assignee": null,
+  "affected": null,
   "inquiryIds": null,
   "autoPullInquiryIds": null,
   "removeGoneFindings": null,

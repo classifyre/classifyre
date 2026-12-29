@@ -1,36 +1,36 @@
 ---
 title: Timeline
-description: A complete, time-ordered record of everything that happened in a case (who did what, and when), next to the chronology of real-world events you reconstruct.
+description: A complete, time-ordered record of everything that happened in an incident (who did what, and when), next to the chronology of real-world events you reconstruct.
 ---
 
 import { Callout } from "@site/src/components/doc-components"
 
 # Timeline
 
-The timeline is a case's **complete activity log**. Every meaningful change is
-recorded in order: the moment the case was created, every piece of evidence
+The timeline is an incident's **complete activity log**. Every meaningful change is
+recorded in order: the moment the incident was created, every piece of evidence
 added, every hypothesis updated, every link drawn on the board, and the
-conclusion that closed it. It is the case's memory and its audit trail.
+resolution that ended it. It is the incident's memory and its audit trail.
 
 Open it from the **Timeline** panel on the right of the
-[case board](/investigations/cases/board/). The panel has three tabs:
+[incident board](/investigations/cases/board/). The panel has three tabs:
 
 | Tab | What it holds |
 |---|---|
-| **Activity** | Everything done on the case, by people and by Autopilot, grouped by day |
+| **Activity** | Everything done on the incident, by people and by Autopilot, grouped by day |
 | **Chronology** | The story of what happened in the real world, in the order it happened. You build it |
 | **Threads** | Every hypothesis and discussion, with **Show on board** or **Place on board** |
 
 ```mermaid
 graph LR
-    Case["Case changes"]
+    Incident["Incident changes"]
     Evidence["Evidence changes"]
     Threads["Hypothesis & thread changes"]
     Board["Board changes"]
     AI["Autopilot runs"]
     Feed["Activity<br/>one feed, grouped by day"]
 
-    Case --> Feed
+    Incident --> Feed
     Evidence --> Feed
     Threads --> Feed
     Board --> Feed
@@ -43,13 +43,13 @@ graph LR
 
 | Area | Events you'll see |
 |---|---|
-| **Case** | Opened; title, description, priority or status edited (one entry while someone keeps editing, with the old and new values); conclusion written or changed; clean-up settings and finding filters changed |
+| **Incident** | Opened; title, description, priority or status edited (one entry while someone keeps editing, with the old and new values); resolution written or changed; clean-up settings and finding filters changed |
 | **Watches** | Linked, unlinked, auto-add switched on or off, and findings pulled in from their matches (by a person, or added by the watch itself), each named, with what the filters kept out. From each linked watch's own history: what a scan changed in its answers, new ones and ones gone |
-| **Evidence** | Assets added or removed, findings attached or removed, notes on them edited, and what [clean-up and filters](/investigations/cases/cleanup/) took out, and why. [Leads](/investigations/cases/leads/) accepted or dismissed (with the reason), and new leads the case found: one entry per stretch of automatic refreshes, saying how many of each kind |
+| **Evidence** | Assets added or removed, findings attached or removed, notes on them edited, and what [clean-up and filters](/investigations/cases/cleanup/) took out, and why. [Leads](/investigations/cases/leads/) accepted or dismissed (with the reason), and new leads the incident found: one entry per stretch of automatic refreshes, saying how many of each kind |
 | **Escalations** | Escalation rules added, changed or removed; findings that escalated (which rule, and what brought them in); escalations cleared. Escalations carry a warning sign and have their own filter |
 | **Hypotheses & threads** | Threads started, notes added, statements revised, verdicts and confidence changed, evidence linked or unlinked. [Hypothesis rules](/investigations/cases/hypothesis-rules/) added, changed or removed; answers a watch linked to a hypothesis by itself (one entry per watch while its scans keep landing, with how many findings went to which hypothesis and with which stance); a hypothesis deleted together with its evidence |
 | **Board** | Notes and frames added, edited or removed; links drawn, edited, removed or made global; highlights; tidy-ups; snapshots; comments resolved |
-| **Autopilot** | Each Autopilot run on the case |
+| **Autopilot** | Each Autopilot run on the incident |
 
 ---
 
@@ -82,7 +82,7 @@ The feed is built to scan quickly:
 
 ## Chronology
 
-Activity records what was done *to the case*. **Chronology** is different: it is
+Activity records what was done *to the incident*. **Chronology** is different: it is
 the sequence of **real-world events** the investigation uncovers. For example:
 *12 March, 23:40: payroll export emailed to a private address*, then *13 March:
 mailbox reported*.
@@ -94,11 +94,11 @@ mailbox reported*.
   confirmed it; verified events are marked too.
 - Edit or remove events as the picture changes.
 
-A good chronology is often the clearest summary of a case: exactly what
+A good chronology is often the clearest summary of an incident: exactly what
 happened, when, and how sure you are of each step.
 
 <Callout type="info">
-Because both people *and* Autopilot act on the same case, the timeline is where
+Because both people *and* Autopilot act on the same incident, the timeline is where
 you confirm exactly what the AI did and when. It follows the same "explain
 everything" principle as the
 [Autopilot flight recorder](/agents/permissions-and-safety/).

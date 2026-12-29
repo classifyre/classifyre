@@ -214,7 +214,7 @@
     "linksEmpty": "Brak linków. Dodaj pierwszy, a pojawi się na karcie tego obszaru roboczego.",
     "linksHint": "Linki na karcie obszaru roboczego otwierają się w nowej karcie przeglądarki.",
     "linkName": "Nazwa",
-    "linkNamePlaceholder": "System do obsługi spraw",
+    "linkNamePlaceholder": "System zgłoszeń",
     "linkUrl": "URL",
     "linkAdd": "Dodaj link",
     "linkRemoveAria": "Usuń link {{name}}",
@@ -325,13 +325,11 @@
     "query": "Zapytania SQL",
     "sources": "Źródła",
     "detectors": "Własne detektory",
-    "cases": "Sprawy",
-    "investigations": "Analizy",
+    "cases": "Incydenty",
     "glossary": "Encje i glosariusz",
     "documentation": "Dokumentacja",
     "group": {
       "intelligence": "Dane",
-      "casework": "Praca nad sprawami",
       "pipeline": "Pipeline"
     },
     "agents": "Agenci",
@@ -340,7 +338,7 @@
   },
   "glossary": {
     "title": "Encje i glosariusz",
-    "description": "Osoby, firmy i inne nazwy, do których odnoszą się twoje dane, oraz wspólne słownictwo zespołu, spraw i każdego uruchomienia Harness AI.",
+    "description": "Konkretne osoby, firmy i rzeczy, do których odnoszą się twoje dane, oraz wspólny język ludzi, incydentów i każdego uruchomienia Harness AI.",
     "addTerm": "Dodaj termin",
     "editTerm": "Edytuj termin",
     "searchPlaceholder": "Szukaj terminów, aliasów lub notatek…",
@@ -670,7 +668,7 @@
         "evidence": "Dowody",
         "bindings": "Powiązania",
         "activity": "Aktywność",
-        "usage": "Sprawy i obserwacje",
+        "usage": "Incydenty i obserwacje",
         "entity": "Wzmianki"
       },
       "noDefinition": "Brak definicji.",
@@ -863,13 +861,13 @@
         "assets": "Zasoby",
         "findings": "Wykrycia",
         "bindings": "Powiązania",
-        "cases": "Sprawy",
+        "cases": "Incydenty",
         "watches": "Obserwacje"
       },
       "unusedHint": "Nic nie łączy się jeszcze z tym terminem. Powiąż z nim wynik detektora lub pole metadanych w zakładce Powiązania albo użyj funkcji Znajdź w tekście. Połączenia pojawią się bez ponownego skanowania.",
-      "cases": "Sprawy",
-      "noCases": "Żadna sprawa nie używa tego terminu",
-      "noCasesHint": "Sprawa pojawi się tutaj, gdy jej dowody połączą się z terminem albo gdy ktoś połączy z nim samą sprawę na tablicy.",
+      "cases": "Incydenty",
+      "noCases": "Żaden incydent nie używa tego terminu",
+      "noCasesHint": "Incydent pojawi się tutaj, gdy jego dowody połączą się z terminem albo gdy ktoś połączy z nim sam incydent na tablicy.",
       "about": "o tym terminie",
       "caseAssets": "Zasoby dowodowe: {{count}}",
       "watches": "Obserwacje",
@@ -979,7 +977,7 @@
     },
     "cleanup": {
       "title": "Miejsce i czyszczenie",
-      "description": "Ile miejsca zajmuje ten obszar roboczy i jak bezpiecznie je odzyskać. Samej analizy, czyli źródeł, wykryć, zasobów, spraw, obserwacji i glosariusza, nigdy tu nie usuwamy – mierzymy tylko jej rozmiar.",
+      "description": "Ile miejsca zajmuje ten obszar roboczy i jak bezpiecznie je odzyskać. Samej pracy, czyli źródeł, wykryć, zasobów, incydentów, obserwacji i glosariusza, nigdy tu nie usuwamy – mierzymy tylko jej rozmiar.",
       "totalData": "Dane obszaru roboczego: {{size}}",
       "totalQueues": "Zakończone zadania w kolejce: {{size}}",
       "colDataset": "Zbiór danych",
@@ -987,9 +985,9 @@
       "colSize": "Rozmiar",
       "colAction": "Akcja",
       "cleanableTitle": "Można wyczyścić",
-      "cleanableSubtitle": "Dane tymczasowe lub pochodne. Po wyczyszczeniu odbudują się albo zniknie historia. Sama analiza pozostaje nietknięta.",
+      "cleanableSubtitle": "Dane tymczasowe lub pochodne. Po wyczyszczeniu odbudują się albo zniknie historia. Sama praca pozostaje nietknięta.",
       "protectedTitle": "Nigdy nieusuwane w tym miejscu",
-      "protectedSubtitle": "Sama analiza. Mierzymy rozmiar, ale nie da się jej tu wyczyścić.",
+      "protectedSubtitle": "Sama praca. Mierzymy tylko jej rozmiar, niczego tu nie czyścimy.",
       "kept": "Zachowane",
       "keptNote": "Nigdy nieusuwane",
       "clean": "Wyczyść",
@@ -1020,19 +1018,19 @@
         },
         "findings": {
           "name": "Wykrycia",
-          "desc": "Wykryte problemy wraz z dowodami i opiniami o detektorach, czyli zapis analizy."
+          "desc": "Wykryte problemy z dowodami i opiniami o detektorach."
         },
         "assets": {
           "name": "Zasoby",
           "desc": "Znalezione dokumenty, osoby i firmy oraz graf ich relacji."
         },
         "cases": {
-          "name": "Sprawy",
-          "desc": "Akta spraw z tropami, wątkami, dowodami i hipotezami."
+          "name": "Incydenty",
+          "desc": "Incydenty z tym, czego dotyczą, oraz tropy, wątki, dowody i hipotezy."
         },
         "inquiries": {
           "name": "Obserwacje",
-          "desc": "Zapisane pytania analityczne."
+          "desc": "Zapisane pytania."
         },
         "glossary": {
           "name": "Glosariusz",
@@ -1127,13 +1125,13 @@
     "regionHeading": "Region i format",
     "regionDesc": "Język, format godziny i strefa czasowa w całej instancji.",
     "autopilot": {
-      "description": "Autonomiczni agenci AI, którzy po każdym skanie zarządzają obserwacjami i sprawami poddanymi analizie. Każde działanie jest przypisane do AI i w pełni rejestrowane.",
+      "description": "Autonomiczni agenci AI, którzy po każdym skanie zarządzają obserwacjami i incydentami. Każde działanie jest przypisane do AI i w pełni rejestrowane.",
       "inquiryEnable": "Automatyczne zarządzanie obserwacjami",
-      "inquiryEnableDesc": "Po każdym skanie AI przegląda nowe wykrycia, tworzy lub uzupełnia obserwacje, unika duplikatów i sygnalizuje, kiedy warto założyć sprawę.",
-      "caseEnableDesc": "AI zakłada sprawy na podstawie obserwacji i posuwa ich analizę naprzód: hipotezy, dowody, wykrycia, notatki, krawędzie i zmiany statusu.",
-      "caseGuidancePlaceholder": "Dodatkowe instrukcje dotyczące spraw, np. zasady nadawania priorytetów, kiedy zamykać sprawę, reguły nazewnictwa…",
+      "inquiryEnableDesc": "Po każdym skanie AI przegląda nowe wykrycia, tworzy lub uzupełnia obserwacje, unika duplikatów i sygnalizuje, kiedy warto otworzyć incydent.",
+      "caseEnableDesc": "AI otwiera incydenty na podstawie obserwacji i posuwa je naprzód: hipotezy, dowody, wykrycia, notatki, krawędzie i zmiany statusu.",
+      "caseGuidancePlaceholder": "Dodatkowe instrukcje dotyczące incydentów, np. zasady nadawania priorytetów, kiedy rozwiązywać incydent, reguły nazewnictwa…",
       "aiBadge": "AI",
-      "aiBadgeTooltip": "Wykonane przez Autopilota analiz"
+      "aiBadgeTooltip": "Zrobione przez Autopilota"
     },
     "huggingFace": {
       "heading": "Token Hugging Face",
@@ -1205,7 +1203,7 @@
   "features": {
     "title": "Funkcje",
     "titleOne": "Włączone lub wyłączone",
-    "subtitle": "Silniki działające w tle, które tworzą większość danych pochodnych w tym obszarze roboczym. Wyłączenie zatrzymuje pracę silnika i wstrzymuje jego workery. Sama analiza, czyli źródła, wykrycia, zasoby, sprawy, obserwacje i glosariusz, pozostaje nietknięta.",
+    "subtitle": "Silniki działające w tle, które tworzą większość danych pochodnych w tym obszarze roboczym. Wyłączenie zatrzymuje pracę silnika i wstrzymuje jego workery. Sama praca, czyli źródła, wykrycia, zasoby, incydenty, obserwacje i glosariusz, pozostaje nietknięta.",
     "loading": "Wczytywanie stanu funkcji…",
     "loadFailed": "Nie udało się wczytać stanu funkcji",
     "retry": "Spróbuj ponownie",
@@ -1223,17 +1221,17 @@
     "items": {
       "embeddings": {
         "name": "Embeddingi",
-        "desc": "Warstwa semantyczna: ranking ważności, grupy bliskich duplikatów tekstu, wyszukiwanie semantyczne, podobne wykrycia, tropy w sprawach i wyszukiwanie dowodów przez Harness AI.",
+        "desc": "Warstwa semantyczna: ranking ważności, grupy bliskich duplikatów tekstu, wyszukiwanie semantyczne, podobne wykrycia, tropy w incydentach i wyszukiwanie dowodów przez Harness AI.",
         "configure": "Model i wydajność"
       },
       "duplicates": {
         "name": "Wykrywanie duplikatów",
-        "desc": "Po każdym skanie samo znajduje takie same i podobne zasoby. Wyniki widać przy zasobach, na mapie zasobów, w Eksploracji i w sugestiach do spraw.",
+        "desc": "Po każdym skanie samo znajduje takie same i podobne zasoby. Wyniki widać przy zasobach, na mapie zasobów, w Eksploracji i w sugestiach w incydentach.",
         "configure": "Co uznajemy za duplikat"
       },
       "entities": {
         "name": "Encje",
-        "desc": "Łączy wykrycia z konkretnymi osobami, firmami i rzeczami, do których się odnoszą: każde wykrycie z nazwą lub identyfikatorem encji jest jej wzmianką. Zasila strony encji, przegląd kandydatów, obserwacje encji i tropy w sprawach.",
+        "desc": "Łączy wykrycia z konkretnymi osobami, firmami i rzeczami, do których się odnoszą: każde wykrycie z nazwą lub identyfikatorem encji jest jej wzmianką. Zasila strony encji, przegląd kandydatów, obserwacje encji i tropy w incydentach.",
         "configure": "Encje"
       }
     },
@@ -1249,7 +1247,7 @@
       "confirmDelete": "Wyłącz i usuń",
       "embeddings": {
         "stop1": "Nie powstają nowe wektory: wykrycia z nowych skanów nie trafiają do rankingu, a obecne oceny ważności się nie zmieniają.",
-        "stop2": "Wyszukiwanie semantyczne przechodzi na dokładny tekst. Nie działają podobne wykrycia, grupy bliskich duplikatów tekstu ani semantyczne tropy w sprawach.",
+        "stop2": "Wyszukiwanie semantyczne przechodzi na dokładny tekst. Nie działają podobne wykrycia, grupy bliskich duplikatów tekstu ani semantyczne tropy w incydentach.",
         "stop3": "Harness AI traci semantyczne wyszukiwanie dowodów.",
         "stop4": "Workery embeddingów i ponownej kalibracji są wstrzymane (Ustawienia → Workery) i nie można ich tam wznowić.",
         "keep": "Zostają: wektory, rankingi i fragmenty tekstu dokumentów. Skany nadal zapisują fragmenty tekstu, więc po włączeniu zaległości nadrobią się bez ponownego skanowania.",
@@ -1257,7 +1255,7 @@
       },
       "duplicates": {
         "stop1": "Po skanach nie ma sprawdzania duplikatów, a zmienione ustawienia czekają na ponowne włączenie.",
-        "stop2": "Duplikaty przy zasobach, na mapie zasobów, w Eksploracji i w sugestiach do spraw przestają się aktualizować, podobnie jak „gdzie jeszcze występuje”.",
+        "stop2": "Duplikaty przy zasobach, na mapie zasobów, w Eksploracji i w sugestiach w incydentach przestają się aktualizować, podobnie jak „gdzie jeszcze występuje”.",
         "stop3": "Skany nadal przekazują pracę do Harness AI. Pomijane jest tylko sprawdzanie duplikatów.",
         "stop4": "Worker correlation.scan jest wstrzymany (Ustawienia → Workery) i nie można go tam wznowić.",
         "keep": "Zostają: wszystkie dopasowania w obecnym stanie.",
@@ -1265,7 +1263,7 @@
       },
       "entities": {
         "stop1": "Po skanach encje nie są rozpoznawane: liczniki wzmianek, kandydaci i powiązania wzmianek przestają się aktualizować.",
-        "stop2": "Obserwacje encji i tropy w sprawach nie uwzględniają nowych wzmianek.",
+        "stop2": "Obserwacje encji i tropy w incydentach nie uwzględniają nowych wzmianek.",
         "stop3": "Jeśli wyłączone jest też wykrywanie duplikatów, wartości wykryć w ogóle nie są już indeksowane.",
         "stop4": "Workery entities.resolve i entities.recount są wstrzymane (Ustawienia → Workery) i nie można ich tam wznowić.",
         "keep": "Zostają: wszystkie encje, wszystkie potwierdzone i odrzucone wartości, oczekujący kandydaci, powiązania wzmianek i liczniki w obecnym stanie.",
@@ -2634,10 +2632,10 @@
       "candidates": "Otwarte wykrycia, które nie mogłyby już powstać z tego detektora: {{count}}.",
       "reasonAssetKind": "Rodzaj zasobu „{{value}}” jest poza zakresem",
       "reasonPatternRemoved": "Wzorzec „{{value}}” został usunięty",
-      "keptCited": "Zostają, bo powołuje się na nie sprawa: {{count}}",
+      "keptCited": "Zostają, bo powołuje się na nie incydent: {{count}}",
       "keptWatched": "Zostają, bo śledzi je aktywna obserwacja: {{count}}",
       "includeWatched": "Zamknij też wykrycia śledzone przez aktywne obserwacje ({{count}})",
-      "includeWatchedHint": "Obserwacje stracą te dopasowania. Wykrycia, na które powołuje się sprawa, nigdy nie są zamykane.",
+      "includeWatchedHint": "Obserwacje stracą te dopasowania. Wykrycia, na które powołuje się incydent, nigdy nie są zamykane.",
       "willRetire": "Wykrycia, które zostaną oznaczone jako rozwiązane: {{count}}. Nie wpłynie to na opinie o detektorze, a po ponownym rozszerzeniu zakresu wykrycia otworzą się automatycznie.",
       "notProvable": "Czego nie da się tu ocenić",
       "retireButton": "Zamknij wykrycia ({{count}})",
@@ -2971,7 +2969,7 @@
       "sources": "Źródła",
       "workflows": "Workflowy",
       "agents": "Agenci",
-      "cases": "Sprawy"
+      "cases": "Incydenty"
     },
     "kinds": {
       "access_requests": {
@@ -3047,7 +3045,7 @@
         "hint": "Zautomatyzowany agent potrzebuje twojej decyzji."
       },
       "cases": {
-        "title": "Sprawy i obserwacje",
+        "title": "Incydenty i obserwacje",
         "hint": "Eskalacje i nowe dopasowania obserwacji."
       }
     },
@@ -3186,23 +3184,23 @@
     }
   },
   "cases": {
-    "search": "Szukaj spraw…",
-    "noInvestigations": "Nie znaleziono spraw",
+    "search": "Szukaj incydentów…",
+    "noInvestigations": "Nie znaleziono incydentów",
     "noInvestigationsHint": "Zmień filtry, aby poszerzyć wyszukiwanie.",
-    "loading": "Wczytywanie spraw…",
+    "loading": "Wczytywanie incydentów…",
     "page": {
-      "newCase": "Nowa sprawa",
+      "newCase": "Nowy incydent",
       "tabInquiries": "Obserwacje"
     },
     "detail": {
-      "notFound": "Nie znaleziono sprawy albo nie masz do niej dostępu.",
-      "backToCases": "Wróć do spraw"
+      "notFound": "Nie znaleziono incydentu albo nie masz do niego dostępu.",
+      "backToCases": "Wróć do incydentów"
     },
     "statusLabels": {
-      "OPEN": "Otwarta",
+      "OPEN": "Otwarty",
       "IN_PROGRESS": "W toku",
-      "CLOSED": "Zamknięta",
-      "ARCHIVED": "Zarchiwizowana"
+      "CLOSED": "Rozwiązany",
+      "ARCHIVED": "Zarchiwizowany"
     },
     "severityLabels": {
       "CRITICAL": "Krytyczny",
@@ -3248,21 +3246,21 @@
           "findingLabel": "Typ wykrycia",
           "detectorType": "Typ detektora, z którego pochodzi to wykrycie",
           "matchedContent": "Fragment treści, który wywołał to wykrycie",
-          "severity": "Jak ważne jest to wykrycie dla analizy",
+          "severity": "Jak ważne jest to wykrycie dla incydentu",
           "note": "Notatka analityka, kliknij ołówek, aby edytować",
-          "added": "Kiedy dołączono to wykrycie do sprawy"
+          "added": "Kiedy dołączono to wykrycie do incydentu"
         }
       }
     },
     "card": {
-      "boardAlt": "Tablica sprawy {{title}} w miniaturze",
-      "notDrawn": "Otwórz sprawę, aby narysować jej tablicę",
+      "boardAlt": "Tablica incydentu {{title}} w miniaturze",
+      "notDrawn": "Otwórz incydent, aby narysować jego tablicę",
       "emptyBoard": "Na tablicy nic jeszcze nie ma",
       "noDescription": "Brak opisu",
-      "unassigned": "Nieprzypisana",
+      "unassigned": "Nieprzypisany",
       "updatedAt": "Zaktualizowano {{when}}",
       "newMatches": "Nowe dopasowania: {{count}}",
-      "newMatchesHint": "Nowe dopasowania w połączonych obserwacjach, które czekają na przeniesienie do sprawy",
+      "newMatchesHint": "Nowe dopasowania w połączonych obserwacjach, które czekają na przeniesienie do incydentu",
       "stats": {
         "assets": "Zasoby",
         "findings": "Wykrycia",
@@ -3271,12 +3269,12 @@
       }
     },
     "grid": {
-      "all": "Wszystkie sprawy",
-      "rest": "Wszystkie pozostałe sprawy",
-      "results": "Pasujące sprawy",
+      "all": "Wszystkie incydenty",
+      "rest": "Wszystkie pozostałe incydenty",
+      "results": "Pasujące incydenty",
       "perPage": "Na stronę",
       "range": "{{from}}–{{to}} z {{total}}",
-      "emptyHint": "Załóż pierwszą przyciskiem „Nowa sprawa” albo pozwól, by założyła ją obserwacja."
+      "emptyHint": "Otwórz pierwszy przyciskiem „Nowy incydent” albo pozwól, by Classifyre otworzyło go samo, gdy skan, workflow lub produkt danych raz po raz zawodzi."
     }
   },
   "forms": {
@@ -3413,7 +3411,7 @@
     "listTitle": "Wysyłaj zdarzenia do innych systemów",
     "listDesc": "Każdy webhook wysyła wybrane zdarzenia z wybranych obszarów roboczych pod jeden adres URL. Są podpisane, ponawiane przez około półtora dnia, a każda próba trafia do logu.",
     "emptyTitle": "Nie ma jeszcze webhooków",
-    "empty": "Utwórz pierwszy, aby wysyłać zdarzenia o skanach, sprawach, dostępie lub wnioskach do SIEM, systemu zgłoszeń albo narzędzia do automatyzacji.",
+    "empty": "Utwórz pierwszy, aby wysyłać zdarzenia o skanach, incydentach, dostępie lub wnioskach do SIEM, systemu zgłoszeń albo narzędzia do automatyzacji.",
     "emptyNoRight": "Webhooki tworzą osoby, które mogą wysyłać zdarzenia z obszaru roboczego (webhook.manage). Zwróć się do jego administratora.",
     "allWorkspaces": "Wszystkie obszary robocze",
     "workspaceCount": "Obszary robocze: {{count}}",
@@ -3955,7 +3953,7 @@
       "find": "Szukaj",
       "suggestions": "Co warto dodać",
       "details": "Szczegóły",
-      "marks": "Sprawy i obserwacje"
+      "marks": "Incydenty i obserwacje"
     },
     "rail": "Obok kanwy",
     "railCollapse": "Zamknij panel",
@@ -4020,8 +4018,8 @@
       "down": "Downstream, krok {{count}}"
     },
     "walk": "Kliknij dwukrotnie, aby dodać jako punkt wyjścia",
-    "caseMark": "SPRAWA",
-    "inCase": "Dowód w sprawie",
+    "caseMark": "INCYDENT",
+    "inCase": "Dowód w incydencie",
     "watchMark": "OBSERWACJA",
     "watchedLead": "Trafienie obserwacji",
     "concept": "Pojęcie",
@@ -4031,7 +4029,7 @@
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz",
     "fit": "Dopasuj do widoku",
-    "allToCase": "Dodaj wszystkie ({{count}}) do sprawy",
+    "allToCase": "Dodaj wszystkie ({{count}}) do incydentu",
     "loading": "Wczytywanie…",
     "error": "Nie udało się wczytać połączeń",
     "retry": "Spróbuj ponownie",
@@ -4047,7 +4045,7 @@
     "howToReadLinks": "Każdy rodzaj połączenia ma własną linię, taką jak na pasku nad kanwą. Bledsza oznacza niższą ocenę. Wskaż linię, aby przeczytać, skąd się wzięła; kliknij rodzaj, aby zobaczyć tylko jego.",
     "howToReadYours": "Przeciągnij od krawędzi jednego zasobu do drugiego albo użyj „Połącz z…”, aby narysować połączenie, którego dane nie znają.",
     "startOver": "Eksploruj stąd",
-    "toCase": "Dodaj do sprawy",
+    "toCase": "Dodaj do incydentu",
     "openAsset": "Otwórz zasób",
     "openTerm": "Otwórz w glosariuszu",
     "partOf": "Należy do",
@@ -4060,8 +4058,8 @@
     "removeLink": "Usuń to połączenie",
     "linkRemoved": "Usunięto połączenie",
     "linkRemoveFailed": "Nie udało się usunąć połączenia",
-    "marksNone": "Nic na kanwie nie jest dowodem w sprawie ani trafieniem obserwacji.",
-    "marksCases": "Sprawy z tymi zasobami",
+    "marksNone": "Nic na kanwie nie jest dowodem w incydencie ani trafieniem obserwacji.",
+    "marksCases": "Incydenty z tymi zasobami",
     "marksWatches": "Obserwacje, do których pasują te zasoby",
     "showOnCanvas": "Pokaż na kanwie",
     "reason": {
@@ -4074,7 +4072,7 @@
       "repeatedText": "powtórzony tekst · {{percent}}%"
     },
     "linkTitle": "Połącz dwa zasoby",
-    "linkDescription": "Określ, co je łączy. Połączenie będzie widoczne w Eksploracji, na tablicach spraw, a jeśli oznacza lineage, także w lineage.",
+    "linkDescription": "Określ, co je łączy. Połączenie będzie widoczne w Eksploracji, na tablicach incydentów, a jeśli oznacza lineage, także w lineage.",
     "linkFrom": "Od",
     "linkToField": "Do",
     "linkOne": "Jeden zasób",
@@ -4255,7 +4253,7 @@
       "details": "Szczegóły",
       "suggestions": "Sugestie",
       "find": "Szukaj",
-      "marks": "Sprawy"
+      "marks": "Incydenty"
     },
     "adjustMatching": "Dostosuj wykrywanie duplikatów"
   },
@@ -4279,7 +4277,7 @@
     "evidence": "Dowody",
     "add": "Dodawanie",
     "new": "Nowe",
-    "cases": "Sprawy",
+    "cases": "Incydenty",
     "showPath": "Pokaż pełną ścieżkę",
     "dataProducts": "Produkty danych",
     "build": "Tworzenie",
@@ -4291,20 +4289,20 @@
       "tabInquiries": "Obserwacje"
     },
     "caseDetail": {
-      "conclusion": "Wniosek",
-      "caseClosed": "Sprawa zamknięta",
-      "noConclusion": "Nie zapisano wniosku.",
-      "conclusionDesc": "Podsumuj, co pokazują dowody, którą hipotezę wspierają i jak mocno. Zamknięcie sprawy archiwizuje jej obserwację.",
-      "closeCase": "Zamknij sprawę",
-      "closeCaseTitle": "Zamknąć tę sprawę?",
-      "closeCaseDesc": "Wniosek zostanie zapisany, sprawa oznaczona jako zamknięta, a powiązana z nią obserwacja zarchiwizowana (przestanie pokazywać nowe dopasowania). Sprawę można później otworzyć ponownie.",
-      "conclusionRequired": "aby zamknąć sprawę, wpisz wniosek",
+      "conclusion": "Rozwiązanie",
+      "caseClosed": "Rozwiązano incydent",
+      "noConclusion": "Nie zapisano rozwiązania.",
+      "conclusionDesc": "Opisz, co było przyczyną, jak ją usunięto i co pokazują dowody. Rozwiązanie incydentu archiwizuje jego obserwację.",
+      "closeCase": "Rozwiąż incydent",
+      "closeCaseTitle": "Rozwiązać ten incydent?",
+      "closeCaseDesc": "Rozwiązanie zostanie zapisane, incydent oznaczony jako rozwiązany, a powiązana z nim obserwacja zarchiwizowana (przestanie pokazywać nowe dopasowania). Incydent można później otworzyć ponownie.",
+      "conclusionRequired": "potrzebny jest opis rozwiązania",
       "noInquiryLinked": "Brak powiązanej obserwacji: dowody dodaje się ręcznie. Powiąż ją poniżej, aby dodać jej dopasowania jako dowody.",
       "archived": "zarchiwizowana",
       "editInquiryQuery": "Edytuj obserwację",
       "unlinkInquiry": "Usuń powiązanie z obserwacją",
       "unlinkInquiryTitle": "Usunąć powiązanie z „{{title}}”?",
-      "unlinkInquiryDesc": "Obserwacja i dodane z niej dowody zostają. Znika tylko powiązanie z tą sprawą.",
+      "unlinkInquiryDesc": "Obserwacja i dodane z niej dowody zostają. Znika tylko powiązanie z tym incydentem.",
       "unlink": "Usuń powiązanie",
       "selectMatchesToPull": "Wybierz dopasowania do dodania",
       "pullAllMatches": "Dodaj wszystkie bieżące dopasowania",
@@ -4317,22 +4315,22 @@
       "pulled": "Wykrycia dodane do dowodów: {{count}}",
       "failedToPull": "Nie udało się dodać dopasowań",
       "autoPull": "Dodawaj nowe trafienia automatycznie",
-      "autoPullOn": "Nowe trafienia będą dodawane do tej sprawy, gdy przyniosą je kolejne skany.",
+      "autoPullOn": "Nowe trafienia będą dodawane do tego incydentu, gdy przyniosą je kolejne skany.",
       "autoPullOff": "Nowe trafienia czekają tutaj, aż je dodasz.",
       "autoPullUpdated": "Zmieniono automatyczne dodawanie",
       "failedToSetAutoPull": "Nie udało się zmienić automatycznego dodawania",
       "goneMatch": "zniknęło",
-      "goneWarning": "Trafienia obserwacji tej sprawy, których źródło już nie zawiera: {{count}}. To, co sprawa z nich cytuje, zostaje i jest oznaczone jako zniknęło.",
-      "inquiriesTabDesc": "Stałe pytania, które zasilają tę sprawę. Przejrzyj wyniki ostatnich skanów bez wychodzenia ze sprawy.",
+      "goneWarning": "Trafienia obserwacji tego incydentu, których źródło już nie zawiera: {{count}}. To, co incydent z nich cytuje, zostaje i jest oznaczone jako zniknęło.",
+      "inquiriesTabDesc": "Stałe pytania, które zasilają ten incydent. Przejrzyj wyniki ostatnich skanów bez wychodzenia z niego.",
       "selectInquiry": "Wybierz obserwację, aby przejrzeć jej trafienia",
-      "addSelectedToCase": "Dodaj wybrane do sprawy"
+      "addSelectedToCase": "Dodaj wybrane do incydentu"
     },
     "addEvidence": {
-      "backToCase": "Wróć do sprawy",
+      "backToCase": "Wróć do incydentu",
       "title": "Dodaj dowody",
-      "attachFindingsTo": "Dołącz wykrycia do sprawy",
-      "attachFindingsDesc": "Wykrycia, które są już w sprawie, są ukryte. Zasób, z którego pochodzi wykrycie, zostanie automatycznie dodany jako dowód.",
-      "loading": "Wczytywanie sprawy…",
+      "attachFindingsTo": "Dołącz wykrycia do incydentu",
+      "attachFindingsDesc": "Wykrycia, które są już w incydencie, są ukryte. Zasób, z którego pochodzi wykrycie, zostanie automatycznie dodany jako dowód.",
+      "loading": "Wczytywanie incydentu…",
       "attachSelected": "Dołącz wybrane",
       "attachCount": "Dołącz wykrycia ({{count}})",
       "attached": "Wykrycia dołączone jako dowody: {{count}}",
@@ -4344,23 +4342,23 @@
       "rescan": "Skanuj ponownie",
       "archive": "Archiwizuj",
       "deleteTitle": "Usunąć tę obserwację?",
-      "deleteDesc": "Obserwacja i historia jej dopasowań zostaną usunięte. Dowody dodane już do spraw pozostaną.",
-      "casesDriven": "Sprawy zasilane przez tę obserwację",
-      "openNewCase": "Załóż nową sprawę",
-      "matchesLiveDesc": "Dopasowania są obliczane na bieżąco i nie są jeszcze dowodami. Załóż sprawę, aby rozpocząć analizę i zachować migawkę wybranych pozycji.",
+      "deleteDesc": "Obserwacja i historia jej dopasowań zostaną usunięte. Dowody dodane już do incydentów pozostaną.",
+      "casesDriven": "Incydenty zasilane przez tę obserwację",
+      "openNewCase": "Otwórz nowy incydent",
+      "matchesLiveDesc": "Dopasowania są obliczane na bieżąco i nie są jeszcze dowodami. Otwórz incydent, aby nad nimi pracować i zachować migawkę wybranych pozycji.",
       "thisQueryLands": "Ta obserwacja zbiera wykrycia z",
       "allSources": "wszystkich źródeł",
       "anyFindingType": "dowolny typ wykrycia",
       "valueIs": "o wartości",
       "matchesTab": "Dopasowania",
       "timelineTab": "Historia",
-      "targetCase": "Wybierz sprawę…",
-      "addToCase": "Dodaj do sprawy",
-      "alreadyInCase": "Wiersze oznaczone „w sprawie” są już dowodami w sprawie {{title}}.",
+      "targetCase": "Do którego incydentu…",
+      "addToCase": "Dodaj do incydentu",
+      "alreadyInCase": "Wiersze oznaczone „w incydencie” są już dowodami w incydencie {{title}}.",
       "rescanned": "Przeskanowano ponownie. Nowe dopasowania: {{count}}",
       "rescanFailed": "Ponowny skan się nie powiódł",
-      "addedToCase": "Wykrycia dodane do sprawy: {{count}}",
-      "failedToAddToCase": "Nie udało się dodać do sprawy",
+      "addedToCase": "Wykrycia dodane do incydentu: {{count}}",
+      "failedToAddToCase": "Nie udało się dodać do incydentu",
       "archived": "Zarchiwizowano obserwację",
       "deleted": "Usunięto obserwację",
       "failedToLoadInquiries": "Nie udało się wczytać obserwacji",
@@ -4404,54 +4402,54 @@
       "rematched": "Przeliczono ponownie",
       "matchesLanded": "Nowe trafienia: {{count}}",
       "matchesRetired": "Trafienia, które zniknęły: {{count}}",
-      "caseLinked": "Powiązano ze sprawą",
-      "caseUnlinked": "Usunięto powiązanie ze sprawą",
-      "pulledToCase": "Dodane do sprawy: {{count}}",
-      "autoPulled": "Dodane do sprawy automatycznie: {{count}}",
+      "caseLinked": "Powiązano z incydentem",
+      "caseUnlinked": "Usunięto powiązanie z incydentem",
+      "pulledToCase": "Dodane do incydentu: {{count}}",
+      "autoPulled": "Dodane do incydentu automatycznie: {{count}}",
       "cappedNote": "Osiągnięto limit; dostępnych było: {{available}}",
       "diffAdded": "dodano",
       "diffRemoved": "usunięto",
       "showDiff": "Co się zmieniło"
     },
     "newCase": {
-      "title": "Załóż sprawę",
-      "description": "Nazwij analizę, wybierz stałe pytania, które mają ją zasilać, a potem wskaż, które z ich trafień rozpoczną sprawę.",
-      "navLabel": "Kroki zakładania sprawy",
-      "back": "Analizy",
+      "title": "Otwórz incydent",
+      "description": "Napisz, co jest nie tak i czego to dotyczy. Obserwacje mogą dodać powiązane wykrycia.",
+      "navLabel": "Kroki otwierania incydentu",
+      "back": "Incydenty",
       "stepDetails": "Szczegóły",
-      "stepDetailsDesc": "Czego dotyczy analiza.",
-      "stepInquiries": "Zasilające obserwacje",
-      "stepInquiriesDesc": "Stałe pytania, które zasilają tę sprawę.",
+      "stepDetailsDesc": "Co jest nie tak.",
+      "stepInquiries": "Obserwacje",
+      "stepInquiriesDesc": "Stałe pytania, które zasilają ten incydent.",
       "stepEvidence": "Dowody na start",
-      "stepEvidenceDesc": "Które bieżące trafienia wejdą do sprawy od razu.",
+      "stepEvidenceDesc": "Które bieżące trafienia wejdą do incydentu od razu.",
       "newInquiry": "Nowa obserwacja",
       "newInquiryHint": "Otwiera się w nowej karcie. Po powrocie obserwacja będzie czekać na liście.",
-      "autoPullLabel": "Uzupełniaj tę sprawę na bieżąco",
-      "autoPullDesc": "Kolejne skany będą same dodawać do sprawy nowe trafienia tej obserwacji. Domyślnie wyłączone: sprawa, która sama gromadzi dowody, byłaby zaskoczeniem, jeśli nikt o to nie prosił.",
+      "autoPullLabel": "Uzupełniaj ten incydent na bieżąco",
+      "autoPullDesc": "Kolejne skany będą same dodawać do incydentu nowe trafienia tej obserwacji. Domyślnie wyłączone: incydent, który sam gromadzi dowody, byłby zaskoczeniem, jeśli nikt o to nie prosił.",
       "noInquiriesSelected": "Nie wybrano jeszcze obserwacji",
-      "noInquiriesSelectedDesc": "Wybierz obserwację w poprzednim kroku, aby zobaczyć tu jej bieżące trafienia, albo załóż pustą sprawę i dodaj dowody już w niej.",
-      "creating": "Zakładanie sprawy…",
+      "noInquiriesSelectedDesc": "Wybierz obserwację w poprzednim kroku, aby zobaczyć tu jej bieżące trafienia, albo otwórz incydent bez obserwacji i dodaj dowody na jego tablicy.",
+      "creating": "Otwieranie incydentu…",
       "titleLabel": "Tytuł",
-      "titlePlaceholder": "Czego dotyczy analiza?",
+      "titlePlaceholder": "Co jest nie tak?",
       "descriptionLabel": "Opis",
-      "descriptionPlaceholder": "Kontekst, zakres, powód rozpoczęcia tej analizy…",
+      "descriptionPlaceholder": "Co się stało, od kiedy, kogo to dotyczy…",
       "severityLabel": "Priorytet",
       "assigneeLabel": "Osoba przypisana",
-      "assigneePlaceholder": "Kto prowadzi tę sprawę? (opcjonalnie)",
-      "drivingInquiries": "Zasilające obserwacje",
+      "assigneePlaceholder": "Kto się tym zajmie? (opcjonalnie)",
+      "drivingInquiries": "Obserwacje",
       "selectInquiries": "Wybierz obserwacje (opcjonalnie)",
       "searchInquiries": "Szukaj obserwacji…",
       "noInquiriesFound": "Nie znaleziono obserwacji",
       "matchCount": "(dopasowania: {{count}})",
-      "inquiryDrivesMany": "Jedna obserwacja może zasilać kilka spraw naraz.",
-      "openCase": "Załóż sprawę",
-      "emptyStartDesc": "Ta sprawa jest na początku pusta. Wybierz obserwacje po lewej, aby dodać ich dopasowania jako pierwsze dowody, albo dodaj dowody później, już w sprawie.",
-      "selectionDesc": "Wybrane dopasowania są kopiowane do sprawy jako dowody. Sprawa zachowuje własną migawkę, a nowsze dopasowania można dodać w każdej chwili.",
-      "caseOpened": "Założono sprawę",
-      "caseOpenedWithFindings": "Założono sprawę. Wykrycia dodane jako dowody: {{count}}",
-      "pullFailed": "Założono sprawę, ale części dowodów nie udało się dodać. Dodaj je ponownie ze sprawy.",
-      "failedToOpenCase": "Nie udało się założyć sprawy",
-      "titleRequired": "Podaj tytuł sprawy",
+      "inquiryDrivesMany": "Jedna obserwacja może zasilać kilka incydentów naraz.",
+      "openCase": "Otwórz nowy incydent",
+      "emptyStartDesc": "Ten incydent jest na początku pusty. Wybierz obserwacje po lewej, aby dodać ich dopasowania jako dowody, albo dodaj dowody później na jego tablicy.",
+      "selectionDesc": "Wybrane dopasowania są kopiowane do incydentu jako dowody. Incydent zachowuje własną migawkę, a nowsze dopasowania można dodać w każdej chwili.",
+      "caseOpened": "Otwarto incydent",
+      "caseOpenedWithFindings": "Otwarto incydent. Wykrycia dodane jako dowody: {{count}}",
+      "pullFailed": "Otwarto incydent, ale części dowodów nie udało się dodać. Dodaj je ponownie z incydentu.",
+      "failedToOpenCase": "Nie udało się otworzyć incydentu",
+      "titleRequired": "Podaj tytuł incydentu",
       "failedToLoadInquiries": "Nie udało się wczytać obserwacji",
       "failedToLoadMatches": "Nie udało się wczytać dopasowań obserwacji"
     },
@@ -4469,7 +4467,7 @@
         }
       },
       "runDialog": {
-        "descGeneral": "Przegląda wszystkie otwarte wykrycia, nie tylko nowe, i zarządza obserwacjami oraz sprawami. Elementów ustawionych na „Tylko obserwuj” nigdy nie zmienia.",
+        "descGeneral": "Przegląda wszystkie otwarte wykrycia, nie tylko nowe, i zarządza obserwacjami oraz incydentami. Elementów ustawionych na „Tylko obserwuj” nigdy nie zmienia.",
         "placeholderGeneral": "np. Utwórz obserwację ujawnionych danych logowania do baz danych, jeśli takie są…",
         "agentInquiryOnly": "Tylko agent obserwacji",
         "agents": {
@@ -4478,7 +4476,7 @@
             "desc": "Przegląda otwarte wykrycia i aktualizuje obserwacje."
           },
           "case": {
-            "desc": "Tworzy i uzupełnia sprawy na podstawie obserwacji, które mają nowe dopasowania."
+            "desc": "Otwiera i uzupełnia incydenty na podstawie obserwacji z nowymi dopasowaniami."
           }
         }
       }
@@ -4487,7 +4485,7 @@
       "navLabel": "Kroki obserwacji",
       "createTitle": "Nowa obserwacja",
       "editTitle": "Edytuj obserwację",
-      "createDescription": "Obserwacja to zapisane pytanie. Pasujące do niej wykrycia są śledzone, więc można je dodać do sprawy. Przed zapisaniem dopracuj filtry i sprawdź w podglądzie, co teraz pasuje.",
+      "createDescription": "Obserwacja to zapisane pytanie. Pasujące do niej wykrycia są śledzone, więc można je dodać do incydentu. Przed zapisaniem dopracuj filtry i sprawdź w podglądzie, co teraz pasuje.",
       "editDescription": "Zmień zapisane zapytanie. Zmiana filtrów spowoduje ponowne obliczenie dopasowań.",
       "stepDefine": "Pytanie",
       "stepDefineDesc": "Nazwij pytanie, na które szukasz odpowiedzi.",
@@ -4495,7 +4493,7 @@
       "stepFiltersDesc": "Określ, które wykrycia mają tu trafiać.",
       "stepPreview": "Podgląd",
       "stepPreviewDesc": "Sprawdź, co pasuje teraz.",
-      "stepCases": "Sprawy",
+      "stepCases": "Incydenty",
       "stepCasesDesc": "Gdzie ta obserwacja jest używana.",
       "defineCardTitle": "Zdefiniuj obserwację",
       "defineCardDesc": "Pytanie, na które ta obserwacja stale odpowiada",
@@ -4544,9 +4542,9 @@
       "advancedTitle": "Zaawansowane",
       "advancedDesc": "Wyrażenia regularne dla typu wykrycia i wykrytej wartości",
       "unobservedType": "obecnie nie występuje",
-      "casesTitle": "Zasilane sprawy",
-      "casesDescEdit": "Powiąż tę obserwację ze sprawą albo usuń powiązanie. Zmiany działają od razu; w sprawie zostaje to, co już do niej dodano.",
-      "casesDescCreate": "Sprawy, które ma zasilać ta obserwacja. Zostaną powiązane po jej utworzeniu."
+      "casesTitle": "Incydenty, które zasila",
+      "casesDescEdit": "Powiąż tę obserwację z incydentem albo usuń powiązanie. Zmiany działają od razu; w incydencie zostaje to, co już do niego dodano.",
+      "casesDescCreate": "Incydenty, które ma zasilać ta obserwacja. Zostaną powiązane zaraz po jej utworzeniu."
     },
     "inquiries": {
       "searchPlaceholder": "Szukaj obserwacji…",
@@ -4563,8 +4561,8 @@
       "colInquiryHint": "Zapisane pytanie i jego zakres",
       "colMatches": "Dopasowania",
       "colMatchesHint": "Wykrycia, które teraz pasują do tej obserwacji",
-      "colCases": "Sprawy",
-      "colCasesHint": "Sprawy zasilane przez tę obserwację",
+      "colCases": "Incydenty",
+      "colCasesHint": "Incydenty zasilane przez tę obserwację",
       "scopeAllSources": "wszystkie źródła",
       "scopeSources": "Źródła: {{count}}",
       "scopeAnyFinding": "dowolne wykrycie",
@@ -4572,8 +4570,8 @@
       "newCount": "nowe: {{count}}",
       "statusActive": "aktywna",
       "statusArchived": "zarchiwizowana",
-      "openCase": "Załóż sprawę",
-      "openCaseFromInquiry": "Załóż sprawę z obserwacji",
+      "openCase": "Otwórz nowy incydent",
+      "openCaseFromInquiry": "Otwórz incydent z obserwacji",
       "editInquiry": "Edytuj obserwację",
       "editQuery": "Edytuj zapytanie",
       "noInquiries": "0 obserwacji"
@@ -4584,15 +4582,15 @@
     "arranging": "Układanie elementów na tablicy ({{count}})…",
     "loadError": "Nie udało się wczytać tablicy.",
     "retry": "Spróbuj ponownie",
-    "boardLabel": "Tablica sprawy",
+    "boardLabel": "Tablica incydentu",
     "empty": {
       "title": "Na tej tablicy nic jeszcze nie ma",
-      "body": "Tu pojawią się dodane dowody, hipotezy i notatki. Ułóż je tak, jak sprawa ma dla ciebie sens.",
+      "body": "Tu pojawi się to, czego dotyczy incydent, jego dowody, hipotezy i notatki. Ułóż wszystko tak, jak ma to dla ciebie sens.",
       "linkWatch": "Powiąż obserwację",
       "addEvidence": "Dodaj dowody",
       "addNote": "Dodaj notatkę"
     },
-    "readOnly": "Zamknięta · tablica jest tylko do odczytu. Aby edytować, otwórz sprawę ponownie.",
+    "readOnly": "Rozwiązany · tablica jest tylko do odczytu. Aby edytować, otwórz incydent ponownie.",
     "reopen": "Otwórz ponownie",
     "save": {
       "saving": "Zapisywanie…",
@@ -4607,18 +4605,18 @@
       "snapshots": "Migawki tablicy",
       "takeSnapshot": "Zrób migawkę",
       "exportPng": "Eksportuj PNG",
-      "closeCase": "Zamknij sprawę…",
+      "closeCase": "Rozwiąż incydent…",
       "alsoHere": "Są tu też: {{names}}",
       "cheatSheet": "Skróty i legenda",
       "ledger": "Na tablicy",
       "findings": "Wykrycia",
       "hypotheses": "Hipotezy",
       "spotlightEvidence": "Podświetl wszystkie dowody",
-      "spotlightFindings": "Podświetl wszystkie wykrycia w sprawie",
+      "spotlightFindings": "Podświetl wszystkie wykrycia w incydencie",
       "spotlightHypotheses": "Podświetl wszystkie hipotezy",
       "spotlightClear": "Pokaż znowu wszystko",
       "searchPlaceholder": "Przeszukaj tablicę lub dodaj dowody…",
-      "openCaseFile": "Otwórz akta sprawy: {{title}}"
+      "openCaseFile": "Otwórz przegląd: {{title}}"
     },
     "tools": {
       "select": "Zaznaczanie",
@@ -4646,12 +4644,12 @@
       "unknownAsset": "Nieznany zasób",
       "showFewer": "Pokaż mniej",
       "moreOnAsset": "+ {{count}} w tym zasobie",
-      "hideMore": "Ukryj wykrycia, których nie ma w sprawie",
+      "hideMore": "Ukryj wykrycia, których nie ma w incydencie",
       "attach": "Dołącz",
-      "attachHint": "Dołącz to wykrycie do sprawy",
+      "attachHint": "Dołącz to wykrycie do incydentu",
       "newCount": "nowe: {{count}}",
       "incoming": "Nowe z obserwacji",
-      "notInCase": "W tym zasobie, ale nie w sprawie",
+      "notInCase": "W tym zasobie, ale nie w incydencie",
       "foldedHint": "Ukryte wykrycia: {{count}}. Pokaż je",
       "newBadge": "NOWE"
     },
@@ -4676,7 +4674,7 @@
       "reference": "Odwołuje się do",
       "usage": "Używane przez",
       "system": "Połączenie systemowe: nie można go usunąć",
-      "global": "Relacja globalna · widoczna we wszystkich sprawach",
+      "global": "Relacja globalna · widoczna we wszystkich incydentach",
       "globalBadge": "Relacja globalna",
       "suspected": "przypuszczalne",
       "stanceSupports": "Wspiera: {{hypothesis}}",
@@ -4711,11 +4709,11 @@
       "edit": "Edytuj połączenie",
       "confidence": "Pewność",
       "promote": "Zmień w relację globalną",
-      "promoteHint": "Kopiuje to połączenie do globalnego grafu, gdzie widać je w każdej sprawie i w lineage.",
+      "promoteHint": "Kopiuje to połączenie do globalnego grafu, gdzie widać je w każdym incydencie i w lineage.",
       "promoted": "Relacja globalna",
       "deleteEverywhere": "Usuń wszędzie…",
       "deleteEverywhereTitle": "Usunąć tę relację wszędzie?",
-      "deleteEverywhereBody": "Narysowano ją w globalnym grafie, więc widać ją w każdej sprawie i w widoku lineage. Usunięcie obejmie wszystkie te miejsca.",
+      "deleteEverywhereBody": "Narysowano ją w globalnym grafie, więc widać ją w każdym incydencie i w widoku lineage. Usunięcie obejmie wszystkie te miejsca.",
       "delete": "Usuń połączenie"
     },
     "hypothesis": {
@@ -4789,17 +4787,17 @@
       "noFrame": "Bez ramki",
       "bringToFront": "Przesuń na wierzch",
       "sendToBack": "Przesuń na spód",
-      "removeFromCase": "Usuń ze sprawy…",
-      "removeFromCaseTitle": "Usunąć ten dowód ze sprawy?",
-      "removeFromCaseBody": "Dołączone do niego wykrycia też znikną ze sprawy. Oś czasu to odnotuje, a „Cofnij” przywróci wszystko razem z notatkami i stanowiskami.",
-      "detach": "Odłącz od sprawy…",
-      "detachTitle": "Odłączyć to wykrycie od sprawy?",
-      "detachBody": "Wykrycie zostaje w swoim źródle, znika tylko z tej sprawy. Oś czasu to odnotuje, a „Cofnij” je przywróci.",
-      "attach": "Dołącz do sprawy",
+      "removeFromCase": "Usuń z incydentu…",
+      "removeFromCaseTitle": "Usunąć ten dowód z incydentu?",
+      "removeFromCaseBody": "Dołączone do niego wykrycia też znikną z incydentu. Oś czasu to odnotuje, a „Cofnij” przywróci wszystko razem z notatkami i stanowiskami.",
+      "detach": "Odłącz od incydentu…",
+      "detachTitle": "Odłączyć to wykrycie od incydentu?",
+      "detachBody": "Wykrycie zostaje w swoim źródle, znika tylko z tego incydentu. Oś czasu to odnotuje, a „Cofnij” je przywróci.",
+      "attach": "Dołącz do incydentu",
       "markResolved": "Oznacz jako rozwiązane",
       "markFalsePositive": "Oznacz jako fałszywy alarm",
       "reopenFinding": "Otwórz wykrycie ponownie",
-      "pin": "Dodaj do sprawy",
+      "pin": "Dodaj do incydentu",
       "hideSuggestion": "Ukryj tę sugestię",
       "editText": "Edytuj",
       "duplicate": "Duplikuj",
@@ -4835,7 +4833,7 @@
       "showResolvedComments": "Pokaż rozwiązane komentarze",
       "expandAll": "Rozwiń wszystko",
       "collapseAll": "Zwiń wszystko",
-      "neighbours": "Sąsiedzi spoza sprawy",
+      "neighbours": "Sąsiedzi spoza incydentu",
       "tracing": "Śledzenie…",
       "neighboursShown": "widoczne: {{count}}",
       "hopsOff": "Wył.",
@@ -4858,7 +4856,7 @@
       "newFrame": "Nowa ramka",
       "openTimeline": "Otwórz oś czasu",
       "openLeads": "Otwórz tropy",
-      "openCaseFile": "Otwórz akta sprawy",
+      "openCaseFile": "Otwórz przegląd",
       "openEvidence": "Otwórz tabelę dowodów",
       "tidyUp": "Uporządkuj tablicę",
       "addWithFilters": "Dodaj dowody z filtrami…",
@@ -4870,7 +4868,8 @@
         "hypothesis": "Hipoteza",
         "note": "Notatka",
         "frame": "Ramka",
-        "comment": "Komentarz"
+        "comment": "Komentarz",
+        "affected": "Czego dotyczy"
       },
       "scope": {
         "all": "Wszystko",
@@ -4892,7 +4891,7 @@
       "unlock": "Odblokuj (.)"
     },
     "cheatSheet": {
-      "title": "Tablica sprawy: skróty i legenda",
+      "title": "Tablica incydentu: skróty i legenda",
       "shortcuts": "Skróty",
       "key": "Legenda",
       "items": {
@@ -4924,14 +4923,14 @@
         "dotted": "Zielona / czerwona / szara: stanowisko wobec hipotezy (wspiera / podważa / neutralne)",
         "double": "Szara przerywana, bez strzałki: duplikat lub ta sama treść",
         "lineage": "Szara strzałka z podpisem: relacja w danych (CONTAINS, TRANSFORM, REFERENCES…)",
-        "global": "Globus: relacja globalna, widoczna we wszystkich sprawach",
+        "global": "Globus: relacja globalna, widoczna we wszystkich incydentach",
         "lock": "Kłódka: połączenie systemowe, nie można go usunąć",
         "settled": "Puste w środku: rozwiązane (w swoim kolorze) lub odrzucone (szare); czerwony przerywany pierścień: nie ma już w źródle",
         "donut": "Kolorowy pierścień: wykrycia zasobu są zwinięte; ▸n je pokazuje",
-        "inCase": "Limonkowy pierścień: zasób jest w sprawie",
-        "neighbour": "Bez pierścienia: połączony z dowodami, ale nie w sprawie; + dodaje go",
+        "inCase": "Limonkowy pierścień: zasób jest w incydencie",
+        "neighbour": "Bez pierścienia: połączony z dowodami, ale nie w incydencie; + dodaje go",
         "finding": "Małe kółko: wykrycie; kolor oznacza priorytet, litery wskazują detektor",
-        "more": "+n: wykrycia zasobu, których jeszcze nie ma w sprawie",
+        "more": "+n: wykrycia zasobu, których jeszcze nie ma w incydencie",
         "relation": "Podpis przy każdej linii mówi, jak dwie rzeczy są ze sobą powiązane"
       }
     },
@@ -4943,7 +4942,7 @@
       "chronology": "Chronologia",
       "threads": "Wątki",
       "leads": "Tropy",
-      "caseFile": "Akta sprawy",
+      "caseFile": "Przegląd",
       "inquiries": "Obserwacje",
       "evidence": "Dowody",
       "hypothesis": "Hipoteza",
@@ -4953,9 +4952,9 @@
       "placeOnBoard": "Umieść na tablicy",
       "onBoard": "Na tablicy",
       "noThreads": "Nie ma jeszcze dyskusji.",
-      "noSnapshots": "Nie ma jeszcze migawek. Jedna powstaje automatycznie przy zamknięciu sprawy.",
+      "noSnapshots": "Nie ma jeszcze migawek. Jedna powstaje automatycznie po rozwiązaniu incydentu.",
       "snapshotReason": {
-        "CASE_CLOSED": "Sprawa zamknięta",
+        "CASE_CLOSED": "Rozwiązano incydent",
         "MANUAL": "Zrobiona ręcznie"
       },
       "viewSnapshot": "Zobacz",
@@ -4966,7 +4965,7 @@
       "allHypotheses": "Wszystkie hipotezy",
       "close": "Zamknij panel",
       "detailsEmpty": "Kliknij zasób lub wykrycie na tablicy, aby zobaczyć tu szczegóły.",
-      "hypothesesHint": "Wszystkie hipotezy tej sprawy, także te spoza tablicy.",
+      "hypothesesHint": "Wszystkie hipotezy tego incydentu, także te spoza tablicy.",
       "newHypothesis": "Nowa hipoteza",
       "noHypotheses": "Nie ma jeszcze hipotez.",
       "discussions": "Dyskusje",
@@ -4983,8 +4982,8 @@
       "arrangeFailed": "Nie udało się ułożyć elementów na tablicy: {{reason}}"
     },
     "suggested": {
-      "add": "Dodaj do sprawy",
-      "hint": "Połączone z dowodami, ale nie w sprawie"
+      "add": "Dodaj do incydentu",
+      "hint": "Połączone z dowodami, ale nie w incydencie"
     },
     "rail": {
       "label": "Panele boczne",
@@ -5044,12 +5043,12 @@
       "deleteHypothesis": "Usuń hipotezę",
       "deleteDiscussion": "Usuń dyskusję",
       "deleteTitle": "Usunąć ten wątek?",
-      "deleteBody": "Znikną jego notatki, historia i powiązania z dowodami. Same dowody zostają w sprawie.",
+      "deleteBody": "Znikną jego notatki, historia i powiązania z dowodami. Same dowody zostają w incydencie.",
       "delete": "Usuń",
-      "deletedWithEvidence": "Usunięto hipotezę. Razem z nią ze sprawy zniknęły wykrycia ({{findings}}) i zasoby ({{assets}}).",
+      "deletedWithEvidence": "Usunięto hipotezę. Razem z nią z incydentu zniknęły wykrycia ({{findings}}) i zasoby ({{assets}}).",
       "deleteRules": "Razem z nią znikną reguły obserwacji dotyczące tej hipotezy: {{count}}.",
-      "deleteKeep": "Zostaw dowody w sprawie",
-      "deleteKeepHint": "Powiązane wykrycia: {{findings}}, zasoby: {{assets}}. Zostaną w sprawie i na tablicy, bez stanowiska.",
+      "deleteKeep": "Zostaw dowody w incydencie",
+      "deleteKeepHint": "Powiązane wykrycia: {{findings}}, zasoby: {{assets}}. Zostaną w incydencie i na tablicy, bez stanowiska.",
       "deleteRemove": "Usuń też jej dowody: wykrycia: {{findings}}, zasoby: {{assets}}",
       "deleteRemoveHint": "Tylko te, na których nie opiera się nic innego.",
       "deleteKeptShared": "Wykrycia powiązane z inną hipotezą, które zostaną: {{count}}.",
@@ -5060,7 +5059,7 @@
       "hopsUp": "upstream, kroki: {{count}}",
       "hopsDown": "downstream, kroki: {{count}}",
       "hopsSide": "obok, kroki: {{count}}",
-      "add": "Dodaj do sprawy",
+      "add": "Dodaj do incydentu",
       "addPath": "Dodaj całą drogę do tego zasobu",
       "traceFromHere": "Śledź stąd",
       "empty": "Wybierz przy zasobie „Pokaż połączenia”, aby je prześledzić.",
@@ -5069,7 +5068,7 @@
       "follow": "Uwzględnij",
       "none": "W ten sposób nic się z nim nie łączy. Spróbuj z większą liczbą kroków lub rodzajów.",
       "count": "Połączenia: {{count}}",
-      "notInCase": "poza sprawą: {{count}}",
+      "notInCase": "poza incydentem: {{count}}",
       "addAll": "Dodaj ({{count}})",
       "addSide": "Dodaj połączenia ({{count}})",
       "groups": {
@@ -5090,7 +5089,7 @@
         "duplicates": "Ta sama treść w innym miejscu",
         "similar": "Częściowo wspólna treść (bliscy sąsiedzi)"
       },
-      "inCase": "W sprawie",
+      "inCase": "W incydencie",
       "upstream": "Upstream",
       "both": "Oba",
       "downstream": "Downstream",
@@ -5123,7 +5122,7 @@
       "saved": "Zapisano",
       "saveFailed": "Nie zapisano – spróbuj ponownie",
       "notSaved": "Nie zapisano",
-      "saveError": "Nie udało się zapisać sprawy",
+      "saveError": "Nie udało się zapisać incydentu",
       "opened": "Założono {{when}}",
       "openedBy": "Założono {{when}}, osoba: {{who}}"
     },
@@ -5135,7 +5134,7 @@
     },
     "details": {
       "tabs": {
-        "inCase": "W sprawie",
+        "inCase": "W incydencie",
         "other": "Inne wykrycia",
         "duplicates": "Duplikaty",
         "lineage": "Lineage",
@@ -5143,19 +5142,19 @@
         "similar": "Podobne",
         "whereElse": "Gdzie jeszcze"
       },
-      "noneInCase": "Żadnego wykrycia z tego zasobu nie ma jeszcze w sprawie.",
+      "noneInCase": "Żadnego wykrycia z tego zasobu nie ma jeszcze w incydencie.",
       "browseOther": "Przejrzyj inne wykrycia",
       "searchOther": "Szukaj wykryć z tego zasobu…",
       "includeResolved": "Także rozwiązane",
       "loadingOther": "Wczytywanie wykryć…",
       "otherFailed": "Nie udało się wczytać wykryć z tego zasobu.",
-      "noOther": "Wszystkie wykrycia z tego zasobu są w sprawie.",
+      "noOther": "Wszystkie wykrycia z tego zasobu są w incydencie.",
       "noOtherMatch": "Żadne wykrycie z tego zasobu nie pasuje.",
       "select": "Wybierz",
       "selected": "Wybrano: {{count}}",
       "attachSelected": "Dołącz",
-      "attachedOne": "Dołączono wykrycie do sprawy",
-      "attachedMany": "Wykrycia dołączone do sprawy: {{count}}",
+      "attachedOne": "Dołączono wykrycie do incydentu",
+      "attachedMany": "Wykrycia dołączone do incydentu: {{count}}",
       "loadMore": "Wczytaj więcej (zostało: {{count}})",
       "backToAsset": "Wróć do zasobu",
       "openFindingPage": "Strona wykrycia",
@@ -5214,7 +5213,7 @@
         },
         "global": {
           "title": "Relacja globalna",
-          "body": "Ktoś zmienił to połączenie w relację całego obszaru roboczego: widzi ją każda sprawa, w której są oba elementy."
+          "body": "Ktoś zmienił to połączenie w relację całego obszaru roboczego: widzi ją każdy incydent, w którym są oba elementy."
         }
       },
       "valuesHidden": "Wartości są ukryte: aby je odczytać, trzeba mieć dostęp do treści wykryć."
@@ -5234,37 +5233,37 @@
   },
   "caseCleanup": {
     "title": "Automatyczne porządki",
-    "stepDesc": "Czego sprawa pozbywa się sama.",
-    "description": "Pozwól tej sprawie pozbywać się dowodów, które straciły aktualność. Domyślnie wszystko jest wyłączone: nic nie zniknie ze sprawy, dopóki tego tu nie włączysz.",
+    "stepDesc": "Czego incydent pozbywa się sam.",
+    "description": "Pozwól temu incydentowi pozbywać się dowodów, które straciły aktualność. Domyślnie wszystko jest wyłączone: nic nie zniknie z incydentu, dopóki tego tu nie włączysz.",
     "rules": {
       "removeGoneFindings": {
         "label": "Usuwaj wykrycia, które zniknęły",
-        "hint": "Wykrycie, którego skan już nie znajduje lub które usunięto, znika z tej sprawy."
+        "hint": "Wykrycie, którego skan już nie znajduje lub które usunięto, znika z tego incydentu."
       },
       "removeResolvedFindings": {
         "label": "Usuwaj rozwiązane wykrycia",
-        "hint": "Wykrycie oznaczone przez kogoś jako rozwiązane znika z tej sprawy. Fałszywe alarmy i zignorowane wykrycia zostają."
+        "hint": "Wykrycie oznaczone przez kogoś jako rozwiązane znika z tego incydentu. Fałszywe alarmy i zignorowane wykrycia zostają."
       },
       "removeGoneAssets": {
         "label": "Usuwaj zasoby, które zniknęły",
-        "hint": "Zasób usunięty ze źródła znika z tej sprawy razem ze swoimi wykryciami."
+        "hint": "Zasób usunięty ze źródła znika z tego incydentu razem ze swoimi wykryciami."
       }
     },
-    "timelineNote": "Wszystko, co znika ze sprawy, jest zapisywane na jej osi czasu: które wykrycie i dlaczego.",
+    "timelineNote": "Wszystko, co znika z incydentu, jest zapisywane na jego osi czasu: które wykrycie i dlaczego.",
     "previewChecking": "Sprawdzanie, co zostałoby usunięte…",
-    "previewNothing": "Teraz nic w tej sprawie nie spełnia warunków. Od tej chwili reguła zadziała, gdy tylko coś je spełni.",
-    "previewNow": "Zapisanie od razu usunie ze sprawy:",
+    "previewNothing": "Teraz nic w tym incydencie nie spełnia warunków. Od tej chwili reguła zadziała, gdy tylko coś je spełni.",
+    "previewNow": "Zapisanie od razu usunie z incydentu:",
     "previewGone": "wykrycia, których skan już nie znajduje: {{count}}",
     "previewResolved": "rozwiązane wykrycia: {{count}}",
     "previewAssets": "zasoby, których nie ma już w źródle: {{count}}, z wykryciami: {{findings}}",
-    "savedWithRemovals": "Zapisano. Elementy usunięte ze sprawy: {{count}}; ich lista jest na osi czasu.",
+    "savedWithRemovals": "Zapisano. Elementy usunięte z incydentu: {{count}}; ich lista jest na osi czasu.",
     "filters": "Filtry wykryć: {{count}}",
     "noFilters": "Brak filtrów wykryć",
     "manageFilters": "Filtry…",
-    "panelHint": "Każdy przełącznik działa od razu; to, co znika ze sprawy, widać na osi czasu.",
+    "panelHint": "Każdy przełącznik działa od razu; to, co znika z incydentu, widać na osi czasu.",
     "confirmTitle": "Włączyć regułę „{{rule}}”?",
-    "confirmBody": "Reguła działa od razu: wszystko, co już spełnia jej warunki, znika teraz ze sprawy.",
-    "previewTurnOn": "Po włączeniu ze sprawy znikną:",
+    "confirmBody": "Reguła działa od razu: wszystko, co już spełnia jej warunki, znika teraz z incydentu.",
+    "previewTurnOn": "Po włączeniu z incydentu znikną:",
     "confirmAction": "Włącz"
   },
   "caseFilters": {
@@ -5280,18 +5279,18 @@
     "dialog": {
       "title": "Odfiltruj wykrycia",
       "editTitle": "Edytuj filtr wartości",
-      "description": "Pasujące wykrycia znikają teraz z tej sprawy i żadna obserwacja nie doda ich ponownie, ani sama, ani przez „Dodaj wszystkie”. Nadal można dołączyć je ręcznie.",
+      "description": "Pasujące wykrycia znikają teraz z tego incydentu i żadna obserwacja nie doda ich ponownie, ani sama, ani przez „Dodaj wszystkie”. Nadal można dołączyć je ręcznie.",
       "scope": "Dotyczy",
-      "scopeCase": "Wszystkich obserwacji w tej sprawie",
+      "scopeCase": "Wszystkich obserwacji w tym incydencie",
       "scopeWatch": "Tylko „{{title}}”",
       "by": "Filtruj według",
       "byType": "Typ wykrycia",
       "byValue": "Wartość",
-      "typesHint": "Typy obecne w tej sprawie lub wśród trafień jej obserwacji.",
+      "typesHint": "Typy obecne w tym incydencie lub wśród trafień jego obserwacji.",
       "typesSearch": "Szukaj typów…",
       "typesEmpty": "Brak typów wykryć do wyboru.",
       "typesLoading": "Wczytywanie typów…",
-      "inCase": "w sprawie: {{count}}",
+      "inCase": "w incydencie: {{count}}",
       "answers": "trafienia: {{count}}",
       "approximate": "Liczby trafień są szacunkowe: obserwacja filtruje też według wartości.",
       "alreadyFiltered": "już odfiltrowane",
@@ -5301,10 +5300,10 @@
       "patternHint": "Sprawdzane na dopasowanej wartości. Użyj ^…$, aby dopasować całą wartość; wielkość liter ma znaczenie.",
       "addPattern": "Dodaj kolejny wzorzec",
       "removePattern": "Usuń ten wzorzec",
-      "ruleMatches": "pasujące w tej sprawie: {{count}}",
+      "ruleMatches": "pasujące w tym incydencie: {{count}}",
       "checking": "Sprawdzanie…",
-      "previewNone": "W tej sprawie nic teraz nie pasuje. Od tej chwili pasujące trafienia będą pomijane.",
-      "previewSome": "Pasujące wykrycia w tej sprawie, które zostaną teraz odłączone: {{count}}",
+      "previewNone": "W tym incydencie nic teraz nie pasuje. Od tej chwili pasujące trafienia będą pomijane.",
+      "previewSome": "Pasujące wykrycia w tym incydencie, które zostaną teraz odłączone: {{count}}",
       "previewMore": "i jeszcze {{count}}",
       "submit": "Odfiltruj",
       "submitDetach": "Odfiltruj i odłącz ({{count}})",
@@ -5317,7 +5316,7 @@
       "failed": "Nie udało się zapisać filtra",
       "removeEmptied": "Usuń też zasoby, w których nie zostały żadne wykrycia",
       "removeEmptiedCount": "zasoby teraz: {{count}}",
-      "removeEmptiedHint": "Zasób, którego jedyne wykrycia w sprawie zostały odfiltrowane, też znika ze sprawy. Działa to jeden raz, teraz; zasoby dodane bez wykryć zostają.",
+      "removeEmptiedHint": "Zasób, którego jedyne wykrycia w incydencie zostały odfiltrowane, też znika z incydentu. Działa to jeden raz, teraz; zasoby dodane bez wykryć zostają.",
       "submitAssets": "usuń zasoby ({{count}})",
       "assetsRemoved": "Usunięto też zasoby bez wykryć: {{count}}."
     },
@@ -5330,7 +5329,7 @@
     "pullFiltered": "Zatrzymane przez filtry: {{count}}",
     "rulesCaseWide": "Reguły dla wszystkich obserwacji",
     "rulesWatch": "Reguły",
-    "rulesHint": "Filtry nie wpuszczają pasujących wykryć do sprawy. Eskalacje oznaczają je, wyróżniają na tablicy i dodają nawet wtedy, gdy automatyczne dodawanie jest wyłączone. Gdy pasuje jedno i drugie, wygrywa filtr.",
+    "rulesHint": "Filtry nie wpuszczają pasujących wykryć do incydentu. Eskalacje oznaczają je, wyróżniają na tablicy i dodają nawet wtedy, gdy automatyczne dodawanie jest wyłączone. Gdy pasuje jedno i drugie, wygrywa filtr.",
     "rowFilter": "Odfiltruj",
     "rowEscalate": "Eskaluj",
     "addFilter": "Dodaj filtr",
@@ -5338,21 +5337,21 @@
   },
   "caseHypothesisRules": {
     "title": "Powiąż z hipotezą",
-    "none": "Na razie brak: trafienia tej obserwacji są tylko dodawane do sprawy.",
-    "noHypotheses": "Najpierw dodaj do sprawy hipotezę, potem można z nią wiązać trafienia.",
+    "none": "Na razie brak: trafienia tej obserwacji są tylko dodawane do incydentu.",
+    "noHypotheses": "Najpierw dodaj do incydentu hipotezę, potem można z nią wiązać trafienia.",
     "add": "Dodaj regułę hipotezy",
     "edit": "Edytuj regułę",
     "remove": "Usuń regułę",
-    "hint": "Gdy trafienia tej obserwacji wchodzą do sprawy, są wiązane z hipotezą jako wspierające, podważające lub neutralne i pojawiają się obok niej na tablicy, a jeśli hipoteza ma ramkę, to w tej ramce.",
+    "hint": "Gdy trafienia tej obserwacji wchodzą do incydentu, są wiązane z hipotezą jako wspierające, podważające lub neutralne i pojawiają się obok niej na tablicy, a jeśli hipoteza ma ramkę, to w tej ramce.",
     "everyAnswer": "każde trafienie",
     "linkCount": "Powiązania utworzone przez tę regułę: {{count}}",
     "removed": "Usunięto regułę. Utworzone przez nią powiązania zostają.",
     "removedUnlinked": "Usunięto regułę i utworzone przez nią powiązania ({{count}}).",
     "failedToRemove": "Nie udało się usunąć reguły",
     "removeTitle": "Usunąć tę regułę?",
-    "removeBody": "Nowe trafienia tej obserwacji nie będą już wiązane z hipotezą „{{hypothesis}}”. Powiązania utworzone dotąd przez regułę ({{count}}) zostają bez zmian; dowody nigdy nie są usuwane ze sprawy.",
+    "removeBody": "Nowe trafienia tej obserwacji nie będą już wiązane z hipotezą „{{hypothesis}}”. Powiązania utworzone dotąd przez regułę ({{count}}) zostają bez zmian; dowody nigdy nie są usuwane z incydentu.",
     "removeLinks": "Usuń też powiązania utworzone przez tę regułę ({{count}})",
-    "removeLinksHint": "Wykrycia i zasoby zostają w sprawie i na tablicy; znika tylko ich stanowisko wobec hipotezy.",
+    "removeLinksHint": "Wykrycia i zasoby zostają w incydencie i na tablicy; znika tylko ich stanowisko wobec hipotezy.",
     "removeConfirm": "Usuń regułę",
     "stance": {
       "SUPPORTS": "Wspiera",
@@ -5367,8 +5366,8 @@
     "dialog": {
       "title": "Powiąż trafienia z hipotezą",
       "editTitle": "Edytuj regułę hipotezy",
-      "description": "Trafienia obserwacji „{{watch}}”, które wchodzą do tej sprawy, są wiązane z wybraną hipotezą, otrzymują wskazane stanowisko i pojawiają się obok niej na tablicy. Inne sprawy obsługują tę samą obserwację po swojemu.",
-      "noHypotheses": "Ta sprawa nie ma jeszcze hipotezy. Dodaj ją na tablicy i wróć tutaj.",
+      "description": "Trafienia obserwacji „{{watch}}”, które wchodzą do tego incydentu, są wiązane z wybraną hipotezą, otrzymują wskazane stanowisko i pojawiają się obok niej na tablicy. Inne incydenty obsługują tę samą obserwację po swojemu.",
+      "noHypotheses": "Ten incydent nie ma jeszcze hipotezy. Dodaj ją na tablicy i wróć tutaj.",
       "hypothesis": "Hipoteza",
       "pickHypothesis": "Wybierz hipotezę",
       "stance": "Stanowisko",
@@ -5379,7 +5378,7 @@
       "pickType": "Wybierz typ wykrycia",
       "why": "Dlaczego (opcjonalnie)",
       "whyPlaceholder": "np. spadek kapitału własnego wskazuje na spółkę wydmuszkę",
-      "applyExisting": "Powiąż też to, co sprawa już ma z tej obserwacji",
+      "applyExisting": "Powiąż też to, co incydent już ma z tej obserwacji",
       "applyExistingHint": "Powiązania utworzone ręcznie nigdy nie są zmieniane.",
       "editHint": "Nowe stanowisko lub nowa hipoteza obejmuje też powiązania już utworzone przez tę regułę. Nowy filtr trafień działa od tej chwili.",
       "submit": "Dodaj regułę",
@@ -5400,7 +5399,7 @@
     "matched": "Pasuje do reguły: {{rule}}",
     "clear": "Cofnij eskalację",
     "clearAll": "Cofnij wszystkie eskalacje",
-    "cleared": "Cofnięto eskalację. Wykrycie zostaje w sprawie.",
+    "cleared": "Cofnięto eskalację. Wykrycie zostaje w incydencie.",
     "clearedAll": "Cofnięte eskalacje: {{count}}.",
     "failedToClear": "Nie udało się cofnąć eskalacji",
     "summary": "Eskalowane wykrycia: {{count}}",
@@ -5410,9 +5409,9 @@
     "dialog": {
       "title": "Eskaluj wykrycia",
       "editTitle": "Edytuj eskalację",
-      "description": "Pasujące wykrycia są oznaczane jako eskalowane i wyróżniane na tablicy. Te, które już są w sprawie, zostaną oznaczone teraz; nowe pasujące trafienia wejdą same, nawet gdy automatyczne dodawanie jest wyłączone, i zostanie wysłane powiadomienie.",
-      "previewSome": "Pasujące wykrycia w tej sprawie, które zostaną teraz eskalowane: {{count}}",
-      "previewNone": "W tej sprawie nic jeszcze nie pasuje. Nowe pasujące trafienia wejdą od razu jako eskalowane.",
+      "description": "Pasujące wykrycia są oznaczane jako eskalowane i wyróżniane na tablicy. Te, które już są w incydencie, zostaną oznaczone teraz; nowe pasujące trafienia wejdą same, nawet gdy automatyczne dodawanie jest wyłączone, i zostanie wysłane powiadomienie.",
+      "previewSome": "Pasujące wykrycia w tym incydencie, które zostaną teraz eskalowane: {{count}}",
+      "previewNone": "W tym incydencie nic jeszcze nie pasuje. Nowe pasujące trafienia wejdą od razu jako eskalowane.",
       "submit": "Eskaluj",
       "submitCount": "Eskaluj ({{count}})",
       "save": "Zapisz",
@@ -5433,7 +5432,7 @@
     }
   },
   "caseLeads": {
-    "intro": "Propozycje dla tej sprawy. Odświeżają się same, gdy zmieniają się jej dowody lub obserwacje oraz gdy otwierasz tablicę.",
+    "intro": "Propozycje dla tego incydentu. Odświeżają się same, gdy zmieniają się jego dowody lub obserwacje oraz gdy otwierasz tablicę.",
     "refresh": "Odśwież",
     "refreshHint": "Poszukaj teraz nowych tropów",
     "refreshed": "Nowe tropy: {{count}}",
@@ -5483,36 +5482,36 @@
     },
     "inAsset": "w: {{asset}}",
     "accept": "Przyjmij",
-    "acceptHint": "Dodaj do sprawy obok tego, z czym się wiąże",
+    "acceptHint": "Dodaj do incydentu obok tego, z czym się wiąże",
     "dismiss": "Odrzuć",
     "showOnBoard": "Pokaż na tablicy, z czym się wiąże",
     "openWatch": "Otwórz obserwację",
     "dismissTitle": "Odrzucić ten trop?",
     "dismissManyTitle": "Odrzucić wybrane tropy ({{count}})?",
-    "dismissBody": "Nie będą już proponowane w tej sprawie. Możesz podać powód: Autopilot się z niego uczy.",
+    "dismissBody": "Nie będą już proponowane w tym incydencie. Możesz podać powód: Autopilot się z niego uczy.",
     "reasonPlaceholder": "Powód (opcjonalnie)…",
     "dismissConfirm": "Odrzuć",
     "dismissShown": "Odrzuć wszystkie widoczne ({{count}})",
-    "accepted": "Dodano do sprawy",
+    "accepted": "Dodano do incydentu",
     "acceptFailed": "Nie udało się przyjąć tropu",
     "dismissed": "Odrzucono trop",
     "dismissedMany": "Odrzucone tropy: {{count}}",
     "dismissFailed": "Nie udało się odrzucić",
     "emptyTitle": "Nie ma nic do przejrzenia",
-    "emptyBody": "Tropy pojawiają się same, gdy sprawa rośnie: dokumenty podobne do twoich dowodów, podobne wykrycia i ważne trafienia twoich obserwacji.",
+    "emptyBody": "Tropy pojawiają się same, gdy incydent rośnie: dokumenty podobne do twoich dowodów, podobne wykrycia i ważne trafienia twoich obserwacji.",
     "noMatch": "Żaden trop nie pasuje do tych filtrów.",
     "reviewed": "Przejrzane ({{count}})",
     "status": {
       "ACCEPTED": "Przyjęty",
       "DISMISSED": "Odrzucony",
-      "inCase": "Już w sprawie"
+      "inCase": "Już w incydencie"
     },
     "drag": "Przeciągnij na tablicę, aby tam dodać",
     "loading": "Wczytywanie tropów…",
     "resolved": "Wykrycie rozwiązane",
-    "reviewedHint": "To, czego nie ma już w sprawie, można ponownie przeciągnąć na tablicę (lub dodać); wcześniejsza decyzja się nie zmieni.",
-    "inCaseShort": "W sprawie",
-    "inCaseNow": "To, na co wskazuje ten trop, jest już w sprawie",
+    "reviewedHint": "To, czego nie ma już w incydencie, można ponownie przeciągnąć na tablicę (lub dodać); wcześniejsza decyzja się nie zmieni.",
+    "inCaseShort": "W incydencie",
+    "inCaseNow": "To, na co wskazuje ten trop, jest już w incydencie",
     "addAgain": "Dodaj",
     "addAgainHint": "Umieść na tablicy (decyzja się nie zmieni)"
   },
@@ -5548,10 +5547,10 @@
       "strengthHint": "Kolor połączenia = siła podobieństwa między zasobami.",
       "excludeHelp": "Kliknij wartość prawym przyciskiem, aby wykluczyć szum (np. „null”).",
       "recomputing": "Przeliczanie…",
-      "useFocusedInCase": "Użyj wyróżnionych w sprawie",
-      "addVisibleHere": "Dodaj widoczne do tej sprawy",
-      "addFocusedHere": "Dodaj wyróżnione do tej sprawy",
-      "useVisibleInCase": "Użyj widocznych w sprawie",
+      "useFocusedInCase": "Użyj wyróżnionych w incydencie",
+      "addVisibleHere": "Dodaj widoczne do tego incydentu",
+      "addFocusedHere": "Dodaj wyróżnione do tego incydentu",
+      "useVisibleInCase": "Użyj widocznych w incydencie",
       "resetView": "Resetuj"
     },
     "exclude": {
@@ -5561,25 +5560,25 @@
       "failed": "Nie udało się dodać wykluczenia"
     },
     "caseAction": {
-      "title": "Zasoby → sprawa",
-      "desc": "Zasoby do użycia w sprawie: {{count}}.",
-      "newCase": "Nowa sprawa",
-      "existingCase": "Istniejąca sprawa",
+      "title": "Zasoby → incydent",
+      "desc": "Zasoby do użycia w incydencie: {{count}}.",
+      "newCase": "Nowy incydent",
+      "existingCase": "Istniejący incydent",
       "caseTitle": "Tytuł",
       "caseTitlePlaceholder": "np. Wyciek tożsamości w kilku źródłach",
       "description": "Opis",
       "severity": "Priorytet",
-      "pickCase": "Sprawa",
-      "pickCasePlaceholder": "Wybierz sprawę…",
+      "pickCase": "Incydent",
+      "pickCasePlaceholder": "Wybierz incydent…",
       "attachFindings": "Dołącz też wykrycia z tych zasobów",
       "assetChecklist": "Zasoby do dołączenia",
       "assetChecklistCount": "Wybrano {{selected}} z {{total}}",
       "submit": "Zastosuj",
       "working": "Stosowanie…",
-      "titleRequired": "Podaj tytuł sprawy",
-      "caseRequired": "Wybierz sprawę",
-      "done": "Dodano do sprawy. Zasoby: {{assets}}, wykrycia: {{findings}}",
-      "failed": "Nie udało się wykonać działania na sprawie"
+      "titleRequired": "Podaj tytuł incydentu",
+      "caseRequired": "Wybierz incydent",
+      "done": "Dodano do incydentu. Zasoby: {{assets}}, wykrycia: {{findings}}",
+      "failed": "Nie udało się dodać zasobów do incydentu"
     },
     "occurrences": {
       "title": "Gdzie jeszcze występuje",
@@ -5630,7 +5629,7 @@
     "agents": {
       "chain": {
         "why": {
-          "case": "Agent spraw czyta obserwacje, które agent obserwacji właśnie utworzył lub poszerzył."
+          "case": "Agent incydentów czyta obserwacje, które agent obserwacji właśnie utworzył lub poszerzył."
         }
       },
       "gate": {
@@ -5754,7 +5753,7 @@
       "confirmTitle": "Utworzyć embeddingi tego obszaru roboczego od nowa?",
       "confirmBody": "Ta zmiana definiuje przestrzeń wektorową na nowo, więc istniejących wektorów nie da się już porównać z nowymi. Classifyre usunie je i w tle utworzy embeddingi korpusu od nowa.",
       "confirmDeletes": "Usuwane wektory: {{vectors}} ({{size}}) oraz wszystkie obliczone z nich oceny w rankingu dowodów.",
-      "confirmKeeps": "Wykrycia, zasoby i sprawy pozostają bez zmian. Do czasu utworzenia nowych embeddingów i zakończenia kalibracji ranking pokazuje zero.",
+      "confirmKeeps": "Wykrycia, zasoby i incydenty pozostają bez zmian. Do czasu utworzenia nowych embeddingów i zakończenia kalibracji ranking pokazuje zero.",
       "confirmChanges": "Zmiany: {{fields}}",
       "confirmProceed": "Usuń i utwórz od nowa",
       "confirmCancel": "Anuluj",
@@ -5765,7 +5764,7 @@
     },
     "supervisor": {
       "capabilities": {
-        "investigations": "Obserwacje i sprawy"
+        "investigations": "Obserwacje i incydenty"
       }
     }
   },
@@ -6034,7 +6033,7 @@
       "path": "Wspólne pochodzenie",
       "pathHint": "Kopia pochodna: jeden zasób powstał z drugiego albo oba pochodzą z tego samego miejsca. To oczekiwane, nie problem.",
       "noPath": "Brak ścieżki – lineage jest po obu stronach",
-      "noPathHint": "Wygląda na to, że dwa zespoły niezależnie zbudowały to samo. Tym warto się zająć.",
+      "noPathHint": "Wygląda na to, że dwa zespoły niezależnie zbudowały to samo. Tą parą warto się zająć.",
       "unknown": "Lineage nieznany",
       "unknownHint": "Co najmniej jeden z tych zasobów nie ma lineage. To luka w pokryciu, a nie argument za ani przeciw.",
       "coverage": "krawędzie lineage: {{count}}",
@@ -6129,13 +6128,13 @@
       "ogTitle": "Classifyre – suwerenna platforma data governance",
       "ogDescription": "Suwerenne data governance dla twoich baz danych, lakehouse’ów i plików: maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz pełny log audytu na twojej własnej infrastrukturze.",
       "twitterTitle": "Classifyre – suwerenna platforma data governance",
-      "twitterDescription": "Suwerenna platforma data governance: klasyfikacja na miejscu, maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz sprawy dotyczące wycieków."
+      "twitterDescription": "Suwerenna platforma data governance: klasyfikacja na miejscu, maskowanie na żywo, kontrolowany dostęp przez SQL, BI i AI oraz incydenty dotyczące wycieków."
     },
     "workspaces": {
       "title": "Obszary robocze",
       "description": "Wybierz obszar roboczy. Każdy ma własne źródła, reguły dostępu i wykrycia.",
-      "ogTitle": "Obszary robocze – osobne akta spraw | Classifyre",
-      "ogDescription": "Każdy obszar roboczy ma własne źródła, skany i wykrycia. Wybierz jeden, aby kontynuować, lub otwórz nowe akta sprawy."
+      "ogTitle": "Obszary robocze – każdy z własnymi źródłami | Classifyre",
+      "ogDescription": "Każdy obszar roboczy ma własne źródła, skany i wykrycia. Wybierz jeden, aby kontynuować, albo utwórz nowy."
     },
     "dashboard": {
       "title": "Dashboard – governance, jakość i użycie",
@@ -6231,45 +6230,39 @@
       "titleWithEntity": "{{name}} – szczegóły detektora",
       "descriptionWithEntity": "{{name}} – konfiguracja, historia treningu i scenariusze testowe."
     },
-    "investigations": {
-      "title": "Analizy – sprawy, obserwacje i autopilot AI",
-      "description": "Prowadź analizy, w których wykrycia stają się odpowiedziami: obserwacje szukają dopasowań, cyfrowe odciski łączą duplikaty z różnych systemów, a sprawy zbierają dowody, hipotezy i wniosek – z autopilotem AI lub bez niego.",
-      "ogTitle": "Analizy – sprawy i obserwacje | Classifyre",
-      "ogDescription": "Obserwacje, które szukają dopasowań, cyfrowe odciski duplikatów i sprawy oparte na dowodach – z autopilotem lub ręcznie."
-    },
     "caseDetail": {
-      "title": "Szczegóły sprawy – graf dowodów, hipotezy i oś czasu",
-      "description": "Analizuj sprawę z grafem dowodów, wątkami, chronologią i aktami. Powiąż obserwacje, dodaj dopasowania, postaw hipotezy i zapisz wniosek – albo uruchom na sprawie Harness AI.",
-      "ogTitle": "Szczegóły sprawy – dowody i hipotezy | Classifyre",
-      "ogDescription": "Graf dowodów, powiązane obserwacje, hipotezy i oś czasu aktywności dla jednej sprawy.",
-      "titleWithEntity": "{{name}} – szczegóły sprawy",
+      "title": "Incydent – czego dotyczy, dowody i oś czasu",
+      "description": "Jeden incydent: źródła, workflow i produkty danych, których dotyczy, dowody na tablicy, hipotezy, obserwacje i oś czasu, aż do rozwiązania.",
+      "ogTitle": "Incydent – czego dotyczy i dowody | Classifyre",
+      "ogDescription": "Czego dotyczy incydent, dowody na tablicy, hipotezy i oś czasu.",
+      "titleWithEntity": "{{name}} – incydent",
       "descriptionWithEntity": "{{name}} – graf dowodów, hipotezy, powiązane obserwacje i oś czasu aktywności."
     },
     "inquiryDetail": {
-      "title": "Szczegóły obserwacji – pytanie, dopasowania i sprawy",
-      "description": "Zapisane pytanie, które śledzi wszystkie wykrycia pasujące do jego filtrów. Przeglądaj bieżące dopasowania i zasilane sprawy, skanuj ponownie w poszukiwaniu nowych trafień i dodawaj wykrycia do sprawy jako dowody.",
-      "ogTitle": "Szczegóły obserwacji – dopasowania i sprawy | Classifyre",
-      "ogDescription": "Bieżące dopasowania zapisanego zapytania o wykrycia, sprawy, które z niego korzystają, i dodawanie dowodów jednym kliknięciem.",
+      "title": "Szczegóły obserwacji – pytanie, dopasowania i incydenty",
+      "description": "Zapisane pytanie, które śledzi wszystkie wykrycia pasujące do jego filtrów. Przeglądaj bieżące dopasowania i zasilane incydenty, skanuj ponownie w poszukiwaniu nowych trafień i dodawaj wykrycia do incydentu jako dowody.",
+      "ogTitle": "Szczegóły obserwacji – dopasowania i incydenty | Classifyre",
+      "ogDescription": "Bieżące dopasowania zapisanego pytania, incydenty, które zasila, i dowody jednym kliknięciem.",
       "titleWithEntity": "{{name}} – szczegóły obserwacji",
-      "descriptionWithEntity": "{{name}} – bieżące dopasowania tego zapisanego zapytania i sprawy, które z niego korzystają."
+      "descriptionWithEntity": "{{name}} – bieżące dopasowania tego zapisanego pytania i incydenty, które zasila."
     },
     "inquiryNew": {
       "title": "Nowa obserwacja – zapisz pytanie do swoich wykryć",
       "description": "Utwórz obserwację, która śledzi wszystkie przyszłe wykrycia pasujące do jej filtrów: według źródła, detektora, typu i wartości. Przed zapisaniem sprawdź w podglądzie bieżące dopasowania.",
       "ogTitle": "Nowa obserwacja – zapisane pytanie | Classifyre",
-      "ogDescription": "Zadaj pytanie, na które odpowiedź stale się aktualizuje: filtry, podgląd i zakładanie sprawy jednym kliknięciem."
+      "ogDescription": "Zdefiniuj pytanie, na które stale przychodzą odpowiedzi: filtry, podgląd i incydent jednym kliknięciem."
     },
     "caseNew": {
-      "title": "Załóż sprawę – zbieraj dowody i hipotezy",
-      "description": "Załóż nową sprawę. Podaj tytuł, opis, priorytet i zasilające obserwacje. Dodaj ich bieżące dopasowania jako pierwsze dowody albo zacznij od pustej sprawy i dołącz wykrycia później.",
-      "ogTitle": "Załóż sprawę – nowa analiza | Classifyre",
-      "ogDescription": "Tytuł, priorytet, obserwacje i dowody – załóż nową sprawę."
+      "title": "Otwórz incydent – co jest nie tak i czego dotyczy",
+      "description": "Otwórz incydent: napisz, co jest nie tak, wskaż źródła, workflow i produkty danych, których dotyczy, i dodaj wykrycia z obserwacji.",
+      "ogTitle": "Otwórz incydent | Classifyre",
+      "ogDescription": "Tytuł, priorytet, czego dotyczy, obserwacje i dowody."
     },
     "cases": {
-      "title": "Sprawy – analizy i obserwacje",
-      "description": "Prowadź analizy w jednym miejscu: zbieraj dowody na tablicy sprawy, a nowe wykrycia przyniosą ci obserwacje.",
-      "ogTitle": "Sprawy – analizy | Classifyre",
-      "ogDescription": "Analizy z dowodami na tablicy sprawy oraz obserwacje."
+      "title": "Incydenty – nieudane skany, workflow i produkty danych",
+      "description": "Zobacz, co jest nie tak z twoimi danymi i czego to dotyczy. Incydenty otwierają się same, gdy skany, workflow lub produkty danych raz po raz zawodzą, i trzymają razem dowody oraz oś czasu aż do rozwiązania.",
+      "ogTitle": "Incydenty | Classifyre",
+      "ogDescription": "Co jest nie tak z twoimi danymi, czego to dotyczy i jak to rozwiązano."
     },
     "settings": {
       "title": "Ustawienia – obszar roboczy, agenci i AI",
@@ -6285,15 +6278,15 @@
     },
     "glossary": {
       "title": "Glosariusz – wspólne pojęcia i mapa encji",
-      "description": "Wspólny, obowiązujący język dla operatorów, spraw i każdego uruchomienia Harness AI. Dodawaj terminy, aliasy i typy encji (osoba, organizacja, miejsce) i sprawdzaj, co autopilot ma uznawać za pewne.",
+      "description": "Wspólny, obowiązujący język dla operatorów, incydentów i każdego uruchomienia Harness AI. Dodawaj terminy, aliasy i typy encji (osoba, organizacja, miejsce) i sprawdzaj, co autopilot ma uznawać za pewne.",
       "ogTitle": "Glosariusz – obowiązujące pojęcia | Classifyre",
-      "ogDescription": "Wspólne terminy, aliasy i opisy encji, na których opierają się operatorzy, sprawy i Harness AI.",
+      "ogDescription": "Wspólne terminy, aliasy i opisy encji, na których opierają się operatorzy, incydenty i Harness AI.",
       "tabs": {
         "concepts": {
           "title": "Pojęcia w glosariuszu – obowiązujące terminy i definicje",
-          "description": "Przeglądaj wszystkie pojęcia w glosariuszu: obowiązujące terminy, aliasy, kody i definicje, wspólne dla operatorów, spraw i Harness AI.",
+          "description": "Przeglądaj wszystkie pojęcia w glosariuszu: obowiązujące terminy, aliasy, kody i definicje, wspólne dla operatorów, incydentów i Harness AI.",
           "ogTitle": "Pojęcia w glosariuszu – obowiązujące terminy i definicje",
-          "ogDescription": "Przeglądaj wszystkie pojęcia w glosariuszu: obowiązujące terminy, aliasy, kody i definicje, wspólne dla operatorów, spraw i Harness AI."
+          "ogDescription": "Przeglądaj wszystkie pojęcia w glosariuszu: obowiązujące terminy, aliasy, kody i definicje, wspólne dla operatorów, incydentów i Harness AI."
         },
         "entities": {
           "title": "Encje w glosariuszu – osoby, organizacje i miejsca",
@@ -6309,7 +6302,7 @@
         },
         "map": {
           "title": "Mapa glosariusza – pojęcia, dowody i powiązania",
-          "description": "Wszystkie zatwierdzone pojęcia na jednej mapie, pogrupowane według schematów; rozmiar pokazuje, ile stoi za nimi dowodów. Zobacz, czego dotyczą twoje dane i co występuje razem, a potem obserwuj pojęcie lub dodaj je do sprawy.",
+          "description": "Wszystkie zatwierdzone pojęcia na jednej mapie, pogrupowane według schematów; rozmiar pokazuje, ile stoi za nimi dowodów. Zobacz, czego dotyczą twoje dane i co występuje razem, a potem obserwuj pojęcie lub dodaj je do incydentu.",
           "ogTitle": "Mapa glosariusza – pojęcia, dowody i powiązania",
           "ogDescription": "Wszystkie zatwierdzone pojęcia na jednej mapie, pogrupowane według schematów; rozmiar pokazuje, ile stoi za nimi dowodów."
         },
@@ -6329,15 +6322,15 @@
     },
     "glossaryTerm": {
       "title": "Termin z glosariusza – definicja, dowody i powiązania",
-      "description": "Jeden termin z glosariusza: jego definicja, aliasy i kody, dokumenty, które są dla niego dowodem, oraz detektory, sprawy i obserwacje, które z niego korzystają.",
+      "description": "Jeden termin z glosariusza: jego definicja, aliasy i kody, dokumenty, które są dla niego dowodem, oraz detektory, incydenty i obserwacje, które z niego korzystają.",
       "ogTitle": "Termin z glosariusza – definicja i dowody | Classifyre",
-      "ogDescription": "Termin z glosariusza z definicją, aliasami, dowodami w twoich danych i sprawami, które z niego korzystają.",
+      "ogDescription": "Termin z glosariusza z definicją, aliasami, dowodami w twoich danych i incydentami, które z niego korzystają.",
       "titleWithEntity": "{{name}} – termin z glosariusza",
-      "descriptionWithEntity": "{{name}} – definicja, aliasy, dowody w twoich danych oraz sprawy i obserwacje, które korzystają z tego terminu.",
+      "descriptionWithEntity": "{{name}} – definicja, aliasy, dowody w twoich danych oraz incydenty i obserwacje, które korzystają z tego terminu.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} – termin z glosariusza",
-          "descriptionWithEntity": "{{name}} – definicja, aliasy, kody i relacje w glosariuszu oraz dane i sprawy, które z niego korzystają."
+          "descriptionWithEntity": "{{name}} – definicja, aliasy, kody i relacje w glosariuszu oraz dane i incydenty, które z niego korzystają."
         },
         "properties": {
           "titleWithEntity": "{{name}} – właściwości",
@@ -6356,8 +6349,8 @@
           "descriptionWithEntity": "{{name}} – detektory, pola i słowniki wartości, które wiążą dane z tym terminem z glosariusza."
         },
         "usage": {
-          "titleWithEntity": "{{name}} – sprawy i obserwacje",
-          "descriptionWithEntity": "{{name}} – sprawy i obserwacje, które korzystają z tego terminu z glosariusza."
+          "titleWithEntity": "{{name}} – incydenty i obserwacje",
+          "descriptionWithEntity": "{{name}} – incydenty i obserwacje, które korzystają z tego terminu z glosariusza."
         },
         "activity": {
           "titleWithEntity": "{{name}} – aktywność",
@@ -6366,10 +6359,10 @@
       }
     },
     "docs": {
-      "title": "Dokumentacja – podłączanie, skanowanie i analizy",
-      "description": "Dokumentacja Classifyre, sekcja po sekcji: podłączaj Confluence, Jirę, SharePointa i inne źródła, uruchamiaj skany, oceniaj wykrycia, usuwaj duplikaty zasobów i prowadź analizy z autopilotem AI.",
-      "ogTitle": "Dokumentacja – podłączanie, skany, analizy | Classifyre",
-      "ogDescription": "Podłączaj źródła, skanuj je, przeglądaj wykrycia i analizuj to, co ważne, a żmudną pracę zostaw autopilotowi AI. Przewodniki po każdym procesie."
+      "title": "Dokumentacja – podłączaj, skanuj i kontroluj dane z Classifyre",
+      "description": "Dokumentacja Classifyre, sekcja po sekcji: podłączaj Confluence, Jirę, SharePointa i inne źródła, uruchamiaj skany, oceniaj wykrycia, usuwaj duplikaty zasobów i obsługuj incydenty.",
+      "ogTitle": "Dokumentacja – podłączaj, skanuj i kontroluj | Classifyre",
+      "ogDescription": "Podłączaj źródła, skanuj je, przeglądaj wykrycia i obsługuj incydenty. Przewodniki po każdym zadaniu."
     },
     "dataProducts": {
       "title": "Produkty danych",
@@ -6420,30 +6413,31 @@
     }
   },
   "caseTarget": {
-    "title": "Dodaj do sprawy",
-    "description": "Elementy dodawane do wybranej sprawy: {{count}}. Zasób wchodzi jako dowód; wykrycie wchodzi razem ze swoim zasobem.",
-    "existing": "Istniejąca sprawa",
-    "new": "Nowa sprawa",
-    "search": "Szukaj otwartych spraw…",
-    "loading": "Wczytywanie spraw…",
-    "noCases": "Żadna otwarta sprawa nie pasuje.",
+    "title": "Dodaj do incydentu",
+    "description": "Elementy dodawane do wybranego incydentu: {{count}}. Zasób wchodzi jako dowód; wykrycie wchodzi razem ze swoim zasobem.",
+    "existing": "Istniejący incydent",
+    "new": "Nowy incydent",
+    "search": "Szukaj otwartych incydentów…",
+    "loading": "Wczytywanie incydentów…",
+    "noCases": "Żaden otwarty incydent nie pasuje.",
     "submit": "Dodaj ({{count}})",
-    "added": "Dodano do sprawy „{{title}}”: {{count}}.",
-    "openCase": "Otwórz sprawę",
-    "failed": "Nie udało się dodać do sprawy",
-    "inCaseShort": "W sprawie",
+    "added": "Dodano do incydentu „{{title}}”: {{count}}.",
+    "openCase": "Otwórz nowy incydent",
+    "failed": "Nie udało się dodać do incydentu",
+    "inCaseShort": "W incydencie",
     "addShort": "Dodaj",
     "attachShort": "Dołącz",
     "menu": {
-      "addToCase": "Dodaj do sprawy…",
-      "addHere": "Dodaj do tej sprawy",
-      "addManyHere": "Dodaj do tej sprawy ({{count}})",
-      "attach": "Dołącz do zasobu w tej sprawie",
-      "inCase": "Już w tej sprawie",
-      "allInCase": "Wszystkie są już w tej sprawie"
+      "addToCase": "Dodaj do incydentu…",
+      "addHere": "Dodaj do tego incydentu",
+      "addManyHere": "Dodaj do tego incydentu ({{count}})",
+      "attach": "Dołącz do zasobu w tym incydencie",
+      "inCase": "Już w tym incydencie",
+      "allInCase": "Wszystkie są już w tym incydencie"
     },
-    "boardAdded": "Dodano do sprawy: {{label}}",
-    "boardAddedMany": "Dodano do sprawy: {{count}}"
+    "boardAdded": "Dodano do incydentu: {{label}}",
+    "boardAddedMany": "Dodano do incydentu: {{count}}",
+    "descriptionAffected": "{{name}} pojawi się na liście w incydencie, który otworzysz lub wybierzesz."
   },
   "caseWatches": {
     "heading": "Obserwacje · {{count}}",
@@ -6463,16 +6457,16 @@
     "loadingList": "Wczytywanie obserwacji…"
   },
   "inquiryCases": {
-    "none": "Ta obserwacja nie zasila jeszcze żadnej sprawy.",
-    "noneYet": "Wybierz sprawy, które ma zasilać ta obserwacja; zostanie z nimi powiązana po utworzeniu.",
-    "link": "Powiąż ze sprawą",
-    "unlink": "Usuń powiązanie z tą sprawą",
+    "none": "Ta obserwacja nie zasila jeszcze żadnego incydentu.",
+    "noneYet": "Wybierz incydenty, które ma zasilać ta obserwacja; zostanie z nimi powiązana po utworzeniu.",
+    "link": "Powiąż z incydentem",
+    "unlink": "Usuń powiązanie z tym incydentem",
     "remove": "Nie wiąż",
-    "unlinkTitle": "Przestać zasilać sprawę „{{title}}”?",
-    "linked": "Zasila teraz sprawę „{{title}}”.",
-    "unlinked": "Nie zasila już sprawy „{{title}}”.",
-    "linkFailed": "Utworzono, ale nie udało się powiązać ze sprawami: {{titles}}",
-    "open": "Otwórz sprawę „{{title}}” przy tej obserwacji",
+    "unlinkTitle": "Przestać zasilać incydent „{{title}}”?",
+    "linked": "Zasila teraz „{{title}}”.",
+    "unlinked": "Nie zasila już „{{title}}”.",
+    "linkFailed": "Utworzono, ale nie udało się powiązać z incydentami: {{titles}}",
+    "open": "Otwórz incydent „{{title}}” przy tej obserwacji",
     "more": "+{{count}}"
   },
   "semanticMap": {
@@ -6508,12 +6502,12 @@
     "searchSources": "Szukaj źródeł…",
     "noMatches": "Nic nie pasuje.",
     "allSources": "Wszystkie źródła",
-    "highlightCase": "Wyróżnij sprawę",
-    "noCase": "Bez wyróżnionej sprawy",
+    "highlightCase": "Wyróżnij incydent",
+    "noCase": "Bez wyróżnionego incydentu",
     "layout": "Układ",
     "expand": "Pełny ekran",
     "collapse": "Zamknij pełny ekran",
-    "caseLens": "{{title}} · pojęcia w sprawie: {{count}}",
+    "caseLens": "{{title}} · pojęcia w incydencie: {{count}}",
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz",
     "fit": "Dopasuj mapę do okna",
@@ -6530,7 +6524,7 @@
       "built": "Zbudowano {{when}}",
       "notBuilt": "Jeszcze nie zbudowano",
       "hint": "Najedź na pojęcie, aby podświetlić jego połączenia. Kliknij, aby zobaczyć dowody i działania; dwukrotne kliknięcie otwiera pojęcie.",
-      "addToCase": "Dodaj do sprawy…",
+      "addToCase": "Dodaj do incydentu…",
       "watch": "Obserwuj",
       "evidence": "Dowody",
       "copyLink": "Kopiuj link",
@@ -6548,17 +6542,17 @@
       "howToRead": "Jak czytać mapę"
     },
     "addToCase": {
-      "title": "Dodaj pojęcie „{{concept}}” do sprawy",
-      "description": "Wybierz sprawę lub załóż nową i określ, co ma oznaczać dodanie.",
-      "about": "Sprawa dotyczy tego pojęcia",
-      "aboutHint": "Sprawa pojawi się przy pojęciu, a pojęcie w panelu znaczeń sprawy.",
-      "pin": "Przypnij na tablicy sprawy",
+      "title": "Dodaj pojęcie „{{concept}}” do incydentu",
+      "description": "Wybierz incydent lub otwórz nowy i określ, co ma oznaczać dodanie.",
+      "about": "Incydent dotyczy tego pojęcia",
+      "aboutHint": "Incydent pojawi się przy pojęciu, a pojęcie w panelu znaczeń incydentu.",
+      "pin": "Przypnij na tablicy incydentu",
       "pinHint": "Karta pojęcia trafi na tablicę i będzie można wiązać z nią dowody.",
       "watch": "Następnie obserwuj nowe wykrycia na ten temat",
-      "watchHint": "Otwiera nową obserwację tego pojęcia, powiązaną ze sprawą.",
-      "submit": "Dodaj do sprawy",
+      "watchHint": "Otwiera nową obserwację tego pojęcia, powiązaną z incydentem.",
+      "submit": "Dodaj do incydentu",
       "submitAndWatch": "Dodaj i ustaw obserwację",
-      "added": "Dodano „{{concept}}” do sprawy „{{title}}”."
+      "added": "Dodano „{{concept}}” do incydentu „{{title}}”."
     },
     "legend": "Legenda",
     "schemesChosen": "Schematy: {{count}}",
@@ -6584,7 +6578,7 @@
   "entities": {
     "loadFailed": "Nie udało się wczytać encji",
     "mergedInto": "Scalono z",
-    "notLinking": "Ta encja nie jest jeszcze zatwierdzona. Jej wzmianki są tu widoczne, aby można było ją ocenić, ale z dokumentami, obserwacjami i sprawami połączą się dopiero po zatwierdzeniu.",
+    "notLinking": "Ta encja nie jest jeszcze zatwierdzona. Jej wzmianki są tu widoczne, aby można było ją ocenić, ale z dokumentami, obserwacjami i incydentami połączą się dopiero po zatwierdzeniu.",
     "anchor": "Rekord główny",
     "sources": "Źródła",
     "sourceCounts": "wzmianki: {{mentions}} · zasoby: {{assets}}",
@@ -7232,7 +7226,7 @@
     "label": "Publiczny, tylko do odczytu",
     "description": "Każda osoba z twojego tenanta może go czytać bez uprawnień, a jeśli należy do pierwszego tenanta instalacji, także osoby niezalogowane. Nikt nie zyskuje prawa do zmian i żaden inny tenant go nie widzi.",
     "confirmTitle": "Zmienić ten obszar roboczy w publiczny?",
-    "confirmDescription": "Jego źródła, wykrycia, sprawy i cała reszta staną się dostępne do odczytu dla każdej osoby z twojego tenanta, a w pierwszym tenancie dla każdego, kto otworzy Classifyre bez logowania. W każdej chwili możesz znowu zmienić go w prywatny.",
+    "confirmDescription": "Jego źródła, wykrycia, incydenty i cała reszta staną się dostępne do odczytu dla każdej osoby z twojego tenanta, a w pierwszym tenancie dla każdego, kto otworzy Classifyre bez logowania. W każdej chwili możesz znowu zmienić go w prywatny.",
     "confirm": "Zmień w publiczny",
     "published": "Obszar roboczy jest publiczny, tylko do odczytu.",
     "unpublished": "Obszar roboczy jest znowu prywatny.",
@@ -10317,6 +10311,102 @@
       "other_kind": "Ten plik opisuje tabele i wskaźniki. Zaimportuj go na karcie Wskaźniki produktu danych.",
       "twice": "Dwa z tych plików są tego samego rodzaju. Zaimportuj je jeden po drugim.",
       "no_model": "Żaden z tych plików nie opisuje tabel i wskaźników. Obiekty biznesowe importuje się w glosariuszu."
+    }
+  },
+  "incidents": {
+    "affected": "Czego dotyczy",
+    "objects": "Źródła, workflow, produkty danych",
+    "nothingAffected": "Na liście nie ma jeszcze żadnego źródła, workflow ani produktu danych.",
+    "add": "Dodaj",
+    "remove": "Usuń z incydentu",
+    "seeWhy": "Zobacz przyczynę",
+    "types": {
+      "source": "Źródło",
+      "workflow": "Workflow",
+      "data_product": "Produkt danych"
+    },
+    "open": {
+      "source": "Otwórz źródło",
+      "workflow": "Otwórz workflow",
+      "data_product": "Otwórz produkt danych"
+    },
+    "states": {
+      "failing": "Awaria",
+      "recovered": "Znów działa",
+      "none": "Na liście",
+      "missing": "Usunięto"
+    },
+    "signals": {
+      "scan_failed": "Skany się nie udają",
+      "findings_spike": "Nagły wzrost liczby wykryć",
+      "workflow_failed": "Zaplanowane uruchomienia się nie udają"
+    },
+    "health": {
+      "degraded": "Stan się pogorszył",
+      "blocked": "Zablokowano przez nieudaną kontrolę",
+      "unavailable": "Brak dostępu"
+    },
+    "reasons": {
+      "unreachable": "Nie udało się połączyć z systemem.",
+      "sign_in": "System odrzucił logowanie.",
+      "access_denied": "Konto nie ma dostępu do danych.",
+      "rate_limited": "System ogranicza częstotliwość zapytań.",
+      "timeout": "System nie odpowiedział na czas.",
+      "certificate": "Certyfikat systemu nie został zaakceptowany."
+    },
+    "inARow": "{{count}} z rzędu",
+    "spike": "wykrycia: {{findings}}, zwykle {{usual}}",
+    "startedWhen": "początek: {{when}}",
+    "recoveredWhen": "znów działa: {{when}}",
+    "noSignals": "Od dodania wszystko było w porządku.",
+    "lines": {
+      "feeds": "zasila",
+      "holds": "zawiera",
+      "feedsDescribe": "{{from}} zasila {{to}}",
+      "holdsDescribe": "{{from}} zawiera {{to}}",
+      "feedsTitle": "Jedno opiera się na drugim",
+      "feedsBody": "Gdy pierwsze zawiedzie, prawdopodobnie ucierpi też drugie. Classifyre wie to z ich konfiguracji.",
+      "holdsTitle": "Źródło tego dowodu",
+      "holdsBody": "Zasób znaleziono w tym źródle."
+    },
+    "pick": {
+      "placeholder": "Szukaj źródeł, workflow, produktów danych…",
+      "none": "Nic nie znaleziono"
+    },
+    "filters": {
+      "automatic": "Otwarto automatycznie",
+      "automaticHint": "Tylko incydenty otwarte przez Classifyre",
+      "affected": "Czego dotyczy",
+      "anyAffected": "Czegokolwiek"
+    },
+    "automatic": "Otwarto automatycznie",
+    "automaticHint": "Classifyre otworzyło ten incydent, bo coś raz po raz zawodziło albo nagle się zmieniło.",
+    "andMore": "+{{count}} więcej",
+    "button": {
+      "open": "Otwórz nowy incydent",
+      "show": "Incydent: {{title}}",
+      "showMany": "Otwarte incydenty: {{count}}"
+    },
+    "form": {
+      "step": "Czego dotyczy",
+      "stepDesc": "Źródła, workflow i produkty danych, w których jest problem.",
+      "hint": "Później możesz dodać kolejne. Pojawią się na tablicy razem z tym, co jest z nimi teraz nie tak."
+    },
+    "settings": {
+      "title": "Automatyczne incydenty",
+      "description": "Classifyre samo otwiera incydent, gdy coś raz po raz się nie udaje. To, co się ze sobą wiąże, trafia do jednego incydentu. Gdy wszystko znów działa, incydent rozwiązuje się sam, chyba że ktoś już nad nim pracował.",
+      "scanFailures": "Nieudane skany",
+      "scanFailuresDesc": "Skany źródła nie udają się kilka razy z rzędu.",
+      "workflowFailures": "Nieudane workflow",
+      "workflowFailuresDesc": "Zaplanowane uruchomienia workflow nie udają się kilka razy z rzędu. Uruchomienia ręczne się nie liczą.",
+      "dataProductHealth": "Produkty danych w złym stanie",
+      "dataProductHealthDesc": "Zmierzony stan aktywnego produktu danych się pogorszył, produkt jest zablokowany albo niedostępny.",
+      "findingsSpikes": "Nagły wzrost liczby wykryć",
+      "findingsSpikesDesc": "Skan znajduje znacznie więcej niż zwykle. Ten incydent musi rozwiązać człowiek.",
+      "failuresInARow": "Niepowodzenia z rzędu",
+      "failuresInARowDesc": "Ile skanów lub zaplanowanych uruchomień musi się nie udać, zanim otworzy się incydent.",
+      "saved": "Zaktualizowano automatyczne incydenty",
+      "failed": "Nie udało się zapisać ustawień automatycznych incydentów"
     }
   }
 }

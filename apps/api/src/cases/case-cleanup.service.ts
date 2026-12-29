@@ -334,7 +334,7 @@ export class CaseCleanupService implements CaseCleanupPort {
         },
       }).catch((error) =>
         this.logger.warn(
-          `Clean-up of case ${id} after a scan of ${sourceId} failed: ${String(error)}`,
+          `Clean-up of incident ${id} after a scan of ${sourceId} failed: ${String(error)}`,
         ),
       );
     }
@@ -373,7 +373,7 @@ export class CaseCleanupService implements CaseCleanupPort {
         actor: CASE_CLEANUP_ACTOR,
       }).catch((error) =>
         this.logger.warn(
-          `Clean-up of case ${id} after a status change failed: ${String(error)}`,
+          `Clean-up of incident ${id} after a status change failed: ${String(error)}`,
         ),
       );
     }
@@ -406,7 +406,7 @@ export class CaseCleanupService implements CaseCleanupPort {
       });
     } catch (error) {
       this.logger.warn(
-        `Clean-up check of case ${caseId} failed: ${String(error)}`,
+        `Clean-up check of incident ${caseId} failed: ${String(error)}`,
       );
     }
   }

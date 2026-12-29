@@ -64,9 +64,8 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     ai: t("settings.tabs.ai"),
     edit: t("breadcrumb.edit"),
     metrics: t("dataProducts.tabs.metrics"),
-    investigations: t("nav.investigations"),
-    inquiries: t("investigations.page.tabInquiries"),
-    cases: t("breadcrumb.cases"),
+    watches: t("investigations.page.tabInquiries"),
+    incidents: t("breadcrumb.cases"),
     build: t("breadcrumb.build"),
     evidence: t("breadcrumb.evidence"),
     add: t("breadcrumb.add"),
@@ -76,8 +75,8 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
   };
   if (segment === "new") {
     if (previous === "providers") return t("breadcrumb.newProvider");
-    if (previous === "inquiries") return t("investigations.page.newInquiry");
-    if (previous === "cases") return t("cases.page.newCase");
+    if (previous === "watches") return t("investigations.page.newInquiry");
+    if (previous === "incidents") return t("cases.page.newCase");
     if (previous === "metrics") return t("dataProducts.metrics.add");
     return t("breadcrumb.new");
   }
@@ -148,9 +147,9 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string, t
           set((await api.agents.agentsControllerGet({ id: segment })).name);
         } else if (previous === "detectors") {
           set((await api.customDetectors.customDetectorsControllerGetById({ id: segment })).name);
-        } else if (previous === "cases" || previous === "investigations") {
+        } else if (previous === "incidents") {
           set((await api.cases.casesControllerFindOne({ id: segment })).title);
-        } else if (previous === "inquiries") {
+        } else if (previous === "watches") {
           set((await api.inquiries.inquiriesControllerFindOne({ id: segment })).title);
         } else if (previous === "findings") {
           const f = await api.findings.findingsControllerFindOne({ id: segment });

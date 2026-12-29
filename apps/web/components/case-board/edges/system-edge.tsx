@@ -8,12 +8,13 @@ import { useEdgeGeometry } from "@workspace/case-board/hooks/use-edge-geometry";
 import { useLabelsVisible } from "@workspace/case-board/hooks/use-lod";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBoard, useUi } from "../store/board-context";
+import { isAffectedLine } from "../store/domain";
 import { edgeDrawClass, type BoardEdge } from "../store/projection";
 import { parseFindingNodeId } from "../store/relations";
 import type { BoardState } from "../store/board-store";
 
 /** Label of whatever a node shows: an asset, a finding, a neighbour, a note. */
-export function nodeLabel(s: Pick<BoardState, "suggested" | "bubbles" | "items" | "threads">, nodeId: string): string {
+export function nodeLabel(s: Pick<BoardState, "suggested" | "bubbles" | "items" | "threads" | "affected">, nodeId: string): string {
   if (nodeId.startsWith("sg:")) return s.suggested.get(nodeId)?.label ?? "";
   const finding = parseFindingNodeId(nodeId);
   if (finding) {
@@ -23,6 +24,8 @@ export function nodeLabel(s: Pick<BoardState, "suggested" | "bubbles" | "items" 
   }
   const bubble = s.bubbles.get(nodeId);
   if (bubble) return bubble.label;
+  const affected = s.affected.get(nodeId);
+  if (affected) return affected.name;
   const item = s.items.get(nodeId);
   if (item?.refId) return s.threads.get(item.refId)?.title ?? "";
   return item?.content.text?.slice(0, 40) ?? item?.content.title ?? "";
@@ -48,8 +51,10 @@ export const SystemEdge = React.memo(function SystemEdge({ id, source, target, s
   const cls = edgeDrawClass(edge);
   const identity = cls === "IDENTITY";
   const count = data?.count ?? 1;
-  const describe =
-    cls === "FLOW"
+  const ours = isAffectedLine(edge);
+  const describe = ours
+    ? t(`incidents.lines.${edge.relationType as "feeds" | "holds"}Describe`, { from: fromLabel, to: toLabel })
+    : cls === "FLOW"
       ? t("caseBoard.edges.lineage", { from: fromLabel, to: toLabel })
       : identity
         ? t("caseBoard.edges.duplicate", { confidence: Math.round(edge.confidence * 100) })
@@ -61,7 +66,7 @@ export const SystemEdge = React.memo(function SystemEdge({ id, source, target, s
     <SystemLine
       id={id}
       g={g}
-      relationType={edge.relationType}
+      relationType={ours ? t(`incidents.lines.${edge.relationType as "feeds" | "holds"}`) : edge.relationType}
       showText={labelsVisible || hovered || !!selected}
       identity={identity}
       count={count}

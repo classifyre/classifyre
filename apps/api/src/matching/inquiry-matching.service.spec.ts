@@ -126,7 +126,7 @@ describe('InquiryMatchingService', () => {
       expect(mockNotifications.notify).toHaveBeenCalledWith(
         expect.objectContaining({
           event: 'inquiry.new_matches',
-          actionUrl: '/cases/inquiries/q1',
+          actionUrl: '/incidents/watches/q1',
           metadata: expect.objectContaining({ added: 1 }),
         }),
       );

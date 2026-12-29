@@ -34,7 +34,7 @@ export interface AddCaseFindingFiltersDto {
      */
     action?: AddCaseFindingFiltersDtoActionEnum;
     /**
-     * Scope: omit or null for the whole case, or a linked inquiry id to filter only that watch
+     * Scope: omit or null for the whole incident, or a linked inquiry id to filter only that watch
      * @type {string}
      * @memberof AddCaseFindingFiltersDto
      */
@@ -46,7 +46,7 @@ export interface AddCaseFindingFiltersDto {
      */
     rules: Array<CaseFindingFilterRuleDto>;
     /**
-     * Filters only: also take out of the case every asset the filter leaves without a finding in it. An asset that had no finding in the case to begin with is left alone.
+     * Filters only: also take out of the incident every asset the filter leaves without a finding in it. An asset that had no finding in the incident to begin with is left alone.
      * @type {boolean}
      * @memberof AddCaseFindingFiltersDto
      */

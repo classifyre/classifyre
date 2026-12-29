@@ -7,6 +7,8 @@ import { FindingNodeView } from "../components/finding-node";
 import { FrameView } from "../components/frame-node";
 import { HypothesisCardView } from "../components/hypothesis-card";
 import { NoteView } from "../components/note-node";
+import { Ports } from "../components/ports";
+import { SubjectCardView } from "../components/subject-card";
 import { useLod } from "../hooks/use-lod";
 import { findingCode } from "../lib/geometry";
 import { useDemo } from "./demo-context";
@@ -22,7 +24,7 @@ const SIDE_MARK = { up: "↑", down: "↓", side: "≈" } as const;
 const SIDE_WORDS = { up: "upstream", down: "downstream", side: "alongside" } as const;
 const STATE_WORDS = {
   open: null,
-  new: "New in this case",
+  new: "New in this incident",
   resolved: "Resolved",
   dismissed: "Dismissed",
   gone: "Gone from its source",
@@ -42,12 +44,12 @@ export const DemoAssetNode = React.memo(function DemoAssetNode({ data, selected 
   const where = n.trace
     ? `${n.trace.depth} ${n.trace.depth === 1 ? "hop" : "hops"} ${SIDE_WORDS[n.trace.side]}`
     : n.suggested
-      ? "Suggested neighbour: not in the case yet"
+      ? "Suggested neighbour: not in the incident yet"
       : null;
   const topRight: NodeBadge | null = n.trace
     ? { text: `${SIDE_MARK[n.trace.side]}${n.trace.depth}`, title: where ?? "" }
     : n.more
-      ? { text: `+${n.more}`, title: `${n.more} more findings on this asset, not in the case`, accent: true }
+      ? { text: `+${n.more}`, title: `${n.more} more findings on this asset, not in the incident`, accent: true }
       : null;
   return (
     <AssetNode
@@ -72,8 +74,8 @@ export const DemoAssetNode = React.memo(function DemoAssetNode({ data, selected 
         outside && !n.missing && lod !== "chip" && (n.suggested || n.trace) ? (
           <AddButton
             placement={n.trace ? "side" : "top"}
-            title="Add to the case"
-            onClick={() => demo.say(`"${n.label}" would be added to the case right where it stands.`)}
+            title="Add to the incident"
+            onClick={() => demo.say(`"${n.label}" would be added to the incident right where it stands.`)}
           />
         ) : null
       }
@@ -96,7 +98,7 @@ export const DemoFindingNode = React.memo(function DemoFindingNode({ data, selec
       look={attached ? state : "ghost"}
       code={findingCode(n.detector, n.label)}
       label={n.label}
-      title={[SEVERITY_WORDS[n.severity], n.label, n.detector, STATE_WORDS[state], attached ? null : "Not in the case"]
+      title={[SEVERITY_WORDS[n.severity], n.label, n.detector, STATE_WORDS[state], attached ? null : "Not in the incident"]
         .filter(Boolean)
         .join(" · ")}
       lod={lod}
@@ -183,7 +185,30 @@ export const DemoFrameNode = React.memo(function DemoFrameNode({ data, selected 
   );
 });
 
+const SUBJECT_WORDS = { failing: "Failing", recovered: "Recovered", none: "Listed", missing: "Deleted" } as const;
+
+export const DemoSubjectNode = React.memo(function DemoSubjectNode({ data, selected }: NodeProps<DemoFlowNode>) {
+  const n = data.node;
+  if (n.type !== "subject") return null;
+  const state = n.state ?? "failing";
+  return (
+    <div className="relative">
+      <SubjectCardView
+        icon={n.icon}
+        kind={n.kind}
+        name={n.name}
+        state={state}
+        stateLabel={SUBJECT_WORDS[state]}
+        detail={n.detail}
+        selected={!!selected}
+      />
+      <Ports connectable={false} />
+    </div>
+  );
+});
+
 export const DEMO_NODE_TYPES = {
+  subject: DemoSubjectNode,
   asset: DemoAssetNode,
   finding: DemoFindingNode,
   hypothesis: DemoHypothesisNode,

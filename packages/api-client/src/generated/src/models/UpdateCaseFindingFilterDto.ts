@@ -32,7 +32,7 @@ export interface UpdateCaseFindingFilterDto {
      */
     description?: string | null;
     /**
-     * Filters only: also take out of the case every asset the filter leaves without a finding in it. An asset that had no finding in the case to begin with is left alone.
+     * Filters only: also take out of the incident every asset the filter leaves without a finding in it. An asset that had no finding in the incident to begin with is left alone.
      * @type {boolean}
      * @memberof UpdateCaseFindingFilterDto
      */

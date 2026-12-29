@@ -99,7 +99,7 @@ showcaseAngle: "Sachez quel fournisseur risque de tomber avant que votre acompte
   ]}
   proves="Des questions de risque à fort enjeu trouvent leur réponse en croisant les tables structurées de l’ERP, des contrats fournisseurs non structurés et les avis externes du registre du commerce, avec des détecteurs personnalisés écrits pour le vocabulaire de risque de votre organisation."
   quickLinks={[
-    { label: "Liste de suivi du DAF et dossiers NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Liste de suivi du DAF et incidents NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Détecteurs personnalisés de risque et de fraude", path: "/dach-supplier-insolvency-nis2/detectors" },
     { label: "Jeu de données de suivi pour le DAF", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
     { label: "Sources connectées", path: "/dach-supplier-insolvency-nis2/sources" },
@@ -130,13 +130,13 @@ Ouvrez [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.
   4. `Approval codes` (marque comme sensibles les codes d’approbation internes de l’ERP, pour les masquer au plus grand nombre)
 - **Trois veilles enregistrées (des questions permanentes)**, dont **« Did a supplier ask us to pay to another account? »** (un fournisseur nous a-t-il demandé de payer sur un autre compte ?)
 - **Le jeu de données partagé et certifié `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist` ; remplacé depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)), avec une règle de qualité qui vérifie que chaque fournisseur affiché dépasse le seuil d’exposition de 50 000 €.
-- **Deux dossiers, chacun avec un propriétaire :** **« CFO watchlist: suppliers with warning signs and open payments »** et **« NIS2 supply chain: critical suppliers without a security addendum »**.
+- **Deux incidents, chacun avec un propriétaire :** **« CFO watchlist: suppliers with warning signs and open payments »** et **« NIS2 supply chain: critical suppliers without a security addendum »**.
 
 <WorkspaceScreen
   locale="fr"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
-  alt="Vue des dossiers dans l’espace de travail Supplier Risk & NIS2 : le dossier du DAF sur les fournisseurs avec signaux d’alerte et paiements ouverts, à côté du dossier NIS2 sur les fournisseurs critiques sans avenant de sécurité"
-  caption="L’exposition financière, structurée, et les lacunes de conformité trouvées dans les documents se rejoignent dans deux dossiers avec propriétaire : l’un pour le DAF et le contrôle de gestion, l’autre pour les responsables NIS2 de la chaîne d’approvisionnement."
+  alt="Vue des incidents dans l’espace de travail Supplier Risk & NIS2 : l’incident du DAF sur les fournisseurs avec signaux d’alerte et paiements ouverts, à côté de l’incident NIS2 sur les fournisseurs critiques sans avenant de sécurité"
+  caption="L’exposition financière, structurée, et les lacunes de conformité trouvées dans les documents se rejoignent dans deux incidents avec propriétaire : l’un pour le DAF et le contrôle de gestion, l’autre pour les responsables NIS2 de la chaîne d’approvisionnement."
   livePath="/dach-supplier-insolvency-nis2/cases"
 />
 
@@ -176,7 +176,7 @@ JOIN (
 ORDER BY exposure_eur DESC;
 ```
 
-En parallèle, des détecteurs personnalisés parcourent l’ERP et les contrats fournisseurs : les valeurs internes sensibles d’`approval_code` et les colonnes `iban` des fournisseurs restent protégées, tandis que les signaux de fraude et les avenants NIS2 manquants remontent directement dans les veilles et les dossiers.
+En parallèle, des détecteurs personnalisés parcourent l’ERP et les contrats fournisseurs : les valeurs internes sensibles d’`approval_code` et les colonnes `iban` des fournisseurs restent protégées, tandis que les signaux de fraude et les avenants NIS2 manquants remontent directement dans les veilles et les incidents.
 
 <WorkspaceScreen
   locale="fr"

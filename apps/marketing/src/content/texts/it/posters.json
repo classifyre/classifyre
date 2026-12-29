@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Scegli un passaggio",
-    "sceneLabel": "Un file trapelato cade in uno scaffale d’acciaio. Una lampada scorre lungo un cassetto e ne estrae tre copie, che si uniscono al file trapelato in un unico caso; sopra si posa una bozza di report.",
-    "short": "È uscita una lista di clienti, o una chiave è finita in un posto pubblico. Classifyre trova le copie e raccoglie le evidenze. Cosa significa, lo decidi tu.",
+    "sceneLabel": "Tre manometri d’acciaio su un solo tubo: una sorgente, un workflow e un data product. Le lancette scendono una dopo l’altra e le luci diventano rosse. Scende una lavagna d’acciaio con tutti e tre, una nota indica la causa, poi le lancette risalgono e sulla lavagna compare il timbro di risolto.",
+    "short": "Una sorgente si ferma, e si fermano anche il workflow e il data product che ne dipendono. Classifyre li riunisce in un incidente, così vedi dove è iniziato.",
     "steps": {
-      "0": "Avviso",
-      "1": "Copie",
-      "2": "Caso",
-      "3": "Report"
+      "0": "Qualcosa fallisce",
+      "1": "Un incidente",
+      "2": "La causa",
+      "3": "Risolto"
     },
-    "leaked": "Export clienti",
-    "tag": "Trapelato",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Contratti 2025"
+        "part": "Sorgente",
+        "name": "Database del negozio"
       },
       "1": {
-        "name": "Lista clienti"
+        "part": "Workflow",
+        "name": "Ordini notturni"
       },
       "2": {
-        "name": "Clienti vecchi"
-      },
-      "3": {
-        "name": "Menù mensa"
-      },
-      "4": {
-        "name": "Clienti test"
+        "part": "Data product",
+        "name": "Ordini giornalieri"
       }
     },
-    "caseName": "Caso 042",
-    "draft": "Bozza pronta. Decidi tu."
+    "board": "Incidente",
+    "cause": "Password cambiata",
+    "done": "Risolto"
   },
   "making": {
     "label": "Scegli un passaggio",

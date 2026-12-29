@@ -108,9 +108,9 @@ export interface SiteFooterCopy {
 }
 
 const DEFAULT_COPY: SiteFooterCopy = {
-  tagline: "Sovereign Data Governance",
+  tagline: "Data Governance Platform",
   blurb:
-    "End-to-end sovereign data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every table read with SQL logged.",
+    "End-to-end data governance for the systems you already run. Connect your sources, classify sensitive data, enforce row and column masking by group, publish governed data products, and give teams live SQL, Power BI, and Excel access with every table read with SQL logged.",
   navHeading: "Navigate",
   navHome: "Home",
   navAbout: "About",

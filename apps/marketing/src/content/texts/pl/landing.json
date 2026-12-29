@@ -327,48 +327,79 @@
     }
   },
   "incident": {
-    "metaTitle": "Reakcja na wyciek danych, open source",
-    "metaDescription": "Gdy wyciekną dane osobowe lub dane logowania: wykrycia od najważniejszych, odciski plików w wielu systemach, sprawy z dowodami i przejrzysty automatyczny triage.",
-    "breadcrumb": "Reakcja na incydenty",
-    "chip": "Zastosowanie · Reakcja na incydenty",
-    "titleLead": "Wyciek danych wrażliwych?",
-    "titleHighlight": "Szybko ustal źródło.",
-    "lede": "Codzienne data governance zapobiega większości wycieków. Gdy jednak eksport klientów wyjdzie e-mailem albo klucz API trafi do wspólnego repozytorium, silnik wykrywania Classifyre wspiera uporządkowaną reakcję: stałe obserwacje, odciski duplikatów w wielu systemach, sprawy oparte na dowodach i przejrzysty triage.",
-    "ctaPrimary": "Zobacz sprawę na żywo",
-    "ctaSecondary": "Czytaj akta spraw",
+    "metaTitle": "Zarządzanie incydentami danych, open source",
+    "metaDescription": "Gdy źródło, workflow lub produkt danych wciąż zawodzi, Classifyre otwiera jeden incydent: czego dotyczy, dowody, przyczyna i rozwiązanie.",
+    "breadcrumb": "Incydenty",
+    "titleLead": "Gdy dane zawodzą,",
+    "titleHighlight": "zobacz, czego to dotyczy.",
+    "lede": "Classifyre skanuje źródła, uruchamia workflow i mierzy produkty danych, więc zauważa, gdy coś przestaje działać. Jeśli to się powtarza, otwiera incydent z listą wszystkiego, czego dotyczy, i dołącza dowody. Powiązane awarie trafiają do jednego incydentu. Gdy wszystko znów działa, a nikt nad nim nie pracował, incydent rozwiązuje się sam. W przeciwnym razie pozostaje otwarty, aż ktoś zapisze, co się stało.",
+    "ctaPrimary": "Zobacz wersję pokazową na żywo",
+    "ctaSecondary": "Czytaj dokumentację",
     "points": {
-      "marker": "Możliwości",
-      "title": "Od pierwszego alertu do wniosku, który się obroni.",
+      "title": "Od pierwszej awarii do rozwiązania.",
       "items": {
         "0": {
-          "title": "Stałe obserwacje",
-          "body": "Zapisane zapytania (np. „dane osobowe poza organizacją”), które po każdym skanie same pokazują pasujące wykrycia."
+          "title": "Zauważone bez ciebie",
+          "body": "Trzy nieudane skany lub zaplanowane uruchomienia z rzędu, produkt danych w złym stanie albo nagły wzrost liczby wykryć same otwierają incydent. W każdej chwili możesz też otworzyć go ręcznie."
         },
         "1": {
-          "title": "Odciski w wielu systemach",
-          "body": "Deterministyczne wyszukiwanie duplikatów i prawie identycznych plików, które łączy plik z wycieku z jego wewnętrznym źródłem."
+          "title": "Nie osobny alert na każdą awarię",
+          "body": "Źródło, workflow i zbudowany na nich produkt danych są na jednej tablicy, a linie pokazują, co zasila co. Kolejna awaria zwiększa licznik w tym samym incydencie."
         },
         "2": {
-          "title": "Sprawy i dowody",
-          "body": "Uporządkowane miejsce, w którym zbierasz dowody, porównujesz możliwe wyjaśnienia i dokumentujesz drogę do wniosku."
+          "title": "Zobacz, gdzie się zaczęło",
+          "body": "Dołóż obok tabele i wykrycia jako dowody, zapisz, co twoim zdaniem się stało, i zważ argumenty za i przeciw."
         },
         "3": {
-          "title": "Autopilot pod nadzorem",
-          "body": "Automatyczni agenci, którzy między skanami aktualizują odciski i piszą robocze podsumowania spraw. Zapisują każdy krok, a kontrola zostaje po stronie człowieka."
+          "title": "Nic nie zostaje otwarte",
+          "body": "Incydent, którego nikt nie ruszał, rozwiązuje się sam, gdy wszystko znów działa. W pozostałych człowiek zapisuje rozwiązanie, a obraz tablicy zostaje zachowany."
         }
       },
       "linkLabel": "Czytaj dokumentację"
     },
+    "leak": {
+      "title": "Także na dzień, w którym wycieknie plik.",
+      "items": {
+        "0": {
+          "title": "Znajdź kopie",
+          "body": "Po każdym skanie Classifyre znajduje pliki takie same lub prawie takie same we wszystkich twoich systemach."
+        },
+        "1": {
+          "title": "Zobacz, kto go czytał",
+          "body": "Log podaje osobę, tabelę, narzędzie i godzinę każdego odczytu przez Classifyre."
+        },
+        "2": {
+          "title": "Obserwuj dalej",
+          "body": "Obserwacja szuka pasujących wykryć w każdym nowym skanie i może dodawać je do incydentu."
+        },
+        "3": {
+          "title": "Niech przygotują to agenci",
+          "body": "Proponują dowody i wyjaśnienia, każde z uzasadnieniem. Ty je przyjmujesz lub odrzucasz."
+        }
+      }
+    },
     "faq": {
       "0": {
-        "q": "Jak reakcja na incydenty ma się do platformy data governance Classifyre?",
-        "a": "Działa na tych samych konektorach open source i tym samym silniku wykrywania. Data governance na co dzień kontroluje, kto ma dostęp do danych, a reakcja na incydenty czeka na moment, gdy detektor zgłosi nieoczekiwany wyciek lub ujawniony sekret."
+        "q": "Co samo otwiera incydent?",
+        "a": "Trzy nieudane skany źródła z rzędu, trzy nieudane zaplanowane uruchomienia workflow z rzędu, aktywny produkt danych, którego zmierzony stan to „z problemami”, „zablokowany” lub „niedostępny”, oraz skan, który znajduje dużo więcej niż zwykle. W każdym obszarze roboczym możesz wyłączyć je pojedynczo i zmienić liczbę awarii."
       },
       "1": {
+        "q": "Czy z każdej awarii powstaje osobny incydent?",
+        "a": "Nie. Awaria dołącza do otwartego incydentu dotyczącego tego samego źródła, workflow lub produktu danych albo czegoś, co jest z nimi połączone. Jeśli w ciągu godziny zawiedzie kilka źródeł, na przykład z powodu awarii sieci, też trafią do jednego incydentu."
+      },
+      "2": {
+        "q": "Czy incydent może ujawnić dane, których ktoś nie powinien widzieć?",
+        "a": "Nie kopiuje komunikatów o błędach, bo mogą zawierać odczytywane właśnie dane. Incydent mówi, co się nie udało, i prowadzi do skanu lub uruchomienia, gdzie obowiązują zwykłe uprawnienia."
+      },
+      "3": {
+        "q": "Czy możemy wysyłać incydenty do Slacka, Teams lub naszego systemu zgłoszeń?",
+        "a": "Tak, przez webhooki. Informują, gdy incydent zostanie otwarty, zmieniony lub rozwiązany: z podpisem dla waszych narzędzi albo jako wiadomość w Slacku i Microsoft Teams."
+      },
+      "4": {
         "q": "Czy Autopilot działa bez zgody człowieka?",
         "a": "Nie. W trybie obserwacji każde działanie pozostaje propozycją, którą człowiek przyjmuje lub odrzuca, każdy krok jest w logu, a agenci w tle nigdy nie odpytują bezpośrednio wierszy tabel."
       },
-      "2": {
+      "5": {
         "q": "Czy zespół bezpieczeństwa może wdrożyć samo to rozwiązanie?",
         "a": "Tak. Podłącz repozytoria, buckety, bramy pocztowe lub wiki, włącz detektory sekretów i danych osobowych i od razu zacznij triage wykryć. Kontrolowany dostęp przez SQL i maskowanie dodasz, kiedy zechcesz."
       }

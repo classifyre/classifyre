@@ -20,7 +20,7 @@ import { mapValues } from '../runtime';
  */
 export interface AttachFindingsDto {
     /**
-     * Finding UUIDs to attach as case evidence
+     * Finding UUIDs to attach as incident evidence
      * @type {Array<string>}
      * @memberof AttachFindingsDto
      */

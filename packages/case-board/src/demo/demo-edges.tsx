@@ -34,6 +34,7 @@ function useNodeName(id: string): string {
     if (!n) return "";
     if (n.type === "asset" || n.type === "finding") return n.label;
     if (n.type === "hypothesis") return n.statement;
+    if (n.type === "subject") return n.name;
     if (n.type === "note") return n.text.slice(0, 40);
     return n.title;
   });
@@ -67,8 +68,8 @@ export const DemoLinkEdge = React.memo(function DemoLinkEdge({ id, source, targe
       global={e.global}
       selected={selected}
       suspectedLabel="suspected"
-      globalLabel="Shown in every case"
-      card={hovered ? (e.global ? "Shown in every case" : "Drawn by you") : null}
+      globalLabel="Shown in every incident"
+      card={hovered ? (e.global ? "Shown in every incident" : "Drawn by you") : null}
     />
   );
 });
@@ -122,7 +123,11 @@ export const DemoRelationEdge = React.memo(function DemoRelationEdge({ id, sourc
   const hovered = hoveredEdgeId === id;
   const count = e.count ?? 1;
   const describe =
-    kind === "lineage"
+    e.relation === "feeds"
+      ? `${from} feeds ${to}`
+      : e.relation === "holds"
+        ? `${from} holds ${to}`
+        : kind === "lineage"
       ? `Data flows from ${from} into ${to}`
       : kind === "duplicate"
         ? "The same content, found twice"

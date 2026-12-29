@@ -78,8 +78,21 @@ stateDiagram-v2
 > Want the detail on what a scan does between "running" and "done" — including
 > how repeat scans diff against the last one? That lives in the
 > **[Scans](/flow/)** section. What happens to findings *after* they appear is
-> covered in **[Investigations](/investigations/)** and
+> covered in **[Incidents](/investigations/)** and
 > **[Autopilot](/agents/)**.
+
+---
+
+## When scans keep failing
+
+After three failed scans in a row, Classifyre opens an
+[incident](/investigations/automatic/) for the source, or adds the source to an
+open incident about something connected to it. It resolves itself with the next
+scan that works, unless somebody has started to work on it. The number of
+failures, and whether this happens at all, is set under **Settings → General →
+Automatic incidents**.
+
+To open one yourself, press **Open incident** at the top of the source's page.
 
 ---
 

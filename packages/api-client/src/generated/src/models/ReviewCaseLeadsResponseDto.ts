@@ -26,7 +26,7 @@ export interface ReviewCaseLeadsResponseDto {
      */
     updated: number;
     /**
-     * Leads that could not be reviewed (gone, or not in this case)
+     * Leads that could not be reviewed (gone, or not in this incident)
      * @type {number}
      * @memberof ReviewCaseLeadsResponseDto
      */

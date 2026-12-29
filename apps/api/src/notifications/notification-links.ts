@@ -39,6 +39,14 @@ export function isAppPath(value: unknown): value is string {
   return typeof value === 'string' && /^\/(?![/\\])\P{Cc}*$/u.test(value);
 }
 
+/** Old addresses in stored notifications, the longer ones first. */
+const MOVED_PAGES: ReadonlyArray<readonly [string, string]> = [
+  ['/cases/inquiries', '/incidents/watches'],
+  ['/investigations/inquiries', '/incidents/watches'],
+  ['/cases', '/incidents'],
+  ['/investigations', '/incidents'],
+];
+
 /**
  * Producers store namespace-relative action URLs (`/scans/<id>`). The web app
  * routes every tenant page under `/<slug>/…`, so qualify on the way out —
@@ -52,9 +60,12 @@ export function qualifiedPath(
   if (!isAppPath(actionUrl)) return null;
   const qualified = slug !== undefined && isQualified(actionUrl, slug);
   let path = qualified ? actionUrl.slice(slug.length + 1) : actionUrl;
-  // Where cases were before they had their name.
-  if (path === '/investigations' || path.startsWith('/investigations/')) {
-    path = `/cases${path.slice('/investigations'.length)}`;
+  // Where incidents were before they had their name.
+  for (const [before, now] of MOVED_PAGES) {
+    if (path === before || path.startsWith(`${before}/`)) {
+      path = now + path.slice(before.length);
+      break;
+    }
   }
   return slug ? `/${slug}${path}` : path;
 }

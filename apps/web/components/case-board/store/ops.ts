@@ -321,7 +321,8 @@ export function applyLocal(d: BoardDomain, op: BoardOp, ctx: LocalContext): Loca
     case "item.delete": {
       const item = d.items.get(op.id);
       if (!item) return { domain: d, exact: true };
-      if (item.kind === "EVIDENCE") return { domain: d, exact: false };
+      // Evidence and what the incident affects leave it by their own operations.
+      if (item.kind === "EVIDENCE" || item.kind === "SUBJECT") return { domain: d, exact: false };
       return { domain: removeItem(d, item), exact: true };
     }
     case "item.restore": {
@@ -589,6 +590,36 @@ export function applyLocal(d: BoardDomain, op: BoardOp, ctx: LocalContext): Loca
         ),
         exact: false,
       };
+    }
+    case "subject.add": {
+      if (d.items.has(op.itemId)) return { domain: d, exact: false };
+      const buried = d.graveyard.items.get(op.itemId);
+      if (buried) return { domain: reviveItem(d, buried, op), exact: false };
+      const preview = ctx.previews.get(op.itemId);
+      const added = withItem(
+        d,
+        newItem(op.itemId, "SUBJECT", ctx, { x: op.x ?? null, y: op.y ?? null }),
+      );
+      return {
+        domain: {
+          ...added,
+          affected: new Map(d.affected).set(op.itemId, {
+            entryId: "",
+            type: op.subjectType,
+            id: op.subjectId,
+            name: preview?.label ?? "…",
+            sourceType: preview?.sourceType ?? null,
+            state: "none",
+            signals: [],
+          }),
+        },
+        // What is wrong with it, and what it is linked to, come from the server.
+        exact: false,
+      };
+    }
+    case "subject.remove": {
+      const item = d.items.get(op.itemId);
+      return { domain: item ? removeItem(d, item) : d, exact: true };
     }
   }
 }

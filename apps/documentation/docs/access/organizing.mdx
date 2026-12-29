@@ -65,7 +65,7 @@ grants across the tenant or a group's workspaces, or in a workspace under
 | `/finance/workspace-managers` · Workspace manager · workspaces of `/finance` | Mara creates finance's workspaces and administers each of them. |
 | `/finance` · Viewer · workspaces of `/finance`            | All of finance reads every finance workspace, today's and future ones.     |
 | `/security` · Auditor · whole tenant                      | The security team reads who has access and the tenant's activity, without seeing findings. |
-| `/finance/accounts-payable` · Investigator · _Vendor payments_ | Payables works on cases and findings in that one workspace.            |
+| `/finance/accounts-payable` · Investigator · _Vendor payments_ | Payables works on incidents and findings in that one workspace.            |
 | `/legal` · Viewer · _Finance ledger_, until 20 Dec        | Legal reads one finance workspace, for a review that ends.                 |
 
 "Workspaces of `/finance`" means every workspace **owned** by `/finance`.
@@ -110,7 +110,7 @@ Ines above is exactly that: `/legal` has Viewer on _Finance ledger_ and
 nothing else, so she sees one workspace, can read it, and changes nothing.
 
 - Use a role no bigger than needed (Viewer to read, Investigator to work on
-  cases, Source manager to run scans without seeing cases).
+  incidents, Source manager to run scans without seeing incidents).
 - Keep the person out of parent groups that carry other grants: someone in
   `/finance/anything` is also in `/finance`.
 

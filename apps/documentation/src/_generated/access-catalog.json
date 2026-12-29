@@ -133,17 +133,17 @@
     {
       "id": "case.view",
       "scope": "workspace",
-      "description": "Read cases, their boards, threads and timelines."
+      "description": "Read incidents, what they affect, their boards, threads and timelines."
     },
     {
       "id": "case.edit",
       "scope": "workspace",
-      "description": "Create cases and work on them."
+      "description": "Open incidents and work on them."
     },
     {
       "id": "case.manage",
       "scope": "workspace",
-      "description": "Close, reopen, clean up and delete cases."
+      "description": "Resolve, reopen, clean up and delete incidents."
     },
     {
       "id": "inquiry.view",
@@ -158,7 +158,7 @@
     {
       "id": "lead.review",
       "scope": "workspace",
-      "description": "Propose, accept and dismiss case leads."
+      "description": "Propose, accept and dismiss incident leads."
     },
     {
       "id": "glossary.view",

@@ -134,14 +134,14 @@ describe("sitemap-config", () => {
         { hreflang: "x-default", href: `${base}/acme/findings/` },
       ]);
       expect(entityAlternates(base, "acme", "case", "c1")).toEqual([
-        { hreflang: "en", href: `${base}/acme/cases/c1/` },
-        { hreflang: "de", href: `${base}/de/acme/cases/c1/` },
-        { hreflang: "es", href: `${base}/es/acme/cases/c1/` },
-        { hreflang: "it", href: `${base}/it/acme/cases/c1/` },
-        { hreflang: "fr", href: `${base}/fr/acme/cases/c1/` },
-        { hreflang: "sv", href: `${base}/sv/acme/cases/c1/` },
-        { hreflang: "pl", href: `${base}/pl/acme/cases/c1/` },
-        { hreflang: "x-default", href: `${base}/acme/cases/c1/` },
+        { hreflang: "en", href: `${base}/acme/incidents/c1/` },
+        { hreflang: "de", href: `${base}/de/acme/incidents/c1/` },
+        { hreflang: "es", href: `${base}/es/acme/incidents/c1/` },
+        { hreflang: "it", href: `${base}/it/acme/incidents/c1/` },
+        { hreflang: "fr", href: `${base}/fr/acme/incidents/c1/` },
+        { hreflang: "sv", href: `${base}/sv/acme/incidents/c1/` },
+        { hreflang: "pl", href: `${base}/pl/acme/incidents/c1/` },
+        { hreflang: "x-default", href: `${base}/acme/incidents/c1/` },
       ]);
     });
 
@@ -150,10 +150,10 @@ describe("sitemap-config", () => {
         `${base}/acme/findings/f1/`,
       );
       expect(entityUrl(base, "acme", "case", "c1")).toBe(
-        `${base}/acme/cases/c1/`,
+        `${base}/acme/incidents/c1/`,
       );
       expect(entityUrl(base, "acme", "inquiry", "i1")).toBe(
-        `${base}/acme/cases/inquiries/i1/`,
+        `${base}/acme/incidents/watches/i1/`,
       );
       expect(entityUrl(base, "acme", "term", "accommodation-and-food")).toBe(
         `${base}/acme/glossary/terms/accommodation-and-food/`,

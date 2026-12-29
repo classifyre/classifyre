@@ -8,7 +8,7 @@ This page decides the English word and what it means. The word in every other la
 
 | English                               | German                                | Means                                                                 | Not                                                       | State          |
 | ------------------------------------- | ------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------- | -------------- |
-| Workspace                             | Arbeitsbereich                        | the walls around sources, findings and cases                          | namespace, space                                          | agreed         |
+| Workspace                             | Arbeitsbereich                        | the walls around sources, findings and incidents                       | namespace, space                                          | agreed         |
 | Tenant                                | Mandant                               | the organisation that owns workspaces                                 | organisation, account                                     | agreed         |
 | Source                                | Quelle                                | a connected system                                                    | connector, data source                                    | agreed         |
 | Scan                                  | Scan                                  | one pass over a source                                                | run, runner                                               | agreed         |
@@ -18,7 +18,7 @@ This page decides the English word and what it means. The word in every other la
 | Spark engine                          | Spark-Engine                          | a source that only computes, chosen under "Runs on"                   | Spark source, cluster, compute                            | agreed         |
 | Asset                                 | Asset                                 | a table, file or page in a source                                     | object, item, document; the list is not "Discover Assets" | agreed         |
 | Finding                               | Befund                                | something a detector found                                            | match, hit, result                                        | agreed         |
-| Priority                              | Priorität                             | how much a finding or case matters                                    | severity, risk                                            | agreed         |
+| Priority                              | Priorität                             | how much a finding or incident matters                                | severity, risk                                            | agreed         |
 | Detector                              | Detektor                              | a rule or model that reports findings                                 | classifier, rule                                          | agreed         |
 | Custom detector                       | Custom-Detektor                       | a detector somebody made here                                         | eigener Detektor                                          | proposed, IA-9 |
 | Data Product                          | Datenprodukt                          | tables made ready for others                                          | dataset, shared dataset                                   | agreed, IA-9   |
@@ -35,9 +35,12 @@ This page decides the English word and what it means. The word in every other la
 | Model (map view)                      | Modell                                | the view of the map that draws business objects and their properties  | ontology, schema, diagram                                 | proposed       |
 | Workflow                              | Workflow                              | code that builds tables                                               | pipeline, job                                             | agreed         |
 | Live query / Workflow / Built elsewhere | Live-Abfrage / Workflow / Anderswo gebaut | the ways a Data Product is built                                      | Live SQL, in Classifyre, elsewhere, external                        | agreed         |
-| Case                                  | Fall                                  | findings and evidence under investigation                             | investigation                                             | agreed         |
+| Incident                              | Vorfall                               | something is wrong with the data: what it affects, evidence, resolution | case, investigation, issue, alert                         | agreed         |
+| Affected                              | Betroffen                             | the sources, workflows and Data Products of an incident               | impacted, linked, related                                 | agreed         |
+| Resolved / Resolution                 | Gelöst / Lösung                       | an incident that is over, and how it was solved                       | closed, conclusion                                        | agreed         |
+| Recovered                             | Wieder in Ordnung                     | what was wrong with an affected object is over                        | healed, fixed, resolved                                   | agreed         |
 | Watch                                 | Beobachtung                           | a saved question that keeps matching                                  | inquiry, query, Überwachung                               | agreed         |
-| Lead                                  | Hinweis                               | something a case suggests looking at                                  | suggestion                                                | agreed         |
+| Lead                                  | Hinweis                               | something an incident suggests looking at                               | suggestion                                                | agreed         |
 | Evidence                              | Beweismittel                          | what supports or weakens a hypothesis                                 | proof, Belege                                             | agreed, IA-9   |
 | Term                                  | Begriff                               | a word with an agreed meaning                                         | tag, label                                                | agreed         |
 | Concept / Entity                      | Konzept / Entität                     | the two kinds of term: an idea, or one real thing                     | –                                                         | agreed         |
@@ -58,9 +61,9 @@ It is not finished until every language has it: `bun run i18n sync`, then follow
 ## How to write a label
 
 - **Sentence case:** "Last scan", not "Last Scan". Product objects keep their capitals: Data Product.
-- **New** on the button and title that open a form. **Create** on the button that finishes it. **Add** puts something that exists into something else: "Add to case".
+- **New** on the button and title that open a form. **Create** on the button that finishes it. **Add** puts something that exists into something else: "Add to incident".
 - **Delete** destroys the thing. **Remove** takes it out of a list and leaves it alone. **Purge** empties a source or queue and always says of what.
-- **Activity** is who did what. **Timeline** is a case's events in time.
+- **Activity** is who did what. **Timeline** is an incident's events in time.
 - **Updated** for the last change by a person, **Last scan** for the last look at the source.
 - Menus and tabs are nouns, buttons are verbs.
 - No "Successfully", no "Please", no exclamation marks. An error says what happened and what to do.

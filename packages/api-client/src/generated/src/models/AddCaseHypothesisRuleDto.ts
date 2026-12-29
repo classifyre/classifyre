@@ -20,13 +20,13 @@ import { mapValues } from '../runtime';
  */
 export interface AddCaseHypothesisRuleDto {
     /**
-     * A watch already linked to the case
+     * A watch already linked to the incident
      * @type {string}
      * @memberof AddCaseHypothesisRuleDto
      */
     inquiryId: string;
     /**
-     * A hypothesis thread of the case
+     * A hypothesis thread of the incident
      * @type {string}
      * @memberof AddCaseHypothesisRuleDto
      */
@@ -56,7 +56,7 @@ export interface AddCaseHypothesisRuleDto {
      */
     description?: string | null;
     /**
-     * Also link what the case already holds from this watch (its current answers that are in the case and match the rule). Links a person made are never changed.
+     * Also link what the incident already holds from this watch (its current answers that are in the incident and match the rule). Links a person made are never changed.
      * @type {boolean}
      * @memberof AddCaseHypothesisRuleDto
      */

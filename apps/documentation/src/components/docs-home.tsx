@@ -87,7 +87,7 @@ const START_HERE: Array<{
       { text: "SQL & column masking", href: "/data-query/" },
       { text: "Power BI, Excel & ODBC connections", href: "/sql-connections/" },
       { text: "Organizing groups & roles", href: "/access/organizing/" },
-      { text: "Incident response (Add-on)", href: "/investigations/" },
+      { text: "Incidents", href: "/investigations/" },
     ],
   },
 ];
@@ -161,9 +161,9 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
     href: "/notifications/",
   },
   {
-    name: "Investigations (Add-on)",
+    name: "Incidents",
     blurb:
-      "Optional incident response module: watches, cases, hypotheses, and supervised autopilot.",
+      "What is wrong, what it affects and how it was resolved. Opened by hand or by itself.",
     href: "/investigations/",
   },
   {

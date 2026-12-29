@@ -49,7 +49,7 @@
       "5": {
         "name": "Pamięta, kto co czytał",
         "say": "Osoba, tabela, narzędzie i czas. Gdy coś wycieknie, zaczynasz od faktów.",
-        "link": "Reakcja na incydenty"
+        "link": "Incydenty"
       }
     },
     "base": "Logowanie i grupy z Entra ID, Active Directory lub Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "Wyciekła lista klientów",
-        "say": "Classifyre znajduje jej pozostałe kopie w twoich systemach. Zbierasz je w jednej sprawie i widzisz, kto czytał tabelę.",
-        "link": "Reakcja na wyciek danych"
+        "say": "Classifyre znajduje pozostałe kopie w twoich systemach. Zbierasz je w jednym incydencie i widzisz, kto odczytał tabelę.",
+        "link": "Jak działają incydenty"
       }
     },
     "scene": {

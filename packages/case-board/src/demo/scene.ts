@@ -16,6 +16,7 @@ import {
 } from "../lib/geometry";
 import type { Stance, TraceKind } from "../lib/kinds";
 import type { HypothesisStatus } from "../components/hypothesis-card";
+import type { SubjectState } from "../components/subject-card";
 
 /**
  * A board to show, written the way a person would describe it: assets and
@@ -38,7 +39,7 @@ export interface DemoAsset extends DemoBase {
   icon: LucideIcon;
   /** Where it came from, for the tooltip ("Mail archive"). */
   source?: string;
-  /** In the case (the lime ring). Default true. */
+  /** In the incident (the lime ring). Default true. */
   inCase?: boolean;
   /** A suggested neighbour: no ring, "+" to add it. */
   suggested?: boolean;
@@ -48,7 +49,7 @@ export interface DemoAsset extends DemoBase {
   missing?: boolean;
   /** Findings folded away: the severity donut, and "▸n". */
   folded?: Array<{ severity: SeverityKey; count: number }>;
-  /** "+n": findings of the asset that are not in the case. */
+  /** "+n": findings of the asset that are not in the incident. */
   more?: number;
   /** NEW: arrived since you last looked. */
   isNew?: boolean;
@@ -65,7 +66,7 @@ export interface DemoFinding extends DemoBase {
   /** "Type: value" under the circle. */
   label: string;
   state?: FindingVisualState;
-  /** False for a finding of the asset that is not in the case. Default true. */
+  /** False for a finding of the asset that is not in the incident. Default true. */
   attached?: boolean;
   highlight?: BoardColor;
 }
@@ -100,7 +101,19 @@ export interface DemoFrame extends DemoBase {
   collapsed?: number;
 }
 
-export type DemoNode = DemoAsset | DemoFinding | DemoHypothesis | DemoNote | DemoFrame;
+/** A source, workflow or Data Product the incident affects. */
+export interface DemoSubject extends DemoBase {
+  type: "subject";
+  icon: LucideIcon;
+  /** "Source", "Workflow", "Data Product". */
+  kind: string;
+  name: string;
+  state?: SubjectState;
+  /** "Scans fail · 3 in a row". */
+  detail?: string;
+}
+
+export type DemoNode = DemoSubject | DemoAsset | DemoFinding | DemoHypothesis | DemoNote | DemoFrame;
 
 export type DemoEdge =
   /** A link someone drew. */
@@ -144,7 +157,7 @@ export type DemoEdgeData = Record<string, unknown> & {
 export type DemoFlowNode = Node<DemoNodeData>;
 export type DemoFlowEdge = Edge<DemoEdgeData>;
 
-const TYPE_RANK: Record<DemoNode["type"], number> = { frame: 0, asset: 1, hypothesis: 1, note: 1, finding: 2 };
+const TYPE_RANK: Record<DemoNode["type"], number> = { frame: 0, subject: 1, asset: 1, hypothesis: 1, note: 1, finding: 2 };
 const SEVERITIES: readonly SeverityKey[] = ["critical", "high", "medium", "low", "info"];
 
 /** The scene as React Flow nodes and edges, parents before their children. */

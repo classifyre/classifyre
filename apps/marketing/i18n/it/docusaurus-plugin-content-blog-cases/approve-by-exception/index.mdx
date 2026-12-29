@@ -128,12 +128,12 @@ Apri [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.
 - **Quattro agenti di governance con limiti precisi e le loro istruzioni complete:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` e `Finding Spike Triage`. Ognuno agisce entro il mandato ristretto del proprio owner e lascia una traccia che puoi controllare.
 - **Due richieste di accesso a confronto:** una per **ordini mascherati**, approvata in automatico dall’agente con motivazione scritta e data di fine; l’altra per **pagamenti con le coordinate bancarie complete**, in attesa che decida una persona.
 - **Tre richieste di dati e i relativi dataset condivisi certificati** (oggi sostituiti dai [data product](/it/data-products/) e dalle proposte di data product; vedi [Creare e proporre data product](https://docs.classifyre.com/data-products/creating-and-proposing/)): ricavi UE per mese (`certified_eu_customer_revenue_v2`), pagamenti con conti bancari e ordini per canale. Mostrano quando si può riutilizzare un dataset certificato esistente invece di rifarlo.
-- **Controlli di qualità falliti e un caso di indagine aperto:** le verifiche che intercettano gli ordini doppi e i clienti mancanti, più il caso **«Sign-up file of 10 December holds e-mails in clear»** (il file di iscrizioni del 10 dicembre contiene email in chiaro).
+- **Controlli di qualità falliti e un incidente aperto:** le verifiche che intercettano gli ordini doppi e i clienti mancanti, più l’incidente **«Sign-up file of 10 December holds e-mails in clear»** (il file di iscrizioni del 10 dicembre contiene email in chiaro).
 
 <WorkspaceScreen
   locale="it"
   src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
-  alt="Casi e richieste di dati nel workspace Data Access Requests: richieste di accesso, richieste di dati e l’indagine aperta sulle email in chiaro in un file di iscrizioni"
+  alt="Incidenti e richieste di dati nel workspace Data Access Requests: richieste di accesso, richieste di dati e l’indagine aperta sulle email in chiaro in un file di iscrizioni"
   caption="Richieste, indagini e decisioni degli agenti stanno in un’unica coda verificabile: le letture mascherate di routine passano in automatico, con motivazione e scadenza; i conti bancari in chiaro aspettano una persona."
   livePath="/approve-by-exception/cases"
 />
@@ -169,12 +169,12 @@ Accanto a questo controllo, il dataset certificato dei ricavi applica regole esp
 
 <WorkspaceCallout
   eyebrow="Perché l’approvazione per eccezioni resta sicura"
-  title="Gli agenti decidono i casi di routine; le chiavi dei dati in chiaro restano alle persone"
+  title="Gli agenti decidono la routine; le chiavi dei dati in chiaro restano alle persone"
   pose="explain"
   poseAlt="Mr. Fyre spiega i limiti dell’approvazione per eccezioni"
 >
 
-Ogni richiesta di accesso porta con sé una motivazione di business e una data di fine esplicita. Gli agenti lavorano con permessi molto limitati: possono approvare richieste a basso rischio su dataset mascherati conformi alla policy, confrontare le richieste di dati in arrivo con i dataset certificati esistenti e aprire casi quando la qualità cala o i rilevamenti si impennano. Non possono mai concedere di nascosto un accesso in chiaro a colonne finanziarie con restrizioni.
+Ogni richiesta di accesso porta con sé una motivazione di business e una data di fine esplicita. Gli agenti lavorano con permessi molto limitati: possono approvare richieste a basso rischio su dataset mascherati conformi alla policy, confrontare le richieste di dati in arrivo con i dataset certificati esistenti e aprire incidenti quando la qualità cala o i rilevamenti si impennano. Non possono mai concedere di nascosto un accesso in chiaro a colonne finanziarie con restrizioni.
 
 </WorkspaceCallout>
 

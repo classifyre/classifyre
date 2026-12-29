@@ -37,6 +37,7 @@ import { findingNodeId } from "../store/relations";
 import { hypothesisMeta } from "../store/selectors";
 import { parseBoardEdgeId, type DetailsTarget } from "../store/ui-store";
 import type { BoardLink, SystemEdge } from "../store/types";
+import { isAffectedLine } from "../store/domain";
 import { humanizeKind } from "../edges/link-edge";
 import { nodeLabel } from "../edges/system-edge";
 import { ActorName } from "@/components/actor-chip";
@@ -44,7 +45,7 @@ import { ActorName } from "@/components/actor-chip";
 const openInTab = (path: string) => window.open(nsPath(path), "_blank", "noopener");
 
 /** The parts of the board a relation's details read; each keeps its reference until it changes. */
-type RelationState = Pick<BoardState, "items" | "bubbles" | "suggested" | "threads" | "itemByAsset" | "itemByFinding">;
+type RelationState = Pick<BoardState, "items" | "bubbles" | "suggested" | "threads" | "affected" | "itemByAsset" | "itemByFinding">;
 
 /**
  * Select the maps (stable references) and derive from them, rather than
@@ -56,11 +57,12 @@ function useRelationState(): RelationState {
   const bubbles = useBoard((s) => s.bubbles);
   const suggested = useBoard((s) => s.suggested);
   const threads = useBoard((s) => s.threads);
+  const affected = useBoard((s) => s.affected);
   const itemByAsset = useBoard((s) => s.itemByAsset);
   const itemByFinding = useBoard((s) => s.itemByFinding);
   return React.useMemo(
-    () => ({ items, bubbles, suggested, threads, itemByAsset, itemByFinding }),
-    [items, bubbles, suggested, threads, itemByAsset, itemByFinding],
+    () => ({ items, bubbles, suggested, threads, affected, itemByAsset, itemByFinding }),
+    [items, bubbles, suggested, threads, affected, itemByAsset, itemByFinding],
   );
 }
 
@@ -85,6 +87,7 @@ function graphEndView(s: RelationState, key: string): EndView {
     const sg = s.suggested.get(`sg:${id}`);
     return { label: sg?.label ?? id, target: sg ? { suggestedKey: sg.key } : null, nodeId: sg ? sg.key : null, kind: "asset" };
   }
+  if (type === "item") return itemEndView(s, id, null);
   if (type === "finding") {
     const itemId = s.itemByFinding.get(id);
     if (itemId) {
@@ -102,7 +105,7 @@ function itemEndView(s: RelationState, itemId: string, findingId: string | null)
   const item = s.items.get(itemId);
   const label = nodeLabel(s, nodeId) || nodeLabel(s, itemId);
   const target: DetailsTarget | null =
-    item?.kind === "EVIDENCE" ? { itemId, findingId } : null;
+    item?.kind === "EVIDENCE" || item?.kind === "SUBJECT" ? { itemId, findingId } : null;
   return { label: label || "—", target, nodeId, kind: findingId ? "finding" : "item" };
 }
 
@@ -402,6 +405,18 @@ function SystemEdgeDetails({ systemEdgeId, onFlyTo }: { systemEdgeId: string; on
     return { from: graphEndView(rs, edge.from), to: graphEndView(rs, edge.to), siblings };
   }, [edge, systemEdges, rs]);
   if (!edge || !view) return <Gone />;
+  if (isAffectedLine(edge)) {
+    const kind = edge.relationType as "feeds" | "holds";
+    return (
+      <div className="space-y-4 text-sm" data-testid="affected-line-details">
+        <div className="space-y-1">
+          <p className="font-semibold">{t(`incidents.lines.${kind}Title`)}</p>
+          <p className="text-xs text-muted-foreground">{t(`incidents.lines.${kind}Body`)}</p>
+        </div>
+        <Ends from={view.from} to={view.to} onFlyTo={onFlyTo} />
+      </div>
+    );
+  }
   const cls = edgeDrawClass(edge);
   const manual = edge.origin === "MANUAL";
   const method = (METHOD_KEYS as readonly string[]).includes(edge.method ?? "") ? edge.method! : null;

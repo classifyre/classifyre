@@ -67,7 +67,7 @@
     "crm": "Data governance w CRM",
     "salesforce": "Data governance w Salesforce",
     "sources": "Obsługiwane źródła",
-    "incident": "Reakcja na incydenty (dodatek)",
+    "incident": "Incydenty",
     "allPosts": "Wszystkie publikacje",
     "articles": "Artykuły",
     "cases": "Wersja pokazowa i sprawy"
@@ -156,7 +156,7 @@
     "kicker": "Suwerenna platforma data governance",
     "home": "Ty decydujesz, kto co widzi.\nW każdym zapytaniu.",
     "dataProducts": "Cztery sposoby\nna produkt danych.",
-    "incident": "Wyciek danych wrażliwych?\nSzybko ustal źródło."
+    "incident": "Gdy dane zawodzą,\nzobacz, czego to dotyczy."
   },
   "categories": {
     "CRM & Revenue": {

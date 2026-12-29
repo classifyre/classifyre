@@ -1046,7 +1046,7 @@ export class SourcesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Permanently delete every finding of the source (all statuses, including resolved and false-positive). Case evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.
+     * Permanently delete every finding of the source (all statuses, including resolved and false-positive). Incident evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.
      * Purge all findings of a data source
      */
     async sourcesControllerPurgeFindingsRaw(requestParameters: SourcesControllerPurgeFindingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1076,7 +1076,7 @@ export class SourcesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Permanently delete every finding of the source (all statuses, including resolved and false-positive). Case evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.
+     * Permanently delete every finding of the source (all statuses, including resolved and false-positive). Incident evidence snapshots survive; correlation fingerprints are recomputed in the background. Irreversible.
      * Purge all findings of a data source
      */
     async sourcesControllerPurgeFindings(requestParameters: SourcesControllerPurgeFindingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

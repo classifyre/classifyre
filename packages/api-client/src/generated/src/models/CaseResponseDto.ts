@@ -48,6 +48,13 @@ import {
     CaseThumbnailDtoToJSON,
     CaseThumbnailDtoToJSONTyped,
 } from './CaseThumbnailDto';
+import type { CaseSubjectDto } from './CaseSubjectDto';
+import {
+    CaseSubjectDtoFromJSON,
+    CaseSubjectDtoFromJSONTyped,
+    CaseSubjectDtoToJSON,
+    CaseSubjectDtoToJSONTyped,
+} from './CaseSubjectDto';
 import type { CaseCleanupResultDto } from './CaseCleanupResultDto';
 import {
     CaseCleanupResultDtoFromJSON,
@@ -129,37 +136,37 @@ export interface CaseResponseDto {
      */
     inquiryCount: number;
     /**
-     * Clean-up: findings the scans no longer see leave the case by themselves
+     * Clean-up: findings the scans no longer see leave the incident by themselves
      * @type {boolean}
      * @memberof CaseResponseDto
      */
     removeGoneFindings: boolean;
     /**
-     * Clean-up: findings someone resolved leave the case
+     * Clean-up: findings someone resolved leave the incident
      * @type {boolean}
      * @memberof CaseResponseDto
      */
     removeResolvedFindings: boolean;
     /**
-     * Clean-up: assets deleted from their source leave the case, with their findings
+     * Clean-up: assets deleted from their source leave the incident, with their findings
      * @type {boolean}
      * @memberof CaseResponseDto
      */
     removeGoneAssets: boolean;
     /**
-     * Findings of the case an escalation rule marked
+     * Findings of the incident an escalation rule marked
      * @type {number}
      * @memberof CaseResponseDto
      */
     escalatedCount: number;
     /**
-     * When an escalation rule last marked a finding of the case
+     * When an escalation rule last marked a finding of the incident
      * @type {Date}
      * @memberof CaseResponseDto
      */
     lastEscalatedAt?: Date | null;
     /**
-     * Findings attached to the case (list with withCardDetails)
+     * Findings attached to the incident (list with withCardDetails)
      * @type {number}
      * @memberof CaseResponseDto
      */
@@ -176,6 +183,30 @@ export interface CaseResponseDto {
      * @memberof CaseResponseDto
      */
     thumbnail?: CaseThumbnailDto | null;
+    /**
+     * It opened by itself
+     * @type {boolean}
+     * @memberof CaseResponseDto
+     */
+    automatic: boolean;
+    /**
+     * When it was resolved; null while it is open
+     * @type {Date}
+     * @memberof CaseResponseDto
+     */
+    closedAt?: Date | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaseResponseDto
+     */
+    closedBy?: string | null;
+    /**
+     * The sources, workflows and Data Products it affects, and how they are doing
+     * @type {Array<CaseSubjectDto>}
+     * @memberof CaseResponseDto
+     */
+    affected: Array<CaseSubjectDto>;
     /**
      * 
      * @type {Date}
@@ -260,6 +291,8 @@ export function instanceOfCaseResponseDto(value: object): value is CaseResponseD
     if (!('removeResolvedFindings' in value) || value['removeResolvedFindings'] === undefined) return false;
     if (!('removeGoneAssets' in value) || value['removeGoneAssets'] === undefined) return false;
     if (!('escalatedCount' in value) || value['escalatedCount'] === undefined) return false;
+    if (!('automatic' in value) || value['automatic'] === undefined) return false;
+    if (!('affected' in value) || value['affected'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -294,6 +327,10 @@ export function CaseResponseDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'findingCount': json['findingCount'] == null ? undefined : json['findingCount'],
         'newMatchCount': json['newMatchCount'] == null ? undefined : json['newMatchCount'],
         'thumbnail': json['thumbnail'] == null ? undefined : CaseThumbnailDtoFromJSON(json['thumbnail']),
+        'automatic': json['automatic'],
+        'closedAt': json['closedAt'] == null ? undefined : (new Date(json['closedAt'])),
+        'closedBy': json['closedBy'] == null ? undefined : json['closedBy'],
+        'affected': ((json['affected'] as Array<any>).map(CaseSubjectDtoFromJSON)),
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
         'evidence': json['evidence'] == null ? undefined : ((json['evidence'] as Array<any>).map(CaseEvidenceDtoFromJSON)),
@@ -334,6 +371,10 @@ export function CaseResponseDtoToJSONTyped(value?: CaseResponseDto | null, ignor
         'findingCount': value['findingCount'],
         'newMatchCount': value['newMatchCount'],
         'thumbnail': CaseThumbnailDtoToJSON(value['thumbnail']),
+        'automatic': value['automatic'],
+        'closedAt': value['closedAt'] == null ? value['closedAt'] : value['closedAt'].toISOString(),
+        'closedBy': value['closedBy'],
+        'affected': ((value['affected'] as Array<any>).map(CaseSubjectDtoToJSON)),
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
         'evidence': value['evidence'] == null ? undefined : ((value['evidence'] as Array<any>).map(CaseEvidenceDtoToJSON)),

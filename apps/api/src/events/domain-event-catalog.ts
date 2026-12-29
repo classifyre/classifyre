@@ -39,8 +39,8 @@ export const DOMAIN_EVENT_CATEGORIES = [
   },
   {
     id: 'cases',
-    title: 'Cases',
-    description: 'Cases opened, changed, closed, reopened or escalated.',
+    title: 'Incidents',
+    description: 'Incidents opened, changed, resolved, reopened or escalated.',
   },
   {
     id: 'inquiries',
@@ -56,7 +56,8 @@ export const DOMAIN_EVENT_CATEGORIES = [
   {
     id: 'governance',
     title: 'Governance',
-    description: 'Owners and stewards named, status changes, failing checks.',
+    description:
+      'Owners and stewards named, status changes, failing checks and workflows.',
   },
   {
     id: 'requests',
@@ -289,13 +290,13 @@ export const DOMAIN_EVENTS = [
     description: 'Training of a custom detector was started.',
     example: { operation: 'POST /custom-detectors/:id/train', fields: [] },
   },
-  // ── Cases ──────────────────────────────────────────────────────────────
+  // ── Incidents (`case` in the code) ──────────────────────────────────────────────────────────────
   {
     type: 'case.created',
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'A case was opened.',
+    description: 'An incident was opened, by someone or by itself.',
     example: { operation: 'POST /cases', fields: ['title', 'priority'] },
   },
   {
@@ -303,7 +304,8 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'A case was changed: title, priority, assignee or status.',
+    description:
+      'An incident was changed: title, priority, assignee or status.',
     example: { operation: 'PATCH /cases/:id', fields: ['priority'] },
   },
   {
@@ -311,7 +313,7 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'Evidence or findings were added to a case.',
+    description: 'Evidence or findings were added to an incident.',
     example: { operation: 'POST /cases/:id/findings', fields: ['findingIds'] },
   },
   {
@@ -319,7 +321,7 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'A case was closed.',
+    description: 'An incident was resolved, by someone or by itself.',
     example: { operation: 'POST /cases/:id/close', fields: ['resolution'] },
   },
   {
@@ -327,7 +329,7 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'A closed case was reopened.',
+    description: 'A resolved incident was opened again.',
     example: { operation: 'reopen_case', fields: ['caseId'] },
   },
   {
@@ -335,7 +337,7 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: 'A case was deleted.',
+    description: 'An incident was deleted.',
     example: { operation: 'DELETE /cases/:id', fields: [] },
   },
   {
@@ -343,10 +345,10 @@ export const DOMAIN_EVENTS = [
     category: 'cases',
     viewCapability: 'case.view',
     subjectType: 'case',
-    description: "A case was escalated by the case's escalation rules.",
+    description: 'An incident was escalated by its escalation rules.',
     example: {
       severity: 'HIGH',
-      title: 'Case escalated: Vendor payments',
+      title: 'Incident escalated: Vendor payments',
       message: '3 findings matched an escalation rule.',
     },
   },
@@ -697,12 +699,29 @@ export const DOMAIN_EVENTS = [
     example: { operation: 'data-products.unblock', fields: ['blockedBy'] },
   },
   {
+    type: 'workflow.failed',
+    category: 'governance',
+    viewCapability: 'workflow.view',
+    subjectType: 'workflow',
+    description:
+      'A scheduled run of a workflow failed, and how many did in a row. Never its error.',
+    example: { runId: '0f5b…', consecutiveFailures: 3 },
+  },
+  {
+    type: 'workflow.recovered',
+    category: 'governance',
+    viewCapability: 'workflow.view',
+    subjectType: 'workflow',
+    description: 'A workflow works again after scheduled runs of it failed.',
+    example: { runId: '0f5b…' },
+  },
+  {
     type: 'data_product.health_changed',
     category: 'governance',
     viewCapability: 'data_product.view',
     subjectType: 'data_product',
     description:
-      'A Data Product rolled-up health status changed (e.g. healthy -> degraded/blocked/unavailable).',
+      'The health of a Data Product changed (e.g. healthy -> degraded/blocked/unavailable), or what was measured behind it did.',
     example: { slug: 'eu_commercial', from: 'healthy', to: 'degraded' },
   },
   {

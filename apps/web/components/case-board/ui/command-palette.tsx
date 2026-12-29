@@ -29,6 +29,7 @@ import { FINDING_SEVERITY_COLOR_BY_LEVEL } from "@workspace/ui/lib/finding-sever
 import { cn } from "@workspace/ui/lib/utils";
 import { getAssetKindIcon } from "@/lib/asset-kind";
 import type { TranslationKey } from "@/i18n";
+import { useAffectedText } from "@/components/incidents/affected";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBoard, useBoardStore, useUi, useUiStore } from "../store/board-context";
 import { addFrame, addNote } from "../store/commands";
@@ -49,7 +50,7 @@ const SCOPES: Scope[] = ["all", "board", "corpus", "actions"];
 /** How many of each kind "All" shows before pointing at the scope that has them all. */
 const PEEK = { board: 5, corpus: 6, actions: 4 } as const;
 
-type BoardKind = "evidence" | "finding" | "hypothesis" | "note" | "frame" | "comment";
+type BoardKind = "affected" | "evidence" | "finding" | "hypothesis" | "note" | "frame" | "comment";
 
 interface BoardRow {
   key: string;
@@ -195,6 +196,8 @@ export function CommandPalette({
   const readOnly = useBoard((s) => s.readOnly);
   const items = useBoard((s) => s.items);
   const bubbles = useBoard((s) => s.bubbles);
+  const affected = useBoard((s) => s.affected);
+  const text = useAffectedText();
   const threads = useBoard((s) => s.threads);
   const itemByAsset = useBoard((s) => s.itemByAsset);
   const [query, setQuery] = React.useState("");
@@ -272,6 +275,10 @@ export function CommandPalette({
         }
       }
     }
+    for (const [itemId, object] of affected) {
+      if (!items.has(itemId)) continue;
+      rows.push({ key: `o:${itemId}`, kind: "affected", label: object.name, detail: text.kind(object.type), itemId });
+    }
     for (const b of bubbles.values()) {
       rows.push({
         key: `b:${b.itemId}`,
@@ -306,11 +313,11 @@ export function CommandPalette({
       }
     }
     return rows;
-  }, [items, bubbles, threads, t]);
+  }, [items, bubbles, threads, affected, text, t]);
 
   const boardMatches = typing
     ? boardRows.filter((r) => r.label.toLowerCase().includes(q) || r.detail.toLowerCase().includes(q))
-    : boardRows.filter((r) => r.kind === "hypothesis" || r.kind === "evidence");
+    : boardRows.filter((r) => r.kind === "hypothesis" || r.kind === "affected" || r.kind === "evidence");
 
   const actions: ActionRow[] = [
     {
@@ -391,6 +398,7 @@ export function CommandPalette({
     return <MessageSquare className="size-4" />;
   };
   const boardKindLabel: Record<BoardKind, TranslationKey> = {
+    affected: "caseBoard.palette.kinds.affected",
     evidence: "caseBoard.palette.kinds.evidence",
     finding: "caseBoard.palette.kinds.finding",
     hypothesis: "caseBoard.palette.kinds.hypothesis",

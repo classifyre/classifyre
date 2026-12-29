@@ -120,7 +120,11 @@ export const CaseActivityDtoActivityTypeEnum = {
     HypothesisRuleUpdated: 'HYPOTHESIS_RULE_UPDATED',
     HypothesisRuleRemoved: 'HYPOTHESIS_RULE_REMOVED',
     FindingsAutoLinked: 'FINDINGS_AUTO_LINKED',
-    ThreadEvidenceRemoved: 'THREAD_EVIDENCE_REMOVED'
+    ThreadEvidenceRemoved: 'THREAD_EVIDENCE_REMOVED',
+    SubjectAdded: 'SUBJECT_ADDED',
+    SubjectRemoved: 'SUBJECT_REMOVED',
+    SignalRaised: 'SIGNAL_RAISED',
+    SignalRecovered: 'SIGNAL_RECOVERED'
 } as const;
 export type CaseActivityDtoActivityTypeEnum = typeof CaseActivityDtoActivityTypeEnum[keyof typeof CaseActivityDtoActivityTypeEnum];
 

@@ -119,7 +119,9 @@ describe('DomainEventsService', () => {
 
   it('links subjects to their workspace pages', () => {
     expect(subjectPath('workspace', null)).toBe('/settings');
-    expect(subjectPath('inquiry', 'i1')).toBe('/cases/inquiries/i1');
+    expect(subjectPath('inquiry', 'i1')).toBe('/incidents/watches/i1');
+    expect(subjectPath('case', 'c1')).toBe('/incidents/c1');
+    expect(subjectPath('workflow', 'w1')).toBe('/workflows/w1');
     expect(subjectPath('unknown', 'x')).toBeNull();
     expect(subjectPath('source', null)).toBeNull();
   });

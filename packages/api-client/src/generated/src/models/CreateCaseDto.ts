@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { CaseSubjectRefDto } from './CaseSubjectRefDto';
+import {
+    CaseSubjectRefDtoFromJSON,
+    CaseSubjectRefDtoFromJSONTyped,
+    CaseSubjectRefDtoToJSON,
+    CaseSubjectRefDtoToJSONTyped,
+} from './CaseSubjectRefDto';
+
 /**
  * 
  * @export
@@ -50,7 +58,13 @@ export interface CreateCaseDto {
      */
     assignee?: string;
     /**
-     * Link these questions to the new case (guides)
+     * The sources, workflows and Data Products it affects
+     * @type {Array<CaseSubjectRefDto>}
+     * @memberof CreateCaseDto
+     */
+    affected?: Array<CaseSubjectRefDto>;
+    /**
+     * Link these questions to the new incident (guides)
      * @type {Array<string>}
      * @memberof CreateCaseDto
      */
@@ -129,6 +143,7 @@ export function CreateCaseDtoFromJSONTyped(json: any, ignoreDiscriminator: boole
         'status': json['status'] == null ? undefined : json['status'],
         'severity': json['severity'] == null ? undefined : json['severity'],
         'assignee': json['assignee'] == null ? undefined : json['assignee'],
+        'affected': json['affected'] == null ? undefined : ((json['affected'] as Array<any>).map(CaseSubjectRefDtoFromJSON)),
         'inquiryIds': json['inquiryIds'] == null ? undefined : json['inquiryIds'],
         'autoPullInquiryIds': json['autoPullInquiryIds'] == null ? undefined : json['autoPullInquiryIds'],
         'removeGoneFindings': json['removeGoneFindings'] == null ? undefined : json['removeGoneFindings'],
@@ -153,6 +168,7 @@ export function CreateCaseDtoToJSONTyped(value?: CreateCaseDto | null, ignoreDis
         'status': value['status'],
         'severity': value['severity'],
         'assignee': value['assignee'],
+        'affected': value['affected'] == null ? undefined : ((value['affected'] as Array<any>).map(CaseSubjectRefDtoToJSON)),
         'inquiryIds': value['inquiryIds'],
         'autoPullInquiryIds': value['autoPullInquiryIds'],
         'removeGoneFindings': value['removeGoneFindings'],

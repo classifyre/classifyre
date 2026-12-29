@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { formatDistanceToNowStrict } from "date-fns";
-import { AlertCircle, Bot, Check, CheckCircle2, Filter, History, Loader2 } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Filter, History, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type CaseCleanupPreviewDto, type CaseResponseDto, type UpdateCaseDto } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
@@ -34,13 +34,15 @@ import { AiActorBadge, isAiActor } from "@/components/ai-actor-badge";
 import { useAutosave, type AutosaveStatus } from "@/hooks/use-autosave";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useTranslation } from "@/hooks/use-translation";
-import { useBoard, useBoardStore, useUi, useUiStore } from "../store/board-context";
+import { useBoard, useBoardStore, useUiStore } from "../store/board-context";
 import { useTimelineLink } from "../hooks/use-timeline-link";
 import { useVisibleCentre } from "../hooks/use-visible-centre";
 import { placeTerm } from "../store/commands";
 import { useNsPath } from "@/lib/ns-path";
 import { ActorName } from "@/components/actor-chip";
 import { ChangedBy } from "@/components/audit-history";
+import { AffectedSection } from "./affected-section";
+import { SectionHeading } from "./section-heading";
 
 /** The statuses a case moves between while it is being worked; closing has its own button. */
 const STATUSES = ["OPEN", "IN_PROGRESS"] as const;
@@ -81,6 +83,7 @@ export function CaseFilePanel({
   return (
     <div className="space-y-6" data-testid="case-file-panel">
       <DetailsSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onStatusChanged={onChanged} />
+      <AffectedSection readOnly={readOnly} />
       <MeaningSection caseId={caseId} readOnly={readOnly} />
       <CleanupSection caseId={caseId} caseData={caseData} readOnly={readOnly} onChanged={onChanged} />
       <ConclusionSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onClosed={onChanged} />
@@ -161,15 +164,6 @@ function MeaningSection({ caseId, readOnly }: { caseId: string; readOnly: boolea
         </p>
       )}
     </section>
-  );
-}
-
-function SectionHeading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
-  return (
-    <div className="flex min-h-6 items-center gap-2">
-      <h3 className="min-w-0 flex-1 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">{children}</h3>
-      {aside}
-    </div>
   );
 }
 

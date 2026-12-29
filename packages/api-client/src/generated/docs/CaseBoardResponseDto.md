@@ -13,6 +13,8 @@ Name | Type
 `graph` | [GraphResponseDto](GraphResponseDto.md)
 `supports` | [Array&lt;BoardSupportDto&gt;](BoardSupportDto.md)
 `threads` | [Array&lt;BoardThreadSummaryDto&gt;](BoardThreadSummaryDto.md)
+`affected` | [Array&lt;CaseSubjectDto&gt;](CaseSubjectDto.md)
+`affectedLines` | [Array&lt;BoardAffectedLineDto&gt;](BoardAffectedLineDto.md)
 `semantic` | { [key: string]: any; }
 
 ## Example
@@ -29,6 +31,8 @@ const example = {
   "graph": null,
   "supports": null,
   "threads": null,
+  "affected": null,
+  "affectedLines": null,
   "semantic": null,
 } satisfies CaseBoardResponseDto
 

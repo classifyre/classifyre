@@ -100,7 +100,7 @@ showcaseAngle: "Decide what your AI may read before it reads it."
   proves="The exact same access and masking rules apply to an AI assistant as to a person, over MCP, regardless of whether the user runs Claude, ChatGPT, or Copilot. Personal data is scrubbed before it reaches a model, not after."
   quickLinks={[
     { label: "AI-safe shared datasets", path: "/ai-agent-data-access/assets?tab=governed" },
-    { label: "Pre-launch audit case", path: "/ai-agent-data-access/cases" },
+    { label: "Pre-launch audit incident", path: "/ai-agent-data-access/cases" },
     { label: "Glossary for people & AI", path: "/ai-agent-data-access/glossary" },
     { label: "Findings in support tickets", path: "/ai-agent-data-access/findings" },
   ]}
@@ -119,7 +119,7 @@ In this typical setup, the AI enablement team must prove to the CISO and privacy
 Open [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access) without an account and inspect:
 
 - **Two AI-safe shared datasets** (now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)): `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) and `AI-safe account health` (`shared.assistants.ai_safe_account_health`) — what assistants query instead of raw customer or HR tables.
-- **The pre-launch audit case:** **“Pre-launch audit: may assistants read support data?”** — complete with the evidence proving personal data is stripped from ticket bodies and salaries remain closed to non-HR users.
+- **The pre-launch audit incident:** **“Pre-launch audit: may assistants read support data?”** — complete with the evidence proving personal data is stripped from ticket bodies and salaries remain closed to non-HR users.
 - **A shared business glossary written for both people and assistants:** so an AI assistant querying account health uses the exact same definition of churn risk and annual contract value as BI and Controlling.
 - **Role-separated access to `employees`:** Lena Brunner (People & Culture) can read salaries when needed; BI and AI enablement users can read only team headcount or receive a hard denial on `salary_eur`.
 
@@ -156,8 +156,8 @@ Because an AI assistant connects through Classifyre's MCP server using the **sig
 <WorkspaceScreen
   locale="en"
   src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
-  alt="Cases view in the Data Governance for AI Assistants workspace showing the pre-launch privacy and security audit case before switching on AI assistants"
-  caption="The pre-launch audit case records the exact checks privacy and security reviewed before approving assistant access to support and account data."
+  alt="Incidents view in the Data Governance for AI Assistants workspace showing the pre-launch privacy and security audit incident before switching on AI assistants"
+  caption="The pre-launch audit incident records the exact checks privacy and security reviewed before approving assistant access to support and account data."
   livePath="/ai-agent-data-access/cases"
 />
 

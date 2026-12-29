@@ -34,7 +34,7 @@ export interface CloseCaseResponseDto {
      */
     _case: CaseResponseDto;
     /**
-     * Linked inquiries archived by closing this case
+     * Linked inquiries archived by closing this incident
      * @type {number}
      * @memberof CloseCaseResponseDto
      */

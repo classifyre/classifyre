@@ -1767,7 +1767,7 @@ export class GraphService {
       }
     } catch (error) {
       this.logger.warn(
-        `Inquiry states not applied to case ${caseId} graph: ${String(error)}`,
+        `Inquiry states not applied to incident ${caseId} graph: ${String(error)}`,
       );
     }
     return graph;

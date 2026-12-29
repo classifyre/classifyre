@@ -26,7 +26,7 @@ authors:
   - classifyre
 social:
   description: "Valeurs, poids et deux seuils avec des mots simples, le bruit éliminé sur un véritable espace de travail, et deux factures de fournisseurs payées sur un même compte bancaire."
-  twitterDescription: "Ce qu’est un poids, ce que décident les deux seuils, et comment une correspondance qui compte passe d’un score à un dossier."
+  twitterDescription: "Ce qu’est un poids, ce que décident les deux seuils, et comment une correspondance qui compte passe d’un score à un incident."
   tags: ["doublons", "rapprochement", "pondération", "qualité des données"]
 ---
 
@@ -200,7 +200,7 @@ Où le compte bancaire apparaît-il encore ? Une détection liste les **autres
 
 ## Où va la correspondance
 
-Ouvrez l’une des factures : ses connexions montrent l’autre facture et la demande de création de fournisseur, et chaque ligne dit ce qu’elles ont en commun. De là, elles rejoignent un dossier. Celui-ci contenait 3 documents et leurs 23 détections. Pour les paires au-dessus du seuil haut, le dossier cherche tout seul : il propose les copies de ses propres preuves.
+Ouvrez l’une des factures : ses connexions montrent l’autre facture et la demande de création de fournisseur, et chaque ligne dit ce qu’elles ont en commun. De là, elles rejoignent un incident. Celui-ci contenait 3 documents et leurs 23 détections. Pour les paires au-dessus du seuil haut, l’incident cherche tout seul : il propose les copies de ses propres preuves.
 
 Pour garder l’œil ouvert, enregistrez le compte bancaire et le numéro de téléphone sous forme de veille. Ce jour-là, elle comptait huit correspondances (les deux valeurs dans chacun des quatre documents). La prochaine facture qui les porte y atterrira.
 
@@ -209,7 +209,7 @@ Pour garder l’œil ouvert, enregistrez le compte bancaire et le numéro de té
 ## Ce que cela ne fait pas
 
 - **Rien n’est fusionné, rien n’est supprimé.** Classifyre vous montre qu’il y en a deux ; vos fichiers restent tels quels.
-- **Il ne peut pas vous dire pourquoi il existe deux fiches fournisseur** : une erreur, un changement de nom, ou autre chose. C’est à cela que sert le dossier.
+- **Il ne peut pas vous dire pourquoi il existe deux fiches fournisseur** : une erreur, un changement de nom, ou autre chose. C’est à cela que sert l’incident.
 - **Il pèse ce qu’on lui dit de peser.** Les poids sont les vôtres ; les réglages d’origine sont un point de départ, pas une réponse sur vos données.
 
 ## Deux habitudes

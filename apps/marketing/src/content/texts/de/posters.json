@@ -499,37 +499,33 @@
       }
     }
   },
-  "rack": {
+  "incident": {
     "label": "Einen Schritt wählen",
-    "sceneLabel": "Eine abgeflossene Datei fällt in ein Stahlregal. Eine Lampe fährt eine Schublade entlang und hebt drei Kopien heraus, sie kommen als ein Fall zur abgeflossenen Datei, und ein Berichtsentwurf landet darauf.",
-    "short": "Eine Kundenliste ist draußen, oder ein Schlüssel liegt offen herum. Classifyre findet die Kopien und sammelt die Beweismittel, und Sie entscheiden, was es bedeutet.",
+    "sceneLabel": "Drei Messuhren aus Stahl an einem Rohr: eine Quelle, ein Workflow und ein Datenprodukt. Eine Nadel nach der anderen fällt, und die Lampen werden rot. Ein Stahl-Board mit allen dreien kommt herab, ein Zettel nennt die Ursache, dann steigen die Nadeln wieder, und das Board wird als behoben gestempelt.",
+    "short": "Eine Quelle fällt aus, und der Workflow und das Datenprodukt dahinter ebenso. Classifyre fasst sie in einem Vorfall zusammen, damit Sie sehen, wo es begann.",
     "steps": {
-      "0": "Hinweis",
-      "1": "Kopien",
-      "2": "Fall",
-      "3": "Bericht"
+      "0": "Etwas fällt aus",
+      "1": "Ein Vorfall",
+      "2": "Die Ursache",
+      "3": "Behoben"
     },
-    "leaked": "Kunden Export",
-    "tag": "Draußen",
-    "files": {
+    "gauges": {
       "0": {
-        "name": "Verträge 2025"
+        "part": "Quelle",
+        "name": "Shop-Datenbank"
       },
       "1": {
-        "name": "Kunden Liste"
+        "part": "Workflow",
+        "name": "Bestellungen nachts"
       },
       "2": {
-        "name": "Kunden alt"
-      },
-      "3": {
-        "name": "Speiseplan"
-      },
-      "4": {
-        "name": "Kunden Test"
+        "part": "Datenprodukt",
+        "name": "Tägliche Bestellungen"
       }
     },
-    "caseName": "Fall 042",
-    "draft": "Entwurf fertig. Sie entscheiden."
+    "board": "Vorfall",
+    "cause": "Passwort geändert",
+    "done": "Behoben"
   },
   "making": {
     "label": "Einen Schritt wählen",

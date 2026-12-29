@@ -101,6 +101,7 @@ function domainOf(s: BoardState): BoardDomain {
     supports: s.supports,
     systemEdges: s.systemEdges,
     suggested: s.suggested,
+    affected: s.affected,
     itemByAsset: s.itemByAsset,
     itemByFinding: s.itemByFinding,
     graveyard: s.graveyard,

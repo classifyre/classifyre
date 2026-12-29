@@ -56,7 +56,7 @@ export interface CreateThreadDto {
      */
     testablePredicate?: string | null;
     /**
-     * Display colour (hypothesis cards and chips on the case board)
+     * Display colour (hypothesis cards and chips on the incident board)
      * @type {string}
      * @memberof CreateThreadDto
      */

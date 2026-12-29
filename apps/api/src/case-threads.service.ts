@@ -699,7 +699,7 @@ export class CaseThreadsService {
         }));
       if (!ev || ev.caseId !== caseId)
         throw new BadRequestException(
-          'Evidence must belong to the same case as the thread',
+          'Evidence must belong to the same incident as the thread',
         );
       return { label: ev.label ?? ev.entityId, canonicalId: ev.id };
     }
@@ -714,7 +714,7 @@ export class CaseThreadsService {
       }));
     if (!cf || cf.caseId !== caseId)
       throw new BadRequestException(
-        'Finding must belong to the same case as the thread',
+        'Finding must belong to the same incident as the thread',
       );
     return { label: cf.label, canonicalId: cf.id };
   }

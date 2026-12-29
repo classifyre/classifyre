@@ -100,7 +100,7 @@ showcaseAngle: "Uprawnienia, które rada zakładowa może sprawdzić sama."
   ]}
   proves="Raporty HR zgodne z ustaleniami z radą zakładową, które można sprawdzić technicznie, a nie tylko obiecać na papierze; odpowiedzi na żądania z art. 15 RODO oparte na prawdziwych wykryciach z baz danych, list w Excelu i zgłoszeń; Power BI podłączony do danych pod kontrolą reguł."
   quickLinks={[
-    { label: "Sprawy: Betriebsvereinbarung i art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Incydenty: Betriebsvereinbarung i art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
     { label: "Wskaźniki działów zatwierdzone przez radę zakładową", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
     { label: "Własny detektor Personalnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
     { label: "Glosariusz HR (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
@@ -109,7 +109,7 @@ showcaseAngle: "Uprawnienia, które rada zakładowa może sprawdzić sama."
 
 ## Punkt wyjścia
 
-*(Uwaga: ten obszar roboczy powstał po niemiecku dla firm z krajów DACH. Sprawy, wniosek o dane i glosariusz są po niemiecku. Możesz też przeczytać pełny [opis po niemiecku](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+*(Uwaga: ten obszar roboczy powstał po niemiecku dla firm z krajów DACH. Incydenty, wniosek o dane i glosariusz są po niemiecku. Możesz też przeczytać pełny [opis po niemiecku](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
 
 Controlling chce mieć w **Power BI** dane o rotacji i urlopach według działów. W Austrii i w Niemczech **rada zakładowa (Betriebsrat)** ma prawo współdecydowania i podpisuje porozumienie zakładowe (*Betriebsvereinbarung*) tylko wtedy, gdy żaden raport nie pozwala wskazać konkretnego pracownika. Coraz częściej chce też **zobaczyć skonfigurowane zabezpieczenie**, a nie tylko przeczytać akapit w dokumencie Worda.
 
@@ -124,14 +124,14 @@ Otwórz [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.cla
 - **Trzy źródła związane z HR:** `HR core` (PostgreSQL), `HR shared drive` (listy pracowników w Excelu) i `Service desk` (zgłoszenia w PostgreSQL), skanowane własnym detektorem numerów pracowników (`Personalnummer`).
 - **Zablokowane pensje i hash zamiast numeru pracownika:** `gehalt_brutto` pozostaje zamknięte dla BI i controllingu (`Ana Petrović` przy próbie zapytania dostaje twardą blokadę, a `Lena Brunner` z People & Culture zachowuje prawa właścicielki danych HR), a `personalnummer` jest zamieniany na deterministyczny hash.
 - **Certyfikowany współdzielony zbiór danych `Betriebsrat-approved department KPIs`** i wniosek o dane, z którego powstał (dziś zastąpiły je [produkty danych](/pl/data-products/) i ich propozycje, zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)), **„Fluktuation je Abteilung für das Controlling”** (rotacja według działów dla controllingu). Automatyczna reguła jakości gwarantuje, że nie ma ani jednego wiersza z grupą mniejszą niż 5 osób (`beschaeftigte < 5` musi dać `0`).
-- **Sprawa 1: „Betriebsvereinbarung: technischer Nachweis für Power BI”** (techniczny dowód dla Power BI) łączy każdy punkt porozumienia zakładowego z ustawieniem, które go egzekwuje, i z dowodem.
-- **Sprawa 2: „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (żądanie dostępu z art. 15) wymienia każdą tabelę, każdy plik Excela i każde zgłoszenie, w których znaleziono dane osoby `PNR-104217`.
+- **Incydent 1: „Betriebsvereinbarung: technischer Nachweis für Power BI”** (techniczny dowód dla Power BI) łączy każdy punkt porozumienia zakładowego z ustawieniem, które go egzekwuje, i z dowodem.
+- **Incydent 2: „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (żądanie dostępu z art. 15) wymienia każdą tabelę, każdy plik Excela i każde zgłoszenie, w których znaleziono dane osoby `PNR-104217`.
 
 <WorkspaceScreen
   locale="pl"
   src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
-  alt="Widok spraw w obszarze roboczym HR Data Governance (DSGVO) z trzema kartami po niemiecku: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI oraz zrealizowany wniosek o dane Fluktuation je Abteilung für das Controlling"
-  caption="Wszystko w jednym obszarze roboczym: sprawa żądania dostępu z art. 15 RODO, techniczny dowód punkt po punkcie dla rady zakładowej i zrealizowany wniosek o zbiór danych dla Power BI."
+  alt="Widok incydentów w obszarze roboczym HR Data Governance (DSGVO) z trzema kartami po niemiecku: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI oraz zrealizowany wniosek o dane Fluktuation je Abteilung für das Controlling"
+  caption="Wszystko w jednym obszarze roboczym: incydent z żądaniem dostępu z art. 15 RODO, techniczny dowód punkt po punkcie dla rady zakładowej i zrealizowany wniosek o zbiór danych dla Power BI."
   livePath="/dach-betriebsrat-dsgvo-bi/cases"
 />
 
@@ -182,7 +182,7 @@ Dwa techniczne dowody sprawiają, że rada zakładowa ma co sprawdzać:
   poseAlt="Mr. Fyre pilnuje zabezpieczeń uzgodnionych z HR i radą zakładową"
 >
 
-Zgoda rady zakładowej grzęźnie, gdy IT prosi, by po prostu uwierzyć, że nikt później nie zmieni skoroszytu Power BI. Maski ustawione na źródle wyznaczają twardy poziom minimalny i żaden zależny zbiór danych nie może ich zdjąć. Dlatego Thomas Gruber może w każdej chwili sprawdzić techniczny dowód w sprawie dotyczącej porozumienia zakładowego.
+Zgoda rady zakładowej grzęźnie, gdy IT prosi, by po prostu uwierzyć, że nikt później nie zmieni skoroszytu Power BI. Maski ustawione na źródle wyznaczają twardy poziom minimalny i żaden zależny zbiór danych nie może ich zdjąć. Dlatego Thomas Gruber może w każdej chwili sprawdzić techniczny dowód w incydencie dotyczącym porozumienia zakładowego.
 
 </WorkspaceCallout>
 
@@ -204,7 +204,7 @@ Zgoda rady zakładowej grzęźnie, gdy IT prosi, by po prostu uwierzyć, że nik
   items={[
     {
       question: "Jak ten obszar roboczy pomaga odpowiedzieć na żądanie dostępu z art. 15 RODO?",
-      answer: "Własny detektor Personalnummer skanuje razem tabele HR core, pliki Excela na dysku HR i zgłoszenia w service desku. Gdy osoba PNR-104217 składa żądanie z art. 15, każdy zasób z jej identyfikatorem trafia do jednej sprawy, którą można skontrolować."
+      answer: "Własny detektor Personalnummer skanuje razem tabele HR core, pliki Excela na dysku HR i zgłoszenia w service desku. Gdy osoba PNR-104217 składa żądanie z art. 15, każdy zasób z jej identyfikatorem trafia do jednego incydentu, który można skontrolować."
     },
     {
       question: "Czy analityk BI może zmienić zapytanie w Power BI, żeby pobrać pensje z hr_core.employees?",

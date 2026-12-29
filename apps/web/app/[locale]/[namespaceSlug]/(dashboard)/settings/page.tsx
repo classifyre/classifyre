@@ -48,6 +48,7 @@ import { HuggingFaceSettingsCard } from "@/components/huggingface-settings-card"
 import { VersionSettingsSection } from "@/components/version-update-notifier";
 import { RunnerLimitsCard } from "@/components/maintenance/runner-limits-card";
 import { DataQuerySettingsCard } from "@/components/data-query/data-query-settings-card";
+import { IncidentSettingsCard } from "@/components/incidents/incident-settings-card";
 import { DataProductSettingsCard } from "@/components/data-products/data-product-settings-card";
 import { DuplicateSettings } from "@/components/duplicates/duplicate-settings";
 import { SemanticIndexControls } from "@/components/semantic-index-controls";
@@ -468,6 +469,7 @@ function WorkspaceSettings() {
 
           <DataQuerySettingsCard />
           <DataProductSettingsCard />
+          <IncidentSettingsCard />
           <RunnerLimitsCard />
           <HuggingFaceSettingsCard />
         </TabsContent>

@@ -38,13 +38,13 @@ export interface CaseBoardMetaDto {
      */
     version: number;
     /**
-     * True when the case is CLOSED or ARCHIVED: the board can be viewed but not changed.
+     * True when the incident is CLOSED or ARCHIVED: the board can be viewed but not changed.
      * @type {boolean}
      * @memberof CaseBoardMetaDto
      */
     readOnly: boolean;
     /**
-     * Case status at read time
+     * Incident status at read time
      * @type {string}
      * @memberof CaseBoardMetaDto
      */

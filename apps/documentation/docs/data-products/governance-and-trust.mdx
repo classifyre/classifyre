@@ -214,6 +214,12 @@ Product health is evaluated continuously in strict order (the most serious state
 
 **Concrete example:** If `erp_orders` misses its 24-hour freshness check, `regional_sales` automatically switches to **Degraded**, displays **Why it is not healthy** → `Upstream erp_orders: freshness fails · 29 hours old` (or names the intermediate product if chained), and suspends its **Certified** badge until `erp_orders` passes again.
 
+### When an incident opens
+
+An active Data Product whose measured health is degraded, blocked or unavailable gets an [incident](/investigations/automatic/) by itself. If the source or workflow it is built on already has one, the Data Product joins it, so one cause stays one incident. The tables whose quality rules fail come along as evidence. A rule that could not be measured, or a deprecated product, does not open one.
+
+You can also press **Open incident** at the top of the product's page. If one is already open, the button leads to it.
+
 ---
 
 ## Trust badges and self-suspending Certification

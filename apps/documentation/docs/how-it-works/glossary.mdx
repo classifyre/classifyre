@@ -9,7 +9,7 @@ Investigations keep running into the same things written differently: a register
 writes `GES`, a contract says *Gesellschaft mit beschränkter Haftung*, an analyst
 types *GmbH*. The **glossary** is Classifyre's shared vocabulary. It says once
 what things are, and the **semantic layer** built on it lets every finding,
-asset and case carry that meaning — so a question about *Personal data* or
+asset and incident carry that meaning — so a question about *Personal data* or
 *Bank account* reaches every piece of evidence, whatever detector or language
 it came from.
 
@@ -56,9 +56,9 @@ right:
 | **Often found with** | Concepts on the same assets, with how many and how many times more often than chance |
 | **Related concepts** | Its broader, narrower and related concepts; click one to move there |
 | **Where it is found** | Assets per source |
-| **Assets about it** | The first few, each one click from its page or from a case |
+| **Assets about it** | The first few, each one click from its page or from an incident |
 
-From the panel: **Open concept** (its page), **Add to case…**, **Watch** (a new
+From the panel: **Open concept** (its page), **Add to incident…**, **Watch** (a new
 watch about the concept), **Evidence**, **Copy link** (the map, opened on this
 concept) and **Review proposals** when there are any.
 
@@ -77,31 +77,31 @@ concept) and **Review proposals** when there are any.
 New concepts are approved straight away, so they appear on the map before any
 data is linked to them (with an empty bar).
 
-### Bringing a concept into a case
+### Bringing a concept into an incident
 
-**Add to case…** picks an open case or starts a new one, then:
+**Add to incident…** picks an open incident or starts a new one, then:
 
-- marks the case as **about** the concept, so the concept lists the case and the
-  case's *Meaning* panel lists the concept;
-- **pins** the concept's card on the case board;
+- marks the incident as **about** the concept, so the concept lists the incident and the
+  incident's *Meaning* panel lists the concept;
+- **pins** the concept's card on the incident board;
 - optionally opens a new **watch** about the concept, already linked to the
-  case, so new findings about it reach the case by themselves.
+  incident, so new findings about it reach the incident by themselves.
 
-### Filters and the case highlight
+### Filters and the incident highlight
 
 Narrow the map by **scheme**, by **source** (counts are recomputed for those
-sources only) or by a **minimum number of assets**. **Highlight a case** rings
+sources only) or by a **minimum number of assets**. **Highlight an incident** rings
 the concepts its evidence and its own *about* links touch, and dims the rest.
 
 ### Ways in
 
 - From a concept page: **Show on map**.
 - From a scheme (Schemes tab): **Show on map**, filtered to that scheme.
-- From a case: *Case file → Meaning → On the map*, with the case highlighted.
+- From an incident: *Overview → Meaning → On the map*, with the incident highlighted.
 - From [Explore](/how-it-works/explore/), which draws the concepts two
   documents share as labelled boxes between them; select one and **Open in the
   glossary**.
-- A copied link opens the same view: layout, filters, highlighted case and
+- A copied link opens the same view: layout, filters, highlighted incident and
   selected concept.
 
 **Assets on the map**, on a concept page, on a scheme and in the details of a concept on this map, goes the
@@ -229,15 +229,15 @@ resolution step.
 ### Where entities appear
 
 - **Make entity** on a finding, in *Where else found*, in the shared-value
-  panel of an asset's graph, and on a case board's details.
+  panel of an asset's graph, and on an incident board's details.
 - The **entity page**: mentions over time, sources and assets, the most
-  co-mentioned entities (computed on demand), the anchor record, cases,
+  co-mentioned entities (computed on demand), the anchor record, incidents,
   watches and pending candidates. **Export mentions** (CSV or JSON) answers
   "what do we hold about this person".
 - **Review queue** (Entities & glossary → Proposals): candidates and
   conflicts, best first, each with up to three occurrences.
-- **Watches** on an entity ("anything new about ACME") and **case leads**: a
-  case about an entity suggests findings that newly mention it.
+- **Watches** on an entity ("anything new about ACME") and **incident leads**: an
+  incident about an entity suggests findings that newly mention it.
 - Agents and MCP can search, create and update entities and propose verdicts.
   Only a person confirms an identifier conflict, accepts a candidate or
   merges.
@@ -300,8 +300,8 @@ the review queue; it links the moment the term exists.
 
 ### Linking by hand
 
-From a finding, an asset or a case, **Link to a term** records that it is about
-a concept. On a case board, drawing a link from evidence to a pinned concept
+From a finding, an asset or an incident, **Link to a term** records that it is about
+a concept. On an incident board, drawing a link from evidence to a pinned concept
 does the same.
 
 ### Starter packs
@@ -330,8 +330,8 @@ Preview first; nothing you curated is overwritten.
 - **The meaning map** (see above) is the glossary's main view.
 - **[Explore](/how-it-works/explore/)** draws the concepts and entities two
   documents share as labelled boxes between them, in its *By meaning* view.
-- **Case boards** list the concepts the case's evidence is about, can pin them
-  as cards, and open the map with the case highlighted.
+- **Incident boards** list the concepts the incident's evidence is about, can pin them
+  as cards, and open the map with the incident highlighted.
 
 ## The review queue
 
@@ -365,6 +365,6 @@ cleaned and rebuild themselves.
 
 ## Where this leads
 
-The glossary is consumed everywhere findings, connections and cases are worked,
+The glossary is consumed everywhere findings, connections and incidents are worked,
 and it is one of the things [Autopilot](/agents/) agents can
 propose additions to, always subject to your review.

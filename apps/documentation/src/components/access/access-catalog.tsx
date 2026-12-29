@@ -38,7 +38,7 @@ const AREAS: { title: string; prefixes: string[] }[] = [
   { title: "Sources and scans", prefixes: ["source."] },
   { title: "Findings and assets", prefixes: ["finding.", "asset."] },
   { title: "Detectors and code", prefixes: ["detector.", "code."] },
-  { title: "Investigations", prefixes: ["case.", "inquiry.", "lead."] },
+  { title: "Incidents", prefixes: ["case.", "inquiry.", "lead."] },
   {
     title: "Glossary and entities",
     prefixes: ["glossary.", "entity.", "correlation."],

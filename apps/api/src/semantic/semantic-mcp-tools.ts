@@ -689,7 +689,7 @@ export function registerSemanticMcpTools(
   tool(
     'link_term',
     'Link Term',
-    'Say by hand that an asset, finding or case is about a term (a MANUAL link).',
+    'Say by hand that an asset, finding or incident is about a term (a MANUAL link).',
     WRITE,
     async (args) =>
       deps.meaning.link({

@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { UpdateIncidentRulesDto } from './UpdateIncidentRulesDto';
+import {
+    UpdateIncidentRulesDtoFromJSON,
+    UpdateIncidentRulesDtoFromJSONTyped,
+    UpdateIncidentRulesDtoToJSON,
+    UpdateIncidentRulesDtoToJSONTyped,
+} from './UpdateIncidentRulesDto';
+
 /**
  * 
  * @export
@@ -31,6 +39,12 @@ export interface UpdateInstanceSettingsDto {
      * @memberof UpdateInstanceSettingsDto
      */
     certifiedNeedsGovernedInputs?: boolean;
+    /**
+     * When incidents open by themselves
+     * @type {UpdateIncidentRulesDto}
+     * @memberof UpdateInstanceSettingsDto
+     */
+    incidentRules?: UpdateIncidentRulesDto;
     /**
      * 
      * @type {string}
@@ -115,6 +129,7 @@ export function UpdateInstanceSettingsDtoFromJSONTyped(json: any, ignoreDiscrimi
         
         'mcpEnabled': json['mcpEnabled'] == null ? undefined : json['mcpEnabled'],
         'certifiedNeedsGovernedInputs': json['certifiedNeedsGovernedInputs'] == null ? undefined : json['certifiedNeedsGovernedInputs'],
+        'incidentRules': json['incidentRules'] == null ? undefined : UpdateIncidentRulesDtoFromJSON(json['incidentRules']),
         'language': json['language'] == null ? undefined : json['language'],
         'timezone': json['timezone'] == null ? undefined : json['timezone'],
         'timeFormat': json['timeFormat'] == null ? undefined : json['timeFormat'],
@@ -137,6 +152,7 @@ export function UpdateInstanceSettingsDtoToJSONTyped(value?: UpdateInstanceSetti
         
         'mcpEnabled': value['mcpEnabled'],
         'certifiedNeedsGovernedInputs': value['certifiedNeedsGovernedInputs'],
+        'incidentRules': UpdateIncidentRulesDtoToJSON(value['incidentRules']),
         'language': value['language'],
         'timezone': value['timezone'],
         'timeFormat': value['timeFormat'],

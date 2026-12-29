@@ -99,7 +99,7 @@ showcaseAngle: "Scopri quale fornitore rischia di fallire prima di versargli l�
   ]}
   proves="Domande di business ad alto valore sul rischio, a cui si risponde mettendo in join le tabelle strutturate dell’ERP con i contratti non strutturati dei fornitori e gli avvisi esterni del registro delle imprese, grazie a rilevatori personalizzati scritti nel linguaggio del rischio della tua azienda."
   quickLinks={[
-    { label: "Lista per il CFO e casi NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Lista per il CFO e incidenti NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
     { label: "Rilevatori per rischi e frodi", path: "/dach-supplier-insolvency-nis2/detectors" },
     { label: "Dataset con la lista per il CFO", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
     { label: "Sorgenti collegate", path: "/dach-supplier-insolvency-nis2/sources" },
@@ -130,13 +130,13 @@ Apri [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.cl
   4. `Approval codes` (segna come sensibili i token di approvazione interni dell’ERP, che restano così mascherati per chi legge normalmente)
 - **Tre monitoraggi salvati (domande permanenti)**, tra cui **«Did a supplier ask us to pay to another account?»** (un fornitore ci ha chiesto di pagare su un altro conto?).
 - **Il dataset condiviso certificato `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`; oggi sostituito dai [data product](/it/data-products/), vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)), con un controllo di qualità che conferma che ogni fornitore in lista supera la soglia di esposizione di 50.000 €.
-- **Due casi, ognuno con un owner:** **«CFO watchlist: suppliers with warning signs and open payments»** (fornitori con segnali d’allarme e pagamenti aperti) e **«NIS2 supply chain: critical suppliers without a security addendum»** (fornitori critici senza clausole di sicurezza).
+- **Due incidenti, ognuno con un owner:** **«CFO watchlist: suppliers with warning signs and open payments»** (fornitori con segnali d’allarme e pagamenti aperti) e **«NIS2 supply chain: critical suppliers without a security addendum»** (fornitori critici senza clausole di sicurezza).
 
 <WorkspaceScreen
   locale="it"
   src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
-  alt="Vista dei casi nel workspace Supplier Risk & NIS2, con il caso della lista per il CFO sui fornitori con segnali d’allarme e pagamenti aperti accanto al caso NIS2 sui fornitori critici senza clausole di sicurezza"
-  caption="L’esposizione finanziaria strutturata e le lacune di compliance nei documenti confluiscono in due casi con un owner: uno per il CFO e il controllo di gestione, uno per i responsabili NIS2 della supply chain."
+  alt="Vista degli incidenti nel workspace Supplier Risk & NIS2, con l’incidente della lista per il CFO sui fornitori con segnali d’allarme e pagamenti aperti accanto all’incidente NIS2 sui fornitori critici senza clausole di sicurezza"
+  caption="L’esposizione finanziaria strutturata e le lacune di compliance nei documenti confluiscono in due incidenti con un owner: uno per il CFO e il controllo di gestione, uno per i responsabili NIS2 della supply chain."
   livePath="/dach-supplier-insolvency-nis2/cases"
 />
 
@@ -176,7 +176,7 @@ JOIN (
 ORDER BY exposure_eur DESC;
 ```
 
-Nel frattempo i rilevatori personalizzati passano sull’ERP e sui contratti dei fornitori: i valori interni sensibili di `approval_code` e le colonne `iban` dei fornitori restano protetti, mentre i segnali di frode e le clausole NIS2 mancanti emergono direttamente nei monitoraggi salvati e nei casi.
+Nel frattempo i rilevatori personalizzati passano sull’ERP e sui contratti dei fornitori: i valori interni sensibili di `approval_code` e le colonne `iban` dei fornitori restano protetti, mentre i segnali di frode e le clausole NIS2 mancanti emergono direttamente nei monitoraggi salvati e negli incidenti.
 
 <WorkspaceScreen
   locale="it"

@@ -101,7 +101,7 @@ showcaseAngle: "Bestäm vad din AI får läsa innan den läser det."
   proves="Via MCP gäller exakt samma regler för åtkomst och maskering för en AI-assistent som för en människa, oavsett om användaren kör Claude, ChatGPT eller Copilot. Personuppgifter tas bort innan de når en modell, inte efteråt."
   quickLinks={[
     { label: "AI-säkra delade dataset", path: "/ai-agent-data-access/assets?tab=governed" },
-    { label: "Granskningsärendet inför start", path: "/ai-agent-data-access/cases" },
+    { label: "Granskningsincidenten inför start", path: "/ai-agent-data-access/cases" },
     { label: "Ordlista för människor och AI", path: "/ai-agent-data-access/glossary" },
     { label: "Träffar i supportärenden", path: "/ai-agent-data-access/findings" },
   ]}
@@ -120,7 +120,7 @@ I den här typiska miljön måste AI-teamet kunna visa CISO:n och dataskyddsteam
 Gå till [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access), utan konto, och titta på:
 
 - **Två AI-säkra delade dataset** (numera ersatta av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) och `AI-safe account health` (`shared.assistants.ai_safe_account_health`). Det är dem assistenterna frågar i stället för de ursprungliga kund- och HR-tabellerna.
-- **Granskningsärendet inför start:** **”Pre-launch audit: may assistants read support data?”** (får assistenter läsa supportdata?), med bevisen för att personuppgifter rensas ur ärendetexterna och att lönerna är stängda för alla utanför HR.
+- **Granskningsincidenten inför start:** **”Pre-launch audit: may assistants read support data?”** (får assistenter läsa supportdata?), med bevisen för att personuppgifter rensas ur ärendetexterna och att lönerna är stängda för alla utanför HR.
 - **En gemensam ordlista för både människor och assistenter:** en AI-assistent som frågar efter kundhälsa använder exakt samma definition av churnrisk och årligt avtalsvärde som BI och controlling.
 - **Åtkomst till `employees` uppdelad efter roll:** Lena Brunner (People & Culture) kan läsa löner när hon behöver. Användare inom BI och AI-teamet ser bara antalet anställda per team eller får blankt nej på `salary_eur`.
 
@@ -157,8 +157,8 @@ En AI-assistent ansluter till Classifyres MCP-server med **den inloggade persone
 <WorkspaceScreen
   locale="sv"
   src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
-  alt="Ärendevyn i arbetsytan Data Governance for AI Assistants med granskningen av dataskydd och säkerhet innan AI-assistenterna slås på"
-  caption="Granskningsärendet visar exakt vilka kontroller dataskydd och säkerhet gick igenom innan de godkände att assistenter får läsa support- och kunddata."
+  alt="Incidentvyn i arbetsytan Data Governance for AI Assistants med granskningen av dataskydd och säkerhet innan AI-assistenterna slås på"
+  caption="Granskningsincidenten visar exakt vilka kontroller dataskydd och säkerhet gick igenom innan de godkände att assistenter får läsa support- och kunddata."
   livePath="/ai-agent-data-access/cases"
 />
 

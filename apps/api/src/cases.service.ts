@@ -1,11 +1,17 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { CaseActivityType, CaseThreadKind, Prisma } from '@prisma/client';
+import {
+  CaseActivityType,
+  CaseThreadKind,
+  Prisma,
+  type CaseStatus,
+} from '@prisma/client';
 import { PrismaService } from './prisma.service';
 import { GraphService } from './graph.service';
 import { InquiryMatchingService } from './matching/inquiry-matching.service';
@@ -40,6 +46,17 @@ import {
   newlyEnabled,
   type CleanupRules,
 } from './cases/case-cleanup.rules';
+// Value import: an @Optional() injection.
+import {
+  IncidentSubjectsService,
+  parseSubjects,
+} from './incidents/incident-subjects.service';
+import {
+  INCIDENTS_ACTOR,
+  isIncidentSubjectType,
+} from './incidents/incident-rules';
+import { OPEN_INCIDENT } from './incidents/incidents.constants';
+import type { CaseSubjectDto } from './dto/case-subjects.dto';
 import {
   AddEvidenceDto,
   AddFindingDto,
@@ -108,6 +125,19 @@ function clipValue(value: string | null | undefined): string | null {
   return value.length > VALUE_MAX ? `${value.slice(0, VALUE_MAX)}…` : value;
 }
 
+/** When and by whom it was resolved, for a status changed directly. */
+function closing(
+  from: CaseStatus,
+  to: CaseStatus | undefined,
+  actor: string | undefined,
+): Prisma.CaseUpdateInput {
+  if (!to || OPEN_INCIDENT.includes(from) === OPEN_INCIDENT.includes(to))
+    return {};
+  return OPEN_INCIDENT.includes(to)
+    ? { closedAt: null, closedBy: null }
+    : { closedAt: new Date(), closedBy: actor ?? null };
+}
+
 function numberOf(value: unknown): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
@@ -159,9 +189,11 @@ export class CasesService {
     @Optional() private readonly cleanup?: CaseCleanupService,
     @Optional() private readonly escalation?: CaseEscalationService,
     @Optional() private readonly hypothesisRules?: CaseHypothesisRulesService,
+    @Optional() private readonly subjects?: IncidentSubjectsService,
   ) {}
 
   async create(dto: CreateCaseDto): Promise<CaseResponseDto> {
+    const affected = parseSubjects(dto.affected);
     const inquiryIds = [...new Set(dto.inquiryIds ?? [])];
     let inquiries: Array<{ id: string; title: string }> = [];
     if (inquiryIds.length > 0) {
@@ -178,24 +210,31 @@ export class CasesService {
       removeResolvedFindings: flag(dto.removeResolvedFindings),
       removeGoneAssets: flag(dto.removeGoneAssets),
     };
-    const created = await this.prisma.case.create({
-      data: {
-        title: dto.title,
-        description: dto.description,
-        status: dto.status,
-        severity: dto.severity,
-        assignee: dto.assignee,
-        createdBy: dto.createdBy,
-        ...rules,
-      },
-      include: countSelect,
+    // With what it affects, or not at all.
+    const created = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.case.create({
+        data: {
+          title: dto.title,
+          description: dto.description,
+          status: dto.status,
+          severity: dto.severity,
+          assignee: dto.assignee,
+          createdBy: dto.createdBy,
+          ...rules,
+        },
+        include: countSelect,
+      });
+      await this.activity.record(
+        row.id,
+        CaseActivityType.CASE_CREATED,
+        { title: dto.title },
+        dto.createdBy,
+        tx,
+      );
+      if (affected.length > 0)
+        await this.subjectsOrFail().add(row.id, affected, dto.createdBy, tx);
+      return row;
     });
-    await this.activity.record(
-      created.id,
-      CaseActivityType.CASE_CREATED,
-      { title: dto.title },
-      dto.createdBy,
-    );
     // Said once at the start, so the timeline explains every later removal.
     if (anyRule(rules)) {
       await this.activity.record(
@@ -234,7 +273,52 @@ export class CasesService {
       }
       return (await this.findOne(created.id))!;
     }
-    return this.mapCase(created);
+    return this.mapCase(created, await this.affectedOf(created.id));
+  }
+
+  /** Put sources, workflows and Data Products on the incident. */
+  async addSubjects(
+    caseId: string,
+    subjects: unknown,
+    actor?: string,
+  ): Promise<CaseResponseDto> {
+    await this.ensureOpen(caseId);
+    await this.subjectsOrFail().add(caseId, parseSubjects(subjects), actor);
+    return (await this.findOne(caseId))!;
+  }
+
+  /** Take one off; the object itself is untouched. */
+  async removeSubject(
+    caseId: string,
+    caseSubjectId: string,
+    actor?: string,
+  ): Promise<CaseResponseDto> {
+    await this.ensureOpen(caseId);
+    await this.subjectsOrFail().remove(caseId, caseSubjectId, actor);
+    return (await this.findOne(caseId))!;
+  }
+
+  /** What a resolved incident affected is part of its record. */
+  private async ensureOpen(id: string): Promise<void> {
+    const found = await this.prisma.case.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!found) throw new NotFoundException(`Case with ID ${id} not found`);
+    if (!OPEN_INCIDENT.includes(found.status)) {
+      throw new ConflictException(
+        'This incident is resolved. Reopen it to change what it affects.',
+      );
+    }
+  }
+
+  private subjectsOrFail(): IncidentSubjectsService {
+    if (!this.subjects) throw new Error('IncidentSubjectsService is missing');
+    return this.subjects;
+  }
+
+  private async affectedOf(caseId: string): Promise<CaseSubjectDto[]> {
+    return (await this.subjects?.ofCases([caseId]))?.get(caseId) ?? [];
   }
 
   /** Link additional inquiries to a case. Already-linked ones are ignored. */
@@ -311,7 +395,7 @@ export class CasesService {
     });
     if (!link) {
       throw new NotFoundException(
-        `Inquiry ${inquiryId} is not linked to case ${caseId}`,
+        `Inquiry ${inquiryId} is not linked to incident ${caseId}`,
       );
     }
     // Setting it to what it already is changes nothing, so it says nothing.
@@ -346,7 +430,7 @@ export class CasesService {
     });
     if (!link)
       throw new NotFoundException(
-        `Inquiry ${inquiryId} is not linked to case ${caseId}`,
+        `Inquiry ${inquiryId} is not linked to incident ${caseId}`,
       );
     // The watch's own filters leave with the link (ON DELETE CASCADE).
     const filtersDropped = await this.prisma.caseFindingFilter.count({
@@ -375,12 +459,17 @@ export class CasesService {
     const conclusion = (dto.conclusion ?? '').trim();
     if (conclusion.length === 0) {
       throw new BadRequestException(
-        'A conclusion is required to close a case.',
+        'A conclusion is required to close an incident.',
       );
     }
     await this.prisma.case.update({
       where: { id },
-      data: { status: 'CLOSED', conclusion },
+      data: {
+        status: 'CLOSED',
+        conclusion,
+        closedAt: new Date(),
+        closedBy: dto.closedBy ?? null,
+      },
     });
     // Archive linked inquiries — but only those not driving another open case,
     // and not at all when the caller keeps them: an answered case can have
@@ -445,7 +534,7 @@ export class CasesService {
       await this.boardRead.takeSnapshot(caseId, 'CASE_CLOSED', actor);
     } catch (error) {
       this.logger.warn(
-        `Board snapshot on close failed for case ${caseId}: ${String(error)}`,
+        `Board snapshot on close failed for incident ${caseId}: ${String(error)}`,
       );
     }
   }
@@ -458,10 +547,20 @@ export class CasesService {
     id: string,
     dto: { note?: string; reopenedBy?: string },
   ): Promise<{ case: CaseResponseDto; reactivatedInquiries: number }> {
-    await this.ensureExists(id);
+    const before = await this.prisma.case.findUnique({
+      where: { id },
+      select: { closedBy: true },
+    });
+    if (!before) throw new NotFoundException(`Case with ID ${id} not found`);
     await this.prisma.case.update({
       where: { id },
-      data: { status: 'OPEN' },
+      data: {
+        status: 'OPEN',
+        closedAt: null,
+        closedBy: null,
+        // "Recovered by itself" turned out not to be the end of it.
+        ...(before.closedBy === INCIDENTS_ACTOR ? { conclusion: null } : {}),
+      },
     });
     // Bring back the inquiries that were archived when this case closed.
     const reactivated = await this.prisma.inquiry.updateMany({
@@ -496,6 +595,15 @@ export class CasesService {
     if (flag(query.escalated)) {
       where.findings = { some: { escalatedAt: { not: null } } };
     }
+    if (flag(query.automatic)) where.createdBy = INCIDENTS_ACTOR;
+    if (isIncidentSubjectType(query.affectedType)) {
+      where.subjects = {
+        some: {
+          subjectType: query.affectedType,
+          ...(query.affectedId ? { subjectId: String(query.affectedId) } : {}),
+        },
+      };
+    }
     const ids = idList(query.ids);
     const excludeIds = idList(query.excludeIds);
     if (ids.length > 0 || excludeIds.length > 0) {
@@ -522,7 +630,8 @@ export class CasesService {
       }),
       this.prisma.case.count({ where }),
     ]);
-    const items = rows.map((r) => this.mapCase(r));
+    const affected = await this.subjects?.ofCases(rows.map((r) => r.id));
+    const items = rows.map((r) => this.mapCase(r, affected?.get(r.id) ?? []));
     if (flag(query.withCardDetails)) await this.addCardDetails(items);
     return { items, total, skip, limit };
   }
@@ -622,7 +731,7 @@ export class CasesService {
       autoPull: l.autoPull,
     }));
     return {
-      ...this.mapCase(row),
+      ...this.mapCase(row, await this.affectedOf(id)),
       evidence,
       inquiries,
       findingFilters: row.findingFilters.map(toFilterDto),
@@ -673,6 +782,7 @@ export class CasesService {
         severity: dto.severity,
         assignee: dto.assignee,
         conclusion: dto.conclusion,
+        ...closing(before.status, dto.status, actor),
         ...rules,
       },
       include: countSelect,
@@ -703,7 +813,7 @@ export class CasesService {
         include: countSelect,
       });
       return {
-        ...this.mapCase(fresh),
+        ...this.mapCase(fresh, await this.affectedOf(id)),
         cleanup: {
           findingsRemoved: outcome.findingsRemoved,
           evidenceRemoved: outcome.evidenceRemoved,
@@ -711,7 +821,7 @@ export class CasesService {
         },
       };
     }
-    return this.mapCase(updated);
+    return this.mapCase(updated, await this.affectedOf(id));
   }
 
   /**
@@ -1583,7 +1693,7 @@ export class CasesService {
     return ev.id;
   }
 
-  private mapCase(row: CaseRow): CaseResponseDto {
+  private mapCase(row: CaseRow, affected: CaseSubjectDto[]): CaseResponseDto {
     return {
       id: row.id,
       title: row.title,
@@ -1601,6 +1711,10 @@ export class CasesService {
       removeGoneAssets: row.removeGoneAssets,
       escalatedCount: row._count.findings,
       lastEscalatedAt: row.lastEscalatedAt,
+      automatic: row.createdBy === INCIDENTS_ACTOR,
+      closedAt: row.closedAt,
+      closedBy: row.closedBy,
+      affected,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };

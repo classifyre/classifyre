@@ -67,7 +67,7 @@
     "crm": "Data governance för CRM",
     "salesforce": "Data governance för Salesforce",
     "sources": "Källor som stöds",
-    "incident": "Incidenthantering (tillägg)",
+    "incident": "Incidenter",
     "allPosts": "Alla inlägg",
     "articles": "Artiklar",
     "cases": "Livedemo och praktikfall"
@@ -156,7 +156,7 @@
     "kicker": "Data governance med digital suveränitet",
     "home": "Bestäm vem som ser vad.\nDet gäller i varje fråga.",
     "dataProducts": "Fyra sätt att bygga\nen dataprodukt.",
-    "incident": "När känsliga data läcker,\nspåra det snabbt."
+    "incident": "När data slutar fungera,\nse vad som berörs."
   },
   "categories": {
     "CRM & Revenue": {

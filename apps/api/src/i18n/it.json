@@ -15,6 +15,15 @@
       "seenHashesArray": "seenHashes deve essere un array"
     }
   },
+  "incidents": {
+    "opened": {
+      "scan_failed": "{{name}}: le scansioni non riescono",
+      "findings_spike": "{{name}}: molti più rilevamenti del solito",
+      "workflow_failed": "{{name}}: le esecuzioni pianificate non riescono",
+      "data_product_health": "{{name}}: il data product non è in buono stato"
+    },
+    "recovered": "Si è ripristinato da solo."
+  },
   "webhookChat": {
     "locale": "it-IT",
     "events": {
@@ -35,13 +44,13 @@
       "detector.updated": "Rilevatore aggiornato",
       "detector.deleted": "Rilevatore eliminato",
       "detector.trained": "Rilevatore addestrato",
-      "case.created": "Caso creato",
-      "case.updated": "Caso aggiornato",
-      "case.evidence_added": "Evidenza aggiunta al caso",
-      "case.closed": "Caso chiuso",
-      "case.reopened": "Caso riaperto",
-      "case.deleted": "Caso eliminato",
-      "case.escalated": "Caso in escalation",
+      "case.created": "Incidente aperto",
+      "case.updated": "Incidente aggiornato",
+      "case.evidence_added": "Evidenza aggiunta all’incidente",
+      "case.closed": "Incidente risolto",
+      "case.reopened": "Incidente riaperto",
+      "case.deleted": "Incidente eliminato",
+      "case.escalated": "Incidente in escalation",
       "inquiry.created": "Monitoraggio creato",
       "inquiry.updated": "Monitoraggio aggiornato",
       "inquiry.deleted": "Monitoraggio eliminato",
@@ -61,6 +70,8 @@
       "grant.removed": "Autorizzazione rimossa",
       "connection.created": "Connessione SQL creata",
       "connection.revoked": "Connessione SQL revocata",
+      "workflow.failed": "Workflow non riuscito",
+      "workflow.recovered": "Il workflow funziona di nuovo",
       "data_product.created": "Data product creato",
       "data_product.proposed": "Data product proposto",
       "data_product.claimed": "Data product preso in carico da un team",
@@ -89,7 +100,8 @@
       "scan": "Scansione",
       "finding": "Rilevamento",
       "detector": "Rilevatore",
-      "case": "Caso",
+      "case": "Incidente",
+      "workflow": "Workflow",
       "inquiry": "Monitoraggio",
       "agent": "Agente",
       "asset": "Asset",
@@ -139,7 +151,8 @@
       "from": "Da",
       "to": "A",
       "durationDays": "Durata (giorni)",
-      "role": "Ruolo"
+      "role": "Ruolo",
+      "consecutiveFailures": "Errori consecutivi"
     },
     "severities": {
       "CRITICAL": "Critica",

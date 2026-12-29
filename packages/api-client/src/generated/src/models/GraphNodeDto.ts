@@ -104,7 +104,7 @@ export interface GraphNodeDto {
      */
     matchedContent?: string;
     /**
-     * For finding nodes on a CASE graph: how the latest run of the finding's source changed it, relative to the case's driving inquiries. NEW means that run created it; GONE means that run retired it, so the case still cites evidence the scan no longer finds. Absent when neither applies, and absent entirely outside a case graph.
+     * For finding nodes on a CASE graph: how the latest run of the finding's source changed it, relative to the incident's driving inquiries. NEW means that run created it; GONE means that run retired it, so the incident still cites evidence the scan no longer finds. Absent when neither applies, and absent entirely outside an incident graph.
      * @type {string}
      * @memberof GraphNodeDto
      */
@@ -122,7 +122,7 @@ export interface GraphNodeDto {
      */
     assetId?: string;
     /**
-     * Hypothesis IDs this node is directly affiliated with (as evidence or case finding)
+     * Hypothesis IDs this node is directly affiliated with (as evidence or incident finding)
      * @type {Array<string>}
      * @memberof GraphNodeDto
      */

@@ -49,7 +49,7 @@
       "5": {
         "name": "Sait qui a lu quoi",
         "say": "Qui, quelle table, quel outil, à quelle heure. En cas de fuite, vous partez de faits.",
-        "link": "Réponse aux incidents"
+        "link": "Incidents"
       }
     },
     "base": "Connexion et groupes depuis Entra ID, Active Directory ou Okta",
@@ -459,8 +459,8 @@
       },
       "2": {
         "name": "Une liste de clients a fuité",
-        "say": "Classifyre retrouve les autres copies dans vos systèmes. Vous les réunissez dans un dossier et voyez qui avait lu la table.",
-        "link": "Réagir à une fuite de données"
+        "say": "Classifyre trouve les autres copies dans vos systèmes. Vous les réunissez dans un incident et voyez qui avait lu la table.",
+        "link": "Comment fonctionnent les incidents"
       }
     },
     "scene": {

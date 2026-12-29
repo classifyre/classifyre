@@ -9,6 +9,7 @@ Name | Type
 `id` | number
 `mcpEnabled` | boolean
 `certifiedNeedsGovernedInputs` | boolean
+`incidentRules` | [IncidentRulesDto](IncidentRulesDto.md)
 `language` | string
 `timezone` | string
 `timeFormat` | string
@@ -29,6 +30,7 @@ const example = {
   "id": 1,
   "mcpEnabled": true,
   "certifiedNeedsGovernedInputs": false,
+  "incidentRules": null,
   "language": ENGLISH,
   "timezone": AUTOMATIC,
   "timeFormat": TWELVE_HOUR,

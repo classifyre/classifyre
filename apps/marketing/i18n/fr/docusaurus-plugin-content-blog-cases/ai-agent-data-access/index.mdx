@@ -101,7 +101,7 @@ showcaseAngle: "Décidez de ce que votre IA peut lire avant qu’elle ne le lise
   proves="Via MCP, un assistant IA est soumis exactement aux mêmes règles d’accès et de masquage qu’une personne, que l’on utilise Claude, ChatGPT ou Copilot. Les données personnelles sont retirées avant d’atteindre le modèle, pas après."
   quickLinks={[
     { label: "Jeux de données partagés, adaptés à l’IA", path: "/ai-agent-data-access/assets?tab=governed" },
-    { label: "Dossier d’audit avant lancement", path: "/ai-agent-data-access/cases" },
+    { label: "Incident d’audit avant lancement", path: "/ai-agent-data-access/cases" },
     { label: "Glossaire pour les équipes et l’IA", path: "/ai-agent-data-access/glossary" },
     { label: "Détections dans les tickets de support", path: "/ai-agent-data-access/findings" },
   ]}
@@ -120,7 +120,7 @@ Dans cette configuration typique, l’équipe IA doit prouver au RSSI et au DPO,
 Ouvrez [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access), sans compte, et examinez :
 
 - **Deux jeux de données partagés, adaptés à l’IA** (remplacés depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)) : `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) et `AI-safe account health` (`shared.assistants.ai_safe_account_health`). C’est ce que les assistants interrogent, à la place des tables brutes des clients ou des RH.
-- **Le dossier d’audit avant lancement :** **« Pre-launch audit: may assistants read support data? »**, avec les preuves que les données personnelles sont retirées du texte des tickets et que les salaires restent fermés à toute personne extérieure aux RH.
+- **L’incident d’audit avant lancement :** **« Pre-launch audit: may assistants read support data? »**, avec les preuves que les données personnelles sont retirées du texte des tickets et que les salaires restent fermés à toute personne extérieure aux RH.
 - **Un glossaire métier commun, écrit pour les équipes comme pour les assistants :** un assistant IA qui interroge la santé des comptes emploie exactement la même définition du risque d’attrition et de la valeur annuelle des contrats que la BI et le contrôle de gestion.
 - **Un accès à `employees` différent selon le rôle :** Lena Brunner (RH) peut lire les salaires quand elle en a besoin ; la BI et l’équipe IA ne voient que les effectifs par équipe, ou se heurtent à un refus net sur `salary_eur`.
 
@@ -157,8 +157,8 @@ Comme un assistant IA passe par le serveur MCP de Classifyre avec **le token de 
 <WorkspaceScreen
   locale="fr"
   src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
-  alt="Vue des dossiers dans l’espace de travail Data Governance for AI Assistants, avec le dossier d’audit sécurité et protection des données ouvert avant l’activation des assistants IA"
-  caption="Le dossier d’audit consigne les contrôles exacts examinés par les équipes sécurité et protection des données avant d’autoriser les assistants à lire les données de support et de comptes."
+  alt="Vue des incidents dans l’espace de travail Data Governance for AI Assistants, avec l’incident d’audit sécurité et protection des données ouvert avant l’activation des assistants IA"
+  caption="L’incident d’audit consigne les contrôles exacts examinés par les équipes sécurité et protection des données avant d’autoriser les assistants à lire les données de support et de comptes."
   livePath="/ai-agent-data-access/cases"
 />
 

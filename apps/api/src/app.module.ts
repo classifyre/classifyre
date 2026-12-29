@@ -139,6 +139,14 @@ import {
   WorkerQueuesController,
 } from './controllers';
 
+import { I18nService } from './i18n/i18n.service';
+import { IncidentRelationsService } from './incidents/incident-relations.service';
+import {
+  IncidentSignalsConsumer,
+  IncidentSignalsWorker,
+} from './incidents/incident-signals.consumer';
+import { IncidentSubjectsService } from './incidents/incident-subjects.service';
+import { IncidentsService } from './incidents/incidents.service';
 import { TenantMcpController } from './tenant-integrations/mcp/tenant-mcp.controller';
 import { TenantWebhooksModule } from './tenant-integrations/webhooks/tenant-webhooks.module';
 import { EventsModule } from './events/events.module';
@@ -246,6 +254,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     CustomDetectorTestsService,
     MaskedConfigCryptoService,
     InstanceSettingsService,
+    I18nService,
     AiProviderConfigService,
     AiClientService,
     McpToolExecutorService,
@@ -271,7 +280,12 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     WorkflowsWorker,
     CaseActivityService,
     InquiryActivityService,
+    IncidentRelationsService,
+    IncidentSubjectsService,
     CasesService,
+    IncidentsService,
+    IncidentSignalsConsumer,
+    IncidentSignalsWorker,
     // The one live CasesService behind a token, so the matching worker can pull
     // into a case without injecting it — which would close a Nest dependency
     // cycle, and under this runtime that hangs the boot silently instead of

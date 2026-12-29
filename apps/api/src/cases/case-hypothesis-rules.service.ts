@@ -133,7 +133,7 @@ export class CaseHypothesisRulesService {
       });
       if (count >= RULES_PER_CASE) {
         throw new BadRequestException(
-          `A case holds at most ${RULES_PER_CASE} hypothesis rules.`,
+          `An incident holds at most ${RULES_PER_CASE} hypothesis rules.`,
         );
       }
       const created = await this.prisma.caseHypothesisRule.create({
@@ -352,7 +352,7 @@ export class CaseHypothesisRulesService {
       return outcome.linked;
     } catch (error) {
       this.logger.warn(
-        `Hypothesis rules for case ${caseId} could not link the answers of inquiry ${inquiry.id}: ${String(error)}`,
+        `Hypothesis rules for incident ${caseId} could not link the answers of inquiry ${inquiry.id}: ${String(error)}`,
       );
       return 0;
     }
@@ -585,7 +585,7 @@ export class CaseHypothesisRulesService {
       await board.placeArrivals(caseId, evidenceIds, actor);
     } catch (error) {
       this.logger.warn(
-        `Could not lay out the linked evidence of case ${caseId}: ${String(error)}`,
+        `Could not lay out the linked evidence of incident ${caseId}: ${String(error)}`,
       );
     }
   }
@@ -633,7 +633,7 @@ export class CaseHypothesisRulesService {
     });
     if (!link) {
       throw new BadRequestException(
-        `Inquiry ${inquiryId} does not drive case ${caseId}; link it first.`,
+        `Inquiry ${inquiryId} does not drive incident ${caseId}; link it first.`,
       );
     }
     return {
@@ -653,7 +653,7 @@ export class CaseHypothesisRulesService {
     });
     if (!thread || thread.caseId !== caseId || thread.kind !== 'HYPOTHESIS') {
       throw new BadRequestException(
-        `Thread ${threadId} is not a hypothesis of case ${caseId}.`,
+        `Thread ${threadId} is not a hypothesis of incident ${caseId}.`,
       );
     }
     return { id: thread.id, title: thread.title };
@@ -675,7 +675,7 @@ export class CaseHypothesisRulesService {
     if (!found) throw new NotFoundException(`Case with ID ${caseId} not found`);
     if (isReadOnlyCase(found.status)) {
       throw new ConflictException(
-        `This case is ${found.status.toLowerCase()}. Reopen it to change its hypothesis rules.`,
+        `This incident is ${found.status.toLowerCase()}. Reopen it to change its hypothesis rules.`,
       );
     }
   }
