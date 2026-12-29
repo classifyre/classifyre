@@ -60,14 +60,17 @@ jobs:
           api-key: ${{ secrets.FOSSA_API_KEY }}
           pinned-cli-version: v3.24.1
           working-directory: .fossa-scan
-          branch: ${{ github.head_ref || github.ref_name }}
           run-tests: true
+          # Fail on newly introduced license issues relative to the base/previous
+          # revision so existing baseline issues under triage don't break CI;
+          # workflow_dispatch runs without --diff to audit the full baseline.
+          test-diff-revision: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
 
       - name: Publish FOSSA report link
         if: always()
         run: |
           {
             echo "### FOSSA License Compliance"
-            echo "- Public FOSSA report: https://app.fossa.com/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre"
+            echo "- Public FOSSA report: https://app.fossa.com/projects/custom%2B65857%2Fgithub.com%2Fclassifyre%2Fclassifyre"
             echo "- Scoped to shipped dependencies (\`bun.lock\` without \`apps/studio\` / \`apps/e2e\`, shipped Python CLI connector groups, \`packages/schemas\`, and \`docker/caddy\`)."
           } >> "${GITHUB_STEP_SUMMARY}"

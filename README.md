@@ -15,7 +15,7 @@ Turn live cross-source SQL and existing dbt, Databricks, Snowflake, or Spark Gol
 [How It Compares](#how-classifyre-compares)
 
 [![License: Apache 2.0](https://img.shields.io/github/license/classifyre/classifyre?style=flat-square&color=blue)](LICENSE)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre?ref=badge_shield)
+[![FOSSA Status](https://app.fossa.com/api/projects/custom%2B65857%2Fgithub.com%2Fclassifyre%2Fclassifyre.svg?type=shield&issueType=license)](https://app.fossa.com/projects/custom%2B65857%2Fgithub.com%2Fclassifyre%2Fclassifyre?ref=badge_shield&issueType=license)
 [![Release](https://img.shields.io/github/v/release/classifyre/classifyre?sort=semver&style=flat-square&label=release)](https://github.com/classifyre/classifyre/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/classifyre/classifyre/ci.yml?branch=develop&style=flat-square&label=CI&logo=github)](https://github.com/classifyre/classifyre/actions/workflows/ci.yml)
 [![Artifact Hub](https://img.shields.io/endpoint?style=flat-square&url=https://artifacthub.io/badge/repository/classifyre)](https://artifacthub.io/packages/helm/classifyre/classifyre-core)

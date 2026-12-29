@@ -3785,7 +3785,7 @@ describe('AssetService', () => {
                   status: FindingStatus.OPEN,
                   changeReason:
                     'Detector removed from source configuration, but this ' +
-                    'finding is kept because a case cites it or an active ' +
+                    'finding is kept because an incident cites it or an active ' +
                     'inquiry watches it',
                 },
               ],

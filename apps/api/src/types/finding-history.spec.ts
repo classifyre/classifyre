@@ -208,7 +208,7 @@ describe('finding history', () => {
       // it appends one entry per scan, forever.
       const note =
         'Detector removed from source configuration, but this finding is kept ' +
-        'because a case cites it or an active inquiry watches it';
+        'because an incident cites it or an active inquiry watches it';
       const stored = historyEntryForStorage({
         ...detected,
         eventType: HistoryEventType.RE_DETECTED,

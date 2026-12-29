@@ -155,7 +155,7 @@ describe('WebSocket namespace isolation', () => {
       const sloppy = client('socket-5');
       await expect(
         gateway.subscribe(sloppy as any, { caseId: '../../etc' }),
-      ).resolves.toEqual({ success: false, message: 'Invalid case' });
+      ).resolves.toEqual({ success: false, message: 'Invalid incident' });
       expect(stranger.join).not.toHaveBeenCalled();
       expect(sloppy.join).not.toHaveBeenCalled();
     });

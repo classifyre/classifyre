@@ -53,8 +53,8 @@ model {
       metadata { code 'apps/api/src/glossary, apps/api/src/semantic, apps/api/src/entities' }
     }
     investigation = component 'Investigation' {
-      description 'Inquiries, matching, cases, evidence and the case board.'
-      metadata { code 'apps/api/src/cases, apps/api/src/case-board, apps/api/src/matching' }
+      description 'Incidents, watches, matching, evidence and the incident board.'
+      metadata { code 'apps/api/src/cases, apps/api/src/case-board, apps/api/src/incidents, apps/api/src/matching' }
     }
     ai = component 'AI and agents' {
       description 'One client for all AI providers, the assistant in the app, and the definitions of automated agents.'
@@ -115,7 +115,7 @@ model {
       description 'One pg-boss instance per workspace. A limit shared by all workers keeps one workspace from taking everything; idle workspaces are put to sleep. Runs the queue handlers of every API module.'
       metadata {
         code 'apps/api/src/scheduler'
-        queues 'agents.execute, case-leads.refresh, cleanup-old-runners, cron-catchup, data-products-sunset-tick, entities.recount, entities.resolve, finding-stats-refresh, findings.bulk-operation, governance-quality-tick, inquiry.match.source, reap-orphaned-cli-jobs, semantic-links, semantic-links-reconcile, semantic-map-rebuild, semantic-suggestions, semantic-suggestions-nightly, vocabulary-refresh, workflows-tick'
+        queues 'agents.execute, case-leads.refresh, cleanup-old-runners, cron-catchup, data-products-sunset-tick, entities.recount, entities.resolve, finding-stats-refresh, findings.bulk-operation, governance-quality-tick, incidents.signals, inquiry.match.source, reap-orphaned-cli-jobs, semantic-links, semantic-links-reconcile, semantic-map-rebuild, semantic-suggestions, semantic-suggestions-nightly, vocabulary-refresh, workflows-tick'
       }
     }
     analysis = component 'Embeddings and duplicates' {
