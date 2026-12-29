@@ -11,7 +11,8 @@ import {
 } from '@nestjs/common';
 import { WorkspaceFilesService } from './workspace-files.service';
 import { randomUUID } from 'node:crypto';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   deployForSchema,
   ensureNamespaceRegistry,
@@ -173,7 +174,7 @@ export function preferQueued(
 @Injectable()
 export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(NamespaceRegistryService.name);
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('namespace-registry', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 4,
@@ -181,8 +182,14 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
   /**
    * Pools on tenant databases for the few queries that read workspace schemas
    * directly (stats, the runner queue) and for creating and dropping them.
+   * Insertion-ordered LRU bounded by maxResidentTenantPools so connection
+   * count stays capped as tenant count grows.
    */
   private readonly tenantPools = new Map<string, Pool>();
+  private readonly maxResidentTenantPools = Math.max(
+    2,
+    Number.parseInt(process.env.REGISTRY_MAX_TENANT_POOLS ?? '8', 10) || 8,
+  );
   private readonly resolveCache = new Map<string, ResolveCacheEntry>();
   private readonly createdListeners = new Set<
     (e: NamespaceLifecycleEvent) => void | Promise<void>
@@ -229,17 +236,51 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  /**
+   * Fast connectivity check for readiness probes (G-05). Runs `SELECT 1`
+   * against the control database bounded by `timeoutMs`.
+   */
+  async pingDatabase(timeoutMs = 2000): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Database readiness check timed out')),
+          timeoutMs,
+        );
+        timer.unref?.();
+      });
+      await Promise.race([this.pool.query('SELECT 1'), timeout]);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   /** The pool on the database that holds this workspace schema. */
   private poolFor(schemaName: string): Pool {
     const url = workspaceDatabaseUrl(schemaName);
     let pool = this.tenantPools.get(url);
-    if (!pool) {
-      pool = new Pool({
-        connectionString: url,
-        options: PUBLIC_SEARCH_PATH_OPTION,
-        max: 2,
-      });
+    if (pool) {
+      // Refresh LRU position.
+      this.tenantPools.delete(url);
       this.tenantPools.set(url, pool);
+      return pool;
+    }
+    pool = createPgPool('namespace-registry-tenant', {
+      connectionString: url,
+      options: PUBLIC_SEARCH_PATH_OPTION,
+      max: 2,
+    });
+    this.tenantPools.set(url, pool);
+    while (this.tenantPools.size > this.maxResidentTenantPools) {
+      const oldestKey = this.tenantPools.keys().next().value;
+      if (oldestKey === undefined) break;
+      const evicted = this.tenantPools.get(oldestKey);
+      this.tenantPools.delete(oldestKey);
+      void evicted?.end().catch(() => undefined);
     }
     return pool;
   }

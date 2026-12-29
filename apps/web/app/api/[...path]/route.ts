@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { apiBaseUrls } from "@/lib/api-upstream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,72 +23,16 @@ const HOP_BY_HOP_HEADERS = new Set([
 
 /**
  * Headers a browser must never be able to set on the upstream API.
- *
- * This proxy is the public entrance to the API and otherwise forwards request
- * headers verbatim (the session cookie included: the API reads it). The
- * internal key marks a caller as one of the CLI jobs the API launched, which
- * unlocks the ingest endpoints — so stripping it here means a visitor cannot
- * forge that claim even if the secret leaks.
  */
 const STRIPPED_REQUEST_HEADERS = ["x-classifyre-internal-key"];
-
-/**
- * Response headers that describe the *upstream* body, not the one this proxy
- * sends.
- *
- * `fetch` transparently decodes `Content-Encoding`, so `upstream.body` is
- * already plain bytes while `upstream.headers` still advertises the encoding
- * and the compressed length. Forwarding those verbatim tells the browser to
- * gunzip text that is not gzipped, and to stop reading at the compressed
- * length — which it reports as `ERR_CONTENT_DECODING_FAILED` on a 200.
- *
- * This was latent until the API started compressing responses: with nothing
- * setting `Content-Encoding` upstream, there was nothing to copy wrongly.
- * Whatever serves this proxy's own response sets the correct values for it.
- */
 const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
-
-function normalizeAbsoluteUrl(value?: string | null): string | null {
-  const trimmed = value?.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  return /^https?:\/\//i.test(trimmed) ? trimmed.replace(/\/+$/, "") : null;
-}
-
-function getApiBaseUrls(): string[] {
-  const candidates = [
-    normalizeAbsoluteUrl(process.env.INTERNAL_API_URL),
-    normalizeAbsoluteUrl(process.env.API_URL),
-    normalizeAbsoluteUrl(process.env.NEXT_PUBLIC_API_URL),
-    "http://127.0.0.1:8811",
-  ];
-
-  const seen = new Set<string>();
-  const uniqueCandidates: string[] = [];
-
-  for (const candidate of candidates) {
-    if (!candidate || seen.has(candidate)) {
-      continue;
-    }
-    seen.add(candidate);
-    uniqueCandidates.push(candidate);
-  }
-
-  return uniqueCandidates;
-}
+const UPSTREAM_TIMEOUT_MS = 120_000;
 
 function createTargetUrl(
   baseUrl: string,
   request: NextRequest,
   path: string[],
 ) {
-  // Local showcase work (`SHOWCASE_MODE=1`, `bun run dev:showcase`) proxies a
-  // deployed frontend whose `trailingSlash` answers `/api/<path>` with a 308
-  // to `/api/<path>/`, and `redirect: "manual"` would hand that redirect to
-  // the browser, so ask for the final URL straight away. Unrelated to the
-  // removed demo mode: no bypass, only the trailing slash.
   const suffix = process.env.SHOWCASE_MODE === "1" ? "/" : "";
   const targetUrl = new URL(`${baseUrl}/${path.join("/")}${suffix}`);
   request.nextUrl.searchParams.forEach((value, key) => {
@@ -109,25 +54,32 @@ async function proxy(request: NextRequest, context: RouteContext) {
   headers.set("x-forwarded-host", request.headers.get("host") ?? "");
   headers.set("x-forwarded-proto", request.nextUrl.protocol.replace(":", ""));
 
+  const candidates = apiBaseUrls();
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.arrayBuffer() : undefined;
+  // Stream request body directly when there is a single upstream candidate (all
+  // production/Docker deployments) so uploads never buffer in Node.js heap.
+  const canStream = hasBody && candidates.length === 1 && request.body !== null;
+  const bufferedBody =
+    hasBody && !canStream ? await request.arrayBuffer() : undefined;
 
-  const upstreamInit: RequestInit = {
-    method: request.method,
-    headers,
-    body,
-    cache: "no-store",
-    redirect: "manual",
-  };
+  const signal = AbortSignal.any([
+    request.signal,
+    AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  ]);
 
-  const attemptedUpstreams: string[] = [];
-  let lastError: string | null = null;
-
-  for (const baseUrl of getApiBaseUrls()) {
+  for (const baseUrl of candidates) {
     const targetUrl = createTargetUrl(baseUrl, request, path);
-    attemptedUpstreams.push(targetUrl.origin);
 
     try {
+      const upstreamInit: RequestInit & { duplex?: "half" } = {
+        method: request.method,
+        headers,
+        body: canStream ? request.body : bufferedBody,
+        ...(canStream ? { duplex: "half" as const } : {}),
+        cache: "no-store",
+        redirect: "manual",
+        signal,
+      };
       const upstream = await fetch(targetUrl, upstreamInit);
       const responseHeaders = new Headers(upstream.headers);
       for (const header of HOP_BY_HOP_HEADERS) {
@@ -142,18 +94,15 @@ async function proxy(request: NextRequest, context: RouteContext) {
         statusText: upstream.statusText,
         headers: responseHeaders,
       });
-    } catch (error) {
-      lastError =
-        error instanceof Error ? error.message : "Unknown upstream error";
+    } catch {
+      if (canStream || request.signal.aborted) break;
     }
   }
 
   return Response.json(
     {
       error: "Bad Gateway",
-      message: "Failed to reach API upstream using all configured candidates.",
-      attemptedUpstreams,
-      cause: lastError ?? "Unknown upstream error",
+      message: "The API service is temporarily unreachable.",
     },
     { status: 502 },
   );

@@ -2663,39 +2663,33 @@ export class CliRunnerService {
       );
     }
 
-    const cliPath = this.getCliPath(environment);
-    const venvPath = this.getVenvPath(environment);
-    const requestFile = await this.createTempJsonFile('notebook', request);
     const filesDir = needsFiles
       ? await this.writeNotebookFiles(params.sourceId)
       : null;
+    const executionId =
+      typeof params.request.executionId === 'string'
+        ? params.request.executionId
+        : undefined;
 
     try {
-      const command =
-        `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main notebook ${this.shellEscape(requestFile)}`;
-
-      const { stdout, stderr, exitCode } = await this.executeCli(
-        command,
-        (chunk) => {
+      const { stdout, stderr, exitCode } = await this.runLocalCliSubcommand({
+        environment,
+        subcommand: 'notebook',
+        tempPrefix: 'notebook',
+        payload: request,
+        trackingKey: executionId ? `notebook:${executionId}` : undefined,
+        onStdoutChunk: (chunk) => {
           const trimmed = chunk.trim();
           if (trimmed) {
             this.logger.debug(`[notebook] ${trimmed.slice(0, 500)}`);
           }
         },
-        undefined,
-        undefined,
-        { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
-        buildNotebookEnvironment(
-          process.env,
-          filesDir ? { CLASSIFYRE_NOTEBOOK_FILES_DIR: filesDir } : {},
-        ),
-      );
+        capture: { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
+        extraEnv: filesDir ? { CLASSIFYRE_NOTEBOOK_FILES_DIR: filesDir } : {},
+      });
 
       return { payload: parseNotebookResult(stdout), stderr, exitCode };
     } finally {
-      await fs.unlink(requestFile).catch(() => undefined);
       if (filesDir) {
         await fs
           .rm(filesDir, { recursive: true, force: true })
@@ -2771,26 +2765,15 @@ export class CliRunnerService {
       return { output: result.output, exitCode: result.exitCode };
     }
 
-    const cliPath = this.getCliPath(environment);
-    const venvPath = this.getVenvPath(environment);
-    const requestFile = await this.createTempJsonFile('query', params.request);
-    try {
-      const command =
-        `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main query ${this.shellEscape(requestFile)}`;
-      const { stdout, stderr, exitCode } = await this.executeCli(
-        command,
-        () => undefined,
-        undefined,
-        `query:${params.runId}`,
-        { mode: 'head', maxBytes: 1024 * 1024, maxLines: 10_000 },
-        buildNotebookEnvironment(process.env, {}),
-      );
-      return { output: `${stdout}\n${stderr}`, exitCode };
-    } finally {
-      await fs.unlink(requestFile).catch(() => undefined);
-    }
+    const { stdout, stderr, exitCode } = await this.runLocalCliSubcommand({
+      environment,
+      subcommand: 'query',
+      tempPrefix: 'query',
+      payload: params.request,
+      trackingKey: `query:${params.runId}`,
+      capture: { mode: 'head', maxBytes: 1024 * 1024, maxLines: 10_000 },
+    });
+    return { output: `${stdout}\n${stderr}`, exitCode };
   }
 
   /** Stop a running query: drop its worker request, delete its Job, or end its local process. */
@@ -2841,29 +2824,15 @@ export class CliRunnerService {
         exitCode: result.exitCode,
       };
     }
-    const cliPath = this.getCliPath(environment);
-    const venvPath = this.getVenvPath(environment);
-    const requestFile = await this.createTempJsonFile(
-      'workflow',
-      params.request,
-    );
-    try {
-      const command =
-        `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main notebook ${this.shellEscape(requestFile)}`;
-      const { stdout, stderr, exitCode } = await this.executeCli(
-        command,
-        () => undefined,
-        undefined,
-        `workflow:${params.runId}`,
-        { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
-        buildNotebookEnvironment(process.env, {}),
-      );
-      return { payload: parseNotebookResult(stdout), output: stderr, exitCode };
-    } finally {
-      await fs.unlink(requestFile).catch(() => undefined);
-    }
+    const { stdout, stderr, exitCode } = await this.runLocalCliSubcommand({
+      environment,
+      subcommand: 'notebook',
+      tempPrefix: 'workflow',
+      payload: params.request,
+      trackingKey: `workflow:${params.runId}`,
+      capture: { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
+    });
+    return { payload: parseNotebookResult(stdout), output: stderr, exitCode };
   }
 
   /**
@@ -3040,39 +3009,74 @@ export class CliRunnerService {
       );
     }
 
-    const cliPath = this.getCliPath(environment);
-    const venvPath = this.getVenvPath(environment);
-    const requestFile = await this.createTempJsonFile('notebook', request);
     const filesDir = await this.writeDetectorFiles(detector.id);
+    const executionId =
+      typeof params.request.executionId === 'string'
+        ? params.request.executionId
+        : undefined;
     try {
-      const command =
-        `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main notebook ${this.shellEscape(requestFile)}`;
-      const { stdout, stderr, exitCode } = await this.executeCli(
-        command,
-        (chunk) => {
+      const { stdout, stderr, exitCode } = await this.runLocalCliSubcommand({
+        environment,
+        subcommand: 'notebook',
+        tempPrefix: 'notebook',
+        payload: request,
+        trackingKey: executionId ? `notebook:${executionId}` : undefined,
+        onStdoutChunk: (chunk) => {
           const trimmed = chunk.trim();
           if (trimmed) {
             this.logger.debug(`[detector-notebook] ${trimmed.slice(0, 500)}`);
           }
         },
-        undefined,
-        undefined,
-        { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
-        buildNotebookEnvironment(
-          process.env,
-          filesDir ? { CLASSIFYRE_NOTEBOOK_FILES_DIR: filesDir } : {},
-        ),
-      );
+        capture: { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
+        extraEnv: filesDir ? { CLASSIFYRE_NOTEBOOK_FILES_DIR: filesDir } : {},
+      });
       return { payload: parseNotebookResult(stdout), stderr, exitCode };
     } finally {
-      await fs.unlink(requestFile).catch(() => undefined);
       if (filesDir) {
         await fs
           .rm(filesDir, { recursive: true, force: true })
           .catch(() => undefined);
       }
+    }
+  }
+
+  /**
+   * Shared local CLI invocation for isolated user-code/query subcommands
+   * (`notebook`, `query`, `workflow`, detector notebook). Writes the JSON
+   * payload to a 0600 temp file, runs with the stripped notebook environment,
+   * tracks the child process for cancellation, and always removes the temp file.
+   */
+  private async runLocalCliSubcommand(params: {
+    environment: string;
+    subcommand: string;
+    tempPrefix: string;
+    payload: unknown;
+    trackingKey?: string;
+    onStdoutChunk?: (chunk: string) => void;
+    capture: { mode: 'head' | 'tail'; maxBytes: number; maxLines: number };
+    extraEnv?: Record<string, string>;
+  }): Promise<{ stdout: string; stderr: string; exitCode: number }> {
+    const cliPath = this.getCliPath(params.environment);
+    const venvPath = this.getVenvPath(params.environment);
+    const requestFile = await this.createTempJsonFile(
+      params.tempPrefix,
+      params.payload,
+    );
+    try {
+      const command =
+        `cd ${this.shellEscape(cliPath)} && ` +
+        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
+        `python -m src.main ${params.subcommand} ${this.shellEscape(requestFile)}`;
+      return await this.executeCli(
+        command,
+        params.onStdoutChunk ?? (() => undefined),
+        undefined,
+        params.trackingKey,
+        params.capture,
+        buildNotebookEnvironment(process.env, params.extraEnv ?? {}),
+      );
+    } finally {
+      await fs.unlink(requestFile).catch(() => undefined);
     }
   }
 
@@ -3199,10 +3203,27 @@ export class CliRunnerService {
     };
   }
 
-  /** Delete the Kubernetes Job backing a notebook execution, if there is one. */
-  async cancelNotebookJob(executionId: string): Promise<boolean> {
-    if (!this.kubernetesCliJobService) return false;
-    return this.kubernetesCliJobService.cancelNotebookJob(executionId);
+  /** Stop a notebook execution: delete its Kubernetes Job and/or end its local process. */
+  async cancelNotebookJob(
+    executionId: string,
+    persistedRef?: { jobName?: string | null; namespace?: string | null },
+  ): Promise<boolean> {
+    let stopped = false;
+    const child = this.runningProcessesByRunnerId.get(
+      `notebook:${executionId}`,
+    );
+    if (child) {
+      this.terminateProcessTree(child, 'SIGTERM');
+      stopped = true;
+    }
+    if (this.kubernetesCliJobService) {
+      const k8sStopped = await this.kubernetesCliJobService.cancelNotebookJob(
+        executionId,
+        persistedRef,
+      );
+      stopped = stopped || k8sStopped;
+    }
+    return stopped;
   }
 
   private async createTempJsonFile(

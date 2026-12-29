@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import os from 'node:os';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   publicConnectionString,
   PUBLIC_SEARCH_PATH_OPTION,
@@ -491,7 +492,7 @@ export class WorkerQueueRegistryService implements OnApplicationShutdown {
 
   private requirePool(): Pool {
     if (!this.pool) {
-      this.pool = new Pool({
+      this.pool = createPgPool('worker-queue-registry', {
         connectionString: publicConnectionString(),
         options: PUBLIC_SEARCH_PATH_OPTION,
         max: 2,

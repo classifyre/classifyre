@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
+import socket
 from collections.abc import Iterable
 from dataclasses import dataclass
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -41,7 +44,97 @@ class BrokenLinksDetector(BaseDetector):
 
     _REQUEST_TIMEOUT_SECONDS = 8
     _MAX_CONCURRENCY = 12
+    _MAX_REDIRECTS = 5
     _USER_AGENT = "classifyre-broken-links-detector/1.0"
+
+    @staticmethod
+    def _is_blocked_ip(raw_ip: str) -> bool:
+        try:
+            addr = ipaddress.ip_address(raw_ip)
+        except ValueError:
+            return True
+        if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+            addr = addr.ipv4_mapped
+        return (
+            addr.is_private
+            or addr.is_loopback
+            or addr.is_link_local
+            or addr.is_multicast
+            or addr.is_reserved
+            or addr.is_unspecified
+        )
+
+    def _is_public_url(self, url: str) -> bool:
+        """Refuse non-HTTP(S) schemes and hosts resolving to private/local/metadata IPs (SSRF guard)."""
+        parts = urlsplit(url)
+        if parts.scheme not in {"http", "https"} or not parts.hostname:
+            return False
+        if parts.username or parts.password:
+            return False
+        host = parts.hostname
+        # Fast-path IP literals without touching DNS.
+        try:
+            ipaddress.ip_address(host)
+            return not self._is_blocked_ip(host)
+        except ValueError:
+            pass
+        if host.lower() in {"localhost", "localhost.localdomain"} or host.lower().endswith(
+            ".internal"
+        ):
+            return False
+        try:
+            infos = socket.getaddrinfo(
+                host,
+                parts.port or (443 if parts.scheme == "https" else 80),
+                type=socket.SOCK_STREAM,
+            )
+        except OSError:
+            return True  # Let requests surface DNS/unreachable errors for non-local hostnames
+        if not infos:
+            return False
+        for info in infos:
+            ip = info[4][0]
+            if self._is_blocked_ip(ip):
+                logger.debug(
+                    "Broken links detector blocked internal/private URL target %s (%s)", url, ip
+                )
+                return False
+        return True
+
+    def _request_checked(
+        self,
+        method: str,
+        url: str,
+        *,
+        stream: bool = False,
+    ) -> requests.Response | None:
+        """Send an HTTP request following redirects manually with SSRF checks on every hop."""
+        current = url
+        for _ in range(self._MAX_REDIRECTS + 1):
+            if not self._is_public_url(current):
+                return None
+            if method == "HEAD":
+                response = self._session.head(
+                    current,
+                    allow_redirects=False,
+                    timeout=self._REQUEST_TIMEOUT_SECONDS,
+                )
+            else:
+                response = self._session.get(
+                    current,
+                    allow_redirects=False,
+                    timeout=self._REQUEST_TIMEOUT_SECONDS,
+                    stream=stream,
+                )
+            if 300 <= response.status_code < 400:
+                location = response.headers.get("Location")
+                response.close()
+                if not location:
+                    return response
+                current = urljoin(current, location)
+                continue
+            return response
+        raise requests.TooManyRedirects(f"Exceeded {self._MAX_REDIRECTS} redirects for {url}")
 
     def __init__(self, config: DetectorConfig | None = None) -> None:
         super().__init__(config)
@@ -146,11 +239,9 @@ class BrokenLinksDetector(BaseDetector):
     ) -> LinkScanResult | None:
         head_response: requests.Response | None = None
         try:
-            head_response = self._session.head(
-                url,
-                allow_redirects=True,
-                timeout=self._REQUEST_TIMEOUT_SECONDS,
-            )
+            head_response = self._request_checked("HEAD", url)
+            if head_response is None:
+                return None
             status_code = head_response.status_code
 
             if status_code in {405, 501}:
@@ -205,12 +296,9 @@ class BrokenLinksDetector(BaseDetector):
     ) -> LinkScanResult | None:
         get_response: requests.Response | None = None
         try:
-            get_response = self._session.get(
-                url,
-                allow_redirects=True,
-                timeout=self._REQUEST_TIMEOUT_SECONDS,
-                stream=True,
-            )
+            get_response = self._request_checked("GET", url, stream=True)
+            if get_response is None:
+                return None
             status_code = get_response.status_code
             if status_code >= 400:
                 return LinkScanResult(

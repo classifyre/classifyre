@@ -337,7 +337,9 @@ ENV PORT_HTTP=3000 \
     CLASSIFYRE_BOOTSTRAP_NAMESPACE=default \
     CLASSIFYRE_ALLINONE=1 \
     IAM_PORT=8180 \
-    PORT_SQL=5433
+    PORT_SQL=5433 \
+    S6_SERVICES_GRACETIME=20000 \
+    S6_KILL_FINISH_MAXTIME=25000
 
 # 5433: SQL connections (PostgreSQL protocol), published as -p 5433:5433. Not
 # 5432: the bundled PostgreSQL holds that one inside the container, and a
@@ -350,7 +352,7 @@ EXPOSE 3000 5433
 # ~1,100 tables. On a slow laptop disk that is minutes, and a shorter window
 # would report a perfectly healthy container as unhealthy while it works.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=5 \
-  CMD curl -fsS "http://127.0.0.1:${PORT_HTTP}/api/ping" >/dev/null || exit 1
+  CMD curl -fsS "http://127.0.0.1:${PORT_HTTP}/api/health/ready" >/dev/null || exit 1
 
 VOLUME ["/var/lib/postgresql/data", "/cache/uv", "/var/lib/classifyre"]
 

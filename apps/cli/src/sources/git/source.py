@@ -213,6 +213,13 @@ class GitSource(ObjectStorageSourceBase):
                 f"Unsupported repository URL scheme '{scheme or url[:16]}'. Use https://, "
                 "http://, ssh://, git://, file:// or the scp-style git@host:org/repo.git."
             )
+        if scheme == "file":
+            from urllib.parse import unquote
+
+            from ...utils.local_roots import refuse_local_root
+
+            local_path = unquote(urlsplit(url).path)
+            refuse_local_root(local_path, "Git")
         return url
 
     def _auth_option(self, key: str, default: Any = None) -> Any:
@@ -435,7 +442,8 @@ class GitSource(ObjectStorageSourceBase):
             ("gc.auto", "0"),
             ("submodule.recurse", "false"),
             ("core.symlinks", "false"),
-            ("http.followRedirects", "true"),
+            ("core.hooksPath", "/dev/null"),
+            ("http.followRedirects", "initial"),
             # Belt and braces with the scheme allowlist in _repository_url: the
             # ext transport runs an arbitrary command as the "remote".
             ("protocol.ext.allow", "never"),

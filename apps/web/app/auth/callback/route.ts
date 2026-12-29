@@ -17,13 +17,19 @@ export async function GET(request: NextRequest) {
   const config = iamWebConfig();
 
   const sealed = request.cookies.get(FLOW_COOKIE)?.value;
-  const flow = sealed
-    ? (JSON.parse(unseal(config, sealed) ?? "null") as {
-        verifier: string;
-        state: string;
-        returnTo: string;
-      } | null)
-    : null;
+  type AuthFlow = {
+    verifier: string;
+    state: string;
+    returnTo: string;
+  };
+  let flow: AuthFlow | null = null;
+  if (sealed) {
+    try {
+      flow = JSON.parse(unseal(config, sealed) ?? "null") as AuthFlow | null;
+    } catch {
+      flow = null;
+    }
+  }
   const code = request.nextUrl.searchParams.get("code");
   if (!flow || !code || request.nextUrl.searchParams.get("state") !== flow.state) {
     // A stale or forged callback: start over rather than show an error page.

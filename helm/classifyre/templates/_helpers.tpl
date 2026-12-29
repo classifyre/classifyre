@@ -334,7 +334,15 @@ which each deployment sets on its own after including this block.
       if [ -z "${DATABASE_URL:-}" ] || [ "${DATABASE_URL}" = "postgresql://postgres@127.0.0.1:5432/classifyre" ]; then
         export DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=${DB_SSLMODE}";
       fi;
+      export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=768}";
       {{ .Values.api.migration.script }}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
   env:
     - name: DB_HOST
       value: {{ include "classifyre.databaseHost" . | quote }}

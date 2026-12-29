@@ -1,0 +1,1 @@
+Hardened web proxy routes, API detector sample downloads, archive extraction, Git local-root handling, and the broken-links detector against cookie forwarding, SSRF, and zip-bomb resource exhaustion, and added standard HTTP security headers across the API, web server, and all-in-one proxy.

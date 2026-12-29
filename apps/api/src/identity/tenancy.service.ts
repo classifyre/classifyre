@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
   publicConnectionString,
@@ -107,7 +107,7 @@ const TENANT_TTL_MS = 60_000;
 @Injectable()
 export class TenancyService implements OnModuleDestroy {
   private readonly logger = new Logger(TenancyService.name);
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('tenancy', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 2,

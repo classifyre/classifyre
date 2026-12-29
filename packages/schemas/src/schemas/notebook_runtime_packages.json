@@ -189,23 +189,6 @@
       "group": "llm"
     },
     {
-      "name": "lxml",
-      "version": "6.2.1",
-      "modules": [
-        "lxml"
-      ],
-      "availability": "always"
-    },
-    {
-      "name": "msgraph-sdk",
-      "version": "1.68.0",
-      "modules": [
-        "msgraph"
-      ],
-      "availability": "on-demand",
-      "group": "microsoft-graph"
-    },
-    {
       "name": "neo4j",
       "version": "6.4.1",
       "modules": [

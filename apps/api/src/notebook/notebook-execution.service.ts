@@ -49,9 +49,6 @@ const SCOPE_BY_DTO: Record<string, 'CONNECTOR' | 'AUGMENTATION'> = {
 export class NotebookExecutionService {
   private readonly logger = new Logger(NotebookExecutionService.name);
 
-  /** Local child processes, so a cancel has something to kill. */
-  private readonly running = new Map<string, AbortController>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly notebooks: NotebookService,
@@ -129,21 +126,57 @@ export class NotebookExecutionService {
     return execution;
   }
 
-  private async run(
+  private async runExecution(
+    executionId: string,
+    label: string,
+    invoke: (
+      onJobCreated: (job: {
+        jobName: string;
+        namespace: string;
+      }) => Promise<void>,
+    ) => Promise<{
+      payload: Record<string, any> | null;
+      stderr: string;
+      exitCode: number;
+    }>,
+  ): Promise<void> {
+    try {
+      await this.prisma.notebookExecution.update({
+        where: { id: executionId },
+        data: { status: NotebookExecutionStatus.RUNNING, startedAt: new Date() },
+      });
+
+      const { payload, stderr, exitCode } = await invoke(
+        async ({ jobName, namespace }) => {
+          await this.prisma.notebookExecution.update({
+            where: { id: executionId },
+            data: { jobName, jobNamespace: namespace },
+          });
+        },
+      );
+
+      await this.finish(executionId, payload, stderr, exitCode);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`${label} ${executionId} failed: ${message}`);
+      await this.markFailed(executionId, {
+        type: 'ExecutionFailed',
+        message,
+      });
+    }
+  }
+
+  private run(
     executionId: string,
     sourceId: string,
     dto: CreateNotebookExecutionDto,
     scope: 'connector' | 'augmentation' = 'connector',
   ): Promise<void> {
-    const startedAt = new Date();
-    try {
-      await this.prisma.notebookExecution.update({
-        where: { id: executionId },
-        data: { status: NotebookExecutionStatus.RUNNING, startedAt },
-      });
-
-      const { payload, stderr, exitCode } =
-        await this.cliRunner.runNotebookExecution({
+    return this.runExecution(
+      executionId,
+      'Notebook execution',
+      (onJobCreated) =>
+        this.cliRunner.runNotebookExecution({
           sourceId,
           request: {
             executionId,
@@ -153,25 +186,9 @@ export class NotebookExecutionService {
             revision: dto.revision,
             maxAssets: dto.maxAssets,
           },
-          onJobCreated: async ({ jobName, namespace }) => {
-            await this.prisma.notebookExecution.update({
-              where: { id: executionId },
-              data: { jobName, jobNamespace: namespace },
-            });
-          },
-        });
-
-      await this.finish(executionId, payload, stderr, exitCode);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Notebook execution ${executionId} failed: ${message}`);
-      await this.markFailed(executionId, {
-        type: 'ExecutionFailed',
-        message,
-      });
-    } finally {
-      this.running.delete(executionId);
-    }
+          onJobCreated,
+        }),
+    );
   }
 
   private async finish(
@@ -322,12 +339,12 @@ export class NotebookExecutionService {
       return { cancelled: false };
     }
 
-    if (execution.jobName) {
-      await this.cliRunner
-        .cancelNotebookJob(executionId)
-        .catch(() => undefined);
-    }
-    this.running.get(executionId)?.abort();
+    await this.cliRunner
+      .cancelNotebookJob(executionId, {
+        jobName: execution.jobName,
+        namespace: execution.jobNamespace,
+      })
+      .catch(() => undefined);
 
     await this.prisma.notebookExecution.update({
       where: { id: executionId },
@@ -455,7 +472,7 @@ export class NotebookExecutionService {
     return execution;
   }
 
-  private async runForDetector(
+  private runForDetector(
     executionId: string,
     detectorId: string,
     params: {
@@ -467,16 +484,11 @@ export class NotebookExecutionService {
       maxAssets?: number;
     },
   ): Promise<void> {
-    try {
-      await this.prisma.notebookExecution.update({
-        where: { id: executionId },
-        data: {
-          status: NotebookExecutionStatus.RUNNING,
-          startedAt: new Date(),
-        },
-      });
-      const { payload, stderr, exitCode } =
-        await this.cliRunner.runDetectorNotebookExecution({
+    return this.runExecution(
+      executionId,
+      'Detector notebook execution',
+      (onJobCreated) =>
+        this.cliRunner.runDetectorNotebookExecution({
           detectorId,
           sourceId: params.sourceId,
           assetId: params.assetId,
@@ -488,21 +500,9 @@ export class NotebookExecutionService {
             revision: params.revision,
             maxAssets: params.maxAssets,
           },
-          onJobCreated: async ({ jobName, namespace }) => {
-            await this.prisma.notebookExecution.update({
-              where: { id: executionId },
-              data: { jobName, jobNamespace: namespace },
-            });
-          },
-        });
-      await this.finish(executionId, payload, stderr, exitCode);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(
-        `Detector notebook execution ${executionId} failed: ${message}`,
-      );
-      await this.markFailed(executionId, { type: 'ExecutionFailed', message });
-    }
+          onJobCreated,
+        }),
+    );
   }
 
   async listForDetector(detectorId: string, limit = 20) {

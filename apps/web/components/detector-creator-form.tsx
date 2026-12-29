@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { toast } from "sonner";
@@ -9,20 +10,41 @@ import {
   DetectorColumnSensitivityField,
   NO_SENSITIVITY,
 } from "@/components/detector-column-sensitivity";
-import { PipelineDetectorEditor } from "@/components/pipeline-detector-editor";
-import { RegexDetectorEditor } from "@/components/regex-detector-editor";
-import { LLMDetectorEditor } from "@/components/llm-detector-editor";
-import { DecisionDetectorEditor } from "@/components/decision-detector-editor";
-import { TagDetectorEditor } from "@/components/tag-detector-editor";
-import { CodeDetectorEditor } from "@/components/code-detector-editor";
 import {
   CodeDetectorTemplates,
   type CodeDetectorTemplate,
 } from "@/components/code-detector/code-detector-templates";
-import {
-  TransformerDetectorEditor,
-  type TransformerPipelineType,
-} from "@/components/transformer-detector-editor";
+import type { TransformerPipelineType } from "@/components/transformer-detector-editor";
+
+const PipelineDetectorEditor = dynamic(() =>
+  import("@/components/pipeline-detector-editor").then(
+    (m) => m.PipelineDetectorEditor,
+  ),
+);
+const RegexDetectorEditor = dynamic(() =>
+  import("@/components/regex-detector-editor").then(
+    (m) => m.RegexDetectorEditor,
+  ),
+);
+const LLMDetectorEditor = dynamic(() =>
+  import("@/components/llm-detector-editor").then((m) => m.LLMDetectorEditor),
+);
+const DecisionDetectorEditor = dynamic(() =>
+  import("@/components/decision-detector-editor").then(
+    (m) => m.DecisionDetectorEditor,
+  ),
+);
+const TagDetectorEditor = dynamic(() =>
+  import("@/components/tag-detector-editor").then((m) => m.TagDetectorEditor),
+);
+const CodeDetectorEditor = dynamic(() =>
+  import("@/components/code-detector-editor").then((m) => m.CodeDetectorEditor),
+);
+const TransformerDetectorEditor = dynamic(() =>
+  import("@/components/transformer-detector-editor").then(
+    (m) => m.TransformerDetectorEditor,
+  ),
+);
 import { type DetectorExample } from "@/lib/detector-examples-loader";
 import { canClassifyColumns, judgesWholeTable } from "@/lib/detector-kind";
 import { useTranslation } from "@/hooks/use-translation";

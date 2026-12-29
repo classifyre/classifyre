@@ -470,9 +470,7 @@ class GLiNER2Runner(BaseRunner):
                     self._detector_key,
                 )
                 try:
-                    gliner2_module = require_module(
-                        "gliner2", "custom", ["classification", "detectors"]
-                    )
+                    gliner2_module = require_module("gliner2", "custom", ["custom"])
                     self._model = _from_pretrained(gliner2_module, model_name)
                     return self._model
                 except Exception as exc:
@@ -487,7 +485,7 @@ class GLiNER2Runner(BaseRunner):
             model_name = _DEFAULT_GLINER2_MODEL
 
         try:
-            gliner2_module = require_module("gliner2", "custom", ["classification", "detectors"])
+            gliner2_module = require_module("gliner2", "custom", ["custom"])
             self._model = _from_pretrained(gliner2_module, model_name)
             logger.info(
                 "GLiNER2 model '%s' loaded for detector '%s'", model_name, self._detector_key

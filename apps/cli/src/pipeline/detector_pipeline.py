@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import logging
+import os
 import re
 import time
 from collections.abc import AsyncGenerator, Awaitable, Callable
@@ -543,139 +544,7 @@ class DetectorPipeline:
         findings_flush_size: int = 50,
         outcome_sink: dict[tuple[DetectorType, str | None], DetectorOutcome] | None = None,
     ) -> tuple[list[DetectionResult], list[DetectorType], int, list[str], list[str]]:
-        if on_findings_flushed is not None:
-            return await self._run_text_detectors_streaming(
-                asset=asset,
-                text_content_type=text_content_type,
-                detectors=detectors,
-                warn_on_empty_content=warn_on_empty_content,
-                on_findings_flushed=on_findings_flushed,
-                findings_flush_size=findings_flush_size,
-                outcome_sink=outcome_sink,
-            )
-        findings: list[DetectionResult] = []
-        detector_types_run: list[DetectorType] = []
-        warnings: list[str] = []
-        errors: list[str] = []
-        content_size = 0
-        page_index = 0
-
-        pending_tasks: set[
-            asyncio.Task[tuple[list[DetectionResult], list[DetectorType], list[str], str, int]]
-        ] = set()
-
-        async def _detect_page(
-            page_content: str,
-            page_num: int,
-        ) -> tuple[list[DetectionResult], list[DetectorType], list[str], str, int]:
-            t0 = time.monotonic()
-            page_findings, page_types, page_errors = await self._run_detectors(
-                detectors=detectors,
-                content=page_content,
-                content_type=text_content_type,
-                asset_name=asset.name,
-                page_num=page_num,
-                outcome_sink=outcome_sink,
-            )
-            elapsed = int((time.monotonic() - t0) * 1000)
-            snippet = page_content[:120].replace("\n", "\\n") if page_content else ""
-            logger.info(
-                "  %s page %d: %d findings in %dms — snippet: %s",
-                asset.name,
-                page_num,
-                len(page_findings),
-                elapsed,
-                snippet,
-            )
-            if page_findings:
-                for f in page_findings[:5]:
-                    logger.info(
-                        "    finding: type=%s detector=%s matched=%.100s",
-                        f.finding_type,
-                        f.detector_type,
-                        f.matched_content[:100].replace("\n", " "),
-                    )
-            return page_findings, page_types, page_errors, page_content, page_num
-
-        def _collect_done() -> None:
-            done = {t for t in pending_tasks if t.done()}
-            for task in done:
-                pending_tasks.discard(task)
-                page_findings, page_types, page_errors, page_content, _pn = task.result()
-                findings.extend(page_findings)
-                errors.extend(page_errors)
-                nonlocal detector_types_run
-                detector_types_run = self._merge_detector_types(
-                    detector_types_run,
-                    page_types,
-                )
-                for finding in page_findings:
-                    self.content_provider.enrich_finding_location(
-                        finding,
-                        asset,
-                        page_content,
-                    )
-
-        max_pending = max(2, self._worker_pool.max_workers * 2 if self._worker_pool else 4)
-
-        async for text_content in self._iter_text_content_pages(asset):
-            page_index += 1
-            content_size += len(text_content)
-            self._text_artifacts[str(asset.hash)].add_page(text_content, page_index)
-
-            if not text_content:
-                continue
-
-            while len(pending_tasks) >= max_pending:
-                done, pending_tasks = await asyncio.wait(
-                    pending_tasks,
-                    return_when=asyncio.FIRST_COMPLETED,
-                )
-                for task in done:
-                    page_findings, page_types, page_errors, page_content, _pn = task.result()
-                    findings.extend(page_findings)
-                    errors.extend(page_errors)
-                    detector_types_run = self._merge_detector_types(
-                        detector_types_run,
-                        page_types,
-                    )
-                    for finding in page_findings:
-                        self.content_provider.enrich_finding_location(
-                            finding,
-                            asset,
-                            page_content,
-                        )
-
-            task = asyncio.create_task(_detect_page(text_content, page_index))
-            pending_tasks.add(task)
-
-        if pending_tasks:
-            await asyncio.gather(*pending_tasks)
-            _collect_done()
-
-        if content_size == 0 and warn_on_empty_content:
-            msg = self._empty_text_warning(asset)
-            logger.warning(msg)
-            warnings.append(msg)
-
-        return findings, detector_types_run, content_size, warnings, errors
-
-    async def _run_text_detectors_streaming(
-        self,
-        *,
-        asset: SingleAssetScanResults,
-        text_content_type: str,
-        detectors: list[BaseDetector],
-        warn_on_empty_content: bool = True,
-        on_findings_flushed: Callable[[list[DetectionResult]], Awaitable[None]],
-        findings_flush_size: int = 50,
-        outcome_sink: dict[tuple[DetectorType, str | None], DetectorOutcome] | None = None,
-    ) -> tuple[list[DetectionResult], list[DetectorType], int, list[str], list[str]]:
-        """Concurrent page processing with periodic flush of the findings made since the last one.
-
-        A flush carries only what is new: sending everything again each time makes a table with a
-        match in every row cost the square of its rows.
-        """
+        """Concurrent page processing with optional periodic streaming flush of new findings."""
         findings: list[DetectionResult] = []
         detector_types_run: list[DetectorType] = []
         warnings: list[str] = []
@@ -721,7 +590,7 @@ class DetectorPipeline:
                     )
             return page_findings, page_types, page_errors, page_content, page_num
 
-        async def _collect_done_and_flush(min_findings: int = 1) -> None:
+        async def _collect_done(min_findings: int = 1) -> None:
             nonlocal detector_types_run, flushed_count
             done = {t for t in pending_tasks if t.done()}
             for task in done:
@@ -740,16 +609,17 @@ class DetectorPipeline:
                     page_types,
                 )
 
-            unflushed = findings[flushed_count:]
-            if len(unflushed) >= max(min_findings, 1):
-                logger.debug(
-                    "  %s flushing %d findings (%d total)",
-                    asset.name,
-                    len(unflushed),
-                    len(findings),
-                )
-                await on_findings_flushed(unflushed)
-                flushed_count += len(unflushed)
+            if on_findings_flushed is not None:
+                unflushed = findings[flushed_count:]
+                if len(unflushed) >= max(min_findings, 1):
+                    logger.debug(
+                        "  %s flushing %d findings (%d total)",
+                        asset.name,
+                        len(unflushed),
+                        len(findings),
+                    )
+                    await on_findings_flushed(unflushed)
+                    flushed_count += len(unflushed)
 
         max_pending = max(2, self._worker_pool.max_workers * 2 if self._worker_pool else 4)
 
@@ -761,26 +631,19 @@ class DetectorPipeline:
             if not text_content:
                 continue
 
-            # Bound the number of detector tasks in flight. While the buffer is
-            # full we batch flushes by ``findings_flush_size`` to avoid hammering
-            # the API when pages pile up faster than detectors can drain them.
             while len(pending_tasks) >= max_pending:
                 await asyncio.wait(pending_tasks, return_when=asyncio.FIRST_COMPLETED)
-                await _collect_done_and_flush(findings_flush_size)
+                await _collect_done(findings_flush_size)
 
-            # Steady state: flush findings from any page that has already
-            # finished once the unflushed batch reaches findings_flush_size,
-            # so real findings stream to the API during the asset instead of
-            # only once it is fully processed — without an API batch per page.
-            # The remainder below the threshold drains after the last page.
-            await _collect_done_and_flush(findings_flush_size)
+            if on_findings_flushed is not None:
+                await _collect_done(findings_flush_size)
 
             task = asyncio.create_task(_detect_page(text_content, page_index))
             pending_tasks.add(task)
 
         if pending_tasks:
             await asyncio.gather(*pending_tasks)
-            await _collect_done_and_flush()
+            await _collect_done()
 
         if content_size == 0 and warn_on_empty_content:
             msg = self._empty_text_warning(asset)
@@ -1005,18 +868,25 @@ class DetectorPipeline:
 
             runnable_detectors.append(detector)
             task_start_times.append(time.monotonic())
+            timeout_raw = os.environ.get("CLASSIFYRE_DETECTOR_TIMEOUT_SEC", "").strip()
+            detector_timeout = (
+                float(timeout_raw) if timeout_raw.isdigit() and int(timeout_raw) > 0 else 300.0
+            )
             if self._can_use_pool(detector):
                 info = self._get_detector_info(detector)
                 assert info is not None
                 task_via.append("pool")
                 tasks.append(
                     asyncio.ensure_future(
-                        self._worker_pool.run_detector(  # type: ignore[union-attr]
-                            detector_name=info.detector_name,
-                            detector_type=info.detector_type,
-                            config_json=info.config_json,
-                            content=content,
-                            content_type=content_type,
+                        asyncio.wait_for(
+                            self._worker_pool.run_detector(  # type: ignore[union-attr]
+                                detector_name=info.detector_name,
+                                detector_type=info.detector_type,
+                                config_json=info.config_json,
+                                content=content,
+                                content_type=content_type,
+                            ),
+                            timeout=detector_timeout,
                         )
                     )
                 )
@@ -1024,7 +894,10 @@ class DetectorPipeline:
                 task_via.append("local")
                 tasks.append(
                     asyncio.ensure_future(
-                        self._run_single_detector(detector, content, content_type)
+                        asyncio.wait_for(
+                            self._run_single_detector(detector, content, content_type),
+                            timeout=detector_timeout,
+                        )
                     )
                 )
 

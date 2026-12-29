@@ -32,6 +32,33 @@ const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
 
 /** Far above anything the sign-in pages or the console send. */
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
+const IAM_UPSTREAM_TIMEOUT_MS = 30_000;
+
+async function readBoundedIamBody(
+  request: NextRequest,
+): Promise<Uint8Array | "too_large"> {
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return "too_large";
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
 
 const APP_COOKIES = new Set([
   SESSION_COOKIE,
@@ -100,9 +127,13 @@ export async function forwardIamRequest(
   }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.arrayBuffer() : undefined;
-  if (body && body.byteLength > MAX_BODY_BYTES) {
-    return new Response(null, { status: 413 });
+  let body: BodyInit | undefined;
+  if (hasBody) {
+    const bounded = await readBoundedIamBody(request);
+    if (bounded === "too_large") {
+      return new Response(null, { status: 413 });
+    }
+    body = bounded as BodyInit;
   }
 
   // Keycloak's endpoints are slash-sensitive: a slashless `/console` makes
@@ -123,6 +154,10 @@ export async function forwardIamRequest(
       body,
       cache: "no-store",
       redirect: "manual",
+      signal: AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(IAM_UPSTREAM_TIMEOUT_MS),
+      ]),
     });
 
   let upstream: Response;
@@ -134,16 +169,16 @@ export async function forwardIamRequest(
     // 404s. Ask once more the way the browser first did. Safe for writes
     // too: a 404 means no endpoint matched, so nothing ran.
     if (upstream.status === 404 && hadTrailingSlash && segments.length > 0) {
-      await upstream.arrayBuffer();
+      await upstream.body?.cancel().catch(() => undefined);
       upstream = await send(
         upstreamIamUrl(base, segments, request.nextUrl.searchParams, false),
       );
     }
-  } catch (error) {
+  } catch {
     return Response.json(
       {
         error: "Bad Gateway",
-        message: error instanceof Error ? error.message : "Upstream error",
+        message: "The identity server is temporarily unreachable.",
       },
       { status: 502 },
     );

@@ -14,7 +14,7 @@ import {
   WorkspaceFilesService,
   type GoneWorkspace,
 } from '../registry/workspace-files.service';
-import { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
   publicConnectionString,
@@ -68,7 +68,7 @@ export interface PlatformTenant {
 @Injectable()
 export class PlatformService implements OnModuleDestroy {
   /** The control database, for copies into tenants and their databases. */
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('platform', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 1,

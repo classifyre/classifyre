@@ -1,8 +1,26 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import { BarChart, LineChart } from "echarts/charts";
+import {
+  AriaComponent,
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+} from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
 import { cn } from "@workspace/ui/lib/utils";
+
+echarts.use([
+  BarChart,
+  LineChart,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  AriaComponent,
+  CanvasRenderer,
+]);
 
 export function EChartBox({
   option,
@@ -60,7 +78,7 @@ export function EChartBox({
     chart.on("click", handleClick);
 
     return () => {
-      chart.off("click", handleClick);
+      chart.off("click");
     };
   }, [onChartClick]);
 

@@ -59,7 +59,7 @@ export class HealthApi extends runtime.BaseAPI {
     }
 
     /**
-     * Simple ping to check API responsiveness
+     * Simple liveness ping to check API responsiveness
      * Ping endpoint
      */
     async healthControllerPingRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
@@ -85,12 +85,42 @@ export class HealthApi extends runtime.BaseAPI {
     }
 
     /**
-     * Simple ping to check API responsiveness
+     * Simple liveness ping to check API responsiveness
      * Ping endpoint
      */
     async healthControllerPing(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string> {
         const response = await this.healthControllerPingRaw(initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Verifies the control database is reachable within a short timeout
+     * Readiness probe
+     */
+    async healthControllerReadyRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/health/ready`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Verifies the control database is reachable within a short timeout
+     * Readiness probe
+     */
+    async healthControllerReady(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.healthControllerReadyRaw(initOverrides);
     }
 
 }

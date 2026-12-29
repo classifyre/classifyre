@@ -5,7 +5,7 @@ import {
   OnModuleDestroy,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
   publicConnectionString,
@@ -88,7 +88,7 @@ export function bearerToken(header: unknown): string | null {
 @Injectable()
 export class TenantMcpTokensService implements OnModuleDestroy {
   private readonly key = resolveApplicationSecretKey();
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('tenant-mcp-tokens', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 2,

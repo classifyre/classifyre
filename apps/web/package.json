@@ -22,7 +22,6 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.25",
     "@monaco-editor/react": "^4.7.0",
-    "@stepperize/react": "^9.2.0",
     "@vercel/otel": "^2.3.0",
     "@workspace/api-client": "workspace:*",
     "@workspace/case-board": "workspace:*",

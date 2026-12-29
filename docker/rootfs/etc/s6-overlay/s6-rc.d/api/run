@@ -41,6 +41,17 @@ if [ ! -x "${VENV_PATH:-/app/apps/cli/.venv}/bin/python" ]; then
   exit 1
 fi
 
+# Wait briefly for the local SQL catalog Postgres sidecar to finish initdb so
+# the embedded SQL gateway does not race it on first boot.
+if [ -n "${SQL_GATEWAY_CATALOG_PG_SOCKET:-}" ]; then
+  for _ in $(seq 1 30); do
+    if pg_isready -h "${SQL_GATEWAY_CATALOG_PG_SOCKET}" -U "${SQL_GATEWAY_CATALOG_PG_USER:-classifyre_catalog}" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 1
+  done
+fi
+
 cd /app/api
 exec s6-setuidgid classifyre \
   env PORT="${API_PORT:-8000}" \

@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
+import { createPgPool } from '../db/pg-pool';
 import QueryStream from 'pg-query-stream';
 import { stringify } from 'csv-stringify';
 import { pipeline } from 'node:stream/promises';
@@ -74,7 +75,7 @@ export class PgStreamService implements OnModuleDestroy {
     }
     const rawUrl = new URL(workspaceDatabaseUrl(schema));
     rawUrl.searchParams.delete('schema');
-    const pool = new Pool({
+    const pool = createPgPool(`pg-stream:${schema}`, {
       connectionString: rawUrl.toString(),
       max: 2,
       options: `-c search_path=${schema},public`,

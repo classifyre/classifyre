@@ -48,7 +48,7 @@
     },
     "/ping": {
       "get": {
-        "description": "Simple ping to check API responsiveness",
+        "description": "Simple liveness ping to check API responsiveness",
         "operationId": "HealthController_ping",
         "parameters": [],
         "responses": {
@@ -65,6 +65,25 @@
           }
         },
         "summary": "Ping endpoint",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Verifies the control database is reachable within a short timeout",
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API is ready to serve traffic"
+          },
+          "503": {
+            "description": "Control database is unreachable"
+          }
+        },
+        "summary": "Readiness probe",
         "tags": [
           "Health"
         ]

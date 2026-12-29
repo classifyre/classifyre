@@ -2,7 +2,8 @@ import { Logger } from '@nestjs/common';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Client, Pool, type PoolClient } from 'pg';
+import { Client, type PoolClient } from 'pg';
+import { createPgPool } from './db/pg-pool';
 import {
   REGISTRY_TABLE_DDL,
   publicConnectionString,
@@ -36,7 +37,7 @@ const MIGRATION_LOCK_ID = 1;
 export async function withDatabaseMigrationLock<T>(
   operation: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
-  const pool = new Pool({
+  const pool = createPgPool('database-migrations', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 1,

@@ -30,7 +30,12 @@ async def test_broken_links_detector_reports_unreachable_and_empty_links() -> No
     head_unreachable = _mock_response(404)
     head_empty = _mock_response(200, headers={"Content-Length": "0"})
     head_ok = _mock_response(200, headers={"Content-Length": "12"})
-    detector._session.head = MagicMock(side_effect=[head_unreachable, head_empty, head_ok])
+    head_by_url = {
+        "https://example.com/missing": head_unreachable,
+        "https://example.com/empty": head_empty,
+        "https://example.com/ok": head_ok,
+    }
+    detector._session.head = MagicMock(side_effect=lambda url, **_: head_by_url[url])
 
     get_empty = _mock_response(200, headers={"Content-Length": "0"}, chunks=[])
     detector._session.get = MagicMock(return_value=get_empty)
@@ -156,9 +161,25 @@ async def test_broken_links_detector_ignores_non_http_lines() -> None:
     assert findings == []
     detector._session.head.assert_called_once_with(
         "https://example.com/ok",
-        allow_redirects=True,
+        allow_redirects=False,
         timeout=detector._REQUEST_TIMEOUT_SECONDS,
     )
+
+
+@pytest.mark.asyncio
+async def test_broken_links_detector_blocks_ssrf_targets() -> None:
+    detector = BrokenLinksDetector()
+    detector._session.head = MagicMock()
+    detector._session.get = MagicMock()
+
+    findings = await detector.detect(
+        "http://127.0.0.1:8000/ping\nhttp://169.254.169.254/latest/meta-data/\nhttp://10.0.0.5/secret\n",
+        "application/x.asset-links",
+    )
+
+    assert findings == []
+    detector._session.head.assert_not_called()
+    detector._session.get.assert_not_called()
 
 
 @pytest.mark.integration

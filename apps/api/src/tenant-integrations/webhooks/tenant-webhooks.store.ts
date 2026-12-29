@@ -4,7 +4,8 @@ import {
   NotFoundException,
   OnApplicationShutdown,
 } from '@nestjs/common';
-import { Pool, type PoolClient } from 'pg';
+import type { PoolClient } from 'pg';
+import { createPgPool } from '../../db/pg-pool';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
   publicConnectionString,
@@ -230,7 +231,7 @@ function toAttempt(row: Row): WebhookAttempt {
  */
 @Injectable()
 export class TenantWebhooksStore implements OnApplicationShutdown {
-  private readonly pool = new Pool({
+  private readonly pool = createPgPool('tenant-webhooks', {
     connectionString: publicConnectionString(),
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 4,

@@ -99,10 +99,6 @@ EXCLUDED_GROUPS = (
     "otel",
     "privacy",
     "security",
-    "threat-ml",
-    "content",
-    "quality",
-    "classification",
     "custom",
     "transcription",
     "video",
@@ -128,7 +124,6 @@ MODULE_ALIASES: dict[str, tuple[str, ...]] = {
     "google-cloud-storage": ("google.cloud.storage",),
     "google-cloud-bigquery": ("google.cloud.bigquery",),
     "pylance": ("lance",),
-    "msgraph-sdk": ("msgraph",),
     "en-core-web-sm": ("en_core_web_sm",),
     "classifyre-schemas": ("schemas",),
 }

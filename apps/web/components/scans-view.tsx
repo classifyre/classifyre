@@ -3,7 +3,7 @@
 import { nsPath } from "@/lib/ns-path";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import * as echarts from "echarts";
+import type * as echarts from "echarts/core";
 import { Loader2 } from "lucide-react";
 import {
   api,
