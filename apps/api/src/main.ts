@@ -74,7 +74,10 @@ async function bootstrap() {
     new FastifyAdapter({
       bodyLimit: BODY_LIMIT_BYTES,
       rewriteUrl: namespaceRewriteUrl,
-      connectionTimeout: 30_000,
+      // Bound request header+body receive time (slowloris guard) without setting
+      // connectionTimeout, which would drop sockets mid-flight during legitimate
+      // long-running operations like new-workspace Prisma migrations or queries.
+      requestTimeout: 300_000,
       keepAliveTimeout: 65_000,
     }),
   );
