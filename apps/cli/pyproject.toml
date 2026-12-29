@@ -9,7 +9,7 @@ readme = "README.md"
 # the release workflow and Dependabot's uv updates. Lift to <3.16 once
 # onnxruntime ships cp315 wheels for all required-environments platforms.
 requires-python = ">=3.12,<3.15"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 keywords = ["data", "governance", "masking", "pii", "secrets"]
 dependencies = [
     "classifyre-schemas",
@@ -99,8 +99,6 @@ content = [
     "sentencepiece>=0.2.1",
 ]
 quality = [
-    "datasketch>=1.10.0",
-    "textstat>=0.7.13",
     "transformers>=4.50.0,<6.0.0",
     "torch>=2.12.0",
     "sentencepiece>=0.2.1",
@@ -416,7 +414,6 @@ module = [
     "detect_secrets.*",
     "detect_secrets",
     "bandit.*",
-    "datasketch.*",
     "sentence_transformers.*",
     "pytesseract.*",
     "optimum.*",

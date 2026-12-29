@@ -915,7 +915,6 @@ detectors = [
     { name = "bandit" },
     { name = "chardet" },
     { name = "datasets" },
-    { name = "datasketch" },
     { name = "defusedxml" },
     { name = "detect-secrets" },
     { name = "duckdb" },
@@ -945,7 +944,6 @@ detectors = [
     { name = "setfit" },
     { name = "spacy" },
     { name = "striprtf" },
-    { name = "textstat" },
     { name = "timm" },
     { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
@@ -1102,9 +1100,7 @@ privacy = [
     { name = "spacy" },
 ]
 quality = [
-    { name = "datasketch" },
     { name = "sentencepiece" },
-    { name = "textstat" },
     { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
     { name = "transformers" },
@@ -1197,7 +1193,6 @@ detectors = [
     { name = "bandit", specifier = ">=1.9.4" },
     { name = "chardet", specifier = ">=7.4.3" },
     { name = "datasets", specifier = ">=4.8.5" },
-    { name = "datasketch", specifier = ">=1.10.0" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "detect-secrets", specifier = ">=1.5.0" },
     { name = "duckdb", specifier = ">=2.0.0" },
@@ -1227,7 +1222,6 @@ detectors = [
     { name = "setfit", specifier = ">=1.1.3" },
     { name = "spacy", specifier = ">=3.8.14" },
     { name = "striprtf", specifier = ">=0.0.32" },
-    { name = "textstat", specifier = ">=0.7.13" },
     { name = "timm", specifier = ">=1.0.27" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cpu" },
@@ -1360,9 +1354,7 @@ privacy = [
     { name = "spacy", specifier = ">=3.8.14" },
 ]
 quality = [
-    { name = "datasketch", specifier = ">=1.10.0" },
     { name = "sentencepiece", specifier = ">=0.2.1" },
-    { name = "textstat", specifier = ">=0.7.13" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.12.0" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "transformers", specifier = ">=4.50.0,<6.0.0" },
@@ -1777,19 +1769,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2b/fd/7d76cc5023b7cdb01e9ca026675392d2385df9f0b836a50c81123b84c514/datasets-5.2.0.tar.gz", hash = "sha256:f4290d4704dfbc99631a578b56912d66b22def53d3f61d246f6ccc129675490e", size = 695308, upload-time = "2026-11-09T21:37:47.386Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ae/22/c92c96de701dd7441f553adaaa480801ff3d37575486ef82df651a45f0ec/datasets-5.2.0-py3-none-any.whl", hash = "sha256:4be9e2882caaf5db13eadc39e93f3da2a995187b99acebac1595bf6c58dfa927", size = 608276, upload-time = "2026-11-09T21:37:45.527Z" },
-]
-
-[[package]]
-name = "datasketch"
-version = "2.1.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy" },
-    { name = "scipy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/7f/1da2d5c5de998cefbd95bf2a4e33a7893abbf526e809b49c19a221510d2a/datasketch-2.1.0.tar.gz", hash = "sha256:cbecaf4df1da001ea34e05b0021e00b5e258c88e0fe4cf7f5877b817743455ef", size = 105342, upload-time = "2026-12-21T05:24:34.931Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/0b/aa3e1dffd74e9bb28a75bba8fe88b58e43be434fdf3db2f90108a0a026ac/datasketch-2.1.0-py3-none-any.whl", hash = "sha256:9dc18cbd4212b6ad76e04f5ea448e1de2432561871f4a3c33602e5f227aae369", size = 113928, upload-time = "2026-12-21T05:24:33.528Z" },
 ]
 
 [[package]]
@@ -4043,22 +4022,6 @@ wheels = [
 ]
 
 [[package]]
-name = "nltk"
-version = "3.10.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "click" },
-    { name = "defusedxml" },
-    { name = "joblib" },
-    { name = "regex" },
-    { name = "tqdm" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/cb/bbaa9be58e95d21729c6b9194376610230e0755f6de0bf38b6acc0dce079/nltk-3.10.4.tar.gz", hash = "sha256:44679f4e9220abfd496d2c8cdb22f8425ccbe557604f9aa5cacb1c44003dabc1", size = 4300570, upload-time = "2026-10-21T11:34:35.851Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/04/e7816813e409ca874ba2fcc35455db0e4130b79eb277e1f9edd270ca3c69/nltk-3.10.4-py3-none-any.whl", hash = "sha256:769ba5413f265b7d3e87cd163cc28efa01e29eeef8bb6080bc907949d9fcfb51", size = 1722994, upload-time = "2026-10-21T11:34:27.975Z" },
-]
-
-[[package]]
 name = "numpy"
 version = "2.5.5"
 source = { registry = "https://pypi.org/simple" }
@@ -5523,15 +5486,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pyphen"
-version = "0.19.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/41/1c/0d844a2bb7f33ac2d180efe6766a5151935e458bd19a175b8301bbf65f75/pyphen-0.19.0.tar.gz", hash = "sha256:6b20a4f6eb676f9ead6b76cca883a158f67dd99b167b0d05afffcc8085b03d55", size = 2118571, upload-time = "2026-11-30T12:41:31.292Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/e0/997d60c820c8eba47e16bbbe3d541122d78a8dc51b9cd734bc894a756165/pyphen-0.19.0-py3-none-any.whl", hash = "sha256:2e0551b3ac0073fdde50524d9a60f7a7489553790ab5e92d848b924ba800babb", size = 2093883, upload-time = "2026-11-30T12:41:29.562Z" },
-]
-
-[[package]]
 name = "pyppmd"
 version = "1.3.3"
 source = { registry = "https://pypi.org/simple" }
@@ -6748,20 +6702,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/82/9e/497c1c8ebe5a5b5d1d4a7511aea22c0bb1a97e3170d98abdef0e1b34265a/tenacity-9.2.1.tar.gz", hash = "sha256:a606b5c808d0cded4a359d5b9932d867ff2a6a6b64d37350260fd01bbdf83839", size = 58261, upload-time = "2026-10-07T12:13:01.633Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d6/26/1ff2b0721ac66a3ec5b1402b333110b352ab0a8724052ac279a7b82d40c4/tenacity-9.2.1-py3-none-any.whl", hash = "sha256:9e56f17539296baab7beabb08b92f6ee3d7be92d8be72d763360677c2ad6580e", size = 32310, upload-time = "2026-10-07T12:13:00.102Z" },
-]
-
-[[package]]
-name = "textstat"
-version = "0.7.13"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "nltk" },
-    { name = "pyphen" },
-    { name = "setuptools" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/8c/0f/b673fcec5ad6e976b2e8368ef3651fe0fea3348a1191bacfcd41a17ddec6/textstat-0.7.13.tar.gz", hash = "sha256:a88d1da76287cd27ca4ce7bcba1ebaf2890544a5f0bb6a5758fa84cef3bceccb", size = 138932, upload-time = "2026-02-18T21:07:39.525Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ca/31/0eb4cc5bb021b4ceaaa602c59ba16ce99256b9dd30981bef3f3a53d8555f/textstat-0.7.13-py3-none-any.whl", hash = "sha256:04b1ec995d1e8b2e628759497e6b23204a9ec91dcd652447d8cbba9478f25471", size = 177050, upload-time = "2026-02-18T21:07:38.163Z" },
 ]
 
 [[package]]

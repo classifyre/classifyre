@@ -7,11 +7,14 @@
  *     non-shipped workspaces (`apps/studio` / Remotion, `apps/e2e`,
  *     `apps/marketing`, `apps/documentation`, `packages/devops`, lint/tsconfig
  *     packages) and build/test dev tools are excluded.
- *   - Python CLI shipped dependencies exported from `apps/cli/uv.lock` across
- *     all runtime connector/detector dependency groups (excluding `dev` and
- *     `interactive`). Direct-URL mirror wheels (`en-core-web-sm` from Hugging
- *     Face, MIT-licensed Explosion spaCy model) are declared explicitly in
- *     `fossa-deps.yml` so FOSSA does not flag them as unknown dependencies.
+ *   - Python CLI lockfile (`apps/cli/uv.lock`, `GraphBreadth: complete`) with
+ *     all shipped connector/detector dependency groups promoted into the root
+ *     `classifyre-cli` dependencies in the staged copy (excluding `dev` and
+ *     `interactive`). Using `uv.lock` directly instead of a flat
+ *     `requirements.txt` preserves exact transitive pins (`certifi`, `urllib3`,
+ *     `idna`, `chardet`) so FOSSA does not re-resolve stale server snapshots.
+ *     Direct-URL mirror wheels (`en-core-web-sm`, MIT-licensed Explosion spaCy
+ *     model) are declared explicitly in `fossa-deps.yml`.
  *   - Python schemas lockfile (`packages/schemas/uv.lock`).
  *   - Go Caddy module (`docker/caddy/go.mod`, `go.sum`).
  *
@@ -64,52 +67,121 @@ if (parsedLock?.workspaces && typeof parsedLock.workspaces === 'object') {
 }
 writeFileSync(resolve(outDir, 'bun.lock'), `${JSON.stringify(parsedLock, null, 2)}\n`);
 
-// 2. Export all shipped Python CLI connector/detector dependency groups from uv.lock
+// 2. Stage apps/cli/uv.lock (complete dependency graph) with all shipped
+//    connector/detector groups promoted into classifyre-cli's dependencies and
+//    dev/interactive groups excluded.
 const cliOutDir = resolve(outDir, 'apps/cli');
 mkdirSync(cliOutDir, { recursive: true });
+cpSync(resolve(repoRoot, 'apps/cli/pyproject.toml'), resolve(cliOutDir, 'pyproject.toml'));
 
-const uvArgs = [
-  'export',
-  '--frozen',
-  '--no-hashes',
-  '--no-header',
-  '--no-annotate',
-  '--all-groups',
-  ...EXCLUDED_PYTHON_GROUPS.flatMap((g) => ['--no-group', g]),
-  '--no-emit-project',
-  '--no-emit-workspace',
-];
+const stageUvScript = `
+import json, re, sys, tomllib
+from pathlib import Path
 
-const uvExport = spawnSync('uv', uvArgs, {
-  cwd: resolve(repoRoot, 'apps/cli'),
-  encoding: 'utf8',
-});
+src_lock = Path(sys.argv[1])
+dst_lock = Path(sys.argv[2])
+excluded_groups = set(sys.argv[3].split(",")) if sys.argv[3] else set()
 
-if (uvExport.status !== 0) {
-  console.error('Failed to export Python CLI dependencies via `uv export`:');
-  console.error(uvExport.stderr || uvExport.stdout);
-  process.exit(uvExport.status ?? 1);
+raw = src_lock.read_text(encoding="utf-8")
+data = tomllib.loads(raw)
+
+# Collect all shipped dependency names from classifyre-cli base + non-excluded groups
+root_pkg = next(p for p in data["package"] if p["name"] == "classifyre-cli")
+shipped = {}
+for dep in root_pkg.get("dependencies", []):
+    shipped[dep["name"]] = dep
+for group, deps in root_pkg.get("dev-dependencies", {}).items():
+    if group in excluded_groups:
+        continue
+    for dep in deps:
+        shipped.setdefault(dep["name"], dep)
+
+# Remove direct-URL wheel en-core-web-sm (declared as MIT in fossa-deps.yml)
+en_core_ver = "3.8.0"
+for p in data["package"]:
+    if p["name"] == "en-core-web-sm":
+        en_core_ver = p.get("version", en_core_ver)
+        break
+shipped.pop("en-core-web-sm", None)
+
+# Compute reachable package names from classifyre-cli's shipped dependencies so
+# dev-only / interactive-only packages (pytest, ruff, mypy, ipython) are pruned.
+pkg_deps = {}
+for p in data["package"]:
+    pkg_deps.setdefault(p["name"], set()).update(
+        d["name"] for d in p.get("dependencies", [])
+    )
+reachable = {"classifyre-cli"}
+stack = list(shipped.keys())
+while stack:
+    cur = stack.pop()
+    if cur in reachable or cur == "en-core-web-sm":
+        continue
+    reachable.add(cur)
+    for nxt in pkg_deps.get(cur, ()):
+        if nxt not in reachable:
+            stack.append(nxt)
+
+# Split uv.lock into header + [[package]] blocks so formatting of every other
+# package block stays valid TOML untouched.
+parts = re.split(r"(?m)^(?=\\[\\[package\\]\\]$)", raw)
+header, blocks = parts[0], parts[1:]
+
+new_blocks = []
+for block in blocks:
+    m = re.search(r'(?m)^name = "([^"]+)"$', block)
+    if not m:
+        new_blocks.append(block)
+        continue
+    name = m.group(1)
+    if name not in reachable:
+        continue
+    if name == "classifyre-cli":
+        dep_lines = []
+        for dep_name in sorted(shipped):
+            dep = shipped[dep_name]
+            fields = [f'name = {json.dumps(dep["name"])}']
+            if "marker" in dep:
+                fields.append(f'marker = {json.dumps(dep["marker"])}')
+            dep_lines.append("    { " + ", ".join(fields) + " },")
+        deps_toml = "dependencies = [\\n" + "\\n".join(dep_lines) + "\\n]\\n"
+        rebuilt = (
+            "[[package]]\\n"
+            f'name = "classifyre-cli"\\n'
+            f'version = {json.dumps(root_pkg["version"])}\\n'
+            'source = { editable = "." }\\n'
+            + deps_toml
+            + "\\n"
+        )
+        new_blocks.append(rebuilt)
+    else:
+        new_blocks.append(block)
+
+dst_lock.write_text(header + "".join(new_blocks), encoding="utf-8")
+# Sanity-check the rewritten uv.lock parses cleanly as TOML
+tomllib.loads(dst_lock.read_text(encoding="utf-8"))
+print(en_core_ver)
+`;
+
+const stageUv = spawnSync(
+  'python3',
+  [
+    '-c',
+    stageUvScript,
+    resolve(repoRoot, 'apps/cli/uv.lock'),
+    resolve(cliOutDir, 'uv.lock'),
+    EXCLUDED_PYTHON_GROUPS.join(','),
+  ],
+  { encoding: 'utf8' },
+);
+
+if (stageUv.status !== 0) {
+  console.error('Failed to stage apps/cli/uv.lock:');
+  console.error(stageUv.stderr || stageUv.stdout);
+  process.exit(stageUv.status ?? 1);
 }
 
-// Drop local editable workspace entries (`-e ../../packages/schemas`, scanned
-// via packages/schemas/uv.lock) and direct-URL wheel `en-core-web-sm` (declared
-// explicitly in fossa-deps.yml below with its MIT license so FOSSA resolves it).
-let enCoreWebSmVersion = '3.8.0';
-const filteredReqs = uvExport.stdout
-  .split('\n')
-  .filter((line) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('-e ')) return false;
-    if (trimmed.startsWith('en-core-web-sm @')) {
-      const m = trimmed.match(/en_core_web_sm-([0-9]+\.[0-9]+\.[0-9]+)/);
-      if (m?.[1]) enCoreWebSmVersion = m[1];
-      return false;
-    }
-    return true;
-  })
-  .join('\n');
-
-writeFileSync(resolve(cliOutDir, 'requirements.txt'), `${filteredReqs}\n`);
+const enCoreWebSmVersion = stageUv.stdout.trim() || '3.8.0';
 
 // Declare Explosion's mirrored spaCy English model wheel explicitly as MIT
 // (https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0)
