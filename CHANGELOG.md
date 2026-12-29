@@ -5,6 +5,17 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.3] - 2026-12-29
+
+### Added
+
+- Classifyre now opens an incident by itself when scans or scheduled workflow runs keep failing, when a Data Product is no longer healthy, or when a scan finds far more than usual. Failures that belong together share one incident, and it resolves itself when everything works again and nobody has worked on it. This is on after the upgrade; change it for each workspace under Settings, General, Automatic incidents.
+- Webhooks can now report when the scheduled runs of a workflow fail and when they work again, with the events `workflow.failed` and `workflow.recovered`.
+
+### Changed
+
+- Cases are now called incidents, in every language of the app. An incident lists the sources, workflows and Data Products with a problem, shows them on its board with what is wrong and since when, and ends with a resolution instead of a conclusion. Incidents and watches open from one entry at the foot of the sidebar, and Findings moved to Intelligence. Old links to cases still work, and the names in the REST API, webhooks, MCP tools and rights did not change.
+
 ## [1.3.2] - 2026-12-28
 
 ### Added
