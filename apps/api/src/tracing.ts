@@ -19,9 +19,9 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 function hasOtlpEndpoint(): boolean {
   return Boolean(
     process.env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim() ||
-      process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim() ||
-      process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT?.trim() ||
-      process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT?.trim(),
+    process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim() ||
+    process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT?.trim() ||
+    process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT?.trim(),
   );
 }
 

@@ -505,10 +505,9 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
       return vectors.flat();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `${message} (POST ${endpoint}, model "${cfg.model}")`,
-        { cause: error },
-      );
+      throw new Error(`${message} (POST ${endpoint}, model "${cfg.model}")`, {
+        cause: error,
+      });
     }
   }
 

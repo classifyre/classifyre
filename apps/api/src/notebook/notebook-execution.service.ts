@@ -143,7 +143,10 @@ export class NotebookExecutionService {
     try {
       await this.prisma.notebookExecution.update({
         where: { id: executionId },
-        data: { status: NotebookExecutionStatus.RUNNING, startedAt: new Date() },
+        data: {
+          status: NotebookExecutionStatus.RUNNING,
+          startedAt: new Date(),
+        },
       });
 
       const { payload, stderr, exitCode } = await invoke(

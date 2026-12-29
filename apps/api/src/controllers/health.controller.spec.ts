@@ -30,7 +30,7 @@ describe('HealthController', () => {
       isReady: () => true,
     } as unknown as IamBootstrapService;
     const healthyRegistry = {
-      pingDatabase: async () => true,
+      pingDatabase: () => Promise.resolve(true),
     } as unknown as NamespaceRegistryService;
     const healthyController = new HealthController(bootstrap, healthyRegistry);
     await expect(healthyController.ready()).resolves.toMatchObject({
@@ -39,7 +39,7 @@ describe('HealthController', () => {
     });
 
     const brokenRegistry = {
-      pingDatabase: async () => false,
+      pingDatabase: () => Promise.resolve(false),
     } as unknown as NamespaceRegistryService;
     const brokenController = new HealthController(bootstrap, brokenRegistry);
     await expect(brokenController.ready()).rejects.toThrow(

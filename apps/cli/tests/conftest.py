@@ -11,6 +11,13 @@ def _env_flag(name: str) -> bool:
     return value in {"1", "true", "yes", "on"}
 
 
+def pytest_configure(config: pytest.Config) -> None:  # noqa: ARG001
+    # Keep unit tests from running `uv sync --no-dev` mid-session, which removes
+    # `pytest` itself from the active venv before forkserver tests run. Tests
+    # that specifically exercise uv auto-install opt back in via monkeypatch.
+    os.environ.setdefault("CLASSIFYRE_CLI_AUTO_INSTALL_OPTIONAL_DEPS", "0")
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:  # noqa: ARG001
     run_integration = _env_flag("RUN_INTEGRATION_TESTS")
     run_e2e = _env_flag("RUN_E2E_TESTS")

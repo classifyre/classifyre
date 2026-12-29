@@ -99,7 +99,8 @@ async function bootstrap() {
       }
       if (!reply.hasHeader('x-frame-options')) {
         const isDocs =
-          request.url.startsWith('/docs') || request.url.startsWith('/api/docs');
+          request.url.startsWith('/docs') ||
+          request.url.startsWith('/api/docs');
         reply.header('X-Frame-Options', isDocs ? 'SAMEORIGIN' : 'DENY');
       }
       return payload;
