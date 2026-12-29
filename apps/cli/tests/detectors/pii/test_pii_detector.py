@@ -480,6 +480,7 @@ async def test_pii_detector_on_pdf_content() -> None:
     )
 
 
+@requires_presidio
 async def test_contact_column_keeps_emails() -> None:
     """A "contact" column is not a name column: it holds how to reach someone.
 

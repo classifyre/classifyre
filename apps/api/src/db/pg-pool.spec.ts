@@ -7,7 +7,7 @@ describe('createPgPool', () => {
       max: 2,
     });
     try {
-      const opts = pool.options as Record<string, unknown>;
+      const opts = pool.options as unknown as Record<string, unknown>;
       expect(opts.keepAlive).toBe(true);
       expect(opts.idleTimeoutMillis).toBe(30_000);
       expect(opts.connectionTimeoutMillis).toBeUndefined();
@@ -27,7 +27,7 @@ describe('createPgPool', () => {
       connectionTimeoutMillis: 2500,
     });
     try {
-      const opts = pool.options as Record<string, unknown>;
+      const opts = pool.options as unknown as Record<string, unknown>;
       expect(opts.connectionTimeoutMillis).toBe(2500);
     } finally {
       await pool.end();

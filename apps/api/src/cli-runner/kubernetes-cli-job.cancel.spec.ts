@@ -3,7 +3,10 @@ import { KubernetesCliJobService } from './kubernetes-cli-job.service';
 describe('KubernetesCliJobService cancellation', () => {
   function createService() {
     const deleteNamespacedJob = jest.fn().mockResolvedValue({});
-    const service = new KubernetesCliJobService();
+    const service = new KubernetesCliJobService(
+      undefined as never,
+      undefined as never,
+    );
     (service as unknown as Record<string, unknown>).namespace = 'classifyre';
     (service as unknown as Record<string, unknown>).batchApi = {
       deleteNamespacedJob,
