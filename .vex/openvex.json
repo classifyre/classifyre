@@ -3,7 +3,180 @@
   "@id": "https://github.com/classifyre/classifyre/.vex/openvex.json",
   "author": "Classifyre Team <contact@classifyre.com>",
   "role": "Maintainer",
-  "timestamp": "2026-12-27T13:00:00Z",
-  "version": 3,
-  "statements": []
+  "timestamp": "2026-12-29T13:00:00Z",
+  "version": 4,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-160211"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/engine.io@6.6.13"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-160211 requires asynchronous Engine.IO upgrade verification via allowRequest or async upgrade middleware. Classifyre's Socket.IO gateways (case-board, notifications, runners) register neither allowRequest nor async upgrade middleware; verification completes synchronously before socket error handlers attach."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142228"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/httpx@0.29.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "httpx is only used transitively in ephemeral memory-bounded CLI worker jobs to call Microsoft Graph (graph.microsoft.com) and operator-configured LLM endpoints; docling only converts local temporary files, never untrusted HTTP URLs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142229"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/httpx@0.29.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "httpx is only used transitively in ephemeral memory-bounded CLI worker jobs against trusted Microsoft Graph and operator-configured LLM endpoints; it never fetches arbitrary untrusted HTTP responses."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154864"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/litellm@1.113.7"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-154864 affects only the LiteLLM Proxy Server (litellm/proxy/proxy_server.py Assistants API). Classifyre never runs or imports litellm.proxy and only invokes litellm.completion() and litellm.decisions() as an in-process SDK client."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-51037"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/node-fetch@3.3.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "In production, node-fetch is only present transitively via gaxios (@google/genai and @opentelemetry/resource-detector-gcp), which communicate exclusively with Google APIs and the local GCP metadata service rather than untrusted redirect targets."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146588"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/node-fetch@3.3.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "In production, node-fetch is only invoked transitively via gaxios against trusted Google API and GCP metadata endpoints; it does not follow untrusted cross-port redirects."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142201"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/pg@8.23.1"
+        },
+        {
+          "@id": "pkg:npm/pg-protocol@1.16.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "All node-postgres Pool and Client instances in apps/api connect exclusively to Classifyre's own operator-configured PostgreSQL instance using validated internal configuration; untrusted users cannot supply startup connection parameters."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137940"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/pillow@13.0.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-137940 affects only PIL.ImageMath integer divide and modulo operations (DIV_I/MOD_I). Classifyre never imports or invokes PIL.ImageMath anywhere in the codebase."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144580"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/protobufjs@7.6.6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-144580 requires loading attacker-controlled JSON protobuf descriptors via Root.fromJSON(). Classifyre never calls protobufjs directly; transitive callers (@google/genai, onnxruntime-web, @opentelemetry) only load static bundled descriptors."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145817"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/setuptools@84.2.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-145817 affects only build-time wheel packaging exclusion patterns in setuptools (build_py/discovery). Classifyre builds with hatchling and never invokes setuptools packaging at runtime."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15225"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/transformers@5.27.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "CVE-2026-15225 requires a malicious local model directory with a crafted transformers_weights field in a multi-tenant model host. Classifyre CLI loads only admin-configured model IDs or its own locally trained checkpoints inside isolated per-run worker jobs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144582"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/validator@13.15.35"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-144582 affects validator.isURL() host_whitelist/host_blacklist checks. Classifyre has no global ValidationPipe, never invokes validator.isURL() at runtime, and never uses host_whitelist or host_blacklist options."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144581"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/validator@13.15.35"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-144581 affects validator.isURL() protocol allowlist checks for rendered href links. Classifyre registers no global ValidationPipe, never runs validator.isURL() at runtime, and never renders AI provider base URLs as clickable links."
+    }
+  ]
 }
