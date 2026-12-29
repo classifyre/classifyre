@@ -92,7 +92,6 @@ threat-ml = [
     "torch>=2.12.0",
 ]
 content = [
-    "nudenet>=3.4.2",
     "transformers>=4.50.0,<6.0.0",
     "onnxruntime>=1.26.0",
     "torch>=2.12.0",
@@ -414,7 +413,6 @@ module = [
     "transformers.*",
     "torch.*",
     "yara.*",
-    "nudenet.*",
     "detect_secrets.*",
     "detect_secrets",
     "bandit.*",
