@@ -1,8 +1,9 @@
 name: Dependency Review
 
 # Blocks pull requests that introduce dependencies with known CRITICAL
-# vulnerabilities. Complements the container image Trivy gate in build-image.yml
-# by catching vulnerable manifest/lockfile changes immediately on PR diff.
+# vulnerabilities or licenses incompatible with Apache-2.0 distribution.
+# Complements the container image Trivy gate in build-image.yml and the full
+# transitive FOSSA scan in fossa.yml (and also runs on external fork PRs).
 
 on:
   pull_request:
@@ -24,9 +25,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check changed dependencies for critical advisories
+      - name: Check changed dependencies for critical advisories and disallowed licenses
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: critical
+          deny-licenses: >-
+            AGPL-1.0-only, AGPL-1.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later,
+            GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later,
+            SSPL-1.0, BUSL-1.1, Elastic-2.0, Commons-Clause
           comment-summary-in-pr: on-failure
           retry-on-snapshot-warnings: true

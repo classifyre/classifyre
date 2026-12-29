@@ -672,6 +672,7 @@ jobs:
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      FOSSA_REPORT_API_KEY: ${{ secrets.FOSSA_REPORT_API_KEY }}
     permissions:
       contents: write
       id-token: write

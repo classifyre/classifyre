@@ -1,0 +1,73 @@
+name: License Compliance (FOSSA)
+
+# Scans shipped product dependencies (Bun workspaces minus non-shipped
+# apps/studio and apps/e2e, all shipped Python CLI connector/detector groups,
+# packages/schemas, and docker/caddy Go modules) against FOSSA's open-source
+# licensing policy. Uses the least-privilege Push-Only FOSSA_API_KEY secret.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fossa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fossa:
+    name: FOSSA license compliance
+    # External fork PRs do not receive repository secrets; PR-diff license
+    # enforcement for forks is handled by dependency-review.yml.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Stage shipped dependency manifests
+        run: bun scripts/prepare-fossa-scan.mjs .fossa-scan
+
+      - name: Upload dependency graph to FOSSA
+        uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
+        with:
+          api-key: ${{ secrets.FOSSA_API_KEY }}
+          pinned-cli-version: v3.24.1
+          working-directory: .fossa-scan
+          branch: ${{ github.head_ref || github.ref_name }}
+          run-tests: false
+
+      - name: Enforce FOSSA license policy
+        uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
+        with:
+          api-key: ${{ secrets.FOSSA_API_KEY }}
+          pinned-cli-version: v3.24.1
+          working-directory: .fossa-scan
+          branch: ${{ github.head_ref || github.ref_name }}
+          run-tests: true
+
+      - name: Publish FOSSA report link
+        if: always()
+        run: |
+          {
+            echo "### FOSSA License Compliance"
+            echo "- Public FOSSA report: https://app.fossa.com/projects/git%2Bgithub.com%2Fclassifyre%2Fclassifyre"
+            echo "- Scoped to shipped dependencies (\`bun.lock\` without \`apps/studio\` / \`apps/e2e\`, shipped Python CLI connector groups, \`packages/schemas\`, and \`docker/caddy\`)."
+          } >> "${GITHUB_STEP_SUMMARY}"

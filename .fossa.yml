@@ -1,0 +1,30 @@
+# FOSSA CLI v3 configuration — https://github.com/fossas/fossa-cli/blob/master/docs/references/files/fossa-yml.md
+#
+# CI stages shipped manifests into `.fossa-scan/` via `bun scripts/prepare-fossa-scan.mjs`
+# so `apps/studio` (Remotion, never shipped) and `apps/e2e` are stripped from the
+# scanned `bun.lock` and all shipped Python CLI connector groups are included.
+# These path exclusions also guard manual `fossa` runs from the repository root.
+
+version: 3
+
+project:
+  name: classifyre
+  url: https://github.com/classifyre/classifyre
+
+paths:
+  exclude:
+    - apps/studio
+    - apps/e2e
+    - apps/cli/.venv
+    - apps/web/.next
+    - apps/documentation/build
+    - apps/marketing/build
+    - packages/schemas/.venv
+    - development
+    - dump_files
+    - showcases
+    - blender
+    - mascot
+    - .playwright-mcp
+    - .tools
+    - .fossa-scan
