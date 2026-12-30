@@ -5,6 +5,25 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.5] - 2026-12-30
+
+### Added
+
+- An incident now shows what else is built on the things that fail: workflows and Data Products that are not listed yet, each with what it uses and a button to add it. Agents get the same list over MCP.
+
+### Changed
+
+- Two sources that fail within the same hour for different known reasons, such as a refused password and an unreachable system, now get an incident each.
+
+### Fixed
+
+- Asset and finding detail pages now show the record name in their heading instead of generic "Asset Details" and "Finding Details" labels.
+- A Data Product that is built on several others turns healthy again as soon as all of them are. Before, it could stay degraded after the problem was gone, and keep its incident open.
+- In a new workspace, the notification that the first scan is complete no longer takes up to five minutes when the scan finishes very quickly.
+- Failed scans now say what went wrong in plain words, such as a refused sign-in or a system that cannot be reached, in the notification and on the incident, instead of showing program code.
+- An incident about a sudden rise in findings is no longer mixed with failures of workflows and Data Products that happen to use the same source.
+- A sudden rise in findings is now also noticed for a source that usually has none, and when it comes soon after an earlier one. Deleting the table that caused a rise no longer counts as another one.
+
 ## [1.3.4] - 2026-12-29
 
 ### Added
