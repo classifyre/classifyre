@@ -186,7 +186,12 @@ export class IncidentsService {
             subjectType: true,
             subjectId: true,
             signals: {
-              select: { kind: true, firstSeenAt: true, recoveredAt: true },
+              select: {
+                kind: true,
+                firstSeenAt: true,
+                recoveredAt: true,
+                details: true,
+              },
             },
           },
         },
@@ -208,6 +213,7 @@ export class IncidentsService {
           kind: signal.kind as IncidentSignalKind,
           firstSeenAt: signal.firstSeenAt,
           active: signal.recoveredAt === null,
+          reason: reasonOf(signal.details),
         })),
       ),
     }));
@@ -551,6 +557,11 @@ export class IncidentsService {
       data: { automatic: true },
     });
   }
+}
+
+function reasonOf(details: Prisma.JsonValue): string | null {
+  const reason = (details as { reason?: unknown } | null)?.reason;
+  return typeof reason === 'string' ? reason : null;
 }
 
 function distinct(subjects: readonly SubjectRef[]): SubjectRef[] {

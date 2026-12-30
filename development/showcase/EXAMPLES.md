@@ -146,6 +146,24 @@ A login reaches the products it was made for and nothing else, and gives at most
 query to people who may not export. The header of
 [`clients/examples_metabase.py`](clients/examples_metabase.py) says how to start Metabase.
 
+## Break it
+
+[`setup/incidents.py`](setup/incidents.py) makes things go wrong for real, waits for the incident that opens by
+itself, checks what [the docs](../../apps/documentation/docs/investigations/automatic.mdx) promise, and repairs it.
+
+```bash
+development/showcase/run.sh incidents.py outage       # the weather service stops: source, workflow, Data Product
+development/showcase/run.sh incidents.py password     # a new password for the login four sources share
+development/showcase/run.sh incidents.py import       # the nightly import loses the due dates of 60 invoices
+development/showcase/run.sh incidents.py leak         # an export with personal data appears in accounting
+development/showcase/run.sh incidents.py address      # a web service moves, one workflow stops alone
+development/showcase/run.sh incidents.py list         # what there is now
+```
+
+One at a time, three to six minutes each: failures within an hour may share an incident, on purpose. With
+`PAUSE=1` a scenario stops while everything is broken, so you can look at the board; `repair` puts the servers,
+passwords and rows back. The workspace scans one source at a time, so `password` takes the longest.
+
 ## For the blog update
 
 Not written yet, on purpose. What the workspace has to tell, with the page that shows it:

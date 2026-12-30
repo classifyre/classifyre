@@ -10320,6 +10320,11 @@
     "add": "Añadir",
     "remove": "Quitar del incidente",
     "seeWhy": "Ver por qué",
+    "builtOn": {
+      "hint": "No figura en la lista, pero depende de algo que está fallando:",
+      "on": "Usa {{name}}",
+      "add": "Añadir al incidente"
+    },
     "types": {
       "source": "Fuente",
       "workflow": "Flujo de trabajo",

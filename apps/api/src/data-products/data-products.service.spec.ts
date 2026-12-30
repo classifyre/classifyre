@@ -2420,6 +2420,43 @@ describe('DataProductsService', () => {
   });
 
   describe('health recomputation hooks', () => {
+    it('works a product out again when the last of its inputs recovers', async () => {
+      // `cockpit` reads `a` and `b`; both read one table that is right again.
+      const h = createHarness();
+      const reads: Record<string, string[]> = {
+        cockpit: ['asset-a', 'asset-b'],
+      };
+      const degraded = new Set(['a', 'b', 'cockpit']);
+      (h.prisma.dataProductOutputPort.findMany as jest.Mock).mockImplementation(
+        ({ where }: { where: any }) =>
+          Promise.resolve(
+            where.OR
+              ? [{ dataProductId: 'a' }, { dataProductId: 'b' }]
+              : where.inputs.hasSome.some((id: string) =>
+                    reads.cockpit.includes(id),
+                  )
+                ? [{ dataProductId: 'cockpit' }]
+                : [],
+          ),
+      );
+      const own = jest
+        .spyOn(h.service as any, 'recomputeOwnHealth')
+        .mockImplementation((id: any) => {
+          const before = degraded.has(id);
+          const now =
+            id === 'cockpit' && (degraded.has('a') || degraded.has('b'));
+          if (now) degraded.add(id);
+          else degraded.delete(id);
+          return Promise.resolve(before === now ? null : [`asset-${id}`]);
+        });
+
+      await h.service.recomputeHealthForBackingAssets(['invoices']);
+
+      expect([...degraded]).toEqual([]);
+      // Once: after both of its inputs.
+      expect(own.mock.calls.map(([id]) => id)).toEqual(['a', 'b', 'cockpit']);
+    });
+
     it('recomputes health when ODCS quality finishes on an Output Port backing asset', async () => {
       const h = createHarness();
       h.service.onModuleInit();
@@ -2428,16 +2465,26 @@ describe('DataProductsService', () => {
         { dataProductId: 'dp-1' },
         { dataProductId: 'dp-1' },
       ]);
-      const recomputeSpy = jest
-        .spyOn(h.service, 'recomputeHealth')
-        .mockResolvedValue();
+      const own = jest
+        .spyOn(h.service as never, 'recomputeOwnHealth')
+        .mockResolvedValue(null as never);
 
       await h.triggerQualityFinished(['backing-1']);
 
-      expect(recomputeSpy).toHaveBeenCalledTimes(1);
-      expect(recomputeSpy).toHaveBeenCalledWith('dp-1', {
-        seen: expect.any(Set),
-      });
+      expect(own).toHaveBeenCalledTimes(1);
+      expect(own).toHaveBeenCalledWith('dp-1', false);
+    });
+
+    it('looks again at what is unhealthy', async () => {
+      const h = createHarness();
+      (h.prisma.dataProduct.findMany as jest.Mock).mockResolvedValue([
+        { id: 'dp-stuck' },
+      ]);
+      const own = jest
+        .spyOn(h.service as never, 'recomputeOwnHealth')
+        .mockResolvedValue(null as never);
+      await h.service.recheckUnhealthy();
+      expect(own).toHaveBeenCalledWith('dp-stuck', false);
     });
 
     it('walks down the chain while health changes, and never in circles', async () => {

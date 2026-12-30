@@ -133,6 +133,7 @@ export * from './CaseCleanupItemDto';
 export * from './CaseCleanupPreviewDto';
 export * from './CaseCleanupResultDto';
 export * from './CaseCleanupRulesDto';
+export * from './CaseDependentDto';
 export * from './CaseEventDto';
 export * from './CaseEvidenceDto';
 export * from './CaseFindingDto';

@@ -135,6 +135,7 @@ Something is wrong with the data: what it affects, the evidence, and how it was 
 - **Fields:** priority · opened automatically · status · title · description · what it affects (the failing first) · numbers (findings, assets, hypotheses, watches) · assignee · updated. On the card, priority and status sit above the title, over the picture of the board
 - **Status:** open → in progress → resolved → archived
 - **An affected object** is failing, recovered, listed (nothing was wrong since it was added) or deleted. Its card shows icon · name · what is wrong · since when · state; its signals open in a drawer
+- **Built on it:** below what is affected, the Overview panel lists workflows and Data Products that use something still failing and are not on the incident: icon · name · what it uses · add. It suggests; only a person or a signal adds
 - **Opens** by hand, or by itself when scans or scheduled runs keep failing, a Data Product is unhealthy or findings rise suddenly (Settings, General). It resolves itself after recovery only while nobody has touched it
 - **Actions:** open the board · add evidence · add what it affects · take snapshot · export · resolve
 - **Code:** `cases/case-card.tsx`, `incidents/`, `case-board/`, `case-status-badge.tsx`

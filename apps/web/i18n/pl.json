@@ -10320,6 +10320,11 @@
     "add": "Dodaj",
     "remove": "Usuń z incydentu",
     "seeWhy": "Zobacz przyczynę",
+    "builtOn": {
+      "hint": "Nie ma na liście, ale opiera się na czymś, co nie działa:",
+      "on": "Używa: {{name}}",
+      "add": "Dodaj do incydentu"
+    },
     "types": {
       "source": "Źródło",
       "workflow": "Workflow",

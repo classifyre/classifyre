@@ -54,9 +54,12 @@ import {
 import {
   INCIDENTS_ACTOR,
   isIncidentSubjectType,
+  subjectKey,
+  type SubjectRef,
 } from './incidents/incident-rules';
 import { OPEN_INCIDENT } from './incidents/incidents.constants';
-import type { CaseSubjectDto } from './dto/case-subjects.dto';
+import type { CaseDependentDto, CaseSubjectDto } from './dto/case-subjects.dto';
+import { IncidentRelationsService } from './incidents/incident-relations.service';
 import {
   AddEvidenceDto,
   AddFindingDto,
@@ -190,6 +193,7 @@ export class CasesService {
     @Optional() private readonly escalation?: CaseEscalationService,
     @Optional() private readonly hypothesisRules?: CaseHypothesisRulesService,
     @Optional() private readonly subjects?: IncidentSubjectsService,
+    @Optional() private readonly relations?: IncidentRelationsService,
   ) {}
 
   async create(dto: CreateCaseDto): Promise<CaseResponseDto> {
@@ -296,6 +300,39 @@ export class CasesService {
     await this.ensureOpen(caseId);
     await this.subjectsOrFail().remove(caseId, caseSubjectId, actor);
     return (await this.findOne(caseId))!;
+  }
+
+  /**
+   * The workflows and Data Products built on what has not recovered yet: who
+   * else is hit, or will be. Nothing once the incident is resolved.
+   */
+  async dependents(caseId: string): Promise<CaseDependentDto[]> {
+    const found = await this.prisma.case.findUnique({
+      where: { id: caseId },
+      select: { status: true },
+    });
+    if (!found) throw new NotFoundException(`Case with ID ${caseId} not found`);
+    if (!OPEN_INCIDENT.includes(found.status) || !this.relations) return [];
+    const affected = await this.affectedOf(caseId);
+    const ref = (s: CaseSubjectDto): SubjectRef => ({
+      type: s.subjectType,
+      id: s.subjectId,
+    });
+    const names = new Map(affected.map((s) => [subjectKey(ref(s)), s.name]));
+    const dependents = await this.relations.dependents(
+      affected
+        .filter((s) => !s.missing && s.state !== 'recovered')
+        .map((s) => ref(s)),
+    );
+    return dependents
+      .filter((d) => !names.has(subjectKey(d.ref)))
+      .map((d) => ({
+        ...d.ref,
+        name: d.name,
+        health: d.health,
+        on: d.on,
+        onName: names.get(subjectKey(d.on)) ?? '',
+      }));
   }
 
   /** What a resolved incident affected is part of its record. */

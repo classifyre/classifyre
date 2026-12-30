@@ -81,6 +81,11 @@ export class NotificationWorker {
       {},
       { tz: 'UTC' },
     );
+    // Made before the queues were there, as after the first scan of a new
+    // workspace: nobody could ask for them yet.
+    await this.fanOutWaiting(new Date()).catch((error: unknown) => {
+      this.logger.warn(`Waiting notifications not asked: ${String(error)}`);
+    });
   }
 
   /**
@@ -196,17 +201,7 @@ export class NotificationWorker {
   /** Asks again for what was left behind, and forgets old notifications. */
   async sweep(): Promise<void> {
     const now = Date.now();
-    const since = new Date(now - EMAIL_EXPIRES_MS);
-    const waiting = await this.prisma.notification.findMany({
-      where: {
-        fannedOutAt: null,
-        createdAt: { gte: since, lt: new Date(now - FAN_OUT_LATE_MS) },
-      },
-      select: { id: true },
-      orderBy: { createdAt: 'asc' },
-      take: SWEEP_BATCH,
-    });
-    for (const { id } of waiting) await this.queue.fanOut(id);
+    await this.fanOutWaiting(new Date(now - FAN_OUT_LATE_MS));
 
     // No lower bound: the sender ends the ones that are too old to send.
     const unsent = await this.prisma.notificationRecipient.findMany({
@@ -234,6 +229,19 @@ export class NotificationWorker {
     // Not while something waits: people who follow a deleted source are still
     // to be told that it is gone.
     if (!(await this.waiting())) await this.forgetFollowsOfDeleted();
+  }
+
+  private async fanOutWaiting(before: Date): Promise<void> {
+    const waiting = await this.prisma.notification.findMany({
+      where: {
+        fannedOutAt: null,
+        createdAt: { gte: new Date(Date.now() - EMAIL_EXPIRES_MS), lt: before },
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+      take: SWEEP_BATCH,
+    });
+    for (const { id } of waiting) await this.queue.fanOut(id);
   }
 
   private async forgetOld(before: Date): Promise<void> {

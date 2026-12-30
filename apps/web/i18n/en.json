@@ -10320,6 +10320,11 @@
     "add": "Add",
     "remove": "Remove from incident",
     "seeWhy": "See why",
+    "builtOn": {
+      "hint": "Not listed, but built on something that is failing:",
+      "on": "Uses {{name}}",
+      "add": "Add to incident"
+    },
     "types": {
       "source": "Source",
       "workflow": "Workflow",

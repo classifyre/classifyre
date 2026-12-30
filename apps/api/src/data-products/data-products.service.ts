@@ -6427,32 +6427,62 @@ export class DataProductsService implements OnModuleInit {
   }
 
   /**
-   * {@link recomputeHealth}, then for every product built on it whose
-   * health follows, down the whole chain. `seen` keeps a product from being
-   * worked out twice in one walk.
+   * Works out the health of a product, then of every product built on it whose
+   * health follows, down the whole chain.
    */
   async recomputeHealth(
     productId: string,
-    options: {
-      seen?: Set<string>;
-      /** Its team hears the exact cause on its own, not the health too. */
-      teamTold?: boolean;
-    } = {},
+    /** Its team hears the exact cause on its own, not the health too. */
+    { teamTold = false }: { teamTold?: boolean } = {},
   ): Promise<void> {
-    const { seen = new Set<string>(), teamTold = false } = options;
-    if (seen.has(productId)) return;
-    seen.add(productId);
-    const changed = await this.recomputeOwnHealth(productId, teamTold);
-    if (!changed?.length) return;
-    const below = await this.prisma.dataProductOutputPort.findMany({
+    await this.recomputeHealthFrom([productId], teamTold);
+  }
+
+  /**
+   * Looks again at what is not healthy, so that nothing stays so after its
+   * cause is gone, whatever message was missed.
+   */
+  async recheckUnhealthy(): Promise<void> {
+    const rows = await this.prisma.dataProduct.findMany({
       where: {
-        inputs: { hasSome: changed },
-        dataProductId: { not: productId },
+        lifecycleStatus: { in: ['active', 'deprecated'] },
+        healthStatus: { in: ['degraded', 'blocked', 'unavailable'] },
       },
-      select: { dataProductId: true },
+      select: { id: true },
     });
-    for (const id of new Set((below ?? []).map((p) => p.dataProductId))) {
-      await this.recomputeHealth(id, { seen });
+    await this.recomputeHealthFrom(rows.map(({ id }) => id));
+  }
+
+  /**
+   * A product goes to the end of the queue each time something it reads has
+   * changed: one built on three others is right only after the last of them.
+   * With each goes the way that led to it, so a circle is walked once.
+   */
+  private async recomputeHealthFrom(
+    productIds: readonly string[],
+    teamTold = false,
+  ): Promise<void> {
+    const starts = new Set(productIds);
+    const queue = new Map([...starts].map((id) => [id, new Set<string>()]));
+    for (const [productId, way] of queue) {
+      queue.delete(productId);
+      const changed = await this.recomputeOwnHealth(
+        productId,
+        teamTold && starts.has(productId),
+      );
+      if (!changed?.length) continue;
+      const below = await this.prisma.dataProductOutputPort.findMany({
+        where: {
+          inputs: { hasSome: changed },
+          dataProductId: { not: productId },
+        },
+        select: { dataProductId: true },
+      });
+      for (const { dataProductId: id } of below ?? []) {
+        if (way.has(id)) continue;
+        const known = queue.get(id) ?? [];
+        queue.set(id, new Set([...known, ...way, productId]));
+      }
     }
   }
 
@@ -6920,11 +6950,7 @@ export class DataProductsService implements OnModuleInit {
       },
       select: { dataProductId: true },
     });
-    const productIds = [...new Set(ports.map((p) => p.dataProductId))];
-    const seen = new Set<string>();
-    for (const productId of productIds) {
-      await this.recomputeHealth(productId, { seen });
-    }
+    await this.recomputeHealthFrom(ports.map((p) => p.dataProductId));
   }
 
   /**

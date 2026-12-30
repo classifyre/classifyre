@@ -10320,6 +10320,11 @@
     "add": "Hinzufügen",
     "remove": "Aus dem Vorfall entfernen",
     "seeWhy": "Ursache ansehen",
+    "builtOn": {
+      "hint": "Nicht aufgeführt, baut aber auf etwas auf, das gerade ausfällt:",
+      "on": "Verwendet {{name}}",
+      "add": "Zum Vorfall hinzufügen"
+    },
     "types": {
       "source": "Quelle",
       "workflow": "Workflow",

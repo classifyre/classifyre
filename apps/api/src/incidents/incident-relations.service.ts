@@ -6,7 +6,13 @@ import {
   type IncidentSubjectType,
   type SubjectRef,
 } from './incident-rules';
-import { connectedTo, linksBetween, type SubjectLink } from './incident-graph';
+import {
+  builtOn,
+  connectedTo,
+  linksBetween,
+  type Dependent,
+  type SubjectLink,
+} from './incident-graph';
 
 type Db = Prisma.TransactionClient;
 
@@ -56,6 +62,48 @@ export class IncidentRelationsService {
     db: Db = this.prisma,
   ): Promise<Set<string>> {
     return connectedTo(subject, await this.links([subject, ...others], db));
+  }
+
+  /**
+   * The workflows and Data Products built on these objects, the nearest first:
+   * what suffers next. Those on their way in or out of use are left out.
+   */
+  async dependents(
+    subjects: readonly SubjectRef[],
+    db: Db = this.prisma,
+  ): Promise<Array<Dependent & { name: string; health: string | null }>> {
+    if (!subjects.length) return [];
+    const [workflows, products] = await Promise.all([
+      db.workflow.findMany({ select: { id: true, name: true } }),
+      db.dataProduct.findMany({
+        where: { lifecycleStatus: { in: ['active', 'deprecated'] } },
+        select: { id: true, name: true, healthStatus: true },
+      }),
+    ]);
+    const all = new Map<
+      string,
+      { ref: SubjectRef; name: string; health: string | null }
+    >();
+    for (const { id, name } of workflows)
+      all.set(subjectKey({ type: 'workflow', id }), {
+        ref: { type: 'workflow', id },
+        name,
+        health: null,
+      });
+    for (const { id, name, healthStatus } of products)
+      all.set(subjectKey({ type: 'data_product', id }), {
+        ref: { type: 'data_product', id },
+        name,
+        health: healthStatus,
+      });
+    const upstream = await this.directUpstream(
+      [...all.values()].map(({ ref }) => ref),
+      db,
+    );
+    return builtOn(subjects, upstream).flatMap((dependent) => {
+      const known = all.get(subjectKey(dependent.ref));
+      return known ? [{ ...known, ...dependent }] : [];
+    });
   }
 
   /** The source, workflow or Data Product each asset belongs to. */
@@ -165,13 +213,23 @@ export class IncidentRelationsService {
     if (workflowIds.length) {
       const workflows = await db.workflow.findMany({
         where: { id: { in: workflowIds } },
-        select: { id: true, inputs: true, engineSourceId: true },
+        select: {
+          id: true,
+          inputs: true,
+          engineSourceId: true,
+          // Where it keeps its results: a run fails when that is away.
+          storagePlace: { select: { sourceId: true } },
+        },
       });
       for (const workflow of workflows) {
         const key = subjectKey({ type: 'workflow', id: workflow.id });
         add(assets, key, inputAssets(workflow.inputs));
         if (workflow.engineSourceId)
           add(refs, key, [{ type: 'source', id: workflow.engineSourceId }]);
+        if (workflow.storagePlace)
+          add(refs, key, [
+            { type: 'source', id: workflow.storagePlace.sourceId },
+          ]);
       }
     }
 

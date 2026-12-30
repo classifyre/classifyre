@@ -24,6 +24,7 @@ import type {
   AttachFindingsResponseDto,
   CaseCleanupPreviewDto,
   CaseCleanupRulesDto,
+  CaseDependentDto,
   CaseEventDto,
   CaseEvidenceDto,
   CaseFindingDto,
@@ -82,6 +83,8 @@ import {
     CaseCleanupPreviewDtoToJSON,
     CaseCleanupRulesDtoFromJSON,
     CaseCleanupRulesDtoToJSON,
+    CaseDependentDtoFromJSON,
+    CaseDependentDtoToJSON,
     CaseEventDtoFromJSON,
     CaseEventDtoToJSON,
     CaseEvidenceDtoFromJSON,
@@ -303,6 +306,10 @@ export interface CasesControllerCloseRequest {
 
 export interface CasesControllerCreateRequest {
     createCaseDto: CreateCaseDto;
+}
+
+export interface CasesControllerDependentsRequest {
+    id: string;
 }
 
 export interface CasesControllerFindOneRequest {
@@ -1689,6 +1696,43 @@ export class CasesApi extends runtime.BaseAPI {
      */
     async casesControllerCreate(requestParameters: CasesControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CaseResponseDto> {
         const response = await this.casesControllerCreateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Workflows and Data Products built on what the incident affects, and not on it themselves
+     */
+    async casesControllerDependentsRaw(requestParameters: CasesControllerDependentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CaseDependentDto>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling casesControllerDependents().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/cases/{id}/dependents`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CaseDependentDtoFromJSON));
+    }
+
+    /**
+     * Workflows and Data Products built on what the incident affects, and not on it themselves
+     */
+    async casesControllerDependents(requestParameters: CasesControllerDependentsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CaseDependentDto>> {
+        const response = await this.casesControllerDependentsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

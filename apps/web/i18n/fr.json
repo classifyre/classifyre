@@ -10320,6 +10320,11 @@
     "add": "Ajouter",
     "remove": "Retirer de l’incident",
     "seeWhy": "Voir pourquoi",
+    "builtOn": {
+      "hint": "Absent de la liste, mais dépend d’un élément en échec :",
+      "on": "Utilise {{name}}",
+      "add": "Ajouter à l’incident"
+    },
     "types": {
       "source": "Source",
       "workflow": "Workflow",

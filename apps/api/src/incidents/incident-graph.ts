@@ -1,4 +1,4 @@
-import { subjectKey, type SubjectRef } from './incident-rules';
+import { subjectKey, subjectOf, type SubjectRef } from './incident-rules';
 
 /** What each object is built on directly, by {@link subjectKey}. */
 export type Upstream = ReadonlyMap<string, readonly SubjectRef[]>;
@@ -32,6 +32,40 @@ export function linksBetween(
     }
   }
   return links;
+}
+
+export interface Dependent {
+  ref: SubjectRef;
+  /** The affected object it is built on, the nearest one. */
+  on: SubjectRef;
+}
+
+/**
+ * Everything built on the affected objects and not affected itself, directly
+ * or through others, the nearest first.
+ */
+export function builtOn(
+  affected: readonly SubjectRef[],
+  upstream: Upstream,
+): Dependent[] {
+  const downstream = new Map<string, string[]>();
+  for (const [key, refs] of upstream)
+    for (const ref of refs) {
+      const from = subjectKey(ref);
+      downstream.set(from, [...(downstream.get(from) ?? []), key]);
+    }
+  const seen = new Set(affected.map(subjectKey));
+  const found: Dependent[] = [];
+  const queue = affected.map((on) => ({ key: subjectKey(on), on }));
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    for (const key of downstream.get(next.key) ?? []) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push({ ref: subjectOf(key), on: next.on });
+      queue.push({ key, on: next.on });
+    }
+  }
+  return found;
 }
 
 /** The keys of everything linked to `subject`, either way, directly or not. */

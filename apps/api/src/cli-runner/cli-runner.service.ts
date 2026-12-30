@@ -82,6 +82,8 @@ import {
   type NotebookInputFile,
 } from './kubernetes-cli-job.service';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
+import { cliErrorSummary } from './cli-error-summary';
+import { isSpike, stillThere, usualFindings } from './findings-spike';
 import { knownScanError } from './known-scan-error';
 import { RunnerLogStorageService } from './runner-log-storage.service';
 import { buildNotebookEnvironment } from './notebook-env';
@@ -2173,7 +2175,7 @@ export class CliRunnerService {
     }
 
     const baseMessage = this.kubernetesExitMessage(result.exitCode);
-    const cliError = this.extractLastCliError(output);
+    const cliError = cliErrorSummary(output);
     const contextParts = [result.failureContext, cliError].filter(Boolean);
     const errorMessage =
       contextParts.length > 0
@@ -2218,45 +2220,6 @@ export class CliRunnerService {
       return 'Job exited with an error.';
     }
     return `Job failed with exit code ${exitCode}.`;
-  }
-
-  private extractLastCliError(output: string): string | undefined {
-    if (!output) return undefined;
-
-    const lines = output.split('\n');
-
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const line = lines[i].trim();
-      if (!line) continue;
-
-      const errorMatch = line.match(
-        /^(?:ERROR|CRITICAL|FATAL):[^\s]*\s+(.+)$/i,
-      );
-      if (errorMatch) {
-        return errorMatch[1].slice(0, 1000);
-      }
-
-      if (/^Traceback \(most recent call last\)/i.test(line)) {
-        const traceLines = lines.slice(i).join('\n').slice(0, 1500);
-        return traceLines;
-      }
-    }
-
-    const lastNonEmpty = lines
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .slice(-3)
-      .join('\n');
-
-    if (
-      lastNonEmpty &&
-      !/^INFO:/i.test(lastNonEmpty) &&
-      lastNonEmpty.length > 5
-    ) {
-      return lastNonEmpty.slice(0, 1000);
-    }
-
-    return undefined;
   }
 
   private async persistKubernetesExecutionIdentity(
@@ -4477,23 +4440,24 @@ export class CliRunnerService {
         });
       }
 
-      // Anomaly: significant spike in findings vs. rolling baseline
+      // Anomaly: far more findings than usual
+      const present = stillThere({ totalFindings, findingsResolved });
       const baseline = await this.getBaselineFindings(sourceId, runnerId);
-      if (
-        baseline > 0 &&
-        totalFindings > baseline * 3 &&
-        totalFindings - baseline > 20
-      ) {
-        const multiplier = (totalFindings / baseline).toFixed(1);
+      if (isSpike(present, baseline)) {
+        // From nothing there is no factor: say that there were none.
+        const compared =
+          baseline > 0
+            ? `${(present / baseline).toFixed(1)}× as many as usual (${baseline})`
+            : 'usually there are none';
         await this.tellAboutScan(runner, 'participants', {
           type: NotificationType.FINDING,
           event: NotificationEvent.FINDINGS_SPIKE,
           severity: Severity.HIGH,
           title: `Unusual spike in findings for ${sourceName}`,
-          message: `${totalFindings} findings detected — ${multiplier}× more than usual (avg: ${Math.round(baseline)}).`,
+          message: `${present} findings detected — ${compared}.`,
           actionUrl: `/scans/${runnerId}`,
           isImportant: true,
-          metadata: { totalFindings, baseline, multiplier },
+          metadata: { totalFindings: present, baseline },
         });
       }
 
@@ -4504,10 +4468,10 @@ export class CliRunnerService {
       );
       if (
         previousFindings > 0 &&
-        previousFindings > totalFindings * 3 &&
-        previousFindings - totalFindings > 20
+        previousFindings > present * 3 &&
+        previousFindings - present > 20
       ) {
-        const dropped = previousFindings - totalFindings;
+        const dropped = previousFindings - present;
         await this.tellAboutScan(runner, 'participants', {
           type: NotificationType.FINDING,
           event: NotificationEvent.FINDINGS_MASS_RESOLVED,
@@ -4516,7 +4480,7 @@ export class CliRunnerService {
           message: `${dropped} fewer findings than last scan — verify this is expected.`,
           actionUrl: `/findings?source=${sourceId}&status=RESOLVED`,
           isImportant: true,
-          metadata: { totalFindings, previousFindings, dropped },
+          metadata: { totalFindings: present, previousFindings, dropped },
         });
       }
     }
@@ -4906,10 +4870,11 @@ export class CliRunnerService {
     );
   }
 
+  /** What its last scans usually found; null when this is the first. */
   private async getBaselineFindings(
     sourceId: string,
     excludeRunnerId: string,
-  ): Promise<number> {
+  ): Promise<number | null> {
     const runs = await this.prisma.runner.findMany({
       where: {
         sourceId,
@@ -4918,10 +4883,9 @@ export class CliRunnerService {
       },
       orderBy: { completedAt: 'desc' },
       take: 5,
-      select: { totalFindings: true },
+      select: { totalFindings: true, findingsResolved: true },
     });
-    if (runs.length === 0) return 0;
-    return runs.reduce((sum, r) => sum + r.totalFindings, 0) / runs.length;
+    return usualFindings(runs.map(stillThere));
   }
 
   private async getPreviousRunFindings(
@@ -4935,9 +4899,9 @@ export class CliRunnerService {
         id: { not: excludeRunnerId },
       },
       orderBy: { completedAt: 'desc' },
-      select: { totalFindings: true },
+      select: { totalFindings: true, findingsResolved: true },
     });
-    return prev?.totalFindings ?? 0;
+    return prev ? stillThere(prev) : 0;
   }
 
   private toSerializableErrorDetails(

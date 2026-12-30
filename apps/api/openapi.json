@@ -6045,6 +6045,40 @@
         ]
       }
     },
+    "/cases/{id}/dependents": {
+      "get": {
+        "operationId": "CasesController_dependents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseDependentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Workflows and Data Products built on what the incident affects, and not on it themselves",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
     "/cases/{id}/subjects/{caseSubjectId}": {
       "delete": {
         "operationId": "CasesController_removeSubject",
@@ -31487,6 +31521,49 @@
         },
         "required": [
           "subjects"
+        ]
+      },
+      "CaseDependentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "workflow",
+              "data_product"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Its id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "nullable": true,
+            "description": "The health of a Data Product. A live one stays healthy until something measures it, also while its source is away."
+          },
+          "on": {
+            "description": "The affected object it is built on, the nearest one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSubjectRefDto"
+              }
+            ]
+          },
+          "onName": {
+            "type": "string",
+            "description": "The name of that object"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "on",
+          "onName"
         ]
       },
       "AddEvidenceDto": {

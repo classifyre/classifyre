@@ -3631,7 +3631,7 @@
         {
           "name": "get_case",
           "title": "Get Incident",
-          "description": "Fetch a single incident with evidence, findings, and linked questions.",
+          "description": "Fetch a single incident with what it affects, evidence, findings, and linked questions. `builtOnIt` names the workflows and Data Products built on what still fails: they are hit too, or will be.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,

@@ -105,3 +105,32 @@ export class CaseSubjectDto {
   @ApiProperty({ type: [CaseSignalDto], description: 'Newest first' })
   signals!: CaseSignalDto[];
 }
+
+/** Built on something an incident affects, and not on the incident itself. */
+export class CaseDependentDto {
+  @ApiProperty({ enum: ['workflow', 'data_product'] })
+  type!: IncidentSubjectType;
+
+  @ApiProperty({ description: 'Its id' })
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The health of a Data Product. A live one stays healthy until something measures it, also while its source is away.',
+  })
+  health!: string | null;
+
+  @ApiProperty({
+    type: CaseSubjectRefDto,
+    description: 'The affected object it is built on, the nearest one',
+  })
+  on!: CaseSubjectRefDto;
+
+  @ApiProperty({ description: 'The name of that object' })
+  onName!: string;
+}

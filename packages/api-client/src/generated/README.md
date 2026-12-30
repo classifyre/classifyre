@@ -147,6 +147,7 @@ All URIs are relative to *http://localhost*
 *CasesApi* | [**casesControllerAttachFindings**](docs/CasesApi.md#casescontrollerattachfindings) | **POST** /cases/{id}/findings | Batch-attach findings (asset evidence rows are created as needed)
 *CasesApi* | [**casesControllerClose**](docs/CasesApi.md#casescontrollerclose) | **POST** /cases/{id}/close | Close an incident with a conclusion (archives linked inquiries)
 *CasesApi* | [**casesControllerCreate**](docs/CasesApi.md#casescontrollercreate) | **POST** /cases | Create an incident (optionally linking questions)
+*CasesApi* | [**casesControllerDependents**](docs/CasesApi.md#casescontrollerdependents) | **GET** /cases/{id}/dependents | Workflows and Data Products built on what the incident affects, and not on it themselves
 *CasesApi* | [**casesControllerFindOne**](docs/CasesApi.md#casescontrollerfindone) | **GET** /cases/{id} | Get an incident with evidence, findings and linked questions
 *CasesApi* | [**casesControllerGraph**](docs/CasesApi.md#casescontrollergraph) | **GET** /cases/{id}/graph | Get the evidence neighbourhood graph for an incident
 *CasesApi* | [**casesControllerLinkInquiries**](docs/CasesApi.md#casescontrollerlinkinquiries) | **POST** /cases/{id}/inquiries | Link inquiries to an incident (already-linked ones are ignored)
@@ -766,6 +767,7 @@ All URIs are relative to *http://localhost*
 - [CaseCleanupPreviewDto](docs/CaseCleanupPreviewDto.md)
 - [CaseCleanupResultDto](docs/CaseCleanupResultDto.md)
 - [CaseCleanupRulesDto](docs/CaseCleanupRulesDto.md)
+- [CaseDependentDto](docs/CaseDependentDto.md)
 - [CaseEventDto](docs/CaseEventDto.md)
 - [CaseEvidenceDto](docs/CaseEvidenceDto.md)
 - [CaseFindingDto](docs/CaseFindingDto.md)

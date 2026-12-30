@@ -1,0 +1,1 @@
+An incident now shows what else is built on the things that fail: workflows and Data Products that are not listed yet, each with what it uses and a button to add it. Agents get the same list over MCP.

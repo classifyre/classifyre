@@ -24,6 +24,15 @@ export interface SubjectRef {
 export const subjectKey = (subject: SubjectRef): string =>
   `${subject.type}:${subject.id}`;
 
+/** The object of a {@link subjectKey}. */
+export const subjectOf = (key: string): SubjectRef => {
+  const at = key.indexOf(':');
+  return {
+    type: key.slice(0, at) as IncidentSubjectType,
+    id: key.slice(at + 1),
+  };
+};
+
 /** What can go wrong with it. */
 export const INCIDENT_SIGNAL_KINDS = [
   'scan_failed',
@@ -278,14 +287,18 @@ export interface IncidentCandidate {
     kind: IncidentSignalKind;
     firstSeenAt: Date;
     active: boolean;
+    /** Why, when a scan said so. */
+    reason?: string | null;
   }>;
 }
 
 /**
  * Where a failure that opens an incident goes: into the open one about the
  * same object, else back into one that resolved itself within a day, else into
- * the open one about something connected, else into one that started within the
- * hour with the same signal (a platform-wide outage). Null: a new one.
+ * the open one about something connected that is broken, else into one that started within the
+ * hour with the same signal (a platform-wide outage). Two scans that fail for
+ * known reasons that differ are two problems, whatever the time. Null: a new
+ * one.
  */
 export function pickIncident(
   observation: Observation,
@@ -315,22 +328,31 @@ export function pickIncident(
   );
   if (again) return { id: again.id, how: 'reopen' };
 
-  const related = newest.find(
-    (c) =>
-      c.open &&
-      holds(c, connected) &&
-      (c.signals.some((s) => s.active) ||
-        at - c.createdAt.getTime() <= CONNECTED_WINDOW_MS),
-  );
+  // More findings break nothing that is built on the source, and nothing that
+  // is broken explains them: a leak and a failed job stay two incidents.
+  const breaks = (kind: IncidentSignalKind) => kind !== 'findings_spike';
+  const related = newest.find((c) => {
+    if (!c.open || !breaks(observation.kind) || !holds(c, connected))
+      return false;
+    const broken = c.signals.filter((s) => breaks(s.kind));
+    if (broken.some((s) => s.active)) return true;
+    return (
+      (broken.length > 0 || c.signals.length === 0) &&
+      at - c.createdAt.getTime() <= CONNECTED_WINDOW_MS
+    );
+  });
   if (related) return { id: related.id, how: 'connected' };
 
+  const why = observation.details.reason;
+  const alike = (s: IncidentCandidate['signals'][number]) =>
+    s.kind === observation.kind && (!s.reason || !why || s.reason === why);
   // Counted from when the incident began, so a slow trickle never chains.
   const together = newest.find(
     (c) =>
       c.open &&
       c.automatic &&
       at - c.createdAt.getTime() <= SAME_SIGNAL_WINDOW_MS &&
-      c.signals.some((s) => s.kind === observation.kind),
+      c.signals.some(alike),
   );
   return together ? { id: together.id, how: 'same_time' } : null;
 }

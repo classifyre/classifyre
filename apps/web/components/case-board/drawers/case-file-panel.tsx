@@ -83,7 +83,7 @@ export function CaseFilePanel({
   return (
     <div className="space-y-6" data-testid="case-file-panel">
       <DetailsSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onStatusChanged={onChanged} />
-      <AffectedSection readOnly={readOnly} />
+      <AffectedSection caseId={caseId} readOnly={readOnly} />
       <MeaningSection caseId={caseId} readOnly={readOnly} />
       <CleanupSection caseId={caseId} caseData={caseData} readOnly={readOnly} onChanged={onChanged} />
       <ConclusionSection caseId={caseId} caseData={caseData} readOnly={readOnly} onSaved={onCaseChanged} onClosed={onChanged} />

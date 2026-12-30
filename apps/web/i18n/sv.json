@@ -10320,6 +10320,11 @@
     "add": "Lägg till",
     "remove": "Ta bort från incidenten",
     "seeWhy": "Se varför",
+    "builtOn": {
+      "hint": "Finns inte i listan, men bygger på något som inte fungerar:",
+      "on": "Använder {{name}}",
+      "add": "Lägg till i incidenten"
+    },
     "types": {
       "source": "Källa",
       "workflow": "Arbetsflöde",

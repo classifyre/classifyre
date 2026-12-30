@@ -29,6 +29,8 @@ What is known to be wrong with the structure. Add a row when you find something 
 | IA-18 | Private copies of shared badges and tone maps | `SeverityBadge` in `regex-detector-editor.tsx`, `StatusBadge` in `custom-detector-tests.tsx`, `CLASSIFICATION_TONE` in `governance/columns-card.tsx` and `data-products/inherited-tag.tsx` | 3 | open |
 | IA-27 | A failed page shows the server's raw answer | `/sources/[id]` prints `search/runners failed (500): {"statusCode":500,…}` under its heading | 1 | open |
 | IA-28 | People without the right can open and fill in the form for an AI provider | `/settings/ai/providers/new` as a visitor; `ai-provider-editor-page.tsx` checks no capability, only `/settings` does | 2 | open |
+| IA-36 | An incident nobody touched says "Last changed by" the first person who opened it: the board saves its first layout and picture in their name | `/incidents/[id]`, Overview; `ChangedBy` reads the audit log | 3 | open |
+| IA-37 | An incident that opened by itself keeps the name of the first object, also when twelve more joined it: "SQL 10: Data Product is not healthy" for one bad table | `incidents.service.ts` names it once, when it opens | 3 | open |
 | IA-31 | Some lists forget their page when the address is shared or reloaded | `inquiries-table.tsx`, `custom-detectors-table.tsx`; workflows keep it (`lib/workflow-list.ts`) | 3 | open |
 
 ## Fixed

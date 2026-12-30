@@ -35,7 +35,7 @@ import {
   UpdateCaseFindingNoteDto,
   UpdateEvidenceNoteDto,
 } from '../dto/case.dto';
-import { AddCaseSubjectsDto } from '../dto/case-subjects.dto';
+import { AddCaseSubjectsDto, CaseDependentDto } from '../dto/case-subjects.dto';
 import { GraphResponseDto } from '../dto/graph.dto';
 import { AccessArea, Requires } from '../identity/access.decorators';
 
@@ -112,6 +112,16 @@ export class CasesController {
     @ActorRef() actor: string | undefined,
   ): Promise<CaseResponseDto> {
     return this.casesService.addSubjects(id, dto?.subjects, actor);
+  }
+
+  @Get(':id/dependents')
+  @ApiOperation({
+    summary:
+      'Workflows and Data Products built on what the incident affects, and not on it themselves',
+  })
+  @ApiResponse({ status: 200, type: [CaseDependentDto] })
+  dependents(@Param('id') id: string): Promise<CaseDependentDto[]> {
+    return this.casesService.dependents(id);
   }
 
   @Delete(':id/subjects/:caseSubjectId')

@@ -9,7 +9,7 @@ const TICK_CRON = '7 * * * *';
  * End dates of Data Products, for one namespace (design 2026-12-19): every
  * hour, products past their end date retire, and readers and teams hear a
  * week before something ends. External ports are checked against the
- * catalog and lineage graph too.
+ * catalog and lineage graph too, and what is unhealthy is looked at again.
  */
 @Injectable()
 export class DataProductsWorker {
@@ -38,6 +38,9 @@ export class DataProductsWorker {
     });
     await this.products.fillWaitingPorts().catch((error: unknown) => {
       this.logger.warn(`Data Products of workflows: ${String(error)}`);
+    });
+    await this.products.recheckUnhealthy().catch((error: unknown) => {
+      this.logger.warn(`Health of Data Products: ${String(error)}`);
     });
     const done = await this.products.sunsetTick(now).catch((error: unknown) => {
       this.logger.warn(`Data Product end dates: ${String(error)}`);

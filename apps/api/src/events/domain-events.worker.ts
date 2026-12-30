@@ -87,9 +87,33 @@ export class DomainEventsWorker {
       {},
       { tz: 'UTC' },
     );
+    await this.catchUp(boss);
     this.logger.log(
       `Registered worker for queue ${DOMAIN_EVENTS_DISPATCH_QUEUE}`,
     );
+  }
+
+  /**
+   * A new workspace can finish its first scan before its queues exist: ask for
+   * what was recorded until now, instead of leaving it to the next sweep.
+   */
+  private async catchUp(
+    boss: Awaited<ReturnType<PgBossService['getBossAsync']>>,
+  ): Promise<void> {
+    try {
+      const waiting = await this.prisma.domainEvent.findFirst({
+        where: { dispatchedAt: null },
+        select: { id: true },
+      });
+      if (!waiting) return;
+      await boss.send(
+        DOMAIN_EVENTS_DISPATCH_QUEUE,
+        {},
+        { singletonKey: 'dispatch', expireInSeconds: 600 },
+      );
+    } catch (error) {
+      this.logger.warn(`Waiting domain events not asked: ${String(error)}`);
+    }
   }
 
   /** Dispatches everything pending in the current workspace. */

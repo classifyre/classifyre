@@ -66,6 +66,15 @@ you see which one to look at first.
 
 The state keeps itself up to date while the incident is open.
 
+### Who else is hit
+
+Below the list, the Overview panel names the workflows and Data Products that are
+**built on something that is failing** but are not on the incident, with what they
+use. They may not have run yet. Or nothing measures them: a Data Product that is
+read live stays *healthy* until a quality rule says otherwise, even while its
+source is away. Tell the people who use them, or press **+** to add one to the
+incident.
+
 ---
 
 ## Starting an incident

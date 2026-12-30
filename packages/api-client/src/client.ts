@@ -356,6 +356,7 @@ export type {
   BoardAffectedLineDto,
   CaseSignalDto,
   CaseSubjectDto,
+  CaseDependentDto,
   CaseSubjectRefDto,
   IncidentRulesDto,
   UpdateIncidentRulesDto,

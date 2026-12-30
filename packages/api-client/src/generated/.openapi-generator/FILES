@@ -143,6 +143,7 @@ docs/CaseCleanupItemDto.md
 docs/CaseCleanupPreviewDto.md
 docs/CaseCleanupResultDto.md
 docs/CaseCleanupRulesDto.md
+docs/CaseDependentDto.md
 docs/CaseEventDto.md
 docs/CaseEvidenceDto.md
 docs/CaseFindingDto.md
@@ -1092,6 +1093,7 @@ src/models/CaseCleanupItemDto.ts
 src/models/CaseCleanupPreviewDto.ts
 src/models/CaseCleanupResultDto.ts
 src/models/CaseCleanupRulesDto.ts
+src/models/CaseDependentDto.ts
 src/models/CaseEventDto.ts
 src/models/CaseEvidenceDto.ts
 src/models/CaseFindingDto.ts

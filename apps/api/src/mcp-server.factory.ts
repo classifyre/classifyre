@@ -4173,7 +4173,7 @@ export class McpServerFactoryService {
       {
         title: 'Get Incident',
         description:
-          'Fetch a single incident with evidence, findings, and linked questions.',
+          'Fetch a single incident with what it affects, evidence, findings, and linked questions. `builtOnIt` names the workflows and Data Products built on what still fails: they are hit too, or will be.',
         inputSchema: {
           id: z.string().uuid(),
         },
@@ -4187,7 +4187,10 @@ export class McpServerFactoryService {
         if (!found) {
           throw new NotFoundException(`Case with ID ${id} not found`);
         }
-        return jsonResult(found);
+        return jsonResult({
+          ...found,
+          builtOnIt: await this.casesService.dependents(id),
+        });
       },
     );
 
