@@ -1,0 +1,370 @@
+---
+slug: /data-incident-management
+title: "Zarządzanie incydentami danych: 7 kroków sprawdzonych na 5 awariach"
+description: "Czym jest incydent danych, czym różni się od naruszenia danych i jak go obsłużyć w siedmiu krokach. Z wynikami pięciu awarii wywołanych celowo i szablonem do skopiowania."
+date: 2026-12-30T00:00:00.000Z
+tags:
+  - incydenty-danych
+  - jakość-danych
+  - data-observability
+  - data-lineage
+  - produkty-danych
+image: /blog/assets/images/data-incident-management.webp
+keywords:
+  - incydent danych
+  - co to jest incydent danych
+  - zarządzanie incydentami danych
+  - incydent danych a naruszenie danych
+  - proces obsługi incydentów danych
+  - incydent jakości danych
+  - awaria pipeline’u danych
+  - analiza przyczyn w pipeline danych
+  - zmęczenie alertami w zespole danych
+  - szablon raportu z incydentu danych
+  - data observability open source
+authors:
+  - classifyre
+social:
+  description: "Jedno zmienione hasło, cztery niedziałające źródła i 57 rzeczy, które się na nich opierają. Czym jest incydent danych, jak go obsłużyć w siedmiu krokach i czego nauczyło nas pięciokrotne zepsucie własnego systemu."
+  twitterTitle: "Zarządzanie incydentami danych: 7 kroków sprawdzonych na 5 awariach"
+  twitterDescription: "Czym jest incydent danych, proces w siedmiu krokach, szablon raportu i wyniki pięciu awarii wywołanych celowo."
+  tags: ["incydenty danych", "jakość danych", "data observability", "analiza przyczyn", "data lineage"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-incident-management.webp"
+  eyebrow="Poradnik"
+  title="Zarządzanie incydentami danych: 7 kroków sprawdzonych na 5 awariach"
+  description="W piątek ktoś zmienia hasło. W poniedziałek kierownictwo pyta, czy liczba w raporcie jest prawidłowa. Pięć razy zepsuliśmy własny system, żeby sprawdzić, kto zauważy pierwszy."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Zarządzanie incydentami danych: 7 kroków sprawdzonych na 5 awariach"
+  description="Czym jest incydent danych, czym różni się od naruszenia danych i jak go obsłużyć w siedmiu krokach. Z wynikami pięciu awarii wywołanych celowo i szablonem do skopiowania."
+  path="/pl/blog/articles/data-incident-management"
+  datePublished="2026-12-30T00:00:00.000Z"
+  dateModified="2026-12-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  image="/blog/assets/images/data-incident-management.webp"
+  about={["Zarządzanie incydentami danych", "Jakość danych", "Data observability", "Analiza przyczyn", "Data lineage"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Zarządzanie incydentami danych: 7 kroków sprawdzonych na 5 awariach"
+  path="/pl/blog/articles/data-incident-management/"
+  tags={["incydenty-danych", "jakość-danych", "data-observability", "data-lineage", "produkty-danych"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="One Password Changed. 57 Things Depended on It. One Incident."
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Incydent danych to okres, w którym dane, na których polegają ludzie lub systemy, są błędne, spóźnione,
+niepełne albo w niewłaściwym miejscu.** Ma początek, listę tego, czego dotyczy, przyczynę i koniec.
+Zarządzanie incydentami danych to wszystko, co robisz między początkiem a końcem, oraz notatka, którą
+zostawiasz, żeby to samo nie zdarzyło się drugi raz.
+
+Większość incydentów danych jest cicha. Nic się nie zawiesza. Raport otwiera się jak zwykle, a liczba w nim
+jest błędna. Dlatego wzięliśmy działający system z 48 produktami danych i zepsuliśmy go celowo, pięć razy.
+Poniżej znajdziesz to, co się stało, proces w siedmiu krokach i szablon raportu.
+
+## Incydent danych, problem z jakością czy naruszenie danych?
+
+Te pojęcia się mylą, a różnica decyduje o tym, kto musi działać i jak szybko.
+
+| Pojęcie | Co oznacza | Przykład | Kto działa |
+| --- | --- | --- | --- |
+| **Problem z jakością danych** | Coś w danych się nie zgadza. Być może nikt tego jeszcze nie zauważył i nikt nie poniósł szkody | Dwie pisownie tego samego dostawcy | Osoba odpowiedzialna za tabelę, w planowanym terminie |
+| **Incydent danych** | Dane, na których ktoś polega, są błędne, spóźnione, niepełne albo w niewłaściwym miejscu | 60 faktur przychodzi bez terminu płatności, a korzysta z nich plan płatności | Zespół danych, teraz |
+| **Incydent bezpieczeństwa** | Coś zagraża poufności, integralności lub dostępności systemu | Skradzione dane logowania | Dział bezpieczeństwa |
+| **Naruszenie ochrony danych osobowych** | Naruszenie bezpieczeństwa, przez które dane osobowe zostają utracone, zmienione albo zobaczone przez niewłaściwe osoby | Lista klientów w miejscu, które mogą czytać inni | Bezpieczeństwo i ochrona danych |
+
+Jedno zdarzenie może być kilkoma z nich naraz. W Europie ma to znaczenie: naruszenie ochrony danych osobowych,
+które prawdopodobnie oznacza ryzyko dla ludzi, trzeba zgłosić organowi [w ciągu 72 godzin od jego
+stwierdzenia](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en). Zespół danych, który znajdzie
+tabelę klientów w niewłaściwym miejscu, nie powinien więc tylko posprzątać. Najpierw warto zapisać, co tam było,
+i powiadomić osoby, które decydują o zgłoszeniu.
+
+## Dlaczego biznes często zauważa pierwszy
+
+Monitoring zwykle patrzy na maszynę: czy zadanie się uruchomiło, czy skończyło się bez błędu? Zadanie może
+działać bez zarzutu i wczytać złe dane. Wtedy pierwszym testem jest człowiek, który wie, jak powinna wyglądać ta
+liczba.
+
+Dwa przykłady z zewnątrz:
+
+- W 2022 roku firma **Unity**, twórca silnika gier, poinformowała, że złe dane od jednego dużego klienta uszkodziły
+  model jej systemu reklamowego. Spodziewała się, że w tamtym roku będzie ją to kosztować [około 110 milionów
+  dolarów](https://www.fool.com/investing/2022/05/20/is-unity-stock-a-buy-after-crashing-and-burning-la).
+- W [ankiecie z 2023 roku wśród 200 specjalistów od danych](https://montecarlo.ai/blog-data-quality-survey) 74%
+  odpowiedziało, że to biznes znajduje problemy pierwszy, zawsze lub zazwyczaj. Ankieta pochodzi od Monte Carlo,
+  firmy sprzedającej monitoring danych. Nawet po odjęciu jednej trzeciej zostaje około połowy.
+
+Zwykłą odpowiedzią jest więcej alertów, a wtedy zaczyna się kolejny problem. Jedno zepsute źródło może wywołać
+alert dla każdej tabeli, każdego workflow i każdego raportu, który za nim stoi. Po trzecim poranku z czterdziestoma
+wiadomościami nikt ich już nie czyta.
+
+## Trzy pomysły od Ubera i Graba
+
+Obie firmy opisały, jak radzą sobie z tym na ogromną skalę. Zbudowały własne narzędzia i nie używają Classifyre.
+Te pomysły sprawdzają się też w małym zespole:
+
+1. **Poczekaj, aż to będzie prawdziwe.** [Uber](https://www.uber.com/ie/en/blog/operational-excellence-data-quality/)
+   wywołuje alert, gdy test nie przechodzi przez jakiś czas, a nie przy pierwszej czkawce, i zamyka go, gdy test
+   znów przechodzi.
+2. **Jeden problem, jedno miejsce.** [Grab](https://engineering.grab.com/data-mesh-at-grab-part-three) dodaje nowe
+   sygnały do zgłoszenia, które jest już otwarte, zamiast otwierać następne.
+3. **Niech skończy się samo.** W Grabie 86,9% zgłoszeń rozwiązuje się automatycznie. Resztą zajmują się ludzie.
+
+[Automatyczne incydenty](https://docs.classifyre.com/investigations/automatic/) w Classifyre opierają się na tych
+samych trzech pomysłach. Żeby sprawdzić, czy to działa, potrzebne były prawdziwe awarie.
+
+## Pięć awarii, celowo
+
+Użyliśmy [Data Product Examples](/pl/blog/cases/data-products/), obszaru roboczego z bazami danych, plikami, usługami
+sieciowymi i workflow, jakie mogłaby mieć firma handlowa. 30 grudnia 2026 wyłączyliśmy serwer, zmieniliśmy hasło,
+zepsuliśmy import, skopiowaliśmy dane klientów w niewłaściwe miejsce i przenieśliśmy adres usługi. W aplikacji nic
+nie było symulowane: skany i workflow naprawdę się nie udały.
+
+| Co zrobiliśmy | Co przestało działać | Co otrzymaliśmy |
+| --- | --- | --- |
+| Wyłączenie serwera pogody | 1 źródło, 1 workflow, 1 produkt danych | 1 incydent, który rozwiązał się sam |
+| Zmiana hasła | 4 źródła, na których opiera się 57 rzeczy | 1 incydent, który wymienia wszystkie 57 |
+| Wczytanie 60 faktur bez terminu płatności | Żadne zadanie. 1 reguła jakości, 13 produktów danych | 1 incydent z naruszoną regułą w środku |
+| Skopiowanie 4000 klientów do księgowości | Zupełnie nic | 1 incydent, który czeka na człowieka |
+| Przeniesienie adresu usługi sieciowej | 1 workflow | Osobny incydent, oddzielony od wycieku |
+
+### 1. Serwer znika
+
+Jeden nieudany skan może być czkawką, więc nic się nie dzieje. Po **trzech niepowodzeniach z rzędu** otwiera się
+incydent. Mówi, że nie można było połączyć się z systemem, i od kiedy: od pierwszego niepowodzenia, a nie od
+alertu. Ten czas jest potrzebny, żeby wiedzieć, którym raportom nie ufać.
+
+Potem nie udaje się workflow, bo potrzebuje danych o pogodzie, i psuje się produkt danych, bo potrzebuje tego
+workflow. Oba trafiają do tego samego incydentu. Trzy awarie, jedna przyczyna:
+
+![Incydent o nazwie Weather: scans fail. Tablica pokazuje źródło Weather, które zasila workflow i produkt danych, wszystkie trzy oznaczone jako niedziałające; panel Overview podaje, od kiedy każde z nich nie działa](/blog/assets/images/data-incident-one-cause-three-failures.webp)
+
+Włączyliśmy serwer z powrotem. Skan się udał, workflow się udał, produkt danych był w dobrym stanie, a incydent
+rozwiązał się sam. Nikt nie musiał nic robić.
+
+**Do zapamiętania:** zapisz, kiedy problem się zaczął, a nie kiedy go zauważono.
+
+### 2. Jedno hasło, 57 rzeczy
+
+Cztery źródła używały tych samych danych logowania. Po zmianie wszystkim czterem odmówiono dostępu z tego samego
+powodu i powstał jeden incydent zamiast czterech.
+
+Niespodzianka kryła się za nimi: z tych czterech źródeł korzysta **15 workflow i 42 produkty danych**. A 41 z 42
+produktów danych nadal pokazywało, że wszystko jest w porządku. To nie było kłamstwo. Od zmiany hasła nikt ich nie
+zmierzył.
+
+Dlatego incydent ma drugą listę, **Nie ma na liście, ale opiera się na czymś, co nie działa**:
+
+![Panel Overview incydentu: cztery źródła, których dotyczy, a pod nimi lista workflow i produktów danych opartych na czymś, co nie działa, z 49 kolejnymi do pokazania](/blog/assets/images/data-incident-built-on-failing.webp)
+
+Ta lista to najbardziej przydatna część całego incydentu. Mówi, do kogo zadzwonić, zanim oni zadzwonią do ciebie.
+
+**Do zapamiętania:** „w dobrym stanie” znaczy „w dobrym stanie, gdy ostatnio sprawdzaliśmy”. Podczas incydentu idź za
+[data lineage](/pl/blog/articles/follow-the-data-lineage/), a nie za zielonymi lampkami.
+
+### 3. Nic się nie psuje, a 60 faktur jest błędnych
+
+Nocny import się wykonał. Skan się wykonał. Ale 60 faktur przyszło bez terminu płatności. Zauważyła to tylko jedna
+reguła na tabeli: każda faktura ma termin płatności.
+
+**Trzynaście produktów danych naraz znalazło się w złym stanie.** Mogło to być trzynaście alertów. Był jeden
+incydent, a tabela z naruszoną regułą leżała w środku jego tablicy:
+
+![Tablica incydentu po złym imporcie: tabela invoices z naruszoną regułą jakości, a wokół niej trzynaście produktów danych oznaczonych jako niedziałające](/blog/assets/images/data-incident-failed-rule-in-the-middle.webp)
+
+**Do zapamiętania:** pierwsze reguły jakości ustaw na tych kilku tabelach, na których opiera się większość reszty.
+Jedna reguła w tym miejscu znajdzie więcej niż sto reguł na raportach.
+
+### 4. Wyciek, który może zamknąć tylko człowiek
+
+Ktoś kopiuje 4000 klientów do bazy księgowości, tylko na chwilę. Żadne zadanie się nie psuje i żadna reguła nie jest
+naruszona. Ale skan księgowości, który zwykle ma około 78 wykryć, nagle miał ich 283. Ten wzrost otworzył incydent,
+z nowymi adresami e-mail i numerami telefonów jako dowodami:
+
+![Incydent o nazwie Finance: far more findings than usual. Tablica pokazuje tabelę customers_export_tmp ze znalezionymi w niej adresami e-mail i numerami telefonów](/blog/assets/images/data-incident-sudden-rise-in-findings.webp)
+
+Taki incydent **nigdy nie rozwiązuje się sam**, nawet po usunięciu tabeli. Żaden skan nie powie, kto w tym czasie
+przeczytał dane. Musi to ustalić i zapisać człowiek.
+
+**Do zapamiętania:** licz to, co znajdują twoje skany. Nagły wzrost to często jedyny znak, że dane osobowe są tam,
+gdzie nie powinny.
+
+### 5. Adres się zmienia, gdy wyciek jest wciąż otwarty
+
+Usługa sieciowa dostała nowy adres i jeden workflow przestał działać. Nie miało to nic wspólnego z wyciekiem, więc
+potrzebny był osobny incydent. Za pierwszym razem trafiło to do incydentu z wyciekiem.
+
+**Do zapamiętania:** można też grupować za dużo. Dwa problemy w tym samym czasie to nie jeden problem.
+
+## Co musieliśmy naprawić u siebie
+
+Test znalazł też błędy w Classifyre i zostały one poprawione:
+
+- Jeden produkt danych zostawał czerwony, chociaż wszystko, czego potrzebuje, już działało.
+- Drugi wyciek mógł ukryć się za pierwszym, bo pierwszy podniósł to, co uchodzi za zwykłą liczbę.
+- Sprzątanie po wycieku wyglądało jak nowy wyciek.
+- Źródła, które nie działały z różnych powodów, mogły trafić do jednego incydentu. Wyłączony serwer i odrzucone hasło
+  to teraz dwa incydenty.
+
+W spokojnym tygodniu nic z tego nie wyszłoby na jaw. To najlepszy powód, żeby psuć rzeczy samodzielnie: dowiadujesz
+się o tym w dniu, który wybierasz.
+
+## Proces obsługi incydentów danych w siedmiu krokach
+
+Działa z każdym narzędziem, także ze wspólnym dokumentem.
+
+1. **Wykryj.** Obserwuj cztery rzeczy: zadania, które się nie udają, dane, które przychodzą za późno, reguły jakości na
+   ważnych tabelach i nagły wzrost ilości danych osobowych.
+2. **Potwierdź.** Czy to prawdziwy problem? Poczekaj na kilka niepowodzeń z rzędu tam, gdzie ponowna próba jest czymś
+   normalnym. Nie czekaj, gdy naruszona jest reguła jakości albo pojawiają się dane osobowe.
+3. **Wyznacz jedną osobę.** Jedną, nie zespół. Jej zadaniem jest pilnować, żeby incydent posuwał się naprzód, a nie
+   naprawiać wszystko.
+4. **Ustal, czego to dotyczy.** Idź w dół strumienia: które workflow, produkty danych i raporty z tego korzystają?
+   Uwzględnij też te, które nadal wyglądają dobrze.
+5. **Powiadom wcześnie.** „Raport przychodów jest błędny od piątku, od 18:00. Nie korzystaj z niego. Następna wiadomość o
+   11:00.” Do tej wiadomości nie potrzebujesz przyczyny.
+6. **Napraw przyczynę, a potem dane.** Z nowym hasłem następny przebieg się uda. Liczb z weekendu to nie poprawi.
+   Sprawdź, czy trzeba je wczytać ponownie.
+7. **Zapisz, jak to się skończyło.** Co się stało, od kiedy, co było przez to błędne i co się zmieniło. Potem dodaj
+   regułę, która by to wychwyciła.
+
+### Który incydent jest pierwszy?
+
+| Priorytet | Kiedy | Przykład |
+| --- | --- | --- |
+| **Krytyczny** | Dane osobowe w niewłaściwym miejscu albo pieniądze przepływające według błędnych liczb | Lista klientów, którą mogą czytać inni |
+| **Wysoki** | Dziś zależy od tego decyzja albo klient | Dzienny raport sprzedaży jest błędny |
+| **Średni** | To widać, ale można poczekać albo znaleźć obejście | Jeden z trzynastu raportów spóźnia się o dzień |
+| **Niski** | W tej chwili nikt nie korzysta z tych danych | Tabela testowa jest pusta |
+
+Priorytet ustalaj według skutków problemu, a nie według tego, jak trudna jest naprawa.
+
+### Szablon raportu z incydentu danych
+
+```text
+Tytuł:             Co jest nie tak, słowami zrozumiałymi dla biznesu
+Priorytet:         Krytyczny / Wysoki / Średni / Niski
+Osoba:             Jedno nazwisko
+Początek:          Pierwsze niepowodzenie lub pierwszy błędny wiersz, ze strefą czasową
+Zauważono:         Kiedy, i kto lub co to zauważyło
+Czego dotyczy:     Źródła, workflow, produkty danych, raporty
+Opiera się na tym: Jeszcze działa, ale korzysta z czegoś, co nie działa
+Powiadomiono:      Kogo, kiedy, i kiedy będzie następna wiadomość
+Przyczyna:         Co się zmieniło
+Naprawiono:        Co zrobiono z przyczyną, a co z danymi
+Dane osobowe:      Tak / Nie. Jeśli tak: kto miał dostęp, kto zdecydował o zgłoszeniu
+Następnym razem:   Reguła, alert lub nawyk, który wychwyciłby to wcześniej
+```
+
+Odstęp między **Początkiem** a **Zauważono** to liczba, którą warto śledzić przez cały rok. Jeśli maleje, praca się
+opłaca.
+
+## Jak to ustawić w Classifyre
+
+Nie trzeba niczego włączać. Automatyczne incydenty są włączone od początku, a znajdziesz je w **Ustawienia → Ogólne →
+Automatyczne incydenty**:
+
+![Ustawienia Automatic incidents: przełączniki Failing scans, Failing workflows, Unhealthy Data Products i Sudden rise in findings oraz liczba Failures in a row, ustawiona na 3](/blog/assets/images/data-incident-automatic-settings.webp)
+
+- **Nieudane skany** i **Nieudane workflow** otwierają incydent po trzech **Niepowodzeniach z rzędu**. Możesz wybrać
+  dowolną liczbę od 1 do 20.
+- **Produkty danych w złym stanie** otwierają incydent, gdy zmierzony
+  [stan](https://docs.classifyre.com/data-products/governance-and-trust/) produktu danych nie jest już dobry, na przykład
+  dlatego, że naruszona jest reguła jakości.
+- **Nagły wzrost liczby wykryć** porównuje skan z pięcioma ostatnimi. Otwiera incydent, gdy wykryć jest ponad trzy razy
+  więcej niż zwykle i co najmniej o 21 więcej.
+
+Na liście incydentów mają oznaczenie **Otwarto automatycznie**. Incydent rozwiązuje się sam tylko wtedy, gdy nikt nad nim
+nie pracował. Gdy ktoś to zrobi, pozostaje otwarty, dopóki człowiek nie zapisze rozwiązania.
+
+![Lista z sześcioma incydentami, każdy z małym obrazem swojej tablicy, priorytetem, informacją, czego dotyczy, i oznaczeniem Opened automatically](/blog/assets/images/data-incident-list-opened-automatically.webp)
+
+Osoby odpowiedzialne za to, czego dotyczy incydent, dostają powiadomienie w aplikacji.
+[Webhook](https://docs.classifyre.com/webhooks/chat/) może też wysłać każdy incydent do Slacka, Microsoft Teams, Telegrama,
+Discorda lub na twój własny adres. Nie ma gotowego połączenia z PagerDuty ani Jirą. Agent AI może czytać incydenty i nad
+nimi pracować [przez MCP](https://docs.classifyre.com/investigations/cases/mcp/).
+
+## Wypróbuj to w spokojny dzień
+
+Potrzebujesz systemu testowego i pół godziny:
+
+1. Wybierz źródło, na którym opiera się kilka rzeczy. Zanim zaczniesz, zapisz, kto twoim zdaniem to zauważy i kiedy.
+2. Zmień jego hasło. Nie mów zespołowi, co się zmieniło, ale powiedz, że to test.
+3. Zmierz czas, aż ktoś lub coś to zauważy.
+4. Poproś o listę wszystkiego, czego to dotyczy. Porównaj ją ze swoim lineage.
+5. Przywróć hasło. Sprawdź, czy wszystko wraca do normy, także to, o czym łatwo zapomnieć.
+
+Jeśli trwa to dłużej niż dzień albo lista jest błędna, wiesz już, od czego zacząć.
+
+## Częste pytania
+
+### Co to jest incydent danych?
+Okres, w którym dane, na których polegają ludzie lub systemy, są błędne, spóźnione, niepełne albo w niewłaściwym miejscu. W
+odróżnieniu od problemu z jakością danych już kogoś dotyka.
+
+### Czy incydent danych to to samo co naruszenie danych?
+Nie. Spóźniony raport to incydent danych, ale nie naruszenie. Jeśli z powodu problemu z bezpieczeństwem dane osobowe
+zostały utracone, zmienione albo zobaczone przez niewłaściwe osoby, jest to także naruszenie ochrony danych osobowych, a w UE
+może obowiązywać termin 72 godzin.
+
+### Jak znaleźć przyczynę incydentu danych?
+Zacznij od błędnej liczby i idź w górę strumienia, krok po kroku, aż do czegoś, co jest jeszcze prawidłowe. Przyczyna leży
+pomiędzy. Najpierw sprawdź, co się zmieniło w chwili, gdy incydent się zaczął: hasło, adres, kolumna, import.
+
+### Jak zmniejszyć zmęczenie alertami w zespole danych?
+Poczekaj na kilka niepowodzeń z rzędu, zbierz wszystko, co ma tę samą przyczynę, w jednym incydencie i pozwól mu skończyć się
+samemu, gdy wszystko znów działa. Potem usuń alerty, na które przez miesiąc nikt nie zareagował.
+
+### Czy potrzebuję narzędzia do data observability?
+Na początek nie. Pomaga już kilka reguł jakości na najczęściej używanych tabelach, jedna wyznaczona osoba i szablon
+powyżej. Narzędzie opłaca się wtedy, gdy nie da się już z pamięci powiedzieć, co na czym się opiera.
+
+## Zobacz, na czym opierają się twoje dane
+
+Masz już pojęcia, siedem kroków i szablon. Następne pytanie brzmi: co znalazłoby się na liście, gdyby dziś w nocy zmieniło się
+jedno z **twoich** haseł? Classifyre jest open source (Apache-2.0) i działa na twoim własnym komputerze, więc możesz to
+sprawdzić bez wysyłania danych gdziekolwiek.
+
+[Rozejrzyj się po publicznym obszarze roboczym](https://showcase.classifyre.com/data-product-examples) bez logowania,
+przeczytaj, [jak działa reagowanie na incydenty](/pl/use-cases/incident-response/), albo uruchom go na swoim laptopie i podłącz
+jedną bazę danych:
+
+<Button asChild size="lg">
+  <a href="/pl/get/">Uruchom Classifyre w Dockerze</a>
+</Button>
+
+*Sprawdzone 30 grudnia 2026 na działającym systemie Classifyre. Zrzuty ekranu pokazują ten system; niektóre są przycięte, a osoby w tabelach to dane testowe. Ten artykuł nie jest poradą prawną. Nazwy innych firm i produktów są znakami towarowymi ich właścicieli, którzy nie są powiązani z Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/data-incident-management"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

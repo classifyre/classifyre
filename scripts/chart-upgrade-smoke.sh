@@ -40,8 +40,11 @@ export KUBECONFIG="${TMP_DIR}/kubeconfig" NS RELEASE BASE_URL
 FORWARD=""
 
 diagnose() {
+  echo "--- kube-system"
+  kubectl -n kube-system get pods -o wide || true
   kubectl -n "${NS}" get pods,jobs -o wide || true
   echo "--- warning events"
+  kubectl -n kube-system get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 15 || true
   kubectl -n "${NS}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
   local name
   echo "--- pg-major-upgrade"
@@ -82,6 +85,28 @@ pgvector_versions() { # "<database> <version>" of each database that has it
   done
 }
 postgres_major() { echo $(( $(sql postgres 'SHOW server_version_num') / 10000 )); }
+
+wait_cluster_ready() {
+  # `k3d cluster create --wait` returns as soon as the API server answers, before
+  # Flannel writes /run/flannel/subnet.env and before k3s's built-in system pods
+  # (coredns, local-path-provisioner) are running. Installing the chart into that
+  # window triggers a burst of FailedCreatePodSandBox errors that can wedge
+  # containerd sandbox reservation and time out local-path PVC provisioning.
+  kubectl wait --for=condition=Ready node --all --timeout=5m >/dev/null
+  local ready=""
+  for _ in $(seq 1 90); do
+    if docker exec "k3d-${CLUSTER}-server-0" sh -c 'test -s /run/flannel/subnet.env' 2>/dev/null &&
+      kubectl -n kube-system get deploy coredns local-path-provisioner >/dev/null 2>&1 &&
+      kubectl get storageclass local-path >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    sleep 2
+  done
+  [[ -n "${ready}" ]] || fail "k3s system components did not appear in time"
+  kubectl -n kube-system rollout status deploy/coredns --timeout=5m >/dev/null
+  kubectl -n kube-system rollout status deploy/local-path-provisioner --timeout=5m >/dev/null
+}
 
 wait_ready() {
   local deployment
@@ -159,6 +184,7 @@ k3d cluster create "${CLUSTER}" --no-lb --wait --timeout 5m \
   --kubeconfig-update-default=false --k3s-arg '--disable=traefik@server:0' >/dev/null
 k3d kubeconfig get "${CLUSTER}" > "${KUBECONFIG}"
 chmod 600 "${KUBECONFIG}"
+wait_cluster_ready
 kubectl create namespace "${NS}" >/dev/null
 
 step "Installing the released chart ${FROM_VERSION:-(latest)}"

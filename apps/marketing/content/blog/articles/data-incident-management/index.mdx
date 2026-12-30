@@ -1,0 +1,388 @@
+---
+slug: /data-incident-management
+title: "Data Incident Management: A 7-Step Process, Tested on 5 Failures"
+description: "What a data incident is, how it differs from a data breach, and a seven-step process to handle one. With the results of five failures we caused on purpose, and a template to copy."
+date: 2026-12-30T00:00:00.000Z
+tags:
+  - data-incidents
+  - data-quality
+  - data-observability
+  - data-lineage
+  - data-products
+image: /blog/assets/images/data-incident-management.webp
+keywords:
+  - data incident management
+  - what is a data incident
+  - data incident vs data breach
+  - data incident response process
+  - data quality incident
+  - data pipeline failure
+  - data downtime
+  - root cause analysis data pipeline
+  - alert fatigue data team
+  - data incident report template
+  - open source data observability
+authors:
+  - classifyre
+social:
+  description: "One changed password, four failing sources, 57 things built on them. What a data incident is, how to handle one in seven steps, and what we learned by breaking our own system five times."
+  twitterTitle: "Data Incident Management: A 7-Step Process, Tested on 5 Failures"
+  twitterDescription: "What a data incident is, a seven-step process, a report template, and the results of five failures we caused on purpose."
+  tags: ["data incidents", "data quality", "data observability", "root cause analysis", "data lineage"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-incident-management.webp"
+  eyebrow="Guide"
+  title="Data Incident Management: A 7-Step Process, Tested on 5 Failures"
+  description="Somebody changes a password on Friday. On Monday, a manager asks if the number in the report is right. We broke our own system five times to see who notices first."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Data Incident Management: A 7-Step Process, Tested on 5 Failures"
+  description="What a data incident is, how it differs from a data breach, and a seven-step process to handle one. With the results of five failures we caused on purpose, and a template to copy."
+  path="/blog/articles/data-incident-management"
+  datePublished="2026-12-30T00:00:00.000Z"
+  dateModified="2026-12-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/data-incident-management.webp"
+  about={["Data incident management", "Data quality", "Data observability", "Root cause analysis", "Data lineage"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Data Incident Management: A 7-Step Process, Tested on 5 Failures"
+  path="/blog/articles/data-incident-management/"
+  tags={["data-incidents", "data-quality", "data-observability", "data-lineage", "data-products"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="One Password Changed. 57 Things Depended on It. One Incident."
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**A data incident is a period in which data that people or systems rely on is wrong,
+late, missing or in the wrong place.** It has a start, a list of who and what is
+affected, a cause and an end. Data incident management is what you do between the start
+and the end, and the note you leave so that it does not happen twice.
+
+Most data incidents are quiet. Nothing crashes. A report opens as usual, and the number
+in it is wrong. So we took a running system with 48 Data Products and broke it on
+purpose, five times. Below you find what happened, a process in seven steps, and a
+template for the report.
+
+## Data incident, quality issue or data breach?
+
+These words get mixed up, and the difference decides who has to act, and how fast.
+
+| Term | What it means | Example | Who acts |
+| --- | --- | --- | --- |
+| **Data quality issue** | Something in the data is not right. Nobody may have noticed or been hurt yet | Two spellings of the same supplier | The owner of the table, when planned |
+| **Data incident** | Data somebody relies on is wrong, late, missing or in the wrong place | 60 invoices arrive without a due date, and the payment plan uses them | The data team, now |
+| **Security incident** | Something threatens the confidentiality, integrity or availability of a system | A stolen login | Security |
+| **Personal data breach** | A breach of security in which personal data is lost, changed or seen by the wrong people | A customer list in a place that others can read | Security and data protection |
+
+One event can be several of these at once. That matters in Europe: a personal data breach
+that is likely to be a risk for people has to be reported to the authority [within 72
+hours of learning about it](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en).
+So a data team that finds a customer table in the wrong place should not only tidy up. It
+should first write down what was there and tell the people who decide about a report.
+
+## Why the business often notices first
+
+Monitoring usually watches the machine: did the job run, did it end without an error? A
+job can run perfectly and load bad data. Then the first test is a person who knows what
+the number should look like.
+
+Two examples from outside:
+
+- In 2022, the games company **Unity** said that bad data from one large customer had
+  damaged the model behind its ad system. It expected this to cost [about 110 million
+  dollars](https://www.fool.com/investing/2022/05/20/is-unity-stock-a-buy-after-crashing-and-burning-la)
+  that year.
+- In a [2023 survey of 200 data professionals](https://montecarlo.ai/blog-data-quality-survey),
+  74% said that business people find problems first, all or most of the time. The survey
+  comes from Monte Carlo, which sells data monitoring. Even if you take off a third, about
+  half remains.
+
+The usual answer is more alerts, and that brings the next problem. One broken source can
+set off an alert for each table, workflow and report behind it. After the third morning
+with forty messages, nobody reads them.
+
+## Three ideas from Uber and Grab
+
+Both companies have written about how they handle this at a very large scale. They built
+their own tools and do not use Classifyre. The ideas work for a small team too:
+
+1. **Wait until it is real.** [Uber](https://www.uber.com/ie/en/blog/operational-excellence-data-quality/)
+   raises an alert when a test keeps failing for a while, not at the first hiccup, and
+   ends it when the test passes again.
+2. **One problem, one place.** [Grab](https://engineering.grab.com/data-mesh-at-grab-part-three)
+   puts new signals into the issue that is already open instead of opening the next one.
+3. **Let it end by itself.** At Grab, 86.9% of the issues are resolved automatically. People
+   get the rest.
+
+[Automatic incidents](https://docs.classifyre.com/investigations/automatic/) in Classifyre
+follow the same three ideas. To find out if they hold, we needed real failures.
+
+## Five failures, on purpose
+
+We used [Data Product Examples](/blog/cases/data-products/), a workspace with databases,
+files, web services and workflows that a retailer could have. On 30 December 2026 we
+switched off a server, changed a password, spoiled an import, copied customer data to the
+wrong place and moved a web address. Nothing was simulated in the app: the scans and
+workflows really failed.
+
+| What we did | What failed | What we got |
+| --- | --- | --- |
+| Switched off the weather server | 1 source, 1 workflow, 1 Data Product | 1 incident, resolved by itself |
+| Changed a password | 4 sources, with 57 things built on them | 1 incident that names all 57 |
+| Loaded 60 invoices without a due date | No job. 1 quality rule, 13 Data Products | 1 incident with the failed rule in the middle |
+| Copied 4,000 customers into accounting | Nothing at all | 1 incident that waits for a person |
+| Moved the address of a web service | 1 workflow | Its own incident, apart from the leak |
+
+### 1. A server goes away
+
+One failed scan can be a hiccup, so nothing happens. After **three failures in a row**, an
+incident opens. It says that the system could not be reached, and since when: since the
+first failure, not since the alert. You need that time to know which reports to distrust.
+
+Then a workflow fails because it needs the weather data, and a Data Product because it
+needs the workflow. Both join the same incident. Three failures, one cause:
+
+![An incident called Weather: scans fail. The board shows the source Weather feeding a workflow and a Data Product, all three marked as failing, and the Overview panel lists when each of them started to fail](/blog/assets/images/data-incident-one-cause-three-failures.webp)
+
+We switched the server on again. The scan worked, the workflow worked, the Data Product
+was healthy, and the incident resolved itself. Nobody had to touch it.
+
+**Take with you:** note when the problem started, not when you noticed it.
+
+### 2. One password, 57 things
+
+Four sources shared one login. After the change, all four were refused for the same
+reason, and we got one incident instead of four.
+
+The surprise was behind them: **15 workflows and 42 Data Products** use these four
+sources. And 41 of the 42 Data Products still said they were healthy. That was not a lie.
+Nobody had measured them since the password changed.
+
+So the incident has a second list, **Not listed, but built on something that is failing**:
+
+![The Overview panel of the incident: four affected sources, and below them a list of workflows and Data Products that are built on something that is failing, with 49 more to show](/blog/assets/images/data-incident-built-on-failing.webp)
+
+This list is the most useful part of the whole incident. It tells you whom to call before
+they call you.
+
+**Take with you:** "healthy" means "healthy when we last looked". In an incident, follow
+the [data lineage](/blog/articles/follow-the-data-lineage/), not the green lights.
+
+### 3. Nothing fails, and 60 invoices are wrong
+
+The nightly import ran. The scan ran. But 60 invoices came in without a due date. The only
+thing that noticed was a single rule on the table: every invoice has a due date.
+
+**Thirteen Data Products became unhealthy at once.** That could have been thirteen alerts.
+It was one incident, and the table with the failed rule sat in the middle of its board:
+
+![The incident board after the bad import: the invoices table with its failed quality rule, and thirteen Data Products marked as failing around it](/blog/assets/images/data-incident-failed-rule-in-the-middle.webp)
+
+**Take with you:** put your first quality rules on the few tables that most things are
+built on. One rule there finds more than a hundred rules on reports.
+
+### 4. A leak that only a person can close
+
+Somebody copies 4,000 customers into the accounting database, just for a moment. No job
+fails and no rule breaks. But the scan of accounting, which usually has about 78 findings,
+suddenly had 283. That rise opened an incident, with the new email addresses and phone
+numbers as evidence:
+
+![An incident called Finance: far more findings than usual. The board shows the table customers_export_tmp with email addresses and phone numbers found in it](/blog/assets/images/data-incident-sudden-rise-in-findings.webp)
+
+This kind of incident **never resolves itself**, not even after the table is deleted. No
+scan can tell who has read the data in the meantime. A person has to find out and write it
+down.
+
+**Take with you:** count what your scans find. A sudden rise is often the only sign that
+personal data is where it should not be.
+
+### 5. An address moves while the leak is still open
+
+A web service got a new address, and one workflow stopped. It had nothing to do with the
+leak, so it needed an incident of its own. The first time, it was put in with the leak.
+
+**Take with you:** grouping can go too far. Two problems at the same time are not one
+problem.
+
+## What we had to repair ourselves
+
+The test found mistakes in Classifyre too, and we fixed them:
+
+- One Data Product stayed red after everything it needed was working again.
+- A second leak could hide behind the first, because the first one had raised what counts
+  as usual.
+- Cleaning up a leak looked like a new leak.
+- Sources that failed for different reasons could end up in one incident. A server that is
+  down and a refused password are now two.
+
+None of this would have shown up in a quiet week. This is the best reason to break things
+yourself: you find out on a day you chose.
+
+## A data incident response process in seven steps
+
+It works with any tool, also with a shared document.
+
+1. **Detect.** Watch four things: jobs that fail, data that arrives late, quality rules on
+   important tables, and a sudden rise in personal data.
+2. **Confirm.** Is it real? Wait for a few failures in a row where a retry is normal. Do
+   not wait when a quality rule fails or personal data turns up.
+3. **Name one person.** One, not a team. Their job is to keep the incident moving, not to
+   repair everything.
+4. **Find out what is affected.** Go downstream: which workflows, Data Products and reports
+   use this? Include the ones that still look fine.
+5. **Tell people early.** "The revenue report has been wrong since Friday, 18:00. Please do
+   not use it. Next news at 11:00." You do not need the cause for this message.
+6. **Repair the cause, then the data.** A new password makes the next run work. It does not
+   correct the numbers of the weekend. Check if you have to load them again.
+7. **Write down how it ended.** What happened, since when, what was wrong because of it,
+   and what you changed. Then add the rule that would have caught it.
+
+### Which incident comes first?
+
+| Priority | When | Example |
+| --- | --- | --- |
+| **Critical** | Personal data in the wrong place, or money moves on wrong numbers | A customer list that others can read |
+| **High** | A decision or a customer depends on it today | The daily sales report is wrong |
+| **Medium** | People notice, but can wait or work around it | One of thirteen reports is a day late |
+| **Low** | Nobody uses the data at the moment | A test table is empty |
+
+Set the priority by what the problem does, not by how hard the repair is.
+
+### A data incident report template to copy
+
+```text
+Title:          What is wrong, in words the business understands
+Priority:       Critical / High / Medium / Low
+Person:         One name
+Started:        First failure or first wrong row, with time zone
+Noticed:        When, and by whom or what
+Affected:       Sources, workflows, Data Products, reports
+Built on it:    Not failing yet, but uses something that is
+People told:    Who, when, and when they hear from you again
+Cause:          What changed
+Repaired:       What was done for the cause, and what for the data
+Personal data:  Yes / No. If yes: who had access, who decided about a report
+Next time:      The rule, alert or habit that would have caught it earlier
+```
+
+The gap between **Started** and **Noticed** is the number to follow over the year. If it
+gets smaller, your work pays off.
+
+## How to set it up in Classifyre
+
+There is nothing to switch on. Automatic incidents are on by default, and you find them
+under **Settings → General → Automatic incidents**:
+
+![The Automatic incidents settings: switches for Failing scans, Failing workflows, Unhealthy Data Products and Sudden rise in findings, and the number of Failures in a row, set to 3](/blog/assets/images/data-incident-automatic-settings.webp)
+
+- **Failing scans** and **Failing workflows** open an incident after three **Failures in a
+  row**. You can choose any number from 1 to 20.
+- **Unhealthy Data Products** opens one when the measured
+  [health](https://docs.classifyre.com/data-products/governance-and-trust/) of a Data
+  Product is no longer good, for example because a quality rule fails.
+- **Sudden rise in findings** compares a scan with the last five. It opens an incident when
+  there are more than three times as many as usual, and at least 21 more.
+
+The incident list marks these with **Opened automatically**. An incident resolves itself
+only if nobody has worked on it. As soon as somebody has, it waits for their resolution.
+
+![The incident list with six incidents, each with a small picture of its board, its priority, what it affects, and the mark Opened automatically](/blog/assets/images/data-incident-list-opened-automatically.webp)
+
+The people responsible for what is affected get a notification in the app. A
+[webhook](https://docs.classifyre.com/webhooks/chat/) can also send every incident to Slack,
+Microsoft Teams, Telegram, Discord or an address of your own. There is no ready-made
+connection to PagerDuty or Jira. An AI agent can read and work on incidents
+[over MCP](https://docs.classifyre.com/investigations/cases/mcp/).
+
+## Try it on a quiet day
+
+You need a test system and half an hour:
+
+1. Choose one source that several things are built on. Before you start, write down who you
+   think will notice, and when.
+2. Change its password. Do not tell the team what you changed, but do tell them that it is
+   a test.
+3. Take the time until somebody, or something, notices.
+4. Ask for a list of everything that is affected. Compare it with your lineage.
+5. Put the password back. Check that everything recovers, also the things you forgot.
+
+If it takes longer than a day, or if the list is wrong, you now know what to work on first.
+
+## Frequently asked questions
+
+### What is a data incident?
+A period in which data that people or systems rely on is wrong, late, missing or in the
+wrong place. Unlike a data quality issue, it already affects somebody.
+
+### Is a data incident the same as a data breach?
+No. A late report is a data incident, but no breach. If personal data was lost, changed or
+seen by the wrong people because of a security problem, it is a personal data breach too,
+and in the EU a 72-hour deadline can apply.
+
+### How do you find the cause of a data incident?
+Start at the wrong number and go upstream, step by step, until you reach something that is
+still right. The cause is between the two. Look first at what changed around the time the
+incident started: a password, an address, a column, an import.
+
+### How do you reduce alert fatigue in a data team?
+Wait for several failures in a row, put everything with the same cause into one incident,
+and let it end by itself when all is well again. Then remove alerts nobody has acted on for
+a month.
+
+### Do I need a data observability tool?
+Not to begin with. A few quality rules on your most used tables, one named person and the
+template above already help. A tool pays off when you can no longer say from memory what is
+built on what.
+
+## See what your data is built on
+
+You now have the terms, the seven steps and the template. The next question is what would
+be on the list if one of **your** passwords changed tonight. Classifyre is open source
+(Apache-2.0) and runs on your own machine, so you can find out without sending data
+anywhere.
+
+[Look around in the public workspace](https://showcase.classifyre.com/data-product-examples)
+without signing in, read [how incident response works](/use-cases/incident-response/), or
+start it on your laptop and connect one database:
+
+<Button asChild size="lg">
+  <a href="/get/">Run Classifyre with Docker</a>
+</Button>
+
+*Tested on 30 December 2026 on a running Classifyre system. The screenshots show that
+system; some are cropped, and the people in the tables are test data. This article is no
+legal advice. The names of other companies and products are trademarks of their
+owners, which are not affiliated with Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/blog/articles/data-incident-management"
+  heading="More from the blog"
+/>

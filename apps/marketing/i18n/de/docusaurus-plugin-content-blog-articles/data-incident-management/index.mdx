@@ -1,0 +1,414 @@
+---
+slug: /data-incident-management
+title: "Datenvorfälle managen: ein Prozess in 7 Schritten, an 5 Ausfällen erprobt"
+description: "Was ein Datenvorfall ist, was ihn von einer Datenpanne unterscheidet und wie Sie ihn in sieben Schritten bearbeiten. Mit den Ergebnissen aus fünf absichtlich ausgelösten Ausfällen und einer Vorlage zum Kopieren."
+date: 2026-12-30T00:00:00.000Z
+tags:
+  - datenvorfälle
+  - datenqualität
+  - data-observability
+  - data-lineage
+  - datenprodukte
+image: /blog/assets/images/data-incident-management.webp
+keywords:
+  - Datenvorfall
+  - was ist ein Datenvorfall
+  - Data Incident Management
+  - Unterschied Datenvorfall Datenpanne
+  - Prozess für Datenvorfälle
+  - Vorfall Datenqualität
+  - Datenpipeline ausgefallen
+  - Ursachenanalyse Datenpipeline
+  - Alarmmüdigkeit im Datenteam
+  - Vorlage Vorfallbericht Daten
+  - Data Observability Open Source
+authors:
+  - classifyre
+social:
+  description: "Ein geändertes Passwort, vier Quellen ohne Zugang, 57 Dinge, die darauf aufbauen. Was ein Datenvorfall ist, wie man ihn in sieben Schritten bearbeitet und was wir gelernt haben, als wir unser eigenes System fünfmal kaputt gemacht haben."
+  twitterTitle: "Datenvorfälle managen: ein Prozess in 7 Schritten, an 5 Ausfällen erprobt"
+  twitterDescription: "Was ein Datenvorfall ist, ein Prozess in sieben Schritten, eine Berichtsvorlage und die Ergebnisse aus fünf absichtlich ausgelösten Ausfällen."
+  tags: ["Datenvorfälle", "Datenqualität", "Data Observability", "Ursachenanalyse", "Data Lineage"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-incident-management.webp"
+  eyebrow="Leitfaden"
+  title="Datenvorfälle managen: ein Prozess in 7 Schritten, an 5 Ausfällen erprobt"
+  description="Freitagabend ändert jemand ein Passwort. Am Montag fragt eine Führungskraft, ob die Zahl im Bericht stimmt. Wir haben unser eigenes System fünfmal kaputt gemacht, um zu sehen, wer es zuerst merkt."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Datenvorfälle managen: ein Prozess in 7 Schritten, an 5 Ausfällen erprobt"
+  description="Was ein Datenvorfall ist, was ihn von einer Datenpanne unterscheidet und wie Sie ihn in sieben Schritten bearbeiten. Mit den Ergebnissen aus fünf absichtlich ausgelösten Ausfällen und einer Vorlage zum Kopieren."
+  path="/de/blog/articles/data-incident-management"
+  datePublished="2026-12-30T00:00:00.000Z"
+  dateModified="2026-12-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/data-incident-management.webp"
+  about={["Management von Datenvorfällen", "Datenqualität", "Data Observability", "Ursachenanalyse", "Data Lineage"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Datenvorfälle managen: ein Prozess in 7 Schritten, an 5 Ausfällen erprobt"
+  path="/de/blog/articles/data-incident-management/"
+  tags={["datenvorfälle", "datenqualität", "data-observability", "data-lineage", "datenprodukte"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+  locale="de"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="One Password Changed. 57 Things Depended on It. One Incident."
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Ein Datenvorfall ist ein Zeitraum, in dem Daten, auf die sich Menschen oder Systeme
+verlassen, falsch, verspätet, unvollständig oder am falschen Ort sind.** Er hat einen
+Anfang, eine Liste der Betroffenen, eine Ursache und ein Ende. Das Management von
+Datenvorfällen ist das, was Sie zwischen Anfang und Ende tun, und die Notiz, die Sie
+hinterlassen, damit es nicht zweimal passiert.
+
+Die meisten Datenvorfälle sind leise. Nichts stürzt ab. Ein Bericht öffnet sich wie immer,
+und die Zahl darin ist falsch. Deshalb haben wir ein laufendes System mit 48
+Datenprodukten genommen und es absichtlich kaputt gemacht, fünfmal. Unten lesen Sie, was
+passiert ist, einen Prozess in sieben Schritten und eine Vorlage für den Bericht.
+
+## Datenvorfall, Qualitätsproblem oder Datenpanne?
+
+Diese Wörter werden oft vermischt. Der Unterschied entscheidet, wer handeln muss und wie
+schnell.
+
+| Begriff | Was er bedeutet | Beispiel | Wer handelt |
+| --- | --- | --- | --- |
+| **Datenqualitätsproblem** | Etwas in den Daten stimmt nicht. Vielleicht hat es noch niemand bemerkt, und niemand hat einen Schaden | Zwei Schreibweisen für denselben Lieferanten | Wer für die Tabelle zuständig ist, nach Plan |
+| **Datenvorfall** | Daten, auf die sich jemand verlässt, sind falsch, verspätet, unvollständig oder am falschen Ort | 60 Rechnungen kommen ohne Fälligkeitsdatum an, und der Zahlungsplan verwendet sie | Das Datenteam, jetzt |
+| **Sicherheitsvorfall** | Etwas bedroht die Vertraulichkeit, Integrität oder Verfügbarkeit eines Systems | Ein gestohlener Zugang | Die IT-Sicherheit |
+| **Datenpanne** (Verletzung des Schutzes personenbezogener Daten) | Durch eine Verletzung der Sicherheit gehen personenbezogene Daten verloren, werden verändert oder von den falschen Leuten gesehen | Eine Kundenliste an einem Ort, den andere lesen können | IT-Sicherheit und Datenschutz |
+
+Ein Ereignis kann mehreres davon zugleich sein. Das ist in Europa wichtig: Eine
+Datenpanne, die voraussichtlich ein Risiko für Menschen bedeutet, muss der Behörde
+[innerhalb von 72 Stunden](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en)
+gemeldet werden, nachdem sie bekannt wurde. Ein Datenteam, das eine Kundentabelle am
+falschen Ort findet, sollte also nicht einfach aufräumen. Es sollte zuerst aufschreiben,
+was dort lag, und die Stelle informieren, die über eine Meldung entscheidet.
+
+## Warum es das Business oft zuerst merkt
+
+Die Überwachung schaut meistens auf die Maschine: Ist der Job gelaufen, endete er ohne
+Fehler? Ein Job kann einwandfrei laufen und schlechte Daten laden. Dann ist der erste Test
+ein Mensch, der weiß, wie die Zahl aussehen müsste.
+
+Zwei Beispiele von außen:
+
+- Das Spieleunternehmen **Unity** erklärte 2022, dass schlechte Daten eines großen Kunden
+  das Modell hinter seinem Werbesystem beschädigt hatten. Es rechnete für das Jahr mit
+  Kosten von [etwa 110 Millionen
+  Dollar](https://www.fool.com/investing/2022/05/20/is-unity-stock-a-buy-after-crashing-and-burning-la).
+- In einer [Umfrage unter 200 Datenfachleuten von 2023](https://montecarlo.ai/blog-data-quality-survey)
+  sagten 74 %, dass das Business Probleme immer oder meistens zuerst findet. Die Umfrage
+  stammt von Monte Carlo, einem Anbieter von Datenüberwachung. Selbst wenn man ein Drittel
+  abzieht, bleibt etwa die Hälfte.
+
+Die übliche Antwort sind mehr Alarme, und damit beginnt das nächste Problem. Eine einzige
+kaputte Quelle kann für jede Tabelle, jeden Workflow und jeden Bericht dahinter einen Alarm
+auslösen. Nach dem dritten Morgen mit vierzig Nachrichten liest sie niemand mehr.
+
+## Drei Ideen von Uber und Grab
+
+Beide Unternehmen haben beschrieben, wie sie das in sehr großem Maßstab lösen. Sie haben
+eigene Werkzeuge gebaut und verwenden Classifyre nicht. Die Ideen passen auch für ein
+kleines Team:
+
+1. **Warten, bis es echt ist.** [Uber](https://www.uber.com/ie/en/blog/operational-excellence-data-quality/)
+   schlägt Alarm, wenn ein Test eine Weile fehlschlägt, nicht beim ersten Schluckauf, und
+   beendet ihn, wenn der Test wieder besteht.
+2. **Ein Problem, ein Ort.** [Grab](https://engineering.grab.com/data-mesh-at-grab-part-three)
+   fügt neue Signale dem Problem hinzu, das schon offen ist, statt das nächste zu eröffnen.
+3. **Von selbst enden lassen.** Bei Grab lösen sich 86,9 % der Probleme automatisch. Um den
+   Rest kümmern sich Menschen.
+
+[Automatische Vorfälle](https://docs.classifyre.com/investigations/automatic/) in
+Classifyre folgen denselben drei Ideen. Um herauszufinden, ob sie halten, brauchten wir
+echte Ausfälle.
+
+## Fünf Ausfälle, mit Absicht
+
+Wir haben [Data Product Examples](/de/blog/cases/data-products/) verwendet, einen
+Arbeitsbereich mit Datenbanken, Dateien, Webdiensten und Workflows, wie sie ein
+Handelsunternehmen haben könnte. Am 30. Dezember 2026 haben wir einen Server abgeschaltet,
+ein Passwort geändert, einen Import verdorben, Kundendaten an den falschen Ort kopiert und
+eine Webadresse verschoben. In der App wurde nichts simuliert: Die Scans und Workflows sind
+wirklich fehlgeschlagen.
+
+| Was wir getan haben | Was ausfiel | Was wir bekamen |
+| --- | --- | --- |
+| Den Wetterserver abgeschaltet | 1 Quelle, 1 Workflow, 1 Datenprodukt | 1 Vorfall, der sich selbst gelöst hat |
+| Ein Passwort geändert | 4 Quellen, auf denen 57 Dinge aufbauen | 1 Vorfall, der alle 57 nennt |
+| 60 Rechnungen ohne Fälligkeitsdatum geladen | Kein Job. 1 Qualitätsregel, 13 Datenprodukte | 1 Vorfall mit der verletzten Regel in der Mitte |
+| 4.000 Kunden in die Buchhaltung kopiert | Gar nichts | 1 Vorfall, der auf einen Menschen wartet |
+| Die Adresse eines Webdienstes verschoben | 1 Workflow | Ein eigener Vorfall, getrennt vom Datenleck |
+
+### 1. Ein Server ist weg
+
+Ein fehlgeschlagener Scan kann ein Schluckauf sein, also passiert nichts. Nach **drei
+Fehlschlägen in Folge** wird ein Vorfall eröffnet. Er sagt, dass das System nicht
+erreichbar war, und seit wann: seit dem ersten Fehlschlag, nicht seit dem Alarm. Diese Zeit
+brauchen Sie, um zu wissen, welchen Berichten Sie nicht trauen können.
+
+Dann schlägt ein Workflow fehl, weil er die Wetterdaten braucht, und ein Datenprodukt, weil
+es den Workflow braucht. Beide kommen in denselben Vorfall. Drei Ausfälle, eine Ursache:
+
+![Ein Vorfall mit dem Titel Weather: scans fail. Das Board zeigt die Quelle Weather, die einen Workflow und ein Datenprodukt versorgt, alle drei als gestört markiert; das Panel Overview nennt, seit wann jedes davon gestört ist](/blog/assets/images/data-incident-one-cause-three-failures.webp)
+
+Wir haben den Server wieder eingeschaltet. Der Scan lief, der Workflow lief, das
+Datenprodukt war in Ordnung, und der Vorfall hat sich selbst gelöst. Niemand musste etwas
+tun.
+
+**Zum Mitnehmen:** Notieren Sie, wann das Problem begann, nicht, wann Sie es bemerkt haben.
+
+### 2. Ein Passwort, 57 Dinge
+
+Vier Quellen teilten sich einen Zugang. Nach der Änderung wurden alle vier aus demselben
+Grund abgewiesen, und wir bekamen einen Vorfall statt vier.
+
+Die Überraschung lag dahinter: **15 Workflows und 42 Datenprodukte** verwenden diese vier
+Quellen. Und 41 der 42 Datenprodukte meldeten weiterhin, dass alles in Ordnung ist. Das war
+nicht gelogen. Seit der Änderung des Passworts hatte sie niemand gemessen.
+
+Deshalb hat der Vorfall eine zweite Liste, **Nicht aufgeführt, baut aber auf etwas auf, das
+gerade ausfällt**:
+
+![Das Panel Overview des Vorfalls: vier betroffene Quellen und darunter eine Liste von Workflows und Datenprodukten, die auf etwas Gestörtem aufbauen, mit 49 weiteren Einträgen](/blog/assets/images/data-incident-built-on-failing.webp)
+
+Diese Liste ist der nützlichste Teil des ganzen Vorfalls. Sie sagt Ihnen, wen Sie anrufen
+sollten, bevor Sie angerufen werden.
+
+**Zum Mitnehmen:** „In Ordnung“ heißt „in Ordnung, als wir zuletzt nachgesehen haben“.
+Folgen Sie in einem Vorfall der [Data Lineage](/de/blog/articles/follow-the-data-lineage/),
+nicht den grünen Lampen.
+
+### 3. Nichts fällt aus, und 60 Rechnungen sind falsch
+
+Der nächtliche Import lief. Der Scan lief. Aber 60 Rechnungen kamen ohne Fälligkeitsdatum
+an. Bemerkt hat das nur eine einzige Regel auf der Tabelle: Jede Rechnung hat ein
+Fälligkeitsdatum.
+
+**Dreizehn Datenprodukte waren auf einen Schlag gestört.** Das hätten dreizehn Alarme sein
+können. Es war ein Vorfall, und die Tabelle mit der verletzten Regel lag in der Mitte
+seines Boards:
+
+![Das Board des Vorfalls nach dem schlechten Import: die Tabelle invoices mit ihrer verletzten Qualitätsregel und darum herum dreizehn Datenprodukte, die als gestört markiert sind](/blog/assets/images/data-incident-failed-rule-in-the-middle.webp)
+
+**Zum Mitnehmen:** Legen Sie Ihre ersten Qualitätsregeln auf die wenigen Tabellen, auf denen
+das meiste aufbaut. Eine Regel dort findet mehr als hundert Regeln auf Berichten.
+
+### 4. Ein Datenleck, das nur ein Mensch schließen kann
+
+Jemand kopiert 4.000 Kunden in die Datenbank der Buchhaltung, nur ganz kurz. Kein Job
+schlägt fehl, und keine Regel wird verletzt. Aber der Scan der Buchhaltung, der sonst etwa
+78 Befunde hat, hatte plötzlich 283. Dieser Anstieg hat einen Vorfall eröffnet, mit den
+neuen E-Mail-Adressen und Telefonnummern als Beweismitteln:
+
+![Ein Vorfall mit dem Titel Finance: far more findings than usual. Das Board zeigt die Tabelle customers_export_tmp mit den darin gefundenen E-Mail-Adressen und Telefonnummern](/blog/assets/images/data-incident-sudden-rise-in-findings.webp)
+
+Ein solcher Vorfall **löst sich nie von selbst**, auch nicht, wenn die Tabelle gelöscht ist.
+Kein Scan kann sagen, wer die Daten in der Zwischenzeit gelesen hat. Das muss ein Mensch
+herausfinden und aufschreiben.
+
+**Zum Mitnehmen:** Zählen Sie, was Ihre Scans finden. Ein plötzlicher Anstieg ist oft das
+einzige Zeichen dafür, dass personenbezogene Daten am falschen Ort liegen.
+
+### 5. Eine Adresse ändert sich, während das Leck noch offen ist
+
+Ein Webdienst bekam eine neue Adresse, und ein Workflow blieb stehen. Mit dem Datenleck
+hatte das nichts zu tun, also brauchte es einen eigenen Vorfall. Beim ersten Mal landete es
+beim Datenleck.
+
+**Zum Mitnehmen:** Man kann auch zu viel zusammenfassen. Zwei Probleme zur selben Zeit sind
+nicht ein Problem.
+
+## Was wir selbst reparieren mussten
+
+Der Test hat auch Fehler in Classifyre gefunden, und wir haben sie behoben:
+
+- Ein Datenprodukt blieb rot, obwohl alles, was es braucht, wieder lief.
+- Ein zweites Datenleck konnte sich hinter dem ersten verstecken, weil das erste
+  verschoben hatte, was als üblich gilt.
+- Das Aufräumen nach einem Datenleck sah aus wie ein neues.
+- Quellen, die aus verschiedenen Gründen ausfielen, konnten im selben Vorfall landen. Ein
+  abgeschalteter Server und ein abgelehntes Passwort sind jetzt zwei.
+
+In einer ruhigen Woche wäre nichts davon aufgefallen. Das ist der beste Grund, selbst etwas
+kaputt zu machen: Sie erfahren es an einem Tag, den Sie sich ausgesucht haben.
+
+## Ein Prozess für Datenvorfälle in sieben Schritten
+
+Er funktioniert mit jedem Werkzeug, auch mit einem gemeinsamen Dokument.
+
+1. **Erkennen.** Achten Sie auf vier Dinge: Jobs, die fehlschlagen, Daten, die zu spät
+   kommen, Qualitätsregeln auf wichtigen Tabellen und einen plötzlichen Anstieg
+   personenbezogener Daten.
+2. **Bestätigen.** Ist es echt? Warten Sie einige Fehlschläge in Folge ab, wo ein zweiter
+   Versuch normal ist. Warten Sie nicht, wenn eine Qualitätsregel verletzt ist oder
+   personenbezogene Daten auftauchen.
+3. **Eine Person benennen.** Eine, kein Team. Ihre Aufgabe ist es, den Vorfall in Bewegung
+   zu halten, nicht, alles selbst zu reparieren.
+4. **Herausfinden, was betroffen ist.** Gehen Sie stromabwärts: Welche Workflows,
+   Datenprodukte und Berichte verwenden das? Nehmen Sie auch die dazu, die noch gut
+   aussehen.
+5. **Früh Bescheid sagen.** „Der Umsatzbericht ist seit Freitag, 18:00 Uhr, falsch. Bitte
+   verwenden Sie ihn nicht. Nächste Nachricht um 11:00 Uhr.“ Für diese Nachricht brauchen
+   Sie die Ursache nicht.
+6. **Erst die Ursache reparieren, dann die Daten.** Mit dem neuen Passwort klappt der
+   nächste Lauf. Die Zahlen vom Wochenende werden dadurch nicht richtig. Prüfen Sie, ob Sie
+   sie neu laden müssen.
+7. **Aufschreiben, wie es ausging.** Was passiert ist, seit wann, was dadurch falsch war und
+   was Sie geändert haben. Ergänzen Sie dann die Regel, die es bemerkt hätte.
+
+### Welcher Vorfall kommt zuerst?
+
+| Priorität | Wann | Beispiel |
+| --- | --- | --- |
+| **Kritisch** | Personenbezogene Daten am falschen Ort, oder Geld fließt nach falschen Zahlen | Eine Kundenliste, die andere lesen können |
+| **Hoch** | Eine Entscheidung oder ein Kunde hängt heute davon ab | Der tägliche Umsatzbericht ist falsch |
+| **Mittel** | Es fällt auf, aber man kann warten oder sich behelfen | Einer von dreizehn Berichten kommt einen Tag zu spät |
+| **Niedrig** | Niemand verwendet die Daten im Moment | Eine Testtabelle ist leer |
+
+Setzen Sie die Priorität danach, was das Problem anrichtet, nicht danach, wie schwer die
+Reparatur ist.
+
+### Eine Vorlage für den Bericht zum Datenvorfall
+
+```text
+Titel:            Was falsch ist, in Worten, die das Business versteht
+Priorität:        Kritisch / Hoch / Mittel / Niedrig
+Person:           Ein Name
+Begonnen:         Erster Fehlschlag oder erste falsche Zeile, mit Zeitzone
+Bemerkt:          Wann, und von wem oder wodurch
+Betroffen:        Quellen, Workflows, Datenprodukte, Berichte
+Baut darauf auf:  Noch nicht gestört, verwendet aber etwas Gestörtes
+Informiert:       Wer, wann, und wann die nächste Nachricht kommt
+Ursache:          Was sich geändert hat
+Repariert:        Was für die Ursache getan wurde und was für die Daten
+Personenbezogen:  Ja / Nein. Wenn ja: wer Zugriff hatte, wer über die Meldung entschied
+Nächstes Mal:     Die Regel, der Alarm oder die Gewohnheit, die es früher bemerkt hätte
+```
+
+Der Abstand zwischen **Begonnen** und **Bemerkt** ist die Zahl, die Sie über das Jahr
+verfolgen sollten. Wird er kleiner, zahlt sich die Arbeit aus.
+
+## So richten Sie es in Classifyre ein
+
+Sie müssen nichts einschalten. Automatische Vorfälle sind von Anfang an aktiv. Sie finden
+sie unter **Einstellungen → Allgemein → Automatische Vorfälle**:
+
+![Die Einstellungen Automatic incidents: Schalter für Failing scans, Failing workflows, Unhealthy Data Products und Sudden rise in findings sowie die Zahl Failures in a row, die auf 3 steht](/blog/assets/images/data-incident-automatic-settings.webp)
+
+- **Fehlschlagende Scans** und **Fehlschlagende Workflows** eröffnen einen Vorfall nach drei
+  **Fehlschlägen in Folge**. Sie können jede Zahl von 1 bis 20 wählen.
+- **Gestörte Datenprodukte** eröffnet einen, wenn der gemessene
+  [Zustand](https://docs.classifyre.com/data-products/governance-and-trust/) eines
+  Datenprodukts nicht mehr gut ist, zum Beispiel weil eine Qualitätsregel verletzt ist.
+- **Plötzlich mehr Befunde** vergleicht einen Scan mit den letzten fünf. Ein Vorfall wird
+  eröffnet, wenn es mehr als dreimal so viele wie üblich sind und mindestens 21 mehr.
+
+In der Liste der Vorfälle tragen sie das Zeichen **Automatisch eröffnet**. Ein Vorfall löst
+sich nur dann selbst, wenn niemand daran gearbeitet hat. Sobald das jemand getan hat, bleibt
+er offen, bis ein Mensch die Lösung aufschreibt.
+
+![Die Liste der Vorfälle mit sechs Einträgen, jeder mit einem kleinen Bild seines Boards, seiner Priorität, dem, was betroffen ist, und dem Zeichen Opened automatically](/blog/assets/images/data-incident-list-opened-automatically.webp)
+
+Wer für etwas Betroffenes zuständig ist, bekommt eine Benachrichtigung in der App. Ein
+[Webhook](https://docs.classifyre.com/webhooks/chat/) kann außerdem jeden Vorfall an Slack,
+Microsoft Teams, Telegram, Discord oder eine eigene Adresse senden. Eine fertige Verbindung
+zu PagerDuty oder Jira gibt es nicht. Ein KI-Agent kann Vorfälle [über
+MCP](https://docs.classifyre.com/investigations/cases/mcp/) lesen und bearbeiten.
+
+## Probieren Sie es an einem ruhigen Tag
+
+Sie brauchen ein Testsystem und eine halbe Stunde:
+
+1. Wählen Sie eine Quelle, auf der mehrere Dinge aufbauen. Schreiben Sie vorher auf, wer es
+   Ihrer Meinung nach bemerken wird und wann.
+2. Ändern Sie ihr Passwort. Verraten Sie dem Team nicht, was Sie geändert haben, aber sagen
+   Sie, dass es ein Test ist.
+3. Stoppen Sie die Zeit, bis jemand oder etwas es bemerkt.
+4. Lassen Sie sich eine Liste von allem geben, was betroffen ist. Vergleichen Sie sie mit
+   Ihrer Lineage.
+5. Setzen Sie das Passwort zurück. Prüfen Sie, ob sich alles erholt, auch das, was Sie
+   vergessen hatten.
+
+Dauert es länger als einen Tag oder stimmt die Liste nicht, dann wissen Sie jetzt, woran Sie
+zuerst arbeiten.
+
+## Häufige Fragen
+
+### Was ist ein Datenvorfall?
+Ein Zeitraum, in dem Daten, auf die sich Menschen oder Systeme verlassen, falsch, verspätet,
+unvollständig oder am falschen Ort sind. Anders als bei einem Datenqualitätsproblem ist
+schon jemand betroffen.
+
+### Ist ein Datenvorfall dasselbe wie eine Datenpanne?
+Nein. Ein verspäteter Bericht ist ein Datenvorfall, aber keine Datenpanne. Wenn durch ein
+Sicherheitsproblem personenbezogene Daten verloren gingen, verändert oder von den falschen
+Leuten gesehen wurden, ist es auch eine Datenpanne, und in der EU kann eine Frist von 72
+Stunden gelten.
+
+### Wie findet man die Ursache eines Datenvorfalls?
+Beginnen Sie bei der falschen Zahl und gehen Sie Schritt für Schritt stromaufwärts, bis Sie
+etwas erreichen, das noch stimmt. Die Ursache liegt dazwischen. Sehen Sie zuerst nach, was
+sich um den Beginn des Vorfalls herum geändert hat: ein Passwort, eine Adresse, eine Spalte,
+ein Import.
+
+### Wie verringert man Alarmmüdigkeit im Datenteam?
+Warten Sie mehrere Fehlschläge in Folge ab, fassen Sie alles mit derselben Ursache in einem
+Vorfall zusammen, und lassen Sie ihn von selbst enden, wenn alles wieder gut ist. Entfernen
+Sie dann Alarme, auf die einen Monat lang niemand reagiert hat.
+
+### Brauche ich ein Werkzeug für Data Observability?
+Am Anfang nicht. Einige Qualitätsregeln auf den meistgenutzten Tabellen, eine benannte
+Person und die Vorlage oben helfen schon. Ein Werkzeug lohnt sich, sobald Sie nicht mehr aus
+dem Kopf sagen können, was worauf aufbaut.
+
+## Sehen Sie, worauf Ihre Daten aufbauen
+
+Sie haben jetzt die Begriffe, die sieben Schritte und die Vorlage. Die nächste Frage ist, was
+auf der Liste stünde, wenn sich heute Nacht eines **Ihrer** Passwörter änderte. Classifyre
+ist Open Source (Apache-2.0) und läuft auf Ihrem eigenen Rechner. Sie können es also
+herausfinden, ohne Daten irgendwohin zu senden.
+
+[Sehen Sie sich im öffentlichen Arbeitsbereich um](https://showcase.classifyre.com/data-product-examples),
+ohne sich anzumelden, lesen Sie, [wie die Reaktion auf Vorfälle
+funktioniert](/de/use-cases/incident-response/), oder starten Sie es auf Ihrem Laptop und
+binden Sie eine Datenbank an:
+
+<Button asChild size="lg">
+  <a href="/de/get/">Classifyre mit Docker starten</a>
+</Button>
+
+*Getestet am 30. Dezember 2026 auf einem laufenden Classifyre-System. Die Bildschirmfotos zeigen dieses System; einige sind zugeschnitten, und die Personen in den Tabellen sind Testdaten. Dieser Artikel ist keine Rechtsberatung. Die Namen anderer Unternehmen und Produkte sind Marken ihrer Inhaber, die nicht mit Classifyre verbunden sind.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/de/blog/articles/data-incident-management"
+  heading="Mehr aus dem Blog"
+  locale="de"
+/>

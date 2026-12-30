@@ -1,0 +1,390 @@
+---
+slug: /data-incident-management
+title: "Gestion des incidents de données : 7 étapes, testées sur 5 pannes"
+description: "Ce qu’est un incident de données, ce qui le distingue d’une violation de données, et comment le traiter en sept étapes. Avec les résultats de cinq pannes provoquées exprès et un modèle à copier."
+date: 2026-12-30T00:00:00.000Z
+tags:
+  - incidents-de-donnees
+  - qualite-des-donnees
+  - observabilite-des-donnees
+  - data-lineage
+  - produits-de-donnees
+image: /blog/assets/images/data-incident-management.webp
+keywords:
+  - gestion des incidents de données
+  - qu’est-ce qu’un incident de données
+  - incident de données ou violation de données
+  - processus de réponse aux incidents de données
+  - incident de qualité des données
+  - panne de pipeline de données
+  - data downtime
+  - analyse des causes pipeline de données
+  - fatigue des alertes équipe data
+  - modèle de rapport d’incident de données
+  - observabilité des données open source
+authors:
+  - classifyre
+social:
+  description: "Un mot de passe changé, quatre sources en échec, 57 éléments qui en dépendent. Ce qu’est un incident de données, comment le traiter en sept étapes, et ce que nous avons appris en cassant notre propre système cinq fois."
+  twitterTitle: "Gestion des incidents de données : 7 étapes, testées sur 5 pannes"
+  twitterDescription: "Ce qu’est un incident de données, un processus en sept étapes, un modèle de rapport et les résultats de cinq pannes provoquées exprès."
+  tags: ["incidents de données", "qualité des données", "observabilité des données", "analyse des causes", "data lineage"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-incident-management.webp"
+  eyebrow="Guide"
+  title="Gestion des incidents de données : 7 étapes, testées sur 5 pannes"
+  description="Vendredi, quelqu’un change un mot de passe. Lundi, la direction demande si le chiffre du rapport est juste. Nous avons cassé notre propre système cinq fois pour voir qui s’en aperçoit en premier."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Gestion des incidents de données : 7 étapes, testées sur 5 pannes"
+  description="Ce qu’est un incident de données, ce qui le distingue d’une violation de données, et comment le traiter en sept étapes. Avec les résultats de cinq pannes provoquées exprès et un modèle à copier."
+  path="/fr/blog/articles/data-incident-management"
+  datePublished="2026-12-30T00:00:00.000Z"
+  dateModified="2026-12-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/data-incident-management.webp"
+  about={["Gestion des incidents de données", "Qualité des données", "Observabilité des données", "Analyse des causes", "Data lineage"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Gestion des incidents de données : 7 étapes, testées sur 5 pannes"
+  path="/fr/blog/articles/data-incident-management/"
+  tags={["incidents-de-donnees", "qualite-des-donnees", "observabilite-des-donnees", "data-lineage", "produits-de-donnees"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="One Password Changed. 57 Things Depended on It. One Incident."
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Un incident de données est une période pendant laquelle des données sur lesquelles comptent des
+personnes ou des systèmes sont fausses, en retard, manquantes ou au mauvais endroit.** Il a un
+début, une liste de ce qui est touché, une cause et une fin. Gérer les incidents de données, c’est
+ce que vous faites entre le début et la fin, et la note que vous laissez pour que cela n’arrive pas
+deux fois.
+
+La plupart des incidents de données sont silencieux. Rien ne plante. Un rapport s’ouvre comme
+d’habitude, et le chiffre qu’il contient est faux. Nous avons donc pris un système en service, avec
+48 produits de données, et nous l’avons cassé exprès, cinq fois. Vous trouverez ci-dessous ce qui
+s’est passé, un processus en sept étapes et un modèle de rapport.
+
+## Incident de données, problème de qualité ou violation de données ?
+
+Ces mots sont souvent confondus, et la différence décide qui doit agir, et à quelle vitesse.
+
+| Terme | Ce qu’il veut dire | Exemple | Qui agit |
+| --- | --- | --- | --- |
+| **Problème de qualité des données** | Quelque chose ne va pas dans les données. Peut-être que personne ne l’a remarqué ni n’en a souffert | Deux orthographes du même fournisseur | La personne responsable de la table, le moment venu |
+| **Incident de données** | Des données sur lesquelles quelqu’un compte sont fausses, en retard, manquantes ou au mauvais endroit | 60 factures arrivent sans date d’échéance, et le plan de paiement les utilise | L’équipe data, maintenant |
+| **Incident de sécurité** | Quelque chose menace la confidentialité, l’intégrité ou la disponibilité d’un système | Des identifiants volés | La sécurité |
+| **Violation de données personnelles** | Une atteinte à la sécurité par laquelle des données personnelles sont perdues, modifiées ou vues par les mauvaises personnes | Une liste de clients à un endroit que d’autres peuvent lire | La sécurité et la protection des données |
+
+Un même événement peut être plusieurs de ces choses à la fois. En Europe, cela compte : une
+violation de données personnelles qui présente probablement un risque pour des personnes doit être
+notifiée à l’autorité [dans les 72 heures après en avoir pris
+connaissance](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en). Une équipe data qui
+trouve une table de clients au mauvais endroit ne devrait donc pas seulement faire le ménage. Elle
+devrait d’abord noter ce qui s’y trouvait et prévenir les personnes qui décident d’une notification.
+
+## Pourquoi le métier s’en aperçoit souvent en premier
+
+La surveillance regarde en général la machine : le job a-t-il tourné, s’est-il terminé sans erreur ?
+Un job peut tourner parfaitement et charger de mauvaises données. Le premier test est alors une
+personne qui sait à quoi le chiffre devrait ressembler.
+
+Deux exemples venus d’ailleurs :
+
+- En 2022, l’entreprise de jeux vidéo **Unity** a expliqué que les mauvaises données d’un grand client
+  avaient abîmé le modèle de son système publicitaire. Elle s’attendait à ce que cela lui coûte
+  [environ 110 millions de
+  dollars](https://www.fool.com/investing/2022/05/20/is-unity-stock-a-buy-after-crashing-and-burning-la)
+  cette année-là.
+- Dans une [enquête de 2023 auprès de 200 spécialistes des données](https://montecarlo.ai/blog-data-quality-survey),
+  74 % ont dit que le métier trouve les problèmes en premier, toujours ou la plupart du temps.
+  L’enquête vient de Monte Carlo, qui vend de la surveillance de données. Même en retirant un tiers,
+  il reste environ la moitié.
+
+La réponse habituelle, ce sont davantage d’alertes, et c’est là que commence le problème suivant. Une
+seule source cassée peut déclencher une alerte pour chaque table, chaque workflow et chaque rapport qui
+se trouve derrière. Après le troisième matin à quarante messages, plus personne ne les lit.
+
+## Trois idées d’Uber et de Grab
+
+Les deux entreprises ont raconté comment elles s’y prennent à très grande échelle. Elles ont construit
+leurs propres outils et n’utilisent pas Classifyre. Les idées conviennent aussi à une petite équipe :
+
+1. **Attendre que ce soit réel.** [Uber](https://www.uber.com/ie/en/blog/operational-excellence-data-quality/)
+   déclenche une alerte quand un test échoue depuis un certain temps, pas au premier hoquet, et la
+   termine quand le test réussit à nouveau.
+2. **Un problème, un seul endroit.** [Grab](https://engineering.grab.com/data-mesh-at-grab-part-three)
+   ajoute les nouveaux signaux au problème déjà ouvert au lieu d’en ouvrir un autre.
+3. **Le laisser se terminer tout seul.** Chez Grab, 86,9 % des problèmes se résolvent automatiquement.
+   Les personnes s’occupent du reste.
+
+Les [incidents automatiques](https://docs.classifyre.com/investigations/automatic/) de Classifyre
+suivent les trois mêmes idées. Pour savoir si elles tiennent, il nous fallait de vraies pannes.
+
+## Cinq pannes, exprès
+
+Nous avons utilisé [Data Product Examples](/fr/blog/cases/data-products/), un espace de travail avec des
+bases de données, des fichiers, des services web et des workflows comme pourrait en avoir une enseigne
+de distribution. Le 30 décembre 2026, nous avons éteint un serveur, changé un mot de passe, abîmé un
+import, copié des données de clients au mauvais endroit et déplacé une adresse web. Rien n’a été simulé
+dans l’application : les scans et les workflows ont vraiment échoué.
+
+| Ce que nous avons fait | Ce qui a échoué | Ce que nous avons obtenu |
+| --- | --- | --- |
+| Éteint le serveur météo | 1 source, 1 workflow, 1 produit de données | 1 incident, résolu tout seul |
+| Changé un mot de passe | 4 sources, dont dépendent 57 éléments | 1 incident qui nomme les 57 |
+| Chargé 60 factures sans date d’échéance | Aucun job. 1 règle de qualité, 13 produits de données | 1 incident avec la règle non respectée au centre |
+| Copié 4 000 clients dans la comptabilité | Rien du tout | 1 incident qui attend une personne |
+| Déplacé l’adresse d’un service web | 1 workflow | Son propre incident, séparé de la fuite |
+
+### 1. Un serveur disparaît
+
+Un scan en échec peut être un hoquet, donc il ne se passe rien. Après **trois échecs d’affilée**, un
+incident s’ouvre. Il dit que le système était injoignable, et depuis quand : depuis le premier échec, pas
+depuis l’alerte. Vous avez besoin de cette heure pour savoir de quels rapports vous méfier.
+
+Puis un workflow échoue parce qu’il a besoin des données météo, et un produit de données parce qu’il a
+besoin du workflow. Les deux rejoignent le même incident. Trois pannes, une cause :
+
+![Un incident nommé Weather: scans fail. Le tableau montre la source Weather qui alimente un workflow et un produit de données, tous trois marqués en échec ; le panneau Overview indique depuis quand chacun échoue](/blog/assets/images/data-incident-one-cause-three-failures.webp)
+
+Nous avons rallumé le serveur. Le scan a fonctionné, le workflow a fonctionné, le produit de données
+était en bon état, et l’incident s’est résolu tout seul. Personne n’a eu à y toucher.
+
+**À retenir :** notez quand le problème a commencé, pas quand vous l’avez remarqué.
+
+### 2. Un mot de passe, 57 éléments
+
+Quatre sources partageaient les mêmes identifiants. Après le changement, toutes les quatre ont été
+refusées pour la même raison, et nous avons eu un incident au lieu de quatre.
+
+La surprise se trouvait derrière : **15 workflows et 42 produits de données** utilisent ces quatre
+sources. Et 41 des 42 produits de données disaient encore que tout allait bien. Ce n’était pas un
+mensonge. Personne ne les avait mesurés depuis le changement de mot de passe.
+
+L’incident a donc une deuxième liste, **Absent de la liste, mais dépend d’un élément en échec** :
+
+![Le panneau Overview de l’incident : quatre sources touchées et, en dessous, une liste de workflows et de produits de données qui dépendent d’un élément en échec, avec 49 autres à afficher](/blog/assets/images/data-incident-built-on-failing.webp)
+
+Cette liste est la partie la plus utile de tout l’incident. Elle vous dit qui appeler avant qu’on ne vous
+appelle.
+
+**À retenir :** « en bon état » veut dire « en bon état la dernière fois que nous avons regardé ». Pendant
+un incident, suivez le [data lineage](/fr/blog/articles/follow-the-data-lineage/), pas les voyants verts.
+
+### 3. Rien n’échoue, et 60 factures sont fausses
+
+L’import de la nuit a tourné. Le scan a tourné. Mais 60 factures sont arrivées sans date d’échéance. La
+seule chose qui l’a remarqué, c’est une règle sur la table : chaque facture a une date d’échéance.
+
+**Treize produits de données sont passés en mauvais état d’un coup.** Cela aurait pu faire treize alertes.
+Il y a eu un incident, et la table avec la règle non respectée se trouvait au centre de son tableau :
+
+![Le tableau de l’incident après le mauvais import : la table invoices avec sa règle de qualité non respectée et, autour, treize produits de données marqués en échec](/blog/assets/images/data-incident-failed-rule-in-the-middle.webp)
+
+**À retenir :** placez vos premières règles de qualité sur les quelques tables dont dépend presque tout le
+reste. Une règle à cet endroit trouve plus que cent règles sur des rapports.
+
+### 4. Une fuite que seule une personne peut clore
+
+Quelqu’un copie 4 000 clients dans la base de la comptabilité, juste un instant. Aucun job n’échoue et
+aucune règle n’est enfreinte. Mais le scan de la comptabilité, qui compte d’habitude environ 78 détections,
+en a soudain compté 283. Cette hausse a ouvert un incident, avec les nouvelles adresses e-mail et les
+nouveaux numéros de téléphone comme preuves :
+
+![Un incident nommé Finance: far more findings than usual. Le tableau montre la table customers_export_tmp avec les adresses e-mail et les numéros de téléphone qui y ont été trouvés](/blog/assets/images/data-incident-sudden-rise-in-findings.webp)
+
+Ce type d’incident **ne se résout jamais tout seul**, même après la suppression de la table. Aucun scan ne
+peut dire qui a lu les données entre-temps. Une personne doit le découvrir et l’écrire.
+
+**À retenir :** comptez ce que trouvent vos scans. Une hausse soudaine est souvent le seul signe que des
+données personnelles se trouvent là où elles ne devraient pas être.
+
+### 5. Une adresse change alors que la fuite est encore ouverte
+
+Un service web a reçu une nouvelle adresse, et un workflow s’est arrêté. Cela n’avait rien à voir avec la
+fuite, il fallait donc un incident à part. La première fois, il a été rangé avec la fuite.
+
+**À retenir :** on peut aussi trop regrouper. Deux problèmes au même moment ne font pas un seul problème.
+
+## Ce que nous avons dû réparer chez nous
+
+Le test a aussi trouvé des erreurs dans Classifyre, et nous les avons corrigées :
+
+- Un produit de données restait rouge alors que tout ce dont il a besoin fonctionnait de nouveau.
+- Une deuxième fuite pouvait se cacher derrière la première, parce que la première avait relevé ce qui
+  compte comme habituel.
+- Le nettoyage d’une fuite ressemblait à une nouvelle fuite.
+- Des sources en échec pour des raisons différentes pouvaient finir dans le même incident. Un serveur
+  éteint et un mot de passe refusé font maintenant deux incidents.
+
+Rien de tout cela ne serait apparu pendant une semaine calme. C’est la meilleure raison de casser les
+choses vous-même : vous l’apprenez un jour que vous avez choisi.
+
+## Un processus de réponse aux incidents de données en sept étapes
+
+Il fonctionne avec n’importe quel outil, même avec un document partagé.
+
+1. **Détecter.** Surveillez quatre choses : les jobs qui échouent, les données qui arrivent en retard, les
+   règles de qualité sur les tables importantes et une hausse soudaine de données personnelles.
+2. **Confirmer.** Est-ce réel ? Attendez quelques échecs d’affilée là où une nouvelle tentative est
+   normale. N’attendez pas quand une règle de qualité est enfreinte ou que des données personnelles
+   apparaissent.
+3. **Nommer une personne.** Une seule, pas une équipe. Son rôle est de faire avancer l’incident, pas de
+   tout réparer.
+4. **Trouver ce qui est touché.** Allez vers l’aval : quels workflows, produits de données et rapports
+   utilisent cela ? Comptez aussi ceux qui ont encore l’air en ordre.
+5. **Prévenir tôt.** « Le rapport de chiffre d’affaires est faux depuis vendredi, 18 h. Ne l’utilisez pas.
+   Prochaines nouvelles à 11 h. » Pour ce message, vous n’avez pas besoin de la cause.
+6. **Réparer la cause, puis les données.** Avec le nouveau mot de passe, la prochaine exécution fonctionne.
+   Cela ne corrige pas les chiffres du week-end. Vérifiez s’il faut les recharger.
+7. **Écrire comment cela s’est terminé.** Ce qui s’est passé, depuis quand, ce qui a été faux à cause de
+   cela et ce que vous avez changé. Ajoutez ensuite la règle qui l’aurait repéré.
+
+### Quel incident passe en premier ?
+
+| Priorité | Quand | Exemple |
+| --- | --- | --- |
+| **Critique** | Des données personnelles au mauvais endroit, ou de l’argent qui circule sur la base de chiffres faux | Une liste de clients que d’autres peuvent lire |
+| **Haute** | Une décision ou un client en dépend aujourd’hui | Le rapport quotidien des ventes est faux |
+| **Moyenne** | Cela se remarque, mais on peut attendre ou contourner le problème | Un rapport sur treize a un jour de retard |
+| **Basse** | Personne n’utilise ces données en ce moment | Une table de test est vide |
+
+Fixez la priorité selon les effets du problème, pas selon la difficulté de la réparation.
+
+### Un modèle de rapport d’incident de données
+
+```text
+Titre :                Ce qui ne va pas, avec des mots que le métier comprend
+Priorité :             Critique / Haute / Moyenne / Basse
+Personne :             Un nom
+Début :                Premier échec ou première ligne fausse, avec le fuseau horaire
+Remarqué :             Quand, et par qui ou par quoi
+Touché :               Sources, workflows, produits de données, rapports
+En dépend :            Pas encore en échec, mais utilise un élément qui l’est
+Prévenus :             Qui, quand, et quand viendront les prochaines nouvelles
+Cause :                Ce qui a changé
+Réparé :               Ce qui a été fait pour la cause, et pour les données
+Données personnelles : Oui / Non. Si oui : qui avait accès, qui a décidé d’une notification
+La prochaine fois :    La règle, l’alerte ou l’habitude qui l’aurait repéré plus tôt
+```
+
+L’écart entre **Début** et **Remarqué** est le chiffre à suivre au fil de l’année. S’il diminue, votre
+travail porte ses fruits.
+
+## Comment le configurer dans Classifyre
+
+Il n’y a rien à activer. Les incidents automatiques sont actifs par défaut, et vous les trouvez sous
+**Paramètres → Général → Incidents automatiques** :
+
+![Les paramètres Automatic incidents : des interrupteurs pour Failing scans, Failing workflows, Unhealthy Data Products et Sudden rise in findings, et le nombre Failures in a row, réglé sur 3](/blog/assets/images/data-incident-automatic-settings.webp)
+
+- **Scans en échec** et **Workflows en échec** ouvrent un incident après trois **Échecs d’affilée**. Vous
+  pouvez choisir n’importe quel nombre de 1 à 20.
+- **Produits de données en mauvais état** en ouvre un quand l’[état](https://docs.classifyre.com/data-products/governance-and-trust/)
+  mesuré d’un produit de données n’est plus bon, par exemple parce qu’une règle de qualité n’est pas
+  respectée.
+- **Hausse soudaine des détections** compare un scan aux cinq derniers. Un incident s’ouvre quand il y en a
+  plus de trois fois plus que d’habitude, et au moins 21 de plus.
+
+La liste des incidents les signale par **Ouvert automatiquement**. Un incident ne se résout tout seul que si
+personne n’y a travaillé. Dès que quelqu’un l’a fait, il reste ouvert jusqu’à ce qu’une personne écrive la
+résolution.
+
+![La liste avec six incidents, chacun avec une petite image de son tableau, sa priorité, ce qui est touché et la mention Opened automatically](/blog/assets/images/data-incident-list-opened-automatically.webp)
+
+Les personnes responsables de ce qui est touché reçoivent une notification dans l’application. Un
+[webhook](https://docs.classifyre.com/webhooks/chat/) peut aussi envoyer chaque incident à Slack, Microsoft
+Teams, Telegram, Discord ou à une adresse de votre choix. Il n’y a pas de connexion toute faite à PagerDuty
+ou à Jira. Un agent IA peut lire les incidents et y travailler [via
+MCP](https://docs.classifyre.com/investigations/cases/mcp/).
+
+## Essayez un jour calme
+
+Il vous faut un système de test et une demi-heure :
+
+1. Choisissez une source dont dépendent plusieurs éléments. Avant de commencer, notez qui, selon vous, s’en
+   apercevra, et quand.
+2. Changez son mot de passe. Ne dites pas à l’équipe ce que vous avez changé, mais dites-lui que c’est un
+   test.
+3. Mesurez le temps jusqu’à ce que quelqu’un, ou quelque chose, le remarque.
+4. Demandez une liste de tout ce qui est touché. Comparez-la à votre lineage.
+5. Remettez l’ancien mot de passe. Vérifiez que tout se rétablit, y compris ce que vous aviez oublié.
+
+Si cela prend plus d’un jour, ou si la liste est fausse, vous savez maintenant par quoi commencer.
+
+## Questions fréquentes
+
+### Qu’est-ce qu’un incident de données ?
+Une période pendant laquelle des données sur lesquelles comptent des personnes ou des systèmes sont fausses,
+en retard, manquantes ou au mauvais endroit. Contrairement à un problème de qualité des données, il touche
+déjà quelqu’un.
+
+### Un incident de données est-il la même chose qu’une violation de données ?
+Non. Un rapport en retard est un incident de données, mais pas une violation. Si, à cause d’un problème de
+sécurité, des données personnelles ont été perdues, modifiées ou vues par les mauvaises personnes, c’est aussi
+une violation de données personnelles, et un délai de 72 heures peut s’appliquer dans l’UE.
+
+### Comment trouver la cause d’un incident de données ?
+Partez du chiffre faux et remontez vers l’amont, étape par étape, jusqu’à un point encore juste. La cause se
+trouve entre les deux. Regardez d’abord ce qui a changé vers le début de l’incident : un mot de passe, une
+adresse, une colonne, un import.
+
+### Comment réduire la fatigue des alertes dans une équipe data ?
+Attendez plusieurs échecs d’affilée, réunissez dans un seul incident tout ce qui a la même cause, et laissez-le
+se terminer tout seul quand tout va de nouveau bien. Retirez ensuite les alertes auxquelles personne n’a réagi
+pendant un mois.
+
+### Ai-je besoin d’un outil d’observabilité des données ?
+Pas pour commencer. Quelques règles de qualité sur vos tables les plus utilisées, une personne nommée et le
+modèle ci-dessus aident déjà. Un outil devient rentable quand vous ne pouvez plus dire de mémoire ce qui dépend
+de quoi.
+
+## Voyez de quoi dépendent vos données
+
+Vous avez maintenant les termes, les sept étapes et le modèle. La question suivante est de savoir ce qui
+figurerait sur la liste si l’un de **vos** mots de passe changeait cette nuit. Classifyre est open source
+(Apache-2.0) et tourne sur votre propre machine. Vous pouvez donc le découvrir sans envoyer de données ailleurs.
+
+[Faites un tour dans l’espace de travail public](https://showcase.classifyre.com/data-product-examples) sans
+vous connecter, lisez [comment fonctionne la réponse aux incidents](/fr/use-cases/incident-response/), ou
+lancez-le sur votre portable et connectez une base de données :
+
+<Button asChild size="lg">
+  <a href="/fr/get/">Lancer Classifyre avec Docker</a>
+</Button>
+
+*Testé le 30 décembre 2026 sur un système Classifyre en service. Les captures montrent ce système ; certaines sont recadrées, et les personnes dans les tables sont des données de test. Cet article n’est pas un conseil juridique. Les noms d’autres entreprises et produits sont des marques de leurs propriétaires, qui ne sont pas affiliés à Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/data-incident-management"
+  heading="Autres articles du blog"
+  locale="fr"
+/>

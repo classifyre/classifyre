@@ -1,0 +1,389 @@
+---
+slug: /data-incident-management
+title: "Gestione degli incidenti sui dati: 7 passi, provati su 5 guasti"
+description: "Che cos’è un incidente sui dati, in che cosa si distingue da una violazione dei dati e come gestirlo in sette passi. Con i risultati di cinque guasti che abbiamo causato di proposito e un modello da copiare."
+date: 2026-12-30T00:00:00.000Z
+tags:
+  - incidenti-sui-dati
+  - qualità-dei-dati
+  - data-observability
+  - data-lineage
+  - data-product
+image: /blog/assets/images/data-incident-management.webp
+keywords:
+  - gestione degli incidenti sui dati
+  - che cos’è un incidente sui dati
+  - incidente sui dati o data breach
+  - processo di risposta agli incidenti sui dati
+  - incidente di qualità dei dati
+  - pipeline di dati non riuscita
+  - data downtime
+  - analisi delle cause pipeline di dati
+  - alert fatigue team dati
+  - modello rapporto incidente dati
+  - data observability open source
+authors:
+  - classifyre
+social:
+  description: "Una password cambiata, quattro sorgenti che non rispondono e 57 cose che ne dipendono. Che cos’è un incidente sui dati, come gestirlo in sette passi e che cosa abbiamo imparato rompendo il nostro sistema cinque volte."
+  twitterTitle: "Gestione degli incidenti sui dati: 7 passi, provati su 5 guasti"
+  twitterDescription: "Che cos’è un incidente sui dati, un processo in sette passi, un modello di rapporto e i risultati di cinque guasti causati di proposito."
+  tags: ["incidenti sui dati", "qualità dei dati", "data observability", "analisi delle cause", "data lineage"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-incident-management.webp"
+  eyebrow="Guida"
+  title="Gestione degli incidenti sui dati: 7 passi, provati su 5 guasti"
+  description="Venerdì qualcuno cambia una password. Lunedì qualcuno della direzione chiede se il numero nel report è giusto. Abbiamo rotto il nostro sistema cinque volte per vedere chi se ne accorge per primo."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Gestione degli incidenti sui dati: 7 passi, provati su 5 guasti"
+  description="Che cos’è un incidente sui dati, in che cosa si distingue da una violazione dei dati e come gestirlo in sette passi. Con i risultati di cinque guasti che abbiamo causato di proposito e un modello da copiare."
+  path="/it/blog/articles/data-incident-management"
+  datePublished="2026-12-30T00:00:00.000Z"
+  dateModified="2026-12-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/data-incident-management.webp"
+  about={["Gestione degli incidenti sui dati", "Qualità dei dati", "Data observability", "Analisi delle cause", "Data lineage"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Gestione degli incidenti sui dati: 7 passi, provati su 5 guasti"
+  path="/it/blog/articles/data-incident-management/"
+  tags={["incidenti-sui-dati", "qualità-dei-dati", "data-observability", "data-lineage", "data-product"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+  locale="it"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="One Password Changed. 57 Things Depended on It. One Incident."
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Un incidente sui dati è un periodo in cui i dati su cui contano persone o sistemi sono
+sbagliati, in ritardo, mancanti o nel posto sbagliato.** Ha un inizio, un elenco di chi e che
+cosa è coinvolto, una causa e una fine. Gestire gli incidenti sui dati è quello che fai tra
+l’inizio e la fine, più la nota che lasci perché non succeda due volte.
+
+La maggior parte degli incidenti sui dati è silenziosa. Non si blocca niente. Un report si apre
+come sempre, e il numero che contiene è sbagliato. Così abbiamo preso un sistema in funzione
+con 48 data product e lo abbiamo rotto di proposito, cinque volte. Qui sotto trovi che cosa è
+successo, un processo in sette passi e un modello per il rapporto.
+
+## Incidente sui dati, problema di qualità o violazione dei dati?
+
+Queste parole si confondono, e la differenza decide chi deve agire e quanto in fretta.
+
+| Termine | Che cosa significa | Esempio | Chi agisce |
+| --- | --- | --- | --- |
+| **Problema di qualità dei dati** | Qualcosa nei dati non va. Forse nessuno se n’è accorto e nessuno ha ancora avuto un danno | Due grafie dello stesso fornitore | Chi è responsabile della tabella, quando è previsto |
+| **Incidente sui dati** | I dati su cui qualcuno conta sono sbagliati, in ritardo, mancanti o nel posto sbagliato | 60 fatture arrivano senza data di scadenza, e il piano dei pagamenti le usa | Il team dati, adesso |
+| **Incidente di sicurezza** | Qualcosa minaccia la riservatezza, l’integrità o la disponibilità di un sistema | Credenziali rubate | La sicurezza |
+| **Violazione dei dati personali** (data breach) | Una violazione della sicurezza per cui dati personali vengono persi, modificati o visti dalle persone sbagliate | Un elenco di clienti in un posto che altri possono leggere | Sicurezza e protezione dei dati |
+
+Lo stesso evento può essere più di una di queste cose. In Europa conta: una violazione dei dati
+personali che probabilmente comporta un rischio per le persone va notificata all’autorità [entro
+72 ore da quando se ne viene a
+conoscenza](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en). Quindi un team
+dati che trova una tabella di clienti nel posto sbagliato non dovrebbe limitarsi a fare pulizia.
+Prima dovrebbe annotare che cosa c’era e avvisare chi decide sulla notifica.
+
+## Perché spesso se ne accorge prima il business
+
+Il monitoraggio di solito guarda la macchina: il job è partito, è finito senza errori? Un job può
+funzionare alla perfezione e caricare dati sbagliati. Allora il primo test è una persona che sa
+come dovrebbe essere quel numero.
+
+Due esempi da fuori:
+
+- Nel 2022 l’azienda di videogiochi **Unity** ha spiegato che i dati sbagliati di un grande
+  cliente avevano danneggiato il modello dietro il suo sistema pubblicitario. Per quell’anno
+  prevedeva un costo di [circa 110 milioni di
+  dollari](https://www.fool.com/investing/2022/05/20/is-unity-stock-a-buy-after-crashing-and-burning-la).
+- In un [sondaggio del 2023 tra 200 professionisti dei dati](https://montecarlo.ai/blog-data-quality-survey),
+  il 74% ha detto che il business trova i problemi per primo, sempre o quasi sempre. Il sondaggio
+  è di Monte Carlo, che vende monitoraggio dei dati. Anche togliendo un terzo, resta circa la
+  metà.
+
+La risposta abituale sono più avvisi, e qui nasce il problema successivo. Una sola sorgente rotta
+può far partire un avviso per ogni tabella, workflow e report che ha dietro. Dopo la terza mattina
+con quaranta messaggi, non li legge più nessuno.
+
+## Tre idee da Uber e Grab
+
+Entrambe le aziende hanno raccontato come affrontano la cosa su scala enorme. Hanno costruito i
+propri strumenti e non usano Classifyre. Le idee funzionano anche per un team piccolo:
+
+1. **Aspetta che sia reale.** [Uber](https://www.uber.com/ie/en/blog/operational-excellence-data-quality/)
+   lancia un avviso quando un test continua a fallire per un po’, non al primo singhiozzo, e lo
+   chiude quando il test passa di nuovo.
+2. **Un problema, un posto solo.** [Grab](https://engineering.grab.com/data-mesh-at-grab-part-three)
+   aggiunge i nuovi segnali al problema già aperto invece di aprirne un altro.
+3. **Lascia che finisca da solo.** Da Grab l’86,9% dei problemi si risolve automaticamente. Del
+   resto si occupano le persone.
+
+Gli [incidenti automatici](https://docs.classifyre.com/investigations/automatic/) di Classifyre
+seguono le stesse tre idee. Per scoprire se reggono, ci servivano guasti veri.
+
+## Cinque guasti, di proposito
+
+Abbiamo usato [Data Product Examples](/it/blog/cases/data-products/), un workspace con database,
+file, servizi web e workflow come potrebbe averli un rivenditore. Il 30 dicembre 2026 abbiamo
+spento un server, cambiato una password, rovinato un’importazione, copiato dati di clienti nel
+posto sbagliato e spostato un indirizzo web. Nell’app non è stato simulato niente: le scansioni e
+i workflow sono falliti davvero.
+
+| Che cosa abbiamo fatto | Che cosa si è rotto | Che cosa abbiamo ottenuto |
+| --- | --- | --- |
+| Spento il server del meteo | 1 sorgente, 1 workflow, 1 data product | 1 incidente, risolto da solo |
+| Cambiato una password | 4 sorgenti da cui dipendono 57 cose | 1 incidente che le nomina tutte e 57 |
+| Caricato 60 fatture senza data di scadenza | Nessun job. 1 regola di qualità, 13 data product | 1 incidente con la regola violata al centro |
+| Copiato 4.000 clienti nella contabilità | Niente di niente | 1 incidente che aspetta una persona |
+| Spostato l’indirizzo di un servizio web | 1 workflow | Un incidente a parte, separato dalla fuga di dati |
+
+### 1. Un server sparisce
+
+Una scansione fallita può essere un singhiozzo, quindi non succede niente. Dopo **tre errori
+consecutivi** si apre un incidente. Dice che il sistema non era raggiungibile, e da quando: dal
+primo errore, non dall’avviso. Quell’ora ti serve per sapere di quali report diffidare.
+
+Poi fallisce un workflow perché ha bisogno dei dati del meteo, e un data product perché ha bisogno
+del workflow. Entrambi entrano nello stesso incidente. Tre guasti, una causa:
+
+![Un incidente chiamato Weather: scans fail. La lavagna mostra la sorgente Weather che alimenta un workflow e un data product, tutti e tre segnati come in errore; il pannello Overview indica da quando ciascuno è in errore](/blog/assets/images/data-incident-one-cause-three-failures.webp)
+
+Abbiamo riacceso il server. La scansione ha funzionato, il workflow ha funzionato, il data product
+era in buono stato e l’incidente si è risolto da solo. Nessuno ha dovuto toccarlo.
+
+**Da portare via:** annota quando è iniziato il problema, non quando l’hai notato.
+
+### 2. Una password, 57 cose
+
+Quattro sorgenti usavano le stesse credenziali. Dopo il cambio, tutte e quattro sono state
+rifiutate per lo stesso motivo, e abbiamo avuto un incidente invece di quattro.
+
+La sorpresa era dietro: **15 workflow e 42 data product** usano queste quattro sorgenti. E 41 dei
+42 data product dicevano ancora di stare bene. Non era una bugia: da quando era cambiata la
+password, nessuno li aveva misurati.
+
+Per questo l’incidente ha un secondo elenco, **Non in elenco, ma basato su qualcosa che non
+funziona**:
+
+![Il pannello Overview dell’incidente: quattro sorgenti coinvolte e, sotto, un elenco di workflow e data product basati su qualcosa che non funziona, con altri 49 da mostrare](/blog/assets/images/data-incident-built-on-failing.webp)
+
+Questo elenco è la parte più utile di tutto l’incidente. Ti dice chi chiamare prima che chiamino te.
+
+**Da portare via:** “in buono stato” significa “in buono stato l’ultima volta che abbiamo
+guardato”. In un incidente segui il [data lineage](/it/blog/articles/follow-the-data-lineage/), non
+le luci verdi.
+
+### 3. Non fallisce niente, e 60 fatture sono sbagliate
+
+L’importazione notturna è partita. La scansione è partita. Ma 60 fatture sono arrivate senza data
+di scadenza. Se n’è accorta una sola regola sulla tabella: ogni fattura ha una data di scadenza.
+
+**Tredici data product sono finiti in cattivo stato tutti insieme.** Potevano essere tredici
+avvisi. È stato un incidente, e la tabella con la regola violata stava al centro della sua lavagna:
+
+![La lavagna dell’incidente dopo l’importazione sbagliata: la tabella invoices con la sua regola di qualità violata e, intorno, tredici data product segnati come in errore](/blog/assets/images/data-incident-failed-rule-in-the-middle.webp)
+
+**Da portare via:** metti le prime regole di qualità sulle poche tabelle da cui dipende quasi
+tutto. Lì una regola trova più di cento regole sui report.
+
+### 4. Una fuga che solo una persona può chiudere
+
+Qualcuno copia 4.000 clienti nel database della contabilità, solo per un momento. Nessun job
+fallisce e nessuna regola viene violata. Ma la scansione della contabilità, che di solito ha circa
+78 rilevamenti, all’improvviso ne aveva 283. Quell’aumento ha aperto un incidente, con i nuovi
+indirizzi email e numeri di telefono come evidenze:
+
+![Un incidente chiamato Finance: far more findings than usual. La lavagna mostra la tabella customers_export_tmp con gli indirizzi email e i numeri di telefono trovati al suo interno](/blog/assets/images/data-incident-sudden-rise-in-findings.webp)
+
+Un incidente di questo tipo **non si risolve mai da solo**, nemmeno dopo che la tabella è stata
+eliminata. Nessuna scansione può dire chi ha letto i dati nel frattempo. Deve scoprirlo e scriverlo
+una persona.
+
+**Da portare via:** conta quello che trovano le tue scansioni. Un aumento improvviso è spesso
+l’unico segno che dei dati personali sono dove non dovrebbero.
+
+### 5. Un indirizzo cambia mentre la fuga è ancora aperta
+
+Un servizio web ha avuto un nuovo indirizzo e un workflow si è fermato. Con la fuga non c’entrava,
+quindi serviva un incidente a parte. La prima volta è finito insieme alla fuga.
+
+**Da portare via:** si può raggruppare anche troppo. Due problemi nello stesso momento non sono un
+problema solo.
+
+## Che cosa abbiamo dovuto riparare noi
+
+La prova ha trovato errori anche in Classifyre, e li abbiamo corretti:
+
+- Un data product restava rosso quando tutto quello che gli serve funzionava di nuovo.
+- Una seconda fuga poteva nascondersi dietro la prima, perché la prima aveva alzato quello che
+  conta come normale.
+- Fare pulizia dopo una fuga sembrava una nuova fuga.
+- Sorgenti che fallivano per motivi diversi potevano finire nello stesso incidente. Un server
+  spento e una password rifiutata ora sono due.
+
+In una settimana tranquilla non sarebbe emerso niente di tutto questo. È il motivo migliore per
+rompere le cose da soli: lo scopri in un giorno che hai scelto tu.
+
+## Un processo di risposta agli incidenti sui dati in sette passi
+
+Funziona con qualsiasi strumento, anche con un documento condiviso.
+
+1. **Rileva.** Tieni d’occhio quattro cose: job che falliscono, dati che arrivano tardi, regole di
+   qualità sulle tabelle importanti e un aumento improvviso di dati personali.
+2. **Conferma.** È reale? Aspetta qualche errore consecutivo dove riprovare è normale. Non aspettare
+   quando una regola di qualità è violata o spuntano dati personali.
+3. **Nomina una persona.** Una, non un team. Il suo compito è far avanzare l’incidente, non riparare
+   tutto.
+4. **Scopri che cosa è coinvolto.** Vai a valle: quali workflow, data product e report usano questo?
+   Includi quelli che sembrano ancora a posto.
+5. **Avvisa presto.** “Il report dei ricavi è sbagliato da venerdì alle 18:00. Non usarlo. Prossime
+   notizie alle 11:00.” Per questo messaggio la causa non ti serve.
+6. **Ripara la causa, poi i dati.** Con la nuova password la prossima esecuzione funziona. I numeri
+   del fine settimana non si correggono per questo. Controlla se vanno caricati di nuovo.
+7. **Scrivi com’è finita.** Che cosa è successo, da quando, che cosa è risultato sbagliato e che cosa
+   hai cambiato. Poi aggiungi la regola che l’avrebbe scoperto.
+
+### Quale incidente viene prima?
+
+| Priorità | Quando | Esempio |
+| --- | --- | --- |
+| **Critica** | Dati personali nel posto sbagliato, o denaro che si muove su numeri sbagliati | Un elenco di clienti che altri possono leggere |
+| **Alta** | Una decisione o un cliente ne dipende oggi | Il report giornaliero delle vendite è sbagliato |
+| **Media** | Si nota, ma si può aspettare o aggirare il problema | Uno di tredici report arriva con un giorno di ritardo |
+| **Bassa** | Al momento nessuno usa quei dati | Una tabella di prova è vuota |
+
+Scegli la priorità in base a quello che il problema provoca, non a quanto è difficile ripararlo.
+
+### Un modello di rapporto da copiare
+
+```text
+Titolo:           Che cosa non va, con parole che il business capisce
+Priorità:         Critica / Alta / Media / Bassa
+Persona:          Un nome
+Iniziato:         Primo errore o prima riga sbagliata, con fuso orario
+Notato:           Quando, e da chi o da che cosa
+Coinvolti:        Sorgenti, workflow, data product, report
+Ne dipendono:     Non ancora in errore, ma usano qualcosa che lo è
+Avvisati:         Chi, quando, e quando avranno altre notizie
+Causa:            Che cosa è cambiato
+Riparato:         Che cosa è stato fatto per la causa e che cosa per i dati
+Dati personali:   Sì / No. Se sì: chi aveva accesso, chi ha deciso sulla notifica
+La prossima volta: La regola, l’avviso o l’abitudine che l’avrebbe scoperto prima
+```
+
+La distanza tra **Iniziato** e **Notato** è il numero da seguire durante l’anno. Se si riduce, il
+tuo lavoro dà frutti.
+
+## Come si configura in Classifyre
+
+Non c’è niente da attivare. Gli incidenti automatici sono già attivi, e li trovi in **Impostazioni →
+Generali → Incidenti automatici**:
+
+![Le impostazioni Automatic incidents: interruttori per Failing scans, Failing workflows, Unhealthy Data Products e Sudden rise in findings, e il numero Failures in a row, impostato su 3](/blog/assets/images/data-incident-automatic-settings.webp)
+
+- **Scansioni non riuscite** e **Workflow non riusciti** aprono un incidente dopo tre **Errori
+  consecutivi**. Puoi scegliere qualsiasi numero da 1 a 20.
+- **Data product in cattivo stato** ne apre uno quando lo
+  [stato](https://docs.classifyre.com/data-products/governance-and-trust/) misurato di un data
+  product non è più buono, per esempio perché una regola di qualità è violata.
+- **Aumento improvviso dei rilevamenti** confronta una scansione con le ultime cinque. Apre un
+  incidente quando sono più del triplo del solito e almeno 21 in più.
+
+L’elenco degli incidenti li segna con **Aperto automaticamente**. Un incidente si risolve da solo
+soltanto se nessuno ci ha lavorato. Appena qualcuno lo fa, resta aperto finché una persona non
+scrive la risoluzione.
+
+![L’elenco con sei incidenti, ognuno con una piccola immagine della sua lavagna, la sua priorità, che cosa è coinvolto e il segno Opened automatically](/blog/assets/images/data-incident-list-opened-automatically.webp)
+
+Le persone responsabili di quello che è coinvolto ricevono una notifica nell’app. Un
+[webhook](https://docs.classifyre.com/webhooks/chat/) può anche inviare ogni incidente a Slack,
+Microsoft Teams, Telegram, Discord o a un tuo indirizzo. Non c’è un collegamento già pronto con
+PagerDuty o Jira. Un agente IA può leggere gli incidenti e lavorarci [tramite
+MCP](https://docs.classifyre.com/investigations/cases/mcp/).
+
+## Provalo in un giorno tranquillo
+
+Ti servono un sistema di prova e mezz’ora:
+
+1. Scegli una sorgente da cui dipendono più cose. Prima di iniziare, scrivi chi secondo te se ne
+   accorgerà, e quando.
+2. Cambia la sua password. Non dire al team che cosa hai cambiato, ma di’ che è una prova.
+3. Misura il tempo finché qualcuno, o qualcosa, se ne accorge.
+4. Chiedi un elenco di tutto quello che è coinvolto. Confrontalo con il tuo lineage.
+5. Rimetti la password di prima. Controlla che tutto si riprenda, anche quello che avevi
+   dimenticato.
+
+Se ci vuole più di un giorno, o se l’elenco è sbagliato, ora sai da dove cominciare.
+
+## Domande frequenti
+
+### Che cos’è un incidente sui dati?
+Un periodo in cui i dati su cui contano persone o sistemi sono sbagliati, in ritardo, mancanti o nel
+posto sbagliato. A differenza di un problema di qualità dei dati, coinvolge già qualcuno.
+
+### Un incidente sui dati è la stessa cosa di un data breach?
+No. Un report in ritardo è un incidente sui dati, ma non una violazione. Se per un problema di
+sicurezza dei dati personali sono stati persi, modificati o visti dalle persone sbagliate, è anche una
+violazione dei dati personali, e nell’UE può valere una scadenza di 72 ore.
+
+### Come si trova la causa di un incidente sui dati?
+Parti dal numero sbagliato e risali a monte, passo per passo, fino a qualcosa che è ancora giusto. La
+causa sta tra i due punti. Guarda prima che cosa è cambiato intorno all’inizio dell’incidente: una
+password, un indirizzo, una colonna, un’importazione.
+
+### Come si riduce l’alert fatigue in un team dati?
+Aspetta più errori consecutivi, metti in un solo incidente tutto quello che ha la stessa causa, e
+lascia che finisca da solo quando è tutto a posto. Poi togli gli avvisi a cui nessuno ha reagito per un
+mese.
+
+### Mi serve uno strumento di data observability?
+Per iniziare no. Qualche regola di qualità sulle tabelle più usate, una persona nominata e il modello
+qui sopra aiutano già. Uno strumento conviene quando non sai più dire a memoria che cosa dipende da che
+cosa.
+
+## Guarda da che cosa dipendono i tuoi dati
+
+Ora hai i termini, i sette passi e il modello. La prossima domanda è che cosa ci sarebbe nell’elenco se
+stanotte cambiasse una delle **tue** password. Classifyre è open source (Apache-2.0) e gira sulla tua
+macchina, quindi puoi scoprirlo senza inviare dati da nessuna parte.
+
+[Dai un’occhiata al workspace pubblico](https://showcase.classifyre.com/data-product-examples) senza
+accedere, leggi [come funziona la risposta agli incidenti](/it/use-cases/incident-response/), oppure
+avvialo sul tuo portatile e collega un database:
+
+<Button asChild size="lg">
+  <a href="/it/get/">Avvia Classifyre con Docker</a>
+</Button>
+
+*Provato il 30 dicembre 2026 su un sistema Classifyre in funzione. Le schermate mostrano quel sistema; alcune sono ritagliate, e le persone nelle tabelle sono dati di prova. Questo articolo non è una consulenza legale. I nomi di altre aziende e altri prodotti sono marchi dei rispettivi proprietari, che non sono affiliati a Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/data-incident-management"
+  heading="Altri articoli dal blog"
+  locale="it"
+/>
