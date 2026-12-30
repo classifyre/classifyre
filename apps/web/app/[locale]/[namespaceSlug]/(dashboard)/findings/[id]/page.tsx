@@ -282,7 +282,7 @@ export default function FindingDetailPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <DetailBackButton fallbackHref="/dashboard" />
+          <DetailBackButton fallbackHref="/findings" />
           <div>
             <PageHeading>
               {t("findings.detail.notAvailable")}
@@ -342,6 +342,13 @@ export default function FindingDetailPage() {
     ? nsPath(scanPath(finding.sourceId, finding.runnerId))
     : null;
 
+  // Name the finding by what was detected, never by matchedContent (which is
+  // the PII or secret itself; see `ia/objects.md`, "Finding").
+  const findingHeading =
+    finding.findingType ||
+    finding.category ||
+    t("findings.detail.detectedIssue");
+
   const wrapperClass = cn(
     "space-y-6 transition-[padding] duration-200",
     drawerOpen ? "lg:pr-[420px]" : "",
@@ -350,12 +357,12 @@ export default function FindingDetailPage() {
   return (
     <div className={wrapperClass}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <DetailBackButton fallbackHref="/dashboard" />
-          <div className="space-y-1">
+        <div className="flex min-w-0 items-center gap-4">
+          <DetailBackButton fallbackHref="/findings" />
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <PageHeading>
-                {t("findings.detail.title")}
+              <PageHeading record className="break-words">
+                {findingHeading}
               </PageHeading>
               <SeverityBadge severity={severityBadgeValue}>
                 {finding.severity?.toString() || "INFO"}
@@ -365,9 +372,30 @@ export default function FindingDetailPage() {
               </StatusBadge>
             </div>
             <ChangedBy entityType="findings" entityId={finding.id} />
-            <p className="text-muted-foreground">
-              {detectorLabel} •{" "}
-              {finding.findingType || t("findings.detail.detectedIssue")}
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground">
+              <span>{detectorLabel}</span>
+              <span aria-hidden="true">·</span>
+              {assetHref ? (
+                <Link
+                  href={assetHref}
+                  className="underline-offset-4 hover:underline break-words"
+                >
+                  {assetLabel}
+                </Link>
+              ) : (
+                <span className="break-words">{assetLabel}</span>
+              )}
+              <span aria-hidden="true">·</span>
+              {sourceHref ? (
+                <Link
+                  href={sourceHref}
+                  className="underline-offset-4 hover:underline break-words"
+                >
+                  {sourceLabel}
+                </Link>
+              ) : (
+                <span className="break-words">{sourceLabel}</span>
+              )}
             </p>
           </div>
         </div>

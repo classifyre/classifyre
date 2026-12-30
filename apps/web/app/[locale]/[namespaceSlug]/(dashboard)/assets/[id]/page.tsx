@@ -240,7 +240,7 @@ export default function AssetDetailPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <DetailBackButton fallbackHref="/dashboard" />
+          <DetailBackButton fallbackHref="/assets" />
           <div>
             <PageHeading>
               {t("assets.detail.notAvailable")}
@@ -270,12 +270,12 @@ export default function AssetDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <DetailBackButton fallbackHref="/dashboard" />
-          <div className="space-y-1">
+        <div className="flex min-w-0 items-center gap-4">
+          <DetailBackButton fallbackHref="/assets" />
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <PageHeading>
-                {t("assets.detail.title")}
+              <PageHeading record className="break-words">
+                {assetLabel}
               </PageHeading>
               <AssetKindBadge kind={assetDetails.assetType} />
               <Badge variant="outline">{assetDetails.sourceType}</Badge>
@@ -310,8 +310,17 @@ export default function AssetDetailPage() {
                 </span>
               )}
             </div>
-            <p className="text-muted-foreground">
-              {assetLabel} • {sourceLabel}
+            <p className="text-sm text-muted-foreground">
+              {sourceId ? (
+                <Link
+                  href={nsPath(`/sources/${sourceId}`)}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {sourceLabel}
+                </Link>
+              ) : (
+                sourceLabel
+              )}
             </p>
           </div>
         </div>
