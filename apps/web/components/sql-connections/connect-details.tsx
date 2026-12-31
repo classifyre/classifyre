@@ -22,12 +22,23 @@ import {
 } from "@/lib/sql-connections";
 import { SqlEndpointNotice } from "./endpoint-notice";
 
-function CopyLine({ value, label }: { value: string; label: string }) {
+function CopyLine({
+  value,
+  label,
+  testId,
+}: {
+  value: string;
+  label: string;
+  testId?: string;
+}) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-start gap-2">
-      <code className="min-w-0 flex-1 break-all rounded-[4px] border bg-muted/40 px-2 py-1.5 font-mono text-xs">
+      <code
+        data-testid={testId}
+        className="min-w-0 flex-1 break-all rounded-[4px] border bg-muted/40 px-2 py-1.5 font-mono text-xs"
+      >
         {value}
       </code>
       <Button
@@ -139,26 +150,46 @@ export function ConnectDetails({
           <TabsTrigger value="uri">URI</TabsTrigger>
         </TabsList>
         <TabsContent value="psql" className="space-y-1">
-          <CopyLine value={strings.psql} label="psql" />
+          <CopyLine
+            value={strings.psql}
+            label="psql"
+            testId="sql-connect-psql-command"
+          />
         </TabsContent>
         <TabsContent value="jdbc" className="space-y-1">
-          <CopyLine value={strings.jdbc} label="JDBC" />
+          <CopyLine
+            value={strings.jdbc}
+            label="JDBC"
+            testId="sql-connect-jdbc-command"
+          />
           <p className="text-xs text-muted-foreground">
             {t("sqlConnections.jdbcHint")}
           </p>
         </TabsContent>
         <TabsContent value="odbc" className="space-y-1">
-          <CopyLine value={strings.odbc} label="ODBC" />
+          <CopyLine
+            value={strings.odbc}
+            label="ODBC"
+            testId="sql-connect-odbc-command"
+          />
           <p className="text-xs text-muted-foreground">
             {t("sqlConnections.odbcHint")}
           </p>
         </TabsContent>
         <TabsContent value="powerbi" className="space-y-1">
-          <CopyLine value={strings.powerBi} label="Power BI" />
+          <CopyLine
+            value={strings.powerBi}
+            label="Power BI"
+            testId="sql-connect-powerbi-command"
+          />
           <p className="text-xs text-muted-foreground">{t(hintKey)}</p>
         </TabsContent>
         <TabsContent value="uri" className="space-y-1">
-          <CopyLine value={strings.uri} label="URI" />
+          <CopyLine
+            value={strings.uri}
+            label="URI"
+            testId="sql-connect-uri-command"
+          />
         </TabsContent>
       </Tabs>
       {hasCa && (

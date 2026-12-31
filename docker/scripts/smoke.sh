@@ -25,9 +25,12 @@
 set -euo pipefail
 
 IMAGE="${IMAGE:-classifyre/all-in-one:local}"
+PG_IMAGE="${PG_IMAGE:-postgres:18-alpine}"
 PORT="${PORT:-3300}"
 SQL_PORT="${SQL_PORT:-5433}"
 CONTAINER="${CONTAINER:-classifyre-smoke}"
+PG_CONTAINER="${CONTAINER}-pg"
+NETWORK="${CONTAINER}-net"
 BOOT_WAIT="${BOOT_WAIT:-900}"
 NS="${NS:-default}"
 
@@ -63,7 +66,8 @@ cleanup() {
   if [ "${KEEP:-0}" = "1" ] && [ "$code" -eq 0 ]; then
     printf '\nContainer left running at %s (KEEP=1)\n' "${BASE}"
   else
-    docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true
+    docker rm -f "${CONTAINER}" "${PG_CONTAINER}" >/dev/null 2>&1 || true
+    docker network rm "${NETWORK}" >/dev/null 2>&1 || true
   fi
   rm -f "${ROOT}/apps/e2e/.env"
   # Everything under the mounts was written by uids *inside* the container —
@@ -94,12 +98,27 @@ wait_for() { # wait_for <what> <seconds> <command...>
 }
 
 # ── Boot ──────────────────────────────────────────────────────────────────────
-step "Starting ${IMAGE}"
-docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true
+step "Starting ${IMAGE} and the sales PostgreSQL fixture (${PG_IMAGE})"
+docker rm -f "${CONTAINER}" "${PG_CONTAINER}" >/dev/null 2>&1 || true
+docker network rm "${NETWORK}" >/dev/null 2>&1 || true
+docker network create "${NETWORK}" >/dev/null
 mkdir -p "${TMP_DIR}"/{pgdata,data,uv-cache}
 chmod -R 0777 "${TMP_DIR}"
 
+docker run -d --name "${PG_CONTAINER}" \
+  --network "${NETWORK}" \
+  --network-alias odbc-smoke-postgres \
+  -e POSTGRES_DB=warehouse \
+  -e POSTGRES_USER=admin \
+  -e POSTGRES_PASSWORD=admin \
+  -v "${ROOT}/development/odbc-smoke/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro" \
+  "${PG_IMAGE}" >/dev/null
+wait_for "the sales PostgreSQL fixture" 120 \
+  docker exec "${PG_CONTAINER}" pg_isready -U admin -d warehouse
+ok "sales PostgreSQL fixture is ready on ${NETWORK} as odbc-smoke-postgres"
+
 docker run -d --name "${CONTAINER}" \
+  --network "${NETWORK}" \
   -p "${PORT}:3000" \
   -p "${SQL_PORT}:5433" \
   -e CLASSIFYRE_URL="${BASE}" \
@@ -184,11 +203,23 @@ ok "pgvector installed"
 RUN="docker$(date +%s)"
 step "Seeding the identity server"
 SMOKE_TARGET=docker CONTAINER="${CONTAINER}" BASE_URL="${BASE}" \
+  SMOKE_LINEAGE_PG_HOST=odbc-smoke-postgres \
   bash "${ROOT}/scripts/smoke/seed.sh"
 
-step "Running the Playwright smoke test"
-(cd "${ROOT}/apps/e2e" && SMOKE_TARGET=docker SMOKE_RUN="${RUN}" SMOKE_KEEP_WORKSPACE=1 bunx playwright test)
-ok "smoke test passed"
+# On Linux runners, `--network host` lets psql reach localhost:${SQL_PORT} with
+# the exact command the app displays. On macOS, use local `psql` if installed.
+PSQL_CMD="${SMOKE_PSQL:-}"
+if [ -z "${PSQL_CMD}" ]; then
+  if [ "$(uname -s)" = "Linux" ]; then
+    PSQL_CMD="docker run --rm --network host --entrypoint env -e PGPASSWORD -e CA -e SQL ${PG_IMAGE}"
+  elif command -v psql >/dev/null 2>&1; then
+    PSQL_CMD="env"
+  fi
+fi
+
+step "Running the Playwright P0 suite"
+(cd "${ROOT}/apps/e2e" && SMOKE_TARGET=docker SMOKE_RUN="${RUN}" SMOKE_KEEP_WORKSPACE=1 SMOKE_PSQL="${PSQL_CMD}" bunx playwright test)
+ok "P0 suite passed"
 
 docker exec "${CONTAINER}" sh -c '[ -n "$(ls -A /var/lib/classifyre/runner-logs 2>/dev/null)" ]' \
   || fail "no scan logs were persisted to RUNNER_LOG_DIR"

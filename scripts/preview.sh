@@ -164,6 +164,11 @@ install() {
   # Where the smoke test keeps the results of its workflows; gone with the rest.
   helm upgrade --install dev-s3 ./development/dev-s3 --namespace "${ns}" \
     --set persistence.enabled=false
+  # External PostgreSQL fixture for P0 database scan, cross-source join,
+  # lineage, and workflow storage; reuses this branch's non-root Postgres image.
+  helm upgrade --install odbc-smoke ./development/odbc-smoke --namespace "${ns}" \
+    --set image="docker.io/classifyre/postgres:${tag}" \
+    --set restricted=true
 }
 
 keep() {

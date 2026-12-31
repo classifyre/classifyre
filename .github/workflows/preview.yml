@@ -133,6 +133,8 @@ jobs:
           for deployment in postgres iam api worker query-worker sql-gateway web; do
             kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=15m
           done
+          kubectl -n "${NS}" rollout status deployment/dev-s3 --timeout=5m
+          kubectl -n "${NS}" rollout status deployment/odbc-smoke-postgres --timeout=5m
 
       # A forward ends with the pod it is connected to: start it again, also
       # across the restart below.
@@ -221,11 +223,14 @@ jobs:
           echo "::group::warning events"
           kubectl -n "${NS}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
           echo "::endgroup::"
-          for name in api worker web iam; do
+          for name in api worker query-worker web iam; do
             echo "::group::${name} logs"
             kubectl -n "${NS}" logs "deploy/${RELEASE}-${name}" --tail=150 --all-containers || true
             echo "::endgroup::"
           done
+          echo "::group::odbc-smoke-postgres logs"
+          kubectl -n "${NS}" logs deploy/odbc-smoke-postgres --tail=50 || true
+          echo "::endgroup::"
 
       - name: Keep it running
         if: ${{ success() && inputs.keep }}

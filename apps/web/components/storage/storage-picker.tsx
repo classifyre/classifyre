@@ -105,17 +105,27 @@ export function StoragePicker({
               </SelectTrigger>
               <SelectContent>
                 {storage.local && (
-                  <SelectItem value={THIS_SERVER}>
+                  <SelectItem
+                    value={THIS_SERVER}
+                    data-testid="storage-source-this-server"
+                  >
                     {t("storage.thisServer")}
                   </SelectItem>
                 )}
                 {foreign && (
-                  <SelectItem value={foreign.sourceId}>
+                  <SelectItem
+                    value={foreign.sourceId}
+                    data-testid={`storage-source-option-${foreign.sourceId}`}
+                  >
                     {foreign.sourceName}
                   </SelectItem>
                 )}
                 {storage.sources.map(({ id: sourceId, name, type }) => (
-                  <SelectItem key={sourceId} value={sourceId}>
+                  <SelectItem
+                    key={sourceId}
+                    value={sourceId}
+                    data-testid={`storage-source-option-${sourceId}`}
+                  >
                     {name}
                     <span className="text-muted-foreground">
                       {getSourceLabel(type)}

@@ -27,9 +27,39 @@ spec:
         # A changed seed starts a fresh database (nothing is persisted).
         checksum/seed: {{ .Files.Get "seed.sql" | sha256sum }}
     spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- if .Values.restricted }}
+      securityContext:
+        runAsNonRoot: true
+        {{- with .Values.runAsUser }}
+        runAsUser: {{ . }}
+        runAsGroup: {{ . }}
+        fsGroup: {{ . }}
+        {{- end }}
+        seccompProfile:
+          type: RuntimeDefault
+      {{- end }}
       containers:
         - name: postgres
           image: {{ .Values.image }}
+          imagePullPolicy: IfNotPresent
+          # Sized for a tiny throwaway fixture so it never starves or swaps on
+          # shared low-memory CI nodes (matches development/showcase).
+          args:
+            - postgres
+            - -c
+            - shared_buffers=24MB
+            - -c
+            - max_connections=40
+            - -c
+            - wal_level=minimal
+            - -c
+            - max_wal_senders=0
+            - -c
+            - max_parallel_workers_per_gather=0
+            - -c
+            - jit=off
           env:
             - name: POSTGRES_DB
               value: {{ .Values.database | quote }}
@@ -42,18 +72,36 @@ spec:
               containerPort: 5432
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", {{ .Values.username | quote }}, "-d", {{ .Values.database | quote }}]
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", {{ .Values.username | quote }}, "-d", {{ .Values.database | quote }}]
             periodSeconds: 3
           resources:
-            requests: {cpu: 50m, memory: 128Mi}
-            limits: {memory: 512Mi}
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.restricted }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          {{- end }}
           volumeMounts:
             - name: seed
               mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            {{- if .Values.restricted }}
+            - name: pgdata
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /run/postgresql
+            {{- end }}
       volumes:
         - name: seed
           configMap:
             name: {{ .Release.Name }}-seed
+        {{- if .Values.restricted }}
+        - name: pgdata
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

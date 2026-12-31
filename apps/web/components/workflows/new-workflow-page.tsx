@@ -180,6 +180,7 @@ export function NewWorkflowPage() {
                         </Label>
                         <Input
                           id="workflow-name"
+                          data-testid="workflow-name"
                           value={draft.name}
                           maxLength={100}
                           required

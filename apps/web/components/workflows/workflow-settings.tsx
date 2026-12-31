@@ -71,6 +71,7 @@ export function WorkflowSettings({
             <Label htmlFor="workflow-name">{t("workflows.fields.name")}</Label>
             <Input
               id="workflow-name"
+              data-testid="workflow-name"
               value={draft.name}
               maxLength={100}
               disabled={disabled}
