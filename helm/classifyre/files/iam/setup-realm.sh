@@ -12,6 +12,37 @@ set -euo pipefail
 KC=/opt/keycloak/bin/kcadm.sh
 R="$IAM_REALM"
 
+# kcadm.sh is a short-lived CLI process: disable C2 JIT and cap heap/GC so
+# each invocation starts faster and uses minimal RAM on constrained hosts.
+export KC_OPTS="${KC_OPTS:-} -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xms16m -Xmx96m"
+
+# Wait for the identity server's TCP socket to open before spawning any JVM
+# (kcadm.sh), so realm setup does not steal CPU/RAM from Keycloak's own boot.
+kc_host_port="${IAM_INTERNAL_URL#*://}"
+kc_host_port="${kc_host_port%%/*}"
+kc_host="${kc_host_port%%:*}"
+if [ "$kc_host_port" != "$kc_host" ]; then
+  kc_port="${kc_host_port##*:}"
+else
+  case "$IAM_INTERNAL_URL" in
+    https://*) kc_port=443 ;;
+    *)         kc_port=80 ;;
+  esac
+fi
+
+tcp_tries=0
+while ! (exec 3<>"/dev/tcp/${kc_host}/${kc_port}") 2>/dev/null; do
+  tcp_tries=$((tcp_tries + 1))
+  if [ "$tcp_tries" -ge 300 ]; then
+    echo "identity server TCP port ${kc_host}:${kc_port} did not open after 10 minutes." >&2
+    exit 1
+  fi
+  if [ $((tcp_tries % 5)) -eq 1 ]; then
+    echo "waiting for the identity server at $IAM_INTERNAL_URL"
+  fi
+  sleep 2
+done
+
 tries=0
 until "$KC" config credentials --server "$IAM_INTERNAL_URL" --realm master \
   --user "${IAM_ADMIN_USER:-admin}" --password "$IAM_ADMIN_PASSWORD" >/dev/null 2>&1; do
@@ -48,45 +79,46 @@ echo "realm $R"
 if ! "$KC" get "realms/$R" >/dev/null 2>&1; then
   "$KC" create realms -s "realm=$R" -s enabled=true
 fi
-"$KC" update "realms/$R" \
-  -s displayName=Classifyre \
-  -s organizationsEnabled=true \
-  -s registrationAllowed=false \
-  -s loginWithEmailAllowed=true \
-  -s duplicateEmailsAllowed=false \
-  -s "accessTokenLifespan=$IAM_ACCESS_TOKEN_LIFESPAN" \
-  -s bruteForceProtected=true \
-  -s "sslRequired=${IAM_SSL_REQUIRED:-external}" \
-  -s eventsEnabled=true \
-  -s adminEventsEnabled=true \
-  -s adminEventsDetailsEnabled=true \
-  -s internationalizationEnabled=true \
-  -s 'supportedLocales=["en","de","es","it","fr","sv","pl"]' \
+# Combine all realm settings (core, session timeouts, themes) into a single
+# update call instead of three separate JVM startups.
+REALM_UPDATE_ARGS=(
+  -s displayName=Classifyre
+  -s organizationsEnabled=true
+  -s registrationAllowed=false
+  -s loginWithEmailAllowed=true
+  -s duplicateEmailsAllowed=false
+  -s "accessTokenLifespan=$IAM_ACCESS_TOKEN_LIFESPAN"
+  -s bruteForceProtected=true
+  -s "sslRequired=${IAM_SSL_REQUIRED:-external}"
+  -s eventsEnabled=true
+  -s adminEventsEnabled=true
+  -s adminEventsDetailsEnabled=true
+  -s internationalizationEnabled=true
+  -s 'supportedLocales=["en","de","es","it","fr","sv","pl"]'
   -s defaultLocale=en
+  -s "loginTheme=${IAM_THEME:-keycloak.v2}"
+  -s "adminTheme=${IAM_THEME:-keycloak.v2}"
+  -s "accountTheme=${IAM_THEME:-keycloak.v3}"
+)
 # The languages are the web app's (apps/web/lib/locale-detection.ts LOCALES):
 # the sign-in pages follow the browser, or the app's language the web passes
 # (ui_locales), and offer a switch. The person's choice stays on their account.
-
+#
 # Standard Keycloak session timeouts, Remember Me, and refresh token rotation.
 # Operators who manage these in the Keycloak Admin UI set IAM_SESSION_MANAGED=false
 # so upgrades leave their UI settings untouched.
 if [ "${IAM_SESSION_MANAGED:-true}" = "true" ]; then
-  "$KC" update "realms/$R" \
-    -s "rememberMe=${IAM_REMEMBER_ME:-true}" \
-    -s "ssoSessionIdleTimeout=${IAM_SSO_SESSION_IDLE:-1800}" \
-    -s "ssoSessionMaxLifespan=${IAM_SSO_SESSION_MAX:-36000}" \
-    -s "ssoSessionIdleTimeoutRememberMe=${IAM_SSO_SESSION_IDLE_REMEMBER_ME:-1209600}" \
-    -s "ssoSessionMaxLifespanRememberMe=${IAM_SSO_SESSION_MAX_REMEMBER_ME:-4233600}" \
-    -s "revokeRefreshToken=${IAM_REVOKE_REFRESH_TOKEN:-true}" \
+  REALM_UPDATE_ARGS+=(
+    -s "rememberMe=${IAM_REMEMBER_ME:-true}"
+    -s "ssoSessionIdleTimeout=${IAM_SSO_SESSION_IDLE:-1800}"
+    -s "ssoSessionMaxLifespan=${IAM_SSO_SESSION_MAX:-36000}"
+    -s "ssoSessionIdleTimeoutRememberMe=${IAM_SSO_SESSION_IDLE_REMEMBER_ME:-1209600}"
+    -s "ssoSessionMaxLifespanRememberMe=${IAM_SSO_SESSION_MAX_REMEMBER_ME:-4233600}"
+    -s "revokeRefreshToken=${IAM_REVOKE_REFRESH_TOKEN:-true}"
     -s "refreshTokenMaxReuse=${IAM_REFRESH_TOKEN_MAX_REUSE:-0}"
+  )
 fi
-
-# Classifyre's theme (iam.theme, mounted from the chart's ConfigMap), or
-# Keycloak's own when it is empty.
-"$KC" update "realms/$R" \
-  -s "loginTheme=${IAM_THEME:-keycloak.v2}" \
-  -s "adminTheme=${IAM_THEME:-keycloak.v2}" \
-  -s "accountTheme=${IAM_THEME:-keycloak.v3}"
+"$KC" update "realms/$R" "${REALM_UPDATE_ARGS[@]}"
 
 echo "role classifyre-operator"
 if ! "$KC" get roles/classifyre-operator -r "$R" >/dev/null 2>&1; then
@@ -107,18 +139,39 @@ OPERATOR_RIGHTS="view-realm view-users manage-users query-users query-groups
   view-events"
 NOT_OPERATOR_RIGHTS="manage-realm view-clients manage-clients query-clients create-client
   manage-events view-authorization manage-authorization query-realms impersonation realm-admin"
+# Read currently held composite roles once, then batch missing additions and
+# excess removals into at most two kcadm calls instead of 22 sequential JVMs.
+HELD_OPERATOR_ROLES=$("$KC" get "roles/classifyre-operator/composites/clients/$RM_ID" \
+  -r "$R" --fields name --format csv --noquotes 2>/dev/null || true)
+list_contains() {
+  local haystack=$1 needle=$2 line
+  while IFS= read -r line; do
+    [ "$line" = "$needle" ] && return 0
+  done <<< "$haystack"
+  return 1
+}
+role_held() {
+  list_contains "$HELD_OPERATOR_ROLES" "$1"
+}
 operator_role() { # add-roles|remove-roles <rights...>
   local action=$1 role
   shift
+  local args=()
   for role in "$@"; do
     if [ "$action" = add-roles ]; then
-      "$KC" add-roles -r "$R" --rname classifyre-operator \
-        --cclientid realm-management --rolename "$role"
-    else # not held is fine
-      "$KC" remove-roles -r "$R" --rname classifyre-operator \
-        --cclientid realm-management --rolename "$role" >/dev/null 2>&1 || true
+      role_held "$role" || args+=(--rolename "$role")
+    else
+      role_held "$role" && args+=(--rolename "$role")
     fi
   done
+  [ "${#args[@]}" -eq 0 ] && return 0
+  if [ "$action" = add-roles ]; then
+    "$KC" add-roles -r "$R" --rname classifyre-operator \
+      --cclientid realm-management "${args[@]}"
+  else
+    "$KC" remove-roles -r "$R" --rname classifyre-operator \
+      --cclientid realm-management "${args[@]}" >/dev/null 2>&1 || true
+  fi
 }
 # shellcheck disable=SC2086 # word lists on purpose
 if [ "${IAM_REALM_CONSOLE:-false}" = "true" ]; then
@@ -194,10 +247,12 @@ role_list() {
   echo "]"
 }
 # shellcheck disable=SC2086 # word lists on purpose
+GIVE_ARGS=()
 for role in $GIVE; do
-  "$KC" add-roles -r "$R" --uusername service-account-classifyre-api \
-    --cclientid realm-management --rolename "$role"
+  GIVE_ARGS+=(--rolename "$role")
 done
+"$KC" add-roles -r "$R" --uusername service-account-classifyre-api \
+  --cclientid realm-management "${GIVE_ARGS[@]}"
 # With full scope off, a role the account holds only reaches its token when
 # the client's scope maps it too.
 # shellcheck disable=SC2086
@@ -215,13 +270,23 @@ else
 fi
 if [ -n "$TAKE" ]; then
   echo "people management off: the API's service account only reads"
+  # Only issue removals when at least one revoked role is actually present.
+  HELD_API_SCOPE=$("$KC" get "clients/$API_ID/scope-mappings/clients/$RM_ID" \
+    -r "$R" --fields name --format csv --noquotes 2>/dev/null || true)
+  TAKE_ARGS=()
+  TAKE_PRESENT=()
   # shellcheck disable=SC2086
   for role in $TAKE; do
-    "$KC" remove-roles -r "$R" --uusername service-account-classifyre-api \
-      --cclientid realm-management --rolename "$role" 2>/dev/null || true
+    if list_contains "$HELD_API_SCOPE" "$role"; then
+      TAKE_ARGS+=(--rolename "$role")
+      TAKE_PRESENT+=("$role")
+    fi
   done
-  # shellcheck disable=SC2086
-  role_list $TAKE | "$KC" delete "clients/$API_ID/scope-mappings/clients/$RM_ID" -r "$R" -f - >/dev/null 2>&1 || true
+  if [ "${#TAKE_ARGS[@]}" -gt 0 ]; then
+    "$KC" remove-roles -r "$R" --uusername service-account-classifyre-api \
+      --cclientid realm-management "${TAKE_ARGS[@]}" 2>/dev/null || true
+    role_list "${TAKE_PRESENT[@]}" | "$KC" delete "clients/$API_ID/scope-mappings/clients/$RM_ID" -r "$R" -f - >/dev/null 2>&1 || true
+  fi
 fi
 
 echo "client classifyre-web"

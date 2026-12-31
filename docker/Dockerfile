@@ -87,6 +87,19 @@ FROM models AS models-source
 # Realm setup and theme, injected as a context: --build-context iam=helm/classifyre/files/iam
 FROM iam AS iam-source
 
+# Pre-build Keycloak's optimized Quarkus image and install the Classifyre theme
+# in a dedicated builder stage so `runtime` copies `/opt/keycloak` in a single
+# layer with final ownership (avoids ~176 MB copy-on-write layer duplication).
+FROM eclipse-temurin:21.0.13.1_2-jre AS keycloak-builder
+COPY --from=keycloak-bin /opt/keycloak /opt/keycloak
+COPY --from=iam-source theme /opt/classifyre/iam/theme
+COPY rootfs/opt/classifyre/install-iam-theme.sh /opt/classifyre/install-iam-theme.sh
+RUN set -eux; \
+    /opt/keycloak/bin/kc.sh build --db=postgres --http-relative-path=/iam --cache=local; \
+    bash /opt/classifyre/install-iam-theme.sh \
+      /opt/classifyre/iam/theme /opt/keycloak/themes/classifyre; \
+    mkdir -p /opt/keycloak/data
+
 # ── runtime ───────────────────────────────────────────────────────────────────
 # Based on the same Ubuntu LTS the CLI image is, with the same Python copied in, so
 # the virtualenv's interpreter, its symlinks and every native wheel it carries
@@ -202,15 +215,9 @@ RUN set -eux; node --version; caddy version; uv --version; git --version; ssh -V
 # on loopback, behind the web app's /iam proxy exactly as in the Helm chart.
 ENV JAVA_HOME=/opt/java/openjdk
 COPY --from=jre-bin /opt/java/openjdk /opt/java/openjdk
-COPY --from=keycloak-bin /opt/keycloak /opt/keycloak
+COPY --from=keycloak-builder --chown=10001:10001 /opt/keycloak /opt/keycloak
 COPY --from=iam-source setup-realm.sh /opt/classifyre/iam/setup-realm.sh
-COPY --from=iam-source theme /opt/classifyre/iam/theme
-# Build-time options are fixed here so every start is `start --optimized`
-# (seconds rather than a rebuild on each boot). Health and metrics stay off:
-# nothing reads them, and they would open a second port.
-RUN set -eux; \
-    /opt/keycloak/bin/kc.sh build --db=postgres --http-relative-path=/iam --cache=local; \
-    /opt/java/openjdk/bin/java -version
+RUN /opt/java/openjdk/bin/java -version
 
 # ── s6-overlay ────────────────────────────────────────────────────────────────
 # One container, six processes: postgres, the identity server, api, web,
@@ -232,10 +239,12 @@ RUN set -eux; \
 # ── Application payload ───────────────────────────────────────────────────────
 # Order matters: the api image owns /app (node_modules + api/ + packages/), the
 # web image nests under /app/web, and the CLI slots into /app/apps/cli, which
-# the api image does not use.
+# the api image does not use. Set final ownership during COPY (--chown) instead
+# of running `chown -R` afterwards, which would copy-on-write duplicate ~1.5 GB
+# of CLI venv and DuckDB extension files into a second image layer.
 COPY --from=api-image /app /app
 COPY --from=web-image /app /app/web
-COPY --from=cli-image /app/apps/cli /app/apps/cli
+COPY --from=cli-image --chown=10001:10001 /app/apps/cli /app/apps/cli
 COPY --from=cli-image /opt/duckdb-extensions /opt/duckdb-extensions
 # packages/schemas comes from the *cli* image, overwriting the api image's copy.
 # Both carry the same files, but the CLI's uv.lock pins it as an editable path
@@ -244,7 +253,7 @@ COPY --from=cli-image /opt/duckdb-extensions /opt/duckdb-extensions
 # the image whose virtualenv references it makes that pair self-consistent by
 # construction, instead of relying on all three images having been built from
 # the same commit.
-COPY --from=cli-image /app/packages/schemas /app/packages/schemas
+COPY --from=cli-image --chown=10001:10001 /app/packages/schemas /app/packages/schemas
 
 ENV HOME=/home/classifyre \
     PGDATA=/var/lib/postgresql/data \
@@ -259,13 +268,9 @@ ENV HOME=/home/classifyre \
 # Immutable image content, deliberately outside every declared VOLUME below: a
 # bind mount over /var/lib/classifyre would otherwise hide the model, and with
 # EMBEDDING_ALLOW_REMOTE_MODELS=false there would be no way to fetch it back.
-COPY --from=models-source / /opt/classifyre/models
+COPY --from=models-source --chown=10001:10001 / /opt/classifyre/models
 COPY rootfs/ /
 COPY entrypoint.sh /entrypoint.sh
-# The theme, laid out the way the chart mounts it (shared files into each
-# theme type's resources) and with cache-busting refs.
-RUN bash /opt/classifyre/install-iam-theme.sh \
-      /opt/classifyre/iam/theme /opt/keycloak/themes/classifyre
 
 # ── Users, directories, permissions ───────────────────────────────────────────
 # uid 10001 matches all three service images and the chart's podSecurityContext,
@@ -293,10 +298,9 @@ RUN set -eux; \
     chown -R postgres:postgres /var/lib/postgresql /var/run/postgresql /var/run/sql-catalog-pg; \
     chmod 700 "${PGDATA}"; \
     chown -R 10001:10001 \
-      /app/apps/cli /app/packages "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" \
+      "${UV_CACHE_DIR}" \
       "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${WORKFLOW_RESULTS_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
-      /var/lib/classifyre/tmp /opt/keycloak/data; \
-    chmod -R a+rX /opt/duckdb-extensions; \
+      /var/lib/classifyre/tmp; \
     chmod +x /entrypoint.sh /opt/classifyre/*.sh; \
     find /etc/s6-overlay/s6-rc.d -type f \( -name run -o -name up -o -name finish \) -exec chmod +x {} +; \
     # Verify ODBC and every pinned DuckDB community extension (mssql,

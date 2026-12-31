@@ -81,14 +81,14 @@ the container, and there is no telemetry you have not opted into.
 
 |  | |
 |---|---|
-| **Memory** | **4 GB minimum**, 8 GB recommended. The container refuses to start below 4 GB rather than dying halfway through your first scan. |
+| **Memory** | **2 GB minimum** (compact mode for laptops and small VPSes), **4 GB recommended**, 8 GB for heavier multi-source workloads. The container refuses to start below 2 GB rather than dying halfway through your first scan. |
 | **CPU** | 2 cores minimum. Scans are CPU-bound. |
-| **Disk** | ~10 GB for the image and the database, plus room for what you scan. |
-| **Shared memory** | `--shm-size=1g`. See [troubleshooting](#dev-shm-is-too-small). |
+| **Disk** | ~7 GB for the image and the database, plus room for what you scan. |
+| **Shared memory** | `--shm-size=1g` (or `--shm-size=512m` in 2 GB compact mode). See [troubleshooting](#dev-shm-is-too-small). |
 
-On **macOS and Windows**, Docker Desktop caps what containers may use, and its
-default is often 2 GB — below the floor. Raise it in **Settings → Resources →
-Memory**, then restart Docker.
+On **macOS and Windows**, Docker Desktop often defaults to 2 GB, which now boots
+in compact mode out of the box. Raising it to 4–8 GB in **Settings → Resources →
+Memory** gives faster scans and more headroom for parallel queries.
 
 On **Linux**, the container sees the host's memory unless you pass `--memory`.
 
@@ -105,8 +105,10 @@ no emulation on either.
 | SQL gateway | **5433** | SQL connections for Power BI, Excel, DBeaver, `psql` (PostgreSQL protocol; TLS optional, off by default) |
 | Web UI | 3100 (internal) | Next.js, and the bundled documentation at `/docs` |
 | API + worker | 8000 (internal) | REST, WebSockets, job queues, embeddings, and the parent of every scan |
+| Query worker | 8090 (internal) | warm Python/DuckDB fork server for governed SQL queries |
 | Identity server (Keycloak) | 8180 (internal) | sign-in, people, groups and tenants; reached through the web UI at `/iam` |
 | PostgreSQL 18 + pgvector | 5432 (internal) | all data, the identity server's too |
+| SQL catalog PostgreSQL | Unix socket (internal) | ephemeral metadata-only PostgreSQL catalog backing the SQL gateway |
 
 They are supervised by [s6-overlay](https://github.com/just-containers/s6-overlay),
 which restarts anything that dies and makes `docker stop` and `docker restart`
@@ -281,8 +283,9 @@ accordingly. Override any of these only if you have a reason to.
 | `MAX_CONCURRENT_RUNNERS` | Scans running at once. |
 | `CLASSIFYRE_MAX_POOL_WORKERS` | Detector worker processes per scan. |
 | `CLASSIFYRE_QUERY_LOCAL_ROOTS` | `/data`: the folders a Mounted Folder source may point at (comma-separated). Anything else is refused, and so is the image's own state (`/var/lib/classifyre`, `/app`), whatever this says. |
-| `QUERY_WORKER_ENABLED`, `QUERY_WORKER_SLOTS`, `QUERY_WORKER_MEMORY_MB` | The warm SQL query worker (on by default), how many queries it runs at once, and the memory it plans them in (a quarter of the container by default; DuckDB gets a share of it per query). |
-| `CLASSIFYRE_MIN_MEMORY_MB` | The 4 GB startup floor. Lower it at your own risk. |
+| `QUERY_WORKER_ENABLED`, `QUERY_WORKER_SLOTS`, `QUERY_WORKER_MEMORY_MB`, `CLASSIFYRE_QUERY_WORKER_EXTENSIONS` | The warm SQL query worker (on by default), how many queries it runs at once, the memory it plans them in (a quarter of the container by default), and which DuckDB extensions to preload at startup (empty on constrained hosts so extensions load on demand from `/opt/duckdb-extensions`). |
+| `EMBEDDING_WORKER_IDLE_MS` | Idle time in milliseconds before the forked ONNX embedding worker exits to return RAM to the OS (default `120000` in 2 GB compact mode, `180000` on 4 GB hosts, `300000` on larger hosts; `0` keeps it resident). |
+| `CLASSIFYRE_MIN_MEMORY_MB` | The 2 GB startup floor. Lower it at your own risk. |
 
 The startup log prints exactly what it chose:
 
@@ -372,8 +375,8 @@ password, and restore it with `-e CLASSIFYRE_MASKED_CONFIG_KEY=…`.
 
 ### It exits immediately saying there is not enough memory
 
-Docker is capping the container below 4 GB. On Docker Desktop, raise
-**Settings → Resources → Memory** and restart Docker. On Linux, check for a
+Docker is capping the container below 2 GB. On Docker Desktop, raise
+**Settings → Resources → Memory** to at least 2 GB (4 GB recommended) and restart Docker. On Linux, check for a
 `--memory` flag.
 
 ### `/dev/shm` is too small

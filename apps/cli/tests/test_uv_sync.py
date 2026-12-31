@@ -118,9 +118,12 @@ def test_sync_group_records_failure():
 def test_warm_groups_installs_each():
     with patch("src.utils.uv_sync.subprocess.run", return_value=_ok_run()) as run:
         ok, _ = uv_sync.warm_groups(["privacy", "security", ""])
-    assert ok
-    # one sync per non-empty group
-    assert run.call_count == 2
+        ok2, _ = uv_sync.warm_groups(["privacy", "security"])
+    assert ok and ok2
+    # Missing groups are batched into a single uv sync invocation and cached afterwards.
+    assert run.call_count == 1
+    cmd = run.call_args.args[0]
+    assert "privacy" in cmd and "security" in cmd
 
 
 @pytest.mark.usefixtures("fresh_uv_sync")

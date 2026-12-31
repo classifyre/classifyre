@@ -60,11 +60,17 @@ export class JobQueuePools {
   }
 
   private connect(connectionString: string): Pool {
+    const idleTimeoutMillis = (() => {
+      const raw = Number(process.env.JOB_QUEUE_IDLE_TIMEOUT_MS);
+      return Number.isInteger(raw) && raw > 0 ? raw : 15_000;
+    })();
     const pool = new Pool({
       connectionString,
       max: jobQueuePoolMax(),
       application_name: 'classifyre-jobs',
       connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis,
+      allowExitOnIdle: true,
       keepAlive: true,
     });
     // An idle connection that the server closed: the pool opens another.

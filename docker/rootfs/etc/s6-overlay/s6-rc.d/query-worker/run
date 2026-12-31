@@ -13,10 +13,15 @@ if [ "${QUERY_WORKER_ENABLED:-true}" != "true" ]; then
 fi
 
 cd /app/apps/cli
+# All query connector groups are baked into the image venv; disabling runtime
+# auto-install here matches the Helm chart's read-only query-worker pods and
+# avoids running `uv sync` on container boot.
 exec s6-setuidgid classifyre \
-  env CLASSIFYRE_QUERY_WORKER_TOKEN_FILE="${QUERY_WORKER_TOKEN_FILE}" \
+  env CLASSIFYRE_CLI_AUTO_INSTALL_OPTIONAL_DEPS=0 \
+      CLASSIFYRE_QUERY_WORKER_TOKEN_FILE="${QUERY_WORKER_TOKEN_FILE}" \
       CLASSIFYRE_QUERY_WORKER_HOST=127.0.0.1 \
       CLASSIFYRE_QUERY_WORKER_PORT="${QUERY_WORKER_PORT}" \
       CLASSIFYRE_QUERY_WORKER_SLOTS="${QUERY_WORKER_SLOTS}" \
       CLASSIFYRE_QUERY_WORKER_MEMORY_MB="${QUERY_WORKER_MEMORY_MB}" \
+      CLASSIFYRE_QUERY_WORKER_EXTENSIONS="${CLASSIFYRE_QUERY_WORKER_EXTENSIONS:-}" \
   "${VENV_PATH:-/app/apps/cli/.venv}/bin/python" -m src.main query-worker

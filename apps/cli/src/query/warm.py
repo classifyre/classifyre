@@ -144,26 +144,37 @@ def warm_up() -> dict[str, float]:
             binding_class(source_type)
     with _step("metrics"):
         from .semantic import compile as _compile  # noqa: F401
-    with _step("sources"):
-        from ..sources import _discover_sources
+    # ``get_source()`` resolves each connector lazily by type, so walking all
+    # 44+ scan connectors (Jira, Confluence, Slack, PowerBI, ...) during query
+    # worker boot wastes startup CPU and ~100 MB of forkserver RSS. Opt in with
+    # CLASSIFYRE_QUERY_WORKER_WARM_SOURCES=1 only if eager discovery is desired.
+    if os.environ.get("CLASSIFYRE_QUERY_WORKER_WARM_SOURCES", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }:
+        with _step("sources"):
+            from ..sources import _discover_sources
 
-        _discover_sources()
+            _discover_sources()
     with _step("extensions"):
-        from ..utils.duckdb_engine import connect, load_extension, require_duckdb
+        extensions_to_load = _extensions()
+        if extensions_to_load:
+            from ..utils.duckdb_engine import connect, load_extension, require_duckdb
 
-        # Loaded once to put the files in the page cache and map the libraries;
-        # then closed. A database cannot be kept open for the query processes
-        # to inherit: DuckDB 2.0 starts some 48 background threads per database
-        # even at threads = 1, and they end only when it is closed.
-        conn = connect(require_duckdb(), config={"threads": 1})
-        try:
-            for name in _extensions():
-                try:
-                    load_extension(conn, name)
-                except Exception as exc:
-                    logger.warning("Query worker: extension %s not preloaded: %s", name, exc)
-        finally:
-            conn.close()
+            # Loaded once to put the files in the page cache and map the libraries;
+            # then closed. A database cannot be kept open for the query processes
+            # to inherit: DuckDB 2.0 starts some 48 background threads per database
+            # even at threads = 1, and they end only when it is closed.
+            conn = connect(require_duckdb(), config={"threads": 1})
+            try:
+                for name in extensions_to_load:
+                    try:
+                        load_extension(conn, name)
+                    except Exception as exc:
+                        logger.warning("Query worker: extension %s not preloaded: %s", name, exc)
+            finally:
+                conn.close()
     with _step("single_thread"):
         import duckdb as _duckdb
 

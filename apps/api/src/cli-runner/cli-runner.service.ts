@@ -16,6 +16,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { spawn, ChildProcess } from 'child_process';
+import { existsSync } from 'fs';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { PrismaService } from '../prisma.service';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
@@ -2289,6 +2290,26 @@ export class CliRunnerService {
       : path.join(venvPath, 'bin', 'python');
   }
 
+  /**
+   * Build the Python invocation prefix for CLI commands.
+   *
+   * When the pre-built virtualenv interpreter already exists on disk (always
+   * true in the Docker/all-in-one and Kubernetes images, and after `uv sync`
+   * locally), invoke it directly instead of going through `uv run --frozen
+   * --no-dev`. `uv run` without `--no-sync` re-validates the entire lockfile
+   * and strips baked optional groups on every scan, adding seconds of startup
+   * overhead per invocation. Optional groups are still installed on demand by
+   * `src/utils/uv_sync.py`.
+   */
+  private buildPythonCommandPrefix(venvPath: string): string {
+    const venvPython = this.getVenvPython(venvPath);
+    const escapedVenvPython = this.shellEscape(venvPython);
+    if (existsSync(venvPython)) {
+      return `${escapedVenvPython} `;
+    }
+    return `uv run --frozen --no-dev --no-sync --python ${escapedVenvPython} python `;
+  }
+
   private async createTempRecipeFile(recipe: any): Promise<string> {
     const tmpDir = process.env.TEMP_DIR || '/tmp';
     const filename = `recipe-${Date.now()}-${randomUUID()}.json`;
@@ -2328,7 +2349,7 @@ export class CliRunnerService {
     samplingEnv: Record<string, string> = {},
   ): string {
     const escapedCliPath = this.shellEscape(cliPath);
-    const escapedVenvPython = this.shellEscape(this.getVenvPython(venvPath));
+    const pythonPrefix = this.buildPythonCommandPrefix(venvPath);
     // Inject the saved cursor (gzip + base64 JSON) so extraction resumes where
     // the previous run stopped. Absent on the first run and for a source that
     // keeps no cursor.
@@ -2345,8 +2366,7 @@ export class CliRunnerService {
       `cd ${escapedCliPath} && ` +
       `CLASSIFYRE_SOURCE_HAS_SUCCESSFUL_RUN=${hasSuccessfulRuns ? '1' : '0'} ` +
       samplingCursorEnv +
-      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
-      `python -m src.main extract ${this.shellEscape(recipeFile)} ` +
+      `${pythonPrefix}-m src.main extract ${this.shellEscape(recipeFile)} ` +
       `--output-type rest ` +
       `--output-rest-url ${this.shellEscape(outputRestUrl)} ` +
       `--output-batch-size 20 ` +
@@ -2539,11 +2559,10 @@ export class CliRunnerService {
     outputRestUrl?: string,
   ): string {
     const escapedCliPath = this.shellEscape(cliPath);
-    const escapedVenvPython = this.shellEscape(this.getVenvPython(venvPath));
+    const pythonPrefix = this.buildPythonCommandPrefix(venvPath);
     return (
       `cd ${escapedCliPath} && ` +
-      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
-      `python -m src.main test ${this.shellEscape(recipeFile)} ` +
+      `${pythonPrefix}-m src.main test ${this.shellEscape(recipeFile)} ` +
       `--source-id ${this.shellEscape(sourceId)}` +
       (outputRestUrl
         ? ` --output-rest-url ${this.shellEscape(outputRestUrl)}`
@@ -3028,8 +3047,8 @@ export class CliRunnerService {
     try {
       const command =
         `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main ${params.subcommand} ${this.shellEscape(requestFile)}`;
+        `${this.buildPythonCommandPrefix(venvPath)}` +
+        `-m src.main ${params.subcommand} ${this.shellEscape(requestFile)}`;
       return await this.executeCli(
         command,
         params.onStdoutChunk ?? (() => undefined),

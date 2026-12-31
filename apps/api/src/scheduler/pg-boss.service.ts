@@ -16,6 +16,7 @@ import {
   type PausedQueuesSnapshot,
 } from './worker-queue-registry.service';
 import { workspaceDatabaseUrl } from '../tenant-databases';
+import { runsBackgroundWorkers } from '../service-role';
 
 /**
  * One live pg-boss subscription, re-established on resume without
@@ -135,6 +136,117 @@ const COMPLETED_JOB_RETENTION_SECONDS = 3600;
 const MAINTENANCE_INTERVAL_SECONDS = 600;
 
 /**
+ * Background queues whose jobs are periodic/cron housekeeping (5 min – 24 h
+ * cadence). Polling these every 2 s per workspace creates dozens of idle
+ * `FOR UPDATE SKIP LOCKED` queries per second across multi-workspace
+ * installations, starving the shared job-queue connection pool and burning CPU
+ * when the system is idle.
+ */
+const CRON_HOUSEKEEPING_QUEUES = new Set<string>([
+  'cleanup-old-runners',
+  'reap-orphaned-cli-jobs',
+  'data-products-sunset-tick',
+  'semantic-suggestions-nightly',
+  'governance-quality-tick',
+  'notifications-sweep',
+  'cron-catchup',
+  'semantic-recalibrate',
+]);
+
+/**
+ * Async background analysis queues where a few seconds of pickup latency is
+ * invisible to users, while `burstWhenBatchFull: true` keeps throughput at
+ * full speed (0 ms between batches) as soon as work arrives.
+ */
+const BACKGROUND_ANALYSIS_QUEUES = new Set<string>([
+  'correlation.scan',
+  'values.index',
+  'entities.resolve',
+  'entities.recount',
+  'finding-stats-refresh',
+  'case-leads.refresh',
+  'semantic-links',
+  'semantic-links-reconcile',
+  'semantic-map-rebuild',
+  'semantic-suggestions',
+  'vocabulary-refresh',
+  'incidents.signals',
+  'notifications-email',
+]);
+
+function parsePositiveSeconds(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0.5 ? parsed : fallback;
+}
+
+/**
+ * Deterministic ±20% jitter (in 0.5 s steps) derived from the queue name so
+ * dozens of queues registered together during startup do not align into a
+ * synchronized polling thundering herd against the shared connection pool.
+ */
+function jitterPollingInterval(baseSeconds: number, queue: string): number {
+  let hash = 0;
+  for (let i = 0; i < queue.length; i += 1) {
+    hash = (hash * 31 + queue.charCodeAt(i)) | 0;
+  }
+  // Spread across [0.85x, 1.25x] of base, rounded to 0.5 s increments (>= 0.5 s).
+  const factor = 0.85 + ((Math.abs(hash) % 41) / 100);
+  return Math.max(0.5, Math.round(baseSeconds * factor * 2) / 2);
+}
+
+/**
+ * Default polling policy for a pg-boss queue.
+ *
+ * Cuts idle PostgreSQL polling by ~85% compared to pg-boss's flat 2 s default
+ * on every queue, spreads polls across time to prevent thundering herds across
+ * multi-workspace installations, and enables `burstWhenBatchFull: true` so
+ * queues with a backlog drain continuously with zero inter-batch delay.
+ */
+export function defaultWorkPollingOptions(
+  queue: string,
+  env: NodeJS.ProcessEnv = process.env,
+): { pollingIntervalSeconds: number; burstWhenBatchFull: boolean } {
+  if (
+    CRON_HOUSEKEEPING_QUEUES.has(queue) ||
+    queue.startsWith('ingest-source-') ||
+    queue.startsWith('semantic-recalibrate')
+  ) {
+    const base = parsePositiveSeconds(
+      env.PGBOSS_POLL_INTERVAL_CRON_SECONDS,
+      30,
+    );
+    return {
+      pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_CRON_SECONDS
+        ? base
+        : jitterPollingInterval(base, queue),
+      burstWhenBatchFull: true,
+    };
+  }
+  if (
+    BACKGROUND_ANALYSIS_QUEUES.has(queue) ||
+    queue.startsWith('semantic-embeddings')
+  ) {
+    const base = parsePositiveSeconds(
+      env.PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS,
+      15,
+    );
+    return {
+      pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS
+        ? base
+        : jitterPollingInterval(base, queue),
+      burstWhenBatchFull: true,
+    };
+  }
+  const base = parsePositiveSeconds(env.PGBOSS_POLL_INTERVAL_FAST_SECONDS, 5);
+  return {
+    pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_FAST_SECONDS
+      ? base
+      : jitterPollingInterval(base, queue),
+    burstWhenBatchFull: true,
+  };
+}
+
+/**
  * Multi-tenant pg-boss: one {@link PgBossInstance} per namespace, each in its
  * own `pgboss_<uuid>` Postgres schema (derived from the immutable namespace
  * UUID, so a slug edit never orphans a job schema) so a namespace's worker can
@@ -220,9 +332,17 @@ export class PgBossService implements OnApplicationShutdown {
   ): Promise<PgBossInstance> {
     const { PgBoss } = await import('pg-boss');
     const db = this.pools.open(workspaceDatabaseUrl(schema));
+    const workerEnabled = runsBackgroundWorkers();
     const boss = new PgBoss({
       db,
       schema: pgBossSchemaForId(namespaceId),
+      // API-only and SQL-gateway processes only enqueue jobs (`send`/`insert`)
+      // and never register workers; turning off supervision, scheduling and
+      // instance heartbeats keeps them from opening background polling loops
+      // against every workspace they touch.
+      supervise: workerEnabled,
+      schedule: workerEnabled,
+      registerInstance: workerEnabled,
       // How often finished jobs are actually collected.
       //
       // pg-boss defaults this to MAX_EXPIRATION_HOURS — 24 hours — so a queue
@@ -234,6 +354,21 @@ export class PgBossService implements OnApplicationShutdown {
       // Ten minutes keeps the table small, and the sweep is cheap precisely
       // because it is frequent — there is never much to delete.
       maintenanceIntervalSeconds: MAINTENANCE_INTERVAL_SECONDS,
+      ...(workerEnabled
+        ? {
+            // Relaxed stats/cron supervision reduces idle DB chatter on
+            // multi-workspace and single-host installs without affecting cron
+            // minute precision.
+            monitorIntervalSeconds: parsePositiveSeconds(
+              process.env.PGBOSS_MONITOR_INTERVAL_SECONDS,
+              120,
+            ),
+            cronMonitorIntervalSeconds: parsePositiveSeconds(
+              process.env.PGBOSS_CRON_MONITOR_INTERVAL_SECONDS,
+              30,
+            ),
+          }
+        : {}),
     });
     boss.on('error', (error) => {
       // A boss whose connection is gone must not stay cached: every later
@@ -579,6 +714,10 @@ export class PgBossService implements OnApplicationShutdown {
     };
     // pg-boss's overloaded work() signatures don't unify with a generic
     // wrapper; the runtime contract (queue, options, batch handler) is correct.
+    const effectiveOptions: Record<string, unknown> = {
+      ...defaultWorkPollingOptions(queue),
+      ...options,
+    };
     const subscribe = () =>
       (
         boss.work as unknown as (
@@ -586,7 +725,7 @@ export class PgBossService implements OnApplicationShutdown {
           o: Record<string, unknown>,
           h: (jobs: Job<T>[]) => Promise<unknown>,
         ) => Promise<string>
-      )(queue, options, wrapped);
+      )(queue, effectiveOptions, wrapped);
     const workerId = await subscribe();
     if (observed && namespaceId) {
       let queues = this.subscriptions.get(schema);

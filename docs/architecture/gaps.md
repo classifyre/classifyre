@@ -135,7 +135,7 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 - `README.md` links to `docs/architecture/PLUGIN_SYSTEM.md`, which does not exist.
 - Comments in the API, the CLI and the chart say "the API has no user authentication". It always has.
 - `docs/prd/00` and `S1` plan an enterprise edition; IAM §9.1 draws the all-in-one image without sign-in; WF §9 contains an unfilled `@@WF7@@`.
-- `docker/README.md` leaves the query worker and the catalogue database out of its process table.
+- ~~`docker/README.md` leaves the query worker and the catalogue database out of its process table.~~ *(Updated 2026-12-31.)*
 
 ### G-15
 

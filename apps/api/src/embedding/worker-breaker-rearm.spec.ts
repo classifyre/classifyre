@@ -1,6 +1,7 @@
 import {
   EmbeddingProviderService,
   breakerCooldownMs,
+  resolveEmbeddingWorkerIdleMs,
 } from './embedding-provider.service';
 
 /**
@@ -242,6 +243,45 @@ describe('embedding worker breaker', () => {
 
       expect(h.service.status().workerRetryAt).toBe(before);
       expect(h.service.status().workerDisabled).toBe(true);
+    });
+  });
+
+  describe('idle worker reaping', () => {
+    it('resolves environment-appropriate idle defaults and overrides', () => {
+      expect(resolveEmbeddingWorkerIdleMs({ ENVIRONMENT: 'docker' })).toBe(
+        180_000,
+      );
+      expect(resolveEmbeddingWorkerIdleMs({ ENVIRONMENT: 'kubernetes' })).toBe(
+        300_000,
+      );
+      expect(
+        resolveEmbeddingWorkerIdleMs({ EMBEDDING_WORKER_IDLE_MS: '0' }),
+      ).toBe(0);
+      expect(
+        resolveEmbeddingWorkerIdleMs({ EMBEDDING_WORKER_IDLE_MS: '45000' }),
+      ).toBe(45_000);
+    });
+
+    it('stops an idle worker without incrementing crash counts', () => {
+      jest.useFakeTimers();
+      const prev = process.env.EMBEDDING_WORKER_IDLE_MS;
+      process.env.EMBEDDING_WORKER_IDLE_MS = '5000';
+      try {
+        const h = harness();
+        const kill = jest.fn();
+        Object.assign(h.service, { worker: { kill }, workerCrashCount: 0 });
+        (h.service as any).scheduleIdleStop();
+
+        jest.advanceTimersByTime(5000);
+
+        expect(kill).toHaveBeenCalledTimes(1);
+        expect(h.service.status().workerCrashCount).toBe(0);
+        expect(h.service.status().workerDisabled).toBe(false);
+      } finally {
+        if (prev === undefined) delete process.env.EMBEDDING_WORKER_IDLE_MS;
+        else process.env.EMBEDDING_WORKER_IDLE_MS = prev;
+        jest.useRealTimers();
+      }
     });
   });
 });

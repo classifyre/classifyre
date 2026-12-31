@@ -1,0 +1,133 @@
+# Compact / low-resource Kubernetes profile (k3s, MicroShift, small VPS, edge nodes).
+#
+# Cuts steady-state cluster memory requests by ~45% compared to default HA values
+# while preserving the full platform: sign-in, scanning, automatic masking,
+# governed SQL, BI SQL connections, MCP, and Data Products.
+#
+# Usage:
+#   helm install classifyre ./helm/classifyre \
+#     -f helm/classifyre/values-compact.example.yaml \
+#     --set ingress.host=classifyre.example.com
+
+api:
+  replicaCount: 1
+  maxOldSpaceSizeMb: 768
+  resources:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 1280Mi
+  autoscaling:
+    enabled: false
+  database:
+    poolMax: 8
+    interactivePoolMax: 5
+    jobQueuePoolMax: 4
+    maxResidentNamespaces: 6
+  embedding:
+    batchSize: 8
+    workerConcurrency: 1
+  env:
+    MAX_CONCURRENT_RUNNERS: "1"
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "1"
+    EMBEDDING_WORKER_IDLE_MS: "180000"
+  cliJobs:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+worker:
+  replicaCount: 1
+  maxOldSpaceSizeMb: 896
+  resources:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+
+queryWorker:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+  env:
+    # Load DuckDB extensions lazily from /opt/duckdb-extensions on first query
+    # instead of preloading 350 MB of extensions on boot.
+    CLASSIFYRE_QUERY_WORKER_EXTENSIONS: ""
+
+sqlGateway:
+  replicaCount: 1
+  maxOldSpaceSizeMb: 320
+  maxSessions: 16
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  catalog:
+    sharedBuffers: 16MB
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+
+iam:
+  replicas: 1
+  javaOptsHeap: "-Xms64m -Xmx384m"
+  javaOptsAppend: "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=5 -XX:MaxHeapFreeRatio=15 -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+
+postgres:
+  mode: embedded
+  embedded:
+    shmSize: 256Mi
+    parameters:
+      shared_buffers: 256MB
+      work_mem: 8MB
+      max_connections: "100"
+      temp_file_limit: 4GB
+    resources:
+      requests:
+        cpu: 100m
+        memory: 384Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi

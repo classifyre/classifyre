@@ -33,6 +33,7 @@ import compress from '@fastify/compress';
 import { constants as zlibConstants } from 'node:zlib';
 import { OSSIE_MEDIA_TYPE } from './standards/ossie';
 import { resolveHeapGuard, rssGuardBytes } from './utils/heap-guard';
+import { serviceRole } from './service-role';
 
 // No API-side ceiling on request bodies. The CLI posts whole assets in a single
 // bulk request and a single asset (large parquet/archive payloads, extracted
@@ -240,7 +241,10 @@ async function bootstrap() {
   // CLI retry policy handles them the same way as under-pressure rejections.
   app.useGlobalFilters(new PrismaExceptionFilter());
 
-  const config = new DocumentBuilder()
+  const role = serviceRole();
+  const servesPublicApi = role === 'api' || role === 'all';
+  if (servesPublicApi) {
+    const config = new DocumentBuilder()
     .setTitle('Classifyre API')
     .setDescription(
       'Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. ' +
@@ -313,7 +317,8 @@ async function bootstrap() {
   // `namespaceRewriteUrl` does not mistake them for a tenant slug. Swagger UI's
   // own assets are requested relative to the page, so they inherit whatever
   // prefix the caller used and need no further routing.
-  SwaggerModule.setup('docs', app, documentFactory);
+    SwaggerModule.setup('docs', app, documentFactory);
+  }
 
   const fastify = app.getHttpAdapter().getInstance();
   const cls = app.get(ClsService);

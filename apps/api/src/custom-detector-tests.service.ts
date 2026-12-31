@@ -6,6 +6,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import * as fs from 'fs/promises';
+import { existsSync } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { exec } from 'child_process';
@@ -453,10 +454,12 @@ export class CustomDetectorTestsService implements OnModuleDestroy {
           process.platform === 'win32'
             ? path.join(venvPath, 'Scripts', 'python.exe')
             : path.join(venvPath, 'bin', 'python');
+        const pythonPrefix = existsSync(venvPython)
+          ? `${shellEscape(venvPython)} `
+          : `uv run --frozen --no-dev --no-sync --python ${shellEscape(venvPython)} python `;
         const command =
           `cd ${shellEscape(cliPath)} && ` +
-          `uv run --frozen --no-dev --python ${shellEscape(venvPython)} ` +
-          `python -m src.main evaluate-file ${shellEscape(textFile)} --detectors-file ${shellEscape(detectorsFile)}`;
+          `${pythonPrefix}-m src.main evaluate-file ${shellEscape(textFile)} --detectors-file ${shellEscape(detectorsFile)}`;
 
         // Allow up to 3 min: first run installs optional dep groups + loads
         // the model into memory, which can take 90–120 s on a cold start.
@@ -710,10 +713,12 @@ export class CustomDetectorTestsService implements OnModuleDestroy {
           process.platform === 'win32'
             ? path.join(venvPath, 'Scripts', 'python.exe')
             : path.join(venvPath, 'bin', 'python');
+        const pythonPrefix = existsSync(venvPython)
+          ? `${shellEscape(venvPython)} `
+          : `uv run --frozen --no-dev --no-sync --python ${shellEscape(venvPython)} python `;
         const command =
           `cd ${shellEscape(cliPath)} && ` +
-          `uv run --frozen --no-dev --python ${shellEscape(venvPython)} ` +
-          `python -m src.main evaluate-file ${shellEscape(sampleDir)} --detectors-file ${shellEscape(detectorsFile)}`;
+          `${pythonPrefix}-m src.main evaluate-file ${shellEscape(sampleDir)} --detectors-file ${shellEscape(detectorsFile)}`;
         const result = await execAsync(command, { timeout: 180_000 });
         stdout = result.stdout;
       } finally {

@@ -16,19 +16,8 @@ from .utils.torch_runtime import configure_torch_runtime
 
 configure_torch_runtime()
 
-from .outputs import create_output_sink  # noqa: E402
-from .sources import get_source, list_available_sources  # noqa: E402
-from .sources.dropbox.auth import (  # noqa: E402
-    add_dropbox_auth_arguments,
-    run_dropbox_auth_command,
-)
 from .utils.process_secrets import consume_request_file, protect_process  # noqa: E402
 from .utils.redaction import Redactor, redact_generic, sanitize_for_logging  # noqa: E402
-from .utils.validation import (  # noqa: E402
-    RecipeValidationError,
-    validate_input,
-    validate_test_connection,
-)
 
 logger = logging.getLogger(__name__)
 _SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
@@ -431,6 +420,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
     storage_check = getattr(args, "storage_check", None)
 
     try:
+        from .sources import get_source
+
         try:
             source = get_source(recipe, source_id=source_id, runner_id=runner_id)
         except ValueError as e:
@@ -444,6 +435,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     _check_storage(storage_check, recipe, result)
                 logger.info("Validating test connection output...")
                 try:
+                    from .utils.validation import validate_test_connection
+
                     validate_test_connection(result)
                     logger.info("Test connection output is valid")
                 except Exception as validation_error:
@@ -490,6 +483,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                     sys.exit(1)
 
                 logger.info("Starting extraction...")
+                from .outputs import create_output_sink
+
                 sink = create_output_sink(args)
                 sink_started = False
 
@@ -1396,7 +1391,7 @@ def main() -> None:
 
     init_telemetry()
 
-    available_sources = list_available_sources()
+    from .sources.dropbox.auth import add_dropbox_auth_arguments, run_dropbox_auth_command
 
     parser = argparse.ArgumentParser(description="Classifyre Metadata Extraction CLI")
     parser.add_argument(
@@ -1560,13 +1555,17 @@ def main() -> None:
 
     source_type = recipe.get("type", "").lower()
     if not source_type:
+        from .sources import list_available_sources
+
         logger.error(
             "Recipe must have a 'type' field (e.g., 'POSTGRESQL', 'JIRA', 'S3_COMPATIBLE_STORAGE')"
         )
-        logger.info("Available source types: %s", ", ".join(available_sources))
+        logger.info("Available source types: %s", ", ".join(list_available_sources()))
         sys.exit(1)
 
     logger.info("Validating recipe for %s...", source_type)
+    from .utils.validation import RecipeValidationError, validate_input
+
     try:
         validate_input(recipe, source_type)
         logger.info("Recipe is valid")

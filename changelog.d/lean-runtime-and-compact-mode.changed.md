@@ -1,0 +1,1 @@
+The all-in-one Docker image now starts in compact mode on machines with 2 GB of RAM (down from a 4 GB minimum), shrinks container image sizes by 39% for all-in-one and 51% for the API image, and boots significantly faster on two-core hosts.

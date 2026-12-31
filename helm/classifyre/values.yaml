@@ -1491,6 +1491,10 @@ iam:
   dynamicHostname: false
   # -- Replicas. More than one forms a cluster over the headless service; minor upgrades still stop all of them.
   replicas: 1
+  # -- Java heap flags for Keycloak (`JAVA_OPTS_KC_HEAP`). Lower for compact clusters (see `values-compact.example.yaml`).
+  javaOptsHeap: "-Xms128m -Xmx768m"
+  # -- Extra JVM flags for Keycloak (`JAVA_OPTS_APPEND`). Periodic G1GC returns startup/Liquibase heap pages back to the node once idle.
+  javaOptsAppend: "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25"
   # -- Deployment update strategy for the identity server. `Recreate` is the safe default because Keycloak minor upgrades require every node stopped; switch to `RollingUpdate` for zero-downtime patch/config rollouts when `replicas > 1`.
   strategy:
     type: Recreate

@@ -3,6 +3,7 @@ import {
   PgBossService,
   QueuePausedError,
   currentQueueStats,
+  defaultWorkPollingOptions,
   isConnectionGone,
   pendingJobCount,
 } from './pg-boss.service';
@@ -305,6 +306,83 @@ describe('currentQueueStats', () => {
     };
     await expect(currentQueueStats(boss, 'q')).rejects.toThrow(
       'does not exist',
+    );
+  });
+});
+
+describe('defaultWorkPollingOptions', () => {
+  it('assigns tiered jittered idle polling intervals and enables burst mode', () => {
+    const cron = defaultWorkPollingOptions('cleanup-old-runners', {});
+    expect(cron.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(cron.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+    expect(cron.burstWhenBatchFull).toBe(true);
+
+    const ingestCron = defaultWorkPollingOptions(
+      'ingest-source-9b8d81cf-702d-4a22-bd85-98a3b479020d',
+      {},
+    );
+    expect(ingestCron.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(ingestCron.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+
+    const recalibrate = defaultWorkPollingOptions(
+      'semantic-recalibrate-a7443545-3114-4799-b905-9fc029377d1c',
+      {},
+    );
+    expect(recalibrate.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+
+    const bg = defaultWorkPollingOptions('correlation.scan', {});
+    expect(bg.pollingIntervalSeconds).toBeGreaterThanOrEqual(12);
+    expect(bg.pollingIntervalSeconds).toBeLessThanOrEqual(19);
+    expect(bg.burstWhenBatchFull).toBe(true);
+
+    const embed = defaultWorkPollingOptions(
+      'semantic-embeddings-a7443545-3114-4799-b905-9fc029377d1c',
+      {},
+    );
+    expect(embed.pollingIntervalSeconds).toBeGreaterThanOrEqual(12);
+    expect(embed.pollingIntervalSeconds).toBeLessThanOrEqual(19);
+
+    const fast = defaultWorkPollingOptions('domain-events.dispatch', {});
+    expect(fast.pollingIntervalSeconds).toBeGreaterThanOrEqual(4);
+    expect(fast.pollingIntervalSeconds).toBeLessThanOrEqual(6.5);
+    expect(fast.burstWhenBatchFull).toBe(true);
+  });
+
+  it('honours environment overrides for each tier', () => {
+    const env = {
+      PGBOSS_POLL_INTERVAL_FAST_SECONDS: '3',
+      PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS: '20',
+      PGBOSS_POLL_INTERVAL_CRON_SECONDS: '60',
+    };
+    expect(defaultWorkPollingOptions('agents.execute', env)).toEqual({
+      pollingIntervalSeconds: 3,
+      burstWhenBatchFull: true,
+    });
+    expect(defaultWorkPollingOptions('entities.resolve', env)).toEqual({
+      pollingIntervalSeconds: 20,
+      burstWhenBatchFull: true,
+    });
+    expect(defaultWorkPollingOptions('reap-orphaned-cli-jobs', env)).toEqual({
+      pollingIntervalSeconds: 60,
+      burstWhenBatchFull: true,
+    });
+  });
+
+  it('lets explicit caller options override default polling interval', async () => {
+    const { service, boss } = harness();
+    await service.work(
+      'cleanup-old-runners',
+      { localConcurrency: 1, pollingIntervalSeconds: 4 },
+      jest.fn(() => Promise.resolve()) as any,
+    );
+    expect(boss.work).toHaveBeenCalledWith(
+      'cleanup-old-runners',
+      expect.objectContaining({
+        localConcurrency: 1,
+        pollingIntervalSeconds: 4,
+        burstWhenBatchFull: true,
+      }),
+      expect.any(Function),
     );
   });
 });
