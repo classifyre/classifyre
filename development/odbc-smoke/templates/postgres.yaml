@@ -32,6 +32,11 @@ spec:
       {{- if .Values.restricted }}
       securityContext:
         runAsNonRoot: true
+        {{- with .Values.runAsUser }}
+        runAsUser: {{ . }}
+        runAsGroup: {{ . }}
+        fsGroup: {{ . }}
+        {{- end }}
         seccompProfile:
           type: RuntimeDefault
       {{- end }}

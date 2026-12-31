@@ -8,6 +8,9 @@ password: admin
 # True on OpenShift / K8s CI previews (with classifyre/postgres, which runs
 # non-root with libnss_wrapper) so every pod passes restricted-v2/v3 SCC.
 restricted: false
+# Numeric UID for vanilla Kubernetes when restricted=true (`USER postgres` is
+# uid 999). Set to null on OpenShift so the SCC assigns an arbitrary UID.
+runAsUser: 999
 resources:
   requests:
     cpu: 25m
