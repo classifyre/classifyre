@@ -1,1 +1,0 @@
-Webhook messages now name the source, detector, incident, watch or scan they are about, also when it was just deleted, and link to Data Products, agents and SQL connections. Messages about something deleted no longer link to a page that is gone.

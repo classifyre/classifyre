@@ -5,6 +5,31 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.6] - 2026-12-31
+
+### Added
+
+- Webhook events and chat messages now name the person or agent who did something, instead of only saying "A person".
+- Webhook events about incidents that open, reopen or resolve by themselves now say how severe the incident is and name the sources, workflows and Data Products known to be affected at that moment. Chat messages list every name in full; when there are too many, they end with how many more there are.
+
+### Changed
+
+- Webhook messages in Slack, Teams, Telegram and Discord are easier to read: the colour follows how a Data Product is doing, the reason comes first, and technical fields are left out.
+
+### Fixed
+
+- Approving a request for access to a Data Product now sends `data_product.access_granted` to webhooks. Before, only access given without a request did.
+- What an agent did is now marked as done by an agent in webhook events, no longer as done by the person who owns it.
+- Webhooks, incidents and agents now hear of an event within seconds even while long jobs, such as embeddings or an agent's run, take up all the workers. Before, an alert could wait for minutes.
+- Events that happen together now reach a webhook in the order they happened.
+- Resolving or reopening an incident by changing its status now sends `case.closed` or `case.reopened` to webhooks, not just `case.updated`, so a connected ticket system follows along.
+- Webhook messages now name the source, detector, incident, watch or scan they are about, also when it was just deleted, and link to Data Products, agents and SQL connections. Messages about something deleted no longer link to a page that is gone.
+- Webhooks that subscribe to an event type that no longer exists can be renamed and changed again.
+
+### Security
+
+- Webhooks no longer carry the raw error output of sources, workflows and AI providers, which may quote data. As with e-mails, the message says what failed and links to the details in the app.
+
 ## [1.3.5] - 2026-12-30
 
 ### Added
