@@ -3,9 +3,16 @@ import {
   request as playwrightRequest,
   test,
   type APIRequestContext,
-  type Browser,
-  type Page,
 } from "@playwright/test";
+import {
+  ADMIN,
+  BASE_URL,
+  FOLDER,
+  RUN,
+  VIEWER,
+  VIEWERS_GROUP,
+} from "../helpers/env";
+import { signedIn, type Api } from "../helpers/api";
 
 /**
  * Tenant MCP (docs/prd/IAM-access-management.md §8.3): one endpoint, `/mcp/`,
@@ -18,100 +25,9 @@ import {
  * Selectors are data-testid or the identity server's own form ids.
  */
 
-const env = (name: string, fallback?: string): string => {
-  const value = process.env[name] ?? fallback;
-  if (!value)
-    throw new Error(`${name} is not set; run scripts/smoke/seed.sh first`);
-  return value;
-};
-
-const BASE_URL = env("BASE_URL", "http://localhost:3000").replace(/\/$/, "");
-const ADMIN = {
-  user: env("SMOKE_ADMIN_USER"),
-  password: env("SMOKE_ADMIN_PASSWORD"),
-};
-const VIEWER = {
-  user: env("SMOKE_VIEWER_USER"),
-  password: env("SMOKE_VIEWER_PASSWORD"),
-};
-const VIEWERS_GROUP = env("SMOKE_VIEWERS_GROUP", "/smoke-viewers");
-const FOLDER = env("SMOKE_FOLDER", "/mnt/corpora/smoke");
-
-const RUN = process.env.SMOKE_RUN || Date.now().toString(36);
 const A = `mcp-a-${RUN}`;
 const B = `mcp-b-${RUN}`;
 const C = `mcp-c-${RUN}`;
-
-type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
-
-class Api {
-  constructor(private readonly request: APIRequestContext) {}
-
-  async call<T = unknown>(
-    method: Method,
-    path: string,
-    body?: unknown,
-  ): Promise<{ status: number; body: T }> {
-    const response = await this.request.fetch(`${BASE_URL}/api${path}`, {
-      method,
-      headers: {
-        Origin: BASE_URL,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      data: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const text = await response.text();
-    let parsed: unknown = text;
-    try {
-      parsed = text ? JSON.parse(text) : null;
-    } catch {
-      // keep the text
-    }
-    return { status: response.status(), body: parsed as T };
-  }
-
-  async ok<T = unknown>(
-    method: Method,
-    path: string,
-    body?: unknown,
-  ): Promise<T> {
-    const result = await this.call<T>(method, path, body);
-    expect(
-      result.status,
-      `${method} ${path}: ${JSON.stringify(result.body)}`,
-    ).toBeLessThan(300);
-    return result.body;
-  }
-}
-
-async function signIn(
-  page: Page,
-  who: { user: string; password: string },
-): Promise<void> {
-  await page.goto("/auth/login/?returnTo=%2F");
-  await page.locator("#username").fill(who.user);
-  const password = page.locator("#password");
-  if (!(await password.isVisible())) await page.locator("#kc-login").click();
-  await password.fill(who.password);
-  await page.locator("#kc-login").click();
-  await expect(
-    page
-      .locator(
-        '[data-testid="workspace-directory"], [data-testid="workspace-empty-state"]',
-      )
-      .first(),
-  ).toBeVisible({ timeout: 60_000 });
-}
-
-async function signedIn(
-  browser: Browser,
-  who: { user: string; password: string },
-) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await signIn(page, who);
-  return { context, page, api: new Api(context.request) };
-}
 
 type ToolResult = {
   isError?: boolean;

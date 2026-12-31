@@ -27,9 +27,18 @@ spec:
         # A changed seed starts a fresh database (nothing is persisted).
         checksum/seed: {{ .Files.Get "seed.sql" | sha256sum }}
     spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- if .Values.restricted }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      {{- end }}
       containers:
         - name: postgres
           image: {{ .Values.image }}
+          imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_DB
               value: {{ .Values.database | quote }}
@@ -45,15 +54,33 @@ spec:
               command: ["pg_isready", "-U", {{ .Values.username | quote }}, "-d", {{ .Values.database | quote }}]
             periodSeconds: 3
           resources:
-            requests: {cpu: 50m, memory: 128Mi}
-            limits: {memory: 512Mi}
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.restricted }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          {{- end }}
           volumeMounts:
             - name: seed
               mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            {{- if .Values.restricted }}
+            - name: pgdata
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /run/postgresql
+            {{- end }}
       volumes:
         - name: seed
           configMap:
             name: {{ .Release.Name }}-seed
+        {{- if .Values.restricted }}
+        - name: pgdata
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

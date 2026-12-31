@@ -1,6 +1,16 @@
 # Throwaway credentials of a throwaway database, only ever reachable inside the
-# dev cluster (a ClusterIP Service). Never reuse them anywhere else.
-image: postgres:16-alpine
+# cluster (a ClusterIP Service). Never reuse them anywhere else.
+# Full registry prefix so OpenShift resolves it if used directly.
+image: docker.io/library/postgres:16-alpine
 database: warehouse
 username: admin
 password: admin
+# True on OpenShift / K8s CI previews (with classifyre/postgres, which runs
+# non-root with libnss_wrapper) so every pod passes restricted-v2/v3 SCC.
+restricted: false
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

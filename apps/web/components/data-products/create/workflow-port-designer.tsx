@@ -415,6 +415,7 @@ export function WorkflowPorts({
           <li
             // A new table has no name at first, and two may share one.
             key={`${workflowId}/${index}`}
+            data-testid="dp-workflow-port-item"
             className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm"
           >
             <span className="font-mono font-medium">{portNames[index]}</span>

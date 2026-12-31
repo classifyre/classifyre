@@ -177,6 +177,7 @@ export function WaitingOnYouCard({
                   <AssetLine
                     href={nsPath(`/data-products/${proposal.id}`)}
                     name={proposal.name}
+                    testId={`waiting-proposal-${proposal.id}`}
                     source={t("dashboard.waiting.proposedBy", {
                       name: proposal.proposedBy.name,
                       when: formatRelative(proposal.createdAt),
@@ -349,15 +350,18 @@ function AssetLine({
   href,
   name,
   source,
+  testId,
 }: {
   href: string;
   name: string;
   source: string;
+  testId?: string;
 }) {
   return (
     <span className="block min-w-0">
       <Link
         href={href}
+        data-testid={testId}
         className="block truncate text-sm font-medium hover:underline"
       >
         {name}

@@ -112,10 +112,13 @@ SMOKE_VIEWER_PASSWORD=$SMOKE_VIEWER_PASSWORD
 SMOKE_VIEWERS_GROUP=/smoke-viewers
 SMOKE_FOLDER=$FOLDER
 ENV
-# The dev stack's sales database (development/odbc-smoke), when it is there:
-# the smoke test then scans it and checks column lineage on the canvas.
+# The sales database (development/odbc-smoke), when it is there:
+# the P0 suite scans it (PII), cross-source joins it with CSV, traces column
+# lineage, and uses it as workflow PostgreSQL storage.
 if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service odbc-smoke-postgres >/dev/null 2>&1; then
   echo "SMOKE_LINEAGE_PG_HOST=odbc-smoke-postgres.$NS.svc" >> "$OUT"
+elif [ "$TARGET" = docker ] && [ -n "${SMOKE_LINEAGE_PG_HOST:-}" ]; then
+  echo "SMOKE_LINEAGE_PG_HOST=$SMOKE_LINEAGE_PG_HOST" >> "$OUT"
 fi
 # The dev stack's Spark (development/spark-connect), when it is there: the smoke
 # test then runs a workflow on it, through its TLS and token.
@@ -139,9 +142,12 @@ SMOKE_S3_KEY=$(s3_key accessKey)
 SMOKE_S3_SECRET=$(s3_key secretKey)
 ENV
 fi
-# The mail catcher (development/mailpit), when it is there: the smoke test then
-# reads the emails people got. Skaffold forwards it to localhost:8025.
+# The mail catcher (development/mailpit), when it is there and reachable: the
+# smoke test then reads the emails people got. Skaffold forwards it to :8025.
 if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service mailpit >/dev/null 2>&1; then
-  echo "SMOKE_MAILPIT_URL=${MAILPIT_URL:-http://localhost:8025}" >> "$OUT"
+  mailpit_url="${MAILPIT_URL:-http://127.0.0.1:8025}"
+  if curl -fsS -m 2 "${mailpit_url}/api/v1/info" >/dev/null 2>&1; then
+    echo "SMOKE_MAILPIT_URL=${mailpit_url}" >> "$OUT"
+  fi
 fi
 echo "Seeded the $TARGET install; Playwright settings in $OUT"

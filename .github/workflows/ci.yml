@@ -518,6 +518,7 @@ jobs:
     timeout-minutes: 40
     env:
       IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
+      PG_IMAGE: classifyre/postgres:${{ needs.validate.outputs.tag }}
 
     steps:
       - name: Checkout

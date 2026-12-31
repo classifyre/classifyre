@@ -815,6 +815,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                   return (
                     <TableRow
                       key={source.id}
+                      data-testid={`source-row-${source.id}`}
                       className={
                         selectionMap.has(source.id)
                           ? "align-top bg-accent/5"
@@ -848,6 +849,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                               variant="link"
                               size="sm"
                               className="h-auto max-w-[260px] justify-start p-0 text-left"
+                              data-testid={`source-name-${source.id}`}
                               onClick={() =>
                                 router.push(nsPath(`/sources/${source.id}`))
                               }

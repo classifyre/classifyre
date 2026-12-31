@@ -1252,7 +1252,7 @@ export function AssetsTable({
 
                   return (
                     <Fragment key={asset.id}>
-                      <TableRow data-testid="asset-row">
+                      <TableRow data-testid="asset-row" data-asset-id={asset.id}>
                         <TableCell className="py-2">
                           <div className="flex items-center gap-1">
                             {canExpand ? (
