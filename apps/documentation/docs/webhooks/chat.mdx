@@ -10,13 +10,15 @@ import { Callout } from "@site/src/components/doc-components";
 Instead of a URL of yours, a webhook can send to a chat app. Each event then
 arrives as a short, formatted message rather than the JSON envelope: a coloured
 title (red for failures and high priority, orange for warnings, green for
-successes, blue otherwise), what happened, the workspace and the facts of the
-event, a link **Open in Classifyre**, and when it happened.
+successes, blue otherwise), what happened, the workspace, who did it and the
+facts of the event, a link **Open in Classifyre**, and when it happened. People
+are named, so think of who reads the channel.
 
-Messages are in English or German (**Message language**, per webhook). The
+Messages are in any of the app's languages (**Message language**, per webhook). The
 language covers what Classifyre writes: the event's name, the labels, the
 link and the test note. Names from the workspace stay as they were typed, and
-so do sentences an event carries, such as a scan's error.
+so do sentences an event carries. What a source or a workflow answered when it
+failed is not sent: it may quote data, so the message links to it instead.
 
 Everything else is the same as for any webhook: workspaces, events, retries,
 the delivery log, **Send test**, pause and replay. Each event is sent as it

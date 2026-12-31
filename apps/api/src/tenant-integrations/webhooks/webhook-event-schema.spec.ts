@@ -44,6 +44,7 @@ describe('webhook_event.json', () => {
           data: event.example,
         },
         { id: 'ws-1', slug: 'finance', name: 'Finance' },
+        'Maria Keller',
         'https://classifyre.example.com',
       );
       expect(validate(envelope) ? null : validate.errors).toBeNull();

@@ -114,6 +114,7 @@
       "workspace": "Arbetsyta"
     },
     "facts": {
+      "affected": "Berörs",
       "fields": "Ändrat",
       "changes": "Ändringar",
       "change": "Ändring",

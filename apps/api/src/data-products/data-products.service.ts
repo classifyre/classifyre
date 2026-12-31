@@ -5549,19 +5549,28 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     await this.grantGroupInternal(principal, row.id, body);
+    this.recordAccessGranted(row, body);
+    return (await this.get(row.id)).grants;
+  }
+
+  /** A group reads the product from now on, given by hand or on request. */
+  private recordAccessGranted(
+    product: { id: string; name: string },
+    grant: CreateDataProductGrantDto,
+    requestId?: string,
+  ): void {
     void this.events?.record({
       type: 'data_product.access_granted',
       actor: this.actors.current(),
-      channel: 'rest',
-      subject: { id: row.id, name: row.name },
+      subject: { id: product.id, name: product.name },
       data: {
-        dataProductId: row.id,
-        groupId: body.groupId,
-        role: body.role ?? 'data-reader',
-        expiresAt: body.expiresAt ?? null,
+        dataProductId: product.id,
+        groupId: grant.groupId,
+        role: grant.role ?? 'data-reader',
+        expiresAt: grant.expiresAt ?? null,
+        ...(requestId ? { requestId } : {}),
       },
     });
-    return (await this.get(row.id)).grants;
   }
 
   async removeGrant(
@@ -5724,11 +5733,13 @@ export class DataProductsService implements OnModuleInit {
 
     let grantId: string | null = null;
     if (approved) {
-      grantId = await this.grantGroupInternal(principal, row.id, {
+      const grant: CreateDataProductGrantDto = {
         groupId: req.groupId,
         role: 'data-reader',
         expiresAt: expiresAt?.toISOString(),
-      });
+      };
+      grantId = await this.grantGroupInternal(principal, row.id, grant);
+      this.recordAccessGranted(row, grant, req.id);
     }
 
     await this.prisma.dataProductAccessRequest.update({

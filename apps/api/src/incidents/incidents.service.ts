@@ -43,6 +43,8 @@ type Db = Prisma.TransactionClient;
 
 /** Open incidents looked at when one is chosen; the newest ones. */
 const MAX_CANDIDATES = 200;
+/** Affected objects an event names. */
+const MAX_NAMED = 50;
 /** What the platform does shows as nobody's doing in webhooks and logs. */
 const PLATFORM = { ref: INCIDENTS_ACTOR, kind: 'system' } as const;
 
@@ -145,10 +147,10 @@ export class IncidentsService {
     const home = pickIncident(seen, candidates, connected);
     if (home?.how === 'reopen') {
       await this.cases.reopen(home.id, { reopenedBy: INCIDENTS_ACTOR });
-      await this.record('case.reopened', home.id);
     }
     const caseId = home ? home.id : await this.open(seen, info);
     if (home) await this.join(home.id, seen, info);
+    if (home?.how === 'reopen') await this.record('case.reopened', home.id);
     await this.bringEvidence(caseId, seen);
     await this.subjects.tellBoards(
       caseId,
@@ -238,7 +240,7 @@ export class IncidentsService {
       await this.attach(tx, incident.id, seen, info);
       return incident.id;
     });
-    await this.record('case.created', id, title);
+    await this.record('case.created', id);
     return id;
   }
 
@@ -416,7 +418,7 @@ export class IncidentsService {
         closedBy: INCIDENTS_ACTOR,
         keepInquiries: true,
       });
-      await this.record('case.closed', caseId, incident.title);
+      await this.record('case.closed', caseId);
     }
     await this.tell('recovered', caseId);
   }
@@ -544,17 +546,37 @@ export class IncidentsService {
     }
   }
 
-  /** Webhooks and agents hear of it as of any other incident. */
+  /** Webhooks and agents hear of it, and how bad it is and what it affects. */
   private async record(
     type: 'case.created' | 'case.closed' | 'case.reopened',
     caseId: string,
-    title?: string,
   ): Promise<void> {
-    await this.events?.record({
+    if (!this.events) return;
+    const incident = await this.prisma.case.findUnique({
+      where: { id: caseId },
+      select: {
+        title: true,
+        severity: true,
+        subjects: {
+          orderBy: { createdAt: 'asc' },
+          take: MAX_NAMED,
+          select: { subjectType: true, subjectId: true, name: true },
+        },
+      },
+    });
+    await this.events.record({
       type,
       actor: PLATFORM,
-      subject: { id: caseId, name: title ?? null },
-      data: { automatic: true },
+      subject: { id: caseId, name: incident?.title ?? null },
+      data: {
+        automatic: true,
+        severity: incident?.severity ?? null,
+        affected: (incident?.subjects ?? []).map((s) => ({
+          type: s.subjectType,
+          id: s.subjectId,
+          name: s.name,
+        })),
+      },
     });
   }
 }

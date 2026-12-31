@@ -11,6 +11,7 @@ import {
   DOMAIN_EVENTS,
   domainEvent,
   expandSelectors,
+  isEventSelector,
 } from '../../events/domain-event-catalog';
 import type {
   IdentityService,
@@ -338,7 +339,9 @@ export class TenantWebhooksService {
         : this.workspaceIds(ctx, body.workspaceIds);
     const eventTypes =
       body?.eventTypes === undefined
-        ? current.eventTypes
+        ? // A type that no longer exists sends nothing, and must not keep a
+          // person from renaming the webhook or changing its URL.
+          current.eventTypes.filter(isEventSelector)
         : this.selectors(body.eventTypes);
     // Every change, a new URL too, is checked against what the caller may
     // send now: rights change, and a webhook must not keep carrying events
@@ -533,6 +536,7 @@ export class TenantWebhooksService {
           data: definition.example,
         },
         { id: workspaceId, slug: info.slug, name: info.name },
+        ctx.principal.actor.displayName,
       ),
       test: true as const,
     };

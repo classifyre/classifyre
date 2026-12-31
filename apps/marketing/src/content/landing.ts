@@ -382,6 +382,8 @@ const enIncident = {
     {
       q: "Can we send incidents to Slack, Teams or our ticket system?",
       a: "Yes, with webhooks. They report when an incident opens, changes or is resolved, signed for your own tools, or as a message in Slack and Microsoft Teams.",
+      href: "/webhooks/",
+      linkLabel: "How webhooks work",
     },
     {
       q: "Does the autopilot act without human approval?",

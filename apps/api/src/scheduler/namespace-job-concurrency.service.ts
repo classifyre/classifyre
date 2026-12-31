@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
-import type { PoolClient } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { createPgPool } from '../db/pg-pool';
+import { DOMAIN_EVENTS_DISPATCH_QUEUE } from '../events/domain-events.constants';
 import {
   publicConnectionString,
   PUBLIC_SEARCH_PATH_OPTION,
@@ -8,6 +9,23 @@ import {
 
 const WORKER_LOCK_SCOPE = 1_127_074_643;
 const FIRST_WORKER_SLOT = 10_000;
+
+/**
+ * Queues with slots of their own. Handing out domain events takes
+ * milliseconds, and webhooks, incidents and agents hear of a failed scan
+ * through it: behind four long jobs (an agent run, embeddings) an alert would
+ * wait for minutes.
+ */
+const EXPRESS_QUEUES = new Set([DOMAIN_EVENTS_DISPATCH_QUEUE]);
+const FIRST_EXPRESS_SLOT = 20_000;
+const EXPRESS_LIMIT = 2;
+
+/** Slots one kind of work takes turns on, and the connections it waits with. */
+interface Lane {
+  pool: Pool;
+  firstSlot: number;
+  limit: number;
+}
 
 export interface NamespaceJobIdentity {
   namespaceId?: string;
@@ -66,6 +84,14 @@ export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
           // additional handlers wait in pg.Pool without consuming DB sessions.
           max: Math.max(2, this.limit * 2),
         });
+  private readonly expressPool =
+    this.limit === 0
+      ? null
+      : createPgPool('namespace-job-express', {
+          connectionString: publicConnectionString(),
+          options: PUBLIC_SEARCH_PATH_OPTION,
+          max: EXPRESS_LIMIT * 2,
+        });
   private closing = false;
   private onWaiting?: (identity: NamespaceJobIdentity) => void;
 
@@ -90,22 +116,23 @@ export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
     identity: NamespaceJobIdentity,
     operation: () => Promise<T>,
   ): Promise<T> {
-    if (!this.pool) return operation();
+    const lane = this.laneOf(identity.queue);
+    if (!lane) return operation();
     if (this.closing) {
       throw new Error('Namespace job concurrency service is shutting down');
     }
 
-    const client = await this.pool.connect();
+    const client = await lane.pool.connect();
     let acquiredSlot: number | undefined;
     try {
-      acquiredSlot = await this.acquire(client, identity);
+      acquiredSlot = await this.acquire(client, identity, lane);
       return await operation();
     } finally {
       if (acquiredSlot !== undefined) {
         await client
           .query(
             'SELECT pg_advisory_unlock($1::integer, $2::integer + $3::integer)',
-            [WORKER_LOCK_SCOPE, FIRST_WORKER_SLOT, acquiredSlot],
+            [WORKER_LOCK_SCOPE, lane.firstSlot, acquiredSlot],
           )
           .catch((error) =>
             this.logger.warn(
@@ -119,7 +146,21 @@ export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
 
   async close(): Promise<void> {
     this.closing = true;
-    await this.pool?.end();
+    await Promise.all([this.pool?.end(), this.expressPool?.end()]);
+  }
+
+  /** Null: nothing is rationed. */
+  private laneOf(queue: string): Lane | null {
+    if (EXPRESS_QUEUES.has(queue) && this.expressPool) {
+      return {
+        pool: this.expressPool,
+        firstSlot: FIRST_EXPRESS_SLOT,
+        limit: EXPRESS_LIMIT,
+      };
+    }
+    return this.pool
+      ? { pool: this.pool, firstSlot: FIRST_WORKER_SLOT, limit: this.limit }
+      : null;
   }
 
   async onApplicationShutdown(): Promise<void> {
@@ -129,26 +170,27 @@ export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
   private async acquire(
     client: PoolClient,
     identity: NamespaceJobIdentity,
+    lane: Lane,
   ): Promise<number> {
     let loggedWaiting = false;
     const startedAt = Date.now();
     while (!this.closing) {
       // Start at a stable tenant-specific offset to avoid every replica always
       // contending for slot zero when the configured limit is greater than one.
-      const offset = stableOffset(identity.namespaceId, this.limit);
-      for (let attempt = 0; attempt < this.limit; attempt += 1) {
-        const slot = (offset + attempt) % this.limit;
+      const offset = stableOffset(identity.namespaceId, lane.limit);
+      for (let attempt = 0; attempt < lane.limit; attempt += 1) {
+        const slot = (offset + attempt) % lane.limit;
         const { rows } = await client.query<{ acquired: boolean }>(
           `SELECT pg_try_advisory_lock(
              $1::integer,
              $2::integer + $3::integer
            ) AS acquired`,
-          [WORKER_LOCK_SCOPE, FIRST_WORKER_SLOT, slot],
+          [WORKER_LOCK_SCOPE, lane.firstSlot, slot],
         );
         if (rows[0]?.acquired) {
           if (loggedWaiting) {
             this.logger.log(
-              `Namespace '${identity.namespaceSlug ?? identity.namespaceId ?? 'unknown'}' acquired worker slot ${slot + 1}/${this.limit} for ${identity.queue}`,
+              `Namespace '${identity.namespaceSlug ?? identity.namespaceId ?? 'unknown'}' acquired worker slot ${slot + 1}/${lane.limit} for ${identity.queue}`,
             );
           }
           return slot;
@@ -158,7 +200,7 @@ export class NamespaceJobConcurrencyService implements OnApplicationShutdown {
       if (!loggedWaiting) {
         loggedWaiting = true;
         this.logger.log(
-          `Namespace '${identity.namespaceSlug ?? identity.namespaceId ?? 'unknown'}' waiting for one of ${this.limit} global worker slot(s) for ${identity.queue}`,
+          `Namespace '${identity.namespaceSlug ?? identity.namespaceId ?? 'unknown'}' waiting for one of ${lane.limit} global worker slot(s) for ${identity.queue}`,
         );
         this.onWaiting?.(identity);
       }

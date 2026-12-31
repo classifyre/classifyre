@@ -822,7 +822,7 @@ export class AgentExecutorService {
             eventType: event.type,
             status: outcome.status,
             durationMs,
-            ...(outcome.error ? { error: outcome.error } : {}),
+            ...(outcome.error ? { errorMessage: outcome.error } : {}),
           },
         });
       }

@@ -62,6 +62,7 @@
     "product": "Prodotto",
     "dataProducts": "Data product",
     "semanticLayer": "Livello semantico e ontologia",
+    "webhooks": "Webhook",
     "access": "Governance degli accessi ai dati",
     "automated": "Governance con approvazione per eccezioni",
     "crm": "Data governance per il CRM",

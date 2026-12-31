@@ -114,6 +114,7 @@
       "workspace": "Obszar roboczy"
     },
     "facts": {
+      "affected": "Czego dotyczy",
       "fields": "Zmieniono",
       "changes": "Zmiany",
       "change": "Zmiana",

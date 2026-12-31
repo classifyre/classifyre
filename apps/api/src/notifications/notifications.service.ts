@@ -362,17 +362,30 @@ export class NotificationsService {
             : definition.subjectType === 'inquiry'
               ? asString(metadata.inquiryId)
               : asString(metadata.assetId);
+    // A role can be on a source too; only the notification knows which.
+    const about =
+      definition.subjectType === 'asset' && input.subject
+        ? input.subject
+        : null;
     await this.events.record({
       type,
-      subject: {
+      subject: about ?? {
         id: subjectId,
         name: asString(metadata.caseTitle),
       },
       data: {
         notificationEvent: input.event,
         severity: input.severity ?? 'INFO',
-        title: input.title,
-        message: input.message,
+        // "You are now steward of …" is for one person; the event is for all.
+        ...(type === 'governance.role_assigned'
+          ? {}
+          : {
+              title: input.title,
+              message: input.emailMessage ?? input.message,
+            }),
+        // What a system answered may hold anything: never sent to a webhook
+        // (webhook-envelope.ts), only to consumers inside.
+        ...(input.emailMessage ? { internalMessage: input.message } : {}),
         ...(input.sourceId ? { sourceId: input.sourceId } : {}),
         ...(input.runnerId ? { runnerId: input.runnerId } : {}),
         ...metadata,

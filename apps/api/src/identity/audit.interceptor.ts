@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
-import { Observable, tap } from 'rxjs';
+import { from, Observable, switchMap, tap } from 'rxjs';
 import type { ActorRequest } from './access.guard';
 import { ANONYMOUS_ACTOR } from './actor';
 import { grantResources } from './audit-resources';
@@ -134,13 +134,20 @@ export class AuditInterceptor implements NestInterceptor {
         ? HttpStatus.CREATED
         : HttpStatus.OK);
 
-    return next.handle().pipe(
+    const operation = `${request.method.toUpperCase()} ${routePath}`;
+    const handled =
+      request.method.toUpperCase() === 'DELETE'
+        ? from(this.audit.nameBeforeDelete(operation, request.params?.id)).pipe(
+            switchMap(() => next.handle()),
+          )
+        : next.handle();
+    return handled.pipe(
       tap((responseBody) => {
         void this.audit.record({
           actor: request.classifyreActor ?? ANONYMOUS_ACTOR,
           channel: 'rest',
           capability: access.capability,
-          operation: `${request.method.toUpperCase()} ${routePath}`,
+          operation,
           ...routeEntity(
             routePath,
             request.params ?? {},

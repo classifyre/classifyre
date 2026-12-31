@@ -25,8 +25,9 @@ the webhook covers to subscribe.
 - **Changes made in the app, over the API or over MCP** — sources, detectors,
   incidents (`case.*`), watches (`inquiry.*`), findings, grants, settings — once
   they succeeded. The
-  `actor` is the person, and an MCP change is marked by its channel.
-- **Scans and Autopilot**: `scan.started`, `scan.completed`, `autopilot.run_*`.
+  `actor` is the person, with the token they used for a change over MCP
+  (`user:<id>@mcp:<token>`).
+- **Scans and agents**: `scan.started`, `scan.completed`, `agent.run_*`.
   Scheduled scans have a `system` actor.
 - **What Classifyre notices**: `scan.failed`, `scan.recovered`,
   `workflow.failed`, `workflow.recovered`, `findings.spike`, `case.created` for

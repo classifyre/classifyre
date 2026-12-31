@@ -50,3 +50,52 @@ describe('describe', () => {
     expect(create.mock.calls[0][0].data.entityName ?? null).toBeNull();
   });
 });
+
+describe('nameBeforeDelete', () => {
+  const setupNamed = () => {
+    const made = setup();
+    const nameOf = jest.fn(() => Promise.resolve('Finance'));
+    const record = jest.fn((_: { subject: unknown }) => Promise.resolve());
+    Object.assign(made.service, { events: { nameOf, record } });
+    return { ...made, nameOf, record };
+  };
+
+  it('names what was deleted in the event', async () => {
+    const { service, event, nameOf, record } = setupNamed();
+    await service.nameBeforeDelete('DELETE /sources/:id', 's-1');
+    expect(nameOf).toHaveBeenCalledWith('source', 's-1');
+    await service.record({
+      ...(event('s-1') as object),
+      operation: 'DELETE /sources/:id',
+    } as never);
+    expect(record.mock.calls[0][0].subject).toEqual({
+      id: 's-1',
+      name: 'Finance',
+    });
+  });
+
+  it('looks nothing up for a change that deletes nothing', async () => {
+    const { service, nameOf } = setupNamed();
+    await service.nameBeforeDelete('PATCH /cases/:id', 'c-1');
+    expect(nameOf).not.toHaveBeenCalled();
+  });
+
+  it('records what a service says it is, for that entity only', async () => {
+    const { service, event, record } = setupNamed();
+    service.describe('c-1', {
+      entityName: 'Payments late',
+      changes: [{ field: 'status', from: 'CLOSED', to: 'OPEN' }],
+      eventType: 'case.reopened',
+    });
+    for (const id of ['c-1', 'c-2']) {
+      await service.record({
+        ...(event(id) as object),
+        operation: 'PATCH /cases/:id',
+      } as never);
+    }
+    expect(record.mock.calls.map(([e]) => e)).toMatchObject([
+      { type: 'case.reopened', subject: { id: 'c-1', name: 'Payments late' } },
+      { type: 'case.updated', subject: { id: 'c-2' } },
+    ]);
+  });
+});

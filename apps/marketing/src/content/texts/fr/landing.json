@@ -393,7 +393,8 @@
       },
       "3": {
         "q": "Peut-on envoyer les incidents vers Slack, Teams ou notre outil de tickets ?",
-        "a": "Oui, avec des webhooks. Ils signalent quand un incident est ouvert, modifié ou résolu, avec une signature pour vos propres outils, ou sous forme de message dans Slack et Microsoft Teams."
+        "a": "Oui, avec des webhooks. Ils signalent quand un incident est ouvert, modifié ou résolu, avec une signature pour vos propres outils, ou sous forme de message dans Slack et Microsoft Teams.",
+        "linkLabel": "Comment fonctionnent les webhooks"
       },
       "4": {
         "q": "L’Autopilot agit-il sans approbation humaine ?",

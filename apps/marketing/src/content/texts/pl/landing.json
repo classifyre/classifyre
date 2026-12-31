@@ -393,7 +393,8 @@
       },
       "3": {
         "q": "Czy możemy wysyłać incydenty do Slacka, Teams lub naszego systemu zgłoszeń?",
-        "a": "Tak, przez webhooki. Informują, gdy incydent zostanie otwarty, zmieniony lub rozwiązany: z podpisem dla waszych narzędzi albo jako wiadomość w Slacku i Microsoft Teams."
+        "a": "Tak, przez webhooki. Informują, gdy incydent zostanie otwarty, zmieniony lub rozwiązany: z podpisem dla waszych narzędzi albo jako wiadomość w Slacku i Microsoft Teams.",
+        "linkLabel": "Jak działają webhooki"
       },
       "4": {
         "q": "Czy Autopilot działa bez zgody człowieka?",

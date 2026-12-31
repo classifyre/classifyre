@@ -55,6 +55,10 @@ export default function Footer() {
               label: getSite(locale).menu.semanticLayer,
               href: pagePath(locale, "/semantic-layer/"),
             },
+            {
+              label: getSite(locale).menu.webhooks,
+              href: pagePath(locale, "/webhooks/"),
+            },
             ...governanceTopicLinks(locale),
           ],
         }}

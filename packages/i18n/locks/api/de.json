@@ -96,6 +96,7 @@
   "webhookChat.subjects.dataset": "4411e52572",
   "webhookChat.subjects.query_run": "b0724042da",
   "webhookChat.subjects.workspace": "87bb59ba2f",
+  "webhookChat.facts.affected": "d04d143601",
   "webhookChat.facts.fields": "2a6141e43b",
   "webhookChat.facts.changes": "bbd4b6a86b",
   "webhookChat.facts.change": "c0bf75bd78",

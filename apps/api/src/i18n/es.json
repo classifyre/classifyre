@@ -114,6 +114,7 @@
       "workspace": "Espacio de trabajo"
     },
     "facts": {
+      "affected": "Afectado",
       "fields": "Modificado",
       "changes": "Cambios",
       "change": "Cambio",

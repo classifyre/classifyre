@@ -54,6 +54,9 @@ const SUBJECT_PAGES: Record<string, (id: string) => string> = {
   workflow: (id) => `/workflows/${id}`,
   asset: (id) => `/assets/${id}`,
   finding: (id) => `/findings/${id}`,
+  data_product: (id) => `/data-products/${id}`,
+  agent: (id) => `/settings/agents/${id}`,
+  data_connection: (id) => `/settings?tab=sql-connections&connection=${id}`,
 };
 
 export function subjectPath(
@@ -140,6 +143,8 @@ export class DomainEventsService {
     const actor = input.actor ?? this.actors?.current();
     const subjectType = input.subject?.type ?? definition.subjectType;
     const subjectId = input.subject?.id ?? null;
+    const subjectName =
+      input.subject?.name ?? (await this.nameOf(subjectType, subjectId));
     const row: Prisma.DomainEventUncheckedCreateInput = {
       type: input.type,
       actorRef: actor?.ref ?? null,
@@ -147,8 +152,11 @@ export class DomainEventsService {
       channel: input.channel ?? channelOf(actor),
       subjectType,
       subjectId,
-      subjectName: input.subject?.name ?? null,
-      subjectPath: subjectPath(subjectType, subjectId),
+      subjectName,
+      // What was deleted has no page any more.
+      subjectPath: input.type.endsWith('.deleted')
+        ? null
+        : subjectPath(subjectType, subjectId),
       data: boundedData(input.data),
     };
     if (writer) {
@@ -165,6 +173,46 @@ export class DomainEventsService {
       return;
     }
     await this.requestDispatch();
+  }
+
+  /**
+   * What a subject is called, when whoever recorded the event did not say: a
+   * REST route and an MCP tool know only an id. Null when it is gone, has no
+   * name, or its name could hold a matched value (a finding).
+   */
+  async nameOf(type: string | null, id: string | null): Promise<string | null> {
+    if (!type || !id) return null;
+    const where = { id };
+    const named = { where, select: { name: true } };
+    const titled = { where, select: { title: true } };
+    try {
+      switch (type) {
+        case 'source':
+          return (await this.prisma.source.findUnique(named))?.name ?? null;
+        case 'detector':
+          return (
+            (await this.prisma.customDetector.findUnique(named))?.name ?? null
+          );
+        case 'asset':
+          return (await this.prisma.asset.findUnique(named))?.name ?? null;
+        case 'case':
+          return (await this.prisma.case.findUnique(titled))?.title ?? null;
+        case 'inquiry':
+          return (await this.prisma.inquiry.findUnique(titled))?.title ?? null;
+        case 'scan': {
+          const run = await this.prisma.runner.findUnique({
+            where,
+            select: { source: { select: { name: true } } },
+          });
+          return run?.source?.name ?? null;
+        }
+        default:
+          return null;
+      }
+    } catch (error) {
+      this.logger.debug(`${type} ${id} not named: ${String(error)}`);
+      return null;
+    }
   }
 
   /**

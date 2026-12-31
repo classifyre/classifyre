@@ -125,6 +125,7 @@ describe('destination registry', () => {
               data: event.example,
             },
             { id: 'ws', slug: 'ws', name: 'Workspace' },
+            'Maria Keller',
             'https://app.example.com',
           ) as unknown as Record<string, unknown>;
           const prepared = destination.prepare(

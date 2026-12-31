@@ -492,4 +492,19 @@ describe('TenantWebhooksService', () => {
       );
     });
   });
+
+  it('can still be renamed when one of its event types no longer exists', async () => {
+    const { service, store, ctx } = setup(
+      ADMIN_A,
+      caps(),
+      endpointRow({ eventTypes: ['dataset.published', 'scan.failed'] }),
+    );
+    await service.update(await ctx(), 'ep-1', { name: 'New name' });
+    expect(store.updateEndpoint).toHaveBeenCalled();
+    await expect(
+      service.update(await ctx(), 'ep-1', {
+        eventTypes: ['dataset.published'],
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
 });

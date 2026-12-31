@@ -87,6 +87,8 @@ for (const locale of LOCALES) {
 for (const locale of LOCALES)
   for (const page of ["/data-products/", "/semantic-layer/"])
     contentLastmod.set(pagePath(locale, page), "2026-12-28");
+for (const locale of LOCALES)
+  contentLastmod.set(pagePath(locale, "/webhooks/"), "2026-12-30");
 {
   const changelog = path.resolve(__dirname, "../../CHANGELOG.md");
   const newest = fs.existsSync(changelog)
@@ -105,6 +107,7 @@ const UNLISTED = /^\/(?:search|download|404)(?:\/|\.html|$)/;
 const MAIN_PAGES = new Set([
   "/data-products/",
   "/semantic-layer/",
+  "/webhooks/",
   "/blog/",
   "/blog/cases/",
   ...topicSlugs.map((topic) => `/${topic.en}/`),
@@ -488,6 +491,10 @@ const config: Config = {
             {
               label: words.menu.incident,
               to: "/use-cases/incident-response/",
+            },
+            {
+              label: words.menu.webhooks,
+              to: "/webhooks/",
             },
           ],
         },

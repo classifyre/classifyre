@@ -26,6 +26,14 @@ export interface ResolvedActor {
 
 const AGENT_NAMES: Record<string, string> = { autopilot: 'Autopilot' };
 const MAX_REFS = 200;
+/** What stands in for a name nobody knows (any more). */
+const NO_NAME = new Set([
+  'System',
+  'Former member',
+  'Removed group',
+  'Deleted agent',
+  'Deleted MCP token',
+]);
 
 /**
  * Turns actor references into what the UI shows (§11.2). Self-declared names
@@ -67,6 +75,30 @@ export class ActorDirectoryService {
       this.logger.warn(`Group names unavailable: ${String(error)}`);
       return new Map();
     }
+  }
+
+  /**
+   * The names of who acted, by reference, for what leaves Classifyre: the
+   * person, or the agent when one worked with a person's rights. Whoever has
+   * no name (any more) is left out.
+   */
+  async namesOf(
+    refs: string[],
+    tenantId: string,
+  ): Promise<Map<string, string>> {
+    const names = new Map<string, string>();
+    const unique = [...new Set(refs)];
+    for (let at = 0; at < unique.length; at += MAX_REFS) {
+      const actors = await this.resolve(unique.slice(at, at + MAX_REFS), {
+        tenantId,
+      });
+      for (const actor of actors) {
+        const name =
+          actor.viaKind === 'agent' ? actor.viaDisplayName : actor.displayName;
+        if (name && !NO_NAME.has(name)) names.set(actor.ref, name);
+      }
+    }
+    return names;
   }
 
   /**

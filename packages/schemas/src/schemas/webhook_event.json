@@ -124,7 +124,8 @@
       "type": "object",
       "required": [
         "kind",
-        "id"
+        "id",
+        "name"
       ],
       "properties": {
         "kind": {
@@ -139,7 +140,14 @@
             "string",
             "null"
           ],
-          "description": "user:<id>, agent:<name>, system:<what>, or null."
+          "description": "user:<id>, user:<owner>@agent:<id> for an agent, system:<what>, or null."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name of the person, agent or access token; null for Classifyre itself, or when nobody has that name any more."
         }
       },
       "additionalProperties": false

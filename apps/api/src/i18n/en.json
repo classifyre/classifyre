@@ -114,6 +114,7 @@
       "workspace": "Workspace"
     },
     "facts": {
+      "affected": "Affected",
       "fields": "Changed",
       "changes": "Changes",
       "change": "Change",

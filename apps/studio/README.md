@@ -4,6 +4,8 @@ Video production studio for Classifyre, built on [Remotion](https://www.remotion
 
 It lives inside the monorepo so product videos can import Classifyre's real UI components, theme, CSS variables, fonts, logo, and mascot (Mr. Fyre) instead of redrawing them.
 
+How our motion graphics work (libraries, the realistic steel, timing, traps) is explained in [MOTION_GRAPHICS.md](MOTION_GRAPHICS.md).
+
 It is not part of the shipped product. The root `Dockerfile` filters it out (`--filter '!@classifyre/studio'`), so Remotion never enters production images.
 
 ## Commands

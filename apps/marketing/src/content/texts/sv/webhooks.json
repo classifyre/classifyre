@@ -1,0 +1,478 @@
+{
+  "meta": {
+    "title": "Webhooks för data governance: Slack, Teams, SIEM, ärenden",
+    "description": "Signerade webhooks för skanningar, incidenter, åtkomst och läsningar. Till Slack, Teams, Telegram, Discord eller dina egna verktyg, med nya försök i mer än ett dygn. Öppen källkod, med en jämförelse.",
+    "keywords": {
+      "0": "webhooks för data governance",
+      "1": "datakvalitet larm Slack",
+      "2": "webhook för dataincident",
+      "3": "Standard Webhooks",
+      "4": "webhooks för datakatalog",
+      "5": "datalarm i Microsoft Teams",
+      "6": "SIEM logg över dataåtkomst",
+      "7": "kontrollera webhook-signatur",
+      "8": "nytt försök webhook",
+      "9": "data governance öppen källkod"
+    },
+    "breadcrumb": "Webhooks",
+    "ogTitle": "Något händer.\nDina verktyg vet."
+  },
+  "hero": {
+    "h1": "Webhooks: något händer, och dina verktyg vet.",
+    "short": "En skanning misslyckas, en incident öppnas, någon får åtkomst. I samma stund skickar Classifyre ett meddelande: till Slack eller Teams, till ditt ärendesystem, till din säkerhetslogg. Och om någon av dem ligger nere försöker det igen.",
+    "docs": "Skapa en webhook",
+    "longer": "En webhook är en adress som ett program anropar när något har hänt. Du behöver inte titta efter, och inget skript behöver fråga var femte minut. I Classifyre väljer du vart meddelandet går, från vilka arbetsytor, och vilka händelser som är värda det. Varje meddelande till dina egna verktyg är signerat, så de vet att det verkligen kommer från Classifyre. Allt på den här sidan ingår i versionen med öppen källkod.",
+    "label": "Följ ett meddelande",
+    "sceneLabel": "En rörpost av stål. Ett kort med en öppnad incident faller ner i en kapsel. Två stålkäftar sätter ett grönt sigill runt den. Fyra kapslar skjuts upp genom glasrör till fyra stationer: Slack, ärenden, säkerhetslogg och automatisering. Säkerhetsloggen är stängd, så dess kapsel faller tillbaka och väntar under en klocka: fem sekunder, fem minuter, trettio minuter, två timmar. Sedan öppnas luckan och kapseln kommer fram.",
+    "card": {
+      "title": "Incident öppnad",
+      "subject": "En dataprodukt är i dåligt skick"
+    },
+    "seal": "Signerat",
+    "stations": {
+      "0": "Slack",
+      "1": "Ärenden",
+      "2": "Säkerhetslogg",
+      "3": "Automatisering"
+    },
+    "shut": "Stängt",
+    "waits": {
+      "0": "5 sek",
+      "1": "5 min",
+      "2": "30 min",
+      "3": "2 timmar"
+    },
+    "states": {
+      "0": {
+        "name": "Det händer",
+        "say": "Sextio fakturor kommer in utan förfallodatum. Tretton dataprodukter läser den tabellen, så Classifyre öppnar en incident. Det är en händelse, och den läggs i en kapsel."
+      },
+      "1": {
+        "name": "Signerat",
+        "say": "Varje meddelande till dina egna verktyg får ett nummer, tiden och en signatur. Mottagaren kan kontrollera vem som skickade det, och att ingen har ändrat en bokstav på vägen."
+      },
+      "2": {
+        "name": "Skickat",
+        "say": "Det går till alla som har bett om den här sortens händelse, oftast inom några sekunder. Varje webhook har sin egen kö, så en långsam håller aldrig upp de andra."
+      },
+      "3": {
+        "name": "En är stängd",
+        "say": "Säkerhetsloggen är nere för underhåll. Meddelandet väntar och knackar på igen: efter 5 sekunder, 5 minuter, en halvtimme, två timmar. Upp till åtta gånger, under ungefär 28 timmar."
+      },
+      "4": {
+        "name": "Levererat",
+        "say": "Loggen är tillbaka, och meddelandet kommer fram med samma nummer som vid första försöket. Var den nere längre? Då skickar ett klick allt den missade."
+      }
+    }
+  },
+  "flood": {
+    "title": "Ett misstag. Hur många meddelanden?",
+    "lede": "Det här hände i vår egen arbetsyta. En import tappade förfallodatumen på sextio fakturor, och de tretton dataprodukter som läser dem hamnade i dåligt skick på en gång.",
+    "label": "Välj vad kanalen får höra",
+    "sceneLabel": "Ett stålfat under en skylt med texten Slack och en räknare. Tjugosex små kapslar faller ner i det, tretton med rött band och tretton med grönt. Golvet öppnas och de faller igenom. Sedan landar en stor kapsel med ett kort: incident öppnad. En till följer: incident löst, alla 13 mår bra. Räknaren visar två.",
+    "channel": "Slack",
+    "opened": {
+      "title": "Incident öppnad",
+      "subject": "En dataprodukt är i dåligt skick"
+    },
+    "resolved": {
+      "title": "Incident löst",
+      "subject": "Alla 13 mår bra"
+    },
+    "states": {
+      "0": {
+        "name": "Varje ändring",
+        "say": "Skicka varje ändring av hälsan, och kanalen får 26 meddelanden: tretton produkter blir dåliga, tretton blir bra igen. Efter en sådan vecka läser ingen kanalen."
+      },
+      "1": {
+        "name": "Bara incidenter",
+        "say": "Skicka incidenter i stället, så blir det ett meddelande. Det säger vad som är fel och hur bråttom det är, och länken visar allt som berörs."
+      },
+      "2": {
+        "name": "Löst",
+        "say": "Någon lagar importen, kontrollerna går igenom och incidenten stänger sig själv. Det andra meddelandet berättar det och nämner alla tretton. Nu kan alla gå hem."
+      }
+    },
+    "docs": "Så fungerar automatiska incidenter"
+  },
+  "events": {
+    "title": "Det här kan du få höra om.",
+    "lede": "Mer än 60 sorters händelser i 12 grupper. Ta en hel grupp, eller bara den du behöver.",
+    "items": {
+      "0": {
+        "term": "Incidenter",
+        "body": "Öppnade, eskalerade, lösta, öppnade igen. Med allt som berörs."
+      },
+      "1": {
+        "term": "Skanningar och arbetsflöden",
+        "body": "Misslyckade, och i gång igen. Också när en skanning plötsligt hittar många fler namn eller lösenord än vanligt."
+      },
+      "2": {
+        "term": "Dataprodukter",
+        "body": "Föreslagna, godkända, publicerade, i dåligt skick, avvecklade. Team som bygger på dem får veta det tidigt."
+      },
+      "3": {
+        "term": "Åtkomst",
+        "body": "Vem som frågade, vem som sa ja, vem som fick vilken rättighet och vem som blev av med den."
+      },
+      "4": {
+        "term": "Läsningar",
+        "body": "Varje fråga och varje export: vem som läste vilka tabeller, och hur många rader som kom tillbaka. Gjord för säkerhetsloggen."
+      },
+      "5": {
+        "term": "AI-agenter",
+        "body": "Vad en agent blev klar med, var den misslyckades och vad den vill att du bestämmer."
+      }
+    },
+    "link": "Alla händelser, med exempel"
+  },
+  "verify": {
+    "title": "Vem som helst kan knacka på.",
+    "lede": "En adress på internet får post även från främlingar. Därför kontrollerar din sida sigillet innan den öppnar något. Reglerna är en öppen standard, Standard Webhooks, med färdig kod för Python, Node, Go och andra.",
+    "label": "Välj ett meddelande",
+    "sceneLabel": "En stålgrind över ett rullband med skylten: kontrollerar signaturen. En kapsel med grönt sigill rullar fram, ett ljus läser den, grinden säger äkta och släpper igenom den. Nästa ser likadan ut, men innehållet är ändrat: grinden blir röd och en arm knuffar ner den från bandet. Den tredje är en gammal kopia och åker också av.",
+    "gate": "Kontrollerar signaturen",
+    "verdicts": {
+      "0": "Äkta",
+      "1": "Ändrat",
+      "2": "För gammalt"
+    },
+    "states": {
+      "0": {
+        "name": "Äkta",
+        "say": "Signaturen stämmer med numret, tiden och texten. Ditt program öppnar det och sätter i gång."
+      },
+      "1": {
+        "name": "Ändrat",
+        "say": "Utifrån ser det likadant ut. Men någon har ändrat texten på vägen, så signaturen stämmer inte längre. Av från bandet."
+      },
+      "2": {
+        "name": "Skickat igen av en främling",
+        "say": "Någon spelade in ett äkta meddelande och skickar det igen en timme senare. Signaturen är rätt, men tiden är också signerad, och gränsen är fem minuter."
+      }
+    },
+    "docs": "Kontrollera en signatur, med kod"
+  },
+  "safe": {
+    "title": "Vad som lämnar huset.",
+    "lede": "Ett meddelande utåt är också en väg ut. Därför går de här reglerna inte att stänga av.",
+    "items": {
+      "0": {
+        "title": "Inga data i meddelandet",
+        "body": "Det innehåller namn, antal och en länk. Aldrig ett värde som en detektor har hittat, aldrig ett lösenord, aldrig en rad ur dina tabeller. Den som följer länken måste logga in."
+      },
+      "1": {
+        "title": "Ingen skickar det de inte får se",
+        "body": "För att skicka en händelse behöver du rätt att se den, i varje arbetsyta som webhooken täcker. Att skapa webhooks är en egen rättighet."
+      },
+      "2": {
+        "title": "Personen nämns",
+        "body": "”Ines Kovac godkände begäran”, och för en agent vilken agent det var. Det hjälper, men det är ett namn, så tänk på vem som läser kanalen."
+      },
+      "3": {
+        "title": "Ditt nätverk förblir stängt",
+        "body": "Webhooks når bara offentliga adresser, tills en operatör tillåter ditt eget nätverk. Adresser där molnservrar förvarar sina hemligheter nekas alltid."
+      },
+      "4": {
+        "title": "Ingen AI-agent kan öppna en",
+        "body": "Det går inte att skapa webhooks över MCP. En ny väg ut öppnas av en människa."
+      }
+    },
+    "link": "Säkerhet och drift"
+  },
+  "comparison": {
+    "title": "Så gör andra.",
+    "lede": "Nästan alla plattformar kan skriva till Slack. Skillnaderna syns när något går fel: kan du kontrollera vem som skickade det, och vad händer medan din sida ligger nere?",
+    "columns": {
+      "0": "Plattform",
+      "1": "Öppen källkod",
+      "2": "Vad den skickar",
+      "3": "Slack och Teams",
+      "4": "Signerat för dina verktyg",
+      "5": "När din sida ligger nere"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, alltihop"
+          },
+          "1": {
+            "label": "Över 60 händelser, även läsningar"
+          },
+          "2": {
+            "label": "Även Telegram och Discord"
+          },
+          "3": {
+            "label": "Standard Webhooks"
+          },
+          "4": {
+            "label": "8 försök på 28 timmar, sedan omsändning"
+          }
+        }
+      },
+      "1": {
+        "vendor": "OpenMetadata",
+        "cells": {
+          "0": {
+            "label": "Öppen kärna, betalt moln"
+          },
+          "1": {
+            "label": "Ändringar i katalogen, tester, pipelines"
+          },
+          "2": {
+            "label": "Även Google Chat"
+          },
+          "3": {
+            "label": "HMAC eller OAuth"
+          },
+          "4": {
+            "label": "Listar det som misslyckats, i 7 dagar"
+          }
+        }
+      },
+      "2": {
+        "vendor": "DataHub",
+        "cells": {
+          "0": {
+            "label": "Öppen kärna, betalt moln"
+          },
+          "1": {
+            "label": "En ström som din kod läser"
+          },
+          "2": {
+            "label": "I molnet, eller med din kod"
+          },
+          "3": {
+            "label": "Inget dokumenterat"
+          },
+          "4": {
+            "label": "Försöker igen om du ställer in det"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Atlan",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Tillgångar, taggar, arbetsflöden"
+          },
+          "2": {
+            "label": "Båda"
+          },
+          "3": {
+            "label": "Skickar en hemlighet, ingen signatur"
+          },
+          "4": {
+            "label": "Inget dokumenterat"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Collibra",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Det dina arbetsflöden skickar"
+          },
+          "2": {
+            "label": "Båda"
+          },
+          "3": {
+            "label": "Inget dokumenterat"
+          },
+          "4": {
+            "label": "Chatten väntar när den bromsas"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Immuta",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Användare, policyer, begäranden"
+          },
+          "2": {
+            "label": "Båda"
+          },
+          "3": {
+            "label": "HMAC"
+          },
+          "4": {
+            "label": "Historik, skickas om för hand"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Monte Carlo",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Larm och deras ändringar"
+          },
+          "2": {
+            "label": "Även PagerDuty"
+          },
+          "3": {
+            "label": "HMAC, om du anger en hemlighet"
+          },
+          "4": {
+            "label": "Inget dokumenterat"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Delar av Unity Catalog"
+          },
+          "1": {
+            "label": "Jobb, SQL-larm, begäranden"
+          },
+          "2": {
+            "label": "Även PagerDuty"
+          },
+          "3": {
+            "label": "Lösenord eller OAuth"
+          },
+          "4": {
+            "label": "Inget dokumenterat"
+          }
+        }
+      },
+      "8": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Det din SQL skickar"
+          },
+          "2": {
+            "label": "Även PagerDuty och Jira"
+          },
+          "3": {
+            "label": "Skickar bara till de tjänsterna"
+          },
+          "4": {
+            "label": "Inget dokumenterat"
+          }
+        }
+      },
+      "9": {
+        "vendor": "Microsoft Purview",
+        "cells": {
+          "0": {
+            "label": "Stängd"
+          },
+          "1": {
+            "label": "Granskningslogg till Event Hubs"
+          },
+          "2": {
+            "label": "Inget dokumenterat"
+          },
+          "3": {
+            "label": "Inget dokumenterat"
+          },
+          "4": {
+            "label": "Event Hubs sparar 1 till 7 dagar"
+          }
+        }
+      }
+    },
+    "footnote": "Från leverantörernas offentliga dokumentation, december 2026. ”Inget dokumenterat” betyder att vi inte hittade något där, så fråga leverantören. Namn och varumärken tillhör sina ägare.",
+    "link": "Plattformarna jämförda på dataprodukter"
+  },
+  "limits": {
+    "title": "Det här gör det inte.",
+    "lede": "Hellre att du läser det här än upptäcker det klockan tre på natten.",
+    "items": {
+      "0": {
+        "title": "Ett meddelande kan komma två gånger",
+        "body": "Vi dödade avsändaren mitt i arbetet. En minut senare kom meddelandet igen, med samma nummer. Inget går förlorat, men ditt program måste titta på numret."
+      },
+      "1": {
+        "title": "Ordningen kan ändras",
+        "body": "Om ett meddelande måste vänta kan ett senare hinna före. Alla bär tiden då det hände, så sortera efter den."
+      },
+      "2": {
+        "title": "Ingen sammanfattning en gång om dagen",
+        "body": "Varje händelse är ett eget meddelande, i samma stund som den händer. Om en kanal blir för högljudd väljer du färre händelser."
+      },
+      "3": {
+        "title": "Chattmeddelanden är inte signerade",
+        "body": "Slack, Teams, Telegram och Discord kontrollerar inte signaturer. Där är den hemliga adressen skyddet, och Classifyre visar den aldrig igen när den är sparad."
+      }
+    }
+  },
+  "start": {
+    "title": "Börja med en kanal.",
+    "steps": {
+      "0": {
+        "title": "Välj vart det ska gå",
+        "body": "Slack, Teams, Telegram, Discord eller en egen adress."
+      },
+      "1": {
+        "title": "Ta bara incidenterna",
+        "body": "Du kan alltid lägga till mer. En lugn kanal blir läst."
+      },
+      "2": {
+        "title": "Skicka ett test",
+        "body": "Stäng sedan av mottagaren i tio minuter, och se meddelandet komma fram ändå."
+      }
+    },
+    "docs": "Skapa en egen webhook",
+    "chat": "Chattappar",
+    "incidents": "Incidenter"
+  },
+  "faq": {
+    "title": "Det folk frågar först.",
+    "items": {
+      "0": {
+        "q": "Vad är en webhook, enkelt uttryckt?",
+        "a": "En adress som ett program anropar när något har hänt. I stället för att fråga ”finns det något nytt?” var och varannan minut får ditt verktyg ett meddelande i den stund det gäller."
+      },
+      "1": {
+        "q": "Kan Classifyre skicka larm till Slack och Microsoft Teams?",
+        "a": "Ja, och till Telegram och Discord. Meddelandena är formaterade, nämner vad som berörs och vem som gjorde det, och länkar tillbaka till Classifyre. Du väljer språk för varje webhook, bland sju."
+      },
+      "2": {
+        "q": "Vad händer när vårt system ligger nere?",
+        "a": "Classifyre försöker upp till åtta gånger under ungefär 28 timmar, med allt längre väntan. Efter det kan du skicka allt det missade med ett klick. Under ett underhåll kan du också pausa en webhook: dess meddelanden väntar tills du återupptar den."
+      },
+      "3": {
+        "q": "Hur vet vi att ett meddelande verkligen kommer från Classifyre?",
+        "a": "Meddelanden till dina egna verktyg signeras enligt den öppna standarden Standard Webhooks, med HMAC-SHA256 över numret, tiden och innehållet. Det finns bibliotek för många språk, och dokumentationen visar koden. Du kan byta hemligheten utan att förlora ett meddelande."
+      },
+      "4": {
+        "q": "Innehåller en webhook personuppgifter från våra tabeller?",
+        "a": "Den innehåller aldrig värden, rader eller lösenord från dina data. Den innehåller däremot namn på saker i din arbetsyta och namnet på personen som gjorde något, så välj mottagare med det i åtanke."
+      },
+      "5": {
+        "q": "Kan vi skicka loggen över vem som läst vilka data till vårt SIEM?",
+        "a": "Ja. Läshändelsen säger vem som läste vilka tabeller, och hur många rader som kom tillbaka. Den fungerar med alla SIEM som tar emot HTTPS-anrop."
+      },
+      "6": {
+        "q": "Fungerar det med verktyg i vårt eget nätverk?",
+        "a": "Ja, när en operatör tillåter det med en inställning. Som standard når webhooks bara offentliga adresser, så att ingen kan använda dem för att se sig om i ditt nätverk."
+      },
+      "7": {
+        "q": "Ingår webhooks i versionen med öppen källkod?",
+        "a": "Ja. Alla händelser, alla mål, signaturerna, leveransloggen och omsändningen ingår i Classifyre under Apache-2.0. Det finns ingen betalversion."
+      }
+    }
+  }
+}

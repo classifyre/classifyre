@@ -14,7 +14,8 @@ export interface WebhookEnvelopeV1 {
   timestamp: string;
   version: 'v1';
   workspace: { id: string; slug: string; name: string };
-  actor: { kind: string; id: string | null };
+  /** `name` is the person's, the agent's or the token's; null for the platform. */
+  actor: { kind: string; id: string | null; name: string | null };
   /** What it is about; `url` opens it in the app. */
   subject: {
     type: string | null;
@@ -27,9 +28,21 @@ export interface WebhookEnvelopeV1 {
   test?: true;
 }
 
+/**
+ * Data for consumers inside Classifyre only. Error output of a source, a
+ * notebook or an AI provider may hold anything they read or were given: it
+ * stays in the app, as in emails.
+ */
+const INTERNAL_DATA = new Set([
+  'errorMessage',
+  'errorDetails',
+  'internalMessage',
+]);
+
 export function buildEnvelope(
   event: DomainEventRecord,
   workspace: { id: string; slug: string; name: string },
+  actorName: string | null = null,
   base: string | null = publicAppUrl(),
 ): WebhookEnvelopeV1 {
   return {
@@ -38,13 +51,21 @@ export function buildEnvelope(
     timestamp: event.occurredAt.toISOString(),
     version: 'v1',
     workspace,
-    actor: { kind: event.actorKind, id: event.actorRef },
+    actor: {
+      // An agent works with its owner's rights (`user:x@agent:y`), but what it
+      // does is not something the owner did.
+      kind: event.channel === 'agent' ? 'agent' : event.actorKind,
+      id: event.actorRef,
+      name: actorName,
+    },
     subject: {
       type: event.subjectType,
       id: event.subjectId,
       name: event.subjectName,
       url: workspaceUrl(workspace.slug, event.subjectPath, base),
     },
-    data: event.data,
+    data: Object.fromEntries(
+      Object.entries(event.data).filter(([key]) => !INTERNAL_DATA.has(key)),
+    ),
   };
 }

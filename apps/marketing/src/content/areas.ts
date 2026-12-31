@@ -16,6 +16,7 @@ import { en as site } from "./site";
 import { en as sources } from "./sources";
 import { en as support } from "./support";
 import { english as topics } from "./topics";
+import { en as webhooks } from "./webhooks";
 import { textsOf, type TextTree } from "./localized";
 
 /**
@@ -30,6 +31,7 @@ const AREAS = {
   posters,
   "data-products": dataProducts,
   "semantic-layer": semanticLayer,
+  webhooks,
   get,
   sources,
   support,

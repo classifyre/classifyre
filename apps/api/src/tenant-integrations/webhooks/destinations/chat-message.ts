@@ -46,6 +46,8 @@ export interface ChatMessage {
 export const MAX_FACTS = 10;
 const MAX_TITLE = 250;
 const MAX_FACT_VALUE = 300;
+/** A list may be longer: every name counts, and no chat app takes less. */
+const MAX_LIST_VALUE = 900;
 const MAX_SUMMARY = 1000;
 
 const SEVERITY_TONES: Readonly<Record<string, ChatTone>> = {
@@ -62,8 +64,31 @@ const WARNING_ACTIONS =
 const SUCCESS_ACTIONS =
   /(completed|recovered|approved|delivered|first_scan|published|closed)$/;
 
+/** What a Data Product's health or certification became. */
+const STATE_TONES: Readonly<Record<string, ChatTone>> = {
+  healthy: 'success',
+  degraded: 'warning',
+  blocked: 'critical',
+  unavailable: 'critical',
+  active: 'success',
+  suspended: 'warning',
+};
+
 /** The event's own severity first; otherwise what its action suggests. */
-export function toneOf(type: string, severity: unknown): ChatTone {
+export function toneOf(
+  type: string,
+  severity: unknown,
+  state?: unknown,
+): ChatTone {
+  if (
+    typeof state === 'string' &&
+    /(health|certification)_changed$/.test(type)
+  ) {
+    const tone = STATE_TONES[state];
+    if (tone) return tone;
+  }
+  // Over is over, however bad it was.
+  if (/\.(closed|recovered)$/.test(type)) return 'success';
   if (typeof severity === 'string') {
     const tone = SEVERITY_TONES[severity.toUpperCase()];
     if (tone) return tone;
@@ -81,7 +106,18 @@ const SKIPPED_KEYS = new Set([
   'error',
   'severity',
   'operation',
+  'notificationEvent',
+  'resources',
+  'slug',
+  'ruleKey',
+  'by',
+  'warning',
+  // Then nobody is named as having done it.
+  'automatic',
 ]);
+
+/** `user:<id>`, `group:<id>`: a reference, not a name. */
+const REFERENCE = /^(user|group|agent|system):/;
 
 /** Whether `dataFacts` lists a data key at all (ids and the above are left out). */
 export function isFactKey(key: string): boolean {
@@ -100,7 +136,7 @@ const text = (value: unknown): string | null =>
 function scalar(key: string, value: unknown, words: ChatText): string | null {
   if (typeof value === 'string') {
     const trimmed = value.trim();
-    if (!trimmed) return null;
+    if (!trimmed || REFERENCE.test(trimmed)) return null;
     // SCHEDULED, COMPLETED: codes, shown as words.
     return /^[A-Z][A-Z0-9_]+$/.test(trimmed) ? humanize(trimmed) : trimmed;
   }
@@ -141,7 +177,33 @@ function listValue(
     })
     .filter((part): part is string => part !== null);
   if (!parts.length) return words.items(items.length);
-  return parts.join(key === 'changes' ? '; ' : ', ');
+  return wholeNames(parts, key === 'changes' ? '; ' : ', ');
+}
+
+/** The names that fit, each in full, and how many more there are. */
+function wholeNames(names: string[], separator: string): string {
+  const all = names.join(separator);
+  if ([...all].length <= MAX_LIST_VALUE) return all;
+  const kept: string[] = [];
+  let length = 0;
+  for (const name of names) {
+    const one = clip(name, MAX_FACT_VALUE);
+    length += [...one].length + separator.length;
+    if (length > MAX_LIST_VALUE - 10) break;
+    kept.push(one);
+  }
+  return `${kept.join(separator)} … +${names.length - kept.length}`;
+}
+
+/** Why a Data Product's health changed: the tables, and the rule each fails. */
+function healthCauses(data: Json): string | null {
+  const causes = isObject(data.summary) ? data.summary.causes : null;
+  if (!Array.isArray(causes)) return null;
+  const lines = causes.filter(isObject).flatMap((cause) => {
+    const parts = [text(cause.table), text(cause.rule)].filter(Boolean);
+    return parts.length ? [parts.join(': ')] : [];
+  });
+  return [...new Set(lines)].join('\n') || null;
 }
 
 /** A data key as a label: `durationMs` reads as a duration, its unit in the value. */
@@ -167,7 +229,7 @@ export function dataFacts(
     if (shown === null) continue;
     facts.push({
       label: factLabel(key, language),
-      value: clip(shown, MAX_FACT_VALUE),
+      value: Array.isArray(value) ? shown : clip(shown, MAX_FACT_VALUE),
     });
   }
   return facts;
@@ -215,23 +277,27 @@ export function chatMessageOf(
       value: words.severities[severity.toUpperCase()] ?? humanize(severity),
     });
   }
-  const actorLabel = words.actors[text(actor.kind) ?? ''];
+  const actorLabel = text(actor.name) ?? words.actors[text(actor.kind) ?? ''];
   if (actorLabel) facts.push({ label: words.by, value: actorLabel });
   const sourceLabel = factLabel('sourceName', language);
   facts.push(
-    ...dataFacts(data, language).filter(
+    ...dataFacts(
+      // Everything is "changed" in something new.
+      /\.(created|added)$/.test(type) ? { ...data, fields: null } : data,
+      language,
+    ).filter(
       // A source name the title already carries says nothing new.
       (fact) => !(fact.label === sourceLabel && title.includes(fact.value)),
     ),
   );
 
-  const summary = text(data.message) ?? text(data.error);
+  const summary = text(data.message) ?? text(data.error) ?? healthCauses(data);
   const url = text(subject.url);
   return {
     title,
     summary: summary ? clip(summary, MAX_SUMMARY) : null,
     eventType: type,
-    tone: toneOf(type, data.severity),
+    tone: toneOf(type, data.severity, data.to ?? data.state),
     facts: facts.slice(0, MAX_FACTS),
     link: url && /^https?:\/\//i.test(url) ? url : null,
     workspace: workspaceName,

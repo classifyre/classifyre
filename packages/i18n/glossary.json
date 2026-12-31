@@ -3190,7 +3190,11 @@
     "Microsoft Fabric",
     "Unity Ontology",
     "Palantir Foundry",
-    "Apache Gravitino"
+    "Apache Gravitino",
+    "Standard Webhooks",
+    "HMAC",
+    "Monte Carlo",
+    "PagerDuty"
   ],
   "names": [
     "Purview Data Governance",

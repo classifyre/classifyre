@@ -1,0 +1,478 @@
+{
+  "meta": {
+    "title": "Webhooks para el gobierno del dato: Slack, Teams, SIEM, tickets",
+    "description": "Webhooks firmados para escaneos, incidentes, accesos y lecturas de datos. A Slack, Teams, Telegram, Discord o tus propias herramientas, con reintentos durante más de un día. De código abierto, con comparativa.",
+    "keywords": {
+      "0": "webhooks de gobierno del dato",
+      "1": "alertas de calidad de datos en Slack",
+      "2": "webhook de incidente de datos",
+      "3": "Standard Webhooks",
+      "4": "webhooks de catálogo de datos",
+      "5": "alertas de datos en Microsoft Teams",
+      "6": "registro de acceso a datos en SIEM",
+      "7": "verificar la firma de un webhook",
+      "8": "reintentos de webhook",
+      "9": "gobierno del dato de código abierto"
+    },
+    "breadcrumb": "Webhooks",
+    "ogTitle": "Algo pasa.\nTus herramientas lo saben."
+  },
+  "hero": {
+    "h1": "Webhooks: algo pasa y tus herramientas lo saben.",
+    "short": "Un escaneo falla, se abre un incidente, alguien recibe acceso. En ese momento Classifyre envía un mensaje: a Slack o Teams, a tu sistema de tickets, a tu registro de seguridad. Y si alguno está caído, lo vuelve a intentar.",
+    "docs": "Configurar uno",
+    "longer": "Un webhook es una dirección a la que llama un programa cuando ha pasado algo. No tienes que ir a mirar, y ningún script tiene que preguntar cada cinco minutos. En Classifyre eliges adónde va el mensaje, de qué espacios de trabajo sale y qué eventos merecen la pena. Cada mensaje a tus propias herramientas va firmado, así que saben que viene de verdad de Classifyre. Todo lo de esta página forma parte de la versión de código abierto.",
+    "label": "Sigue un mensaje",
+    "sceneLabel": "Un correo neumático de acero. Una tarjeta que anuncia un incidente abierto cae en una cápsula. Dos mordazas de acero le ponen un sello verde. Cuatro cápsulas suben por tubos de cristal hasta cuatro estaciones: Slack, tickets, registro de seguridad y automatización. El registro de seguridad está cerrado, así que su cápsula cae y espera bajo un reloj: cinco segundos, cinco minutos, treinta minutos, dos horas. Después se abre la persiana y la cápsula llega.",
+    "card": {
+      "title": "Incidente abierto",
+      "subject": "Un producto de datos está en mal estado"
+    },
+    "seal": "Firmado",
+    "stations": {
+      "0": "Slack",
+      "1": "Tickets",
+      "2": "Seguridad",
+      "3": "Automatización"
+    },
+    "shut": "Cerrado",
+    "waits": {
+      "0": "5 s",
+      "1": "5 min",
+      "2": "30 min",
+      "3": "2 horas"
+    },
+    "states": {
+      "0": {
+        "name": "Algo pasa",
+        "say": "Llegan sesenta facturas sin fecha de vencimiento. Trece productos de datos leen esa tabla, así que Classifyre abre un incidente. Es un evento, y va dentro de una cápsula."
+      },
+      "1": {
+        "name": "Firmado",
+        "say": "Cada mensaje a tus propias herramientas lleva un número, la hora y una firma. Quien lo recibe puede comprobar quién lo envió y que nadie cambió una letra por el camino."
+      },
+      "2": {
+        "name": "Enviado",
+        "say": "Llega a todos los que pidieron este tipo de evento, normalmente en segundos. Cada webhook tiene su propia cola, así que uno lento nunca retrasa a los demás."
+      },
+      "3": {
+        "name": "Uno está cerrado",
+        "say": "El registro de seguridad está en mantenimiento. El mensaje espera y vuelve a llamar: a los 5 segundos, a los 5 minutos, a la media hora, a las dos horas. Hasta ocho veces, durante unas 28 horas."
+      },
+      "4": {
+        "name": "Entregado",
+        "say": "El registro ha vuelto, y el mensaje llega con el mismo número que en el primer intento. ¿Estuvo caído más tiempo? Entonces un clic envía todo lo que se perdió."
+      }
+    }
+  },
+  "flood": {
+    "title": "Un error. ¿Cuántos mensajes?",
+    "lede": "Pasó en nuestro propio espacio de trabajo. Una importación perdió las fechas de vencimiento de sesenta facturas, y los trece productos de datos que las leen pasaron a mal estado de golpe.",
+    "label": "Elige qué oye el canal",
+    "sceneLabel": "Una bandeja de acero bajo un letrero que dice Slack, con un contador. Caen en ella veintiséis cápsulas pequeñas, trece con banda roja y trece con banda verde. El suelo se abre y se van. Entonces cae una cápsula grande con una tarjeta: incidente abierto. Le sigue otra: incidente resuelto, los 13 están bien. El contador marca dos.",
+    "channel": "Slack",
+    "opened": {
+      "title": "Incidente abierto",
+      "subject": "Un producto de datos está en mal estado"
+    },
+    "resolved": {
+      "title": "Incidente resuelto",
+      "subject": "Los 13 están bien"
+    },
+    "states": {
+      "0": {
+        "name": "Cada cambio",
+        "say": "Si envías cada cambio de estado, el canal recibe 26 mensajes: trece productos se estropean y trece vuelven a estar bien. Tras una semana así, nadie lee el canal."
+      },
+      "1": {
+        "name": "Solo incidentes",
+        "say": "Si envías incidentes, es un solo mensaje. Dice qué falla y cuánta prisa corre, y su enlace muestra todo lo afectado."
+      },
+      "2": {
+        "name": "Resuelto",
+        "say": "Alguien arregla la importación, las comprobaciones pasan y el incidente se cierra solo. El segundo mensaje lo cuenta y nombra los trece. Ya puede irse todo el mundo a casa."
+      }
+    },
+    "docs": "Cómo funcionan los incidentes automáticos"
+  },
+  "events": {
+    "title": "De qué te puedes enterar.",
+    "lede": "Más de 60 tipos de eventos en 12 grupos. Elige un grupo entero o solo el que necesitas.",
+    "items": {
+      "0": {
+        "term": "Incidentes",
+        "body": "Abiertos, escalados, resueltos, reabiertos. Con todo lo que está afectado."
+      },
+      "1": {
+        "term": "Escaneos y flujos de trabajo",
+        "body": "Cuando fallan y cuando vuelven a funcionar. También cuando un escaneo encuentra de repente muchos más nombres o contraseñas que de costumbre."
+      },
+      "2": {
+        "term": "Productos de datos",
+        "body": "Propuestos, aprobados, publicados, en mal estado, retirados. Los equipos que se apoyan en ellos se enteran pronto."
+      },
+      "3": {
+        "term": "Acceso",
+        "body": "Quién lo pidió, quién lo aceptó, quién recibió qué permiso y quién lo perdió."
+      },
+      "4": {
+        "term": "Lecturas",
+        "body": "Cada consulta y cada exportación: quién leyó qué tablas y cuántas filas salieron. Pensado para el registro de seguridad."
+      },
+      "5": {
+        "term": "Agentes de IA",
+        "body": "Qué terminó un agente, dónde falló y qué quiere que decidas tú."
+      }
+    },
+    "link": "Todos los eventos, con un ejemplo"
+  },
+  "verify": {
+    "title": "Cualquiera puede llamar.",
+    "lede": "Una dirección en internet recibe correo de desconocidos. Por eso tu lado comprueba el sello antes de abrir nada. Las reglas son un estándar abierto, Standard Webhooks, con código listo para Python, Node, Go y otros.",
+    "label": "Elige un mensaje",
+    "sceneLabel": "Una puerta de acero sobre una cinta transportadora con el letrero: comprueba la firma. Llega una cápsula con sello verde, una luz la lee, la puerta dice auténtico y la deja pasar. La siguiente parece igual, pero cambiaron su contenido: la puerta se pone roja y un brazo la empuja fuera de la cinta. La tercera es una copia vieja y también acaba fuera.",
+    "gate": "Comprueba la firma",
+    "verdicts": {
+      "0": "Auténtico",
+      "1": "Cambiado",
+      "2": "Demasiado viejo"
+    },
+    "states": {
+      "0": {
+        "name": "Auténtico",
+        "say": "La firma encaja con el número, la hora y el texto. Tu programa lo abre y se pone a trabajar."
+      },
+      "1": {
+        "name": "Cambiado",
+        "say": "Por fuera parece igual. Pero alguien cambió el texto por el camino y la firma ya no encaja. Fuera de la cinta."
+      },
+      "2": {
+        "name": "Reenviado por un extraño",
+        "say": "Alguien grabó un mensaje auténtico y lo envía otra vez una hora después. La firma es correcta, pero la hora también va firmada, y el límite son cinco minutos."
+      }
+    },
+    "docs": "Comprobar una firma, con código"
+  },
+  "safe": {
+    "title": "Qué sale de casa.",
+    "lede": "Un mensaje hacia fuera también es una salida. Por eso estas reglas no se pueden desactivar.",
+    "items": {
+      "0": {
+        "title": "Ningún dato en el mensaje",
+        "body": "Lleva nombres, cantidades y un enlace. Nunca un valor que encontró un detector, nunca una contraseña, nunca una fila de tus tablas. Quien abre el enlace tiene que iniciar sesión."
+      },
+      "1": {
+        "title": "Nadie envía lo que no puede ver",
+        "body": "Para enviar un evento necesitas permiso para verlo, en cada espacio de trabajo que cubre el webhook. Crear webhooks es un permiso aparte."
+      },
+      "2": {
+        "title": "Nombra a la persona",
+        "body": "«Ines Kovac aprobó la solicitud», y si fue un agente, cuál. Eso ayuda, pero es un nombre: piensa en quién lee el canal."
+      },
+      "3": {
+        "title": "Tu red sigue cerrada",
+        "body": "Los webhooks solo llegan a direcciones públicas, hasta que un operador permita tu propia red. Las direcciones donde los servidores en la nube guardan sus credenciales se rechazan siempre."
+      },
+      "4": {
+        "title": "Ningún agente de IA puede abrir uno",
+        "body": "Los webhooks no se pueden crear por MCP. Una salida nueva la abre una persona."
+      }
+    },
+    "link": "Seguridad y operación"
+  },
+  "comparison": {
+    "title": "Cómo lo hacen otros.",
+    "lede": "Casi todas las plataformas pueden escribir en Slack. Las diferencias se ven cuando algo sale mal: ¿puedes comprobar quién lo envió? ¿Y qué pasa mientras tu lado está caído?",
+    "columns": {
+      "0": "Plataforma",
+      "1": "Open source",
+      "2": "Qué envía",
+      "3": "Slack y Teams",
+      "4": "Firmado para tus herramientas",
+      "5": "Si tu lado está caído"
+    },
+    "rows": {
+      "0": {
+        "vendor": "Classifyre",
+        "cells": {
+          "0": {
+            "label": "Apache-2.0, todo"
+          },
+          "1": {
+            "label": "Más de 60 eventos, también lecturas"
+          },
+          "2": {
+            "label": "También Telegram y Discord"
+          },
+          "3": {
+            "label": "Standard Webhooks"
+          },
+          "4": {
+            "label": "8 intentos en 28 horas y luego reenvío"
+          }
+        }
+      },
+      "1": {
+        "vendor": "OpenMetadata",
+        "cells": {
+          "0": {
+            "label": "Núcleo abierto, nube de pago"
+          },
+          "1": {
+            "label": "Cambios del catálogo, pruebas, pipelines"
+          },
+          "2": {
+            "label": "También Google Chat"
+          },
+          "3": {
+            "label": "HMAC u OAuth"
+          },
+          "4": {
+            "label": "Lista lo que falló, 7 días"
+          }
+        }
+      },
+      "2": {
+        "vendor": "DataHub",
+        "cells": {
+          "0": {
+            "label": "Núcleo abierto, nube de pago"
+          },
+          "1": {
+            "label": "Un flujo que lee tu código"
+          },
+          "2": {
+            "label": "En la nube o con tu código"
+          },
+          "3": {
+            "label": "Nada documentado"
+          },
+          "4": {
+            "label": "Reintenta si lo configuras"
+          }
+        }
+      },
+      "3": {
+        "vendor": "Atlan",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Activos, etiquetas, flujos de trabajo"
+          },
+          "2": {
+            "label": "Los dos"
+          },
+          "3": {
+            "label": "Envía un secreto, sin firma"
+          },
+          "4": {
+            "label": "Nada documentado"
+          }
+        }
+      },
+      "4": {
+        "vendor": "Collibra",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Lo que envían tus flujos de trabajo"
+          },
+          "2": {
+            "label": "Los dos"
+          },
+          "3": {
+            "label": "Nada documentado"
+          },
+          "4": {
+            "label": "El chat espera si lo limitan"
+          }
+        }
+      },
+      "5": {
+        "vendor": "Immuta",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Usuarios, políticas, solicitudes"
+          },
+          "2": {
+            "label": "Los dos"
+          },
+          "3": {
+            "label": "HMAC"
+          },
+          "4": {
+            "label": "Historial, reenvío a mano"
+          }
+        }
+      },
+      "6": {
+        "vendor": "Monte Carlo",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Alertas y sus cambios"
+          },
+          "2": {
+            "label": "También PagerDuty"
+          },
+          "3": {
+            "label": "HMAC, si pones un secreto"
+          },
+          "4": {
+            "label": "Nada documentado"
+          }
+        }
+      },
+      "7": {
+        "vendor": "Databricks",
+        "cells": {
+          "0": {
+            "label": "Partes de Unity Catalog"
+          },
+          "1": {
+            "label": "Trabajos, alertas SQL, solicitudes"
+          },
+          "2": {
+            "label": "También PagerDuty"
+          },
+          "3": {
+            "label": "Contraseña u OAuth"
+          },
+          "4": {
+            "label": "Nada documentado"
+          }
+        }
+      },
+      "8": {
+        "vendor": "Snowflake",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Lo que envía tu SQL"
+          },
+          "2": {
+            "label": "También PagerDuty y Jira"
+          },
+          "3": {
+            "label": "Solo envía a esos servicios"
+          },
+          "4": {
+            "label": "Nada documentado"
+          }
+        }
+      },
+      "9": {
+        "vendor": "Microsoft Purview",
+        "cells": {
+          "0": {
+            "label": "Cerrado"
+          },
+          "1": {
+            "label": "Registro de auditoría a Event Hubs"
+          },
+          "2": {
+            "label": "Nada documentado"
+          },
+          "3": {
+            "label": "Nada documentado"
+          },
+          "4": {
+            "label": "Event Hubs guarda de 1 a 7 días"
+          }
+        }
+      }
+    },
+    "footnote": "Según la documentación pública de los fabricantes, diciembre de 2026. «Nada documentado» significa que allí no encontramos nada, así que pregunta al fabricante. Los nombres y las marcas son de sus propietarios.",
+    "link": "Comparativa de plataformas para productos de datos"
+  },
+  "limits": {
+    "title": "Lo que no hace.",
+    "lede": "Mejor leerlo aquí que descubrirlo a las tres de la madrugada.",
+    "items": {
+      "0": {
+        "title": "Un mensaje puede llegar dos veces",
+        "body": "Matamos el proceso que envía en pleno trabajo. Un minuto después el mensaje llegó otra vez, con el mismo número. No se pierde nada, pero tu programa tiene que mirar el número."
+      },
+      "1": {
+        "title": "El orden puede cambiar",
+        "body": "Si un mensaje tiene que esperar, otro posterior puede adelantarlo. Cada uno lleva la hora en que pasó: ordena por ella."
+      },
+      "2": {
+        "title": "No hay resumen diario",
+        "body": "Cada evento es un mensaje propio, en el momento en que pasa. Si un canal hace demasiado ruido, elige menos eventos."
+      },
+      "3": {
+        "title": "Los mensajes de chat no van firmados",
+        "body": "Slack, Teams, Telegram y Discord no comprueban firmas. Ahí protege la dirección secreta, y Classifyre no la vuelve a mostrar una vez guardada."
+      }
+    }
+  },
+  "start": {
+    "title": "Empieza con un canal.",
+    "steps": {
+      "0": {
+        "title": "Elige adónde va",
+        "body": "Slack, Teams, Telegram, Discord o una dirección tuya."
+      },
+      "1": {
+        "title": "Quédate solo con los incidentes",
+        "body": "Siempre puedes añadir más. Un canal tranquilo se lee."
+      },
+      "2": {
+        "title": "Envía una prueba",
+        "body": "Después apaga tu receptor diez minutos y mira cómo el mensaje llega igual."
+      }
+    },
+    "docs": "Configurar un webhook",
+    "chat": "Aplicaciones de chat",
+    "incidents": "Incidentes"
+  },
+  "faq": {
+    "title": "Lo que se pregunta primero.",
+    "items": {
+      "0": {
+        "q": "¿Qué es un webhook, en palabras sencillas?",
+        "a": "Una dirección a la que llama un programa cuando ha pasado algo. En vez de preguntar «¿hay algo nuevo?» cada pocos minutos, tu herramienta recibe un mensaje en el momento que importa."
+      },
+      "1": {
+        "q": "¿Puede Classifyre enviar alertas a Slack y Microsoft Teams?",
+        "a": "Sí, y a Telegram y Discord. Los mensajes tienen formato, nombran lo afectado y quién lo hizo, y enlazan con Classifyre. Eliges el idioma de cada webhook entre siete."
+      },
+      "2": {
+        "q": "¿Qué pasa cuando nuestro sistema está caído?",
+        "a": "Classifyre lo intenta hasta ocho veces durante unas 28 horas, con esperas cada vez más largas. Después puedes enviar con un clic todo lo que se perdió. Durante un mantenimiento también puedes pausar un webhook: sus mensajes esperan hasta que lo reanudes."
+      },
+      "3": {
+        "q": "¿Cómo sabemos que un mensaje viene de verdad de Classifyre?",
+        "a": "Los mensajes a tus propias herramientas van firmados según el estándar abierto Standard Webhooks, con HMAC-SHA256 sobre el número, la hora y el contenido. Hay bibliotecas para muchos lenguajes, y la documentación muestra el código. Puedes cambiar el secreto sin perder ningún mensaje."
+      },
+      "4": {
+        "q": "¿Contiene un webhook datos personales de nuestras tablas?",
+        "a": "Nunca contiene valores, filas ni contraseñas de tus datos. Sí contiene nombres de cosas de tu espacio de trabajo y el nombre de la persona que hizo algo, así que elige los destinatarios teniéndolo en cuenta."
+      },
+      "5": {
+        "q": "¿Podemos enviar a nuestro SIEM el registro de quién leyó qué datos?",
+        "a": "Sí. El evento de lectura dice quién leyó qué tablas y cuántas filas salieron. Funciona con cualquier SIEM que acepte peticiones HTTPS."
+      },
+      "6": {
+        "q": "¿Funciona con herramientas de nuestra propia red?",
+        "a": "Sí, si un operador lo permite con un ajuste. Por defecto los webhooks solo llegan a direcciones públicas, para que nadie pueda usarlos para curiosear en tu red."
+      },
+      "7": {
+        "q": "¿Los webhooks forman parte de la versión de código abierto?",
+        "a": "Sí. Todos los eventos, todos los destinos, las firmas, el registro de entregas y el reenvío forman parte de Classifyre con licencia Apache-2.0. No hay edición de pago."
+      }
+    }
+  }
+}

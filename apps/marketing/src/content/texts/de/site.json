@@ -62,6 +62,7 @@
     "product": "Produkt",
     "dataProducts": "Datenprodukte",
     "semanticLayer": "Semantic Layer und Ontologie",
+    "webhooks": "Webhooks",
     "access": "Berechtigungskonzept umsetzen",
     "automated": "Automatisierte Data Governance",
     "crm": "CRM-Datenzugriff steuern",

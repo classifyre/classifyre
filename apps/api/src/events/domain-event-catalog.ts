@@ -424,13 +424,14 @@ export const DOMAIN_EVENTS = [
     category: 'agents',
     viewCapability: 'agent.view',
     subjectType: 'agent',
-    description: 'An automated agent failed while reacting to an event.',
+    description:
+      'An automated agent failed while reacting to an event. Never its error.',
     example: {
       agentId: '0d8e4a61-4b23-4d28-92d7-6f28a3f90c10',
       agentName: 'Failed Scan Auto-Fixer',
       eventType: 'scan.failed',
       status: 'FAILED',
-      error: 'The AI provider answered 429.',
+      durationMs: 4_200,
     },
   },
   // ── Governance ─────────────────────────────────────────────────────────

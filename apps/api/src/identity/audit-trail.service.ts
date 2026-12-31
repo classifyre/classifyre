@@ -2,7 +2,11 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID, CLS_SCHEMA } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
-import { AUDIT_EVENT_RULES } from '../events/domain-event-catalog';
+import {
+  AUDIT_EVENT_RULES,
+  domainEvent,
+  type DomainEventType,
+} from '../events/domain-event-catalog';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { DomainEventsService } from '../events/domain-events.service';
 import type { Actor, ActorVia } from './actor';
@@ -111,6 +115,8 @@ const CLS_AUDIT_DETAIL = 'classifyre.audit.detail';
 export interface AuditDetail {
   entityName: string;
   changes?: AuditChange[];
+  /** The domain event it is, when the route or tool alone would say another. */
+  eventType?: DomainEventType;
 }
 
 const MAX_FIELDS = 50;
@@ -158,11 +164,33 @@ export class AuditTrailService {
     this.cls.set(CLS_AUDIT_DETAIL, { entityId, ...detail });
   }
 
-  private described(event: AuditEventInput): AuditEventInput {
+  /**
+   * Reads the name of what a call is about to delete, for the event it records
+   * afterwards, when nobody can look it up any more.
+   */
+  async nameBeforeDelete(
+    operation: string,
+    entityId: string | null | undefined,
+  ): Promise<void> {
+    const type = AUDIT_EVENT_RULES[operation];
+    if (!type?.endsWith('.deleted') || !entityId || !this.events) return;
+    const entityName = await this.events.nameOf(
+      domainEvent(type)?.subjectType ?? null,
+      entityId,
+    );
+    if (entityName) this.describe(entityId, { entityName });
+  }
+
+  private detailOf(event: AuditEventInput): AuditDetail | undefined {
     const detail = this.cls.get<
       (AuditDetail & { entityId: string }) | undefined
     >(CLS_AUDIT_DETAIL);
-    if (!detail || detail.entityId !== event.entityId) return event;
+    return detail?.entityId === event.entityId ? detail : undefined;
+  }
+
+  private described(event: AuditEventInput): AuditEventInput {
+    const detail = this.detailOf(event);
+    if (!detail) return event;
     return {
       ...event,
       entityName: event.entityName ?? detail.entityName,
@@ -212,7 +240,8 @@ export class AuditTrailService {
    * over REST and MCP already passes, once.
    */
   private async recordDomainEvent(event: AuditEventInput): Promise<void> {
-    const type = AUDIT_EVENT_RULES[event.operation];
+    const type =
+      this.detailOf(event)?.eventType ?? AUDIT_EVENT_RULES[event.operation];
     if (!type || !this.events) return;
     if (event.status !== undefined && event.status >= 400) return;
     await this.events.record({

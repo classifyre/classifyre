@@ -2381,6 +2381,51 @@ describe('DataProductsService', () => {
     });
   });
 
+  describe('deciding a request for access', () => {
+    it.each([
+      ['approve', ['data_product.access_granted']],
+      ['deny', []],
+    ] as const)('%s', async (decision, recorded) => {
+      const h = createHarness();
+      Object.assign(h.prisma, {
+        dataProductAccessRequest: {
+          findFirst: () =>
+            Promise.resolve({
+              id: 'req-1',
+              status: 'PENDING',
+              groupId: 'grp-consumers',
+              durationDays: 30,
+              requesterRef: 'user:ana',
+            }),
+          update: jest.fn(() => Promise.resolve({})),
+        },
+      });
+      const product = { id: 'dp-1', name: 'Catalog' };
+      const internals = h.service as unknown as Record<string, unknown>;
+      Object.assign(internals, {
+        findProductOrThrow: () => Promise.resolve(product),
+        mayManageProduct: () => Promise.resolve(true),
+        grantGroupInternal: () => Promise.resolve('grant-1'),
+        get: () => Promise.resolve(product),
+      });
+
+      await h.service.decideAccessRequest(principal, 'dp-1', 'req-1', {
+        decision,
+      });
+
+      const events = h.events.record.mock.calls.map(
+        ([event]) => event as { type: string; data: object },
+      );
+      expect(events.map(({ type }) => type)).toEqual(recorded);
+      if (decision === 'approve') {
+        expect(events[0].data).toMatchObject({
+          groupId: 'grp-consumers',
+          requestId: 'req-1',
+        });
+      }
+    });
+  });
+
   describe('grant compilation error handling (no silent failures)', () => {
     it('fails loudly and rolls back compiled IAM grants when a port grant fails', async () => {
       const h = createHarness();

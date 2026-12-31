@@ -1,0 +1,29 @@
+# The receiver of custom webhooks (receiver.py), for setup/webhooks.py. Only for a dev stack: Classifyre must be
+# allowed to send to private addresses (api.webhooks.targetPolicy: private-allowed).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: hooks, labels: { app.kubernetes.io/name: hooks } }
+spec:
+  selector: { matchLabels: { app.kubernetes.io/name: hooks } }
+  template:
+    metadata: { labels: { app.kubernetes.io/name: hooks } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: hooks
+          image: python:3.13-alpine
+          command: [python, -u, /app/receiver.py]
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8080 } }
+          resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 256Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: app, mountPath: /app }]
+      volumes: [{ name: app, configMap: { name: hooks } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: hooks }
+spec:
+  selector: { app.kubernetes.io/name: hooks }
+  ports: [{ port: 8080 }]

@@ -629,11 +629,14 @@ export class McpServerFactoryService {
       if (!capability || !isMcpToolRecorded(name, capability)) continue;
       const handler = tool.handler;
       tool.handler = async (...params: unknown[]) => {
+        // Tools with an input schema get (args, extra); others only (extra).
+        const args = params.length > 1 ? params[0] : undefined;
+        const entity = mcpToolEntity(name, args);
+        if (name.startsWith('delete_')) {
+          await audit.nameBeforeDelete(name, entity.entityId);
+        }
         const result = await handler(...params);
         if (!(result as { isError?: boolean } | undefined)?.isError) {
-          // Tools with an input schema get (args, extra); others only (extra).
-          const args = params.length > 1 ? params[0] : undefined;
-          const entity = mcpToolEntity(name, args);
           const actor = currentActor();
           await audit.record({
             actor,

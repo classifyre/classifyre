@@ -45,7 +45,7 @@ const TONE_STYLES: Readonly<Record<ChatTone, string>> = {
   info: 'accent',
 };
 
-const FACT_VALUE_MAX = 500;
+const FACT_VALUE_MAX = 1000;
 
 /** An ISO time Adaptive Card date functions take: no fraction of a second. */
 function cardTime(iso: string): string | null {

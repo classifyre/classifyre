@@ -62,6 +62,7 @@
     "product": "Produkt",
     "dataProducts": "Dataprodukter",
     "semanticLayer": "Semantiskt lager och ontologi",
+    "webhooks": "Webhooks",
     "access": "Behörighetsstyrning för data",
     "automated": "Governance med undantagsgranskning",
     "crm": "Data governance för CRM",

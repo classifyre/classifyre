@@ -528,14 +528,19 @@ export class TenantWebhooksStore implements OnApplicationShutdown {
 
   /**
    * One delivery per event and endpoint; deliveries that exist already are
-   * kept as they are, so fanning out twice adds nothing.
+   * kept as they are, so fanning out twice adds nothing. Rows given together
+   * are a microsecond apart, in the order given: they are sent in that order,
+   * and the log shows it.
    */
   async addDeliveries(rows: NewDelivery[]): Promise<number> {
     if (!rows.length) return 0;
     const result = await this.pool.query(
       `INSERT INTO iam_webhook_deliveries
-         (id, tenant_id, endpoint_id, namespace_id, event_id, event_type, payload)
-       SELECT * FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::text[], $7::jsonb[])
+         (id, tenant_id, endpoint_id, namespace_id, event_id, event_type, payload, created_at)
+       SELECT id, tenant_id, endpoint_id, namespace_id, event_id, event_type, payload,
+              now() + nth * interval '1 microsecond'
+         FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::text[], $7::jsonb[])
+              WITH ORDINALITY AS given (id, tenant_id, endpoint_id, namespace_id, event_id, event_type, payload, nth)
        ON CONFLICT (endpoint_id, event_id) WHERE manual = false AND event_id IS NOT NULL
        DO NOTHING`,
       [

@@ -87,6 +87,7 @@ export const en = {
     product: "Product",
     dataProducts: "Data Products",
     semanticLayer: "Semantic Layer and Ontology",
+    webhooks: "Webhooks",
     access: "Data Access Governance",
     automated: "Approve-by-Exception Governance",
     crm: "CRM Data Governance",

@@ -290,3 +290,31 @@ describe('TenantWebhooksStore', () => {
     });
   });
 });
+
+describe('addDeliveries', () => {
+  it('sends events given together in the order they happened', async () => {
+    const hook = await endpoint();
+    const types = Array.from({ length: 12 }, (_, nth) => `scan.${nth}`);
+    await store.addDeliveries(
+      types.map((eventType, nth) => ({
+        tenantId: TENANT,
+        endpointId: hook.id,
+        namespaceId: WS_A,
+        eventId: `event-${nth}`,
+        eventType,
+        payload: {},
+      })),
+    );
+    const sent: string[] = [];
+    for (let next = await store.claimDue(1); next.length;) {
+      sent.push(next[0].eventType);
+      await store.finishDelivery(next[0].id, {
+        status: 'succeeded',
+        lastStatus: 200,
+        lastError: null,
+      });
+      next = await store.claimDue(1);
+    }
+    expect(sent).toEqual(types);
+  });
+});

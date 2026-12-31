@@ -393,7 +393,8 @@
       },
       "3": {
         "q": "Kan vi skicka incidenter till Slack, Teams eller vårt ärendesystem?",
-        "a": "Ja, med webhooks. De meddelar när en incident öppnas, ändras eller blir löst, signerade för era egna verktyg eller som ett meddelande i Slack och Microsoft Teams."
+        "a": "Ja, med webhooks. De meddelar när en incident öppnas, ändras eller blir löst, signerade för era egna verktyg eller som ett meddelande i Slack och Microsoft Teams.",
+        "linkLabel": "Så fungerar webhooks"
       },
       "4": {
         "q": "Agerar Autopilot utan att en människa godkänner?",

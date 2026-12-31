@@ -90,6 +90,7 @@ function setup(
     tellBoards: jest.fn(),
   };
   const notifications = { notify: jest.fn() };
+  const events = { record: jest.fn() };
   const service = new IncidentsService(
     prisma as never,
     cases as never,
@@ -104,9 +105,9 @@ function setup(
     { t: jest.fn((key: string) => Promise.resolve(key)) } as never,
     { responsibleFor: jest.fn().mockResolvedValue([]) } as never,
     notifications as never,
-    { record: jest.fn() } as never,
+    events as never,
   );
-  return { service, prisma, cases, notifications };
+  return { service, prisma, cases, notifications, events };
 }
 
 describe('IncidentsService', () => {
@@ -203,6 +204,34 @@ describe('IncidentsService', () => {
     expect(cases.close).not.toHaveBeenCalled();
     expect(notifications.notify).toHaveBeenCalledWith(
       expect.objectContaining({ event: 'case.recovered' }),
+    );
+  });
+
+  it('tells webhooks how bad it is and what it affects', async () => {
+    const { service, events } = setup({
+      recovering,
+      incident: {
+        subjects: [
+          {
+            subjectType: 'source',
+            subjectId: 's1',
+            name: 'Shop DB',
+            signals: [{ recoveredAt: NOW }],
+          },
+        ],
+      },
+    });
+    await service.handle(scanRecovered);
+    expect(events.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'case.closed',
+        subject: { id: 'c1', name: 'Shop DB: scans fail' },
+        data: {
+          automatic: true,
+          severity: 'HIGH',
+          affected: [{ type: 'source', id: 's1', name: 'Shop DB' }],
+        },
+      }),
     );
   });
 });

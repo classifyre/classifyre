@@ -393,7 +393,8 @@
       },
       "3": {
         "q": "Können wir Vorfälle an Slack, Teams oder unser Ticketsystem senden?",
-        "a": "Ja, mit Webhooks. Sie melden, wenn ein Vorfall eröffnet, geändert oder behoben wird: signiert für Ihre eigenen Werkzeuge oder als Nachricht in Slack und Microsoft Teams."
+        "a": "Ja, mit Webhooks. Sie melden, wenn ein Vorfall eröffnet, geändert oder behoben wird: signiert für Ihre eigenen Werkzeuge oder als Nachricht in Slack und Microsoft Teams.",
+        "linkLabel": "So funktionieren Webhooks"
       },
       "4": {
         "q": "Handelt der Autopilot ohne menschliche Freigabe?",

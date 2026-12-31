@@ -54,10 +54,11 @@ address; with a NAT gateway or egress proxy that is one fixed address.
 
 ## What leaves Classifyre
 
-Bodies hold ids, names, counts, field names and links: never the value a
-detector matched, a secret, or the rows of a table. `data.read` says which
-tables were read and how many rows came back, not what was in them. A webhook
-cannot subscribe to events its creator could not see.
+Bodies hold ids, names, counts, field names and links. That includes the name of
+the person who did something. They never hold the value a detector matched, a
+secret, or the rows of a table. `data.read` says which tables were read, by whom,
+and how many rows came back, not what was in them. A webhook cannot subscribe to
+events its creator could not see.
 
 ## Links in payloads
 

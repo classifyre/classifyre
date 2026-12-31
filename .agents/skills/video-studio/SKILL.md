@@ -5,7 +5,7 @@ description: Use when planning, creating, editing, previewing, or rendering a Cl
 
 # Video Studio
 
-`apps/studio` is a Remotion workspace inside the monorepo for creating Classifyre videos with real UI components, theme variables, logo, and mascot (Mr. Fyre). Read `apps/studio/README.md` for technical commands and optional `src/kit/` helpers.
+`apps/studio` is a Remotion workspace inside the monorepo for creating Classifyre videos with real UI components, theme variables, logo, and mascot (Mr. Fyre). Read `apps/studio/README.md` for technical commands and optional `src/kit/` helpers. `apps/studio/MOTION_GRAPHICS.md` explains how our motion graphics work (libraries, realistic 3D, timing, traps) and lists the visual worlds that earlier films already used: it is a reference, not a template. Add a line there when a film is finished.
 
 ## Creative Freedom & Minimal Rules
 

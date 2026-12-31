@@ -186,6 +186,36 @@ describe('NamespaceJobConcurrencyService', () => {
     await Promise.all(jobs);
   });
 
+  // Webhooks, incidents and agents hear of a failed scan through this queue.
+  it('hands out domain events while long jobs hold every slot', async () => {
+    process.env.MAX_CONCURRENT_NAMESPACE_JOBS = '1';
+    const held = new Set<string>();
+    const service = new NamespaceJobConcurrencyService();
+    (service as any).pool = fakePool(held);
+    (service as any).expressPool = fakePool(held);
+    const agentMayFinish = deferred();
+    const agentStarted = deferred();
+    const agent = service.withSlot(
+      { namespaceId: 'namespace-a', queue: 'agent-run' },
+      async () => {
+        agentStarted.resolve();
+        await agentMayFinish.promise;
+      },
+    );
+    await agentStarted.promise;
+
+    const dispatched = jest.fn(() => Promise.resolve());
+    await service.withSlot(
+      { namespaceId: 'namespace-b', queue: 'domain-events.dispatch' },
+      dispatched,
+    );
+    expect(dispatched).toHaveBeenCalled();
+
+    agentMayFinish.resolve();
+    await agent;
+    expect(held.size).toBe(0);
+  });
+
   // An unbounded wait is indistinguishable from a hang: the handler never
   // runs, never fails and never reports, so the queue looks idle while it is
   // actually starved. Failing instead hands the job back to pg-boss (which

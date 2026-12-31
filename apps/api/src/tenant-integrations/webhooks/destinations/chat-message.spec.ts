@@ -33,7 +33,7 @@ describe('chatMessageOf', () => {
     const message = chatMessageOf(
       envelope({
         type: 'source.updated',
-        actor: { kind: 'person', id: 'user:1' },
+        actor: { kind: 'person', id: 'user:1', name: 'Maria Keller' },
         subject: { type: 'source', id: 's1', name: 'CRM', url: null },
         data: {
           operation: 'PUT /sources/:id',
@@ -48,7 +48,7 @@ describe('chatMessageOf', () => {
     expect(message.link).toBeNull();
     expect(message.facts).toEqual([
       { label: 'Workspace', value: 'Finance' },
-      { label: 'By', value: 'A person' },
+      { label: 'By', value: 'Maria Keller' },
       { label: 'Changed', value: 'config, schedule' },
       { label: 'Changes', value: 'status: Active → Paused' },
     ]);
@@ -72,6 +72,115 @@ describe('chatMessageOf', () => {
       }),
     );
     expect(message.link).toBeNull();
+  });
+
+  it.each([
+    ['healthy', 'success'],
+    ['degraded', 'warning'],
+    ['blocked', 'critical'],
+    ['unavailable', 'critical'],
+  ])('a Data Product that is now %s looks %s', (to, tone) => {
+    const message = chatMessageOf(
+      envelope({
+        type: 'data_product.health_changed',
+        data: { from: 'healthy', to },
+      }),
+    );
+    expect(message.tone).toBe(tone);
+  });
+
+  it('says which rule made a Data Product unhealthy', () => {
+    const message = chatMessageOf(
+      envelope({
+        type: 'data_product.health_changed',
+        data: {
+          to: 'degraded',
+          summary: {
+            causes: [
+              {
+                kind: 'upstream_quality',
+                table: 'ledger.invoices',
+                rule: 'Every invoice has a due date',
+                detail: '60 rows',
+              },
+              {
+                kind: 'blocked',
+                table: 'ledger.rates',
+                rule: null,
+                detail: null,
+              },
+            ],
+          },
+        },
+      }),
+    );
+    expect(message.summary).toBe(
+      'ledger.invoices: Every invoice has a due date\nledger.rates',
+    );
+  });
+
+  it('leaves out what only machines read', () => {
+    const message = chatMessageOf(
+      envelope({
+        type: 'source.created',
+        data: {
+          by: 'user:b864c30c-f9e5-41cc-a67f-bec9956e596d',
+          notificationEvent: 'source.first_scan',
+          resources: ['source:1'],
+          slug: 'a_b',
+          ruleKey: 'every-invoice',
+          fields: ['config', 'name'],
+          requester: 'group:42',
+        },
+      }),
+    );
+    const labels = message.facts.map((fact) => fact.value).join(' ');
+    expect(labels).not.toMatch(
+      /user:|group:|source:|first_scan|a_b|every-|config/,
+    );
+  });
+
+  it('says what an incident affects, and that it is over', () => {
+    const incident = (type: string) =>
+      chatMessageOf(
+        {
+          type,
+          subject: { type: 'case', id: 'c', name: 'Weather: scans fail' },
+          data: {
+            automatic: true,
+            severity: 'HIGH',
+            affected: [
+              { type: 'source', id: 's', name: 'Weather' },
+              { type: 'workflow', id: 'w', name: 'Rain and sales' },
+            ],
+          },
+        },
+        'de',
+      );
+    expect(incident('case.created').tone).toBe('critical');
+    expect(incident('case.created').facts).toContainEqual({
+      label: 'Betroffen',
+      value: 'Weather, Rain and sales',
+    });
+    expect(incident('case.closed').tone).toBe('success');
+  });
+
+  it('names everything an incident affects, and never half a name', () => {
+    const affected = (count: number) =>
+      dataFacts({
+        affected: Array.from({ length: count }, (_, n) => ({
+          type: 'data_product',
+          id: `p${n}`,
+          name: `Product ${n + 1} with quite a long name for a table`,
+        })),
+      })[0]?.value ?? '';
+    expect(affected(13).split(', ')).toHaveLength(13);
+    expect(affected(13)).not.toContain('…');
+    const many = affected(60);
+    expect(many.length).toBeLessThanOrEqual(900);
+    const [names = '', more] = many.split(' … +');
+    expect(names).toMatch(/for a table$/);
+    expect(names.split(', ').length + Number(more)).toBe(60);
   });
 
   it('marks a test send', () => {
@@ -109,6 +218,7 @@ describe('chatMessageOf', () => {
           data: event.example,
         },
         { id: 'ws', slug: 'ws', name: 'Workspace' },
+        null,
         'https://app.example.com',
       ) as unknown as Record<string, unknown>;
       const message = chatMessageOf(payload);

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { getSemanticLayerCopy } from "../src/content/semantic-layer";
+import { getWebhooksCopy } from "../src/content/webhooks";
 import { getSite } from "../src/content/site";
 import { LOCALES } from "../src/lib/locale";
 import { TOPIC_IDS, getTopic } from "../src/content/topics";
@@ -24,6 +25,11 @@ const cards = LOCALES.flatMap((locale) => {
       page: "semantic-layer",
       title: getSemanticLayerCopy(locale).meta.ogTitle,
       kicker: "Apache Ossie 0.3 · ODPS v1.1 · Apache-2.0",
+    },
+    {
+      page: "webhooks",
+      title: getWebhooksCopy(locale).meta.ogTitle,
+      kicker: "Standard Webhooks · Slack · Teams · Apache-2.0",
     },
     { page: "incident-response", title: words.incident, kicker: words.kicker },
     ...TOPIC_IDS.map((id) => ({

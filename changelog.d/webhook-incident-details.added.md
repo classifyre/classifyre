@@ -1,0 +1,1 @@
+Webhook events about incidents that open, reopen or resolve by themselves now say how severe the incident is and name the sources, workflows and Data Products known to be affected at that moment. Chat messages list every name in full; when there are too many, they end with how many more there are.

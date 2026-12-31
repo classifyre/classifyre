@@ -115,7 +115,7 @@ webhook-signature: v1,Hn2+XNh0hPq5Tb2c6r5Qe7kq0Nq8m0o4c2b3s9y0Zx8=
   "timestamp": "2026-12-09T10:00:00.000Z",
   "version": "v1",
   "workspace": { "id": "8e1f…", "slug": "finance", "name": "Finance" },
-  "actor": { "kind": "system", "id": "system:scheduler" },
+  "actor": { "kind": "system", "id": "system:scheduler", "name": null },
   "subject": {
     "type": "scan",
     "id": "5a2c…",
@@ -126,8 +126,8 @@ webhook-signature: v1,Hn2+XNh0hPq5Tb2c6r5Qe7kq0Nq8m0o4c2b3s9y0Zx8=
     "sourceId": "4b1d…",
     "sourceName": "Finance share",
     "severity": "HIGH",
-    "title": "Scan failed: Finance share",
-    "message": "Connection refused by the server."
+    "title": "Finance share scan failed",
+    "message": "Open the scan to see what the source answered."
   }
 }
 ```
@@ -139,9 +139,9 @@ webhook-signature: v1,Hn2+XNh0hPq5Tb2c6r5Qe7kq0Nq8m0o4c2b3s9y0Zx8=
 | `timestamp` | When it happened. Deliveries can arrive out of order: sort on this. |
 | `version` | The payload version, `v1`. Within `v1` fields are only ever added. |
 | `workspace` | Where it happened. |
-| `actor` | Who did it: `person` (`user:<id>`), `agent` (`agent:autopilot`) or `system`. |
-| `subject` | What it happened to, with a link into Classifyre. The link is absolute when the [public URL](/webhooks/security/#links-in-payloads) is configured. |
-| `data` | The details of this type. |
+| `actor` | Who did it: `person` (`user:<id>`), `agent` (`user:<owner>@agent:<id>`, as it works with its owner's rights) or `system`. `name` is the name of the person, the agent or the access token, and `null` for Classifyre itself. |
+| `subject` | What it happened to, with a link into Classifyre. The link is absolute when the [public URL](/webhooks/security/#links-in-payloads) is configured, and `null` for what was deleted. |
+| `data` | The details of this type. Error output of a source, a notebook or an AI provider is left out: it may quote data, so it stays in the app, as with e-mails. |
 | `test` | `true` on test sends only. |
 
 The JSON schema of the body is in the repository at

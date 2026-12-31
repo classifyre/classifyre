@@ -1,3 +1,4 @@
+import { AuditTrailService } from './identity/audit-trail.service';
 import {
   BadRequestException,
   ConflictException,
@@ -194,6 +195,7 @@ export class CasesService {
     @Optional() private readonly hypothesisRules?: CaseHypothesisRulesService,
     @Optional() private readonly subjects?: IncidentSubjectsService,
     @Optional() private readonly relations?: IncidentRelationsService,
+    @Optional() private readonly audit?: AuditTrailService,
   ) {}
 
   async create(dto: CreateCaseDto): Promise<CaseResponseDto> {
@@ -825,6 +827,7 @@ export class CasesService {
       include: countSelect,
     });
     await this.recordCaseEdits(id, before, updated, actor);
+    this.nameStatusChange(id, before.status, updated);
     const changes = CLEANUP_RULE_KEYS.filter(
       (key) => rules[key] !== before[key],
     ).map((rule) => ({ rule, enabled: rules[rule] }));
@@ -859,6 +862,21 @@ export class CasesService {
       };
     }
     return this.mapCase(updated, await this.affectedOf(id));
+  }
+
+  /** Resolved or opened again by its status: that is the event, not an edit. */
+  private nameStatusChange(
+    id: string,
+    from: CaseStatus,
+    after: { title: string; status: CaseStatus },
+  ): void {
+    const isOpen = OPEN_INCIDENT.includes(after.status);
+    if (OPEN_INCIDENT.includes(from) === isOpen) return;
+    this.audit?.describe(id, {
+      entityName: after.title,
+      changes: [{ field: 'status', from, to: after.status }],
+      eventType: isOpen ? 'case.reopened' : 'case.closed',
+    });
   }
 
   /**

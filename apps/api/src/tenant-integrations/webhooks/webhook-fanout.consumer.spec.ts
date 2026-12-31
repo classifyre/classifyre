@@ -1,5 +1,6 @@
 import { DomainEventConsumerRegistry } from '../../events/domain-event-consumer';
 import type { DomainEventRecord } from '../../events/domain-event-consumer';
+import type { ActorDirectoryService } from '../../identity/actor-directory.service';
 import { WebhookFanoutConsumer } from './webhook-fanout.consumer';
 import type {
   TenantWebhooksStore,
@@ -34,13 +35,18 @@ describe('WebhookFanoutConsumer', () => {
     addDeliveries: jest.fn(),
   };
   const registry = new DomainEventConsumerRegistry();
+  const directory = { namesOf: jest.fn() };
   const consumer = new WebhookFanoutConsumer(
     store as unknown as TenantWebhooksStore,
     registry,
+    directory as unknown as ActorDirectoryService,
   );
 
   beforeEach(() => {
     jest.resetAllMocks();
+    directory.namesOf.mockResolvedValue(
+      new Map([['user:abc', 'Maria Keller']]),
+    );
     delete process.env.CLASSIFYRE_PUBLIC_URL;
     delete process.env.IAM_APP_URL;
     store.workspace.mockResolvedValue({
@@ -82,7 +88,7 @@ describe('WebhookFanoutConsumer', () => {
       timestamp: '2026-12-09T10:00:00.000Z',
       version: 'v1',
       workspace: { id: 'ws-1', slug: 'finance', name: 'Finance' },
-      actor: { kind: 'person', id: 'user:abc' },
+      actor: { kind: 'person', id: 'user:abc', name: 'Maria Keller' },
       subject: {
         type: 'source',
         id: 'src-1',
@@ -90,6 +96,22 @@ describe('WebhookFanoutConsumer', () => {
         url: '/finance/sources/src-1',
       },
       data: { fields: ['config'] },
+    });
+  });
+
+  it('sends an event without the name when names cannot be read', async () => {
+    directory.namesOf.mockRejectedValue(new Error('down'));
+    store.receivingEndpoints.mockResolvedValue([
+      endpoint('all', null, ['sources.*']),
+    ]);
+    await consumer.consume([event('e1', 'source.updated')], {
+      namespaceId: 'ws-1',
+      slug: 'finance',
+    });
+    expect(store.addDeliveries.mock.calls[0][0][0].payload.actor).toEqual({
+      kind: 'person',
+      id: 'user:abc',
+      name: null,
     });
   });
 
