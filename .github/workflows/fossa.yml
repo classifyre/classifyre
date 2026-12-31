@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -54,6 +55,30 @@ jobs:
           branch: ${{ github.head_ref || github.ref_name }}
           run-tests: false
 
+      - name: Find baseline revision in FOSSA
+        id: baseline
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event_name == 'pull_request' && github.base_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Release/snapshot commits pushed with GITHUB_TOKEN do not trigger
+          # workflows, so base.sha / event.before may never have been uploaded
+          # to FOSSA. Diff against the latest non-PR commit on the base branch
+          # whose FOSSA run succeeded so PRs and post-release pushes always have
+          # a valid baseline in FOSSA.
+          sha="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/fossa.yml/runs" \
+            -f branch="${BASE_BRANCH}" -f status=success -F per_page=50 \
+            | jq -r --arg current "${GITHUB_SHA}" \
+              '[.workflow_runs[] | select(.event != "pull_request" and .head_sha != $current)][0].head_sha // empty' || true)"
+          if [[ -n "${sha}" ]]; then
+            echo "Using last FOSSA-scanned ${BASE_BRANCH} revision: ${sha}"
+          else
+            echo "No prior FOSSA run found on ${BASE_BRANCH}; running full baseline check"
+          fi
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
+
       - name: Enforce FOSSA license policy
         uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
         with:
@@ -61,10 +86,10 @@ jobs:
           pinned-cli-version: v3.24.1
           working-directory: .fossa-scan
           run-tests: true
-          # Fail on newly introduced license issues relative to the base/previous
-          # revision so existing baseline issues under triage don't break CI;
-          # workflow_dispatch runs without --diff to audit the full baseline.
-          test-diff-revision: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+          # Fail on newly introduced license issues relative to the last
+          # FOSSA-scanned base revision; workflow_dispatch runs without --diff
+          # to audit the full baseline.
+          test-diff-revision: ${{ steps.baseline.outputs.sha }}
 
       - name: Publish FOSSA report link
         if: always()
