@@ -44,6 +44,22 @@ spec:
         - name: postgres
           image: {{ .Values.image }}
           imagePullPolicy: IfNotPresent
+          # Sized for a tiny throwaway fixture so it never starves or swaps on
+          # shared low-memory CI nodes (matches development/showcase).
+          args:
+            - postgres
+            - -c
+            - shared_buffers=24MB
+            - -c
+            - max_connections=40
+            - -c
+            - wal_level=minimal
+            - -c
+            - max_wal_senders=0
+            - -c
+            - max_parallel_workers_per_gather=0
+            - -c
+            - jit=off
           env:
             - name: POSTGRES_DB
               value: {{ .Values.database | quote }}
@@ -56,7 +72,7 @@ spec:
               containerPort: 5432
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", {{ .Values.username | quote }}, "-d", {{ .Values.database | quote }}]
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", {{ .Values.username | quote }}, "-d", {{ .Values.database | quote }}]
             periodSeconds: 3
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

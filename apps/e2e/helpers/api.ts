@@ -216,11 +216,14 @@ export async function waitForScan(
       { timeout: 12 * 60_000, intervals: [5_000] },
     )
     .toMatch(/^(COMPLETED|FAILED|ERROR|CANCELLED)$/);
-  const finished = await api.ok<{ runnerStatus?: string }>(
-    "GET",
-    `/${slug}/sources/${sourceId}`,
-  );
-  expect(finished.runnerStatus).toBe("COMPLETED");
+  const finished = await api.ok<{
+    runnerStatus?: string;
+    lastErrorMessage?: string | null;
+  }>("GET", `/${slug}/sources/${sourceId}`);
+  expect(
+    finished.runnerStatus,
+    finished.lastErrorMessage ?? undefined,
+  ).toBe("COMPLETED");
 }
 
 export async function assertSemanticSearchFindsDeployNotes(

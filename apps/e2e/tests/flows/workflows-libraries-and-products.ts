@@ -390,7 +390,10 @@ export function registerWorkflowsAndProductsFlows(state: P0State): void {
           type: "POSTGRESQL",
           required: { host, port: 5432 },
           masked: { username: "admin", password: "admin" },
-          optional: { scope: { database: "warehouse" } },
+          optional: {
+            scope: { database: "warehouse" },
+            connection: { connect_timeout_seconds: 30 },
+          },
           sampling: { strategy: "ALL", rows_per_page: 50 },
           detectors: [{ type: "PII", enabled: true }],
         },

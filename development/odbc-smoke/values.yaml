@@ -13,7 +13,7 @@ restricted: false
 runAsUser: 999
 resources:
   requests:
-    cpu: 25m
+    cpu: 50m
     memory: 64Mi
   limits:
-    memory: 256Mi
+    memory: 320Mi
