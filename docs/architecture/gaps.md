@@ -30,6 +30,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 | [G-21](#g-21) | Every subscription to live updates is refused | medium | XS | done |
 | [G-22](#g-22) | The check of a metric draft lives in one API process | low | M | open |
 | [G-23](#g-23) | "Which table holds this" reads every published version | low | S | open |
+| [G-24](#g-24) | Optional `hive` dependency group uses unmaintained packages | low | S | open |
+| [G-25](#g-25) | Realm setup still spawns ~18 short-lived JVMs | medium | S | open |
+| [G-26](#g-26) | CLI image weighs 2.48 GB | low | M | open |
 
 ## Order
 
@@ -91,9 +94,9 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-08
 
-**Upgrades slow down with every workspace.** Before the API answers, every workspace schema gets the new migrations: four tenants at a time (`TENANT_MIGRATION_CONCURRENCY`), the workspaces of one tenant one after the other, all under one lock. Schemas that are up to date are skipped, and a tenant that fails does not stop the others. There are about 300 migrations, and a new workspace runs them all.
+**Upgrades slow down with every workspace.** Before the API answers, every workspace schema gets the new migrations: four tenants at a time (`TENANT_MIGRATION_CONCURRENCY`), the workspaces of one tenant one after the other, all under one lock. Schemas that are up to date are skipped, and a tenant that fails does not stop the others. There are 318 migrations, and a brand-new workspace runs them all (~40 s in the all-in-one container, measured 2026-12-31).
 
-- **Effect:** upgrade time grows with the number of workspaces, most for one tenant with many. Not measured.
+- **Effect:** first-boot, workspace creation, and upgrade time grow linearly with workspace count, most for one tenant with many.
 - **Direction:** measure with 100 workspaces in one tenant. Then a combined starting point for new schemas, and migrations as a separate step before the rollout.
 
 ### G-09
@@ -135,7 +138,7 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 - `README.md` links to `docs/architecture/PLUGIN_SYSTEM.md`, which does not exist.
 - Comments in the API, the CLI and the chart say "the API has no user authentication". It always has.
 - `docs/prd/00` and `S1` plan an enterprise edition; IAM §9.1 draws the all-in-one image without sign-in; WF §9 contains an unfilled `@@WF7@@`.
-- `docker/README.md` leaves the query worker and the catalogue database out of its process table.
+- ~~`docker/README.md` leaves the query worker and the catalogue database out of its process table.~~ *(Updated 2026-12-31.)*
 
 ### G-15
 
@@ -193,6 +196,27 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 - **Effect:** none at hundreds of Data Products. At many thousands the page of a term gets slower.
 - **Direction:** a small table (product, table, object), written when a version is published. It would also cut the dependency named in G-01.
+
+### G-24
+
+**Optional `hive` dependency group uses unmaintained packages.** In `apps/cli/pyproject.toml`, the optional `hive` group pins `pyhive` (0.7.0, 2023), `pure-sasl` (0.6.2, 2019), and `thrift-sasl` (0.4.3, 2021). It is never baked into base images and only installs on demand for Hive sources ([2026-12-31 review](reviews/2026-12-31-competitive-performance-and-license-audit.md)).
+
+- **Effect:** low immediate risk because it is optional, but it will break on future Python versions if left unmaintained.
+- **Direction:** replace with Apache-2.0 `impyla` when next touching the Hive connector.
+
+### G-25
+
+**Realm setup still spawns ~18 short-lived JVMs.** Batching in `helm/classifyre/files/iam/setup-realm.sh` cut `kcadm.sh` invocations from ~55+ down to ~18 C1-only JVMs, stabilizing 2-CPU first boots, yet setup still takes ~3–5 minutes on constrained 2-CPU hosts ([2026-12-31 review](reviews/2026-12-31-competitive-performance-and-license-audit.md)).
+
+- **Effect:** slows initial container startup and Helm upgrade hooks on small hosts.
+- **Direction:** replace the `kcadm.sh` shell calls with a single-process Admin REST script so converged realm setup finishes in under two seconds.
+
+### G-26
+
+**CLI image weighs 2.48 GB.** Driven by `/opt/duckdb-extensions` (741 MB across 15 extensions), headless LibreOffice (~397 MB for legacy Office formats), and `pyarrow` plus transitive `pandas` (265 MB in `.venv`) ([2026-12-31 review](reviews/2026-12-31-competitive-performance-and-license-audit.md)).
+
+- **Effect:** increases image pull time and disk usage for Kubernetes scan Jobs and the all-in-one image.
+- **Direction:** audit whether transitive `pandas` can be removed from baked groups, and consider splitting rarely used database extensions or offering a slim CLI variant if pull size becomes customer friction.
 
 ## Checked, and fine
 

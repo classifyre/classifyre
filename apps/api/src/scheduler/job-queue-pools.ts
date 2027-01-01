@@ -8,6 +8,14 @@ export function jobQueuePoolMax(env: NodeJS.ProcessEnv = process.env): number {
   return Number.isInteger(value) && value > 0 ? value : 8;
 }
 
+/** How long an idle job-queue Postgres connection waits before closing (ms). */
+export function jobQueueIdleTimeoutMs(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const raw = Number(env.JOB_QUEUE_IDLE_TIMEOUT_MS);
+  return Number.isInteger(raw) && raw > 0 ? raw : 15_000;
+}
+
 interface SharedPool {
   pool: Pool;
   users: number;
@@ -65,6 +73,8 @@ export class JobQueuePools {
       max: jobQueuePoolMax(),
       application_name: 'classifyre-jobs',
       connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: jobQueueIdleTimeoutMs(),
+      allowExitOnIdle: true,
       keepAlive: true,
     });
     // An idle connection that the server closed: the pool opens another.

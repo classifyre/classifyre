@@ -5,13 +5,16 @@ Imported once, by the fork server of ``python -m src.main query-worker``
 process is a ``fork()`` of that server, so it starts with all of this already
 in memory instead of paying for it per query the way a query Job does:
 
-* DuckDB, pyarrow and SQLGlot, and this package; the dependency groups
-  connectors need (``QueryBinding.dependency_groups``), installed;
-* every source module (``get_source`` imports the whole connector catalog on
-  first use, which is most of a cold query's setup);
-* the DuckDB extensions queries load, read once so their files are in the page
-  cache. Each query still loads them into its own database (DuckDB verifies
-  each file per database: about 0.5 s for delta and iceberg together).
+* DuckDB, pyarrow, SQLGlot, query bindings and the semantic metric compiler;
+  the dependency groups connectors need (``QueryBinding.dependency_groups``),
+  installed when auto-install is enabled;
+* scan source modules only when explicitly opted in via
+  ``CLASSIFYRE_QUERY_WORKER_WARM_SOURCES=1`` (by default ``get_source`` loads
+  connectors lazily on demand so the fork server avoids ~100 MB of unused
+  scan-connector RSS);
+* the DuckDB extensions configured via ``CLASSIFYRE_QUERY_WORKER_EXTENSIONS``
+  (read once into the page cache and closed; when empty, DuckDB connection
+  creation is skipped and extensions load lazily on first query).
 
 The fork server must stay single-threaded: a thread holding a lock at
 ``fork()`` leaves that lock held forever in the child. DuckDB starts a thread
@@ -144,26 +147,37 @@ def warm_up() -> dict[str, float]:
             binding_class(source_type)
     with _step("metrics"):
         from .semantic import compile as _compile  # noqa: F401
-    with _step("sources"):
-        from ..sources import _discover_sources
+    # ``get_source()`` resolves each connector lazily by type, so walking all
+    # 44+ scan connectors (Jira, Confluence, Slack, PowerBI, ...) during query
+    # worker boot wastes startup CPU and ~100 MB of forkserver RSS. Opt in with
+    # CLASSIFYRE_QUERY_WORKER_WARM_SOURCES=1 only if eager discovery is desired.
+    if os.environ.get("CLASSIFYRE_QUERY_WORKER_WARM_SOURCES", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }:
+        with _step("sources"):
+            from ..sources import _discover_sources
 
-        _discover_sources()
+            _discover_sources()
     with _step("extensions"):
-        from ..utils.duckdb_engine import connect, load_extension, require_duckdb
+        extensions_to_load = _extensions()
+        if extensions_to_load:
+            from ..utils.duckdb_engine import connect, load_extension, require_duckdb
 
-        # Loaded once to put the files in the page cache and map the libraries;
-        # then closed. A database cannot be kept open for the query processes
-        # to inherit: DuckDB 2.0 starts some 48 background threads per database
-        # even at threads = 1, and they end only when it is closed.
-        conn = connect(require_duckdb(), config={"threads": 1})
-        try:
-            for name in _extensions():
-                try:
-                    load_extension(conn, name)
-                except Exception as exc:
-                    logger.warning("Query worker: extension %s not preloaded: %s", name, exc)
-        finally:
-            conn.close()
+            # Loaded once to put the files in the page cache and map the libraries;
+            # then closed. A database cannot be kept open for the query processes
+            # to inherit: DuckDB 2.0 starts some 48 background threads per database
+            # even at threads = 1, and they end only when it is closed.
+            conn = connect(require_duckdb(), config={"threads": 1})
+            try:
+                for name in extensions_to_load:
+                    try:
+                        load_extension(conn, name)
+                    except Exception as exc:
+                        logger.warning("Query worker: extension %s not preloaded: %s", name, exc)
+            finally:
+                conn.close()
     with _step("single_thread"):
         import duckdb as _duckdb
 

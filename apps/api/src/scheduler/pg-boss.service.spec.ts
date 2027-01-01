@@ -2,7 +2,9 @@ import type { QueueStats } from 'pg-boss';
 import {
   PgBossService,
   QueuePausedError,
+  buildPgBossOptions,
   currentQueueStats,
+  defaultWorkPollingOptions,
   isConnectionGone,
   pendingJobCount,
 } from './pg-boss.service';
@@ -306,5 +308,140 @@ describe('currentQueueStats', () => {
     await expect(currentQueueStats(boss, 'q')).rejects.toThrow(
       'does not exist',
     );
+  });
+});
+
+describe('defaultWorkPollingOptions', () => {
+  it('assigns tiered jittered idle polling intervals and enables burst mode', () => {
+    const cron = defaultWorkPollingOptions('cleanup-old-runners', {});
+    expect(cron.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(cron.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+    expect(cron.burstWhenBatchFull).toBe(true);
+
+    const ingestCron = defaultWorkPollingOptions(
+      'ingest-source-9b8d81cf-702d-4a22-bd85-98a3b479020d',
+      {},
+    );
+    expect(ingestCron.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(ingestCron.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+
+    const recalibrate = defaultWorkPollingOptions(
+      'semantic-recalibrate-a7443545-3114-4799-b905-9fc029377d1c',
+      {},
+    );
+    expect(recalibrate.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+
+    const bg = defaultWorkPollingOptions('correlation.scan', {});
+    expect(bg.pollingIntervalSeconds).toBeGreaterThanOrEqual(12);
+    expect(bg.pollingIntervalSeconds).toBeLessThanOrEqual(19);
+    expect(bg.burstWhenBatchFull).toBe(true);
+
+    const embed = defaultWorkPollingOptions(
+      'semantic-embeddings-a7443545-3114-4799-b905-9fc029377d1c',
+      {},
+    );
+    expect(embed.pollingIntervalSeconds).toBeGreaterThanOrEqual(12);
+    expect(embed.pollingIntervalSeconds).toBeLessThanOrEqual(19);
+
+    const fast = defaultWorkPollingOptions('domain-events.dispatch', {});
+    expect(fast.pollingIntervalSeconds).toBeGreaterThanOrEqual(4);
+    expect(fast.pollingIntervalSeconds).toBeLessThanOrEqual(6.5);
+    expect(fast.burstWhenBatchFull).toBe(true);
+  });
+
+  it('honours environment overrides for each tier', () => {
+    const env = {
+      PGBOSS_POLL_INTERVAL_FAST_SECONDS: '3',
+      PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS: '20',
+      PGBOSS_POLL_INTERVAL_CRON_SECONDS: '60',
+    };
+    expect(defaultWorkPollingOptions('agents.execute', env)).toEqual({
+      pollingIntervalSeconds: 3,
+      burstWhenBatchFull: true,
+    });
+    expect(defaultWorkPollingOptions('entities.resolve', env)).toEqual({
+      pollingIntervalSeconds: 20,
+      burstWhenBatchFull: true,
+    });
+    expect(defaultWorkPollingOptions('reap-orphaned-cli-jobs', env)).toEqual({
+      pollingIntervalSeconds: 60,
+      burstWhenBatchFull: true,
+    });
+  });
+
+  it('lets explicit caller options override default polling interval', async () => {
+    const { service, boss } = harness();
+    await service.work(
+      'cleanup-old-runners',
+      { localConcurrency: 1, pollingIntervalSeconds: 4 },
+      jest.fn(() => Promise.resolve()) as any,
+    );
+    expect(boss.work).toHaveBeenCalledWith(
+      'cleanup-old-runners',
+      expect.objectContaining({
+        localConcurrency: 1,
+        pollingIntervalSeconds: 4,
+        burstWhenBatchFull: true,
+      }),
+      expect.any(Function),
+    );
+  });
+
+  it('supports explicit pollingTier on work() and strips it before forwarding to pg-boss', async () => {
+    const { service, boss } = harness();
+    await service.work(
+      'custom-new-queue',
+      { localConcurrency: 1, pollingTier: 'cron' },
+      jest.fn(() => Promise.resolve()) as any,
+    );
+    const passedOptions = boss.work.mock.calls[0][1];
+    expect(passedOptions).not.toHaveProperty('pollingTier');
+    expect(passedOptions.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(passedOptions.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+  });
+});
+
+describe('buildPgBossOptions', () => {
+  const db = { executeSql: jest.fn(), release: jest.fn() } as any;
+
+  it('disables supervision, scheduling and instance registration on send-only roles', () => {
+    const opts = buildPgBossOptions(db, 'ns-uuid', false, {});
+    expect(opts.supervise).toBe(false);
+    expect(opts.schedule).toBe(false);
+    expect(opts.registerInstance).toBe(false);
+    expect(opts).not.toHaveProperty('monitorIntervalSeconds');
+    expect(opts).not.toHaveProperty('cronMonitorIntervalSeconds');
+  });
+
+  it('enables supervision and applies default monitor intervals on worker roles', () => {
+    const opts = buildPgBossOptions(db, 'ns-uuid', true, {});
+    expect(opts.supervise).toBe(true);
+    expect(opts.schedule).toBe(true);
+    expect(opts.registerInstance).toBe(true);
+    expect(opts.monitorIntervalSeconds).toBe(120);
+    expect(opts.cronMonitorIntervalSeconds).toBe(30);
+  });
+
+  it('clamps monitorIntervalSeconds and cronMonitorIntervalSeconds to pg-boss bounds', () => {
+    const low = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: '0.5',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '0.5',
+    });
+    expect(low.monitorIntervalSeconds).toBe(1);
+    expect(low.cronMonitorIntervalSeconds).toBe(1);
+
+    const high = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: '200000',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '90',
+    });
+    expect(high.monitorIntervalSeconds).toBe(86_400);
+    expect(high.cronMonitorIntervalSeconds).toBe(45);
+
+    const invalid = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: 'not-a-number',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '-10',
+    });
+    expect(invalid.monitorIntervalSeconds).toBe(120);
+    expect(invalid.cronMonitorIntervalSeconds).toBe(30);
   });
 });

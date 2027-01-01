@@ -232,9 +232,11 @@ spec:
             - -c
             - {{ printf "max_connections=%d" (add (int .Values.sqlGateway.maxSessions) 16) | quote }}
             - -c
-            - autovacuum_max_workers=1
+            - autovacuum=off
             - -c
-            - autovacuum_naptime=5min
+            - max_worker_processes=2
+            - -c
+            - max_parallel_workers=0
             - -c
             - jit=off
           env:

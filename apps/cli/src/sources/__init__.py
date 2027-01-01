@@ -2,6 +2,7 @@ import importlib
 import inspect
 import logging
 import pkgutil
+import re
 from typing import Any
 
 from .base import BaseSource
@@ -9,6 +10,54 @@ from .base import BaseSource
 logger = logging.getLogger(__name__)
 
 _registry: dict[str, type[BaseSource]] = {}
+_fully_discovered = False
+_VALID_SOURCE_MODULE_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def _register_module_sources(module_name: str) -> None:
+    """Import *module_name* and register any concrete BaseSource subclasses."""
+    module = importlib.import_module(module_name)
+    for attr_name in dir(module):
+        attr = getattr(module, attr_name)
+        if (
+            isinstance(attr, type)
+            and issubclass(attr, BaseSource)
+            and attr is not BaseSource
+            and not inspect.isabstract(attr)
+        ):
+            source_type = getattr(attr, "source_type", None)
+            if not source_type:
+                # Fallback: PostgreSQLSource -> postgresql
+                source_type = attr.__name__.replace("Source", "").lower()
+
+            if source_type in _registry:
+                if _registry[source_type] is not attr:
+                    logger.warning(
+                        f"Duplicate source type '{source_type}' registered by {attr.__name__}"
+                    )
+            else:
+                _registry[source_type] = attr
+                logger.debug(f"Registered source type '{source_type}' from {module_name}")
+
+
+def _load_source_by_type(source_type: str) -> type[BaseSource] | None:
+    """Lazily import just the requested connector package instead of all 44+ sources."""
+    if source_type in _registry:
+        return _registry[source_type]
+    if not _VALID_SOURCE_MODULE_RE.match(source_type):
+        return None
+    module_name = f"{__name__}.{source_type}.source"
+    try:
+        _register_module_sources(module_name)
+    except ModuleNotFoundError as exc:
+        # Only swallow when the source module itself does not exist; missing
+        # optional third-party deps are handled lazily inside each connector.
+        if exc.name in {module_name, f"{__name__}.{source_type}"}:
+            return None
+        logger.debug("Lazy import of %s raised %s; falling back to full discovery", module_name, exc)
+    except Exception as exc:
+        logger.debug("Lazy import of %s failed: %s", module_name, exc)
+    return _registry.get(source_type)
 
 
 def _discover_sources() -> None:
@@ -16,7 +65,8 @@ def _discover_sources() -> None:
     Automatically discover and register all BaseSource subclasses
     in the subpackages of src.sources.
     """
-    if _registry:
+    global _fully_discovered  # noqa: PLW0603
+    if _fully_discovered:
         return
 
     # Iterate over all subpackages in the current directory
@@ -25,34 +75,10 @@ def _discover_sources() -> None:
             continue
 
         try:
-            module = importlib.import_module(module_name)
-            for attr_name in dir(module):
-                attr = getattr(module, attr_name)
-                # Check if it's a class, inherits from BaseSource, and is not BaseSource itself
-                if (
-                    isinstance(attr, type)
-                    and issubclass(attr, BaseSource)
-                    and attr is not BaseSource
-                    and not inspect.isabstract(attr)
-                ):
-                    # We can use a class attribute for the type name,
-                    # or derive it from the class name/module name.
-                    # Let's assume the class might have a 'source_type' attribute,
-                    # otherwise we fallback to a cleaned up class name.
-                    source_type = getattr(attr, "source_type", None)
-                    if not source_type:
-                        # Fallback: PostgreSQLSource -> postgresql
-                        source_type = attr.__name__.replace("Source", "").lower()
-
-                    if source_type in _registry:
-                        logger.warning(
-                            f"Duplicate source type '{source_type}' registered by {attr.__name__}"
-                        )
-                    else:
-                        _registry[source_type] = attr
-                        logger.debug(f"Registered source type '{source_type}' from {module_name}")
+            _register_module_sources(module_name)
         except Exception as e:
             logger.error(f"Failed to import module {module_name}: {e}")
+    _fully_discovered = True
 
 
 def get_source(
@@ -68,13 +94,14 @@ def get_source(
         source_id: Optional source ID for asset attribution
         runner_id: Optional runner ID for tracking
     """
-    _discover_sources()
-
     source_type = recipe.get("type", "").lower()
     if not source_type:
         raise ValueError("Recipe must have a 'type' field")
 
-    source_class = _registry.get(source_type)
+    source_class = _load_source_by_type(source_type)
+    if not source_class:
+        _discover_sources()
+        source_class = _registry.get(source_type)
     if not source_class:
         available = ", ".join(sorted(_registry.keys()))
         raise ValueError(f"Source type '{source_type}' not found. Available sources: {available}")

@@ -1,7 +1,19 @@
+import { EventEmitter } from 'node:events';
+import { fork } from 'node:child_process';
 import {
   EmbeddingProviderService,
   breakerCooldownMs,
+  resolveEmbeddingWorkerIdleMs,
 } from './embedding-provider.service';
+
+jest.mock('node:child_process', () => ({
+  fork: jest.fn(),
+}));
+
+class FakeWorker extends EventEmitter {
+  readonly send = jest.fn();
+  readonly kill = jest.fn();
+}
 
 /**
  * The embedding breaker must reopen on its own.
@@ -51,8 +63,10 @@ describe('embedding worker breaker', () => {
       breakerTrips: 0,
       disabledUntil: undefined,
       pending: new Map(),
+      idleStoppedWorkers: new WeakSet(),
       sequence: 0,
       requestErrorCount: 0,
+      workerCrashCount: 0,
       // Field initialisers never run for an Object.create() instance, and
       // embedLocal serialises through this one.
       inferenceQueue: Promise.resolve(),
@@ -242,6 +256,120 @@ describe('embedding worker breaker', () => {
 
       expect(h.service.status().workerRetryAt).toBe(before);
       expect(h.service.status().workerDisabled).toBe(true);
+    });
+  });
+
+  describe('idle worker reaping', () => {
+    it('resolves environment-appropriate idle defaults and overrides', () => {
+      expect(resolveEmbeddingWorkerIdleMs({ ENVIRONMENT: 'docker' })).toBe(
+        180_000,
+      );
+      expect(resolveEmbeddingWorkerIdleMs({ ENVIRONMENT: 'kubernetes' })).toBe(
+        300_000,
+      );
+      expect(
+        resolveEmbeddingWorkerIdleMs({ EMBEDDING_WORKER_IDLE_MS: '0' }),
+      ).toBe(0);
+      expect(
+        resolveEmbeddingWorkerIdleMs({ EMBEDDING_WORKER_IDLE_MS: '45000' }),
+      ).toBe(45_000);
+    });
+
+    it('stops an idle worker without incrementing crash counts when it exits', () => {
+      jest.useFakeTimers();
+      const prev = process.env.EMBEDDING_WORKER_IDLE_MS;
+      process.env.EMBEDDING_WORKER_IDLE_MS = '5000';
+      const forkMock = fork as jest.Mock;
+      forkMock.mockReset();
+      try {
+        const w1 = new FakeWorker();
+        forkMock.mockReturnValueOnce(w1);
+
+        const service = new EmbeddingProviderService({
+          model: 'm',
+          revision: 'r',
+          maxBatchChars: 64_000,
+        } as any);
+        const logger = { log: jest.fn(), error: jest.fn(), warn: jest.fn() };
+        Object.assign(service, { logger });
+
+        (service as any).ensureWorker();
+        (service as any).scheduleIdleStop();
+
+        jest.advanceTimersByTime(5000);
+        expect(w1.kill).toHaveBeenCalledTimes(1);
+
+        w1.emit('exit', null, 'SIGTERM');
+
+        expect(service.status().workerCrashCount).toBe(0);
+        expect(service.status().workerDisabled).toBe(false);
+        expect(logger.error).not.toHaveBeenCalled();
+      } finally {
+        if (prev === undefined) delete process.env.EMBEDDING_WORKER_IDLE_MS;
+        else process.env.EMBEDDING_WORKER_IDLE_MS = prev;
+        jest.useRealTimers();
+      }
+    });
+
+    it('does not reject new worker batches or trip the breaker if an idle-reaped worker exits after re-fork', async () => {
+      jest.useFakeTimers();
+      const prev = process.env.EMBEDDING_WORKER_IDLE_MS;
+      process.env.EMBEDDING_WORKER_IDLE_MS = '5000';
+      const forkMock = fork as jest.Mock;
+      forkMock.mockReset();
+      try {
+        const w1 = new FakeWorker();
+        const w2 = new FakeWorker();
+        forkMock.mockReturnValueOnce(w1).mockReturnValueOnce(w2);
+
+        const service = new EmbeddingProviderService({
+          model: 'm',
+          revision: 'r',
+          maxBatchChars: 64_000,
+        } as any);
+        const logger = { log: jest.fn(), error: jest.fn(), warn: jest.fn() };
+        Object.assign(service, { logger });
+
+        // Spawn w1 and let idle reaping kill it (before 'exit' arrives).
+        (service as any).ensureWorker();
+        (service as any).scheduleIdleStop();
+        jest.advanceTimersByTime(5000);
+        expect(w1.kill).toHaveBeenCalledTimes(1);
+
+        // Before w1 emits 'exit', a new batch arrives and forks w2.
+        const batchPromise = (service as any).sendBatch(
+          { texts: ['hello'] },
+          { model: 'm', revision: 'r' },
+        );
+        expect(forkMock).toHaveBeenCalledTimes(2);
+        expect(w2.send).toHaveBeenCalledTimes(1);
+        const sentId = w2.send.mock.calls[0][0].id;
+
+        // Now the old idle-reaped child emits 'error' and 'exit'.
+        w1.emit('error', new Error('channel closed'));
+        w1.emit('exit', null, 'SIGTERM');
+
+        // Breaker and crash counter stay clean; w2 remains active and resolves.
+        expect(service.status().workerCrashCount).toBe(0);
+        expect(service.status().workerDisabled).toBe(false);
+        expect(logger.error).not.toHaveBeenCalled();
+
+        w2.emit('message', { id: sentId, vectors: [[0.25, 0.75]] });
+        await expect(batchPromise).resolves.toEqual([[0.25, 0.75]]);
+
+        // A genuine unexpected crash of the active worker still counts and rejects in-flight work.
+        const failingBatch = (service as any).sendBatch(
+          { texts: ['boom'] },
+          { model: 'm', revision: 'r' },
+        );
+        w2.emit('exit', null, 'SIGTRAP');
+        await expect(failingBatch).rejects.toThrow(/SIGTRAP/);
+        expect(service.status().workerCrashCount).toBe(1);
+      } finally {
+        if (prev === undefined) delete process.env.EMBEDDING_WORKER_IDLE_MS;
+        else process.env.EMBEDDING_WORKER_IDLE_MS = prev;
+        jest.useRealTimers();
+      }
     });
   });
 });

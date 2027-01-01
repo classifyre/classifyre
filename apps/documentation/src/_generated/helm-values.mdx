@@ -169,7 +169,7 @@
 | api.readinessProbe.enabled | bool | `true` | Enable API readiness probe. |
 | api.readinessProbe.failureThreshold | int | `6` | API readiness failure threshold. |
 | api.readinessProbe.initialDelaySeconds | int | `10` | Delay before starting API readiness checks. |
-| api.readinessProbe.path | string | `"/health/ready"` | HTTP path for API readiness probe. |
+| api.readinessProbe.path | string | `"/health/ready"` | HTTP path for API readiness probe (verifies control DB connectivity). |
 | api.readinessProbe.periodSeconds | int | `10` | API readiness check period. |
 | api.readinessProbe.timeoutSeconds | int | `3` | API readiness check timeout. |
 | api.replicaCount | int | `2` | Number of API replicas when autoscaling is disabled. |
@@ -187,7 +187,7 @@
 | api.startupProbe.periodSeconds | int | `10` | API startup check period. |
 | api.startupProbe.timeoutSeconds | int | `3` | API startup check timeout. |
 | api.strategy | object | `{}` | API deployment strategy override. |
-| api.terminationGracePeriodSeconds | int | `45` | API pod termination grace period (seconds). Set to null to use Kubernetes default. |
+| api.terminationGracePeriodSeconds | int | `60` | API pod termination grace period (seconds). Allows preStop + active queries/pools to drain cleanly. |
 | api.tolerations | list | `[]` | API scheduling: tolerations. |
 | api.topologySpreadConstraints | list | `[]` | API topology spread constraints. When empty, a default hostname spread is applied. |
 | api.webhooks.deliveryConcurrency | int | `8` | Webhook requests in flight per worker pod (one per webhook at most). |
@@ -284,7 +284,7 @@
 | frontend.startupProbe.periodSeconds | int | `10` | Web startup check period. |
 | frontend.startupProbe.timeoutSeconds | int | `3` | Web startup check timeout. |
 | frontend.strategy | object | `{}` | Web deployment strategy override. |
-| frontend.terminationGracePeriodSeconds | string | `nil` | Web pod termination grace period (seconds). Set to null to use Kubernetes default. |
+| frontend.terminationGracePeriodSeconds | int | `45` | Web pod termination grace period (seconds). |
 | frontend.tolerations | list | `[]` | Web scheduling: tolerations. |
 | frontend.topologySpreadConstraints | list | `[]` | Web topology spread constraints. When empty, a default hostname spread is applied. |
 | fullnameOverride | string | `""` | Fully override release-based resource names. |
@@ -317,6 +317,8 @@
 | iam.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | iam.image.repository | string | `"quay.io/keycloak/keycloak"` | Identity server image repository. |
 | iam.image.tag | string | `"26.8.4-2"` | Identity server image tag. Keep it a quoted string so Dependabot can bump it. |
+| iam.javaOptsAppend | string | `"-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25"` | Extra JVM flags for Keycloak (`JAVA_OPTS_APPEND`). Periodic G1GC returns startup/Liquibase heap pages back to the node once idle. |
+| iam.javaOptsHeap | string | `"-Xms128m -Xmx768m"` | Java heap flags for Keycloak (`JAVA_OPTS_KC_HEAP`). Lower for compact clusters (see `values-compact.example.yaml`). |
 | iam.nodeSelector | object | `{}` | Node selector. |
 | iam.path | string | `"/iam"` | Path the identity server is served under: the web app proxies it there, the same way it proxies `/api`. Always on the web app's own host — there is no separate public URL to configure. |
 | iam.pdb.enabled | bool | `false` | Enable PodDisruptionBudget for the identity server (enable when `iam.replicas > 1`). |
@@ -324,7 +326,7 @@
 | iam.realm | string | `"classifyre"` | Realm that holds users, tenants (organizations) and groups. |
 | iam.realmConsole | bool | `true` | Forward the identity console of the `classifyre` realm through the web app, at `<appUrl>/iam/admin/<realm>/console/`, and give operators (realm role `classifyre-operator`) the rights running tenants takes there: people, organizations and their groups, identity providers. Realm settings, clients, sign-in flows, user federation and impersonation stay with the identity server's own admin. Classifyre links to it from the Platform and Tenant access pages. The master realm stays closed unless `exposeAdminConsole` is on. Off: the console is reached with a port-forward only. |
 | iam.replicas | int | `1` | Replicas. More than one forms a cluster over the headless service; minor upgrades still stop all of them. |
-| iam.resources | object | `{"limits":{"memory":"1536Mi"},"requests":{"cpu":"250m","memory":"768Mi"}}` | Resources of the identity server container. |
+| iam.resources | object | `{"limits":{"cpu":"1","memory":"1536Mi"},"requests":{"cpu":"250m","memory":"768Mi"}}` | Resources of the identity server container. |
 | iam.session.managed | bool | `true` | Apply these session settings to the Keycloak realm on install and upgrade. Set to false to manage Remember Me, session timeouts, and refresh token rotation in the Keycloak Admin UI instead without Helm overwriting them on upgrade. |
 | iam.session.refreshTokenMaxReuse | int | `0` | Maximum times a refresh token may be reused when rotation is enabled (0 for strict single-use rotation). |
 | iam.session.rememberMe | bool | `true` | Enable Keycloak Remember Me on the sign-in screen so personal devices can use longer persistent sessions while untrusted devices stay short-lived. |
@@ -393,7 +395,7 @@
 | postgres.embedded.majorUpgrade.rollback | bool | `false` | Go back to the older database after an upgrade in `copy` mode, together with a chart version that has the older PostgreSQL. What was written since the upgrade is not in it; the newer database is renamed, not deleted. Turn it off again afterwards. |
 | postgres.embedded.majorUpgrade.targetMajor | string | `"18"` | PostgreSQL major version to upgrade to. Must be the major version of `postgres.embedded.image`; change it only together with an image of your own. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
-| postgres.embedded.parameters | object | `{"shared_buffers":"512MB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
+| postgres.embedded.parameters | object | `{"max_connections":"200","shared_buffers":"512MB","temp_file_limit":"10GB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
 | postgres.embedded.password | string | `""` | Embedded Postgres password. Empty: the first install generates one and upgrades keep it. Set it yourself (or use `existingSecret`) with tools that only render the chart, such as Argo CD. |
 | postgres.embedded.persistence.accessModes | list | `["ReadWriteOnce"]` | Access modes for embedded Postgres PVC. |
 | postgres.embedded.persistence.enabled | bool | `true` | Enable persistent volume for embedded Postgres data. |
@@ -411,7 +413,7 @@
 | postgres.embedded.resources.requests | object | `{"cpu":"2","memory":"4Gi"}` | Embedded Postgres resources. Requests deliberately equal limits, which puts the pod in the Guaranteed QoS class. This is the whole point: in cgroup v2 the CPU *request* is the scheduling weight, and the memory request drives both `oom_score_adj` and kubelet's node-pressure eviction order. With the old 100m/256Mi request Postgres carried the same CPU weight as a docling PDF pipeline and, sitting far above its request, ranked as a prime kill candidate -- the one process in the cluster that must not be lost had the weakest guarantee in the chart. Guaranteed makes it the last thing the kernel and the kubelet touch. Keep these two blocks identical when tuning; splitting them silently demotes the pod to Burstable. |
 | postgres.embedded.service.annotations | object | `{}` | Additional annotations for embedded Postgres service. |
 | postgres.embedded.shmSize | string | `"1Gi"` | Size of the tmpfs mounted at /dev/shm. Parallel query workers allocate their exchange buffers there, and the container runtime default (64Mi) is far too small: a parallel aggregate over a large table fails with `could not resize shared memory segment ... No space left on device` (SQLSTATE 53100). Counts against the pod's memory limit, so keep it comfortably below postgres.embedded.resources.limits.memory. Set to "" to fall back to the runtime default. |
-| postgres.embedded.terminationGracePeriodSeconds | string | `nil` | Embedded Postgres pod termination grace period (seconds). Set to null to use Kubernetes default. |
+| postgres.embedded.terminationGracePeriodSeconds | int | `90` | Embedded Postgres pod termination grace period (seconds). Gives Postgres time to checkpoint cleanly. |
 | postgres.embedded.tolerations | list | `[]` | Embedded Postgres scheduling: tolerations. |
 | postgres.embedded.username | string | `"postgres"` | Embedded Postgres user name. |
 | postgres.external.database | string | `"classifyre"` | External Postgres database name. |
@@ -507,6 +509,7 @@
 | sqlGateway.publicHost | string | `""` | The host name people connect to, shown in the app next to each connection, and put in the generated certificate when `tls.enabled` is `true`. Set it for SQL connections to work: while it is empty the app warns that the endpoint is not configured instead of showing connection details; e.g. `sql.example.com`. Changing it later with `tls.enabled: true`: delete the generated TLS Secret so the certificate is made again with the new name. |
 | sqlGateway.publicPort | int | `5432` | The port people connect to (the Service's, a NodePort, or a Traefik entrypoint's, 443 for an OpenShift Route). |
 | sqlGateway.replicaCount | int | `1` | Gateway replicas when `sqlGateway.autoscaling` is off. A client session stays on one pod with its pod-local catalog Postgres sidecar; more replicas spread sessions and blast radius. |
+| sqlGateway.resources.limits.cpu | string | `"1"` |  |
 | sqlGateway.resources.limits.memory | string | `"1Gi"` |  |
 | sqlGateway.resources.requests.cpu | string | `"100m"` |  |
 | sqlGateway.resources.requests.memory | string | `"256Mi"` |  |

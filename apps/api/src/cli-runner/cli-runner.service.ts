@@ -16,6 +16,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { spawn, ChildProcess } from 'child_process';
+import { buildPythonCommandPrefix, resolveVenvPath } from './python-command';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { PrismaService } from '../prisma.service';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
@@ -2274,19 +2275,11 @@ export class CliRunnerService {
   }
 
   private getVenvPath(environment: string): string {
-    // A deployment may keep the virtualenv somewhere other than <cli>/.venv and
-    // says so with VENV_PATH.
-    if (process.env.VENV_PATH) {
-      return path.normalize(process.env.VENV_PATH);
-    }
-    const cliPath = this.getCliPath(environment);
-    return path.join(cliPath, '.venv');
+    return resolveVenvPath(this.getCliPath(environment));
   }
 
-  private getVenvPython(venvPath: string): string {
-    return process.platform === 'win32'
-      ? path.join(venvPath, 'Scripts', 'python.exe')
-      : path.join(venvPath, 'bin', 'python');
+  private buildPythonCommandPrefix(venvPath: string): string {
+    return buildPythonCommandPrefix(venvPath);
   }
 
   private async createTempRecipeFile(recipe: any): Promise<string> {
@@ -2328,7 +2321,7 @@ export class CliRunnerService {
     samplingEnv: Record<string, string> = {},
   ): string {
     const escapedCliPath = this.shellEscape(cliPath);
-    const escapedVenvPython = this.shellEscape(this.getVenvPython(venvPath));
+    const pythonPrefix = this.buildPythonCommandPrefix(venvPath);
     // Inject the saved cursor (gzip + base64 JSON) so extraction resumes where
     // the previous run stopped. Absent on the first run and for a source that
     // keeps no cursor.
@@ -2345,8 +2338,7 @@ export class CliRunnerService {
       `cd ${escapedCliPath} && ` +
       `CLASSIFYRE_SOURCE_HAS_SUCCESSFUL_RUN=${hasSuccessfulRuns ? '1' : '0'} ` +
       samplingCursorEnv +
-      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
-      `python -m src.main extract ${this.shellEscape(recipeFile)} ` +
+      `${pythonPrefix}-m src.main extract ${this.shellEscape(recipeFile)} ` +
       `--output-type rest ` +
       `--output-rest-url ${this.shellEscape(outputRestUrl)} ` +
       `--output-batch-size 20 ` +
@@ -2539,11 +2531,10 @@ export class CliRunnerService {
     outputRestUrl?: string,
   ): string {
     const escapedCliPath = this.shellEscape(cliPath);
-    const escapedVenvPython = this.shellEscape(this.getVenvPython(venvPath));
+    const pythonPrefix = this.buildPythonCommandPrefix(venvPath);
     return (
       `cd ${escapedCliPath} && ` +
-      `uv run --frozen --no-dev --python ${escapedVenvPython} ` +
-      `python -m src.main test ${this.shellEscape(recipeFile)} ` +
+      `${pythonPrefix}-m src.main test ${this.shellEscape(recipeFile)} ` +
       `--source-id ${this.shellEscape(sourceId)}` +
       (outputRestUrl
         ? ` --output-rest-url ${this.shellEscape(outputRestUrl)}`
@@ -3028,8 +3019,8 @@ export class CliRunnerService {
     try {
       const command =
         `cd ${this.shellEscape(cliPath)} && ` +
-        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
-        `python -m src.main ${params.subcommand} ${this.shellEscape(requestFile)}`;
+        `${this.buildPythonCommandPrefix(venvPath)}` +
+        `-m src.main ${params.subcommand} ${this.shellEscape(requestFile)}`;
       return await this.executeCli(
         command,
         params.onStdoutChunk ?? (() => undefined),

@@ -110,7 +110,11 @@ spec:
             - name: HOME
               value: /tmp
             - name: JAVA_OPTS_KC_HEAP
-              value: "-Xms128m -Xmx768m"
+              value: {{ .Values.iam.javaOptsHeap | default "-Xms128m -Xmx768m" | quote }}
+            {{- if .Values.iam.javaOptsAppend }}
+            - name: JAVA_OPTS_APPEND
+              value: {{ .Values.iam.javaOptsAppend | quote }}
+            {{- end }}
             - name: KC_DB
               value: postgres
             - name: KC_DB_URL_HOST

@@ -123,6 +123,27 @@ const BREAKER_MAX_COOLDOWN_MS = 15 * 60_000;
  */
 const INFERENCE_TIMEOUT_MS = 10 * 60_000;
 
+/**
+ * Default idle timeout before releasing the forked ONNX embedding worker back
+ * to the OS.
+ *
+ * The child holds ~150-350 MB of native ONNX runtime + model weights outside
+ * V8. Releasing it after a quiet period frees that memory for scans, queries,
+ * and PostgreSQL on constrained hosts, and the next embedding call transparently
+ * re-forks it in <1s. Set `EMBEDDING_WORKER_IDLE_MS=0` to keep it resident
+ * indefinitely.
+ */
+export function resolveEmbeddingWorkerIdleMs(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const raw = env.EMBEDDING_WORKER_IDLE_MS;
+  if (raw !== undefined && raw.trim() !== '') {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+  }
+  return env.ENVIRONMENT === 'docker' ? 180_000 : 300_000;
+}
+
 /** Cooldown after `trips` consecutive breaker trips, doubling to a ceiling. */
 /**
  * Base URL an OpenAI-compatible embeddings client should be pointed at.
@@ -158,6 +179,9 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
   private readonly logger = new Logger(EmbeddingProviderService.name);
   private worker?: ChildProcess;
   private shuttingDown = false;
+  /** Workers intentionally terminated by idle reaping; late exits must not count as crashes. */
+  private readonly idleStoppedWorkers = new WeakSet<ChildProcess>();
+  private idleTimer?: ReturnType<typeof setTimeout>;
   private sequence = 0;
   private readonly pending = new Map<number, PendingRequest>();
   private consecutiveWorkerFailures = 0;
@@ -632,6 +656,7 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
     payload: WorkerPayload,
     cfg: ResolvedEmbeddingConfig,
   ): Promise<number[][]> {
+    this.clearIdleTimer();
     const worker = this.ensureWorker();
     const id = ++this.sequence;
     const size =
@@ -641,6 +666,7 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         if (!this.pending.delete(id)) return;
+        this.scheduleIdleStop();
         reject(
           new Error(
             `Embedding worker did not answer batch ${id} (${size}) within ${INFERENCE_TIMEOUT_MS / 60_000} minutes`,
@@ -654,6 +680,7 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
         <T>(handler: (value: T) => void) =>
         (value: T) => {
           clearTimeout(timer);
+          this.scheduleIdleStop();
           handler(value);
         };
       this.pending.set(id, {
@@ -739,32 +766,74 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
       },
     );
     worker.on('error', (error: unknown) => {
+      if (this.idleStoppedWorkers.has(worker)) return;
+      const isCurrent = this.worker === worker;
       const resolved =
         error instanceof Error ? error : new Error(String(error));
       this.logger.error(`Transformers.js worker failed: ${resolved.message}`);
-      for (const pending of this.pending.values()) pending.reject(resolved);
-      this.pending.clear();
-      this.worker = undefined;
+      if (isCurrent) {
+        this.worker = undefined;
+        this.clearIdleTimer();
+        for (const pending of this.pending.values()) pending.reject(resolved);
+        this.pending.clear();
+      }
       recordFailure();
     });
     worker.on('exit', (code, signal) => {
-      if ((code !== 0 || signal) && !this.shuttingDown) {
+      const expectedStop =
+        this.shuttingDown || this.idleStoppedWorkers.has(worker);
+      const isCurrent = this.worker === worker;
+      if (isCurrent) {
+        this.worker = undefined;
+        this.clearIdleTimer();
+      }
+      if ((code !== 0 || signal) && !expectedStop) {
         this.logger.error(
           `Transformers.js worker exited with code ${code}${signal ? ` (signal ${signal})` : ''}`,
         );
         recordFailure();
       }
       // A native crash fires 'exit' without 'error'; requests still in flight
-      // would otherwise hang forever.
-      const exitError = new Error(
-        `Embedding worker exited (code ${code}${signal ? `, signal ${signal}` : ''}) before responding`,
-      );
-      for (const pending of this.pending.values()) pending.reject(exitError);
-      this.pending.clear();
-      this.worker = undefined;
+      // would otherwise hang forever. Only fail pending batches when this
+      // exiting child is still the active worker so a delayed exit from an
+      // idle-reaped or previously replaced child never rejects batches owned
+      // by a newly spawned replacement worker.
+      if (isCurrent) {
+        const exitError = new Error(
+          `Embedding worker exited (code ${code}${signal ? `, signal ${signal}` : ''}) before responding`,
+        );
+        for (const pending of this.pending.values()) pending.reject(exitError);
+        this.pending.clear();
+      }
     });
     this.worker = worker;
     return worker;
+  }
+
+  private clearIdleTimer(): void {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = undefined;
+    }
+  }
+
+  private scheduleIdleStop(): void {
+    this.clearIdleTimer();
+    if (this.shuttingDown || !this.worker || this.pending.size > 0) return;
+    const idleMs = resolveEmbeddingWorkerIdleMs();
+    if (idleMs <= 0) return;
+    this.idleTimer = setTimeout(() => {
+      this.idleTimer = undefined;
+      if (this.shuttingDown || !this.worker || this.pending.size > 0) return;
+      const worker = this.worker;
+      this.worker = undefined;
+      this.idleStoppedWorkers.add(worker);
+      this.logger.log(
+        `Stopping idle Transformers.js embedding worker after ${Math.round(idleMs / 1000)}s to reclaim memory`,
+      );
+      worker.kill();
+    }, idleMs);
+    this.idleTimer.unref?.();
   }
 
   private registerWorkerFailure(): void {
@@ -787,6 +856,7 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
 
   onApplicationShutdown(): void {
     this.shuttingDown = true;
+    this.clearIdleTimer();
     this.worker?.kill();
   }
 }

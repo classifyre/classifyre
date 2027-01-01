@@ -93,6 +93,7 @@ RUN NM="/repo/apps/web/.next/standalone/node_modules" && \
 
 # ── api-builder: install deps + generate Prisma client ────────────────────────
 FROM node:24.24.0-trixie-slim AS api-builder
+ARG TARGETARCH
 WORKDIR /repo
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl unzip ca-certificates \
@@ -120,6 +121,35 @@ RUN bun install --frozen-lockfile --production \
     && mkdir -p apps/api/node_modules packages/schemas/node_modules \
     && rm -rf apps/web apps/studio apps/marketing apps/documentation apps/e2e \
     && (cd apps/api && bun run prisma:generate) \
+    && set -eux; \
+       ort_arch=$(case "${TARGETARCH:-$(uname -m)}" in arm64|aarch64) echo arm64 ;; *) echo x64 ;; esac); \
+       # Prune non-target OS/arch native binaries from onnxruntime-node (~240 MB saved).
+       find node_modules -path '*/onnxruntime-node/bin/napi-*/*' -maxdepth 7 -mindepth 1 2>/dev/null | while read -r d; do \
+         case "$d" in */linux) ;; *) rm -rf "$d" ;; esac; \
+       done; \
+       find node_modules -path '*/onnxruntime-node/bin/napi-*/linux/*' -maxdepth 8 -mindepth 1 2>/dev/null | while read -r d; do \
+         case "$d" in */linux/"${ort_arch}") ;; *) rm -rf "$d" ;; esac; \
+       done; \
+       # Remove browser-only WASM & bundle artifacts from onnxruntime-web (~135 MB saved).
+       find node_modules -path '*/onnxruntime-web/dist/*' \( -name '*.wasm' -o -name 'ort.all.*' -o -name 'ort.webgpu.*' -o -name 'ort.bundle.*' -o -name '*.map' \) -delete 2>/dev/null || true; \
+       # Wolfi and Ubuntu runtimes are glibc; drop musl libvips (~17 MB saved).
+       rm -rf node_modules/.bun/@img+sharp-libvips-linuxmusl-* node_modules/@img/sharp-libvips-linuxmusl-* 2>/dev/null || true; \
+       # Prisma Studio UI, PGlite WASM assets, React, ELK and TypeScript are pulled
+       # by the `prisma` CLI package solely for `prisma studio`/`prisma dev` and
+       # never loaded by `prisma migrate deploy` (~100 MB saved; keep
+       # `@prisma/studio-core/data/*` and `@prisma/dev/internal/*` which cli.js
+       # requires statically).
+       rm -rf node_modules/.bun/@prisma+studio-core@*/node_modules/@prisma/studio-core/dist/ui \
+              node_modules/.bun/@prisma+dev@*/node_modules/@prisma/dev/dist/runtime-assets \
+              node_modules/.bun/@electric-sql+pglite@*/node_modules/@electric-sql/pglite/dist/pglite.wasm \
+              node_modules/.bun/@electric-sql+pglite@*/node_modules/@electric-sql/pglite/dist/pglite.data \
+              node_modules/.bun/react-dom@* \
+              node_modules/.bun/elkjs@* \
+              node_modules/.bun/typescript@* 2>/dev/null || true; \
+       # Drop TypeScript declarations and source maps never read at Node.js runtime (~65 MB saved).
+       find node_modules -type f \( -name '*.d.ts' -o -name '*.d.cts' -o -name '*.d.mts' -o -name '*.js.map' -o -name '*.mjs.map' -o -name '*.cjs.map' \) -delete 2>/dev/null || true; \
+       # Build-time gate: verify embeddings, onnxruntime-node, and Prisma migrate deploy still load cleanly.
+       (cd apps/api && node -e "import('@huggingface/transformers').then(() => console.log('transformers OK'))" && node "$(node -p "require.resolve('prisma/build/index.js')")" migrate deploy --help >/dev/null) \
     && chmod -R a-w,g=rX node_modules apps/api packages/schemas \
     && find node_modules apps/api/node_modules -maxdepth 3 -type d \( -name '*prisma*' -o -name '.prisma' \) -exec chmod -R u+w,g+w {} +
 
@@ -168,7 +198,8 @@ RUN uv venv --python /usr/local/bin/python3 .venv \
     && printf '%s\n' ${CLI_BAKED_GROUPS} | .venv/bin/python -c "import json, sys; json.dump(sorted(sys.stdin.read().split()), open('.venv/.classifyre-uv-sync-groups.json', 'w'))" \
     && .venv/bin/python -m compileall -q -j 0 src /app/packages/schemas \
     && .venv/bin/python scripts/bake_duckdb_extensions.py /opt/duckdb-extensions \
-    && chmod -R a-w,g=rX /app /opt/duckdb-extensions \
+    && chmod -R a-w,a+rX /opt/duckdb-extensions \
+    && chmod -R a-w,g=rX /app \
     && chmod -R u+w,g+w /app/apps/cli/.venv
 
 # ── node-runtime: what the web and API images run on ──────────────────────────

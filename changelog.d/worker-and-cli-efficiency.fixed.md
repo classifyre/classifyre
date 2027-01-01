@@ -1,0 +1,1 @@
+Reduced idle database polling and connection pool contention in multi-workspace installations, reclaimed idle local embedding worker memory automatically, and eliminated redundant CLI startup overhead on scans and connection tests.

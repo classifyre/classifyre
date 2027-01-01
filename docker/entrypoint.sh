@@ -102,15 +102,16 @@ TOTAL_MB=$(detect_memory_mb)
 CPUS=$(detect_cpus)
 
 # ── Memory floor ──────────────────────────────────────────────────────────────
-# Refuse rather than half-boot. Below this the API cannot hold a working heap
-# and run a scan at the same time, and the failure mode is a restart loop that
-# looks like a product bug instead of a configuration one.
-MIN_MB="${CLASSIFYRE_MIN_MEMORY_MB:-3584}"
+# Refuse rather than half-boot. Below 2 GB the stack cannot hold Postgres,
+# Keycloak, the API, and a scan at the same time. 2 GB runs the compact tier
+# for weaker laptops and small VPSes; 4 GB is comfortable and 8 GB is roomy.
+MIN_MB="${CLASSIFYRE_MIN_MEMORY_MB:-2048}"
 if [ "$TOTAL_MB" -lt "$MIN_MB" ]; then
   cat >&2 <<EOF
 [classifyre] FATAL: only ${TOTAL_MB} MB of memory is available to this container.
 
-Classifyre needs at least ${MIN_MB} MB (4 GB), and is comfortable with 8 GB.
+Classifyre needs at least ${MIN_MB} MB (2 GB compact mode), 4 GB recommended,
+and 8 GB for heavier multi-source workloads.
 
   Docker Desktop (macOS/Windows): Settings -> Resources -> Memory, then restart
                                   Docker and run the container again.
@@ -124,20 +125,45 @@ EOF
 fi
 
 # ── Split the budget ──────────────────────────────────────────────────────────
-# Three bands rather than a formula. A formula reads as precision this problem
-# does not have, and the interesting behaviour is at the edges: a 4 GB container
-# must leave room for a scan subprocess, and a 32 GB one must NOT hand V8 a
-# proportional heap — a bigger ceiling means more garbage accrues before a major
-# GC, and the process spends its time collecting instead of working (measured in
+# Four bands rather than a formula. A formula reads as precision this problem
+# does not have, and the interesting behaviour is at the edges: a 2 GB compact
+# host must trim every service tightly (Keycloak heap, Postgres buffers, web
+# heap, query worker slots, idle embedding reap), a 4 GB container leaves room
+# for a scan subprocess, and a 32 GB one must NOT hand V8 a proportional heap —
+# a bigger ceiling means more garbage accrues before a major GC, and the process
+# spends its time collecting instead of working (measured in
 # docs/development/memory-sizing.md).
-if   [ "$TOTAL_MB" -lt 6144 ];  then HEAP_MB=1280; PG_SHARED_MB=256; PG_WORK_MB=8;  RUNNERS=1; NS_JOBS=1
-elif [ "$TOTAL_MB" -lt 10240 ]; then HEAP_MB=2048; PG_SHARED_MB=512; PG_WORK_MB=16; RUNNERS=1; NS_JOBS=2
-else                                 HEAP_MB=2560; PG_SHARED_MB=768; PG_WORK_MB=16; RUNNERS=2; NS_JOBS=2
+if   [ "$TOTAL_MB" -lt 3584 ];  then
+  HEAP_MB=768;  PG_SHARED_MB=128; PG_WORK_MB=4;  PG_MAINT_MB=64;  PG_MAX_CONN=60;  RUNNERS=1; NS_JOBS=1
+  WEB_HEAP_DEFAULT=256; IAM_HEAP_DEFAULT=256; IAM_METASPACE_MB=160; IAM_CODECACHE_MB=48
+  CATALOG_PG_BUFFERS="8MB"; SQL_MAX_SESSIONS_DEFAULT=16; EMBED_BATCH_DEFAULT=4; EMBED_IDLE_DEFAULT=120000
+  PRISMA_RES_DEFAULT=2; PRISMA_POOL_DEFAULT=6; PRISMA_INT_DEFAULT=4; JOB_POOL_DEFAULT=4
+  MAX_POOL_WORKERS_CAP=1; QW_MAX_QUERY_MB=512; QW_SLOTS_DEFAULT=1; QW_EXTENSIONS_DEFAULT=""
+elif [ "$TOTAL_MB" -lt 6144 ];  then
+  HEAP_MB=1024; PG_SHARED_MB=256; PG_WORK_MB=8;  PG_MAINT_MB=128; PG_MAX_CONN=80;  RUNNERS=1; NS_JOBS=1
+  WEB_HEAP_DEFAULT=320; IAM_HEAP_DEFAULT=384; IAM_METASPACE_MB=192; IAM_CODECACHE_MB=64
+  CATALOG_PG_BUFFERS="16MB"; SQL_MAX_SESSIONS_DEFAULT=32; EMBED_BATCH_DEFAULT=8; EMBED_IDLE_DEFAULT=180000
+  PRISMA_RES_DEFAULT=4; PRISMA_POOL_DEFAULT=8; PRISMA_INT_DEFAULT=4; JOB_POOL_DEFAULT=5
+  MAX_POOL_WORKERS_CAP=4; QW_MAX_QUERY_MB=768; QW_SLOTS_DEFAULT="$(( CPUS > 3 ? 4 : 2 ))"; QW_EXTENSIONS_DEFAULT=""
+elif [ "$TOTAL_MB" -lt 10240 ]; then
+  HEAP_MB=2048; PG_SHARED_MB=512; PG_WORK_MB=16; PG_MAINT_MB=128; PG_MAX_CONN=100; RUNNERS=1; NS_JOBS=2
+  WEB_HEAP_DEFAULT=384; IAM_HEAP_DEFAULT=512; IAM_METASPACE_MB=224; IAM_CODECACHE_MB=64
+  CATALOG_PG_BUFFERS="16MB"; SQL_MAX_SESSIONS_DEFAULT=64; EMBED_BATCH_DEFAULT=8; EMBED_IDLE_DEFAULT=300000
+  PRISMA_RES_DEFAULT=4; PRISMA_POOL_DEFAULT=8; PRISMA_INT_DEFAULT=4; JOB_POOL_DEFAULT=5
+  MAX_POOL_WORKERS_CAP=4; QW_MAX_QUERY_MB=1536; QW_SLOTS_DEFAULT="$(( CPUS > 3 ? 4 : 2 ))"
+  QW_EXTENSIONS_DEFAULT="$( [ "$CPUS" -gt 2 ] && printf 'httpfs,postgres' || true )"
+else
+  HEAP_MB=2560; PG_SHARED_MB=768; PG_WORK_MB=16; PG_MAINT_MB=128; PG_MAX_CONN=100; RUNNERS=2; NS_JOBS=2
+  WEB_HEAP_DEFAULT=384; IAM_HEAP_DEFAULT=512; IAM_METASPACE_MB=256; IAM_CODECACHE_MB=96
+  CATALOG_PG_BUFFERS="32MB"; SQL_MAX_SESSIONS_DEFAULT=64; EMBED_BATCH_DEFAULT=8; EMBED_IDLE_DEFAULT=300000
+  PRISMA_RES_DEFAULT=4; PRISMA_POOL_DEFAULT=8; PRISMA_INT_DEFAULT=4; JOB_POOL_DEFAULT=5
+  MAX_POOL_WORKERS_CAP=4; QW_MAX_QUERY_MB=1536; QW_SLOTS_DEFAULT="$(( CPUS > 3 ? 4 : 2 ))"
+  QW_EXTENSIONS_DEFAULT="$( [ "$CPUS" -gt 2 ] && printf 'httpfs,postgres' || true )"
 fi
 
 # One core cannot usefully run two scans plus the embedding worker.
 [ "$CPUS" -lt 2 ] && { RUNNERS=1; NS_JOBS=1; }
-POOL_WORKERS=$(( CPUS > 4 ? 4 : (CPUS < 1 ? 1 : CPUS) ))
+POOL_WORKERS=$(( CPUS > MAX_POOL_WORKERS_CAP ? MAX_POOL_WORKERS_CAP : (CPUS < 1 ? 1 : CPUS) ))
 
 # ── Node heap and backpressure ────────────────────────────────────────────────
 # An unset NODE_OPTIONS leaves V8 near a 512 MB default, and the API then dies
@@ -197,12 +223,12 @@ fi
 default PG_SHARED_BUFFERS       "${PG_SHARED_MB}MB"
 default PG_WORK_MEM             "${PG_WORK_MB}MB"
 default PG_EFFECTIVE_CACHE_SIZE "$(( TOTAL_MB / 2 ))MB"
-default PG_MAINTENANCE_WORK_MEM "128MB"
+default PG_MAINTENANCE_WORK_MEM "${PG_MAINT_MB}MB"
 # SSD-shaped default. The Postgres default of 4.0 describes a spinning disk and
 # pushes the planner off index scans that are the right choice here.
 default PG_RANDOM_PAGE_COST     "1.1"
 default PG_TEMP_FILE_LIMIT      "4GB"
-default PG_MAX_CONNECTIONS      "100"
+default PG_MAX_CONNECTIONS      "${PG_MAX_CONN}"
 
 # ── Concurrency ───────────────────────────────────────────────────────────────
 default MAX_CONCURRENT_RUNNERS        "${RUNNERS}"
@@ -210,19 +236,22 @@ default MAX_CONCURRENT_WORKFLOWS      "${RUNNERS}"
 default MAX_CONCURRENT_NAMESPACE_JOBS "${NS_JOBS}"
 default MAX_RUNNERS_PER_SOURCE        "1"
 default CLASSIFYRE_MAX_POOL_WORKERS   "${POOL_WORKERS}"
-default CLASSIFYRE_WEB_HEAP_MB        "384"
-default QUERY_WORKER_MAX_QUERY_MEMORY_MB "$(( TOTAL_MB < 6144 ? 768 : 1536 ))"
+default CLASSIFYRE_WEB_HEAP_MB        "${WEB_HEAP_DEFAULT}"
+default QUERY_WORKER_MAX_QUERY_MEMORY_MB "${QW_MAX_QUERY_MB}"
 if [ -z "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" ]; then
   default TELEMETRY_DISABLED          "1"
 fi
-default EMBEDDING_BATCH_SIZE          "8"
+default EMBEDDING_BATCH_SIZE          "${EMBED_BATCH_DEFAULT}"
+default EMBEDDING_WORKER_IDLE_MS      "${EMBED_IDLE_DEFAULT}"
 default EMBEDDING_INTRA_OP_THREADS    "$(( CPUS > 2 ? 2 : 1 ))"
 # One workspace resident is the norm here; the Kubernetes default of 20 would
 # hold 20 connection pools open against a Postgres sized for a laptop.
-default PRISMA_MAX_RESIDENT           "4"
-default PRISMA_POOL_MAX               "8"
-default PRISMA_INTERACTIVE_POOL_MAX   "4"
-default JOB_QUEUE_POOL_MAX            "5"
+default PRISMA_MAX_RESIDENT           "${PRISMA_RES_DEFAULT}"
+default PRISMA_POOL_MAX               "${PRISMA_POOL_DEFAULT}"
+default PRISMA_INTERACTIVE_POOL_MAX   "${PRISMA_INT_DEFAULT}"
+default JOB_QUEUE_POOL_MAX            "${JOB_POOL_DEFAULT}"
+default SQL_GATEWAY_CATALOG_PG_SHARED_BUFFERS "${CATALOG_PG_BUFFERS}"
+default SQL_GATEWAY_MAX_SESSIONS      "${SQL_MAX_SESSIONS_DEFAULT}"
 
 # ── /dev/shm ──────────────────────────────────────────────────────────────────
 # Postgres puts parallel query workers' exchange buffers here. Docker's 64 MB
@@ -306,8 +335,15 @@ default QUERY_WORKER_ENABLED "true"
 if [ "${QUERY_WORKER_ENABLED}" = "true" ]; then
   default QUERY_WORKER_PORT  "8090"
   default QUERY_WORKER_URL   "http://127.0.0.1:${QUERY_WORKER_PORT}"
-  default QUERY_WORKER_SLOTS "$(( CPUS > 3 ? 4 : 2 ))"
+  default QUERY_WORKER_SLOTS "${QW_SLOTS_DEFAULT}"
   default QUERY_WORKER_MEMORY_MB "$(( TOTAL_MB / 4 ))"
+  # Preloading 7 DuckDB extensions (~350 MB of shared libraries) at container
+  # boot starves Keycloak and the API on small hosts. Load them on demand from
+  # /opt/duckdb-extensions on constrained containers; preload only core
+  # extensions on larger multi-core hosts.
+  if [ "${CLASSIFYRE_QUERY_WORKER_EXTENSIONS+x}" != "x" ]; then
+    export CLASSIFYRE_QUERY_WORKER_EXTENSIONS="${QW_EXTENSIONS_DEFAULT}"
+  fi
   # The API and the worker share it as a file, not in their environments; a
   # new one at every start is fine. One given as QUERY_WORKER_TOKEN goes there.
   QUERY_WORKER_TOKEN_FILE="/run/classifyre/query-worker-token"
@@ -367,8 +403,11 @@ case "${CLASSIFYRE_URL}" in
   https://*) default IAM_SSL_REQUIRED "external" ;;
   *)         default IAM_SSL_REQUIRED "none" ;;
 esac
-# The identity server's Java heap: small and fixed, it holds one realm.
-default JAVA_OPTS_KC_HEAP        "-Xms64m -Xmx${CLASSIFYRE_IAM_HEAP_MB:-512}m"
+# The identity server's Java heap and periodic G1GC heap reclamation: return
+# Liquibase/startup heap pages back to the OS once idle, and bound metaspace
+# and code cache for constrained containers.
+default JAVA_OPTS_KC_HEAP        "-Xms64m -Xmx${CLASSIFYRE_IAM_HEAP_MB:-${IAM_HEAP_DEFAULT}}m"
+default JAVA_OPTS_APPEND         "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=5 -XX:MaxHeapFreeRatio=15 -XX:MaxMetaspaceSize=${IAM_METASPACE_MB}m -XX:ReservedCodeCacheSize=${IAM_CODECACHE_MB}m"
 
 # ── SQL connections ───────────────────────────────────────────────────────────
 # The API (SERVICE_ROLE=all) also runs the SQL gateway: PostgreSQL clients —
