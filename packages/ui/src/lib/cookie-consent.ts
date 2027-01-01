@@ -156,14 +156,41 @@ export function readCookieConsent(): CookieConsentDecision | null {
   return decision === "granted" || decision === "denied" ? decision : null;
 }
 
+/**
+ * Returns the shared cookie domain (`.classifyre.com`) when running on
+ * `classifyre.com` or any of its subdomains, so a consent decision made on
+ * `www.classifyre.com` carries seamlessly to `docs.classifyre.com` and
+ * `showcase.classifyre.com` without re-prompting or splitting sessions.
+ *
+ * Returns `null` on localhost, IP addresses, preview domains (`*.pages.dev`),
+ * and self-hosted customer domains (which stay host-only).
+ */
+export function consentCookieDomain(hostname: string): string | null {
+  const normalized = hostname.trim().toLowerCase().replace(/\.$/, "");
+  if (normalized === "classifyre.com" || normalized.endsWith(".classifyre.com")) {
+    return ".classifyre.com";
+  }
+  return null;
+}
+
 /** Persist a decision and notify every listener in the page. */
 export function writeCookieConsent(decision: CookieConsentDecision): void {
   if (typeof document === "undefined") return;
 
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  const domain = consentCookieDomain(window.location.hostname);
+
+  if (domain) {
+    // Expire any legacy host-only consent cookie so it cannot shadow the
+    // shared subdomain cookie when a visitor updates their decision.
+    document.cookie =
+      `${COOKIE_CONSENT_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  }
+
+  const domainAttr = domain ? `; domain=${domain}` : "";
   document.cookie =
     `${COOKIE_CONSENT_NAME}=v${COOKIE_CONSENT_VERSION}:${decision}` +
-    `; path=/; max-age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+    `; path=/; max-age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${domainAttr}${secure}`;
 
   window.dispatchEvent(
     new CustomEvent<CookieConsentDecision>(COOKIE_CONSENT_CHANGE_EVENT, {

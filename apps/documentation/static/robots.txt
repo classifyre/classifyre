@@ -1,5 +1,8 @@
+# Content Signals: search indexing, AI search/RAG input, and AI training are explicitly permitted.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /classifyre-usr/
 
 # AI search & generative engine crawlers
 User-agent: OAI-SearchBot
@@ -14,17 +17,42 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: ClaudeBot
 Allow: /
 
 User-agent: Claude-SearchBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleOther
 Allow: /
 
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
 Sitemap: https://docs.classifyre.com/sitemap.xml
 # LLM index: https://docs.classifyre.com/llms.txt
+# Full docs Markdown: https://docs.classifyre.com/llms-full.txt

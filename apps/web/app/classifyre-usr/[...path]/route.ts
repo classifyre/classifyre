@@ -1,4 +1,5 @@
 import { type NextRequest } from "next/server";
+import { derivePostHogAssetsHost } from "@workspace/ui/lib/analytics-events";
 import { readBoundedBody } from "@/lib/http/bounded-body";
 
 export const runtime = "nodejs";
@@ -13,8 +14,12 @@ type RouteContext = {
 const UPSTREAM_HOST = (
   process.env.POSTHOG_INGEST_HOST ?? "https://us.i.posthog.com"
 ).replace(/\/+$/, "");
+const ASSETS_UPSTREAM_HOST = derivePostHogAssetsHost(UPSTREAM_HOST);
 
 const upstreamHostname = new URL(UPSTREAM_HOST).hostname;
+const assetsHostname = new URL(ASSETS_UPSTREAM_HOST).hostname;
+
+const ASSETS_TOP_SEGMENTS = new Set(["static", "array"]);
 
 const MAX_ANALYTICS_BODY_BYTES = 1024 * 1024; // 1 MiB
 const UPSTREAM_TIMEOUT_MS = 10_000;
@@ -90,8 +95,12 @@ async function proxyToPostHog(
     return new Response(null, { status: 404 });
   }
 
+  const isAssetPath = ASSETS_TOP_SEGMENTS.has(path[0]!);
+  const targetOrigin = isAssetPath ? ASSETS_UPSTREAM_HOST : UPSTREAM_HOST;
+  const targetHost = isAssetPath ? assetsHostname : upstreamHostname;
+
   const searchParams = request.nextUrl.searchParams.toString();
-  const targetUrl = `${UPSTREAM_HOST}/${path.join("/")}${searchParams ? `?${searchParams}` : ""}`;
+  const targetUrl = `${targetOrigin}/${path.join("/")}${searchParams ? `?${searchParams}` : ""}`;
 
   const headers = new Headers();
   request.headers.forEach((value, key) => {
@@ -99,7 +108,7 @@ async function proxyToPostHog(
       headers.set(key, value);
     }
   });
-  headers.set("host", upstreamHostname);
+  headers.set("host", targetHost);
 
   let body: BodyInit | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {

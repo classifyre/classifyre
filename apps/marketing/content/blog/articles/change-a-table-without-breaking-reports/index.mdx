@@ -1,0 +1,285 @@
+---
+slug: /change-a-table-without-breaking-reports
+title: "How to Change a Table in dbt Without Breaking the Reports"
+description: "We changed one dbt table in five ways. The dbt tests saw none of them. Two short SQL queries found all five. Here they are, and how to run an old and a new version next to each other."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - dbt
+  - data-quality
+  - sql
+  - data-contracts
+  - schema-change
+image: /blog/assets/images/change-a-table-without-breaking-reports.webp
+keywords:
+  - dbt breaking change
+  - dbt schema change
+  - dbt model versions
+  - dbt contract
+  - compare two tables sql
+  - data diff open source
+  - recce dbt
+  - rename column dbt
+  - safe schema migration
+  - pg_stat_statements who reads a table
+  - dbt tests pass wrong numbers
+authors:
+  - classifyre
+social:
+  description: "All dbt tests passed, and on Monday the sales report was wrong by 17 percent. Somebody switched pounds to euros and kept the column name. Two short queries find it before your colleagues do."
+  twitterTitle: "How to Change a Table in dbt Without Breaking the Reports"
+  twitterDescription: "We changed one dbt table in five ways. The dbt tests saw none of them. Two short SQL queries found all five. Here they are, and how to run an old and a new version next to each other."
+  tags: ["dbt", "Schema change", "Data quality", "Data contracts", "Table versioning"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  eyebrow="Guide"
+  title="How to Change a Table in dbt Without Breaking the Reports"
+  description="The build passed. The tests passed. On Monday, the sales report says 84,545 for boots, and it should say 72,261. Nobody sold more boots. Somebody switched pounds to euros."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="How to Change a Table in dbt Without Breaking the Reports"
+  description="We changed one dbt table in five ways. The dbt tests saw none of them. Two short SQL queries found all five. Here they are, and how to run an old and a new version next to each other."
+  path="/blog/articles/change-a-table-without-breaking-reports"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  about={["dbt", "Schema change", "Data quality", "Data contracts", "Table versioning"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="How to Change a Table in dbt Without Breaking the Reports"
+  path="/blog/articles/change-a-table-without-breaking-reports/"
+  tags={["dbt", "data-quality", "sql", "data-contracts", "schema-change"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="All dbt Tests Passed. The Numbers Were Still Wrong"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**A dbt test asks whether a table is fine. It does not ask whether it is still the same
+table.** So before you replace a table that other people read, compare the new one with
+the old one. Two short queries are enough: one for the columns, one for the money.
+
+We built a small sales table with dbt on PostgreSQL and changed it in five ways that
+happen in every company. Then we looked at who notices.
+
+## Five changes, and who notices them
+
+| What we changed | dbt tests | dbt contract, updated with it | dbt compared with production | Recce, without setup | Our two queries |
+| --- | --- | --- | --- | --- | --- |
+| **A column gets a new name** | No | No | Warns | Yes | **Yes** |
+| **A column is dropped** | No | No | Warns | Yes | **Yes** |
+| **A number becomes text** | No | No | Warns | Yes | **Yes** |
+| **Pounds become euros, same name** | No | No | No | Only "code changed" | **Yes** |
+| **The customers' e-mail address is added** | No | No | No | Yes | **Yes** |
+
+![A model railway with five wagons, one for each change. The first two lamps on every signal are green, although all five wagons are different from before](/blog/assets/images/table-change-five-signals.webp)
+
+The dbt tests are not bad. We had `not_null` and similar tests, and every one of them was
+still true. A table in euros has no empty rows either.
+
+The [contract](https://docs.getdbt.com/docs/mesh/govern/model-contracts) surprises more
+people. A contract stops a build when the table does not match its description. But a
+careful person changes the description together with the table, and then both match again.
+We did that, and all five went through.
+
+## Query 1: are the columns the same?
+
+Build the new version into a test schema first. Then ask:
+
+```sql
+SELECT column_name, o.data_type AS old, n.data_type AS new
+FROM (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'prod' AND table_name = 'weekly_sales') o
+FULL JOIN
+     (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'test' AND table_name = 'weekly_sales') n
+USING (column_name)
+WHERE o.data_type IS DISTINCT FROM n.data_type;
+```
+
+You get one line for each column that is new, gone or has another type. No lines means
+that the shape is the same. This finds four of the five changes. The fifth one is hidden
+in the numbers.
+
+## Query 2: is the money the same?
+
+```sql
+SELECT category, sum(o.revenue) AS old, sum(n.revenue) AS new
+FROM prod.weekly_sales o
+JOIN test.weekly_sales n USING (week_start, category)
+WHERE week_start < date_trunc('week', current_date)
+GROUP BY category;
+```
+
+This is what we got after the switch from pounds to euros:
+
+| Category | Old | New |
+| --- | --- | --- |
+| Boots | 72,261.00 | 84,545.37 |
+| Jackets | 73,020.00 | 85,433.40 |
+| Tents | 73,579.00 | 86,087.43 |
+
+![Three pairs of coin towers with the names Boots, Jackets and Tents. The gold tower is 17 percent higher than the silver one each time](/blog/assets/images/table-change-coins.webp)
+
+Everything is exactly 17 percent higher. A good week doesn't look like that. An exchange
+rate does.
+
+Three things make this query useful:
+
+- **Leave out the current week.** It is still moving, so it is always different.
+- **Take a sum that people know.** Revenue, orders, open invoices. If your managers look
+  at it, compare it.
+- **Set a limit when it runs by itself.** This line shows only what moved by more than 2
+  percent. The number is ours, choose your own:
+
+```sql
+HAVING abs(sum(n.revenue) / sum(o.revenue) - 1) > 0.02
+```
+
+Saved as two files in the `tests` folder, dbt runs both queries on every build.
+
+## If you want a tool for it
+
+[Recce](https://github.com/DataRecce/recce) is open source (Apache-2.0) and made for this:
+it puts your dbt change next to production. In our test it showed four of the five changes
+without any setup. For the euros it only said that the code had changed. So we told it
+which sum to watch, and then it found all five:
+
+```yaml
+checks:
+  - name: Revenue by category
+    type: query_diff
+    params:
+      sql_template: >-
+        select category, sum(revenue) as revenue
+        from {{ ref('weekly_sales') }} group by 1 order by 1
+      primary_keys: [category]
+```
+
+You may also read about `data-diff` from Datafold. Its [open-source
+repository](https://github.com/datafold/data-diff) was archived in May 2024, so we would
+not start with it today.
+
+## If the change is right, lay a second track
+
+Sometimes euros are what everybody wants. Then don't replace the old table on a Sunday
+night. Put the new one next to it.
+
+![Two trains on two tracks next to each other. The front one has a green wagon with the label REVENUE_EUR, behind it the old train still stops at the platforms Metabase and Vera.xlsx](/blog/assets/images/table-change-second-track.webp)
+
+**1. New meaning, new name.** `revenue` stays in pounds. The new column is called
+`revenue_eur`. Nobody has to guess.
+
+**2. Two versions side by side.** dbt has [model
+versions](https://docs.getdbt.com/docs/mesh/govern/model-versions) for this. One detail is
+easy to miss: without the `alias`, dbt renames your old table to `weekly_sales_v1`, and
+the reports break anyway.
+
+```yaml
+models:
+  - name: weekly_sales
+    latest_version: 1
+    versions:
+      - v: 1
+        config:
+          alias: weekly_sales
+      - v: 2
+```
+
+**3. Look up who still reads the old one.** Give every tool its own login. Then Postgres
+can tell you, with the extension
+[pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html):
+
+```sql
+SELECT r.rolname AS who, sum(s.calls) AS reads
+FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid
+WHERE s.query ILIKE '%weekly_sales%'
+GROUP BY 1 ORDER BY 2 DESC;
+```
+
+In our test: Metabase, 19 times. One spreadsheet, once. So you write to one person and not
+to the whole company. When nobody has come by for a month, remove the old table. Include
+the end of a month or a quarter, because some reports run only then.
+
+**One trap:** we put a view in front of the table to keep the old name alive. On its next
+run, dbt replaced the table, and our view was gone. If you want such a view, build it with
+dbt too.
+
+## Where Classifyre helps, and where it doesn't
+
+The two queries work for one table. Harder is the question of who reads it: which reports,
+which people, which other data products. We build Classifyre to keep this list. It reads
+your databases, dbt and BI tools, shows the [data
+products](https://docs.classifyre.com/data-products) that depend on a table, and keeps two
+versions next to each other. If a promised column disappears, the next scan closes the
+table and says which one is missing.
+
+What it doesn't see by itself: that pounds have become euros. The column has the same name
+and the same type. For that, you still need query two.
+
+What a table needs so that others can rely on it is shown in [48 data products by
+example](/blog/cases/data-products/).
+
+## Frequently asked questions
+
+### Why do dbt tests pass when the numbers are wrong?
+Because they check rules inside one table, such as no empty values or no duplicates. They
+don't compare the new table with the one from yesterday. A wrong currency breaks no rule.
+
+### Does a dbt contract prevent breaking changes?
+Only if nobody changes the contract at the same time. dbt can warn when a contract differs
+from production, but it needs the files of the last production run for that. A change in
+meaning, like another currency, stays invisible either way.
+
+### How do I rename a column safely?
+Add the new column, keep the old one, and tell the readers. Remove the old one when the
+log shows that nobody reads it any more. For a time, you have both, and nothing breaks.
+
+### How do I compare two tables in SQL?
+Compare the columns from `information_schema.columns` first, then a sum per group. Row by
+row is only needed when the sums differ and you don't know why.
+
+## Before your next change
+
+Ask two questions. Are the columns the same? Is the money the same? Both queries fit into
+one file and take a few minutes. And if you want to see who reads your tables, you can
+start Classifyre on your own machine. It is open source (Apache-2.0).
+
+<Button asChild size="lg">
+  <a href="/get/">Run Classifyre with Docker</a>
+</Button>
+
+*Tested on 31 December 2026 with PostgreSQL 16, dbt 1.12 and Recce 1.77; the comparison of
+dbt with production and the reads per login on 23 December. All numbers are test data. The
+pictures are from our film. The names of other companies and products are trademarks of
+their owners, which are not affiliated with Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/blog/articles/change-a-table-without-breaking-reports"
+  heading="More from the blog"
+/>

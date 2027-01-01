@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { emitAnalyticsEvent } from "@workspace/ui/lib/analytics-events";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { translate } from "@site/src/i18n-data";
@@ -91,6 +92,17 @@ export function LiveCaseLink({
   );
   const Dot = live ? LiveDot : RequestDot;
 
+  const trackClick = (placement: "slab" | "pill") => {
+    emitAnalyticsEvent(
+      live ? "showcase_launched" : "case_access_requested",
+      {
+        case_name: caseName,
+        placement,
+        locale,
+      },
+    );
+  };
+
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
@@ -98,6 +110,8 @@ export function LiveCaseLink({
       <a
         href={target}
         {...external}
+        data-analytics-tracked="true"
+        onClick={() => trackClick("slab")}
         aria-label={ariaLabel}
         className="group mb-8 flex flex-col gap-3 rounded-xl border border-foreground/15 bg-[#b7ff00] px-5 py-4 text-black shadow-sm transition-all duration-200 hover:bg-[#c3ff29] hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:px-6"
       >
@@ -122,6 +136,8 @@ export function LiveCaseLink({
       <a
         href={target}
         {...external}
+        data-analytics-tracked="true"
+        onClick={() => trackClick("pill")}
         aria-label={ariaLabel}
         aria-hidden={slabVisible}
         tabIndex={slabVisible ? -1 : 0}

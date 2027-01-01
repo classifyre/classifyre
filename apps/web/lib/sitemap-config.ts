@@ -484,18 +484,50 @@ export function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+const AI_CRAWLER_USER_AGENTS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "PerplexityBot",
+  "Perplexity-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "Google-Extended",
+  "GoogleOther",
+  "Applebot-Extended",
+  "DuckAssistBot",
+  "Meta-ExternalAgent",
+  "Meta-ExternalFetcher",
+  "MistralAI-User",
+  "Amazonbot",
+] as const;
+
 /** robots.txt body. Crawling is invited only when the sitemap is enabled. */
 export function renderRobots(baseUrl: string | null): string {
   if (!isSitemapEnabled() || !baseUrl) {
     return ["User-agent: *", "Disallow: /", ""].join("\n");
   }
 
+  const disallows = ROBOTS_DISALLOW.map((path) => `Disallow: ${path}`);
+  const aiBlocks = AI_CRAWLER_USER_AGENTS.flatMap((ua) => [
+    `User-agent: ${ua}`,
+    "Allow: /",
+    ...disallows,
+    "",
+  ]);
+
   return [
     "User-agent: *",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
     "Allow: /",
-    ...ROBOTS_DISALLOW.map((path) => `Disallow: ${path}`),
+    ...disallows,
     "",
+    "# AI search & generative engine crawlers",
+    ...aiBlocks,
     `Sitemap: ${baseUrl}/sitemap.xml`,
+    "# LLM index: https://www.classifyre.com/llms.txt",
+    "# Docs LLM index: https://docs.classifyre.com/llms.txt",
     "",
   ].join("\n");
 }

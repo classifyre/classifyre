@@ -1,7 +1,7 @@
 ---
 slug: /data-products
-title: "Så bygger du en dataprodukt: fyra sätt och 48 exempel att öppna"
-description: "Två rapporter, en fråga, två siffror. Så löser en butikskedja det med dataprodukter byggda på fyra sätt: live-fråga, arbetsflöde i Python, Spark eller din egen pipeline. Med 48 exempel att öppna och en film på fem minuter."
+title: "Så bygger du en dataprodukt: 4 sätt och 48 exempel"
+description: "Vad en dataprodukt är, hur du bygger en i sex steg och 48 exempel att öppna utan att logga in: SQL, Python, Spark och dbt. Med film."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - dataprodukter
@@ -15,6 +15,8 @@ image: /blog/assets/showcase/covers/data-products-sv.webp
 keywords:
   - bygga en dataprodukt
   - exempel på dataprodukter
+  - vad är en dataprodukt
+  - skillnad mellan dataprodukt och dataset
   - en dataprodukts livscykel
   - dataprodukt med Python
   - dataprodukt på Spark
@@ -41,19 +43,21 @@ showcaseAngle: "En tabell, en betydelse, en ägare, en adress."
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-sv.webp"
+  imageAlt="Stora svarta bokstäver säger: Så funkar dataprodukter. Bredvid snurrar en stålburk med etikett: dataprodukt, kontrakt, ägare, version, uppdateras, status"
+  moving
   eyebrow="Livedemo · Dataprodukter"
-  title="Så bygger du en dataprodukt: fyra sätt och 48 exempel att öppna"
+  title="Så bygger du en dataprodukt: 4 sätt och 48 exempel"
   description="En live-fråga, ett arbetsflöde i Python, ett arbetsflöde på Spark eller en tabell som din egen pipeline bygger. Varje exempel i arbetsytan har ett namn som säger vad det lär ut, och alla går att öppna utan att logga in."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="Så bygger du en dataprodukt: fyra sätt och 48 exempel att öppna"
-  description="Två rapporter, en fråga, två siffror. Så löser en butikskedja det med dataprodukter byggda på fyra sätt: live-fråga, arbetsflöde i Python, Spark eller din egen pipeline. Med 48 exempel att öppna och en film på fem minuter."
+  headline="Så bygger du en dataprodukt: 4 sätt och 48 exempel"
+  description="Vad en dataprodukt är, hur du bygger en i sex steg och 48 exempel att öppna utan att logga in: SQL, Python, Spark och dbt. Med film."
   path="/sv/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-28T20:00:00.000Z"
+  dateModified="2026-12-31T12:00:00.000Z"
   authorName="Classifyre"
   articleSection="Livedemo"
   liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
@@ -67,6 +71,7 @@ showcaseAngle: "En tabell, en betydelse, en ägare, en adress."
   }}
   about={[
     "Dataprodukter",
+    "Datakontrakt",
     "Dataprodukters livscykel",
     "Versioner av dataprodukter",
     "Dataägarnas godkännande",
@@ -104,7 +109,7 @@ showcaseAngle: "En tabell, en betydelse, en ägare, en adress."
 />
 
 <ArticleSideRail
-  title="Så bygger du en dataprodukt: fyra sätt och 48 exempel att öppna"
+  title="Så bygger du en dataprodukt: 4 sätt och 48 exempel"
   path="/sv/blog/cases/data-products/"
   tags={["dataprodukter", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/sv/blog/cases/"
@@ -138,16 +143,38 @@ showcaseAngle: "En tabell, en betydelse, en ägare, en adress."
     { label: "Byggda med en live-fråga", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
     { label: "Byggda av ett arbetsflöde", path: "/data-product-examples/data-products?built=workflow&sort=name" },
     { label: "Byggda på annat håll", path: "/data-product-examples/data-products?built=external&sort=name" },
+    { label: "7 incidenter", path: "/data-product-examples/incidents" },
   ]}
 />
 
-## En fråga, två siffror
+## Vad är en dataprodukt?
+
+**En dataprodukt är en tabell som andra kan lita på: den har en betydelse, en ägare och en adress, och ett kontrakt som säger vad den innehåller och hur aktuell den är.** Människor, BI-verktyg och AI-agenter läser alla samma tabell.
+
+| | Vad det är | Vem som svarar för det |
+| --- | --- | --- |
+| **Dataset** | Data på en plats. Vad de betyder får du ta reda på själv | Ofta ingen |
+| **Rapport** | Ett svar, ritat för en fråga | Den som gjorde den |
+| **Dataprodukt** | En tabell med kontrakt, kontroller, versioner och regler för vem som ser vad | En namngiven ägare |
+
+### Varför du behöver en: en fråga, två siffror
 
 Hur mycket sålde vi i november? En rapport säger 455 393. Den andra säger 471 335 €. Båda räknar samma 1 009 beställningar.
 
-Den första rapporten lade ihop pund, franc och euro som om de vore en och samma valuta. Den andra använde kursen från dagen för varje beställning. Ingen gjorde något konstigt, och ändå kommer två personer till mötet med två siffror.
+Den första rapporten lade ihop pund, franc och euro som om de vore en och samma valuta. Den andra använde kursen från dagen för varje beställning. Ingen gjorde något konstigt, och ändå kommer två personer till mötet med två siffror. En dataprodukt avslutar den diskussionen, eftersom alla läser samma tabell.
 
-En **dataprodukt** avslutar den diskussionen. Den är en tabell med en betydelse, en ägare och en adress, och alla läser just den. Det här är en typisk uppsättning: en friluftskedja med butiker i fyra länder och en webbutik. Systemen, dbt, Spark, Metabase och AI-agenterna är riktiga. Företaget, dess människor och dess siffror är skapade för demon.
+Det här är en typisk uppsättning: en friluftskedja med butiker i fyra länder och en webbutik. Systemen, dbt, Spark, Metabase och AI-agenterna är riktiga. Företaget, dess människor och dess siffror är skapade för demon.
+
+## Bygg en dataprodukt i sex steg
+
+1. **Börja med en fråga.** Skriv ner vem som ställer den och vad en rad i svaret är, till exempel en beställning.
+2. **Välj var data skapas.** En live-fråga, ett arbetsflöde, ett arbetsflöde på Spark eller en tabell som din pipeline redan bygger.
+3. **Utse en ägare och skriv kontraktet.** Vilka kolumner som finns, vad de betyder och hur aktuella de är.
+4. **Lägg till kontroller.** Några regler med enkla ord, till exempel: varje beställning har en kund.
+5. **Få ett ja från ägarna** till tabellerna du bygger på, och bestäm vem som ser vilka rader och kolumner.
+6. **Publicera den på en adress.** Ge varje ändring en version, och sätt en sista dag när den inte längre behövs.
+
+Resten av sidan visar varje steg i en arbetsyta som du kan öppna.
 
 ## Se filmen: hela livet på fem minuter
 
@@ -162,7 +189,7 @@ En **dataprodukt** avslutar den diskussionen. Den är en tabell med en betydelse
 
 Filmen (på engelska) bygger en produkt, kontrollerar den, får den godkänd, läser den med tre personer och en AI-agent, ändrar den och avvecklar den. Allt är inspelat i arbetsytan som du kan öppna här.
 
-## Fyra sätt att bygga en
+## Vilket sätt passar dig?
 
 Det första valet i Classifyre är var data skapas. Allt efter det är likadant för alla fyra.
 
@@ -222,6 +249,35 @@ Spark 02 läser 95 000 klick och gör dem till 30 000 besök. 6 754 fyllde en
 ### Byggd på annat håll: din pipeline är kvar
 
 Tio produkter är tabeller som något annat bygger: dbt, en materialiserad vy, ett lakehouse-jobb. Classifyre flyttar dem inte. Det ger dem en ägare, ett kontrakt och en adress och skyddar varje läsning. Ändrar nästa körning en kolumn som kontraktet lovar får läsarna ett fel med orsaken, inte en felaktig siffra.
+
+## Exempel på dataprodukter: hitta ditt
+
+Vart och ett av de 48 namnen säger vilken teknik som används och vad som kommer ut. Börja med det du vill göra:
+
+| Du vill | Teknik | Exempel att öppna |
+| --- | --- | --- |
+| Visa en tabell som den är | Enkel select | [SQL 01: leverantörsfakturor](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+01) |
+| Räkna per månad | Group by | [SQL 05: beställningar per månad](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+05) |
+| Hitta det som betalats två gånger | Self join | [SQL 09: fakturor som betalats två gånger](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+09) |
+| Läsa nästlad JSON | JSON i SQL | [SQL 13: kundomdömen](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+13) |
+| Se vilka som kommer tillbaka | Kohortanalys | [SQL 14: kunder som stannar](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+14) |
+| Visa varje butik bara dess egna rader | Radregler | [SQL 16: en översikt för alla butiker](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+16) |
+| Städa upp namn | Python | [Workflow 03: en leverantör, många stavningar](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+03) |
+| Blicka framåt | Prognos i Python | [Workflow 07: intäkter för åtta veckor](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+07) |
+| Gruppera kunder | Maskininlärning | [Workflow 08: kundsegment](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+08) |
+| Upptäcka konstiga bokföringar | Avvikelsedetektering | [Workflow 09: verifikationer värda en titt](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+09) |
+| Förutse vem som köper | Spark och scikit-learn | [Spark 03: vem kommer att köpa?](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+03) |
+| Publicera en dbt-modell | dbt-tabell | [Built outside 03: månadsbokslut](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+03) |
+| Publicera en fil | CSV på Azure | [Built outside 10: elmätare](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+10) |
+| Definiera intäkter en enda gång | Mätetal | [Metrics 03: hela butikskedjan](https://showcase.classifyre.com/data-product-examples/data-products?q=Metrics+03) |
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="Listan med de 48 dataprodukterna i demon, med läsningar på 30 dagar, hälsa, hur var och en är byggd och dess ägare"
+  caption="48 produkter: 21 live-frågor, 13 arbetsflöden, 4 på Spark och 10 byggda på annat håll. Namnet säger vad var och en lär ut."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## Kontrollera den: en produkt som erkänner ett problem
 
@@ -290,6 +346,22 @@ Version 1.1.0 av leverantörsfakturorna lade till två kolumner. Det stör ingen
 
 När en produkt har gjort sitt bestämmer ägaren en sista dag och utser en efterföljare. Läsarna får veta det direkt, och en gång till en vecka före. Den dagen avvecklas den av sig själv.
 
+## Vad händer när något går sönder?
+
+Den 30 december 2026 hade vi sönder den här arbetsytan med flit. Ett av testerna var en nattlig import som tappade förfallodatumet på 60 fakturor. Inget jobb misslyckades. En regel på fakturatabellen märkte det, och 13 dataprodukter som läser tabellen hamnade i dåligt skick på en gång.
+
+Det blev en incident, inte 13 larm. Den öppnades automatiskt, visade tabellen med den brutna regeln i mitten och löste sig själv när datumen var tillbaka.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/images/data-incident-failed-rule-in-the-middle.webp"
+  alt="Incidentens tavla efter den dåliga importen: tabellen invoices med sin brutna kvalitetsregel och runt den tretton dataprodukter markerade med fel"
+  caption="En orsak, en incident. Tavlan visar vilka produkter som berörs, så att du vet vem du ska säga till."
+  livePath="/data-product-examples/incidents"
+/>
+
+Arbetsytan visar alla sju incidenter från den dagen. Tre löste sig själva. Fyra behövde en människa, till exempel en kundlista som någon hade kopierat till ekonomisystemet. [Webhooks](/sv/webhooks/) kan skicka ett sådant meddelande till Slack, Teams eller ditt ärendesystem.
+
 ## Säga vad siffrorna betyder
 
 Tre produkter bär också nyckeltal. Intäkterna är nedskrivna en gång, med sin beräkning och det som inte räknas. Alla som frågar får just den siffran, även en AI-agent. Det är det [semantiska lagret](/sv/semantic-layer/), och det har en egen sida.
@@ -301,18 +373,12 @@ Tre produkter bär också nyckeltal. Intäkterna är nedskrivna en gång, med si
 - **Ritytan har en gräns.** En fråga inuti en fråga ritas inte. Classifyre säger det och kör SQL precis som du skrev den.
 - **Besökare tittar, de frågar inte.** Alla sidor i arbetsytan är öppna. För att läsa rader krävs ett konto.
 
-<WorkspaceScreen
-  locale="sv"
-  src="/blog/assets/showcase/screens/data-products-examples.webp"
-  alt="Listan med de 48 dataprodukterna i demon, med läsningar på 30 dagar, hälsa, hur var och en är byggd och dess ägare"
-  caption="48 produkter: 21 live-frågor, 13 arbetsflöden, 4 på Spark och 10 byggda på annat håll. Namnet säger vad var och en lär ut."
-  livePath="/data-product-examples/data-products?sort=name"
-/>
-
 ## Läs mer
 
 - [Dataprodukter i Classifyre](/sv/data-products/)
 - [Semantiskt lager och ontologi](/sv/semantic-layer/)
+- [Hantera dataincidenter: 7 steg, testade på 5 fel](/sv/blog/articles/data-incident-management/)
+- [Webhooks: något händer, och dina verktyg vet](/sv/webhooks/)
 - [Dokumentation om dataprodukter](https://docs.classifyre.com/data-products/)
 - [Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen](/sv/blog/cases/zero-copy-data-sharing/)
 - [MCP-åtkomst för varje team](/sv/blog/cases/mcp-for-every-team/)
@@ -325,12 +391,24 @@ Tre produkter bär också nyckeltal. Intäkterna är nedskrivna en gång, med si
       answer: "En tabell med en betydelse, en ägare och en adress, som människor, BI-verktyg och AI-agenter kan lita på. I Classifyre har den också ett kontrakt, kontroller, versioner, masker och en logg över vem som läser den."
     },
     {
+      question: "Vad är skillnaden mellan en dataprodukt och ett dataset?",
+      answer: "Ett dataset är data på en plats. En dataprodukt är ett löfte om dessa data: en namngiven ägare svarar för dem, ett kontrakt säger vilka kolumner som finns och hur aktuella de är, kontroller visar när något inte stämmer, och ändringar kommer som versioner. Samma tabell kan vara båda delarna. Den blir en produkt när någon tar ansvar för den."
+    },
+    {
+      question: "Vad finns det för exempel på dataprodukter?",
+      answer: "Beställningar i euro till dagens kurs, fakturor som betalats två gånger, kundsegment, en intäktsprognos för åtta veckor eller månadsbokslutet som dbt bygger. Arbetsytan i demon har 48 stycken: 21 live-frågor, 13 arbetsflöden i Python, 4 arbetsflöden på Spark och 10 tabeller som byggs av andra verktyg."
+    },
+    {
       question: "Vilket av de fyra sätten ska vi börja med?",
       answer: "Med en live-fråga, om SQL kan svara på frågan. Den kopierar ingenting, och det finns inget jobb att sköta. Bygger en pipeline redan tabellen publicerar du den som den är. Välj ett arbetsflöde när du behöver Python, och Spark när data inte får plats på en maskin."
     },
     {
       question: "Kan våra dbt-modeller bli dataprodukter?",
       answer: "Ja. Välj tabellen som dbt bygger och kolumnerna som läsarna får. Classifyre kontrollerar den efter varje skanning och slutar leverera den när dbt ändrar det som kontraktet lovar. Ditt dbt-projekt förblir som det är."
+    },
+    {
+      question: "Vad händer med en dataprodukt när dess källa slutar fungera?",
+      answer: "Dess status ändras, och sidan säger varför. Classifyre öppnar en enda incident för allt som hör ihop och anger vilka källor, arbetsflöden och dataprodukter som berörs. När allt fungerar igen löser sig incidenten själv. Om personuppgifter har dykt upp på fel ställe måste en människa lösa den."
     },
     {
       question: "Vilka BI-verktyg kan läsa dataprodukter?",

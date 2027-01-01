@@ -1,5 +1,6 @@
 "use client";
 
+import { emitAnalyticsEvent } from "@workspace/ui/lib/analytics-events";
 import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
 
@@ -87,6 +88,10 @@ export function DockerRunBlock({
     // A refused copy is not worth an error state: the command is right there
     // to select by hand.
     if (!(await copyText(command.replace(/ \\\n\s+/g, " ")))) return;
+    emitAnalyticsEvent("install_command_copied", {
+      method: "docker",
+      tag,
+    });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };

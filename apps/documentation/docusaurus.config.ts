@@ -83,9 +83,9 @@ const config: Config = {
   customFields: {
     posthogToken: process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? "",
     posthogHost:
-      process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
+      process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com",
     posthogUiHost:
-      process.env.NEXT_PUBLIC_POSTHOG_UI_HOST ?? "https://us.posthog.com",
+      process.env.NEXT_PUBLIC_POSTHOG_UI_HOST ?? "https://eu.posthog.com",
     gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
   },
 

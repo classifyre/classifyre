@@ -1,7 +1,7 @@
 ---
 slug: /data-products
-title: "Créer un produit de données : quatre façons et 48 exemples à ouvrir"
-description: "Deux rapports, une question, deux chiffres. Voici comment une enseigne règle cela avec des produits de données construits de quatre façons : requête en direct, workflow Python, Spark ou votre propre pipeline. Avec 48 exemples à ouvrir et une vidéo de cinq minutes."
+title: "Créer un produit de données : 4 façons et 48 exemples"
+description: "Ce qu’est un produit de données, comment en construire un en six étapes, et 48 exemples à ouvrir sans connexion : SQL, Python, Spark et dbt. Avec vidéo."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - produits-de-données
@@ -15,6 +15,8 @@ image: /blog/assets/showcase/covers/data-products-fr.webp
 keywords:
   - créer un produit de données
   - exemples de produits de données
+  - qu’est-ce qu’un produit de données
+  - produit de données ou jeu de données
   - cycle de vie d’un produit de données
   - produit de données avec Python
   - produit de données sur Spark
@@ -41,19 +43,21 @@ showcaseAngle: "Une table, un sens, un propriétaire, une adresse."
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-fr.webp"
+  imageAlt="De grandes lettres noires disent : Le produit de données expliqué. À côté tourne une boîte en acier avec une étiquette : produit de données, contrat, propriétaire, version, fraîcheur, état"
+  moving
   eyebrow="Démo en ligne · Produits de données"
-  title="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
+  title="Créer un produit de données : 4 façons et 48 exemples"
   description="Une requête en direct, un workflow Python, un workflow sur Spark ou une table que construit votre propre pipeline. Chaque exemple de cet espace de travail porte le nom de ce qu’il montre, et tous s’ouvrent sans connexion."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
-  description="Deux rapports, une question, deux chiffres. Voici comment une enseigne règle cela avec des produits de données construits de quatre façons : requête en direct, workflow Python, Spark ou votre propre pipeline. Avec 48 exemples à ouvrir et une vidéo de cinq minutes."
+  headline="Créer un produit de données : 4 façons et 48 exemples"
+  description="Ce qu’est un produit de données, comment en construire un en six étapes, et 48 exemples à ouvrir sans connexion : SQL, Python, Spark et dbt. Avec vidéo."
   path="/fr/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-28T20:00:00.000Z"
+  dateModified="2026-12-31T12:00:00.000Z"
   authorName="Classifyre"
   articleSection="Démo en ligne"
   liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
@@ -67,6 +71,7 @@ showcaseAngle: "Une table, un sens, un propriétaire, une adresse."
   }}
   about={[
     "Produits de données",
+    "Contrats de données",
     "Cycle de vie des produits de données",
     "Versions des produits de données",
     "Approbation des propriétaires de données",
@@ -104,7 +109,7 @@ showcaseAngle: "Une table, un sens, un propriétaire, une adresse."
 />
 
 <ArticleSideRail
-  title="Créer un produit de données : quatre façons et 48 exemples à ouvrir"
+  title="Créer un produit de données : 4 façons et 48 exemples"
   path="/fr/blog/cases/data-products/"
   tags={["produits-de-données", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/fr/blog/cases/"
@@ -138,16 +143,38 @@ showcaseAngle: "Une table, un sens, un propriétaire, une adresse."
     { label: "Construits avec une requête en direct", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
     { label: "Construits par un workflow", path: "/data-product-examples/data-products?built=workflow&sort=name" },
     { label: "Construits ailleurs", path: "/data-product-examples/data-products?built=external&sort=name" },
+    { label: "7 incidents", path: "/data-product-examples/incidents" },
   ]}
 />
 
-## Une question, deux chiffres
+## Qu’est-ce qu’un produit de données ?
+
+**Un produit de données est une table sur laquelle les autres peuvent compter : elle a un sens, un propriétaire et une adresse, et un contrat qui dit ce qu’elle contient et si elle est à jour.** Les personnes, les outils de BI et les agents IA lisent tous la même.
+
+| | Ce que c’est | Qui en répond |
+| --- | --- | --- |
+| **Jeu de données** | Des données quelque part. À vous de trouver ce qu’elles veulent dire | Souvent personne |
+| **Rapport** | Une réponse, dessinée pour une question | La personne qui l’a fait |
+| **Produit de données** | Une table avec un contrat, des contrôles, des versions et des règles sur qui voit quoi | Un propriétaire nommé |
+
+### Pourquoi il vous en faut un : une question, deux chiffres
 
 Combien avons-nous vendu en novembre ? Un rapport dit 455 393. L’autre dit 471 335 €. Les deux comptent les mêmes 1 009 commandes.
 
-Le premier rapport a additionné des livres, des francs et des euros comme s’il s’agissait d’une seule monnaie. Le second a pris le taux du jour de chaque commande. Personne n’a rien fait d’étrange, et pourtant deux personnes arrivent en réunion avec deux chiffres.
+Le premier rapport a additionné des livres, des francs et des euros comme s’il s’agissait d’une seule monnaie. Le second a pris le taux du jour de chaque commande. Personne n’a rien fait d’étrange, et pourtant deux personnes arrivent en réunion avec deux chiffres. Un produit de données met fin à cette discussion, parce que tout le monde lit la même table.
 
-Un **produit de données** met fin à cette discussion. C’est une table avec un sens, un propriétaire et une adresse, et tout le monde lit celle-là. Voici une configuration typique : une enseigne d’articles de plein air avec des magasins dans quatre pays et une boutique en ligne. Les systèmes, dbt, Spark, Metabase et les agents IA sont réels. L’entreprise, ses équipes et ses chiffres ont été créés pour la démo.
+Voici une configuration typique : une enseigne d’articles de plein air avec des magasins dans quatre pays et une boutique en ligne. Les systèmes, dbt, Spark, Metabase et les agents IA sont réels. L’entreprise, ses équipes et ses chiffres ont été créés pour la démo.
+
+## Construire un produit de données en six étapes
+
+1. **Partez d’une question.** Notez qui la pose et ce qu’est une ligne de la réponse, par exemple une commande.
+2. **Choisissez où les données sont produites.** Une requête en direct, un workflow, un workflow sur Spark ou une table que votre pipeline construit déjà.
+3. **Nommez un propriétaire et écrivez le contrat.** Quelles colonnes, ce qu’elles veulent dire et à quel rythme elles sont mises à jour.
+4. **Ajoutez des contrôles.** Quelques règles en mots simples, comme : chaque commande a un client.
+5. **Obtenez l’accord des propriétaires** des tables que vous utilisez, et décidez qui voit quelles lignes et quelles colonnes.
+6. **Publiez-le à une adresse.** Donnez une version à chaque changement, et fixez un dernier jour quand il ne sert plus.
+
+La suite de cette page montre chaque étape dans un espace de travail que vous pouvez ouvrir.
 
 ## À regarder : toute la vie en cinq minutes
 
@@ -162,7 +189,7 @@ Un **produit de données** met fin à cette discussion. C’est une table avec u
 
 La vidéo (en anglais) construit un produit, le contrôle, le fait approuver, le lit avec trois personnes et un agent IA, le fait évoluer et le retire. Tout a été enregistré dans l’espace de travail que vous pouvez ouvrir ici.
 
-## Quatre façons d’en construire un
+## Quelle façon choisir ?
 
 Le premier choix dans Classifyre est l’endroit où naissent les données. Tout ce qui suit est identique pour les quatre.
 
@@ -222,6 +249,35 @@ Spark 02 lit 95 000 clics et en fait 30 000 visites. 6 754 ont rempli un p
 ### Construit ailleurs : votre pipeline reste
 
 Dix produits sont des tables que construit un autre outil : dbt, une vue matérialisée, un job de lakehouse. Classifyre ne les déplace pas. Il leur donne un propriétaire, un contrat et une adresse, et protège chaque lecture. Si la prochaine exécution modifie une colonne promise par le contrat, les lecteurs reçoivent une erreur avec sa raison, et non un chiffre faux.
+
+## Exemples de produits de données : trouvez le vôtre
+
+Chacun des 48 noms dit quelle technique il utilise et ce qu’il donne. Partez de ce que vous voulez faire :
+
+| Vous voulez | Technique | Exemple à ouvrir |
+| --- | --- | --- |
+| Montrer une table telle quelle | Select simple | [SQL 01 : factures fournisseurs](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+01) |
+| Compter par mois | Group by | [SQL 05 : commandes par mois](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+05) |
+| Trouver ce qui a été payé deux fois | Self join | [SQL 09 : factures payées deux fois](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+09) |
+| Lire du JSON imbriqué | JSON en SQL | [SQL 13 : avis des clients](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+13) |
+| Voir qui revient | Analyse de cohortes | [SQL 14 : fidélité des clients](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+14) |
+| Montrer à chaque magasin ses propres lignes | Règles de lignes | [SQL 16 : un tableau de bord pour tous les magasins](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+16) |
+| Nettoyer des noms | Python | [Workflow 03 : un fournisseur, plusieurs orthographes](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+03) |
+| Regarder devant | Prévision en Python | [Workflow 07 : chiffre d’affaires sur huit semaines](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+07) |
+| Regrouper les clients | Apprentissage automatique | [Workflow 08 : segments de clients](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+08) |
+| Repérer des écritures étranges | Détection d’anomalies | [Workflow 09 : écritures à regarder de près](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+09) |
+| Prédire qui va acheter | Spark et scikit-learn | [Spark 03 : qui va acheter ?](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+03) |
+| Publier un modèle dbt | Table dbt | [Built outside 03 : clôture mensuelle](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+03) |
+| Publier un fichier | CSV sur Azure | [Built outside 10 : compteurs d’énergie](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+10) |
+| Définir le chiffre d’affaires une fois | Métriques | [Metrics 03 : toute l’enseigne](https://showcase.classifyre.com/data-product-examples/data-products?q=Metrics+03) |
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="La liste des 48 produits de données de la démo, avec les lectures sur 30 jours, l’état, la façon dont chacun est construit et son propriétaire"
+  caption="48 produits : 21 requêtes en direct, 13 workflows, 4 sur Spark et 10 construits ailleurs. Le nom dit ce que chacun montre."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## Le contrôler : un produit qui admet un problème
 
@@ -290,6 +346,22 @@ La version 1.1.0 des factures fournisseurs a ajouté deux colonnes. Cela ne cass
 
 Quand un produit a fait son temps, son propriétaire fixe un dernier jour et nomme le successeur. Les lecteurs l’apprennent tout de suite, puis de nouveau une semaine avant. Ce jour-là, il se retire tout seul.
 
+## Que se passe-t-il quand quelque chose casse ?
+
+Le 30 décembre 2026, nous avons cassé cet espace de travail exprès. L’un des tests était un import de nuit qui a perdu la date d’échéance de 60 factures. Aucun traitement n’a échoué. Une règle sur la table des factures l’a remarqué, et 13 produits de données qui lisent cette table sont passés en mauvais état d’un coup.
+
+Il y a eu un incident, pas 13 alertes. Il s’est ouvert automatiquement, a montré au centre la table avec la règle non respectée, et s’est résolu tout seul quand les dates sont revenues.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/images/data-incident-failed-rule-in-the-middle.webp"
+  alt="Le tableau de l’incident après le mauvais import : la table invoices avec sa règle de qualité non respectée et, autour, treize produits de données marqués en échec"
+  caption="Une cause, un incident. Le tableau montre quels produits sont touchés, et donc qui prévenir."
+  livePath="/data-product-examples/incidents"
+/>
+
+L’espace de travail montre les sept incidents de cette journée. Trois se sont résolus tout seuls. Quatre ont demandé une personne, par exemple une liste de clients que quelqu’un avait copiée en comptabilité. Les [webhooks](/fr/webhooks/) peuvent envoyer un tel message à Slack, à Teams ou à votre gestion de tickets.
+
 ## Dire ce que les chiffres veulent dire
 
 Trois produits portent aussi des indicateurs. Le chiffre d’affaires est écrit une fois, avec son calcul et ce qui ne compte pas. Tous ceux qui le demandent obtiennent celui-là, un agent IA aussi. C’est la [couche sémantique](/fr/semantic-layer/), et elle a sa propre page.
@@ -301,18 +373,12 @@ Trois produits portent aussi des indicateurs. Le chiffre d’affaires est écrit
 - **Le canevas a une limite.** Une requête dans une requête n’est pas dessinée. Classifyre le dit et exécute le SQL tel que vous l’avez écrit.
 - **On visite sans interroger.** Toutes les pages de l’espace de travail sont ouvertes. Pour lire des lignes, il faut un compte.
 
-<WorkspaceScreen
-  locale="fr"
-  src="/blog/assets/showcase/screens/data-products-examples.webp"
-  alt="La liste des 48 produits de données de la démo, avec les lectures sur 30 jours, l’état, la façon dont chacun est construit et son propriétaire"
-  caption="48 produits : 21 requêtes en direct, 13 workflows, 4 sur Spark et 10 construits ailleurs. Le nom dit ce que chacun montre."
-  livePath="/data-product-examples/data-products?sort=name"
-/>
-
 ## À lire aussi
 
 - [Les produits de données dans Classifyre](/fr/data-products/)
 - [Couche sémantique et ontologie](/fr/semantic-layer/)
+- [Gestion des incidents de données : 7 étapes, testées sur 5 pannes](/fr/blog/articles/data-incident-management/)
+- [Webhooks : quelque chose arrive, vos outils le savent](/fr/webhooks/)
 - [Documentation des produits de données](https://docs.classifyre.com/data-products/)
 - [Partager des données avec des partenaires : des tables gouvernées en direct, plus de CSV par e-mail](/fr/blog/cases/zero-copy-data-sharing/)
 - [MCP pour chaque équipe](/fr/blog/cases/mcp-for-every-team/)
@@ -325,12 +391,24 @@ Trois produits portent aussi des indicateurs. Le chiffre d’affaires est écrit
       answer: "Une table avec un sens, un propriétaire et une adresse, sur laquelle les personnes, les outils de BI et les agents IA peuvent compter. Dans Classifyre, elle a aussi un contrat, des contrôles, des versions, des masques et un journal de ceux qui la lisent."
     },
     {
+      question: "Quelle est la différence entre un produit de données et un jeu de données ?",
+      answer: "Un jeu de données, ce sont des données quelque part. Un produit de données est une promesse sur ces données : un propriétaire nommé en répond, un contrat dit quelles colonnes existent et à quel rythme elles sont mises à jour, des contrôles montrent quand quelque chose ne va pas, et les changements arrivent sous forme de versions. La même table peut être les deux. Elle devient un produit quand quelqu’un en prend la responsabilité."
+    },
+    {
+      question: "Quels sont des exemples de produits de données ?",
+      answer: "Des commandes en euros au taux du jour, des factures payées deux fois, des segments de clients, une prévision du chiffre d’affaires sur huit semaines ou la clôture mensuelle que construit dbt. L’espace de travail de la démo en compte 48 : 21 requêtes en direct, 13 workflows Python, 4 workflows sur Spark et 10 tables construites par d’autres outils."
+    },
+    {
       question: "Par laquelle des quatre façons commencer ?",
       answer: "Par une requête en direct, si SQL peut répondre à la question. Elle ne copie rien, et il n’y a aucun job à surveiller. Si un pipeline construit déjà la table, publiez cette table telle quelle. Prenez un workflow quand il vous faut Python, et Spark quand les données ne tiennent pas sur une seule machine."
     },
     {
       question: "Nos modèles dbt peuvent-ils devenir des produits de données ?",
       answer: "Oui. Choisissez la table que construit dbt et les colonnes pour les lecteurs. Classifyre la contrôle après chaque analyse et cesse de la servir quand dbt modifie ce que promet le contrat. Votre projet dbt reste tel quel."
+    },
+    {
+      question: "Que devient un produit de données quand sa source tombe en panne ?",
+      answer: "Son état change, et la page dit pourquoi. Classifyre ouvre un seul incident pour tout ce qui va ensemble et nomme les sources, les workflows et les produits de données touchés. Quand tout fonctionne à nouveau, l’incident se résout tout seul. Si des données personnelles sont apparues au mauvais endroit, c’est à une personne de le résoudre."
     },
     {
       question: "Quels outils de BI peuvent lire les produits de données ?",

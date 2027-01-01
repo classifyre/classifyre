@@ -1,0 +1,296 @@
+---
+slug: /change-a-table-without-breaking-reports
+title: "Modifier une table dans dbt sans casser les rapports"
+description: "Nous avons modifié une table dbt de cinq façons. Les tests dbt n’en ont vu aucune. Deux courtes requêtes SQL ont trouvé les cinq. Les voici, et comment faire tourner l’ancienne et la nouvelle version côte à côte."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - dbt
+  - qualite-des-donnees
+  - sql
+  - contrats-de-donnees
+  - changement-de-schema
+image: /blog/assets/images/change-a-table-without-breaking-reports.webp
+keywords:
+  - dbt breaking change
+  - modifier schéma dbt
+  - dbt model versions
+  - contrat dbt
+  - comparer deux tables sql
+  - data diff open source
+  - recce dbt
+  - renommer colonne dbt
+  - migration de schéma sans casse
+  - pg_stat_statements qui lit une table
+  - tests dbt verts chiffres faux
+authors:
+  - classifyre
+social:
+  description: "Tous les tests dbt étaient verts, et lundi le rapport des ventes était faux de 17 %. Quelqu’un avait remplacé les livres par des euros en gardant le nom de la colonne. Deux courtes requêtes le voient avant vos collègues."
+  twitterTitle: "Modifier une table dans dbt sans casser les rapports"
+  twitterDescription: "Nous avons modifié une table dbt de cinq façons. Les tests dbt n’en ont vu aucune. Deux courtes requêtes SQL ont trouvé les cinq. Les voici, et comment faire tourner l’ancienne et la nouvelle version côte à côte."
+  tags: ["dbt", "Changement de schéma", "Qualité des données", "Contrats de données", "Versions de tables"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  eyebrow="Guide"
+  title="Modifier une table dans dbt sans casser les rapports"
+  description="Le build est passé. Les tests sont passés. Lundi, le rapport des ventes affiche 84 545 pour les bottes, et il devrait afficher 72 261. Personne n’a vendu plus de bottes. Quelqu’un a remplacé les livres par des euros."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Modifier une table dans dbt sans casser les rapports"
+  description="Nous avons modifié une table dbt de cinq façons. Les tests dbt n’en ont vu aucune. Deux courtes requêtes SQL ont trouvé les cinq. Les voici, et comment faire tourner l’ancienne et la nouvelle version côte à côte."
+  path="/fr/blog/articles/change-a-table-without-breaking-reports"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  about={["dbt", "Changement de schéma", "Qualité des données", "Contrats de données", "Versions de tables"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Modifier une table dans dbt sans casser les rapports"
+  path="/fr/blog/articles/change-a-table-without-breaking-reports/"
+  tags={["dbt", "qualite-des-donnees", "sql", "contrats-de-donnees", "changement-de-schema"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="All dbt Tests Passed. The Numbers Were Still Wrong"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Un test dbt demande si une table est correcte. Il ne demande pas si c’est encore la même
+table.** Avant de remplacer une table que d’autres lisent, comparez donc la nouvelle à
+l’ancienne. Deux courtes requêtes suffisent : une pour les colonnes, une pour l’argent.
+
+Nous avons construit une petite table de ventes avec dbt sur PostgreSQL et l’avons
+modifiée de cinq façons courantes dans toute entreprise. Puis nous avons regardé qui s’en
+aperçoit.
+
+## Cinq changements, et qui les remarque
+
+| Ce que nous avons changé | Tests dbt | Contrat dbt, mis à jour avec | dbt comparé à la production | Recce, sans réglage | Nos deux requêtes |
+| --- | --- | --- | --- | --- | --- |
+| **Une colonne change de nom** | Non | Non | Avertit | Oui | **Oui** |
+| **Une colonne est supprimée** | Non | Non | Avertit | Oui | **Oui** |
+| **Un nombre devient du texte** | Non | Non | Avertit | Oui | **Oui** |
+| **Les livres deviennent des euros, même nom** | Non | Non | Non | Seulement « code modifié » | **Oui** |
+| **L’adresse e-mail des clients est ajoutée** | Non | Non | Non | Oui | **Oui** |
+
+![Un train miniature avec cinq wagons, un pour chaque changement. Les deux premiers feux de chaque signal sont verts, alors que les cinq wagons ne sont plus les mêmes](/blog/assets/images/table-change-five-signals.webp)
+
+Les tests dbt ne sont pas mauvais. Nous avions `not_null` et d’autres du même genre, et
+chacun restait vrai. Une table en euros n’a pas de lignes vides non plus.
+
+Le [contrat](https://docs.getdbt.com/docs/mesh/govern/model-contracts) surprend davantage.
+Il arrête un build quand la table ne correspond pas à sa description. Mais une personne
+soigneuse modifie la description en même temps que la table, et tout correspond à nouveau.
+C’est ce que nous avons fait, et les cinq sont passés.
+
+## Requête 1 : les colonnes sont-elles les mêmes ?
+
+Construisez d’abord la nouvelle version dans un schéma de test. Puis demandez :
+
+```sql
+SELECT column_name, o.data_type AS old, n.data_type AS new
+FROM (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'prod' AND table_name = 'weekly_sales') o
+FULL JOIN
+     (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'test' AND table_name = 'weekly_sales') n
+USING (column_name)
+WHERE o.data_type IS DISTINCT FROM n.data_type;
+```
+
+Vous obtenez une ligne pour chaque colonne nouvelle, disparue ou d’un autre type. Aucune
+ligne veut dire que la forme est la même. Cela trouve quatre des cinq changements. Le
+cinquième se cache dans les chiffres.
+
+## Requête 2 : l’argent est-il le même ?
+
+```sql
+SELECT category, sum(o.revenue) AS old, sum(n.revenue) AS new
+FROM prod.weekly_sales o
+JOIN test.weekly_sales n USING (week_start, category)
+WHERE week_start < date_trunc('week', current_date)
+GROUP BY category;
+```
+
+Voici le résultat après le passage des livres aux euros :
+
+| Catégorie | Avant | Après |
+| --- | --- | --- |
+| Boots | 72,261.00 | 84,545.37 |
+| Jackets | 73,020.00 | 85,433.40 |
+| Tents | 73,579.00 | 86,087.43 |
+
+![Trois paires de tours de pièces avec les noms Boots, Jackets et Tents. La tour dorée est chaque fois 17 % plus haute que la tour argentée](/blog/assets/images/table-change-coins.webp)
+
+Tout est exactement 17 % plus haut. Une bonne semaine ne ressemble pas à cela. Un taux de
+change, si.
+
+Trois choses rendent cette requête utile :
+
+- **Laissez de côté la semaine en cours.** Elle bouge encore, elle est donc toujours
+  différente.
+- **Prenez une somme que les gens connaissent.** Ventes, commandes, factures ouvertes. Si
+  la direction la regarde, comparez-la.
+- **Fixez une limite quand la requête tourne toute seule.** Cette ligne ne montre que ce
+  qui a bougé de plus de 2 %. Le chiffre est le nôtre, choisissez le vôtre :
+
+```sql
+HAVING abs(sum(n.revenue) / sum(o.revenue) - 1) > 0.02
+```
+
+Enregistrées dans deux fichiers du dossier `tests`, les deux requêtes sont exécutées par
+dbt à chaque build.
+
+## Si vous voulez un outil
+
+[Recce](https://github.com/DataRecce/recce) est open source (Apache-2.0) et fait pour
+cela : il place votre changement dbt à côté de la production. Dans notre test, il a montré
+quatre des cinq changements sans aucun réglage. Pour les euros, il a seulement dit que le
+code avait changé. Nous lui avons donc indiqué quelle somme surveiller, et il a trouvé les
+cinq :
+
+```yaml
+checks:
+  - name: Revenue by category
+    type: query_diff
+    params:
+      sql_template: >-
+        select category, sum(revenue) as revenue
+        from {{ ref('weekly_sales') }} group by 1 order by 1
+      primary_keys: [category]
+```
+
+Vous lirez peut-être aussi des choses sur `data-diff` de Datafold. Son [dépôt open
+source](https://github.com/datafold/data-diff) a été archivé en mai 2024. Nous ne
+commencerions pas avec lui aujourd’hui.
+
+## Si le changement est juste, posez une deuxième voie
+
+Parfois, les euros sont exactement ce que tout le monde veut. Ne remplacez pas pour autant
+l’ancienne table un dimanche soir. Mettez la nouvelle à côté.
+
+![Deux trains sur deux voies côte à côte. Celui de devant a un wagon vert marqué REVENUE_EUR ; derrière, l’ancien train s’arrête encore aux quais Metabase et Vera.xlsx](/blog/assets/images/table-change-second-track.webp)
+
+**1. Nouveau sens, nouveau nom.** `revenue` reste en livres. La nouvelle colonne s’appelle
+`revenue_eur`. Personne n’a à deviner.
+
+**2. Deux versions côte à côte.** dbt propose pour cela des [versions de
+modèles](https://docs.getdbt.com/docs/mesh/govern/model-versions). Un détail échappe
+facilement : sans l’`alias`, dbt renomme votre ancienne table en `weekly_sales_v1`, et les
+rapports cassent quand même.
+
+```yaml
+models:
+  - name: weekly_sales
+    latest_version: 1
+    versions:
+      - v: 1
+        config:
+          alias: weekly_sales
+      - v: 2
+```
+
+**3. Regardez qui lit encore l’ancienne.** Donnez à chaque outil son propre identifiant.
+Postgres peut alors vous le dire, avec l’extension
+[pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html) :
+
+```sql
+SELECT r.rolname AS who, sum(s.calls) AS reads
+FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid
+WHERE s.query ILIKE '%weekly_sales%'
+GROUP BY 1 ORDER BY 2 DESC;
+```
+
+Dans notre test : Metabase, 19 fois. Une feuille de calcul, une fois. Vous écrivez donc à
+une personne, et pas à toute l’entreprise. Quand personne n’est passé pendant un mois,
+supprimez l’ancienne table. Laissez passer une fin de mois ou de trimestre, car certains
+rapports ne tournent qu’à ce moment-là.
+
+**Un piège :** nous avons placé une vue devant la table pour garder l’ancien nom. À
+l’exécution suivante, dbt a remplacé la table, et notre vue avait disparu. Si vous voulez
+une telle vue, construisez-la aussi avec dbt.
+
+## Où Classifyre aide, et où il n’aide pas
+
+Les deux requêtes suffisent pour une table. Le plus difficile est de savoir qui la lit :
+quels rapports, quelles personnes, quels autres produits de données. Nous développons
+Classifyre pour tenir cette liste. Il lit vos bases de données, dbt et vos outils de BI,
+montre les [produits de données](https://docs.classifyre.com/data-products) qui dépendent
+d’une table et garde deux versions côte à côte. Si une colonne promise disparaît, le scan
+suivant ferme la table et dit laquelle manque.
+
+Ce qu’il ne voit pas tout seul : que les livres sont devenues des euros. La colonne a le
+même nom et le même type. Pour cela, il vous faut toujours la requête deux.
+
+Ce qu’il faut à une table pour que d’autres puissent s’y fier se trouve dans [48 exemples
+de produits de données](/fr/blog/cases/data-products/).
+
+## Questions fréquentes
+
+### Pourquoi les tests dbt passent-ils quand les chiffres sont faux ?
+Parce qu’ils vérifient des règles à l’intérieur d’une table, comme l’absence de valeurs
+vides ou de doublons. Ils ne comparent pas la nouvelle table à celle d’hier. Une mauvaise
+devise n’enfreint aucune règle.
+
+### Un contrat dbt empêche-t-il les changements incompatibles ?
+Seulement si personne ne modifie le contrat en même temps. dbt peut avertir quand un
+contrat diffère de la production, mais il lui faut pour cela les fichiers de la dernière
+exécution en production. Un changement de sens, comme une autre devise, reste invisible
+dans les deux cas.
+
+### Comment renommer une colonne sans risque ?
+Ajoutez la nouvelle colonne, gardez l’ancienne et prévenez ceux qui la lisent. Supprimez
+l’ancienne quand le journal montre que plus personne ne la lit. Pendant un temps, vous
+avez les deux, et rien ne casse.
+
+### Comment comparer deux tables en SQL ?
+Comparez d’abord les colonnes d’`information_schema.columns`, puis une somme par groupe.
+Ligne par ligne n’est utile que si les sommes diffèrent et que vous ne savez pas pourquoi.
+
+## Avant votre prochain changement
+
+Posez deux questions. Les colonnes sont-elles les mêmes ? L’argent est-il le même ? Les
+deux requêtes tiennent dans un fichier et prennent quelques minutes. Et si vous voulez
+voir qui lit vos tables, vous pouvez lancer Classifyre sur votre propre machine. Il est
+open source (Apache-2.0).
+
+<Button asChild size="lg">
+  <a href="/fr/get/">Lancer Classifyre avec Docker</a>
+</Button>
+
+*Testé le 31 décembre 2026 avec PostgreSQL 16, dbt 1.12 et Recce 1.77 ; la comparaison de
+dbt avec la production et les lectures par identifiant, le 23 décembre. Tous les chiffres
+sont des données de test. Les images viennent de notre film. Les noms d’autres entreprises
+et produits sont des marques de leurs propriétaires, qui ne sont pas affiliés à
+Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/change-a-table-without-breaking-reports"
+  heading="Autres articles du blog"
+/>

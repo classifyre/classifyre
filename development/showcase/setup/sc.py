@@ -331,7 +331,7 @@ class Workspace:
             "categoryIds": [ids[c] for c in self.categories],
             "externalLinks": [{"title": label, "url": url} for label, url in self.links]}
         # The animated cover of the case page; a workspace without one gets the drawn still.
-        covers = (LOOPS / f"{self.slug}-en-loop.webp", KIT / "covers" / f"{self.slug}.png")
+        covers = (LOOPS / f"{self.slug}-en-loop.webp", *(KIT / "covers" / f"{self.slug}{end}" for end in (".webp", ".png")))
         cover = next((c for c in covers if c.exists()), None)
         if cover:
             import base64

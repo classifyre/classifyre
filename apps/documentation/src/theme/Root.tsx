@@ -6,6 +6,7 @@ import OriginalRoot from "@theme-original/Root";
 
 import { CookieConsentBanner } from "@workspace/ui/components/cookie-consent-banner";
 import { useAnalyticsConsent } from "@workspace/ui/hooks/use-analytics-consent";
+import { subscribeToAnalyticsEvents } from "@workspace/ui/lib/analytics-events";
 import { disableGoogleAnalytics } from "@workspace/ui/lib/cookie-consent";
 import { privacyPolicyUrl } from "@workspace/ui/lib/site-links";
 
@@ -120,11 +121,12 @@ function ConsentGatedPostHog({
 
     if (!initialised) {
       posthog.init(token, {
-        api_host: host ?? "https://us.i.posthog.com",
-        ui_host: uiHost ?? "https://us.posthog.com",
+        api_host: host ?? "https://eu.i.posthog.com",
+        ui_host: uiHost ?? "https://eu.posthog.com",
         defaults: "2026-01-30",
-        capture_pageview: true,
+        capture_pageview: "history_change",
         capture_pageleave: true,
+        cross_subdomain_cookie: true,
         person_profiles: "identified_only",
         // No surveys are configured; skip loading the 50 KB surveys bundle.
         disable_surveys: true,
@@ -135,6 +137,48 @@ function ConsentGatedPostHog({
 
     posthog.opt_in_capturing();
   }, [allowed, initialised, token, host, uiHost]);
+
+  React.useEffect(() => {
+    if (!initialised || !allowed) return;
+
+    const unsubscribe = subscribeToAnalyticsEvents(({ name, properties }) => {
+      posthog.capture(name, properties);
+    });
+
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.dataset.analyticsTracked === "true") return;
+
+      let url: URL;
+      try {
+        url = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+
+      if (
+        url.hostname === "github.com" &&
+        url.pathname.toLowerCase().startsWith("/classifyre")
+      ) {
+        posthog.capture("github_clicked", {
+          source_path: window.location.pathname,
+          target_path: url.pathname,
+        });
+      } else if (url.hostname === "showcase.classifyre.com") {
+        posthog.capture("showcase_launched", {
+          source_path: window.location.pathname,
+          target_path: url.pathname,
+        });
+      }
+    };
+
+    document.addEventListener("click", onDocumentClick, { capture: true });
+    return () => {
+      unsubscribe();
+      document.removeEventListener("click", onDocumentClick, { capture: true });
+    };
+  }, [allowed, initialised]);
 
   if (!token || !initialised) {
     return <>{children}</>;

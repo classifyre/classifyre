@@ -90,8 +90,10 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
   args: ["--use-angle=metal", "--enable-gpu"],
 });
-const jobs = COVERS.filter(
-  ({ slug }) => !wanted.length || wanted.includes(slug),
+// The cover of the Data Products post is a ray-traced picture made elsewhere, so
+// this scene is only drawn when it is asked for by name.
+const jobs = COVERS.filter(({ slug }) =>
+  wanted.length ? wanted.includes(slug) : slug !== "data-products",
 ).flatMap((cover) =>
   (locales.length ? locales : LOCALES).map((locale) => ({ ...cover, locale })),
 );

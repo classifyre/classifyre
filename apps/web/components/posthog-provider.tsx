@@ -4,6 +4,7 @@ import * as React from "react";
 import type { PostHog } from "posthog-js";
 
 import { useAnalyticsConsent } from "@workspace/ui/hooks/use-analytics-consent";
+import { subscribeToAnalyticsEvents } from "@workspace/ui/lib/analytics-events";
 
 import {
   readCookieConsentRuntimeConfig,
@@ -63,8 +64,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           api_host: config.apiHost,
           ui_host: config.uiHost,
           defaults: "2026-01-30",
-          capture_pageview: true,
+          capture_pageview: "history_change",
           capture_pageleave: true,
+          cross_subdomain_cookie: true,
           person_profiles: "identified_only",
         });
         setLoaded({ client: posthog, Provider: PHProvider });
@@ -75,6 +77,13 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, [allowed, consentRequired, loaded]);
+
+  React.useEffect(() => {
+    if (!loaded || !allowed) return;
+    return subscribeToAnalyticsEvents(({ name, properties }) => {
+      loaded.client.capture(name, properties);
+    });
+  }, [allowed, loaded]);
 
   if (!loaded) {
     return <>{children}</>;

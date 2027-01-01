@@ -1,3 +1,5 @@
+import * as React from "react";
+import { emitAnalyticsEvent } from "@workspace/ui/lib/analytics-events";
 import { siteLocale } from "@site/src/lib/locale";
 import { getSite } from "@site/src/content/site";
 import Link from "@docusaurus/Link";
@@ -8,7 +10,17 @@ import { NoIndex } from "@site/src/components/no-index";
 
 export default function NotFoundContent() {
   const { i18n } = useDocusaurusContext();
-  const words = getSite(siteLocale(i18n.currentLocale)).notFound;
+  const locale = siteLocale(i18n.currentLocale);
+  const words = getSite(locale).notFound;
+
+  React.useEffect(() => {
+    emitAnalyticsEvent("page_not_found", {
+      path: window.location.pathname,
+      referrer: document.referrer || null,
+      surface: "marketing",
+      locale,
+    });
+  }, [locale]);
 
   return (
     <>

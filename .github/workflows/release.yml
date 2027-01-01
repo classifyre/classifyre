@@ -686,3 +686,32 @@ jobs:
       version: ${{ needs.release.outputs.version }}
     secrets:
       KUBECONFIG: ${{ secrets.KUBECONFIG }}
+
+  announce:
+    name: Announce release in Slack
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.released_tag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.released_tag }}
+          persist-credentials: false
+
+      - name: Post release notes to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_RELEASE_WEBHOOK_URL }}
+          VERSION: ${{ needs.release.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SLACK_WEBHOOK_URL}" ]]; then
+            echo "::notice::SLACK_RELEASE_WEBHOOK_URL secret is not set; skipping Slack announcement."
+            exit 0
+          fi
+          node scripts/notify-slack-release.mjs "${VERSION}" --repo "${REPO}"

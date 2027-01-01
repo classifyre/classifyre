@@ -16,12 +16,12 @@ Self-hosted observability stack for Classifyre — OpenTelemetry Collector gatew
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://grafana-community.github.io/helm-charts | grafana | 10.5.15 |
-| https://grafana-community.github.io/helm-charts | tempo | 1.24.4 |
-| https://grafana.github.io/helm-charts | loki | 7.7.0 |
+| https://grafana-community.github.io/helm-charts | grafana | 10.7.0 |
+| https://grafana-community.github.io/helm-charts | tempo | 1.26.7 |
+| https://grafana.github.io/helm-charts | loki | 7.8.0 |
 | https://grafana.github.io/helm-charts | mimir-distributed | 6.2.3 |
 | https://grafana.github.io/helm-charts | promtail | 6.17.1 |
-| https://open-telemetry.github.io/opentelemetry-helm-charts | opentelemetry-collector | 0.184.3 |
+| https://open-telemetry.github.io/opentelemetry-helm-charts | opentelemetry-collector | 0.185.0 |
 
 ## Values
 

@@ -1,0 +1,268 @@
+---
+slug: /data-masking-leak-test
+title: "Does Your Data Masking Leak? One Query, Five Databases"
+description: "Some databases hide a name but still filter by it, so anybody can guess it letter by letter. The query that shows it, results for five databases, and what to do about it."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - data-masking
+  - sql
+  - data-privacy
+  - sql-server
+  - postgresql
+image: /blog/assets/images/data-masking-leak-test.webp
+keywords:
+  - data masking
+  - dynamic data masking
+  - sql server dynamic data masking bypass
+  - oracle data redaction
+  - postgresql anonymizer
+  - trino column mask
+  - snowflake masking policy
+  - bigquery data masking
+  - data masking inference attack
+  - masked column where clause
+  - hash personal data salt
+authors:
+  - classifyre
+social:
+  description: "SQL Server and Oracle hid the names and still told us how many start with A. After 99 questions we had the first full name. Test your own masking in two minutes."
+  twitterTitle: "Does Your Data Masking Leak? One Query, Five Databases"
+  twitterDescription: "Some databases hide a name but still filter by it, so anybody can guess it letter by letter. The query that shows it, results for five databases, and what to do about it."
+  tags: ["Data masking", "Dynamic data masking", "SQL Server", "Data privacy", "SQL"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  eyebrow="Guide"
+  title="Does Your Data Masking Leak? One Query, Five Databases"
+  description="Your analyst sees four stars where the name should be. Then they count how many names start with A, and get the right number. That is a mask you can open."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Does Your Data Masking Leak? One Query, Five Databases"
+  description="Some databases hide a name but still filter by it, so anybody can guess it letter by letter. The query that shows it, results for five databases, and what to do about it."
+  path="/blog/articles/data-masking-leak-test"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  about={["Data masking", "Dynamic data masking", "SQL Server", "Data privacy", "SQL"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Does Your Data Masking Leak? One Query, Five Databases"
+  path="/blog/articles/data-masking-leak-test/"
+  tags={["data-masking", "sql", "data-privacy", "sql-server", "postgresql"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Does Your Data Masking Leak? 5 Databases, 1 Query"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**A data mask leaks when it hides a value on the screen but the database still filters,
+joins and sorts by the real one.** Then anybody who can write a query can guess the value,
+one letter at a time, without ever seeing it. You can find out in two minutes if yours
+does. Log in as somebody who should only see masked names, and run this on a system you
+are allowed to test:
+
+```sql
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+```
+
+If the answer is **0**, the mask holds. If it is the right number, it leaks.
+
+We ran this and a few harder questions on five databases with the same 900 test customers.
+
+## The result: two leak, three hold
+
+The truth: 77 names start with A, 68 with An, 33 with Ann. The analyst should learn none
+of it.
+
+| Database and mask | Names with A / An / Ann | 50 known e-mail addresses found | A full name by guessing |
+| --- | --- | --- | --- |
+| **SQL Server 2022**, dynamic data masking | 77 / 68 / 33 | 50 of 50 | Yes, 99 questions |
+| **Oracle 23ai Free**, Data Redaction | 77 / 68 / 33 | 50 of 50 | Yes, 203 questions |
+| **PostgreSQL 16** with Anonymizer | 0 / 0 / 0 | 0 | No |
+| **Trino 476**, column mask | 0 / 0 / 0 | 0 | No |
+| **PostgreSQL 16**, a plain view | 0 / 0 / 0 | 0 | No |
+
+In SQL Server, the first full name took half a second. And you don't have to ask one by
+one: a single query, with no extra rights, gave back all 900 names.
+
+![A steel safe labelled SQL Server with four letter wheels. The first wheel has turned from a star to the letter A, and the counter below shows 77](/blog/assets/images/data-masking-right-number.webp)
+
+This is no secret and no bug. Microsoft writes that dynamic data masking ["shouldn't be
+used
+alone"](https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking)
+and says the same about the [warehouse in
+Fabric](https://learn.microsoft.com/en-us/fabric/data-warehouse/dynamic-data-masking).
+Oracle explains that Data Redaction is [not made to stop people who write their own
+queries](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbred/oracle-data-redaction-general-security-guidelines.html).
+The trouble is that many teams only read the first page.
+
+## Why it leaks: when the mask goes on
+
+A database works through a query in steps: read, filter, join, sort, print. What matters
+is the step at which the mask goes on.
+
+- **At the end:** the filter still works with "Anna". Only the printed result shows four
+  stars. Every question about the hidden value gets a true answer.
+- **At the start:** the filter already sees four stars. No name starts with A, because no
+  name is there.
+
+![A name on a rail runs through four gates called Read, Filter, Sort and Print. At the first three gates the sign shows ANNA in red, and only at the last one the mask falls](/blog/assets/images/data-masking-mask-on-last.webp)
+
+That also explains why the cheapest solution in our table holds. A plain view that writes
+four stars instead of the name never touches the name at all.
+
+## Five questions for your own mask
+
+Run them as the person who should only see masked data. Every one of them should come back
+empty, or with a number that means nothing.
+
+```sql
+-- 1. First letters
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+
+-- 2. A list of my own
+SELECT count(*)
+FROM customers c
+JOIN (VALUES ('someone.you.know@example.com')) AS mine(email)
+  ON c.email = mine.email;
+
+-- 3. Groups
+SELECT count(*) FROM (SELECT name FROM customers GROUP BY name) AS g;
+
+-- 4. Order
+SELECT id, name FROM customers ORDER BY name;
+```
+
+1. **First letters.** Anything but 0 leaks.
+2. **A list of your own.** Take an address that you know is in there. If a row comes back,
+   the analyst can check for any address if that person is a customer.
+3. **Groups.** A masked column has one group. If you get hundreds, the database groups by
+   the real names.
+4. **Order.** Compare the order of the ids with a list sorted by the real names. If it is
+   the same, the order gives the names away.
+5. **And if the mask is a hash:** ask what goes into it. SHA-256 of an e-mail address is
+   the same everywhere. Whoever has a list of addresses can hash it and compare.
+   BigQuery's documentation [warns about this
+   too](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro). A secret
+   salt stops it.
+
+## What Snowflake and BigQuery say
+
+We did not test these two, so this is what their makers write. Snowflake applies the
+policy [everywhere the column is
+used](https://docs.snowflake.com/en/user-guide/security-column-intro), so also in filters
+and joins. BigQuery says that masking comes [before every other
+operation](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro) of the
+query. Both should pass. Check it anyway, it is one query.
+
+## If yours leaks
+
+You don't have to change the database. Pick what fits:
+
+- **Give analysts a view, and take away the table.** It works in every SQL database. The
+  second part is the important one.
+
+```sql
+CREATE VIEW customers_masked AS
+  SELECT id, '****' AS name, country FROM customers;
+REVOKE ALL ON customers FROM analyst;
+GRANT SELECT ON customers_masked TO analyst;
+```
+
+- **Let nobody write free queries on it.** Behind a finished report that only shows
+  results, a mask at the end is fine. The leak needs somebody who can write their own
+  filter.
+- **Use a mask that goes on first:** for example [PostgreSQL
+  Anonymizer](https://postgresql-anonymizer.readthedocs.io/en/stable/) or a [column mask
+  in Trino](https://trino.io/docs/current/security/file-system-access-control.html) in
+  front of the database.
+- **Leave the column out.** The safest name is the one that isn't there. Ask if the
+  analyst needs it at all.
+
+## What no mask can do
+
+We hid every name and every address. Then we looked at four harmless columns: country,
+segment, loyalty card and number of orders. **90 of the 900 customers were the only one
+with their combination.** If you know that your neighbour is a business customer from
+Austria with 14 orders, you have found the row.
+
+![900 steel pins stand close together, one for each customer. 90 of them rise and glow red, because nobody else has the same country, segment, loyalty card and number of orders](/blog/assets/images/data-masking-ninety-people.webp)
+
+A mask can't fix that. Fewer columns can, and so can groups instead of exact numbers.
+
+## How Classifyre does it
+
+We build Classifyre, so it had to pass the same test. It puts the mask on [inside the
+query](https://docs.classifyre.com/access/), before the filter runs. Names with A: 0. Our
+list of 50 addresses: no match.
+
+Sometimes you want to join without seeing. For that, a column can be hashed with a secret
+salt that is the same for the whole workspace. In our test, 750 of the 900 customers still
+matched their web visits, and nobody could see who they are. The same rules apply in
+[Metabase, over ODBC and for AI agents](/blog/articles/five-surprises-in-governed-sql/).
+
+## Frequently asked questions
+
+### Is dynamic data masking secure?
+It depends on when the mask goes on. If the database filters by the real value and only
+hides it in the result, anybody who writes their own queries can work it out. If the mask
+goes on before the filter, guessing gets no answer.
+
+### Is SQL Server dynamic data masking useless?
+No. It keeps values off screens and out of finished reports. It does not protect against
+people who can write queries, and Microsoft says so.
+
+### Is a hash the same as a mask?
+No. A hash without a secret can be compared with a list of hashed addresses. With a secret
+salt it can't, as long as the salt stays secret. In the EU, hashed personal data is
+usually still personal data.
+
+### Does masking make data anonymous?
+No. A few harmless columns together can point to one person. In our data, four columns
+were enough for every tenth customer.
+
+## Ask your database today
+
+It takes one login and one query. If the number is 0, you have a good answer for the next
+audit. If it isn't, you know what to do first. And if you want one mask for all of your
+databases, Classifyre is open source (Apache-2.0) and runs on your own machine.
+
+<Button asChild size="lg">
+  <a href="/get/">Run Classifyre with Docker</a>
+</Button>
+
+*Tested on 31 December 2026 with SQL Server 2022 CU28, Oracle 23ai Free, PostgreSQL 16,
+Trino 476 and Classifyre, each with the same 900 test customers. The query that reads all
+900 names at once ran on 22 December. The pictures are from our film. The names of other
+companies and products are trademarks of their owners, which are not affiliated with
+Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/blog/articles/data-masking-leak-test"
+  heading="More from the blog"
+/>

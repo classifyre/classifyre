@@ -19,11 +19,14 @@ const calm = () =>
  */
 export function Cover({
   src,
+  alt = "",
   play = false,
   eager = false,
   className,
 }: {
   src: string | undefined;
+  /** Left out where the title stands beside it. */
+  alt?: string;
   /** Moves all the time it is on screen. */
   play?: boolean;
   eager?: boolean;
@@ -70,7 +73,7 @@ export function Cover({
       {src ? (
         <img
           src={src}
-          alt=""
+          alt={alt}
           width={1280}
           height={720}
           loading={eager ? "eager" : "lazy"}

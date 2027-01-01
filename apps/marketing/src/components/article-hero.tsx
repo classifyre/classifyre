@@ -1,5 +1,11 @@
+import { Cover } from "@site/src/components/blog/cover";
+
 type ArticleHeroProps = {
   image: string;
+  /** What the picture shows; the title when left out. */
+  imageAlt?: string;
+  /** Plays the loop of a showcase cover, unless the reader wants less motion. */
+  moving?: boolean;
   title: string;
   description?: string;
   eyebrow?: string;
@@ -12,6 +18,8 @@ type ArticleHeroProps = {
  */
 export function ArticleHero({
   image,
+  imageAlt,
+  moving = false,
   title,
   description,
   eyebrow,
@@ -41,13 +49,17 @@ export function ArticleHero({
       </div>
 
       {image ? (
-        <figure className="mt-7 overflow-hidden rounded-xl border border-foreground/12 bg-black shadow-sm dark:border-white/12">
+        <figure className="mt-7 w-full overflow-hidden rounded-xl border border-foreground/12 bg-black shadow-sm dark:border-white/12">
           <div className="aspect-video w-full">
-            <img
-              src={image}
-              alt={title}
-              className="block h-full w-full border-0 object-cover"
-            />
+            {moving ? (
+              <Cover src={image} alt={imageAlt ?? title} play eager />
+            ) : (
+              <img
+                src={image}
+                alt={imageAlt ?? title}
+                className="block h-full w-full border-0 object-cover"
+              />
+            )}
           </div>
         </figure>
       ) : null}

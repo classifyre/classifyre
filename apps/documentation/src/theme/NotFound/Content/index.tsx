@@ -1,9 +1,19 @@
+import * as React from "react";
 import Link from "@docusaurus/Link";
+import { emitAnalyticsEvent } from "@workspace/ui/lib/analytics-events";
 import { ArrowLeft, BookOpen, Search } from "lucide-react";
 
 import { NoIndex } from "@site/src/components/no-index";
 
 export default function NotFoundContent() {
+  React.useEffect(() => {
+    emitAnalyticsEvent("page_not_found", {
+      path: window.location.pathname,
+      referrer: document.referrer || null,
+      surface: "docs",
+    });
+  }, []);
+
   return (
     <>
       <NoIndex />

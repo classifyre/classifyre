@@ -170,6 +170,10 @@ What repeats is the technique. What must not repeat is the idea. Before you star
 | Workflows and Spark    | A printed strip of paper            | Follows the paper                 | A log that stops and starts again    |
 | Data incidents         | One long pipe in a dark hall        | From left to right                | Five breakdowns, each one bigger     |
 | Webhooks               | A tower with a glass tube post      | Only upwards, with one capsule    | One day and one night                |
+| Does your data masking leak? | A dark bank vault with steel safes, letter wheels and 900 pins | Push into dials, track along the gate rail, orbit the pin field | Crack one safe, compare five, expose the gap |
+| All dbt tests passed | A model railway in warm daylight with wagons, signals and coin towers | Follow the train, pan across five signals, split onto a second track | Green signals hide a currency switch; two queries and two tracks fix it |
+| Your AI agent can read the salaries | A chrome arcade claw machine, four server consoles and glass partitions | Swing around the claw, sweep across consoles, drop glass into place | Trap first, test four servers, lock down Postgres in four steps |
+| Leaving Microsoft Purview's catalog | A bright airport terminal with a split-flap board, aluminium suitcases and departure gates | Wide terminal to open suitcases, follow the X-ray and belt, sweep three gates | Pack three suitcases, test the round trip, pick a gate |
 
 Add a line when a film is finished. These worlds are taken.
 

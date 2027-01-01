@@ -5,3 +5,5 @@
 /download/     /get/      301
 /de/download   /de/get/   301
 /de/download/  /de/get/   301
+/slack         https://join.slack.com/t/classifyre/shared_invite/zt-4mdqv0ead-9vUOjJWC1T2B7ClhS9~Gnw   302
+/slack/        https://join.slack.com/t/classifyre/shared_invite/zt-4mdqv0ead-9vUOjJWC1T2B7ClhS9~Gnw   302

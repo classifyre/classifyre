@@ -277,7 +277,11 @@ describe("sitemap-config", () => {
       process.env.SITEMAP_ENABLED = "true";
       const body = renderRobots("https://showcase.classifyre.com");
 
+      expect(body).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=yes");
       expect(body).toContain("Allow: /");
+      expect(body).toContain("User-agent: OAI-SearchBot");
+      expect(body).toContain("User-agent: ClaudeBot");
+      expect(body).toContain("User-agent: PerplexityBot");
       expect(body).toContain("Sitemap: https://showcase.classifyre.com/sitemap.xml");
       expect(body).toContain("Disallow: /api/");
       expect(body).toContain("Disallow: /*/settings/");

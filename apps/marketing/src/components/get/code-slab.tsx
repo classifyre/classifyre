@@ -2,6 +2,7 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 
 import { cn } from "@workspace/ui/lib/utils";
+import { emitAnalyticsEvent } from "@workspace/ui/lib/analytics-events";
 import { copyText } from "@workspace/ui/lib/copy-text";
 
 import type { GetCopy } from "@site/src/content/get";
@@ -42,7 +43,16 @@ export function CodeSlab({
         <button
           type="button"
           data-copied={copied ? "" : undefined}
-          onClick={() => void copyText(code).then(() => setCopied(true))}
+          onClick={() =>
+            void copyText(code).then((ok) => {
+              if (!ok) return;
+              setCopied(true);
+              emitAnalyticsEvent("install_command_copied", {
+                file,
+                surface: "get",
+              });
+            })
+          }
         >
           <Icon aria-hidden="true" strokeWidth={3} />
           <span aria-live="polite">{copied ? words.copied : words.copy}</span>

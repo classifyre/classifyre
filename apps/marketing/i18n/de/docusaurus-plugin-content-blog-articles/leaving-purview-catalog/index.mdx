@@ -1,0 +1,322 @@
+---
+slug: /leaving-purview-catalog
+title: "Microsoft Purview Catalog schließt 2027: Was Sie exportieren und wie Sie umziehen"
+description: "Microsoft schließt Purview Unified Catalog und Data Map am 12. November 2027, während Sicherheitslabels und DLP bleiben. Was Sie zuerst exportieren, was der eingebaute Export weglässt und welcher Hin-und-zurück-Test vor der Wahl des nächsten Katalogs hilft."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - microsoft-purview
+  - datenkatalog
+  - data-governance
+  - datenprodukte
+  - datenvertraege
+image: /blog/assets/images/leaving-purview-catalog.webp
+keywords:
+  - microsoft purview unified catalog ende
+  - purview data map 2027
+  - microsoft purview verlassen
+  - microsoft purview katalog exportieren
+  - purview self-serve analytics
+  - purview alternative open source
+  - onelake katalog migration
+  - open data product standard
+  - open data contract standard
+  - odps odcs migration
+  - purview api lineage export
+authors:
+  - classifyre
+social:
+  description: "Purview Unified Catalog und Data Map schließen am 12. November 2027. Sicherheit bleibt, Governance endet. Packen Sie drei Koffer in offene Dateien und testen Sie Ihr schwierigstes Datenprodukt hin und zurück, bevor Sie unterschreiben."
+  twitterTitle: "Microsoft Purview Catalog schließt 2027: Was Sie exportieren und wie Sie umziehen"
+  twitterDescription: "Microsoft schließt Purview Unified Catalog und Data Map am 12. November 2027, während Sicherheitslabels und DLP bleiben. Was Sie zuerst exportieren, was fehlt und wie Sie das nächste Werkzeug prüfen."
+  tags: ["Microsoft Purview", "Datenkatalog", "Data Governance", "Datenprodukte", "ODCS"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/leaving-purview-catalog.webp"
+  eyebrow="Leitfaden"
+  title="Microsoft Purview Catalog schließt 2027: Was Sie exportieren und wie Sie umziehen"
+  description="Am 12. November 2027 schließt Microsoft die Katalog-Hälfte von Purview. Die Definitionen, die Eigentümer und die Regeln, die Ihr Team von Hand geschrieben hat, liegen alle dort drin – und auf Microsofts Seite steht nicht, was am Tag danach damit passiert."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Microsoft Purview Catalog schließt 2027: Was Sie exportieren und wie Sie umziehen"
+  description="Microsoft schließt Purview Unified Catalog und Data Map am 12. November 2027, während Sicherheitslabels und DLP bleiben. Was Sie zuerst exportieren, was der eingebaute Export weglässt und welcher Hin-und-zurück-Test vor der Wahl des nächsten Katalogs hilft."
+  path="/de/blog/articles/leaving-purview-catalog"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/leaving-purview-catalog.webp"
+  about={["Microsoft Purview", "Datenkatalog", "Data Governance", "Datenprodukte", "ODCS"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Microsoft Purview Catalog schließt 2027: Was Sie exportieren und wie Sie umziehen"
+  path="/de/blog/articles/leaving-purview-catalog/"
+  tags={["microsoft-purview", "datenkatalog", "data-governance", "datenprodukte", "datenvertraege"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+  locale="de"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Microsoft Purview Catalog Closes in 2027: What to Save First"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Exportieren Sie Ihre Katalog-Metadaten zuerst in Ihren eigenen Speicher, packen Sie die
+wichtigen Teile in offene Dateien in Git um und prüfen Sie jeden Nachfolger mit einem
+Hin-und-zurück-Test, bevor Sie unterschreiben.** Diese Kopie gehört Ihnen, ganz gleich, zu
+welchem Katalog Sie danach wechseln.
+
+Am 12. November 2026 hat Microsoft [angekündigt](https://techcommunity.microsoft.com/blog/microsoft-security-blog/a-next-step-in-the-evolution-of-the-microsoft-data-governance-strategy/4572227),
+die Data-Governance-Hälfte von Microsoft Purview am **12. November 2027** zu schließen.
+Neue Governance-Konten lassen sich bereits nicht mehr anlegen. Unten steht, was wirklich
+betroffen ist, was der eingebaute Export mitnimmt und was er auslässt, und wie ein
+Fahrplan für 2027 aussieht.
+
+## Zuerst: prüfen, was schließt und was bleibt
+
+Microsoft Purview trägt zwei getrennte Hälften unter einem Namen. Nur eine davon endet.
+
+| Hälfte von Microsoft Purview | Was darin liegt | Status |
+| --- | --- | --- |
+| **Sicherheit und Compliance** | Vertraulichkeitsbezeichnungen, Schutz vor Datenverlust (DLP), eDiscovery, Insider-Risiken | **Bleibt** |
+| **Data Governance** | [Unified Catalog](https://learn.microsoft.com/en-us/purview/unified-catalog), Data Map | **Schließt am 12. November 2027** (keine neuen Konten) |
+
+Wenn Ihr Unternehmen nur Labels, DLP oder eDiscovery nutzt, gibt es nichts zu packen. Wenn
+Ihre Teams dagegen Glossarbegriffe, Datenprodukte, Eigentümer und Qualitätsregeln im
+Unified Catalog gepflegt oder Tabellen in die Data Map gescannt haben, ist das die Hälfte,
+die Sie herausholen müssen.
+
+## Drei Koffer packen
+
+Versuchen Sie nicht, jede jemals gescannte Spalte mit einem riesigen Skript umzuziehen.
+Teilen Sie die Arbeit in drei Schritte auf – vom einfachsten bis zum wertvollsten.
+
+![Drei Aluminiumkoffer auf dem hellen Terminalboden: Koffer eins gefüllt mit 45 Katalogtabellen, Koffer zwei mit fehlenden Assets und Lineage, und Koffer drei mit 20 kurzen Zeilen für die wirklich geöffneten Berichte](/blog/assets/images/purview-three-suitcases.webp)
+
+### Koffer 1: der automatische Export (45 Tabellen)
+
+Die Funktion [Self-Serve Analytics](https://learn.microsoft.com/en-us/purview/unified-catalog-self-serve-analytics)
+von Purview kann die Katalog-Metadaten nach Zeitplan als **45 Delta-Tabellen** in Ihren
+eigenen Speicher in **OneLake** oder **ADLS Gen2** schreiben: Datenprodukte,
+Glossarbegriffe, Eigentümer, Governance-Domänen und Qualitätsregeln. Sie schalten es unter
+**Settings → Unified Catalog → Solution integrations** ein.
+
+Schalten Sie das zuerst ein. Selbst wenn Sie noch keinen Nachfolger gewählt haben, liegt
+danach laufend eine Kopie Ihres Katalogs in Ihrem eigenen Speicher.
+
+Schauen Sie jedoch genau hin, was in diesen 45 Tabellen fehlt:
+
+- **Assets ohne Datenprodukt sind nicht dabei.** Gescannte Tabellen, die nie einem
+  Datenprodukt zugeordnet wurden, bleiben zurück.
+- **Auf der Liste gibt es keine Tabelle für Lineage.** Woher eine Tabelle stammt, steht im
+  geplanten Export nicht drin.
+
+### Koffer 2: was fehlt, über die API
+
+Für Assets außerhalb eines Datenprodukts und deren Lineage dokumentiert Microsoft zwei
+REST-Endpunkte der Data-Map-API (Version `2023-09-01`):
+
+```http
+POST /datamap/api/search/query?api-version=2023-09-01
+GET  /datamap/api/atlas/v2/lineage/{guid}?api-version=2023-09-01
+```
+
+Diese beiden Aufrufe stammen direkt aus Microsofts API-Referenz und wurden von uns nicht
+gegen einen laufenden Purview-Mandanten ausgeführt; prüfen Sie also die aktuellen
+Parameter auf Microsoft Learn, bevor Sie ein Skript bauen. Starten Sie mit zehn wichtigen
+Tabellen, prüfen Sie das zurückgelieferte JSON und exportieren Sie den Rest erst, wenn Sie
+wissen, welche Felder Ihr Team tatsächlich von Hand gepflegt hat.
+
+### Koffer 3: die 20 Berichte, die wirklich jemand öffnet
+
+In jedem Katalog sammeln sich tausende unberührte Objekte an. Bevor Sie alle migrieren,
+nehmen Sie die zwanzig Berichte, Dashboards oder Exporte, die jede Woche wirklich geöffnet
+werden, und schreiben Sie zu jedem eine Zeile:
+
+1. **Wer braucht ihn?**
+2. **Woher kommen die Daten?**
+3. **Wer muss Ja sagen, bevor sich die Quelltabelle ändert?**
+
+Diese zwanzig Zeilen sind das Minimum, das Sie am 12. November 2027 nicht verlieren
+dürfen.
+
+## In offene Dateien umpacken, nicht direkt ins nächste Werkzeug
+
+Wer direkt aus Purviews Format in die Datenbank des nächsten Anbieters wechselt, baut sich
+am ersten Tag die nächste Bindung. Packen Sie alles, was bleiben soll, in einfache
+YAML-Dateien in Git um – nach zwei offenen Standards der Linux Foundation
+([Bitol](https://bitol.io)):
+
+- **Open Data Product Standard (ODPS v1.1.0)** für das Datenprodukt selbst (Eigentümer,
+  Domäne, Zweck, Einschränkungen, Output-Ports).
+- **Open Data Contract Standard (ODCS v3.2.0)** für das Schema jeder Tabelle,
+  Glossarbegriffe, kritische Datenelemente, Klassifizierungen und Qualitätsregeln.
+
+```yaml
+apiVersion: v3.2.0
+kind: DataContract
+id: customer-orders
+name: Customer Orders
+version: 1.0.0
+status: active
+domain: Sales
+description:
+  purpose: One row per order, for monthly sales reports.
+  limitations: Returns are not included.
+team:
+  members:
+    - username: karin.schubert
+      role: owner
+schema:
+  - name: orders
+    properties:
+      - name: net_amount
+        businessName: Net amount
+        description: After discount, without tax.
+        logicalType: number
+        criticalDataElement: true
+        quality:
+          - type: library
+            metric: nullValues
+            mustBe: 0
+      - name: email
+        logicalType: string
+        classification: personal
+```
+
+Weil beide Standards JSON-Schemas mitliefern, lässt sich jede Datei automatisch prüfen,
+bevor ein Werkzeug sie anfasst – wie ein Koffer im Röntgengerät. Als wir absichtlich einen
+Buchstaben wegließen (`criticalDataElment`), hielt `check-jsonschema` sofort an und nannte
+die exakte Stelle: `'criticalDataElment' was unexpected`.
+
+## Der Hin-und-zurück-Test, den fast niemand macht
+
+Bevor Sie den Vertrag für einen neuen Katalog unterschreiben, machen Sie einen einfachen
+Test: Nehmen Sie Ihre schwierigste Datenprodukt-Datei, **importieren Sie sie in das neue
+Werkzeug, exportieren Sie sie wieder und vergleichen Sie jedes einzelne Feld**.
+
+![Ein Gepäckband am Flughafen durch einen Scanner mit der Aufschrift The new tool. Die Fallblattanzeige darüber zeigt IN 25 THE SAME 17 und CHANGED 5 GONE 3, mit fünf roten Koffern zwischen den silbernen](/blog/assets/images/purview-round-trip.webp)
+
+Wir haben genau diesen Durchlauf mit unserem eigenen Produkt Classifyre gemacht – mit
+einem ODPS-Datenprodukt samt Vertrag und **25 Angaben** in der Ausgangsdatei:
+
+| Ergebnis | Anzahl | Was passiert ist |
+| --- | --- | --- |
+| **Unverändert** | 17 | Kam identisch zurück |
+| **Verändert** | 5 | `id`, `limitations`, Port-`id`, Vertrags-`id`, Support-Kanal |
+| **Weg** | 3 | Support-Kanal, dessen Adresse, dessen Werkzeug |
+
+Es gab **weder einen Fehler noch eine Warnung**. Das exportierte YAML war formal völlig
+gültig. Eine Änderung tat besonders weh: Unter `limitations` hatten wir geschrieben: „A
+partial delivery counts as delivered.“ Zurück kam ein generierter Standardsatz: „Read as a
+live query within the query limits of the workspace. Sensitive columns are masked.“
+
+Das betrifft nicht nur uns. Die [eigene ODCS-Export-Dokumentation von OpenMetadata
+1.11](https://docs.open-metadata.org/v1.11.x/how-to-guides/data-contracts/odcs) listet
+offen auf, was beim Export wegfällt: **Server, Tags, Support, Preis und eigene
+Eigenschaften**.
+
+Jeder Katalog hat ein eigenes internes Datenmodell, deshalb verliert oder verändert fast
+jede Hin-und-zurück-Reise etwas. Darum sollte Ihr **Git-Repository** – nicht der Katalog –
+die führende Kopie bleiben, und darum lohnt sich nach jeder Reise ein Diff.
+
+## Welcher Katalog kommt als Nächstes?
+
+Ihre zwanzig Berichte machen die Wahl meist klar.
+
+![Drei Abfluggates am Flughafen nebeneinander: Gate A für den OneLake-Katalog, Gate B für Atlan, Alation, Collibra und Informatica, und Gate C für OpenMetadata, DataHub und Classifyre](/blog/assets/images/purview-gates.webp)
+
+| Ihre Ausgangslage | Wohin Sie zuerst schauen | Warum |
+| --- | --- | --- |
+| **Die meisten dieser 20 Berichte liegen in Microsoft Fabric** | **OneLake-Katalog** | Kürzester Weg innerhalb der Microsoft-Welt |
+| **Viele Systeme und ein Team, das Definitionen pflegt** | **Atlan, Alation, Collibra, Informatica** | Die vier Governance-Partner, die Microsoft selbst nennt |
+| **Sie wollen eine Open-Source-Lösung selbst betreiben** | **OpenMetadata, DataHub oder Classifyre** | Selbst gehostet, ohne Bindung pro Nutzerkonto |
+
+Wenn Sie die Open-Source-Optionen vergleichen, hilft unser [Quellcode- und Live-Scan-Test
+von DataHub, OpenMetadata und
+Classifyre](/de/blog/articles/datahub-openmetadata-source-code-audit/). Classifyre
+unterstützt Import und Export von [ODPS-Datenprodukten und
+ODCS-Verträgen](https://docs.classifyre.com/data-products/odps-and-contracts/) – und wie
+unser Test oben zeigt, raten wir trotzdem dazu, die Ausgangsdateien in Git zu behalten.
+Classifyre passt besonders dort, wo eine Governance-Regel **direkt in der SQL-Abfrage
+wirken** muss (personenbezogene Spalten maskieren, Zeilen filtern, Zugriffe
+protokollieren) und nicht nur als Beschreibung im Katalog stehen soll.
+
+## Ein Fahrplan für 2027
+
+Elf Monate klingen lang, bis Budgets, Einkauf und Sommerurlaub die Hälfte auffressen. Ein
+realistisches Tempo sieht so aus:
+
+- **Januar:** Self-Serve Analytics einschalten (Koffer 1), damit Ihre 45 Tabellen jede
+  Woche in Ihrem eigenen Speicher landen.
+- **Ostern:** Koffer 2 für die ersten zehn wichtigen Assets abrufen, die 20-Berichte-Liste
+  schreiben (Koffer 3) und die ersten ODPS-/ODCS-Dateien in Git einchecken.
+- **Sommer:** Den Hin-und-zurück-Test mit Ihrer engeren Auswahl fahren, ein Werkzeug
+  wählen und ein Team parallel zu Purview umziehen.
+- **September:** Die übrigen Teams umziehen, solange der alte Katalog für Rückfragen noch
+  da ist.
+- **November:** Purview Unified Catalog ohne Eile abschalten.
+
+## Häufige Fragen
+
+### Schließen Vertraulichkeitsbezeichnungen und DLP in Microsoft Purview auch?
+Nein. Nur die Data-Governance-Hälfte – Unified Catalog und Data Map – schließt am 12.
+November 2027. Sicherheits- und Compliance-Funktionen (Labels, DLP, eDiscovery) bleiben.
+
+### Exportiert Purview Self-Serve Analytics den gesamten Katalog?
+Nein. Es schreibt 45 Delta-Tabellen in OneLake oder ADLS Gen2 mit Datenprodukten,
+Glossarbegriffen, Eigentümern und Qualitätsregeln, doch laut Microsofts Dokumentation sind
+Assets außerhalb eines Datenprodukts nicht enthalten, und eine Lineage-Tabelle steht nicht
+auf der Liste.
+
+### Sollten wir direkt aus Purview in den nächsten Katalog importieren?
+Behalten Sie zuerst eine offene Zwischenkopie in Git (ODPS- und ODCS-YAML-Dateien).
+Werkzeuge schreiben oder streichen Felder beim Import und Export stillschweigend, wie unser
+eigener Hin-und-zurück-Test gezeigt hat.
+
+### Was, wenn wir noch keinen Nachfolger gewählt haben?
+Schalten Sie den geplanten Export über Self-Serve Analytics trotzdem ein. Diese Kopie im
+eigenen Speicher brauchen Sie unabhängig davon, welchen Katalog Sie später wählen.
+
+## Packen Sie diese Woche Koffer eins
+
+Wenn Sie diese Woche nur eines tun, schalten Sie Purviews Self-Serve-Analytics-Export in
+Ihren eigenen Speicher ein. Diese Kopie brauchen Sie mit jedem Werkzeug – auch mit
+unserem. Und wenn Sie den Hin-und-zurück-Test mit Classifyre auf Ihrem eigenen Rechner
+fahren möchten: Es ist Open Source (Apache-2.0).
+
+<Button asChild size="lg">
+  <a href="/de/get/">Classifyre mit Docker starten</a>
+</Button>
+
+*Microsofts Ankündigung und Dokumentation, die ODCS-Dokumentation von OpenMetadata 1.11
+sowie unser Hin-und-zurück-Test mit Classifyre wurden am 31. Dezember 2026 geprüft. Die
+beiden Pfade der Purview-Data-Map-API stammen aus Microsofts Dokumentation und wurden
+nicht gegen einen laufenden Purview-Mandanten ausgeführt. Die Bilder stammen aus unserem
+Film. Microsoft, Purview, OneLake, Fabric und alle weiteren Produktnamen sind Marken ihrer
+jeweiligen Eigentümer, die nicht mit Classifyre verbunden sind.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/de/blog/articles/leaving-purview-catalog"
+  heading="Mehr aus dem Blog"
+/>

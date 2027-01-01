@@ -1,0 +1,273 @@
+---
+slug: /data-masking-leak-test
+title: "¿Tu enmascaramiento de datos tiene fugas? Una consulta, cinco bases de datos"
+description: "Algunas bases de datos ocultan un nombre pero siguen filtrando por él, así que se puede adivinar letra a letra. La consulta que lo demuestra, resultados en cinco bases de datos y qué hacer."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - enmascaramiento-de-datos
+  - sql
+  - privacidad-de-datos
+  - sql-server
+  - postgresql
+image: /blog/assets/images/data-masking-leak-test.webp
+keywords:
+  - enmascaramiento de datos
+  - enmascaramiento dinámico de datos
+  - SQL Server dynamic data masking
+  - Oracle Data Redaction
+  - PostgreSQL Anonymizer
+  - máscara de columna Trino
+  - política de enmascaramiento Snowflake
+  - enmascaramiento BigQuery
+  - columna enmascarada WHERE
+  - hash datos personales salt
+authors:
+  - classifyre
+social:
+  description: "SQL Server y Oracle ocultaron los nombres y aun así nos dijeron cuántos empiezan por A. Con 99 preguntas teníamos el primer nombre completo. Prueba tu enmascaramiento en dos minutos."
+  twitterTitle: "¿Tu enmascaramiento de datos tiene fugas? Una consulta, cinco bases de datos"
+  twitterDescription: "Algunas bases de datos ocultan un nombre pero siguen filtrando por él, así que se puede adivinar letra a letra. La consulta que lo demuestra, resultados en cinco bases de datos y qué hacer."
+  tags: ["Enmascaramiento de datos", "Enmascaramiento dinámico de datos", "SQL Server", "Privacidad de datos", "SQL"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  eyebrow="Guía"
+  title="¿Tu enmascaramiento de datos tiene fugas? Una consulta, cinco bases de datos"
+  description="Donde debería estar el nombre, tu equipo de análisis ve cuatro asteriscos. Luego alguien cuenta cuántos nombres empiezan por A y obtiene el número correcto. Una máscara así se puede abrir."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="¿Tu enmascaramiento de datos tiene fugas? Una consulta, cinco bases de datos"
+  description="Algunas bases de datos ocultan un nombre pero siguen filtrando por él, así que se puede adivinar letra a letra. La consulta que lo demuestra, resultados en cinco bases de datos y qué hacer."
+  path="/es/blog/articles/data-masking-leak-test"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  about={["Enmascaramiento de datos", "Enmascaramiento dinámico de datos", "SQL Server", "Privacidad de datos", "SQL"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="¿Tu enmascaramiento de datos tiene fugas? Una consulta, cinco bases de datos"
+  path="/es/blog/articles/data-masking-leak-test/"
+  tags={["enmascaramiento-de-datos", "sql", "privacidad-de-datos", "sql-server", "postgresql"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Does Your Data Masking Leak? 5 Databases, 1 Query"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Una máscara de datos tiene una fuga cuando oculta un valor en la pantalla, pero la base
+de datos sigue filtrando, uniendo y ordenando por el valor real.** Entonces cualquiera que
+pueda escribir una consulta puede adivinarlo, letra a letra, sin verlo nunca. En dos
+minutos sabrás si te pasa. Entra como alguien que solo debería ver nombres enmascarados y
+lanza esto en un sistema que tengas permiso para probar:
+
+```sql
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+```
+
+Si la respuesta es **0**, la máscara aguanta. Si es el número correcto, tiene una fuga.
+
+Hicimos esta pregunta y otras más difíciles a cinco bases de datos con los mismos 900
+clientes de prueba.
+
+## El resultado: dos tienen fugas, tres aguantan
+
+La verdad: 77 nombres empiezan por A, 68 por An y 33 por Ann. El equipo de análisis no
+debería averiguar nada de esto.
+
+| Base de datos y máscara | Nombres con A / An / Ann | 50 correos conocidos encontrados | Un nombre completo adivinando |
+| --- | --- | --- | --- |
+| **SQL Server 2022**, dynamic data masking | 77 / 68 / 33 | 50 de 50 | Sí, 99 preguntas |
+| **Oracle 23ai Free**, Data Redaction | 77 / 68 / 33 | 50 de 50 | Sí, 203 preguntas |
+| **PostgreSQL 16** con Anonymizer | 0 / 0 / 0 | 0 | No |
+| **Trino 476**, máscara de columna | 0 / 0 / 0 | 0 | No |
+| **PostgreSQL 16**, una vista sencilla | 0 / 0 / 0 | 0 | No |
+
+En SQL Server, el primer nombre completo tardó medio segundo. Y no hace falta preguntar de
+uno en uno: una sola consulta, sin permisos adicionales, devolvió los 900 nombres.
+
+![Una caja fuerte de acero con el rótulo SQL Server y cuatro ruedas de letras. La primera ha girado del asterisco a la letra A, y el contador de abajo marca 77](/blog/assets/images/data-masking-right-number.webp)
+
+No es un secreto ni un error del programa. Microsoft escribe que el enmascaramiento
+dinámico [no debería usarse
+solo](https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking)
+y dice lo mismo del [warehouse de
+Fabric](https://learn.microsoft.com/en-us/fabric/data-warehouse/dynamic-data-masking).
+Oracle explica que Data Redaction [no está pensado para frenar a quien escribe sus propias
+consultas](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbred/oracle-data-redaction-general-security-guidelines.html).
+El problema es que muchos equipos solo leen la primera página.
+
+## Por qué hay fuga: cuándo se pone la máscara
+
+Una base de datos procesa la consulta por pasos: leer, filtrar, unir, ordenar, mostrar. Lo
+que importa es en qué paso se pone la máscara.
+
+- **Al final:** el filtro todavía trabaja con «Anna». Solo el resultado muestra cuatro
+  asteriscos. Cada pregunta sobre el valor oculto recibe una respuesta verdadera.
+- **Al principio:** el filtro ya ve cuatro asteriscos. Ningún nombre empieza por A, porque
+  no hay ningún nombre.
+
+![Un nombre recorre un raíl y pasa por cuatro puertas: leer, filtrar, ordenar y mostrar. En las tres primeras se lee ANNA en rojo, y la máscara no cae hasta la última](/blog/assets/images/data-masking-mask-on-last.webp)
+
+Eso explica también por qué aguanta la solución más barata de la tabla. Una vista sencilla
+que escribe cuatro asteriscos en lugar del nombre ni siquiera toca el nombre.
+
+## Cinco preguntas para tu propia máscara
+
+Hazlas con la cuenta de la persona que solo debería ver datos enmascarados. Todas deberían
+volver vacías o con un número que no diga nada.
+
+```sql
+-- 1. First letters
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+
+-- 2. A list of my own
+SELECT count(*)
+FROM customers c
+JOIN (VALUES ('someone.you.know@example.com')) AS mine(email)
+  ON c.email = mine.email;
+
+-- 3. Groups
+SELECT count(*) FROM (SELECT name FROM customers GROUP BY name) AS g;
+
+-- 4. Order
+SELECT id, name FROM customers ORDER BY name;
+```
+
+1. **Primeras letras.** Todo lo que no sea 0 es una fuga.
+2. **Una lista tuya.** Usa una dirección que sepas que está en la tabla. Si vuelve una
+   fila, se puede comprobar con cualquier dirección si esa persona es cliente.
+3. **Grupos.** Una columna enmascarada tiene un grupo. Si salen cientos, la base de datos
+   agrupa por los nombres reales.
+4. **Orden.** Compara el orden de los identificadores con una lista ordenada por los
+   nombres reales. Si coincide, el orden delata los nombres.
+5. **Y si la máscara es un hash:** pregunta qué entra en él. El SHA-256 de un correo es
+   igual en todas partes. Quien tenga una lista de direcciones puede calcular sus hashes y
+   comparar. La documentación de BigQuery [también lo
+   advierte](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro). Un
+   salt secreto lo impide.
+
+## Qué dicen Snowflake y BigQuery
+
+Estas dos no las hemos probado, así que esto es lo que escriben sus fabricantes. Snowflake
+aplica la política [en todos los sitios donde se usa la
+columna](https://docs.snowflake.com/en/user-guide/security-column-intro), también en
+filtros y uniones. BigQuery dice que el enmascaramiento va [antes que cualquier otra
+operación](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro) de la
+consulta. Las dos deberían aprobar. Compruébalo igualmente: es una consulta.
+
+## Si la tuya tiene fugas
+
+No hace falta cambiar de base de datos. Elige lo que encaje:
+
+- **Da una vista al equipo de análisis y quítale la tabla.** Funciona en cualquier base de
+  datos SQL. La segunda parte es la importante.
+
+```sql
+CREATE VIEW customers_masked AS
+  SELECT id, '****' AS name, country FROM customers;
+REVOKE ALL ON customers FROM analyst;
+GRANT SELECT ON customers_masked TO analyst;
+```
+
+- **Que nadie escriba consultas libres sobre ella.** Detrás de un informe cerrado que solo
+  muestra resultados, basta una máscara al final. Para la fuga hace falta alguien que
+  escriba sus propios filtros.
+- **Usa una máscara que se ponga primero:** por ejemplo, [PostgreSQL
+  Anonymizer](https://postgresql-anonymizer.readthedocs.io/en/stable/) o una [máscara de
+  columna en
+  Trino](https://trino.io/docs/current/security/file-system-access-control.html) delante
+  de la base de datos.
+- **Deja fuera la columna.** El nombre más seguro es el que no está. Pregunta si el equipo
+  de análisis lo necesita de verdad.
+
+## Lo que ninguna máscara puede hacer
+
+Ocultamos todos los nombres y direcciones. Después miramos cuatro columnas inofensivas:
+país, segmento, tarjeta de fidelidad y número de pedidos. **90 de los 900 clientes eran
+los únicos con su combinación.** Si sabes que tu vecina es clienta de empresa en Austria
+con 14 pedidos, ya has encontrado la fila.
+
+![900 pasadores de acero muy juntos, uno por cliente. 90 suben y se iluminan en rojo, porque nadie más tiene el mismo país, segmento, tarjeta de fidelidad y número de pedidos](/blog/assets/images/data-masking-ninety-people.webp)
+
+Eso no lo arregla una máscara. Sí lo arreglan menos columnas, o rangos en lugar de números
+exactos.
+
+## Cómo lo hace Classifyre
+
+Nosotros hacemos Classifyre, así que tenía que pasar la misma prueba. Pone la máscara
+[dentro de la consulta](https://docs.classifyre.com/access/), antes de que actúe el
+filtro. Nombres con A: 0. Nuestra lista de 50 direcciones: ninguna coincidencia.
+
+A veces quieres unir tablas sin ver los datos. Para eso, una columna se puede convertir en
+un hash con un salt secreto, el mismo para todo el espacio de trabajo. En nuestra prueba,
+750 de los 900 clientes seguían coincidiendo con sus visitas web, y nadie podía ver
+quiénes son. Las mismas reglas valen en [Metabase, por ODBC y para agentes de
+IA](/es/blog/articles/five-surprises-in-governed-sql/).
+
+## Preguntas frecuentes
+
+### ¿Es seguro el enmascaramiento dinámico de datos?
+Depende de cuándo se pone la máscara. Si la base de datos filtra por el valor real y solo
+lo oculta en el resultado, cualquiera que escriba sus propias consultas puede deducirlo.
+Si la máscara va antes del filtro, adivinar no lleva a nada.
+
+### ¿Es inútil dynamic data masking en SQL Server?
+No. Mantiene los valores fuera de las pantallas y de los informes cerrados. No protege
+frente a personas que pueden escribir consultas, y Microsoft así lo dice.
+
+### ¿Es lo mismo un hash que una máscara?
+No. Un hash sin secreto se puede comparar con una lista de direcciones convertidas en
+hash. Con un salt secreto no, mientras siga siendo secreto. En la UE, los datos personales
+con hash suelen seguir siendo datos personales.
+
+### ¿Enmascarar hace anónimos los datos?
+No. Unas pocas columnas inofensivas juntas pueden señalar a una sola persona. En nuestros
+datos bastaron cuatro columnas para uno de cada diez clientes.
+
+## Pregunta hoy a tu base de datos
+
+Hacen falta una cuenta y una consulta. Si el número es 0, tienes una buena respuesta para
+la próxima auditoría. Si no lo es, ya sabes por dónde empezar. Y si quieres una sola
+máscara para todas tus bases de datos, Classifyre es open source (Apache-2.0) y se ejecuta
+en tu propio equipo.
+
+<Button asChild size="lg">
+  <a href="/es/get/">Arrancar Classifyre con Docker</a>
+</Button>
+
+*Probado el 31 de diciembre de 2026 con SQL Server 2022 CU28, Oracle 23ai Free, PostgreSQL
+16, Trino 476 y Classifyre, siempre con los mismos 900 clientes de prueba. La consulta que
+lee los 900 nombres de una vez se ejecutó el 22 de diciembre. Las imágenes son de nuestro
+vídeo. Los nombres de otras empresas y productos son marcas de sus propietarios, que no
+están vinculados a Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/data-masking-leak-test"
+  heading="Más del blog"
+/>

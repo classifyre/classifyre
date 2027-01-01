@@ -2,6 +2,8 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+  Link: <https://docs.classifyre.com/llms.txt>; rel="describedby"; type="text/plain"
 
 # Content-hashed bundles, fonts and images: never change under the same name.
 /assets/*

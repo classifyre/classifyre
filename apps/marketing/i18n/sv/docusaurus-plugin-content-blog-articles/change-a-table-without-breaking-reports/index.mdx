@@ -1,0 +1,285 @@
+---
+slug: /change-a-table-without-breaking-reports
+title: "Ändra en tabell i dbt utan att förstöra rapporterna"
+description: "Vi ändrade en dbt-tabell på fem sätt. dbt-testerna såg inget av dem. Två korta SQL-frågor hittade alla fem. Här är de, och hur du kör en gammal och en ny version bredvid varandra."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - dbt
+  - datakvalitet
+  - sql
+  - datakontrakt
+  - schemaandring
+image: /blog/assets/images/change-a-table-without-breaking-reports.webp
+keywords:
+  - dbt breaking change
+  - ändra schema dbt
+  - dbt model versions
+  - dbt kontrakt
+  - jämföra två tabeller sql
+  - data diff öppen källkod
+  - recce dbt
+  - byta namn på kolumn dbt
+  - säker schemamigrering
+  - pg_stat_statements vem läser tabell
+  - dbt tester passerar fel siffror
+authors:
+  - classifyre
+social:
+  description: "Alla dbt-tester passerade, och på måndagen var försäljningsrapporten fel med 17 procent. Någon bytte pund till euro och behöll kolumnnamnet. Två korta frågor hittar det före kollegorna."
+  twitterTitle: "Ändra en tabell i dbt utan att förstöra rapporterna"
+  twitterDescription: "Vi ändrade en dbt-tabell på fem sätt. dbt-testerna såg inget av dem. Två korta SQL-frågor hittade alla fem. Här är de, och hur du kör en gammal och en ny version bredvid varandra."
+  tags: ["dbt", "Schemaändring", "Datakvalitet", "Datakontrakt", "Tabellversioner"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  eyebrow="Guide"
+  title="Ändra en tabell i dbt utan att förstöra rapporterna"
+  description="Bygget gick igenom. Testerna gick igenom. På måndagen säger försäljningsrapporten 84 545 för kängor, och den borde säga 72 261. Ingen sålde fler kängor. Någon bytte pund till euro."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Ändra en tabell i dbt utan att förstöra rapporterna"
+  description="Vi ändrade en dbt-tabell på fem sätt. dbt-testerna såg inget av dem. Två korta SQL-frågor hittade alla fem. Här är de, och hur du kör en gammal och en ny version bredvid varandra."
+  path="/sv/blog/articles/change-a-table-without-breaking-reports"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/change-a-table-without-breaking-reports.webp"
+  about={["dbt", "Schemaändring", "Datakvalitet", "Datakontrakt", "Tabellversioner"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Ändra en tabell i dbt utan att förstöra rapporterna"
+  path="/sv/blog/articles/change-a-table-without-breaking-reports/"
+  tags={["dbt", "datakvalitet", "sql", "datakontrakt", "schemaandring"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="All dbt Tests Passed. The Numbers Were Still Wrong"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**Ett dbt-test frågar om en tabell ser bra ut. Det frågar inte om det fortfarande är samma
+tabell.** Jämför därför den nya tabellen med den gamla innan du ersätter en tabell som
+andra läser. Två korta frågor räcker: en för kolumnerna, en för pengarna.
+
+Vi byggde en liten försäljningstabell med dbt i PostgreSQL och ändrade den på fem sätt som
+händer i varje företag. Sedan tittade vi på vem som märker det.
+
+## Fem ändringar, och vem som märker dem
+
+| Vad vi ändrade | dbt-tester | dbt-kontrakt, uppdaterat samtidigt | dbt jämfört med produktion | Recce, utan inställning | Våra två frågor |
+| --- | --- | --- | --- | --- | --- |
+| **En kolumn får nytt namn** | Nej | Nej | Varnar | Ja | **Ja** |
+| **En kolumn tas bort** | Nej | Nej | Varnar | Ja | **Ja** |
+| **Ett tal blir text** | Nej | Nej | Varnar | Ja | **Ja** |
+| **Pund blir euro, samma namn** | Nej | Nej | Nej | Bara ”kod ändrad” | **Ja** |
+| **Kundernas e-postadress läggs till** | Nej | Nej | Nej | Ja | **Ja** |
+
+![En modelljärnväg med fem vagnar, en för varje ändring. De två första lamporna på varje signal lyser grönt, trots att alla fem vagnarna skiljer sig från tidigare](/blog/assets/images/table-change-five-signals.webp)
+
+dbt-testerna är inte dåliga. Vi hade `not_null` och liknande tester, och vartenda ett var
+fortfarande sant. En tabell i euro har inte heller tomma rader.
+
+[Kontraktet](https://docs.getdbt.com/docs/mesh/govern/model-contracts) överraskar fler.
+Ett kontrakt stoppar ett bygge när tabellen inte stämmer med sin beskrivning. Men en
+noggrann person ändrar beskrivningen samtidigt som tabellen, och då stämmer båda igen. Vi
+gjorde det, och alla fem gick igenom.
+
+## Fråga 1: är kolumnerna desamma?
+
+Bygg först den nya versionen i ett testschema. Fråga sedan:
+
+```sql
+SELECT column_name, o.data_type AS old, n.data_type AS new
+FROM (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'prod' AND table_name = 'weekly_sales') o
+FULL JOIN
+     (SELECT column_name, data_type FROM information_schema.columns
+      WHERE table_schema = 'test' AND table_name = 'weekly_sales') n
+USING (column_name)
+WHERE o.data_type IS DISTINCT FROM n.data_type;
+```
+
+Du får en rad för varje kolumn som är ny, borta eller har fått en annan typ. Inga rader
+betyder att formen är densamma. Det här hittar fyra av de fem ändringarna. Den femte
+gömmer sig i siffrorna.
+
+## Fråga 2: är pengarna desamma?
+
+```sql
+SELECT category, sum(o.revenue) AS old, sum(n.revenue) AS new
+FROM prod.weekly_sales o
+JOIN test.weekly_sales n USING (week_start, category)
+WHERE week_start < date_trunc('week', current_date)
+GROUP BY category;
+```
+
+Det här fick vi efter bytet från pund till euro:
+
+| Kategori | Gammalt | Nytt |
+| --- | --- | --- |
+| Kängor | 72 261,00 | 84 545,37 |
+| Jackor | 73 020,00 | 85 433,40 |
+| Tält | 73 579,00 | 86 087,43 |
+
+![Tre par mynttorn med namnen Boots, Jackets och Tents. Guldtornet är 17 % högre än silvertornet varje gång](/blog/assets/images/table-change-coins.webp)
+
+Allt är exakt 17 % högre. Så ser inte en bra vecka ut. Det gör däremot en växelkurs.
+
+Tre saker gör den här frågan användbar:
+
+- **Utelämna innevarande vecka.** Den rör sig fortfarande, så den är alltid annorlunda.
+- **Välj en summa som folk känner igen.** Omsättning, beställningar, obetalda fakturor.
+  Tittar ledningen på den, jämför den.
+- **Sätt en gräns när den körs av sig själv.** Den här raden visar bara det som rört sig
+  mer än 2 %. Siffran är vår, välj din egen:
+
+```sql
+HAVING abs(sum(n.revenue) / sum(o.revenue) - 1) > 0.02
+```
+
+Sparade som två filer i mappen `tests` kör dbt båda frågorna vid varje bygge.
+
+## Om du vill ha ett verktyg för det
+
+[Recce](https://github.com/DataRecce/recce) är öppen källkod (Apache-2.0) och gjort för
+detta: det ställer din dbt-ändring bredvid produktion. I vårt test visade det fyra av de
+fem ändringarna utan någon inställning. För euron sa det bara att koden hade ändrats. Då
+talade vi om vilken summa det skulle bevaka, och då hittade det alla fem:
+
+```yaml
+checks:
+  - name: Revenue by category
+    type: query_diff
+    params:
+      sql_template: >-
+        select category, sum(revenue) as revenue
+        from {{ ref('weekly_sales') }} group by 1 order by 1
+      primary_keys: [category]
+```
+
+Du kan också läsa om `data-diff` från Datafold. Dess [arkiv med öppen
+källkod](https://github.com/datafold/data-diff) arkiverades i maj 2024, så vi skulle inte
+börja med det i dag.
+
+## Om ändringen är riktig, lägg ett andra spår
+
+Ibland är euro det som alla vill ha. Ersätt då inte den gamla tabellen en söndagskväll.
+Lägg den nya bredvid.
+
+![Två tåg på två spår bredvid varandra. Det främre har en grön vagn med skylten REVENUE_EUR, bakom det stannar det gamla tåget fortfarande vid perrongerna Metabase och Vera.xlsx](/blog/assets/images/table-change-second-track.webp)
+
+**1. Ny betydelse, nytt namn.** `revenue` stannar i pund. Den nya kolumnen heter
+`revenue_eur`. Ingen behöver gissa.
+
+**2. Två versioner sida vid sida.** dbt har [modellversioner](https://docs.getdbt.com/docs/mesh/govern/model-versions)
+för det. En detalj är lätt att missa: utan `alias` döper dbt om din gamla tabell till
+`weekly_sales_v1`, och då går rapporterna sönder ändå.
+
+```yaml
+models:
+  - name: weekly_sales
+    latest_version: 1
+    versions:
+      - v: 1
+        config:
+          alias: weekly_sales
+      - v: 2
+```
+
+**3. Kolla vem som fortfarande läser den gamla.** Ge varje verktyg en egen inloggning. Då
+kan Postgres berätta det för dig med tillägget
+[pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html):
+
+```sql
+SELECT r.rolname AS who, sum(s.calls) AS reads
+FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid
+WHERE s.query ILIKE '%weekly_sales%'
+GROUP BY 1 ORDER BY 2 DESC;
+```
+
+I vårt test: Metabase, 19 gånger. Ett kalkylblad, en gång. Då skriver du till en person
+och inte till hela företaget. När ingen har varit förbi på en månad tar du bort den gamla
+tabellen. Ta med ett månads- eller kvartalsskifte, eftersom vissa rapporter bara körs då.
+
+**En fälla:** vi lade en vy framför tabellen för att hålla det gamla namnet vid liv. Vid
+nästa körning ersatte dbt tabellen, och vår vy var borta. Vill du ha en sådan vy, bygg den
+med dbt också.
+
+## Där Classifyre hjälper, och där det inte gör det
+
+De två frågorna fungerar för en tabell. Svårare är frågan om vem som läser den: vilka
+rapporter, vilka personer, vilka andra dataprodukter. Vi bygger Classifyre för att hålla
+reda på den listan. Det läser dina databaser, dbt och BI-verktyg, visar de
+[dataprodukter](https://docs.classifyre.com/data-products) som beror på en tabell och
+håller två versioner bredvid varandra. Om en utlovad kolumn försvinner stänger nästa
+skanning tabellen och säger vilken som saknas.
+
+Det som det inte ser av sig självt: att pund har blivit euro. Kolumnen har samma namn och
+samma typ. Till det behöver du fortfarande fråga två.
+
+Vad en tabell behöver för att andra ska kunna lita på den visas i [48 dataprodukter med
+exempel](/sv/blog/cases/data-products/).
+
+## Vanliga frågor
+
+### Varför passerar dbt-tester när siffrorna är fel?
+För att de kontrollerar regler inne i en enskild tabell, som att inga värden är tomma
+eller dubbla. De jämför inte den nya tabellen med den från i går. En felaktig valuta bryter inte mot någon regel.
+
+### Förhindrar ett dbt-kontrakt ändringar som förstör rapporter?
+Bara om ingen ändrar kontraktet samtidigt. dbt kan varna när ett kontrakt skiljer sig från
+produktion, men då behöver det filerna från senaste produktionskörningen. En ändring i
+betydelse, som en annan valuta, förblir osynlig i båda fallen.
+
+### Hur byter jag namn på en kolumn på ett säkert sätt?
+Lägg till den nya kolumnen, behåll den gamla och meddela dem som läser tabellen. Ta bort
+den gamla när loggen visar att ingen läser den längre. Under en tid har du båda, och inget
+går sönder.
+
+### Hur jämför jag två tabeller i SQL?
+Jämför först kolumnerna från `information_schema.columns`, sedan en summa per grupp. Rad
+för rad behövs först när summorna skiljer sig och du inte vet varför.
+
+## Före din nästa ändring
+
+Ställ två frågor. Är kolumnerna desamma? Är pengarna desamma? Båda frågorna ryms i en fil
+och tar några minuter. Och vill du se vem som läser dina tabeller kan du starta Classifyre
+på din egen dator. Det är öppen källkod (Apache-2.0).
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Kör Classifyre med Docker</a>
+</Button>
+
+*Testat den 31 december 2026 med PostgreSQL 16, dbt 1.12 och Recce 1.77; jämförelsen mellan
+dbt och produktion samt läsningarna per inloggning den 23 december. Alla siffror är
+testdata. Bilderna kommer från vår film. Namn på andra företag och produkter är varumärken
+som tillhör sina ägare, som inte har någon koppling till Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/change-a-table-without-breaking-reports"
+  heading="Mer från bloggen"
+/>

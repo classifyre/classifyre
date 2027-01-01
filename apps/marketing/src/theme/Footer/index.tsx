@@ -27,6 +27,7 @@ export default function Footer() {
     navDocumentation: translate(locale, "footer.navDocumentation"),
     navShowcase: translate(locale, "footer.navShowcase"),
     navGithub: translate(locale, "footer.navGithub"),
+    navSlack: translate(locale, "footer.navSlack"),
     legalHeading: translate(locale, "footer.legalHeading"),
     security: translate(locale, "footer.security"),
     privacy: translate(locale, "footer.privacy"),

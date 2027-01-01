@@ -1,0 +1,268 @@
+---
+slug: /data-masking-leak-test
+title: "Läcker din datamaskering? En fråga, fem databaser"
+description: "Vissa databaser döljer ett namn men filtrerar ändå på det, så att det går att gissa bokstav för bokstav. Frågan som visar det, resultat för fem databaser och vad du kan göra."
+date: 2026-12-31T00:00:00.000Z
+tags:
+  - datamaskering
+  - sql
+  - dataskydd
+  - sql-server
+  - postgresql
+image: /blog/assets/images/data-masking-leak-test.webp
+keywords:
+  - datamaskering
+  - dynamisk datamaskering
+  - SQL Server dynamic data masking
+  - Oracle Data Redaction
+  - PostgreSQL Anonymizer
+  - kolumnmask Trino
+  - maskeringspolicy Snowflake
+  - datamaskering BigQuery
+  - maskerad kolumn WHERE
+  - hash personuppgifter salt
+authors:
+  - classifyre
+social:
+  description: "SQL Server och Oracle dolde namnen och berättade ändå hur många som börjar på A. Efter 99 frågor hade vi det första hela namnet. Testa din egen maskering på två minuter."
+  twitterTitle: "Läcker din datamaskering? En fråga, fem databaser"
+  twitterDescription: "Vissa databaser döljer ett namn men filtrerar ändå på det, så att det går att gissa bokstav för bokstav. Frågan som visar det, resultat för fem databaser och vad du kan göra."
+  tags: ["Datamaskering", "Dynamisk datamaskering", "SQL Server", "Dataskydd", "SQL"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  eyebrow="Guide"
+  title="Läcker din datamaskering? En fråga, fem databaser"
+  description="Där namnet borde stå ser analysteamet fyra stjärnor. Sedan räknar någon hur många namn som börjar på A och får rätt siffra. En sådan mask går att öppna."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Läcker din datamaskering? En fråga, fem databaser"
+  description="Vissa databaser döljer ett namn men filtrerar ändå på det, så att det går att gissa bokstav för bokstav. Frågan som visar det, resultat för fem databaser och vad du kan göra."
+  path="/sv/blog/articles/data-masking-leak-test"
+  datePublished="2026-12-31T00:00:00.000Z"
+  dateModified="2026-12-31T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/data-masking-leak-test.webp"
+  about={["Datamaskering", "Dynamisk datamaskering", "SQL Server", "Dataskydd", "SQL"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Läcker din datamaskering? En fråga, fem databaser"
+  path="/sv/blog/articles/data-masking-leak-test/"
+  tags={["datamaskering", "sql", "dataskydd", "sql-server", "postgresql"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+{/* FILM: replace VIDEO_ID with the YouTube id and remove the comment marks.
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Does Your Data Masking Leak? 5 Databases, 1 Query"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+*/}
+
+**En datamask läcker när den döljer ett värde på skärmen men databasen fortfarande
+filtrerar, kopplar ihop och sorterar på det riktiga värdet.** Då kan alla som får skriva
+en fråga gissa värdet, en bokstav i taget, utan att någonsin se det. På två minuter vet du
+om det gäller dig. Logga in som någon som bara ska se maskerade namn och kör det här i ett
+system som du får testa:
+
+```sql
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+```
+
+Är svaret **0** håller masken. Är det rätt siffra läcker den.
+
+Vi ställde den här frågan och några svårare till fem databaser med samma 900 testkunder.
+
+## Resultatet: två läcker, tre håller
+
+Sanningen: 77 namn börjar på A, 68 på An och 33 på Ann. Inget av det ska analysteamet få
+veta.
+
+| Databas och mask | Namn på A / An / Ann | 50 kända e-postadresser hittade | Ett helt namn genom gissning |
+| --- | --- | --- | --- |
+| **SQL Server 2022**, dynamic data masking | 77 / 68 / 33 | 50 av 50 | Ja, 99 frågor |
+| **Oracle 23ai Free**, Data Redaction | 77 / 68 / 33 | 50 av 50 | Ja, 203 frågor |
+| **PostgreSQL 16** med Anonymizer | 0 / 0 / 0 | 0 | Nej |
+| **Trino 476**, kolumnmask | 0 / 0 / 0 | 0 | Nej |
+| **PostgreSQL 16**, en enkel vy | 0 / 0 / 0 | 0 | Nej |
+
+I SQL Server tog det första hela namnet en halv sekund. Och man behöver inte fråga om ett
+i taget: en enda fråga, utan extra rättigheter, gav tillbaka alla 900 namn.
+
+![Ett kassaskåp av stål med skylten SQL Server och fyra bokstavshjul. Det första har vridits från stjärnan till bokstaven A, och räkneverket under visar 77](/blog/assets/images/data-masking-right-number.webp)
+
+Det är varken en hemlighet eller ett programfel. Microsoft skriver att dynamisk
+datamaskering [inte bör användas
+ensam](https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking)
+och säger samma sak om [datalagret i
+Fabric](https://learn.microsoft.com/en-us/fabric/data-warehouse/dynamic-data-masking).
+Oracle förklarar att Data Redaction [inte är till för att stoppa den som skriver egna
+frågor](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbred/oracle-data-redaction-general-security-guidelines.html).
+Problemet är att många team bara läser första sidan.
+
+## Varför den läcker: när masken sätts på
+
+En databas arbetar sig igenom frågan i steg: läsa, filtrera, koppla ihop, sortera, visa.
+Det avgörande är i vilket steg masken sätts på.
+
+- **I slutet:** filtret arbetar fortfarande med ”Anna”. Bara det visade resultatet har
+  fyra stjärnor. Varje fråga om det dolda värdet får ett sant svar.
+- **I början:** redan filtret ser fyra stjärnor. Inget namn börjar på A, för det finns
+  inget namn där.
+
+![Ett namn åker på en räls genom fyra grindar: läsa, filtrera, sortera och visa. Vid de tre första står det ANNA i rött, och först vid den sista faller masken](/blog/assets/images/data-masking-mask-on-last.webp)
+
+Det förklarar också varför den billigaste lösningen i tabellen håller. En enkel vy som
+skriver fyra stjärnor i stället för namnet rör aldrig namnet.
+
+## Fem frågor till din egen mask
+
+Ställ dem som personen som bara ska se maskerade data. Alla ska komma tillbaka tomma,
+eller med en siffra som inte betyder något.
+
+```sql
+-- 1. First letters
+SELECT count(*) FROM customers WHERE name LIKE 'A%';
+
+-- 2. A list of my own
+SELECT count(*)
+FROM customers c
+JOIN (VALUES ('someone.you.know@example.com')) AS mine(email)
+  ON c.email = mine.email;
+
+-- 3. Groups
+SELECT count(*) FROM (SELECT name FROM customers GROUP BY name) AS g;
+
+-- 4. Order
+SELECT id, name FROM customers ORDER BY name;
+```
+
+1. **Första bokstäverna.** Allt annat än 0 läcker.
+2. **En egen lista.** Ta en adress som du vet finns i tabellen. Kommer en rad tillbaka går
+   det att kontrollera för vilken adress som helst om personen är kund.
+3. **Grupper.** En maskerad kolumn har en grupp. Får du hundratals grupperar databasen på
+   de riktiga namnen.
+4. **Ordning.** Jämför id-numrens ordning med en lista som är sorterad på de riktiga
+   namnen. Är den likadan avslöjar ordningen namnen.
+5. **Och om masken är en hash:** fråga vad som går in i den. SHA-256 av en e-postadress är
+   likadan överallt. Den som har en lista med adresser kan hasha dem och jämföra.
+   BigQuerys dokumentation [varnar också för
+   det](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro). Ett
+   hemligt salt stoppar det.
+
+## Vad Snowflake och BigQuery säger
+
+De här två har vi inte testat, så här är vad tillverkarna skriver. Snowflake tillämpar
+regeln [överallt där kolumnen
+används](https://docs.snowflake.com/en/user-guide/security-column-intro), alltså även i
+filter och kopplingar. BigQuery säger att maskeringen kommer [före alla andra
+operationer](https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro) i
+frågan. Båda borde klara testet. Kontrollera ändå, det är en fråga.
+
+## Om din läcker
+
+Du behöver inte byta databas. Välj det som passar:
+
+- **Ge analysteamet en vy och ta bort tabellen för dem.** Det fungerar i alla
+  SQL-databaser. Den andra delen är den viktiga.
+
+```sql
+CREATE VIEW customers_masked AS
+  SELECT id, '****' AS name, country FROM customers;
+REVOKE ALL ON customers FROM analyst;
+GRANT SELECT ON customers_masked TO analyst;
+```
+
+- **Låt ingen skriva fria frågor mot den.** Bakom en färdig rapport som bara visar
+  resultat räcker en mask i slutet. För läckan krävs någon som kan skriva egna filter.
+- **Använd en mask som sätts på först:** till exempel [PostgreSQL
+  Anonymizer](https://postgresql-anonymizer.readthedocs.io/en/stable/) eller en
+  [kolumnmask i
+  Trino](https://trino.io/docs/current/security/file-system-access-control.html) framför
+  databasen.
+- **Utelämna kolumnen.** Det säkraste namnet är det som inte finns där. Fråga om
+  analysteamet behöver det över huvud taget.
+
+## Vad ingen mask kan göra
+
+Vi dolde alla namn och alla adresser. Sedan tittade vi på fyra oskyldiga kolumner: land,
+segment, kundkort och antal beställningar. **90 av de 900 kunderna var ensamma om sin
+kombination.** Vet du att din granne är företagskund i Österrike med 14 beställningar har
+du hittat raden.
+
+![900 stålstift står tätt intill varandra, ett för varje kund. 90 av dem höjer sig och lyser rött, för ingen annan har samma land, segment, kundkort och antal beställningar](/blog/assets/images/data-masking-ninety-people.webp)
+
+Det kan ingen mask lösa. Färre kolumner kan, och intervall i stället för exakta tal.
+
+## Så gör Classifyre
+
+Vi bygger Classifyre, så det var tvunget att klara samma test. Det sätter på masken [inne
+i frågan](https://docs.classifyre.com/access/), innan filtret körs. Namn på A: 0. Vår
+lista med 50 adresser: ingen matchning.
+
+Ibland vill du koppla ihop utan att se. Då kan en kolumn hashas med ett hemligt salt som
+är detsamma i hela arbetsytan. I vårt test matchade 750 av de 900 kunderna fortfarande
+sina webbesök, och ingen kunde se vilka de är. Samma regler gäller i [Metabase, över ODBC
+och för AI-agenter](/sv/blog/articles/five-surprises-in-governed-sql/).
+
+## Vanliga frågor
+
+### Är dynamisk datamaskering säker?
+Det beror på när masken sätts på. Filtrerar databasen på det riktiga värdet och bara
+döljer det i resultatet kan alla som skriver egna frågor räkna ut det. Kommer masken före
+filtret leder gissningar ingenvart.
+
+### Är dynamic data masking i SQL Server meningslöst?
+Nej. Det håller värden borta från skärmar och färdiga rapporter. Det skyddar inte mot
+personer som kan skriva frågor, och det säger Microsoft också.
+
+### Är en hash samma sak som en mask?
+Nej. En hash utan hemlighet går att jämföra med en lista över hashade adresser. Med ett
+hemligt salt går det inte, så länge saltet förblir hemligt. Inom EU är hashade
+personuppgifter oftast fortfarande personuppgifter.
+
+### Blir data anonyma av maskering?
+Nej. Några oskyldiga kolumner tillsammans kan peka ut en enda person. I våra data räckte
+fyra kolumner för var tionde kund.
+
+## Fråga din databas i dag
+
+Det krävs en inloggning och en fråga. Är siffran 0 har du ett bra svar till nästa
+revision. Är den inte det vet du vad du ska börja med. Och vill du ha en enda mask för
+alla dina databaser är Classifyre öppen källkod (Apache-2.0) och körs på din egen dator.
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Kör Classifyre med Docker</a>
+</Button>
+
+*Testat den 31 december 2026 med SQL Server 2022 CU28, Oracle 23ai Free, PostgreSQL 16,
+Trino 476 och Classifyre, alltid med samma 900 testkunder. Frågan som läser alla 900
+namnen på en gång kördes den 22 december. Bilderna kommer från vår film. Namn på andra
+företag och produkter är varumärken som tillhör sina ägare, som inte har någon koppling
+till Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/data-masking-leak-test"
+  heading="Mer från bloggen"
+/>

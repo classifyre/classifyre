@@ -1,7 +1,7 @@
 ---
 slug: /data-products
-title: "How to Build a Data Product: Four Ways, With 48 Live Examples"
-description: "Two reports, one question, two numbers. See how a retailer fixes that with Data Products built four ways: a live query, a Python workflow, Spark, or your own pipeline. 48 examples to open, and a five-minute film."
+title: "How to Build a Data Product: 4 Ways and 48 Live Examples"
+description: "What a data product is, how to build one in six steps, and 48 examples to open without signing in: SQL, Python, Spark and dbt. With a five-minute film."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - data-products
@@ -15,6 +15,8 @@ image: /blog/assets/showcase/covers/data-products-en.webp
 keywords:
   - how to build a data product
   - data product examples
+  - what is a data product
+  - data product vs dataset
   - data product lifecycle
   - data product with Python
   - data product on Spark
@@ -41,19 +43,21 @@ showcaseAngle: "One table, one meaning, one owner, one address."
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-en.webp"
+  imageAlt="Big black letters say How data products work. Beside them turns a steel tin with a label: data product, contract, owner, version, fresh, health"
+  moving
   eyebrow="Live Showcase · Data Products"
-  title="How to Build a Data Product: Four Ways, With 48 Live Examples"
+  title="How to Build a Data Product: 4 Ways and 48 Live Examples"
   description="A live query, a Python workflow, a workflow on Spark, or a table your own pipeline builds. Every example in this workspace has a name that says what it teaches, and you can open all of them without signing in."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="How to Build a Data Product: Four Ways, With 48 Live Examples"
-  description="Two reports, one question, two numbers. See how a retailer fixes that with Data Products built four ways: a live query, a Python workflow, Spark, or your own pipeline. 48 examples to open, and a five-minute film."
+  headline="How to Build a Data Product: 4 Ways and 48 Live Examples"
+  description="What a data product is, how to build one in six steps, and 48 examples to open without signing in: SQL, Python, Spark and dbt. With a five-minute film."
   path="/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-28T20:00:00.000Z"
+  dateModified="2026-12-31T12:00:00.000Z"
   authorName="Classifyre"
   articleSection="Live Showcase"
   liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
@@ -67,6 +71,7 @@ showcaseAngle: "One table, one meaning, one owner, one address."
   }}
   about={[
     "Data products",
+    "Data contracts",
     "Data product lifecycle",
     "Data product versioning",
     "Data owner consent",
@@ -104,7 +109,7 @@ showcaseAngle: "One table, one meaning, one owner, one address."
 />
 
 <ArticleSideRail
-  title="How to Build a Data Product: Four Ways, With 48 Live Examples"
+  title="How to Build a Data Product: 4 Ways and 48 Live Examples"
   path="/blog/cases/data-products/"
   tags={["data-products", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/blog/cases/"
@@ -137,16 +142,38 @@ showcaseAngle: "One table, one meaning, one owner, one address."
     { label: "Built with a live query", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
     { label: "Built by a workflow", path: "/data-product-examples/data-products?built=workflow&sort=name" },
     { label: "Built elsewhere", path: "/data-product-examples/data-products?built=external&sort=name" },
+    { label: "7 incidents", path: "/data-product-examples/incidents" },
   ]}
 />
 
-## One question, two numbers
+## What is a data product?
+
+**A data product is a table that people can rely on: it has one meaning, one owner and one address, and a contract that says what is in it and how fresh it is.** People, BI tools and AI agents all read the same one.
+
+| | What it is | Who answers for it |
+| --- | --- | --- |
+| **Dataset** | Data in a place. You find out yourself what it means | Often nobody |
+| **Report** | One answer, drawn for one question | Whoever made it |
+| **Data product** | A table with a contract, checks, versions and rules for who sees what | A named owner |
+
+### Why you need one: one question, two numbers
 
 How much did we sell in November? One report says 455,393. The other says 471,335 €. Both count the same 1,009 orders.
 
-The first report added pounds, francs and euros as if they were one currency. The second used the exchange rate of the day of each order. Nobody did anything strange, and still two people walk into a meeting with two numbers.
+The first report added pounds, francs and euros as if they were one currency. The second used the exchange rate of the day of each order. Nobody did anything strange, and still two people walk into a meeting with two numbers. A data product ends that discussion, because everybody reads the same table.
 
-A **data product** ends that discussion. It is one table with one meaning, one owner and one address, and everybody reads that one. This is a typical setup: an outdoor retailer with shops in four countries and a web shop. The systems, dbt, Spark, Metabase and the AI agents are real. The company, its people and its figures are created for the showcase.
+This is a typical setup: an outdoor retailer with shops in four countries and a web shop. The systems, dbt, Spark, Metabase and the AI agents are real. The company, its people and its figures are created for the showcase.
+
+## How to build a data product in six steps
+
+1. **Start with one question.** Write down who asks it and what one row of the answer is, for example one order.
+2. **Choose where the data is made.** A live query, a workflow, a workflow on Spark, or a table that your pipeline builds already.
+3. **Name an owner and write the contract.** Which columns, what they mean, how fresh they are.
+4. **Add checks.** A few rules in plain words, such as: every order has a customer.
+5. **Get the yes of the owners you build on,** and decide who sees which rows and columns.
+6. **Publish it at one address.** Give every change a version, and name a last day when it is no longer needed.
+
+The rest of this page shows each step in a workspace that you can open.
 
 ## Watch it: the whole life in five minutes
 
@@ -161,7 +188,7 @@ A **data product** ends that discussion. It is one table with one meaning, one o
 
 The film builds a product, checks it, gets it approved, reads it with three people and an AI agent, changes it and retires it. Everything in it was recorded in the workspace you can open here.
 
-## Four ways to build one
+## Which way should you take?
 
 The first choice in Classifyre is where the data is made. Everything after that is the same for all four.
 
@@ -221,6 +248,35 @@ Spark 02 reads 95,000 clicks and turns them into 30,000 visits. 6,754 visitors f
 ### Built elsewhere: keep your pipeline
 
 Ten products are tables that something else builds: dbt, a materialized view, a lakehouse job. Classifyre does not move them. It gives them an owner, a contract and an address, and guards every read. If the next run changes a column the contract promises, readers get an error with the reason, not a wrong number.
+
+## Data product examples: find yours
+
+Each of the 48 names says which technique it uses and what comes out. Start with what you want to do:
+
+| You want to | Technique | Example to open |
+| --- | --- | --- |
+| Show a table as it is | Simple select | [SQL 01: supplier invoices](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+01) |
+| Count per month | Group by | [SQL 05: orders per month](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+05) |
+| Find what was paid twice | Self join | [SQL 09: invoices paid twice](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+09) |
+| Read nested JSON | JSON in SQL | [SQL 13: customer reviews](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+13) |
+| See who comes back | Cohort analysis | [SQL 14: customer retention](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+14) |
+| Show every shop its own rows | Row rules | [SQL 16: one dashboard for all shops](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+16) |
+| Clean up names | Python | [Workflow 03: one supplier, many spellings](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+03) |
+| Look ahead | Forecast in Python | [Workflow 07: revenue for eight weeks](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+07) |
+| Group customers | Machine learning | [Workflow 08: customer segments](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+08) |
+| Spot strange bookings | Anomaly detection | [Workflow 09: journal entries worth a look](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+09) |
+| Predict who will buy | Spark and scikit-learn | [Spark 03: who will buy?](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+03) |
+| Publish a dbt model | dbt table | [Built outside 03: monthly close](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+03) |
+| Publish a file | CSV on Azure | [Built outside 10: energy meters](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+10) |
+| Define revenue once | Metrics | [Metrics 03: the whole retail business](https://showcase.classifyre.com/data-product-examples/data-products?q=Metrics+03) |
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="The list of 48 Data Products in the showcase, with reads in 30 days, health, how each one is built and its owner"
+  caption="48 products: 21 live queries, 13 workflows, 4 on Spark and 10 built elsewhere. The names say what each one teaches."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## Check it: a product that admits a problem
 
@@ -289,6 +345,22 @@ Version 1.1.0 of the supplier invoices added two columns. That breaks nobody, so
 
 When a product has done its job, its owner sets a last day and names the replacement. Readers are told at once, and again a week before. On that day it retires by itself.
 
+## What happens when something breaks?
+
+On 30 December 2026 we broke this workspace on purpose. One of the tests was a nightly import that lost the due dates of 60 invoices. No job failed. One rule on the invoice table noticed it, and 13 Data Products that read this table became unhealthy at once.
+
+That was one incident, not 13 alerts. It opened by itself, showed the table with the failed rule in the middle, and resolved itself once the dates were back.
+
+<WorkspaceScreen
+  locale="en"
+  src="/blog/assets/images/data-incident-failed-rule-in-the-middle.webp"
+  alt="The incident board after the bad import: the invoices table with its failed quality rule, and thirteen Data Products marked as failing around it"
+  caption="One cause, one incident. The board shows which products are affected, so you know whom to tell."
+  livePath="/data-product-examples/incidents"
+/>
+
+The workspace shows all seven incidents of that day. Three resolved themselves. Four needed a person, for example a customer list that somebody had copied into accounting. [Webhooks](/webhooks/) can send such a message to Slack, Teams or your ticket system.
+
 ## Say what the numbers mean
 
 Three products also carry metrics. Revenue is written down once, with its calculation and what does not count. Everybody who asks for it gets that one, also an AI agent. That is the [semantic layer](/semantic-layer/), and it has a page of its own.
@@ -300,18 +372,12 @@ Three products also carry metrics. Revenue is written down once, with its calcul
 - **The canvas has a limit.** A query inside a query is not drawn. Classifyre says so and runs the SQL as you wrote it.
 - **Visitors look, they do not query.** Every page of the workspace is open. Reading rows needs an account.
 
-<WorkspaceScreen
-  locale="en"
-  src="/blog/assets/showcase/screens/data-products-examples.webp"
-  alt="The list of 48 Data Products in the showcase, with reads in 30 days, health, how each one is built and its owner"
-  caption="48 products: 21 live queries, 13 workflows, 4 on Spark and 10 built elsewhere. The names say what each one teaches."
-  livePath="/data-product-examples/data-products?sort=name"
-/>
-
 ## Related reading
 
 - [Data Products in Classifyre](/data-products/)
 - [Semantic layer and ontology](/semantic-layer/)
+- [Data Incident Management: a 7-step process, tested on 5 failures](/blog/articles/data-incident-management/)
+- [Webhooks: something happens, your tools know](/webhooks/)
 - [Data Products documentation](https://docs.classifyre.com/data-products/)
 - [Data Sharing with Partners: live governed tables instead of e-mailed CSV files](/blog/cases/zero-copy-data-sharing/)
 - [MCP Access for Every Team](/blog/cases/mcp-for-every-team/)
@@ -324,12 +390,24 @@ Three products also carry metrics. Revenue is written down once, with its calcul
       answer: "One table with one meaning, one owner and one address, which people, BI tools and AI agents can rely on. In Classifyre it also has a contract, checks, versions, masks and a record of who reads it."
     },
     {
+      question: "What is the difference between a data product and a dataset?",
+      answer: "A dataset is data in a place. A data product is a promise about that data: a named owner answers for it, a contract says which columns it has and how fresh they are, checks show when it is not in order, and changes come as versions. The same table can be both. It becomes a product when somebody takes responsibility for it."
+    },
+    {
+      question: "What are examples of data products?",
+      answer: "Orders in euros at the exchange rate of the day, invoices that were paid twice, customer segments, a revenue forecast for eight weeks, or the monthly close that dbt builds. The showcase workspace has 48 of them: 21 live queries, 13 Python workflows, 4 workflows on Spark and 10 tables built by other tools."
+    },
+    {
       question: "Which of the four ways should we start with?",
       answer: "With a live query, if SQL can answer the question. It copies nothing and there is no job to look after. If a pipeline builds the table already, publish that table as it is. Take a workflow when you need Python, and Spark when the data does not fit on one machine."
     },
     {
       question: "Can our dbt models become data products?",
       answer: "Yes. Pick the table dbt builds and the columns readers get. Classifyre checks it after every scan and stops serving it when dbt changes what the contract promises. Your dbt project stays as it is."
+    },
+    {
+      question: "What happens to a data product when its source breaks?",
+      answer: "Its health changes and the page says why. Classifyre opens one incident for everything that belongs together and names the affected sources, workflows and data products. When everything works again, the incident resolves itself. If personal data turned up in the wrong place, a person has to resolve it."
     },
     {
       question: "Which BI tools can read data products?",

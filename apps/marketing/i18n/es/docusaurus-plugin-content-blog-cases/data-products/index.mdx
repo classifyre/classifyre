@@ -1,7 +1,7 @@
 ---
 slug: /data-products
-title: "Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
-description: "Dos informes, una pregunta, dos cifras. Así lo resuelve una cadena de tiendas con productos de datos creados de cuatro formas: consulta en vivo, flujo de trabajo en Python, Spark o tu propio pipeline. Con 48 ejemplos para abrir y un vídeo de cinco minutos."
+title: "Cómo crear un producto de datos: 4 formas y 48 ejemplos"
+description: "Qué es un producto de datos, cómo crear uno en seis pasos y 48 ejemplos para abrir sin iniciar sesión: SQL, Python, Spark y dbt. Con vídeo."
 date: 2026-12-21T10:00:00.000Z
 tags:
   - productos-de-datos
@@ -15,6 +15,8 @@ image: /blog/assets/showcase/covers/data-products-es.webp
 keywords:
   - cómo crear un producto de datos
   - ejemplos de productos de datos
+  - qué es un producto de datos
+  - diferencia entre producto de datos y dataset
   - ciclo de vida de un producto de datos
   - producto de datos con Python
   - producto de datos en Spark
@@ -41,19 +43,21 @@ showcaseAngle: "Una tabla, un significado, un propietario, una dirección."
 
 <ArticleHero
   image="/blog/assets/showcase/covers/data-products-es.webp"
+  imageAlt="Unas grandes letras negras dicen: Así funciona un producto de datos. Al lado gira una lata de acero con etiqueta: producto de datos, contrato, propietario, versión, actualizado, estado"
+  moving
   eyebrow="Demo en vivo · Productos de datos"
-  title="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
+  title="Cómo crear un producto de datos: 4 formas y 48 ejemplos"
   description="Una consulta en vivo, un flujo de trabajo en Python, un flujo de trabajo en Spark o una tabla que crea tu propio pipeline. El nombre de cada ejemplo de este espacio de trabajo dice lo que enseña, y todos se pueden abrir sin iniciar sesión."
 />
 
 {/* truncate */}
 
 <ArticleJsonLd
-  headline="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
-  description="Dos informes, una pregunta, dos cifras. Así lo resuelve una cadena de tiendas con productos de datos creados de cuatro formas: consulta en vivo, flujo de trabajo en Python, Spark o tu propio pipeline. Con 48 ejemplos para abrir y un vídeo de cinco minutos."
+  headline="Cómo crear un producto de datos: 4 formas y 48 ejemplos"
+  description="Qué es un producto de datos, cómo crear uno en seis pasos y 48 ejemplos para abrir sin iniciar sesión: SQL, Python, Spark y dbt. Con vídeo."
   path="/es/blog/cases/data-products"
   datePublished="2026-12-21T10:00:00.000Z"
-  dateModified="2026-12-28T20:00:00.000Z"
+  dateModified="2026-12-31T12:00:00.000Z"
   authorName="Classifyre"
   articleSection="Demo en vivo"
   liveCaseUrl="https://showcase.classifyre.com/data-product-examples"
@@ -67,6 +71,7 @@ showcaseAngle: "Una tabla, un significado, un propietario, una dirección."
   }}
   about={[
     "Productos de datos",
+    "Contratos de datos",
     "Ciclo de vida de los productos de datos",
     "Versiones de productos de datos",
     "Aprobación de los propietarios de los datos",
@@ -104,7 +109,7 @@ showcaseAngle: "Una tabla, un significado, un propietario, una dirección."
 />
 
 <ArticleSideRail
-  title="Cómo crear un producto de datos: cuatro formas y 48 ejemplos en vivo"
+  title="Cómo crear un producto de datos: 4 formas y 48 ejemplos"
   path="/es/blog/cases/data-products/"
   tags={["productos-de-datos", "dbt", "spark", "odps", "metabase", "mcp"]}
   backHref="/es/blog/cases/"
@@ -138,16 +143,38 @@ showcaseAngle: "Una tabla, un significado, un propietario, una dirección."
     { label: "Creados con una consulta en vivo", path: "/data-product-examples/data-products?built=live_sql&sort=name" },
     { label: "Creados por un flujo de trabajo", path: "/data-product-examples/data-products?built=workflow&sort=name" },
     { label: "Creados fuera", path: "/data-product-examples/data-products?built=external&sort=name" },
+    { label: "7 incidentes", path: "/data-product-examples/incidents" },
   ]}
 />
 
-## Una pregunta, dos cifras
+## ¿Qué es un producto de datos?
+
+**Un producto de datos es una tabla en la que los demás pueden confiar: tiene un significado, un propietario y una dirección, y un contrato que dice qué contiene y cada cuánto se actualiza.** Las personas, las herramientas de BI y los agentes de IA leen todos la misma.
+
+| | Qué es | Quién responde |
+| --- | --- | --- |
+| **Dataset** | Datos en un sitio. Lo que significan lo averiguas tú | A menudo, nadie |
+| **Informe** | Una respuesta, dibujada para una pregunta | Quien lo hizo |
+| **Producto de datos** | Una tabla con contrato, comprobaciones, versiones y reglas sobre quién ve qué | Un propietario con nombre |
+
+### Por qué necesitas uno: una pregunta, dos cifras
 
 ¿Cuánto vendimos en noviembre? Un informe dice 455 393. El otro dice 471 335 €. Ambos cuentan los mismos 1009 pedidos.
 
-El primer informe sumó libras, francos y euros como si fueran una sola moneda. El segundo usó el tipo de cambio del día de cada pedido. Nadie hizo nada raro, y aun así dos personas llegan a la reunión con dos cifras.
+El primer informe sumó libras, francos y euros como si fueran una sola moneda. El segundo usó el tipo de cambio del día de cada pedido. Nadie hizo nada raro, y aun así dos personas llegan a la reunión con dos cifras. Un producto de datos acaba con esa discusión, porque todos leen la misma tabla.
 
-Un **producto de datos** acaba con esa discusión. Es una tabla con un significado, un propietario y una dirección, y todos leen esa. Esta es una configuración típica: una cadena de artículos de montaña con tiendas en cuatro países y una tienda web. Los sistemas, dbt, Spark, Metabase y los agentes de IA son reales. La empresa, su gente y sus cifras se crearon para la demo.
+Esta es una configuración típica: una cadena de artículos de montaña con tiendas en cuatro países y una tienda web. Los sistemas, dbt, Spark, Metabase y los agentes de IA son reales. La empresa, su gente y sus cifras se crearon para la demo.
+
+## Cómo crear un producto de datos en seis pasos
+
+1. **Empieza por una pregunta.** Anota quién la hace y qué es una fila de la respuesta, por ejemplo un pedido.
+2. **Elige dónde se crean los datos.** Una consulta en vivo, un flujo de trabajo, un flujo de trabajo en Spark o una tabla que tu pipeline ya crea.
+3. **Nombra un propietario y escribe el contrato.** Qué columnas hay, qué significan y cada cuánto se actualizan.
+4. **Añade comprobaciones.** Unas pocas reglas en palabras sencillas, como: cada pedido tiene un cliente.
+5. **Consigue el sí de los propietarios** de las tablas que usas y decide quién ve qué filas y columnas.
+6. **Publícalo en una dirección.** Da una versión a cada cambio y fija un último día cuando ya no haga falta.
+
+El resto de la página muestra cada paso en un espacio de trabajo que puedes abrir.
 
 ## Para ver: toda la vida en cinco minutos
 
@@ -162,7 +189,7 @@ Un **producto de datos** acaba con esa discusión. Es una tabla con un significa
 
 El vídeo (en inglés) crea un producto, lo comprueba, consigue su aprobación, lo lee con tres personas y un agente de IA, lo cambia y lo retira. Todo se grabó en el espacio de trabajo que puedes abrir aquí.
 
-## Cuatro formas de crear uno
+## ¿Qué forma te conviene?
 
 La primera decisión en Classifyre es dónde se crean los datos. Todo lo que viene después es igual en las cuatro.
 
@@ -222,6 +249,35 @@ Spark 02 lee 95 000 clics y los convierte en 30 000 visitas. 6754 llenaron un 
 ### Creado fuera: tu pipeline se queda
 
 Diez productos son tablas que crea otra herramienta: dbt, una vista materializada, un trabajo de lakehouse. Classifyre no las mueve. Les da un propietario, un contrato y una dirección, y protege cada lectura. Si la siguiente ejecución cambia una columna que promete el contrato, los lectores reciben un error con el motivo y no una cifra falsa.
+
+## Ejemplos de productos de datos: encuentra el tuyo
+
+Cada uno de los 48 nombres dice qué técnica usa y qué resultado da. Empieza por lo que quieres hacer:
+
+| Quieres | Técnica | Ejemplo para abrir |
+| --- | --- | --- |
+| Mostrar una tabla tal como está | Select sencillo | [SQL 01: facturas de proveedores](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+01) |
+| Contar por mes | Group by | [SQL 05: pedidos por mes](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+05) |
+| Encontrar lo que se pagó dos veces | Self join | [SQL 09: facturas pagadas dos veces](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+09) |
+| Leer JSON anidado | JSON en SQL | [SQL 13: opiniones de clientes](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+13) |
+| Ver quién vuelve | Análisis de cohortes | [SQL 14: retención de clientes](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+14) |
+| Mostrar a cada tienda solo sus filas | Reglas de filas | [SQL 16: un panel para todas las tiendas](https://showcase.classifyre.com/data-product-examples/data-products?q=SQL+16) |
+| Limpiar nombres | Python | [Workflow 03: un proveedor escrito de muchas maneras](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+03) |
+| Mirar hacia delante | Previsión en Python | [Workflow 07: ingresos para ocho semanas](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+07) |
+| Agrupar clientes | Aprendizaje automático | [Workflow 08: segmentos de clientes](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+08) |
+| Detectar apuntes extraños | Detección de anomalías | [Workflow 09: apuntes que merecen una mirada](https://showcase.classifyre.com/data-product-examples/data-products?q=Workflow+09) |
+| Predecir quién va a comprar | Spark y scikit-learn | [Spark 03: ¿quién comprará?](https://showcase.classifyre.com/data-product-examples/data-products?q=Spark+03) |
+| Publicar un modelo de dbt | Tabla de dbt | [Built outside 03: cierre mensual](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+03) |
+| Publicar un archivo | CSV en Azure | [Built outside 10: contadores de energía](https://showcase.classifyre.com/data-product-examples/data-products?q=Built+outside+10) |
+| Definir los ingresos una sola vez | Métricas | [Metrics 03: todo el negocio](https://showcase.classifyre.com/data-product-examples/data-products?q=Metrics+03) |
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/data-products-examples.webp"
+  alt="La lista de los 48 productos de datos de la demo, con lecturas en 30 días, estado, cómo se crea cada uno y su propietario"
+  caption="48 productos: 21 consultas en vivo, 13 flujos de trabajo, 4 en Spark y 10 creados fuera. El nombre dice qué enseña cada uno."
+  livePath="/data-product-examples/data-products?sort=name"
+/>
 
 ## Comprobarlo: un producto que admite un problema
 
@@ -290,6 +346,22 @@ La versión 1.1.0 de las facturas de proveedores añadió dos columnas. Eso no r
 
 Cuando un producto ya no hace falta, su propietario fija un último día y nombra al sucesor. Los lectores se enteran en el momento y otra vez una semana antes. Ese día se retira solo.
 
+## ¿Qué pasa cuando algo se rompe?
+
+El 30 de diciembre de 2026 rompimos este espacio de trabajo a propósito. Una de las pruebas fue una importación nocturna que perdió la fecha de vencimiento de 60 facturas. No falló ningún proceso. Una regla de la tabla de facturas lo notó, y 13 productos de datos que leen esa tabla pasaron a estar en mal estado de golpe.
+
+Fue un incidente, no 13 alertas. Se abrió automáticamente, mostró en el centro la tabla con la regla incumplida y quedó resuelto por sí solo cuando volvieron las fechas.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/images/data-incident-failed-rule-in-the-middle.webp"
+  alt="El tablero del incidente tras la importación defectuosa: la tabla invoices con su regla de calidad incumplida y, alrededor, trece productos de datos marcados con fallos"
+  caption="Una causa, un incidente. El tablero muestra qué productos están afectados y, con eso, a quién avisar."
+  livePath="/data-product-examples/incidents"
+/>
+
+El espacio de trabajo muestra los siete incidentes de ese día. Tres se resolvieron solos. Cuatro necesitaron a una persona, por ejemplo una lista de clientes que alguien había copiado en contabilidad. Los [webhooks](/es/webhooks/) pueden enviar un aviso así a Slack, Teams o tu sistema de tickets.
+
 ## Decir qué significan las cifras
 
 Tres productos llevan también métricas. Los ingresos se escriben una vez, con su cálculo y lo que no cuenta. Quien pregunta por ellos recibe esa cifra, también un agente de IA. Eso es la [capa semántica](/es/semantic-layer/), y tiene su propia página.
@@ -301,18 +373,12 @@ Tres productos llevan también métricas. Los ingresos se escriben una vez, con 
 - **El lienzo tiene un límite.** Una consulta dentro de otra no se dibuja. Classifyre lo dice y ejecuta el SQL tal como lo escribiste.
 - **Las visitas miran, no consultan.** Todas las páginas del espacio de trabajo están abiertas. Para leer filas hace falta una cuenta.
 
-<WorkspaceScreen
-  locale="es"
-  src="/blog/assets/showcase/screens/data-products-examples.webp"
-  alt="La lista de los 48 productos de datos de la demo, con lecturas en 30 días, estado, cómo se crea cada uno y su propietario"
-  caption="48 productos: 21 consultas en vivo, 13 flujos de trabajo, 4 en Spark y 10 creados fuera. El nombre dice qué enseña cada uno."
-  livePath="/data-product-examples/data-products?sort=name"
-/>
-
 ## Para seguir leyendo
 
 - [Productos de datos en Classifyre](/es/data-products/)
 - [Capa semántica y ontología](/es/semantic-layer/)
+- [Gestión de incidentes de datos: 7 pasos, probados con 5 fallos](/es/blog/articles/data-incident-management/)
+- [Webhooks: algo pasa y tus herramientas lo saben](/es/webhooks/)
 - [Documentación de productos de datos](https://docs.classifyre.com/data-products/)
 - [Compartir datos con socios: tablas gobernadas en vivo en vez de CSV por correo](/es/blog/cases/zero-copy-data-sharing/)
 - [Acceso MCP para todos los equipos](/es/blog/cases/mcp-for-every-team/)
@@ -325,12 +391,24 @@ Tres productos llevan también métricas. Los ingresos se escriben una vez, con 
       answer: "Una tabla con un significado, un propietario y una dirección, en la que pueden confiar personas, herramientas de BI y agentes de IA. En Classifyre tiene además contrato, comprobaciones, versiones, máscaras y un registro de quién la lee."
     },
     {
+      question: "¿Qué diferencia hay entre un producto de datos y un dataset?",
+      answer: "Un dataset son datos en un sitio. Un producto de datos es una promesa sobre esos datos: un propietario con nombre responde de ellos, un contrato dice qué columnas hay y cada cuánto se actualizan, las comprobaciones muestran cuándo algo no está bien y los cambios llegan como versiones. La misma tabla puede ser las dos cosas. Se convierte en producto cuando alguien asume la responsabilidad."
+    },
+    {
+      question: "¿Qué ejemplos de productos de datos hay?",
+      answer: "Pedidos en euros al tipo de cambio del día, facturas pagadas dos veces, segmentos de clientes, una previsión de ingresos para ocho semanas o el cierre mensual que crea dbt. El espacio de trabajo de la demo tiene 48: 21 consultas en vivo, 13 flujos de trabajo en Python, 4 flujos de trabajo en Spark y 10 tablas que crean otras herramientas."
+    },
+    {
       question: "¿Con cuál de las cuatro formas conviene empezar?",
       answer: "Con una consulta en vivo, si SQL puede responder la pregunta. No copia nada y no hay ningún trabajo que vigilar. Si un pipeline ya crea la tabla, publica esa tabla tal como está. Elige un flujo de trabajo cuando necesites Python, y Spark cuando los datos no quepan en un solo equipo."
     },
     {
       question: "¿Pueden nuestros modelos de dbt convertirse en productos de datos?",
       answer: "Sí. Elige la tabla que crea dbt y las columnas que reciben los lectores. Classifyre la comprueba después de cada escaneo y deja de servirla cuando dbt cambia lo que promete el contrato. Tu proyecto de dbt se queda como está."
+    },
+    {
+      question: "¿Qué le pasa a un producto de datos cuando falla su fuente?",
+      answer: "Cambia su estado, y la página dice por qué. Classifyre abre un solo incidente para todo lo que va junto y nombra las fuentes, los flujos de trabajo y los productos de datos afectados. Cuando todo vuelve a funcionar, el incidente se resuelve solo. Si han aparecido datos personales donde no debían, tiene que resolverlo una persona."
     },
     {
       question: "¿Qué herramientas de BI pueden leer productos de datos?",
