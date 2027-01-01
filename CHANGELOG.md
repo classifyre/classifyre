@@ -5,6 +5,20 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.8] - 2027-01-01
+
+### Added
+
+- Added a compact Kubernetes Helm values profile (`helm/classifyre/values-compact.example.yaml`) and configurable Keycloak heap/GC reclamation settings for smaller clusters and resource-constrained environments.
+
+### Changed
+
+- The all-in-one Docker image now starts in compact mode on machines with 2 GB of RAM (down from a 4 GB minimum), shrinks container image sizes by 39% for all-in-one and 51% for the API image, and boots significantly faster on two-core hosts.
+
+### Fixed
+
+- Reduced idle database polling and connection pool contention in multi-workspace installations, reclaimed idle local embedding worker memory automatically, and eliminated redundant CLI startup overhead on scans and connection tests.
+
 ## [1.3.6] - 2026-12-31
 
 ### Added

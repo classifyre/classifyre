@@ -1,1 +1,0 @@
-Added a compact Kubernetes Helm values profile (`helm/classifyre/values-compact.example.yaml`) and configurable Keycloak heap/GC reclamation settings for smaller clusters and resource-constrained environments.
