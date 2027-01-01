@@ -5,13 +5,16 @@ Imported once, by the fork server of ``python -m src.main query-worker``
 process is a ``fork()`` of that server, so it starts with all of this already
 in memory instead of paying for it per query the way a query Job does:
 
-* DuckDB, pyarrow and SQLGlot, and this package; the dependency groups
-  connectors need (``QueryBinding.dependency_groups``), installed;
-* every source module (``get_source`` imports the whole connector catalog on
-  first use, which is most of a cold query's setup);
-* the DuckDB extensions queries load, read once so their files are in the page
-  cache. Each query still loads them into its own database (DuckDB verifies
-  each file per database: about 0.5 s for delta and iceberg together).
+* DuckDB, pyarrow, SQLGlot, query bindings and the semantic metric compiler;
+  the dependency groups connectors need (``QueryBinding.dependency_groups``),
+  installed when auto-install is enabled;
+* scan source modules only when explicitly opted in via
+  ``CLASSIFYRE_QUERY_WORKER_WARM_SOURCES=1`` (by default ``get_source`` loads
+  connectors lazily on demand so the fork server avoids ~100 MB of unused
+  scan-connector RSS);
+* the DuckDB extensions configured via ``CLASSIFYRE_QUERY_WORKER_EXTENSIONS``
+  (read once into the page cache and closed; when empty, DuckDB connection
+  creation is skipped and extensions load lazily on first query).
 
 The fork server must stay single-threaded: a thread holding a lock at
 ``fork()`` leaves that lock held forever in the child. DuckDB starts a thread

@@ -179,7 +179,8 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
   private readonly logger = new Logger(EmbeddingProviderService.name);
   private worker?: ChildProcess;
   private shuttingDown = false;
-  private idleStopping = false;
+  /** Workers intentionally terminated by idle reaping; late exits must not count as crashes. */
+  private readonly idleStoppedWorkers = new WeakSet<ChildProcess>();
   private idleTimer?: ReturnType<typeof setTimeout>;
   private sequence = 0;
   private readonly pending = new Map<number, PendingRequest>();
@@ -765,21 +766,27 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
       },
     );
     worker.on('error', (error: unknown) => {
+      if (this.idleStoppedWorkers.has(worker)) return;
+      const isCurrent = this.worker === worker;
       const resolved =
         error instanceof Error ? error : new Error(String(error));
       this.logger.error(`Transformers.js worker failed: ${resolved.message}`);
-      for (const pending of this.pending.values()) pending.reject(resolved);
-      this.pending.clear();
-      this.worker = undefined;
+      if (isCurrent) {
+        this.worker = undefined;
+        this.clearIdleTimer();
+        for (const pending of this.pending.values()) pending.reject(resolved);
+        this.pending.clear();
+      }
       recordFailure();
     });
     worker.on('exit', (code, signal) => {
-      const expectedStop = this.shuttingDown || this.idleStopping;
-      if (this.worker === worker) {
+      const expectedStop =
+        this.shuttingDown || this.idleStoppedWorkers.has(worker);
+      const isCurrent = this.worker === worker;
+      if (isCurrent) {
         this.worker = undefined;
+        this.clearIdleTimer();
       }
-      this.idleStopping = false;
-      this.clearIdleTimer();
       if ((code !== 0 || signal) && !expectedStop) {
         this.logger.error(
           `Transformers.js worker exited with code ${code}${signal ? ` (signal ${signal})` : ''}`,
@@ -787,14 +794,18 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
         recordFailure();
       }
       // A native crash fires 'exit' without 'error'; requests still in flight
-      // would otherwise hang forever.
-      const exitError = new Error(
-        `Embedding worker exited (code ${code}${signal ? `, signal ${signal}` : ''}) before responding`,
-      );
-      for (const pending of this.pending.values()) pending.reject(exitError);
-      this.pending.clear();
+      // would otherwise hang forever. Only fail pending batches when this
+      // exiting child is still the active worker so a delayed exit from an
+      // idle-reaped or previously replaced child never rejects batches owned
+      // by a newly spawned replacement worker.
+      if (isCurrent) {
+        const exitError = new Error(
+          `Embedding worker exited (code ${code}${signal ? `, signal ${signal}` : ''}) before responding`,
+        );
+        for (const pending of this.pending.values()) pending.reject(exitError);
+        this.pending.clear();
+      }
     });
-    this.idleStopping = false;
     this.worker = worker;
     return worker;
   }
@@ -816,7 +827,7 @@ export class EmbeddingProviderService implements OnApplicationShutdown {
       if (this.shuttingDown || !this.worker || this.pending.size > 0) return;
       const worker = this.worker;
       this.worker = undefined;
-      this.idleStopping = true;
+      this.idleStoppedWorkers.add(worker);
       this.logger.log(
         `Stopping idle Transformers.js embedding worker after ${Math.round(idleMs / 1000)}s to reclaim memory`,
       );

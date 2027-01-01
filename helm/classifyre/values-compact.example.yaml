@@ -58,6 +58,9 @@ queryWorker:
   replicaCount: 1
   autoscaling:
     enabled: false
+  # Load DuckDB extensions lazily from /opt/duckdb-extensions on first query
+  # instead of preloading 350 MB of extensions on boot.
+  preloadExtensions: []
   resources:
     requests:
       cpu: 100m
@@ -65,10 +68,6 @@ queryWorker:
     limits:
       cpu: "1"
       memory: 1536Mi
-  env:
-    # Load DuckDB extensions lazily from /opt/duckdb-extensions on first query
-    # instead of preloading 350 MB of extensions on boot.
-    CLASSIFYRE_QUERY_WORKER_EXTENSIONS: ""
 
 sqlGateway:
   replicaCount: 1
@@ -95,6 +94,9 @@ frontend:
   replicaCount: 1
   autoscaling:
     enabled: false
+  env:
+    # Keep V8 heap ceiling below the 384Mi container limit (default template is 640MB).
+    NODE_OPTIONS: "--max-old-space-size=256"
   resources:
     requests:
       cpu: 50m

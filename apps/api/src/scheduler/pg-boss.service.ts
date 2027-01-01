@@ -135,12 +135,29 @@ const COMPLETED_JOB_RETENTION_SECONDS = 3600;
 /** How often pg-boss sweeps jobs whose retention has expired. */
 const MAINTENANCE_INTERVAL_SECONDS = 600;
 
+/** pg-boss 12.x enforces monitorIntervalSeconds in [1, MAX_EXPIRATION_HOURS (24h)]. */
+const MAX_MONITOR_INTERVAL_SECONDS = 24 * 60 * 60;
+/** pg-boss 12.x enforces cronMonitorIntervalSeconds in [1, 45]. */
+const MAX_CRON_MONITOR_INTERVAL_SECONDS = 45;
+
+export type QueuePollingTier = 'fast' | 'background' | 'cron';
+
+const POLLING_TIERS: Record<
+  QueuePollingTier,
+  { envKey: string; defaultSeconds: number }
+> = {
+  fast: { envKey: 'PGBOSS_POLL_INTERVAL_FAST_SECONDS', defaultSeconds: 5 },
+  background: {
+    envKey: 'PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS',
+    defaultSeconds: 15,
+  },
+  cron: { envKey: 'PGBOSS_POLL_INTERVAL_CRON_SECONDS', defaultSeconds: 30 },
+};
+
 /**
- * Background queues whose jobs are periodic/cron housekeeping (5 min – 24 h
- * cadence). Polling these every 2 s per workspace creates dozens of idle
- * `FOR UPDATE SKIP LOCKED` queries per second across multi-workspace
- * installations, starving the shared job-queue connection pool and burning CPU
- * when the system is idle.
+ * Fallback queue-name classification for queues that do not pass an explicit
+ * `pollingTier` to {@link PgBossService.work}. Kept decoupled from feature
+ * modules to avoid adding import cycles (see docs/architecture/gaps.md G-01).
  */
 const CRON_HOUSEKEEPING_QUEUES = new Set<string>([
   'cleanup-old-runners',
@@ -153,11 +170,6 @@ const CRON_HOUSEKEEPING_QUEUES = new Set<string>([
   'semantic-recalibrate',
 ]);
 
-/**
- * Async background analysis queues where a few seconds of pickup latency is
- * invisible to users, while `burstWhenBatchFull: true` keeps throughput at
- * full speed (0 ms between batches) as soon as work arrives.
- */
 const BACKGROUND_ANALYSIS_QUEUES = new Set<string>([
   'correlation.scan',
   'values.index',
@@ -174,9 +186,17 @@ const BACKGROUND_ANALYSIS_QUEUES = new Set<string>([
   'notifications-email',
 ]);
 
-function parsePositiveSeconds(raw: string | undefined, fallback: number): number {
+export function parseBoundedSeconds(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max?: number,
+): number {
+  if (raw === undefined || raw.trim() === '') return fallback;
   const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed >= 0.5 ? parsed : fallback;
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  const clampedLow = Math.max(min, parsed);
+  return max !== undefined ? Math.min(clampedLow, max) : clampedLow;
 }
 
 /**
@@ -190,8 +210,25 @@ function jitterPollingInterval(baseSeconds: number, queue: string): number {
     hash = (hash * 31 + queue.charCodeAt(i)) | 0;
   }
   // Spread across [0.85x, 1.25x] of base, rounded to 0.5 s increments (>= 0.5 s).
-  const factor = 0.85 + ((Math.abs(hash) % 41) / 100);
+  const factor = 0.85 + (Math.abs(hash) % 41) / 100;
   return Math.max(0.5, Math.round(baseSeconds * factor * 2) / 2);
+}
+
+function classifyQueuePollingTier(queue: string): QueuePollingTier {
+  if (
+    CRON_HOUSEKEEPING_QUEUES.has(queue) ||
+    queue.startsWith('ingest-source-') ||
+    queue.startsWith('semantic-recalibrate')
+  ) {
+    return 'cron';
+  }
+  if (
+    BACKGROUND_ANALYSIS_QUEUES.has(queue) ||
+    queue.startsWith('semantic-embeddings')
+  ) {
+    return 'background';
+  }
+  return 'fast';
 }
 
 /**
@@ -205,44 +242,71 @@ function jitterPollingInterval(baseSeconds: number, queue: string): number {
 export function defaultWorkPollingOptions(
   queue: string,
   env: NodeJS.ProcessEnv = process.env,
+  explicitTier?: QueuePollingTier,
 ): { pollingIntervalSeconds: number; burstWhenBatchFull: boolean } {
-  if (
-    CRON_HOUSEKEEPING_QUEUES.has(queue) ||
-    queue.startsWith('ingest-source-') ||
-    queue.startsWith('semantic-recalibrate')
-  ) {
-    const base = parsePositiveSeconds(
-      env.PGBOSS_POLL_INTERVAL_CRON_SECONDS,
-      30,
-    );
-    return {
-      pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_CRON_SECONDS
-        ? base
-        : jitterPollingInterval(base, queue),
-      burstWhenBatchFull: true,
-    };
-  }
-  if (
-    BACKGROUND_ANALYSIS_QUEUES.has(queue) ||
-    queue.startsWith('semantic-embeddings')
-  ) {
-    const base = parsePositiveSeconds(
-      env.PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS,
-      15,
-    );
-    return {
-      pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_BACKGROUND_SECONDS
-        ? base
-        : jitterPollingInterval(base, queue),
-      burstWhenBatchFull: true,
-    };
-  }
-  const base = parsePositiveSeconds(env.PGBOSS_POLL_INTERVAL_FAST_SECONDS, 5);
+  const tier = explicitTier ?? classifyQueuePollingTier(queue);
+  const { envKey, defaultSeconds } = POLLING_TIERS[tier];
+  const rawOverride = env[envKey];
+  const hasOverride = rawOverride !== undefined && rawOverride.trim() !== '';
+  const base = parseBoundedSeconds(rawOverride, defaultSeconds, 0.5);
   return {
-    pollingIntervalSeconds: env.PGBOSS_POLL_INTERVAL_FAST_SECONDS
+    pollingIntervalSeconds: hasOverride
       ? base
       : jitterPollingInterval(base, queue),
     burstWhenBatchFull: true,
+  };
+}
+
+/**
+ * Build pg-boss constructor options for a namespace.
+ *
+ * API-only and SQL-gateway processes only enqueue jobs (`send`/`insert`) and
+ * never register workers; turning off supervision, scheduling and instance
+ * heartbeats keeps them from opening background polling loops against every
+ * workspace they touch.
+ */
+export function buildPgBossOptions(
+  db: JobQueueDatabase,
+  namespaceId: string,
+  workerEnabled: boolean = runsBackgroundWorkers(),
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  return {
+    db,
+    schema: pgBossSchemaForId(namespaceId),
+    supervise: workerEnabled,
+    schedule: workerEnabled,
+    registerInstance: workerEnabled,
+    // How often finished jobs are actually collected.
+    //
+    // pg-boss defaults this to MAX_EXPIRATION_HOURS — 24 hours — so a queue
+    // sweeps its expired rows once a day. Capping retention is only half the
+    // fix without this: with the default, a namespace that had just had its
+    // retention lowered from seven days to one hour still sat on 121,710
+    // completed jobs and 4.5 GB, because the next sweep was a day away.
+    //
+    // Ten minutes keeps the table small, and the sweep is cheap precisely
+    // because it is frequent — there is never much to delete.
+    maintenanceIntervalSeconds: MAINTENANCE_INTERVAL_SECONDS,
+    ...(workerEnabled
+      ? {
+          // Relaxed stats/cron supervision reduces idle DB chatter on
+          // multi-workspace and single-host installs without affecting cron
+          // minute precision. Clamped to pg-boss 12.x valid bounds.
+          monitorIntervalSeconds: parseBoundedSeconds(
+            env.PGBOSS_MONITOR_INTERVAL_SECONDS,
+            120,
+            1,
+            MAX_MONITOR_INTERVAL_SECONDS,
+          ),
+          cronMonitorIntervalSeconds: parseBoundedSeconds(
+            env.PGBOSS_CRON_MONITOR_INTERVAL_SECONDS,
+            30,
+            1,
+            MAX_CRON_MONITOR_INTERVAL_SECONDS,
+          ),
+        }
+      : {}),
   };
 }
 
@@ -332,44 +396,7 @@ export class PgBossService implements OnApplicationShutdown {
   ): Promise<PgBossInstance> {
     const { PgBoss } = await import('pg-boss');
     const db = this.pools.open(workspaceDatabaseUrl(schema));
-    const workerEnabled = runsBackgroundWorkers();
-    const boss = new PgBoss({
-      db,
-      schema: pgBossSchemaForId(namespaceId),
-      // API-only and SQL-gateway processes only enqueue jobs (`send`/`insert`)
-      // and never register workers; turning off supervision, scheduling and
-      // instance heartbeats keeps them from opening background polling loops
-      // against every workspace they touch.
-      supervise: workerEnabled,
-      schedule: workerEnabled,
-      registerInstance: workerEnabled,
-      // How often finished jobs are actually collected.
-      //
-      // pg-boss defaults this to MAX_EXPIRATION_HOURS — 24 hours — so a queue
-      // sweeps its expired rows once a day. Capping retention is only half the
-      // fix without this: with the default, a namespace that had just had its
-      // retention lowered from seven days to one hour still sat on 121,710
-      // completed jobs and 4.5 GB, because the next sweep was a day away.
-      //
-      // Ten minutes keeps the table small, and the sweep is cheap precisely
-      // because it is frequent — there is never much to delete.
-      maintenanceIntervalSeconds: MAINTENANCE_INTERVAL_SECONDS,
-      ...(workerEnabled
-        ? {
-            // Relaxed stats/cron supervision reduces idle DB chatter on
-            // multi-workspace and single-host installs without affecting cron
-            // minute precision.
-            monitorIntervalSeconds: parsePositiveSeconds(
-              process.env.PGBOSS_MONITOR_INTERVAL_SECONDS,
-              120,
-            ),
-            cronMonitorIntervalSeconds: parsePositiveSeconds(
-              process.env.PGBOSS_CRON_MONITOR_INTERVAL_SECONDS,
-              30,
-            ),
-          }
-        : {}),
-    });
+    const boss = new PgBoss(buildPgBossOptions(db, namespaceId));
     boss.on('error', (error) => {
       // A boss whose connection is gone must not stay cached: every later
       // send/work through it fails the same way (the continuous `assertDb:
@@ -714,9 +741,13 @@ export class PgBossService implements OnApplicationShutdown {
     };
     // pg-boss's overloaded work() signatures don't unify with a generic
     // wrapper; the runtime contract (queue, options, batch handler) is correct.
+    const { pollingTier, ...pgBossWorkOptions } = options as Record<
+      string,
+      unknown
+    > & { pollingTier?: QueuePollingTier };
     const effectiveOptions: Record<string, unknown> = {
-      ...defaultWorkPollingOptions(queue),
-      ...options,
+      ...defaultWorkPollingOptions(queue, process.env, pollingTier),
+      ...pgBossWorkOptions,
     };
     const subscribe = () =>
       (

@@ -16,7 +16,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { spawn, ChildProcess } from 'child_process';
-import { existsSync } from 'fs';
+import { buildPythonCommandPrefix, resolveVenvPath } from './python-command';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { PrismaService } from '../prisma.service';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
@@ -2275,39 +2275,11 @@ export class CliRunnerService {
   }
 
   private getVenvPath(environment: string): string {
-    // A deployment may keep the virtualenv somewhere other than <cli>/.venv and
-    // says so with VENV_PATH.
-    if (process.env.VENV_PATH) {
-      return path.normalize(process.env.VENV_PATH);
-    }
-    const cliPath = this.getCliPath(environment);
-    return path.join(cliPath, '.venv');
+    return resolveVenvPath(this.getCliPath(environment));
   }
 
-  private getVenvPython(venvPath: string): string {
-    return process.platform === 'win32'
-      ? path.join(venvPath, 'Scripts', 'python.exe')
-      : path.join(venvPath, 'bin', 'python');
-  }
-
-  /**
-   * Build the Python invocation prefix for CLI commands.
-   *
-   * When the pre-built virtualenv interpreter already exists on disk (always
-   * true in the Docker/all-in-one and Kubernetes images, and after `uv sync`
-   * locally), invoke it directly instead of going through `uv run --frozen
-   * --no-dev`. `uv run` without `--no-sync` re-validates the entire lockfile
-   * and strips baked optional groups on every scan, adding seconds of startup
-   * overhead per invocation. Optional groups are still installed on demand by
-   * `src/utils/uv_sync.py`.
-   */
   private buildPythonCommandPrefix(venvPath: string): string {
-    const venvPython = this.getVenvPython(venvPath);
-    const escapedVenvPython = this.shellEscape(venvPython);
-    if (existsSync(venvPython)) {
-      return `${escapedVenvPython} `;
-    }
-    return `uv run --frozen --no-dev --no-sync --python ${escapedVenvPython} python `;
+    return buildPythonCommandPrefix(venvPath);
   }
 
   private async createTempRecipeFile(recipe: any): Promise<string> {

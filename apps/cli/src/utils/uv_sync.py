@@ -151,86 +151,7 @@ def sync_group(group: str) -> tuple[bool, str | None]:
     Safe to call concurrently from multiple processes against one venv.
     Returns ``(success, detail_or_None)``.
     """
-    with _lock:
-        if group in _synced_groups:
-            return True, None
-        if group in _failed_groups:
-            return False, _failed_groups[group]
-
-    timeout = int(os.environ.get("CLASSIFYRE_UV_SYNC_TIMEOUT_SECONDS", "900"))
-    state_dir = _state_dir()
-    lock_path = state_dir / _LOCK_FILENAME
-    inprogress_path = state_dir / _INPROGRESS_FILENAME
-
-    try:
-        with _FileLock(lock_path, timeout=timeout):
-            persisted = _read_persisted_groups()
-            # A leftover marker means a previous sync was interrupted mid-write
-            # (partial install) — repair by reinstalling.
-            repair = inprogress_path.exists()
-
-            # Another process may have already installed this group.
-            if group in persisted and not repair:
-                with _lock:
-                    _synced_groups.update(persisted | {group})
-                return True, None
-
-            all_groups = persisted | _synced_groups | {group}
-            command = [*_uv_command(), "sync", "--frozen", "--no-dev"]
-            if repair:
-                command.append("--reinstall")
-            for g in sorted(all_groups):
-                command.extend(["--group", g])
-
-            try:
-                inprogress_path.write_text(group, encoding="utf-8")
-            except Exception as exc:
-                logger.debug("Could not write uv-sync in-progress marker: %s", exc)
-
-            logger.info(
-                "Installing optional dependency group '%s'%s...",
-                group,
-                " (repairing interrupted install)" if repair else "",
-            )
-            try:
-                result = subprocess.run(
-                    command,
-                    env=child_environment(),
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout,
-                )
-            except Exception as exc:
-                detail = f"Failed to execute uv sync for group '{group}': {exc}"
-                with _lock:
-                    _failed_groups[group] = detail
-                logger.error(detail)
-                return False, detail
-
-            if result.returncode == 0:
-                _write_persisted_groups(all_groups)
-                try:
-                    inprogress_path.unlink()
-                except FileNotFoundError:
-                    pass
-                with _lock:
-                    _synced_groups.update(all_groups)
-                logger.info("Installed dependency group '%s'", group)
-                return True, None
-
-            detail = result.stderr.strip() or result.stdout.strip() or "Unknown uv sync error"
-            message = f"uv sync failed for group '{group}': {detail}"
-            with _lock:
-                _failed_groups[group] = message
-            logger.error(message)
-            return False, message
-    except TimeoutError as exc:
-        detail = str(exc)
-        with _lock:
-            _failed_groups[group] = detail
-        logger.error(detail)
-        return False, detail
+    return sync_groups([group])
 
 
 def keep_installed(groups: Mapping[str, Iterable[str]]) -> list[str]:
@@ -279,9 +200,19 @@ def sync_groups(groups: Iterable[str]) -> tuple[bool, str | None]:
     lock_path = state_dir / _LOCK_FILENAME
     inprogress_path = state_dir / _INPROGRESS_FILENAME
 
+    def _record_failure(target_groups: list[str], detail: str) -> None:
+        # Only cache a failure when we ran a single group and know it is the
+        # culprit; a multi-group batch failure must not poison healthy sibling
+        # groups that may later succeed when installed individually.
+        if len(target_groups) == 1:
+            with _lock:
+                _failed_groups[target_groups[0]] = detail
+
     try:
         with _FileLock(lock_path, timeout=timeout):
             persisted = _read_persisted_groups()
+            # A leftover marker means a previous sync was interrupted mid-write
+            # (partial install) — repair by reinstalling.
             repair = inprogress_path.exists()
 
             still_missing = [g for g in missing if g not in persisted]
@@ -290,14 +221,17 @@ def sync_groups(groups: Iterable[str]) -> tuple[bool, str | None]:
                     _synced_groups.update(persisted | set(ordered))
                 return True, None
 
-            all_groups = persisted | _synced_groups | set(ordered)
+            with _lock:
+                all_groups = persisted | set(_synced_groups) | set(ordered)
+
             command = [*_uv_command(), "sync", "--frozen", "--no-dev"]
             if repair:
                 command.append("--reinstall")
             for g in sorted(all_groups):
                 command.extend(["--group", g])
 
-            label = ", ".join(still_missing or ordered)
+            target_groups = still_missing or ordered
+            label = ", ".join(target_groups)
             try:
                 inprogress_path.write_text(label, encoding="utf-8")
             except Exception as exc:
@@ -319,9 +253,7 @@ def sync_groups(groups: Iterable[str]) -> tuple[bool, str | None]:
                 )
             except Exception as exc:
                 detail = f"Failed to execute uv sync for group(s) '{label}': {exc}"
-                with _lock:
-                    for g in still_missing or ordered:
-                        _failed_groups[g] = detail
+                _record_failure(target_groups, detail)
                 logger.error(detail)
                 return False, detail
 
@@ -338,16 +270,12 @@ def sync_groups(groups: Iterable[str]) -> tuple[bool, str | None]:
 
             detail = result.stderr.strip() or result.stdout.strip() or "Unknown uv sync error"
             message = f"uv sync failed for group(s) '{label}': {detail}"
-            with _lock:
-                for g in still_missing or ordered:
-                    _failed_groups[g] = message
+            _record_failure(target_groups, message)
             logger.error(message)
             return False, message
     except TimeoutError as exc:
         detail = str(exc)
-        with _lock:
-            for g in missing:
-                _failed_groups[g] = detail
+        _record_failure(missing, detail)
         logger.error(detail)
         return False, detail
 

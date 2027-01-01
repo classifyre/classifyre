@@ -2,6 +2,7 @@ import type { QueueStats } from 'pg-boss';
 import {
   PgBossService,
   QueuePausedError,
+  buildPgBossOptions,
   currentQueueStats,
   defaultWorkPollingOptions,
   isConnectionGone,
@@ -384,5 +385,63 @@ describe('defaultWorkPollingOptions', () => {
       }),
       expect.any(Function),
     );
+  });
+
+  it('supports explicit pollingTier on work() and strips it before forwarding to pg-boss', async () => {
+    const { service, boss } = harness();
+    await service.work(
+      'custom-new-queue',
+      { localConcurrency: 1, pollingTier: 'cron' },
+      jest.fn(() => Promise.resolve()) as any,
+    );
+    const passedOptions = boss.work.mock.calls[0][1];
+    expect(passedOptions).not.toHaveProperty('pollingTier');
+    expect(passedOptions.pollingIntervalSeconds).toBeGreaterThanOrEqual(25);
+    expect(passedOptions.pollingIntervalSeconds).toBeLessThanOrEqual(38);
+  });
+});
+
+describe('buildPgBossOptions', () => {
+  const db = { executeSql: jest.fn(), release: jest.fn() } as any;
+
+  it('disables supervision, scheduling and instance registration on send-only roles', () => {
+    const opts = buildPgBossOptions(db, 'ns-uuid', false, {});
+    expect(opts.supervise).toBe(false);
+    expect(opts.schedule).toBe(false);
+    expect(opts.registerInstance).toBe(false);
+    expect(opts).not.toHaveProperty('monitorIntervalSeconds');
+    expect(opts).not.toHaveProperty('cronMonitorIntervalSeconds');
+  });
+
+  it('enables supervision and applies default monitor intervals on worker roles', () => {
+    const opts = buildPgBossOptions(db, 'ns-uuid', true, {});
+    expect(opts.supervise).toBe(true);
+    expect(opts.schedule).toBe(true);
+    expect(opts.registerInstance).toBe(true);
+    expect(opts.monitorIntervalSeconds).toBe(120);
+    expect(opts.cronMonitorIntervalSeconds).toBe(30);
+  });
+
+  it('clamps monitorIntervalSeconds and cronMonitorIntervalSeconds to pg-boss bounds', () => {
+    const low = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: '0.5',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '0.5',
+    });
+    expect(low.monitorIntervalSeconds).toBe(1);
+    expect(low.cronMonitorIntervalSeconds).toBe(1);
+
+    const high = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: '200000',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '90',
+    });
+    expect(high.monitorIntervalSeconds).toBe(86_400);
+    expect(high.cronMonitorIntervalSeconds).toBe(45);
+
+    const invalid = buildPgBossOptions(db, 'ns-uuid', true, {
+      PGBOSS_MONITOR_INTERVAL_SECONDS: 'not-a-number',
+      PGBOSS_CRON_MONITOR_INTERVAL_SECONDS: '-10',
+    });
+    expect(invalid.monitorIntervalSeconds).toBe(120);
+    expect(invalid.cronMonitorIntervalSeconds).toBe(30);
   });
 });

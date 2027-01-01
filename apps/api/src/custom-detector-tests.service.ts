@@ -6,7 +6,6 @@ import {
   Optional,
 } from '@nestjs/common';
 import * as fs from 'fs/promises';
-import { existsSync } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { exec } from 'child_process';
@@ -17,6 +16,11 @@ import { guardedLookup, isPrivateAddress } from './utils/network-guard';
 import { PrismaService } from './prisma.service';
 import { CustomDetectorsService } from './custom-detectors.service';
 import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service';
+import {
+  buildPythonCommandPrefix,
+  resolveVenvPath,
+  shellEscape,
+} from './cli-runner/python-command';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID } from './namespace/namespace.constants';
 import {
@@ -446,17 +450,7 @@ export class CustomDetectorTestsService implements OnModuleDestroy {
           JSON.stringify([detectorEntry], null, 2),
         );
         const cliPath = this.getCliPath();
-        // A deployment may keep the venv elsewhere; VENV_PATH points at it.
-        const venvPath = process.env.VENV_PATH
-          ? path.normalize(process.env.VENV_PATH)
-          : path.join(cliPath, '.venv');
-        const venvPython =
-          process.platform === 'win32'
-            ? path.join(venvPath, 'Scripts', 'python.exe')
-            : path.join(venvPath, 'bin', 'python');
-        const pythonPrefix = existsSync(venvPython)
-          ? `${shellEscape(venvPython)} `
-          : `uv run --frozen --no-dev --no-sync --python ${shellEscape(venvPython)} python `;
+        const pythonPrefix = buildPythonCommandPrefix(resolveVenvPath(cliPath));
         const command =
           `cd ${shellEscape(cliPath)} && ` +
           `${pythonPrefix}-m src.main evaluate-file ${shellEscape(textFile)} --detectors-file ${shellEscape(detectorsFile)}`;
@@ -706,16 +700,7 @@ export class CustomDetectorTestsService implements OnModuleDestroy {
           JSON.stringify([detectorEntry], null, 2),
         );
         const cliPath = this.getCliPath();
-        const venvPath = process.env.VENV_PATH
-          ? path.normalize(process.env.VENV_PATH)
-          : path.join(cliPath, '.venv');
-        const venvPython =
-          process.platform === 'win32'
-            ? path.join(venvPath, 'Scripts', 'python.exe')
-            : path.join(venvPath, 'bin', 'python');
-        const pythonPrefix = existsSync(venvPython)
-          ? `${shellEscape(venvPython)} `
-          : `uv run --frozen --no-dev --no-sync --python ${shellEscape(venvPython)} python `;
+        const pythonPrefix = buildPythonCommandPrefix(resolveVenvPath(cliPath));
         const command =
           `cd ${shellEscape(cliPath)} && ` +
           `${pythonPrefix}-m src.main evaluate-file ${shellEscape(sampleDir)} --detectors-file ${shellEscape(detectorsFile)}`;
@@ -1039,10 +1024,6 @@ export class CustomDetectorTestsService implements OnModuleDestroy {
 }
 
 // ── Pure helpers (no side effects) ───────────────────────────────────────────
-
-function shellEscape(s: string): string {
-  return `'${s.replace(/'/g, "'\\''")}'`;
-}
 
 // Labels compare case-insensitively with underscores treated as spaces, so
 // "market_gaming_instruction" and "Market gaming instruction" are equal.

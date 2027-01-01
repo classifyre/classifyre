@@ -139,10 +139,11 @@ OPERATOR_RIGHTS="view-realm view-users manage-users query-users query-groups
   view-events"
 NOT_OPERATOR_RIGHTS="manage-realm view-clients manage-clients query-clients create-client
   manage-events view-authorization manage-authorization query-realms impersonation realm-admin"
-# Read currently held composite roles once, then batch missing additions and
-# excess removals into at most two kcadm calls instead of 22 sequential JVMs.
+# Read currently held composite roles once (fail closed if the read errors so
+# excess rights are never silently left in place), then batch missing additions
+# and excess removals into at most two kcadm calls instead of 22 sequential JVMs.
 HELD_OPERATOR_ROLES=$("$KC" get "roles/classifyre-operator/composites/clients/$RM_ID" \
-  -r "$R" --fields name --format csv --noquotes 2>/dev/null || true)
+  -r "$R" --fields name --format csv --noquotes)
 list_contains() {
   local haystack=$1 needle=$2 line
   while IFS= read -r line; do
@@ -170,7 +171,7 @@ operator_role() { # add-roles|remove-roles <rights...>
       --cclientid realm-management "${args[@]}"
   else
     "$KC" remove-roles -r "$R" --rname classifyre-operator \
-      --cclientid realm-management "${args[@]}" >/dev/null 2>&1 || true
+      --cclientid realm-management "${args[@]}" >/dev/null
   fi
 }
 # shellcheck disable=SC2086 # word lists on purpose
@@ -270,22 +271,35 @@ else
 fi
 if [ -n "$TAKE" ]; then
   echo "people management off: the API's service account only reads"
-  # Only issue removals when at least one revoked role is actually present.
+  # Read both service-account role mappings and client scope mappings (fail
+  # closed on read error so revoked roles are never silently retained).
+  API_SA_ID=$("$KC" get "clients/$API_ID/service-account-user" \
+    -r "$R" --fields id --format csv --noquotes)
+  if [ -z "$API_SA_ID" ]; then
+    echo "cannot resolve service account user for client classifyre-api" >&2
+    exit 1
+  fi
+  HELD_API_ROLES=$("$KC" get "users/$API_SA_ID/role-mappings/clients/$RM_ID" \
+    -r "$R" --fields name --format csv --noquotes)
   HELD_API_SCOPE=$("$KC" get "clients/$API_ID/scope-mappings/clients/$RM_ID" \
-    -r "$R" --fields name --format csv --noquotes 2>/dev/null || true)
-  TAKE_ARGS=()
-  TAKE_PRESENT=()
+    -r "$R" --fields name --format csv --noquotes)
+  TAKE_ROLE_ARGS=()
+  TAKE_SCOPE_PRESENT=()
   # shellcheck disable=SC2086
   for role in $TAKE; do
+    if list_contains "$HELD_API_ROLES" "$role"; then
+      TAKE_ROLE_ARGS+=(--rolename "$role")
+    fi
     if list_contains "$HELD_API_SCOPE" "$role"; then
-      TAKE_ARGS+=(--rolename "$role")
-      TAKE_PRESENT+=("$role")
+      TAKE_SCOPE_PRESENT+=("$role")
     fi
   done
-  if [ "${#TAKE_ARGS[@]}" -gt 0 ]; then
+  if [ "${#TAKE_ROLE_ARGS[@]}" -gt 0 ]; then
     "$KC" remove-roles -r "$R" --uusername service-account-classifyre-api \
-      --cclientid realm-management "${TAKE_ARGS[@]}" 2>/dev/null || true
-    role_list "${TAKE_PRESENT[@]}" | "$KC" delete "clients/$API_ID/scope-mappings/clients/$RM_ID" -r "$R" -f - >/dev/null 2>&1 || true
+      --cclientid realm-management "${TAKE_ROLE_ARGS[@]}" >/dev/null
+  fi
+  if [ "${#TAKE_SCOPE_PRESENT[@]}" -gt 0 ]; then
+    role_list "${TAKE_SCOPE_PRESENT[@]}" | "$KC" delete "clients/$API_ID/scope-mappings/clients/$RM_ID" -r "$R" -f - >/dev/null
   fi
 fi
 

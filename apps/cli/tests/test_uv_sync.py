@@ -147,3 +147,19 @@ def test_groups_already_installed_are_kept_by_a_later_sync():
     assert ok
     cmd = run.call_args.args[0]
     assert "lake" in cmd and "graph" in cmd
+
+
+@pytest.mark.usefixtures("fresh_uv_sync")
+def test_multi_group_batch_failure_does_not_poison_individual_groups():
+    bad = MagicMock()
+    bad.returncode = 1
+    bad.stdout = ""
+    bad.stderr = "broken-group failed"
+
+    with patch("src.utils.uv_sync.subprocess.run", side_effect=[bad, _ok_run()]) as run:
+        ok_batch, detail = uv_sync.sync_groups(["good", "broken"])
+        ok_single, single_detail = uv_sync.sync_group("good")
+
+    assert not ok_batch and detail and "broken-group failed" in detail
+    assert ok_single and single_detail is None
+    assert run.call_count == 2
