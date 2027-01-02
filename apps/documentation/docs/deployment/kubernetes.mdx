@@ -449,8 +449,13 @@ is under `admin-password` in the same Secret. See
 ### Sitemap
 
 A sitemap (`frontend.sitemap.enabled`) lists only the public workspaces of
-the first tenant: nothing private is published for search engines. There is
-no `iam.enabled`, `iam.public` or `api.env.DEMO_MODE` any more: a release that
+the first tenant: nothing private is published for search engines. Assets,
+findings and scans are left out and ask not to be indexed, because a workspace
+has far too many of them; `frontend.sitemap.entityTypes` names the kinds to
+list. To keep a public workspace out of search altogether, such as a test
+workspace, add its slug to `frontend.sitemap.excludedWorkspaces`.
+
+There is no `iam.enabled`, `iam.public` or `api.env.DEMO_MODE` any more: a release that
 still sets one fails with a message, so remove them from your values.
 
 ### Upgrades and backups

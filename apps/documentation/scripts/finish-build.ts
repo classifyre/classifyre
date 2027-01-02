@@ -14,10 +14,13 @@
  *   and the links in llms.txt and the Markdown, name the page on
  *   docs.classifyre.com, so an instance that is reachable
  *   from the internet does not compete with the public docs.
+ * - On docs.classifyre.com, `_redirects` gives every moved page a 301.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { REDIRECTS } from "../src/lib/redirects";
 
 const siteDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -205,3 +208,23 @@ preloadFonts(
   (relativePath) => relativePath === "index.html",
 );
 console.log(`finish-build: font preloads on ${preloaded} pages`);
+
+// docs.classifyre.com only: inside the web app there is no Cloudflare Pages to
+// read the file. Every page used to live under /docs/ there, and is still
+// asked for under it.
+if (baseUrl === "/") {
+  for (const { from, to } of REDIRECTS)
+    if (!fs.existsSync(path.join(buildDir, to, "index.html")))
+      throw new Error(`finish-build: ${from} redirects to ${to}, no such page`);
+  const rules = [
+    ...REDIRECTS.flatMap(({ from, to }) => [
+      `${from} ${to} 301`,
+      `${from}/ ${to} 301`,
+    ]),
+    "/sitemap-0.xml /sitemap.xml 301",
+    "/docs / 301",
+    "/docs/* /:splat 301",
+  ];
+  fs.writeFileSync(path.join(buildDir, "_redirects"), `${rules.join("\n")}\n`);
+  console.log(`finish-build: ${rules.length} redirects`);
+}

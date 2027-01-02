@@ -1,0 +1,1 @@
+Public instances no longer offer every asset, finding and scan page to search engines, so the pages worth finding are crawled sooner. Operators can choose the kinds of page with `frontend.sitemap.entityTypes`.

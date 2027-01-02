@@ -7,7 +7,10 @@ import {
   entityAlternates,
   entityUrl,
   localeAlternates,
+  indexedEntityTypes,
+  isPageIndexed,
   isSitemapEnabled,
+  isWorkspaceIndexed,
   parseChildSitemapPath,
   renderRobots,
   renderSitemapIndex,
@@ -21,6 +24,8 @@ const ENV_KEYS = [
   "SITEMAP_BASE_URL",
   "PUBLIC_BASE_URL",
   "SITEMAP_CHUNK_SIZE",
+  "SITEMAP_ENTITY_TYPES",
+  "SITEMAP_EXCLUDED_WORKSPACES",
 ] as const;
 
 describe("sitemap-config", () => {
@@ -50,7 +55,72 @@ describe("sitemap-config", () => {
       process.env.SITEMAP_ENABLED = "true";
       expect(isSitemapEnabled()).toBe(true);
     });
+  });
 
+  describe("what may be indexed", () => {
+    it("leaves assets, findings and scans out by default", () => {
+      const types = indexedEntityTypes();
+      for (const type of ["asset", "finding", "scan"] as const) {
+        expect(types).not.toContain(type);
+      }
+      expect(types).toContain("product");
+    });
+
+    it("takes the kinds the deployment names, and none for an empty value", () => {
+      process.env.SITEMAP_ENTITY_TYPES = "product, asset,nonsense";
+      expect(indexedEntityTypes()).toEqual(["asset", "product"]);
+      process.env.SITEMAP_ENTITY_TYPES = "";
+      expect(indexedEntityTypes()).toEqual([]);
+    });
+
+    it("keeps named workspaces out entirely", () => {
+      process.env.SITEMAP_EXCLUDED_WORKSPACES = "all-sources-test, lab";
+      expect(isWorkspaceIndexed("all-sources-test")).toBe(false);
+      expect(isWorkspaceIndexed("lab")).toBe(false);
+      expect(isWorkspaceIndexed("acme")).toBe(true);
+      expect(isPageIndexed({ namespaceSlug: "lab", path: "/sources" })).toBe(
+        false,
+      );
+    });
+
+    it("decides a page by the kind of record its address shows", () => {
+      const indexed = (path: string) =>
+        isPageIndexed({ namespaceSlug: "acme", path });
+      for (const path of [
+        "/assets/a1",
+        "/findings/f1",
+        "/scans/r1",
+        "/sources/s1/scans/r1",
+      ]) {
+        expect(indexed(path)).toBe(false);
+      }
+      for (const path of [
+        "",
+        "/assets",
+        "/findings",
+        "/sources/s1",
+        "/incidents/c1",
+        "/incidents/watches/i1",
+        "/data-products/supplier_invoices",
+      ]) {
+        expect(indexed(path)).toBe(true);
+      }
+      expect(isPageIndexed({ path: "/" })).toBe(true);
+    });
+
+    it("knows the kind of every address the sitemap can emit", () => {
+      process.env.SITEMAP_ENTITY_TYPES = "";
+      for (const type of SITEMAP_ENTITY_TYPES) {
+        const path = new URL(entityUrl("https://x.test", "acme", type, "x1"))
+          .pathname;
+        expect(
+          isPageIndexed({
+            namespaceSlug: "acme",
+            path: path.replace("/acme", "").replace(/\/$/, ""),
+          }),
+        ).toBe(false);
+      }
+    });
   });
 
   describe("sitemapChunkSize", () => {
@@ -257,7 +327,10 @@ describe("sitemap-config", () => {
     it("normalises index lastmod to ISO-8601", () => {
       const xml = renderSitemapIndex([
         { url: "https://x.test/sitemap/pages.xml", lastModified: "2026-05-06" },
-        { url: "https://x.test/sitemap/acme/finding-0.xml", lastModified: "nope" },
+        {
+          url: "https://x.test/sitemap/acme/finding-0.xml",
+          lastModified: "nope",
+        },
       ]);
 
       expect(xml).toContain("<lastmod>2026-05-06T00:00:00.000Z</lastmod>");
@@ -277,12 +350,16 @@ describe("sitemap-config", () => {
       process.env.SITEMAP_ENABLED = "true";
       const body = renderRobots("https://showcase.classifyre.com");
 
-      expect(body).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=yes");
+      expect(body).toContain(
+        "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+      );
       expect(body).toContain("Allow: /");
       expect(body).toContain("User-agent: OAI-SearchBot");
       expect(body).toContain("User-agent: ClaudeBot");
       expect(body).toContain("User-agent: PerplexityBot");
-      expect(body).toContain("Sitemap: https://showcase.classifyre.com/sitemap.xml");
+      expect(body).toContain(
+        "Sitemap: https://showcase.classifyre.com/sitemap.xml",
+      );
       expect(body).toContain("Disallow: /api/");
       expect(body).toContain("Disallow: /*/settings/");
     });

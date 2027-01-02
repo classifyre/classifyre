@@ -8,6 +8,7 @@ import {
   generateDocsSiteSchema,
   safeJsonLdStringify,
 } from "./src/lib/seo";
+import { REDIRECTS } from "./src/lib/redirects";
 import llmsRehype from "./src/plugins/llms-rehype";
 
 /**
@@ -197,63 +198,7 @@ const config: Config = {
     [
       "@docusaurus/plugin-client-redirects",
       {
-        redirects: [
-          { from: "/data-requests", to: "/data-products/" },
-          { from: "/shared-datasets", to: "/data-products/" },
-          {
-            from: "/data-products/ports-and-governance",
-            to: "/data-products/governance-and-trust/",
-          },
-          {
-            from: "/how-it-works/connections-and-fingerprints",
-            to: "/how-it-works/duplicates-and-similarity/",
-          },
-          {
-            from: "/investigations/fingerprints",
-            to: "/duplicates/",
-          },
-          {
-            from: "/investigations/cases/graph",
-            to: "/investigations/cases/board/",
-          },
-          { from: "/duplicates/review-queue", to: "/duplicates/" },
-          { from: "/duplicates/patterns", to: "/duplicates/" },
-          { from: "/duplicates/pairs", to: "/duplicates/how-matching-works/" },
-          { from: "/duplicates/decisions", to: "/duplicates/" },
-          {
-            from: "/duplicates/glossary",
-            to: "/duplicates/how-matching-works/",
-          },
-          { from: "/duplicates/tuning", to: "/duplicates/settings/" },
-          { from: "/flow/investigations", to: "/investigations/" },
-          {
-            from: "/flow/investigations/inquiry",
-            to: "/investigations/inquiry/",
-          },
-          { from: "/flow/investigations/fingerprints", to: "/duplicates/" },
-          { from: "/flow/investigations/cases", to: "/investigations/cases/" },
-          {
-            from: "/flow/investigations/cases/hypothesis",
-            to: "/investigations/cases/hypothesis/",
-          },
-          {
-            from: "/flow/investigations/cases/timeline",
-            to: "/investigations/cases/timeline/",
-          },
-          {
-            from: "/flow/investigations/cases/graph",
-            to: "/investigations/cases/board/",
-          },
-          { from: "/flow/investigations/autopilot", to: "/agents/" },
-          { from: "/flow/investigations/autopilot/agents", to: "/agents/" },
-          { from: "/flow/investigations/autopilot/cycle", to: "/agents/" },
-          { from: "/flow/investigations/autopilot/memory", to: "/agents/" },
-          { from: "/flow/investigations/autopilot/steering", to: "/agents/" },
-          {
-            from: "/flow/investigations/autopilot/flight-recorder",
-            to: "/agents/",
-          },
-        ],
+        redirects: [...REDIRECTS],
       },
     ],
     [

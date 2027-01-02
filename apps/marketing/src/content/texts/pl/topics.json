@@ -191,8 +191,8 @@
     },
     "microsoft-purview-alternative": {
       "name": "Classifyre a Microsoft Purview",
-      "metaTitle": "Alternatywa dla Microsoft Purview Data Governance (koniec w listopadzie 2027) | Classifyre",
-      "metaDescription": "Microsoft Purview Data Governance (Unified Catalog i Data Map) kończy działanie 12 listopada 2027, a nowe konta są już zablokowane. Porównaj Microsoft Fabric z Classifyre: self-hosted, bez Fabric, w 100% Apache-2.0, dla SQL Server, Entra ID, Power BI i produktów danych Bitol ODPS/ODCS.",
+      "metaTitle": "Alternatywa dla Microsoft Purview Data Governance (koniec w listopadzie 2027)",
+      "metaDescription": "Microsoft Purview Data Governance kończy działanie 12 listopada 2027. Classifyre to alternatywa open source i self-hosted dla SQL Server, Entra ID i Power BI.",
       "keywords": {
         "0": "alternatywa dla Microsoft Purview",
         "1": "koniec Microsoft Purview Data Governance",

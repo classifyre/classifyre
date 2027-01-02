@@ -1,6 +1,18 @@
-import { describe, expect, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test,
+} from "bun:test";
 
-import { derivePostHogAssetsHost } from "@workspace/ui/lib/analytics-events";
+import {
+  derivePostHogAssetsHost,
+  emitAnalyticsEvent,
+  outboundLinkEvent,
+  subscribeToAnalyticsEvents,
+} from "@workspace/ui/lib/analytics-events";
 import { consentCookieDomain } from "@workspace/ui/lib/cookie-consent";
 
 describe("consentCookieDomain", () => {
@@ -41,5 +53,61 @@ describe("derivePostHogAssetsHost", () => {
     expect(derivePostHogAssetsHost("https://e.example.com/")).toBe(
       "https://e.example.com",
     );
+  });
+});
+
+describe("analytics events", () => {
+  const scope = globalThis as { window?: unknown };
+  const original = scope.window;
+
+  beforeEach(() => {
+    scope.window = new EventTarget();
+  });
+  afterEach(() => {
+    scope.window = original;
+    setSystemTime();
+  });
+
+  const listen = (sink: string) => {
+    const names: string[] = [];
+    const stop = subscribeToAnalyticsEvents(sink, ({ name }) =>
+      names.push(name),
+    );
+    return { names, stop };
+  };
+
+  test("reach every tool once, also one that starts after the event", () => {
+    const early = listen("early");
+    emitAnalyticsEvent("page_not_found");
+    const late = listen("late");
+    emitAnalyticsEvent("github_clicked");
+
+    expect(early.names).toEqual(["page_not_found", "github_clicked"]);
+    expect(late.names).toEqual(["page_not_found", "github_clicked"]);
+
+    // React subscribes again when consent or the page changes.
+    late.stop();
+    expect(listen("late").names).toEqual([]);
+  });
+
+  test("are not kept for a visitor who decides later", () => {
+    setSystemTime(new Date("2027-01-02T10:00:00Z"));
+    emitAnalyticsEvent("install_command_copied");
+    setSystemTime(new Date("2027-01-02T10:00:10Z"));
+    expect(listen("after-consent").names).toEqual([]);
+  });
+});
+
+describe("outboundLinkEvent", () => {
+  test("names clicks to the repository and the showcase only", () => {
+    expect(outboundLinkEvent("https://github.com/classifyre/classifyre")).toBe(
+      "github_clicked",
+    );
+    expect(outboundLinkEvent("https://showcase.classifyre.com/acme/")).toBe(
+      "showcase_launched",
+    );
+    expect(outboundLinkEvent("https://github.com/classifyre-fan/x")).toBeNull();
+    expect(outboundLinkEvent("https://docs.classifyre.com/")).toBeNull();
+    expect(outboundLinkEvent("not a url")).toBeNull();
   });
 });

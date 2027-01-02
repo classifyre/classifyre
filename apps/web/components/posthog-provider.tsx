@@ -52,7 +52,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (loaded) {
-      loaded.client.opt_in_capturing();
+      // Only after an earlier "Decline": it would send an event on every page.
+      if (loaded.client.has_opted_out_capturing()) {
+        loaded.client.opt_in_capturing({ captureEventName: false });
+      }
       return;
     }
 
@@ -80,7 +83,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (!loaded || !allowed) return;
-    return subscribeToAnalyticsEvents(({ name, properties }) => {
+    return subscribeToAnalyticsEvents("posthog", ({ name, properties }) => {
       loaded.client.capture(name, properties);
     });
   }, [allowed, loaded]);

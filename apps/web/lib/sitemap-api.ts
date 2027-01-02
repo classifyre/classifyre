@@ -10,7 +10,7 @@
  */
 
 import { apiBaseUrls } from "./api-upstream";
-import type { SitemapEntityType } from "./sitemap-config";
+import { isWorkspaceIndexed, type SitemapEntityType } from "./sitemap-config";
 
 /** Upstream request budget. A crawler should get a 503, not a hung socket. */
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -83,13 +83,16 @@ async function getJson<T>(
 /**
  * Namespaces that have crawlable pages on THIS instance. Remote namespaces are
  * views onto another deployment's data, so their canonical URLs belong to that
- * deployment's sitemap, not ours.
+ * deployment's sitemap, not ours. Workspaces the operator keeps out of search
+ * (`SITEMAP_EXCLUDED_WORKSPACES`) are left out too.
  */
 export async function fetchSitemapNamespaces(): Promise<SitemapNamespace[]> {
   const namespaces = await getJson<SitemapNamespace[]>("/namespaces", {
     revalidateSeconds: INDEX_REVALIDATE_SECONDS,
   });
-  return namespaces.filter((ns) => Boolean(ns.slug));
+  return namespaces.filter(
+    (ns) => Boolean(ns.slug) && isWorkspaceIndexed(ns.slug),
+  );
 }
 
 export async function fetchSitemapIndex(

@@ -277,6 +277,8 @@
 | frontend.sitemap.baseUrl | string | `""` | Canonical origin for the URLs in the sitemap (SITEMAP_BASE_URL), e.g. `https://demo.example.com`. Leave empty to derive it from each request's Host/X-Forwarded-* headers. |
 | frontend.sitemap.chunkSize | int | `10000` | URLs per child sitemap (SITEMAP_CHUNK_SIZE), clamped to 100–50000. Lower it if crawlers time out on large workspaces. |
 | frontend.sitemap.enabled | bool | `false` | Publish sitemap.xml and allow crawling (SITEMAP_ENABLED). |
+| frontend.sitemap.entityTypes | list | `["source","case","inquiry","detector","term","product"]` | Kinds of detail page to list and let search engines index (SITEMAP_ENTITY_TYPES): `source`, `asset`, `finding`, `case`, `inquiry`, `detector`, `scan`, `term`, `product`. The others stay reachable but ask not to be indexed. Assets, findings and scans are left out by default: a workspace has far too many of them to be worth a search engine's visit. |
+| frontend.sitemap.excludedWorkspaces | list | `[]` | Public workspaces to keep out of the sitemap and out of search engines (SITEMAP_EXCLUDED_WORKSPACES), by slug. |
 | frontend.startCommand | string | `"node /app/apps/web/server.js"` | Default web process command when `command/args` are not set. |
 | frontend.startupProbe.enabled | bool | `true` | Enable web startup probe. |
 | frontend.startupProbe.failureThreshold | int | `30` | Web startup failure threshold. |

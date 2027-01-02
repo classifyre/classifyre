@@ -92,6 +92,10 @@ frontend:
   # being what reaches the pod.
   sitemap:
     enabled: true
+    # A test workspace, not part of the showcase: 580,000 findings that took
+    # Google's whole crawl budget for the domain.
+    excludedWorkspaces:
+      - all-sources-test
 
   # Single node: one web pod is enough for the showcase. A second replica
   # (+384Mi) eats into the extract-job headroom (see the budget above), same

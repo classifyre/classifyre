@@ -2,6 +2,7 @@ import {
   STATIC_SITEMAP_FILE,
   childSitemapUrl,
   entitySitemapFile,
+  indexedEntityTypes,
   isSitemapEnabled,
   renderSitemapIndex,
   resolveBaseUrl,
@@ -40,6 +41,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const chunkSize = sitemapChunkSize();
+  const types = indexedEntityTypes();
 
   let namespaces: SitemapNamespace[];
   try {
@@ -71,7 +73,9 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
-    const sections = result.value.sections ?? [];
+    const sections = (result.value.sections ?? []).filter((section) =>
+      types.includes(section.type),
+    );
     entries.push({
       url: childSitemapUrl(baseUrl, namespace.slug, STATIC_SITEMAP_FILE),
       lastModified:

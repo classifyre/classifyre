@@ -7,3 +7,30 @@
 /de/download/  /de/get/   301
 /slack         https://join.slack.com/t/classifyre/shared_invite/zt-4mdqv0ead-9vUOjJWC1T2B7ClhS9~Gnw   302
 /slack/        https://join.slack.com/t/classifyre/shared_invite/zt-4mdqv0ead-9vUOjJWC1T2B7ClhS9~Gnw   302
+
+# Pages that were folded into another one. Crawlers still ask for them.
+/shared-datasets /data-products/ 301
+/shared-datasets/ /data-products/ 301
+/de/shared-datasets /de/data-products/ 301
+/de/shared-datasets/ /de/data-products/ 301
+/data-requests /data-products/ 301
+/data-requests/ /data-products/ 301
+/de/data-requests /de/data-products/ 301
+/de/data-requests/ /de/data-products/ 301
+/ontology /semantic-layer/ 301
+/ontology/ /semantic-layer/ 301
+/de/ontology /de/semantic-layer/ 301
+/de/ontology/ /de/semantic-layer/ 301
+/open-source-vs-enterprise /get/ 301
+/open-source-vs-enterprise/ /get/ 301
+/de/open-source-vs-enterprise /de/get/ 301
+/de/open-source-vs-enterprise/ /de/get/ 301
+/blog/articles/embeddinggemma-2-on-a-cpu /blog/articles/search-by-meaning/ 301
+/blog/articles/embeddinggemma-2-on-a-cpu/ /blog/articles/search-by-meaning/ 301
+/de/blog/articles/embeddinggemma-2-on-a-cpu /de/blog/articles/search-by-meaning/ 301
+/de/blog/articles/embeddinggemma-2-on-a-cpu/ /de/blog/articles/search-by-meaning/ 301
+/blog/articles/from-fingerprints-to-near-duplicates /blog/articles/same-or-not-duplicate-matching/ 301
+/blog/articles/from-fingerprints-to-near-duplicates/ /blog/articles/same-or-not-duplicate-matching/ 301
+/de/blog/articles/from-fingerprints-to-near-duplicates /de/blog/articles/same-or-not-duplicate-matching/ 301
+/de/blog/articles/from-fingerprints-to-near-duplicates/ /de/blog/articles/same-or-not-duplicate-matching/ 301
+/sitemap-0.xml /sitemap.xml 301

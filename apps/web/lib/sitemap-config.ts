@@ -36,13 +36,7 @@ export const SITEMAP_ENTITY_TYPES = [
 export type SitemapEntityType = (typeof SITEMAP_ENTITY_TYPES)[number];
 
 export type ChangeFrequency =
-  | "always"
-  | "hourly"
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "yearly"
-  | "never";
+  "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 
 interface EntitySitemapConfig {
   /** Detail path relative to the namespace root, without a trailing slash. */
@@ -102,6 +96,22 @@ const ENTITY_CONFIG: Record<SitemapEntityType, EntitySitemapConfig> = {
     priority: 0.8,
   },
 };
+
+/**
+ * The kinds a search engine is offered unless the deployment names others.
+ *
+ * Assets, findings and scans are left out: a workspace holds them by the
+ * hundred thousand, and each page says little on its own. Offering them all
+ * spends the crawl budget of the whole domain on pages nobody searches for.
+ */
+export const DEFAULT_INDEXED_ENTITY_TYPES: readonly SitemapEntityType[] = [
+  "source",
+  "case",
+  "inquiry",
+  "detector",
+  "term",
+  "product",
+];
 
 const GLOSSARY_TAB_PATHS = GLOSSARY_TABS.filter(
   (tab) => tab !== GLOSSARY_TABS[0],
@@ -191,6 +201,68 @@ function readEnv(name: string): string | undefined {
  */
 export function isSitemapEnabled(): boolean {
   return readEnv("SITEMAP_ENABLED") === "true";
+}
+
+/** Comma-separated env var as a list; undefined when it is not set at all. */
+function readListEnv(name: string): string[] | undefined {
+  const value = process.env[name];
+  if (value === undefined) return undefined;
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Kinds of detail page that are listed and may be indexed
+ * (`SITEMAP_ENTITY_TYPES`, Helm: `frontend.sitemap.entityTypes`). An empty
+ * value means none: only the list pages.
+ */
+export function indexedEntityTypes(): readonly SitemapEntityType[] {
+  const configured = readListEnv("SITEMAP_ENTITY_TYPES");
+  if (!configured) return DEFAULT_INDEXED_ENTITY_TYPES;
+  return SITEMAP_ENTITY_TYPES.filter((type) => configured.includes(type));
+}
+
+/**
+ * Whether a workspace may be indexed. `SITEMAP_EXCLUDED_WORKSPACES` (Helm:
+ * `frontend.sitemap.excludedWorkspaces`) keeps public workspaces that are not
+ * meant for searchers, such as a test workspace, out.
+ */
+export function isWorkspaceIndexed(namespaceSlug: string): boolean {
+  return !(readListEnv("SITEMAP_EXCLUDED_WORKSPACES") ?? []).includes(
+    namespaceSlug,
+  );
+}
+
+/** Which kind of record a detail path shows; the first match wins. */
+const DETAIL_PATTERNS: ReadonlyArray<[RegExp, SitemapEntityType]> = [
+  [/^\/sources\/[^/]+\/scans\/[^/]+/, "scan"],
+  [/^\/scans\/[^/]+/, "scan"],
+  [/^\/sources\/[^/]+/, "source"],
+  [/^\/assets\/[^/]+/, "asset"],
+  [/^\/findings\/[^/]+/, "finding"],
+  [/^\/incidents\/watches\/[^/]+/, "inquiry"],
+  [/^\/incidents\/[^/]+/, "case"],
+  [/^\/detectors\/[^/]+/, "detector"],
+  [/^\/glossary\/terms\/[^/]+/, "term"],
+  [/^\/data-products\/[^/]+/, "product"],
+];
+
+/**
+ * Whether a page may be indexed, by the same rules as the sitemap. What the
+ * sitemap leaves out has to say `noindex` itself, and stays crawlable in
+ * robots.txt: a blocked page could never tell a search engine to drop it.
+ */
+export function isPageIndexed(location: {
+  namespaceSlug?: string;
+  path?: string;
+}): boolean {
+  if (!location.namespaceSlug) return true;
+  if (!isWorkspaceIndexed(location.namespaceSlug)) return false;
+  const path = location.path ?? "";
+  const type = DETAIL_PATTERNS.find(([pattern]) => pattern.test(path))?.[1];
+  return !type || indexedEntityTypes().includes(type);
 }
 
 export function sitemapChunkSize(): number {

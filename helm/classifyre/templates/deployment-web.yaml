@@ -120,6 +120,12 @@ spec:
             {{- end }}
             - name: SITEMAP_CHUNK_SIZE
               value: {{ .Values.frontend.sitemap.chunkSize | quote }}
+            - name: SITEMAP_ENTITY_TYPES
+              value: {{ join "," .Values.frontend.sitemap.entityTypes | quote }}
+            {{- with .Values.frontend.sitemap.excludedWorkspaces }}
+            - name: SITEMAP_EXCLUDED_WORKSPACES
+              value: {{ join "," . | quote }}
+            {{- end }}
             {{- end }}
             {{- if .Values.frontend.googleAnalytics.enabled }}
             - name: GOOGLE_ANALYTICS_MEASUREMENT_ID

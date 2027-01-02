@@ -1327,14 +1327,12 @@ frontend:
 
   sitemap:
     # Publishes /sitemap.xml (a sitemap index) plus per-namespace child
-    # sitemaps covering the list pages and every findings/sources/assets/cases/
-    # inquiries/detectors/scans detail page, each with its real last-modified
-    # timestamp read from the database. robots.txt invites crawlers only when
-    # this is on; while it is off, robots.txt serves `Disallow: /` and the
-    # sitemap routes 404.
+    # sitemaps covering the list pages and the detail pages of the kinds in
+    # `entityTypes`, each with its real last-modified timestamp read from the
+    # database. robots.txt invites crawlers only when this is on; while it is
+    # off, robots.txt serves `Disallow: /` and the sitemap routes 404.
     #
-    # Off by default: most Classifyre instances are private, and a sitemap
-    # would enumerate every asset and finding in the workspace. Turn it on only
+    # Off by default: most Classifyre instances are private. Turn it on only
     # for deliberately public instances (see helm/develop/values-vps.yaml).
     # -- Publish sitemap.xml and allow crawling (SITEMAP_ENABLED).
     enabled: false
@@ -1342,6 +1340,16 @@ frontend:
     baseUrl: ""
     # -- URLs per child sitemap (SITEMAP_CHUNK_SIZE), clamped to 100–50000. Lower it if crawlers time out on large workspaces.
     chunkSize: 10000
+    # -- Kinds of detail page to list and let search engines index (SITEMAP_ENTITY_TYPES): `source`, `asset`, `finding`, `case`, `inquiry`, `detector`, `scan`, `term`, `product`. The others stay reachable but ask not to be indexed. Assets, findings and scans are left out by default: a workspace has far too many of them to be worth a search engine's visit.
+    entityTypes:
+      - source
+      - case
+      - inquiry
+      - detector
+      - term
+      - product
+    # -- Public workspaces to keep out of the sitemap and out of search engines (SITEMAP_EXCLUDED_WORKSPACES), by slug.
+    excludedWorkspaces: []
 
   # -- Extra environment variables for web container.
   extraEnv: []

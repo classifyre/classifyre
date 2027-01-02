@@ -28,7 +28,11 @@ import {
   localeOpenGraph,
   type Locale,
 } from "@/lib/locale-detection";
-import { isSitemapEnabled, resolveBaseUrl } from "@/lib/sitemap-config";
+import {
+  isPageIndexed,
+  isSitemapEnabled,
+  resolveBaseUrl,
+} from "@/lib/sitemap-config";
 
 /** Where a page sits, in locale-independent terms. */
 export interface PageLocation {
@@ -141,6 +145,21 @@ function robots(): Metadata["robots"] {
 /** `robots` for a page that must never be indexed regardless of the setting. */
 export const NO_INDEX: Metadata["robots"] = { index: false, follow: false };
 
+/**
+ * `robots` of one page, only where it differs from the site-wide default it
+ * otherwise inherits: a page the sitemap leaves out asks not to be indexed.
+ * Its links stay followed, so what it leads to is still found.
+ */
+function pageRobots(location: PageLocation): Pick<Metadata, "robots"> {
+  if (!isSitemapEnabled() || isPageIndexed(location)) return {};
+  return { robots: { index: false, follow: true } };
+}
+
+/** Workspace-layout metadata: only whether its pages may be indexed. */
+export function workspaceMetadata(namespaceSlug: string): Metadata {
+  return pageRobots({ namespaceSlug });
+}
+
 /** Root-layout metadata: site-wide defaults every page inherits. */
 export async function siteMetadata(locale: Locale): Promise<Metadata> {
   const baseUrl = await resolveConfiguredBaseUrl();
@@ -194,6 +213,7 @@ export async function sectionMetadata(
     title: t("title"),
     description: t("description"),
     alternates: alternates(baseUrl, locale, location),
+    ...pageRobots(location),
     openGraph: {
       locale: localeOpenGraph(locale),
       title: t("ogTitle"),
@@ -247,6 +267,7 @@ export async function entityMetadata(
     title: { absolute: suffixed },
     description,
     alternates: alternates(baseUrl, locale, location),
+    ...pageRobots(location),
     openGraph: {
       locale: localeOpenGraph(locale),
       title: suffixed,
@@ -285,6 +306,7 @@ export async function tabMetadata(
     title: { absolute: suffixed },
     description,
     alternates: alternates(baseUrl, locale, location),
+    ...pageRobots(location),
     openGraph: {
       locale: localeOpenGraph(locale),
       title: suffixed,

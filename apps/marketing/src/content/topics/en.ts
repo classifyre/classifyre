@@ -1997,9 +1997,9 @@ const purview: TopicCopy = {
   id: "microsoft-purview-alternative",
   name: "Classifyre vs Microsoft Purview",
   metaTitle:
-    "Microsoft Purview Data Governance Alternative (Retiring Nov 2027) | Classifyre",
+    "Microsoft Purview Data Governance Alternative (Retiring Nov 2027)",
   metaDescription:
-    "Microsoft Purview Data Governance (Unified Catalog & Data Map) retires 12 November 2027, with new accounts blocked now. Compare Microsoft Fabric vs. Classifyre's 100% Apache-2.0, Fabric-free, self-hosted alternative for SQL Server, Entra ID, Power BI & Bitol ODPS/ODCS Data Products.",
+    "Microsoft Purview Data Governance retires on 12 November 2027. Classifyre is the open-source, self-hosted alternative for SQL Server, Entra ID and Power BI.",
   keywords: [
     "Microsoft Purview alternative",
     "Microsoft Purview Data Governance retirement",

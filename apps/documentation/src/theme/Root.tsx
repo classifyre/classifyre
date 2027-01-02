@@ -6,7 +6,10 @@ import OriginalRoot from "@theme-original/Root";
 
 import { CookieConsentBanner } from "@workspace/ui/components/cookie-consent-banner";
 import { useAnalyticsConsent } from "@workspace/ui/hooks/use-analytics-consent";
-import { subscribeToAnalyticsEvents } from "@workspace/ui/lib/analytics-events";
+import {
+  subscribeToAnalyticsEvents,
+  trackOutboundLinks,
+} from "@workspace/ui/lib/analytics-events";
 import { disableGoogleAnalytics } from "@workspace/ui/lib/cookie-consent";
 import { privacyPolicyUrl } from "@workspace/ui/lib/site-links";
 
@@ -91,6 +94,14 @@ function ConsentGatedGoogleAnalytics({
     w.gtag("config", measurementId);
   }, [allowed, measurementId]);
 
+  // The same events as PostHog's; the property's key events are named after them.
+  React.useEffect(() => {
+    if (!measurementId || !allowed) return;
+    return subscribeToAnalyticsEvents("google", ({ name, properties }) => {
+      (window as unknown as GtagWindow).gtag?.("event", name, properties);
+    });
+  }, [allowed, measurementId]);
+
   return null;
 }
 
@@ -135,49 +146,18 @@ function ConsentGatedPostHog({
       return;
     }
 
-    posthog.opt_in_capturing();
+    // Only after an earlier "Decline": it would send an event on every page.
+    if (posthog.has_opted_out_capturing()) {
+      posthog.opt_in_capturing({ captureEventName: false });
+    }
   }, [allowed, initialised, token, host, uiHost]);
 
   React.useEffect(() => {
     if (!initialised || !allowed) return;
 
-    const unsubscribe = subscribeToAnalyticsEvents(({ name, properties }) => {
+    return subscribeToAnalyticsEvents("posthog", ({ name, properties }) => {
       posthog.capture(name, properties);
     });
-
-    const onDocumentClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!anchor || anchor.dataset.analyticsTracked === "true") return;
-
-      let url: URL;
-      try {
-        url = new URL(anchor.href, window.location.origin);
-      } catch {
-        return;
-      }
-
-      if (
-        url.hostname === "github.com" &&
-        url.pathname.toLowerCase().startsWith("/classifyre")
-      ) {
-        posthog.capture("github_clicked", {
-          source_path: window.location.pathname,
-          target_path: url.pathname,
-        });
-      } else if (url.hostname === "showcase.classifyre.com") {
-        posthog.capture("showcase_launched", {
-          source_path: window.location.pathname,
-          target_path: url.pathname,
-        });
-      }
-    };
-
-    document.addEventListener("click", onDocumentClick, { capture: true });
-    return () => {
-      unsubscribe();
-      document.removeEventListener("click", onDocumentClick, { capture: true });
-    };
   }, [allowed, initialised]);
 
   if (!token || !initialised) {
@@ -189,6 +169,7 @@ function ConsentGatedPostHog({
 
 export default function Root({ children }: { children: React.ReactNode }) {
   useSyncDarkClass();
+  React.useEffect(trackOutboundLinks, []);
   const { siteConfig } = useDocusaurusContext();
   const fields = (siteConfig.customFields ?? {}) as AnalyticsFields;
 

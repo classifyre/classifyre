@@ -191,8 +191,8 @@
     },
     "microsoft-purview-alternative": {
       "name": "Classifyre jämfört med Microsoft Purview",
-      "metaTitle": "Alternativ till Microsoft Purview Data Governance (avvecklas nov. 2027) | Classifyre",
-      "metaDescription": "Microsoft Purview Data Governance (Unified Catalog och Data Map) avvecklas den 12 november 2027 och nya konton är redan spärrade. Jämför Microsoft Fabric med Classifyre: 100 % Apache-2.0, på egna servrar och utan Fabric, för SQL Server, Entra ID, Power BI och dataprodukter enligt Bitol ODPS/ODCS.",
+      "metaTitle": "Alternativ till Microsoft Purview Data Governance (avvecklas nov. 2027)",
+      "metaDescription": "Microsoft Purview Data Governance avvecklas den 12 november 2027. Classifyre är alternativet med öppen källkod på egna servrar för SQL Server och Power BI.",
       "keywords": {
         "0": "alternativ till Microsoft Purview",
         "1": "Microsoft Purview Data Governance avvecklas",

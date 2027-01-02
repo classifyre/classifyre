@@ -6,6 +6,7 @@ import {
   entityPriority,
   entityAlternates,
   entityUrl,
+  indexedEntityTypes,
   localeAlternates,
   isSitemapEnabled,
   parseChildSitemapPath,
@@ -106,6 +107,8 @@ async function buildEntries(
       alternates: localeAlternates(baseUrl, namespace.slug, page.path),
     }));
   }
+
+  if (!indexedEntityTypes().includes(target.type)) return null;
 
   const entries = await fetchSitemapEntries(
     namespace.slug,
