@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
-description: "Ein KI-Agent bekam über MCP eine Tabelle mit vier privaten Spalten. Der Scan fand drei davon. Was beim Agenten ankam, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+description: "Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - ki-agenten
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert, einen Agenten verbunden und versucht, an die echten Werte zu kommen."
+  description: "Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert und dann über MCP versucht, an die echten Werte zu kommen, so wie es ein KI-Agent täte."
   twitterTitle: "MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
-  twitterDescription: "Ein KI-Agent bekam über MCP eine Tabelle mit vier privaten Spalten. Der Scan fand drei davon. Was beim Agenten ankam, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+  twitterDescription: "Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
   tags: ["Datenmaskierung für MCP", "KI-Agenten", "Spaltenmaskierung", "Personenbezogene Daten", "Zugriffskontrolle"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Leitfaden"
   title="MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
-  description="Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert, einen Agenten verbunden und versucht, an die echten Werte zu kommen."
+  description="Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert und dann über MCP versucht, an die echten Werte zu kommen, so wie es ein KI-Agent täte."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
-  description="Ein KI-Agent bekam über MCP eine Tabelle mit vier privaten Spalten. Der Scan fand drei davon. Was beim Agenten ankam, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+  description="Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
   path="/de/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -71,8 +71,9 @@ Kontext des Modells, und bei einem gehosteten Modell hat es Ihr Haus verlassen.*
 muss also sitzen, bevor die Antwort hinausgeht, nicht danach.
 
 Wir haben eine Tabelle mit vier Support-Tickets angelegt. Darin: eine E-Mail-Adresse, eine
-Kontonummer, eine Passnummer und freier Text. Dann haben wir einen Agenten über Classifyre
-verbunden, unser eigenes Open-Source-Werkzeug, und versucht, an die echten Werte zu kommen.
+Kontonummer, eine Passnummer und freier Text. Maskiert haben wir sie in Classifyre, unserem
+eigenen Open-Source-Werkzeug. Dann haben wir die Aufrufe gesendet, die ein KI-Agent sendet, mit
+dem Token einer gewöhnlichen Person, und versucht, an die echten Werte zu kommen.
 
 ## Der Scan fand drei von vier
 
@@ -83,11 +84,11 @@ einen zweiten Blick wäre diese Spalte offen geblieben.
 Kein Scanner kennt alle Ihre Spalten. Jemand, der die Tabelle kennt, muss die Liste einmal
 lesen.
 
-## Was beim Agenten ankam
+## Was beim Agenten ankommt
 
 Wir haben jeder Spalte ihre eigene Maske gegeben und nach allen Tickets gefragt:
 
-| Spalte | In der Tabelle | Was der Agent bekam |
+| Spalte | In der Tabelle | Was der Agent bekommt |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -171,8 +172,8 @@ ist Open Source (Apache-2.0) und läuft auf Ihrem eigenen Rechner.
   <a href="/de/get/">Classifyre mit Docker starten</a>
 </Button>
 
-*Getestet am 2. Januar 2027. Die Personen und Nummern in der Tabelle sind Testdaten. Das Bild
-stammt aus unserem Film.*
+*Getestet am 2. Januar 2027 mit direkten Aufrufen des MCP-Servers, ohne Sprachmodell. Die
+Personen und Nummern in der Tabelle sind Testdaten. Das Bild stammt aus unserem Film.*
 
 <RelatedCasePosts
   section="articles"

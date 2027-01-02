@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "Maskera data i MCP: fyra privata kolumner, en AI-agent"
-description: "Vi gav en AI-agent en tabell med fyra privata kolumner via MCP. Skanningen hittade tre av dem. Vad agenten fick, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+description: "Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - ai-agenter
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem, kopplade in en agent och försökte få ut de riktiga värdena."
+  description: "En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem och försökte sedan få ut de riktiga värdena via MCP, som en AI-agent skulle göra."
   twitterTitle: "Maskera data i MCP: fyra privata kolumner, en AI-agent"
-  twitterDescription: "Vi gav en AI-agent en tabell med fyra privata kolumner via MCP. Skanningen hittade tre av dem. Vad agenten fick, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+  twitterDescription: "Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
   tags: ["Maskera data i MCP", "AI-agenter", "Kolumnmaskering", "Personuppgifter", "Åtkomstkontroll"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Guide"
   title="Maskera data i MCP: fyra privata kolumner, en AI-agent"
-  description="En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem, kopplade in en agent och försökte få ut de riktiga värdena."
+  description="En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem och försökte sedan få ut de riktiga värdena via MCP, som en AI-agent skulle göra."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="Maskera data i MCP: fyra privata kolumner, en AI-agent"
-  description="Vi gav en AI-agent en tabell med fyra privata kolumner via MCP. Skanningen hittade tre av dem. Vad agenten fick, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+  description="Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
   path="/sv/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -71,8 +71,9 @@ med en modell som körs hos någon annan har det redan lämnat huset.** Masken m
 på innan svaret går ut, inte efteråt.
 
 Vi gjorde en tabell med fyra supportärenden. I den fanns en e-postadress, ett kontonummer, ett
-passnummer och fri text. Sedan kopplade vi in en agent via Classifyre, vårt eget verktyg med
-öppen källkod, och försökte få ut de riktiga värdena.
+passnummer och fri text. Vi maskerade den i Classifyre, vårt eget verktyg med öppen källkod.
+Sedan skickade vi de anrop som en AI-agent skickar, med en vanlig persons token, och försökte få
+ut de riktiga värdena.
 
 ## Skanningen hittade tre av fyra
 
@@ -83,11 +84,11 @@ förblivit öppen.
 Ingen skanner känner till alla dina kolumner. Någon som känner tabellen måste läsa listan en
 gång.
 
-## Vad agenten fick
+## Vad agenten får
 
 Vi gav varje kolumn sin egen mask och bad om alla ärenden:
 
-| Kolumn | I tabellen | Vad agenten fick |
+| Kolumn | I tabellen | Vad agenten får |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -167,8 +168,8 @@ svar](https://docs.classifyre.com/data-query/mask-for-ai-agents/) (på engelska)
   <a href="/sv/get/">Kör Classifyre med Docker</a>
 </Button>
 
-*Testat den 2 januari 2027. Personerna och numren i tabellen är testdata. Bilden kommer från vår
-film.*
+*Testat den 2 januari 2027 med direkta anrop till MCP-servern, utan språkmodell. Personerna och
+numren i tabellen är testdata. Bilden kommer från vår film.*
 
 <RelatedCasePosts
   section="articles"

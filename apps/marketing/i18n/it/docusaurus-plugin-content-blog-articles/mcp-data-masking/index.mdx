@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "Mascherare i dati in MCP: quattro colonne private, un agente IA"
-description: "Abbiamo dato a un agente IA una tabella con quattro colonne private via MCP. La scansione ne ha trovate tre. Cosa ha ricevuto, quattro modi per aggirare e quattro domande per ogni server MCP."
+description: "Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - agenti-ia
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati, abbiamo collegato un agente e provato a ottenere i valori veri."
+  description: "Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati e abbiamo provato a ottenere i valori veri via MCP, come farebbe un agente IA."
   twitterTitle: "Mascherare i dati in MCP: quattro colonne private, un agente IA"
-  twitterDescription: "Abbiamo dato a un agente IA una tabella con quattro colonne private via MCP. La scansione ne ha trovate tre. Cosa ha ricevuto, quattro modi per aggirare e quattro domande per ogni server MCP."
+  twitterDescription: "Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
   tags: ["Mascherare i dati in MCP", "Agenti IA", "Mascheramento delle colonne", "Dati personali", "Controllo degli accessi"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Guida"
   title="Mascherare i dati in MCP: quattro colonne private, un agente IA"
-  description="Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati, abbiamo collegato un agente e provato a ottenere i valori veri."
+  description="Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati e abbiamo provato a ottenere i valori veri via MCP, come farebbe un agente IA."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="Mascherare i dati in MCP: quattro colonne private, un agente IA"
-  description="Abbiamo dato a un agente IA una tabella con quattro colonne private via MCP. La scansione ne ha trovate tre. Cosa ha ricevuto, quattro modi per aggirare e quattro domande per ogni server MCP."
+  description="Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
   path="/it/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -71,8 +71,9 @@ del modello e, se il modello è ospitato altrove, è già uscito di casa tua.** 
 deve esserci prima che parta la risposta, non dopo.
 
 Abbiamo creato una tabella con quattro ticket di assistenza. Dentro: un indirizzo e-mail, un
-numero di conto, un numero di passaporto e testo libero. Poi abbiamo collegato un agente
-tramite Classifyre, il nostro strumento open source, e abbiamo provato a ottenere i valori veri.
+numero di conto, un numero di passaporto e testo libero. L’abbiamo mascherata in Classifyre, il
+nostro strumento open source. Poi abbiamo inviato le chiamate che invia un agente IA, con il
+token di una persona qualunque, e abbiamo provato a ottenere i valori veri.
 
 ## La scansione ne ha trovate tre su quattro
 
@@ -83,11 +84,11 @@ passaporto.** Senza un secondo sguardo, quella colonna sarebbe rimasta aperta.
 Nessuno scanner conosce tutte le tue colonne. Chi conosce la tabella deve leggere l’elenco
 almeno una volta.
 
-## Che cosa ha ricevuto l’agente
+## Che cosa riceve l’agente
 
 Abbiamo dato a ogni colonna la sua maschera e chiesto tutti i ticket:
 
-| Colonna | Nella tabella | Che cosa ha ricevuto l’agente |
+| Colonna | Nella tabella | Che cosa riceve l’agente |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -168,8 +169,8 @@ open source (Apache-2.0) e gira sul tuo computer.
   <a href="/it/get/">Avvia Classifyre con Docker</a>
 </Button>
 
-*Provato il 2 gennaio 2027. Le persone e i numeri nella tabella sono dati di prova. L’immagine è
-tratta dal nostro film.*
+*Provato il 2 gennaio 2027 con chiamate dirette al server MCP, senza modello linguistico. Le persone
+e i numeri nella tabella sono dati di prova. L’immagine è tratta dal nostro film.*
 
 <RelatedCasePosts
   section="articles"

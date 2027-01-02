@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "Maskowanie danych w MCP: cztery prywatne kolumny, jeden agent AI"
-description: "Agent AI dostał przez MCP tabelę z czterema prywatnymi kolumnami. Skan znalazł trzy z nich. Co dotarło do agenta, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
+description: "Cztery prywatne kolumny, czytane przez MCP tak, jak czyta je agent AI. Skan znalazł trzy. Co wraca, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - agenci-ai
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "Adres e-mail, numer konta, numer paszportu i dowolny tekst. Zamaskowaliśmy je, podłączyliśmy agenta i próbowaliśmy wydobyć prawdziwe wartości."
+  description: "Adres e-mail, numer konta, numer paszportu i dowolny tekst. Zamaskowaliśmy je, a potem próbowaliśmy wydobyć prawdziwe wartości przez MCP, tak jak zrobiłby to agent AI."
   twitterTitle: "Maskowanie danych w MCP: cztery prywatne kolumny, jeden agent AI"
-  twitterDescription: "Agent AI dostał przez MCP tabelę z czterema prywatnymi kolumnami. Skan znalazł trzy z nich. Co dotarło do agenta, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
+  twitterDescription: "Cztery prywatne kolumny, czytane przez MCP tak, jak czyta je agent AI. Skan znalazł trzy. Co wraca, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
   tags: ["Maskowanie danych w MCP", "Agenci AI", "Maskowanie kolumn", "Dane osobowe", "Kontrola dostępu"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Poradnik"
   title="Maskowanie danych w MCP: cztery prywatne kolumny, jeden agent AI"
-  description="Adres e-mail, numer konta, numer paszportu i dowolny tekst. Zamaskowaliśmy je, podłączyliśmy agenta i próbowaliśmy wydobyć prawdziwe wartości."
+  description="Adres e-mail, numer konta, numer paszportu i dowolny tekst. Zamaskowaliśmy je, a potem próbowaliśmy wydobyć prawdziwe wartości przez MCP, tak jak zrobiłby to agent AI."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="Maskowanie danych w MCP: cztery prywatne kolumny, jeden agent AI"
-  description="Agent AI dostał przez MCP tabelę z czterema prywatnymi kolumnami. Skan znalazł trzy z nich. Co dotarło do agenta, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
+  description="Cztery prywatne kolumny, czytane przez MCP tak, jak czyta je agent AI. Skan znalazł trzy. Co wraca, cztery sposoby na obejście maski i cztery pytania do każdego serwera MCP."
   path="/pl/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -71,8 +71,9 @@ jeśli model działa u dostawcy, opuściło już twój dom.** Maska musi więc b
 odpowiedź wyjdzie, a nie potem.
 
 Przygotowaliśmy tabelę z czterema zgłoszeniami do pomocy. Są w niej adres e-mail, numer konta,
-numer paszportu i dowolny tekst. Potem podłączyliśmy agenta przez Classifyre, nasze własne
-narzędzie open source, i próbowaliśmy wydobyć prawdziwe wartości.
+numer paszportu i dowolny tekst. Zamaskowaliśmy ją w Classifyre, naszym własnym narzędziu open
+source. Potem wysłaliśmy takie wywołania, jakie wysyła agent AI, z tokenem zwykłej osoby, i
+próbowaliśmy wydobyć prawdziwe wartości.
 
 ## Skan znalazł trzy z czterech
 
@@ -82,11 +83,11 @@ telefonu. **Przeoczył numery paszportów.** Bez drugiego spojrzenia ta kolumna 
 Żaden skaner nie zna wszystkich twoich kolumn. Ktoś, kto zna tabelę, musi raz przeczytać tę
 listę.
 
-## Co dotarło do agenta
+## Co dociera do agenta
 
 Każda kolumna dostała własną maskę, a my poprosiliśmy o wszystkie zgłoszenia:
 
-| Kolumna | W tabeli | Co dostał agent |
+| Kolumna | W tabeli | Co dostaje agent |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -162,8 +163,8 @@ open source (Apache-2.0) i działa na twoim komputerze.
   <a href="/pl/get/">Uruchom Classifyre w Dockerze</a>
 </Button>
 
-*Sprawdzono 2 stycznia 2027 r. Osoby i numery w tabeli to dane testowe. Obraz pochodzi z naszego
-filmu.*
+*Sprawdzono 2 stycznia 2027 r. bezpośrednimi wywołaniami serwera MCP, bez modelu językowego. Osoby
+i numery w tabeli to dane testowe. Obraz pochodzi z naszego filmu.*
 
 <RelatedCasePosts
   section="articles"

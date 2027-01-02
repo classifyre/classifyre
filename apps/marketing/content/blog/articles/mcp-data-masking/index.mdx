@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "MCP Data Masking: Four Private Columns, One AI Agent"
-description: "We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+description: "Four private columns, read over MCP the way an AI agent reads them. The scan found three. What comes back, four ways around a mask, and four questions for any MCP server."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - ai-agents
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "An e-mail address, an account number, a passport number and free text. We masked them, connected an agent, and tried to get the real values out."
+  description: "An e-mail address, an account number, a passport number and free text. We masked them and then tried to get the real values out over MCP, as an AI agent would."
   twitterTitle: "MCP Data Masking: Four Private Columns, One AI Agent"
-  twitterDescription: "We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+  twitterDescription: "Four private columns, read over MCP the way an AI agent reads them. The scan found three. What comes back, four ways around a mask, and four questions for any MCP server."
   tags: ["MCP data masking", "AI agents", "Column masking", "Personal data", "Access control"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Guide"
   title="MCP Data Masking: Four Private Columns, One AI Agent"
-  description="An e-mail address, an account number, a passport number and free text. We masked them, connected an agent, and tried to get the real values out."
+  description="An e-mail address, an account number, a passport number and free text. We masked them and then tried to get the real values out over MCP, as an AI agent would."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="MCP Data Masking: Four Private Columns, One AI Agent"
-  description="We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+  description="Four private columns, read over MCP the way an AI agent reads them. The scan found three. What comes back, four ways around a mask, and four questions for any MCP server."
   path="/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -70,8 +70,9 @@ context, and with a hosted model it has left your house.** So the mask has to be
 the answer goes out, not after.
 
 We made a table with four support tickets. In it: an e-mail address, an account number, a
-passport number and free text. Then we connected an agent through Classifyre, our own
-open-source tool, and tried to get the real values out.
+passport number and free text. We masked it in Classifyre, our own open-source tool. Then we
+sent the calls an AI agent sends, with an ordinary person's token, and tried to get the real
+values out.
 
 ## The scan found three of four
 
@@ -81,11 +82,11 @@ a second look, that column would have stayed open.
 
 No scanner knows all your columns. Somebody who knows the table has to read the list once.
 
-## What the agent got
+## What the agent gets
 
 We gave each column its own mask and asked for all tickets:
 
-| Column | In the table | What the agent got |
+| Column | In the table | What the agent gets |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -164,8 +165,8 @@ source (Apache-2.0) and runs on your own machine.
   <a href="/get/">Run Classifyre with Docker</a>
 </Button>
 
-*Tested on 2 January 2027. The people and numbers in the table are test data. The picture is
-from our film.*
+*Tested on 2 January 2027 with direct calls to the MCP server, without a language model. The
+people and numbers in the table are test data. The picture is from our film.*
 
 <RelatedCasePosts
   section="articles"

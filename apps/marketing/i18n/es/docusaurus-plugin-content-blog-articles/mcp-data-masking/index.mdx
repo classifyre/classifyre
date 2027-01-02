@@ -1,7 +1,7 @@
 ---
 slug: /mcp-data-masking
 title: "Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
-description: "Dimos a un agente de IA una tabla con cuatro columnas privadas por MCP. El escaneo encontró tres. Qué recibió el agente, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+description: "Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
 date: 2027-01-02T00:00:00.000Z
 tags:
   - agentes-de-ia
@@ -21,9 +21,9 @@ keywords:
 authors:
   - classifyre
 social:
-  description: "Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos, conectamos un agente e intentamos sacar los valores reales."
+  description: "Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos e intentamos sacar los valores reales por MCP, como lo haría un agente de IA."
   twitterTitle: "Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
-  twitterDescription: "Dimos a un agente de IA una tabla con cuatro columnas privadas por MCP. El escaneo encontró tres. Qué recibió el agente, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+  twitterDescription: "Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
   tags: ["Enmascarar datos en MCP", "Agentes de IA", "Enmascaramiento de columnas", "Datos personales", "Control de acceso"]
 ---
 
@@ -31,7 +31,7 @@ social:
   image="/blog/assets/images/mcp-data-masking.webp"
   eyebrow="Guía"
   title="Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
-  description="Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos, conectamos un agente e intentamos sacar los valores reales."
+  description="Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos e intentamos sacar los valores reales por MCP, como lo haría un agente de IA."
 />
 
 {/* truncate */}
@@ -39,7 +39,7 @@ social:
 
 <ArticleJsonLd
   headline="Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
-  description="Dimos a un agente de IA una tabla con cuatro columnas privadas por MCP. El escaneo encontró tres. Qué recibió el agente, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+  description="Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
   path="/es/blog/articles/mcp-data-masking"
   datePublished="2027-01-02T00:00:00.000Z"
   dateModified="2027-01-02T00:00:00.000Z"
@@ -71,9 +71,9 @@ del modelo y, si el modelo está alojado fuera, ya ha salido de tu casa.** Así 
 tiene que estar puesta antes de que salga la respuesta, no después.
 
 Creamos una tabla con cuatro tickets de soporte. Dentro había una dirección de correo, un
-número de cuenta, un número de pasaporte y texto libre. Después conectamos un agente a través
-de Classifyre, nuestra propia herramienta de código abierto, e intentamos sacar los valores
-reales.
+número de cuenta, un número de pasaporte y texto libre. La enmascaramos en Classifyre, nuestra
+propia herramienta de código abierto. Después enviamos las llamadas que envía un agente de IA,
+con el token de una persona cualquiera, e intentamos sacar los valores reales.
 
 ## El escaneo encontró tres de cuatro
 
@@ -84,11 +84,11 @@ una segunda mirada, esa columna se habría quedado abierta.
 Ningún escáner conoce todas tus columnas. Alguien que conozca la tabla tiene que leer la lista
 una vez.
 
-## Qué recibió el agente
+## Qué recibe el agente
 
 Dimos a cada columna su propia máscara y pedimos todos los tickets:
 
-| Columna | En la tabla | Lo que recibió el agente |
+| Columna | En la tabla | Lo que recibe el agente |
 | --- | --- | --- |
 | `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
 | `iban` | `GB33BUKB20201555555555` | `••••5555` |
@@ -170,8 +170,8 @@ de código abierto (Apache-2.0) y funciona en tu propio equipo.
   <a href="/es/get/">Arrancar Classifyre con Docker</a>
 </Button>
 
-*Probado el 2 de enero de 2027. Las personas y los números de la tabla son datos de prueba. La
-imagen es de nuestra película.*
+*Probado el 2 de enero de 2027 con llamadas directas al servidor MCP, sin modelo de lenguaje. Las
+personas y los números de la tabla son datos de prueba. La imagen es de nuestra película.*
 
 <RelatedCasePosts
   section="articles"
