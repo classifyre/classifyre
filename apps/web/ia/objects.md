@@ -90,6 +90,22 @@ A rule or model that reports findings. Built-in ones are chosen on a source; the
 - **Actions:** train · test · edit · delete
 - **Code:** `custom-detectors-table.tsx`, `detector-type-badge.tsx`
 
+## Tag
+
+> **Planned,** not in the app yet: [PRD TAG](../../../docs/prd/tags/README.md). Today a tag is a detector of type Tag that only notebooks can set, and its value is a finding.
+
+A fact people record about the data, with a fixed kind of value: "Department: Finance", "Keep for: 10 years".
+
+- **Set on:** assets, columns, Data Products, links between assets. **Set by:** a person or a notebook. What a person set counts, and no scan changes it
+- **Kinds:** just a label · one choice · several choices · business value (email, period, country) · basic value · pattern · JSON. Chosen first, and fixed once the tag is used
+- **Fields:** name · kind · status · where it is used · updated. Where it is set: name · value · who set it, or "from a scan" · when
+- **Status:** active → off. A value is right or "No longer allowed"
+- **When a notebook says something else:** a second, quiet line, "Scan says: Retail"
+- **May protect:** a tag with a level masks the columns it is on. The word and the shield stand beside its name, never the shield alone
+- **Actions:** set · change · remove · use what the scan says. The tag itself: edit · switch off · delete, which names how often it is used
+- **Not a term:** a term says what something means, a tag records a fact about it
+- **Code:** will be `components/tags/`; the list stays `custom-detectors-table.tsx`
+
 ## Data Product
 
 Tables made ready for others to use, with a contract and masks that stay on.

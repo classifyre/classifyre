@@ -26,6 +26,7 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [WF · Workflows](WF-workflows.md) | Nobody can build a table with their own code inside Classifyre, so a Data Product is a live query or built elsewhere | L | after DP | `WORKFLOW` source, result store, chat that tests its own code |
 | [NT · Personal notifications and email](NT-notifications.md) | Notifications went to whole groups, were mostly about scans, and nobody could opt out, follow something or get an email | M | after DP | one catalogue of kinds, `notify()`, SMTP email |
 | [OSI · Metrics and business objects with Apache Ossie](semantic_layer/README.md) | Everyone calculates the same number differently, and the glossary cannot say what a Customer is; metrics on Data Products, properties in the glossary, Ossie files in and out | L | after DP, SL | — |
+| [TAG · Tags people can trust](tags/README.md) | Only notebooks can set a tag, its value is free text, and a scan or a purge can remove it; typed tags set by people on assets, columns, Data Products and links, that stay, protect and can be found | L | after GOV, DP | `tag_assignments`, tag filter |
 | [G1 · PYTHON detector](G1-python-detector.md) | Rules and quality checks live in connector notebooks as TAG workarounds (67 of 68 GENESIS detectors) | M | M1 | C1, C2 |
 | [G3 · Domain events, webhooks, push, case export](G3-outbound-webhooks-notifications-export.md) | Domain events and tenant webhooks built (2026-12-09); push channels and case export still missing | S–M | M1 | F1 |
 | [G2 · European detection coverage and bundles](G2-eu-detection-coverage.md) | National IDs for only 6 of 27 member states, no GDPR Art. 9 detection, no way to share detectors | S–M | M2 | F5 |
@@ -56,6 +57,7 @@ These PRDs turn the findings of [palantir-use-case-gap-analysis.md](../../palant
 | [WF · Workflows](WF-workflows.md) | In progress, approved 2026-12-23 |
 | [NT · Personal notifications and email](NT-notifications.md) | Built 2026-12-27 |
 | [OSI · Metrics and business objects with Apache Ossie](semantic_layer/README.md) | Built 2026-12-27 on `feat/ossie-metrics`, not released; nine phases, one commit each ([as built](semantic_layer/README.md#10-as-built)) |
+| [TAG · Tags people can trust](tags/README.md) | In work since 2027-01-02 |
 | All others | Proposed, 2026-09-30 |
 
 Update this table as PRDs move to *Accepted*, *In progress* and *Shipped*.

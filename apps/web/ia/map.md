@@ -30,6 +30,8 @@ In this order. An entry is hidden from people who lack the capability.
 | Pipeline     | Custom Detectors    | Custom-Detektoren   | `/detectors`     | `detector.view`     |
 | Pipeline     | Entities & glossary | Entitäten & Glossar | `/glossary`      | `glossary.view`     |
 
+**Planned** ([PRD TAG](../../../docs/prd/tags/03-web.md)): *Custom Detectors* becomes **Detectors & tags**, in German *Detektoren & Tags*. Same place, same address. Tags are a view of that list and get no entry of their own; `/detectors/new?type=tag` creates one. Approved with the plan on 2027-01-02, changed here and in the table together with the code.
+
 - **Intelligence:** where you start, what the data is and what was found in it.
 - **Pipeline:** what feeds and shapes it. Scans have no entry: they are a tab of Sources, which is also the entry marked on a scan's page.
 
