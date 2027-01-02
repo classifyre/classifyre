@@ -3606,8 +3606,8 @@ export class McpServerFactoryService {
           'requires a run that saw the whole scope and found them gone — and a ' +
           'rotating-sample connector never has one. ALWAYS call once with dry_run ' +
           'first and report what it matched before deleting.\n\n' +
-          'Governed assets (an owner on them or their source) are never purged: ' +
-          'they are kept and counted in keptGoverned.',
+          'Governed assets (an owner on them or their source) and assets a person ' +
+          'tagged are never purged: they are kept and counted in keptGoverned.',
         inputSchema: z.strictObject({
           source_id: z.string().describe('Source whose assets to purge'),
           confirm: z

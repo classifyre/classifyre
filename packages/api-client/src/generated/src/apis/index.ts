@@ -41,6 +41,7 @@ export { SettingsApi } from './SettingsApi';
 export { SitemapApi } from './SitemapApi';
 export { SourcesApi } from './SourcesApi';
 export { StorageApi } from './StorageApi';
+export { TagsApi } from './TagsApi';
 export { ThreadsApi } from './ThreadsApi';
 export { WebhooksApi } from './WebhooksApi';
 export { WorkerQueuesApi } from './WorkerQueuesApi';

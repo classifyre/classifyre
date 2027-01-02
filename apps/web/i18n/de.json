@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Assets löschen",
       "title": "Assets endgültig löschen?",
-      "cannotUndo": "Dies löscht die nicht geregelten Assets dieser Quelle samt ihren Befunden endgültig und kann nicht rückgängig gemacht werden.",
+      "cannotUndo": "Dies löscht die Assets dieser Quelle, die weder geregelt noch von einer Person getaggt sind, samt ihren Befunden endgültig und kann nicht rückgängig gemacht werden.",
       "permanentTitle": "Endgültige Entfernung",
       "permanentBody": "Diese Assets werden endgültig gelöscht – einschließlich extrahiertem Text, Befunden, Korrelationsdaten und Chunks. Beweismittel-Fingerprints werden im Hintergrund neu berechnet.",
       "confirm": "Assets löschen",
       "success": "Assets gelöscht",
       "failed": "Assets konnten nicht gelöscht werden",
-      "successKept": "{{purged}} Assets gelöscht. {{kept}} geregelte Assets wurden behalten.",
-      "governedKept": "Geregelte Assets – mit Eigentümer oder aus einer Quelle mit Eigentümer – bleiben erhalten: Sie werden nie gelöscht."
+      "successKept": "{{purged}} Assets gelöscht. {{kept}} geregelte oder getaggte Assets wurden behalten.",
+      "governedKept": "Zwei Arten von Assets bleiben erhalten und werden nie gelöscht: geregelte, also mit Eigentümer oder aus einer Quelle mit Eigentümer, und solche, die eine Person getaggt hat."
     },
     "bulkRun": {
       "runAll": "Alle starten",
@@ -6847,6 +6847,11 @@
           "delete": "Output-Port entfernt",
           "draft": "Output-Port entworfen"
         }
+      },
+      "tag": {
+        "set": "Tag gesetzt",
+        "removed": "Tag entfernt",
+        "scan_allowed": "Tag-Wert des Scans gilt wieder"
       }
     },
     "agentAction": "Agent: {{action}}"

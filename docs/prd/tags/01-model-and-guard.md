@@ -84,7 +84,7 @@ New table `tag_assignments` in the schema of the workspace. Only `TagAssignments
 | `asset_id`, `column_name` | for assets and columns; cascade with the asset |
 | `data_product_id` | for products; cascade |
 | `link_from_id`, `link_to_id`, `link_relation` | for links; cascade with either asset |
-| `target_key` | one text for all of them, such as `column:<asset>:<name>`. A check constraint keeps it and the columns above in step |
+| `target_key` | one text for all of them, such as `column:<asset>:<name>`. PostgreSQL generates it from the columns above |
 | `origin` | `PERSON` · `SCAN` · `RULE` |
 | `asserted_by_source_id`, `asserted_by_runner_id` | which source's notebook said it, and in which scan; cascade with the source |
 | `state` | `SET` · `REJECTED` (a person removed it) |
@@ -140,7 +140,7 @@ A tag belongs to the product, not to one version, and does not create a new vers
 
 **An old free-text tag may get a kind once.** The form reads its values and offers them as choices: "Finance (212), finanz (4), Fin. (1)". Each can become a choice or be merged into another one. What is left out is marked. This is the only place where values are rewritten, and a person asks for it.
 
-After a definition changed, `valid` is worked out again in batches, in the same request for up to 20,000 values and in the background above that.
+After a definition changed, `valid` is worked out again in the same request. Each **different** value is checked once, however many assets have it, so this stays fast without a background job.
 
 ## 4. One check, two runtimes
 
@@ -240,7 +240,7 @@ A tag problem never fails a scan. Each problem is reported **once per tag and re
 
 - **Creating a tag** stays `POST /custom-detectors`. Its validation moves into one function that the tag form uses too.
 - **Many at once** is one transaction: everything or nothing, also if the API restarts in the middle. The answer says how many were set, were already so, or were not allowed. With `dryRun` it says the same and writes nothing.
-- **Two people at once:** `PUT` takes the `updatedAt` the person saw. If it changed, the answer is 409 with the new value and its author.
+- **Two people at once:** `PUT` takes the `updatedAt` the person saw (`seenUpdatedAt`). If it changed, the answer is 409 and the card loads the new value and its author.
 - **Activity:** one entry per change; one entry for a bulk change, with its number and filter.
 - AI agents get `list_tags`, `set_tag` and `remove_tag`, and `search_assets` learns the filter. Each tool asks for the rights above.
 

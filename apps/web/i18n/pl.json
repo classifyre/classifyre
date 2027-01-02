@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Usuń zasoby",
       "title": "Usunąć zasoby?",
-      "cannotUndo": "Zasoby tego źródła, które nie są objęte nadzorem, zostaną trwale usunięte razem z wykryciami. Tej operacji nie można cofnąć.",
+      "cannotUndo": "Zasoby tego źródła, które nie są objęte nadzorem ani otagowane przez człowieka, zostaną trwale usunięte razem z wykryciami. Tej operacji nie można cofnąć.",
       "permanentTitle": "Trwałe usunięcie",
       "permanentBody": "Te zasoby zostaną trwale usunięte razem z wyodrębnionym tekstem, wykryciami, danymi korelacji i fragmentami tekstu. Odciski dowodów zostaną przeliczone w tle.",
       "confirm": "Usuń zasoby",
       "success": "Usunięto zasoby",
       "failed": "Nie udało się usunąć zasobów",
-      "successKept": "Usunięte zasoby: {{purged}}. Zachowane zasoby objęte nadzorem: {{kept}}.",
-      "governedKept": "Zasoby objęte nadzorem, czyli takie, które mają właściciela lub których źródło go ma, zostają. Nigdy nie są usuwane."
+      "successKept": "Usunięte zasoby: {{purged}}. Zachowane zasoby objęte nadzorem lub z tagiem: {{kept}}.",
+      "governedKept": "Dwa rodzaje zasobów zostają i nigdy nie są usuwane: objęte nadzorem, czyli takie, które mają właściciela lub których źródło go ma, oraz te, które otagował człowiek."
     },
     "bulkRun": {
       "runAll": "Uruchom wszystkie",
@@ -6847,6 +6847,11 @@
           "delete": "Usunięto port wyjściowy",
           "draft": "Przygotowano wersję roboczą portu wyjściowego"
         }
+      },
+      "tag": {
+        "set": "Ustawiono tag",
+        "removed": "Usunięto tag",
+        "scan_allowed": "Znów obowiązuje wartość tagu ze skanu"
       }
     },
     "agentAction": "Agent: {{action}}"

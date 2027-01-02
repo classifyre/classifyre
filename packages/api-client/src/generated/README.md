@@ -583,6 +583,11 @@ All URIs are relative to *http://localhost*
 *StorageApi* | [**storageControllerOptions**](docs/StorageApi.md#storagecontrolleroptions) | **GET** /storage/options | Where the person asking may keep files
 *StorageApi* | [**storageControllerSetWorkflowStorage**](docs/StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in a source, or stop it
 *StorageApi* | [**storageControllerTest**](docs/StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket, database or catalog of a source, writing included
+*TagsApi* | [**tagsControllerAllowScan**](docs/TagsApi.md#tagscontrollerallowscan) | **POST** /tags/{id}/assignments/allow-scan | Let the value of the scan count again
+*TagsApi* | [**tagsControllerList**](docs/TagsApi.md#tagscontrollerlist) | **GET** /tags | All tags
+*TagsApi* | [**tagsControllerOn**](docs/TagsApi.md#tagscontrolleron) | **GET** /tags/on | The tags on one place
+*TagsApi* | [**tagsControllerRemove**](docs/TagsApi.md#tagscontrollerremove) | **DELETE** /tags/{id}/assignments | Remove a tag
+*TagsApi* | [**tagsControllerSet**](docs/TagsApi.md#tagscontrollerset) | **PUT** /tags/{id}/assignments | Set a tag
 *ThreadsApi* | [**caseThreadsControllerAddEntry**](docs/ThreadsApi.md#casethreadscontrolleraddentry) | **POST** /threads/{id}/entries | Add a note, statement revision, or status entry to a thread
 *ThreadsApi* | [**caseThreadsControllerCreate**](docs/ThreadsApi.md#casethreadscontrollercreate) | **POST** /cases/{caseId}/threads | Create a thread (hypothesis or discussion)
 *ThreadsApi* | [**caseThreadsControllerGetEntries**](docs/ThreadsApi.md#casethreadscontrollergetentries) | **GET** /threads/{id}/entries | Paginated thread entry history
@@ -1334,6 +1339,7 @@ All URIs are relative to *http://localhost*
 - [SendTenantWebhookTestDto](docs/SendTenantWebhookTestDto.md)
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
+- [SetTagDto](docs/SetTagDto.md)
 - [SetWorkerQueuePausedDto](docs/SetWorkerQueuePausedDto.md)
 - [SetWorkflowStorageDto](docs/SetWorkflowStorageDto.md)
 - [SimilarFindingAssetDto](docs/SimilarFindingAssetDto.md)
@@ -1367,6 +1373,17 @@ All URIs are relative to *http://localhost*
 - [SuggestedKeyDto](docs/SuggestedKeyDto.md)
 - [SuggestedLinkDto](docs/SuggestedLinkDto.md)
 - [SuggestedMetricDto](docs/SuggestedMetricDto.md)
+- [TagListItemDto](docs/TagListItemDto.md)
+- [TagOnDto](docs/TagOnDto.md)
+- [TagPersonDto](docs/TagPersonDto.md)
+- [TagPlace](docs/TagPlace.md)
+- [TagSaidDto](docs/TagSaidDto.md)
+- [TagSaidDtoValue](docs/TagSaidDtoValue.md)
+- [TagSourceDto](docs/TagSourceDto.md)
+- [TagSummaryDto](docs/TagSummaryDto.md)
+- [TagTargetDto](docs/TagTargetDto.md)
+- [TagUsesDto](docs/TagUsesDto.md)
+- [TagsOnDto](docs/TagsOnDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
 - [TenantEventDto](docs/TenantEventDto.md)

@@ -839,10 +839,13 @@ describe('SourceService', () => {
       const governed = {
         OR: [{ id: { in: ['owned-1'] } }, { sourceId: { in: [] } }],
       };
-      // Governed, or carrying a protection a purge would drop.
+      // Governed, tagged by a person, or carrying a protection a purge would drop.
       const kept = {
         OR: [
           { rowPolicy: { isNot: null } },
+          { tagAssignments: { some: { origin: 'PERSON' } } },
+          { tagAssignmentsFrom: { some: { origin: 'PERSON' } } },
+          { tagAssignmentsTo: { some: { origin: 'PERSON' } } },
           {
             columnAnnotations: {
               some: {

@@ -1,0 +1,1873 @@
+{
+ "description": "Good and bad values for every kind of tag. Run by apps/api/src/tags/tag-values.spec.ts and apps/cli/tests/test_tag_values.py. compiled is what tag-values.ts makes of tag; the spec checks it, and writes it with UPDATE_TAG_CASES=1.",
+ "cases": [
+  {
+   "name": "free text",
+   "tag": {},
+   "good": [
+    "Finance",
+    "any text, as before",
+    "ü",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "two\nlines"
+   ],
+   "bad": [
+    "",
+    "   ",
+    " ",
+    5,
+    true,
+    null,
+    [
+     "a"
+    ],
+    {}
+   ],
+   "compiled": {
+    "type": "string",
+    "pattern": "[^\t\n\u000b\f\r    -     　﻿]"
+   },
+   "expects": "text"
+  },
+  {
+   "name": "label",
+   "tag": {
+    "value": {
+     "kind": "label"
+    }
+   },
+   "good": [
+    true
+   ],
+   "bad": [
+    false,
+    "true",
+    1,
+    null,
+    "",
+    []
+   ],
+   "compiled": {
+    "const": true
+   },
+   "expects": "True, as it is just a label"
+  },
+  {
+   "name": "one choice",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "finance",
+       "label": "Finance",
+       "description": "Ledger, invoices, tax"
+      },
+      {
+       "key": "hr",
+       "label": "HR"
+      },
+      {
+       "key": "it",
+       "label": "IT & Data"
+      },
+      {
+       "key": "legal",
+       "label": "Legal",
+       "active": false
+      }
+     ]
+    }
+   },
+   "good": [
+    "finance",
+    "hr",
+    "it"
+   ],
+   "bad": [
+    "Finance",
+    "finanz",
+    "legal",
+    "",
+    null,
+    [
+     "hr"
+    ],
+    1,
+    "finance\n"
+   ],
+   "notebookGood": [
+    "finance",
+    "Finance",
+    "IT & Data"
+   ],
+   "notebookBad": [
+    "finanz",
+    "Legal",
+    "legal",
+    "FINANCE"
+   ],
+   "compiled": {
+    "enum": [
+     "finance",
+     "hr",
+     "it"
+    ]
+   },
+   "compiledForNotebook": {
+    "enum": [
+     "finance",
+     "Finance",
+     "hr",
+     "HR",
+     "it",
+     "IT & Data"
+    ]
+   },
+   "expects": "one of its choices (finance, hr, it)"
+  },
+  {
+   "name": "several choices",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "multiple": true,
+     "options": [
+      {
+       "key": "finance",
+       "label": "Finance",
+       "description": "Ledger, invoices, tax"
+      },
+      {
+       "key": "hr",
+       "label": "HR"
+      },
+      {
+       "key": "it",
+       "label": "IT & Data"
+      },
+      {
+       "key": "legal",
+       "label": "Legal",
+       "active": false
+      }
+     ]
+    }
+   },
+   "good": [
+    [
+     "finance"
+    ],
+    [
+     "finance",
+     "hr"
+    ]
+   ],
+   "bad": [
+    [],
+    [
+     "finance",
+     "finance"
+    ],
+    [
+     "finance",
+     "x"
+    ],
+    "finance",
+    [
+     "legal"
+    ],
+    null
+   ],
+   "notebookGood": [
+    [
+     "Finance",
+     "hr"
+    ],
+    "Finance",
+    "hr"
+   ],
+   "notebookBad": [
+    [],
+    [
+     "x"
+    ],
+    "x"
+   ],
+   "compiled": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 500,
+    "uniqueItems": true,
+    "items": {
+     "enum": [
+      "finance",
+      "hr",
+      "it"
+     ]
+    }
+   },
+   "compiledForNotebook": {
+    "anyOf": [
+     {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "finance",
+        "Finance",
+        "hr",
+        "HR",
+        "it",
+        "IT & Data"
+       ]
+      }
+     },
+     {
+      "enum": [
+       "finance",
+       "Finance",
+       "hr",
+       "HR",
+       "it",
+       "IT & Data"
+      ]
+     }
+    ]
+   },
+   "expects": "a list of its choices (finance, hr, it)"
+  },
+  {
+   "name": "business email",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "email"
+    }
+   },
+   "good": [
+    "data@bergfeld.example",
+    "a.b+c@sub.example.com",
+    "jürgen@müller.example"
+   ],
+   "bad": [
+    "data",
+    "data@",
+    "@x.example",
+    "data@localhost",
+    "a b@x.example",
+    "a@b@x.example",
+    "data@x.example\n",
+    "<a@x.example>",
+    "a@x..example",
+    "mailto:a@x.example,b@x.example"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 254,
+    "pattern": "^(?:[^\t\n\u000b\f\r    -     　﻿@<>(),;:\"]+@[^\t\n\u000b\f\r    -     　﻿@<>(),;:\".]+(?:\\.[^\t\n\u000b\f\r    -     　﻿@<>(),;:\".]{1,63}){1,12})$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "an email address"
+  },
+  {
+   "name": "business url",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "url"
+    }
+   },
+   "good": [
+    "https://example.com",
+    "http://intranet:8080/a?b=c#d",
+    "https://example.com/ä"
+   ],
+   "bad": [
+    "example.com",
+    "ftp://example.com",
+    "javascript:alert(1)",
+    "https://",
+    "https://user:pw@example.com/",
+    "https://exa mple.com",
+    "https://example.com\n"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:https?://[^\t\n\u000b\f\r    -     　﻿/?#@]+(?:[/?#][^\t\n\u000b\f\r    -     　﻿]*)?)$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "a web address that starts with http:// or https://"
+  },
+  {
+   "name": "business phone",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "phone"
+    }
+   },
+   "good": [
+    "+43123456789",
+    "+4915112345678"
+   ],
+   "bad": [
+    "0123456789",
+    "+43 1 234567",
+    "+0123456789",
+    "+123456",
+    "+1234567890123456",
+    "+43123456789\n",
+    "+٤٣١٢٣٤٥٦٧٨٩"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:\\+[1-9][0-9]{6,14})$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "a phone number such as +43123456789"
+  },
+  {
+   "name": "business country",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "country"
+    }
+   },
+   "good": [
+    "AT",
+    "DE",
+    "GB"
+   ],
+   "bad": [
+    "at",
+    "Austria",
+    "UK",
+    "XX",
+    ""
+   ],
+   "compiled": {
+    "enum": [
+     "AD",
+     "AE",
+     "AF",
+     "AG",
+     "AI",
+     "AL",
+     "AM",
+     "AO",
+     "AQ",
+     "AR",
+     "AS",
+     "AT",
+     "AU",
+     "AW",
+     "AX",
+     "AZ",
+     "BA",
+     "BB",
+     "BD",
+     "BE",
+     "BF",
+     "BG",
+     "BH",
+     "BI",
+     "BJ",
+     "BL",
+     "BM",
+     "BN",
+     "BO",
+     "BQ",
+     "BR",
+     "BS",
+     "BT",
+     "BV",
+     "BW",
+     "BY",
+     "BZ",
+     "CA",
+     "CC",
+     "CD",
+     "CF",
+     "CG",
+     "CH",
+     "CI",
+     "CK",
+     "CL",
+     "CM",
+     "CN",
+     "CO",
+     "CR",
+     "CU",
+     "CV",
+     "CW",
+     "CX",
+     "CY",
+     "CZ",
+     "DE",
+     "DJ",
+     "DK",
+     "DM",
+     "DO",
+     "DZ",
+     "EC",
+     "EE",
+     "EG",
+     "EH",
+     "ER",
+     "ES",
+     "ET",
+     "FI",
+     "FJ",
+     "FK",
+     "FM",
+     "FO",
+     "FR",
+     "GA",
+     "GB",
+     "GD",
+     "GE",
+     "GF",
+     "GG",
+     "GH",
+     "GI",
+     "GL",
+     "GM",
+     "GN",
+     "GP",
+     "GQ",
+     "GR",
+     "GS",
+     "GT",
+     "GU",
+     "GW",
+     "GY",
+     "HK",
+     "HM",
+     "HN",
+     "HR",
+     "HT",
+     "HU",
+     "ID",
+     "IE",
+     "IL",
+     "IM",
+     "IN",
+     "IO",
+     "IQ",
+     "IR",
+     "IS",
+     "IT",
+     "JE",
+     "JM",
+     "JO",
+     "JP",
+     "KE",
+     "KG",
+     "KH",
+     "KI",
+     "KM",
+     "KN",
+     "KP",
+     "KR",
+     "KW",
+     "KY",
+     "KZ",
+     "LA",
+     "LB",
+     "LC",
+     "LI",
+     "LK",
+     "LR",
+     "LS",
+     "LT",
+     "LU",
+     "LV",
+     "LY",
+     "MA",
+     "MC",
+     "MD",
+     "ME",
+     "MF",
+     "MG",
+     "MH",
+     "MK",
+     "ML",
+     "MM",
+     "MN",
+     "MO",
+     "MP",
+     "MQ",
+     "MR",
+     "MS",
+     "MT",
+     "MU",
+     "MV",
+     "MW",
+     "MX",
+     "MY",
+     "MZ",
+     "NA",
+     "NC",
+     "NE",
+     "NF",
+     "NG",
+     "NI",
+     "NL",
+     "NO",
+     "NP",
+     "NR",
+     "NU",
+     "NZ",
+     "OM",
+     "PA",
+     "PE",
+     "PF",
+     "PG",
+     "PH",
+     "PK",
+     "PL",
+     "PM",
+     "PN",
+     "PR",
+     "PS",
+     "PT",
+     "PW",
+     "PY",
+     "QA",
+     "RE",
+     "RO",
+     "RS",
+     "RU",
+     "RW",
+     "SA",
+     "SB",
+     "SC",
+     "SD",
+     "SE",
+     "SG",
+     "SH",
+     "SI",
+     "SJ",
+     "SK",
+     "SL",
+     "SM",
+     "SN",
+     "SO",
+     "SR",
+     "SS",
+     "ST",
+     "SV",
+     "SX",
+     "SY",
+     "SZ",
+     "TC",
+     "TD",
+     "TF",
+     "TG",
+     "TH",
+     "TJ",
+     "TK",
+     "TL",
+     "TM",
+     "TN",
+     "TO",
+     "TR",
+     "TT",
+     "TV",
+     "TW",
+     "TZ",
+     "UA",
+     "UG",
+     "UM",
+     "US",
+     "UY",
+     "UZ",
+     "VA",
+     "VC",
+     "VE",
+     "VG",
+     "VI",
+     "VN",
+     "VU",
+     "WF",
+     "WS",
+     "YE",
+     "YT",
+     "ZA",
+     "ZM",
+     "ZW"
+    ]
+   },
+   "expects": "a country code such as AT"
+  },
+  {
+   "name": "business currency",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "currency"
+    }
+   },
+   "good": [
+    "EUR",
+    "USD",
+    "CHF"
+   ],
+   "bad": [
+    "eur",
+    "€",
+    "DEM",
+    ""
+   ],
+   "compiled": {
+    "enum": [
+     "AED",
+     "AFN",
+     "ALL",
+     "AMD",
+     "AOA",
+     "ARS",
+     "AUD",
+     "AWG",
+     "AZN",
+     "BAM",
+     "BBD",
+     "BDT",
+     "BHD",
+     "BIF",
+     "BMD",
+     "BND",
+     "BOB",
+     "BRL",
+     "BSD",
+     "BTN",
+     "BWP",
+     "BYN",
+     "BZD",
+     "CAD",
+     "CDF",
+     "CHF",
+     "CLP",
+     "CNY",
+     "COP",
+     "CRC",
+     "CUP",
+     "CVE",
+     "CZK",
+     "DJF",
+     "DKK",
+     "DOP",
+     "DZD",
+     "EGP",
+     "ERN",
+     "ETB",
+     "EUR",
+     "FJD",
+     "FKP",
+     "GBP",
+     "GEL",
+     "GHS",
+     "GIP",
+     "GMD",
+     "GNF",
+     "GTQ",
+     "GYD",
+     "HKD",
+     "HNL",
+     "HTG",
+     "HUF",
+     "IDR",
+     "ILS",
+     "INR",
+     "IQD",
+     "IRR",
+     "ISK",
+     "JMD",
+     "JOD",
+     "JPY",
+     "KES",
+     "KGS",
+     "KHR",
+     "KMF",
+     "KPW",
+     "KRW",
+     "KWD",
+     "KYD",
+     "KZT",
+     "LAK",
+     "LBP",
+     "LKR",
+     "LRD",
+     "LSL",
+     "LYD",
+     "MAD",
+     "MDL",
+     "MGA",
+     "MKD",
+     "MMK",
+     "MNT",
+     "MOP",
+     "MRU",
+     "MUR",
+     "MVR",
+     "MWK",
+     "MXN",
+     "MYR",
+     "MZN",
+     "NAD",
+     "NGN",
+     "NIO",
+     "NOK",
+     "NPR",
+     "NZD",
+     "OMR",
+     "PAB",
+     "PEN",
+     "PGK",
+     "PHP",
+     "PKR",
+     "PLN",
+     "PYG",
+     "QAR",
+     "RON",
+     "RSD",
+     "RUB",
+     "RWF",
+     "SAR",
+     "SBD",
+     "SCR",
+     "SDG",
+     "SEK",
+     "SGD",
+     "SHP",
+     "SLE",
+     "SOS",
+     "SRD",
+     "SSP",
+     "STN",
+     "SVC",
+     "SYP",
+     "SZL",
+     "THB",
+     "TJS",
+     "TMT",
+     "TND",
+     "TOP",
+     "TRY",
+     "TTD",
+     "TWD",
+     "TZS",
+     "UAH",
+     "UGX",
+     "USD",
+     "UYU",
+     "UZS",
+     "VED",
+     "VES",
+     "VND",
+     "VUV",
+     "WST",
+     "XAF",
+     "XCD",
+     "XCG",
+     "XOF",
+     "XPF",
+     "YER",
+     "ZAR",
+     "ZMW",
+     "ZWG"
+    ]
+   },
+   "expects": "a currency code such as EUR"
+  },
+  {
+   "name": "business language",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "language"
+    }
+   },
+   "good": [
+    "de",
+    "en",
+    "uk"
+   ],
+   "bad": [
+    "DE",
+    "de-AT",
+    "deu",
+    ""
+   ],
+   "compiled": {
+    "enum": [
+     "aa",
+     "ab",
+     "ae",
+     "af",
+     "ak",
+     "am",
+     "an",
+     "ar",
+     "as",
+     "av",
+     "ay",
+     "az",
+     "ba",
+     "be",
+     "bg",
+     "bi",
+     "bm",
+     "bn",
+     "bo",
+     "br",
+     "bs",
+     "ca",
+     "ce",
+     "ch",
+     "co",
+     "cr",
+     "cs",
+     "cu",
+     "cv",
+     "cy",
+     "da",
+     "de",
+     "dv",
+     "dz",
+     "ee",
+     "el",
+     "en",
+     "eo",
+     "es",
+     "et",
+     "eu",
+     "fa",
+     "ff",
+     "fi",
+     "fj",
+     "fo",
+     "fr",
+     "fy",
+     "ga",
+     "gd",
+     "gl",
+     "gn",
+     "gu",
+     "gv",
+     "ha",
+     "he",
+     "hi",
+     "ho",
+     "hr",
+     "ht",
+     "hu",
+     "hy",
+     "hz",
+     "ia",
+     "id",
+     "ie",
+     "ig",
+     "ii",
+     "ik",
+     "io",
+     "is",
+     "it",
+     "iu",
+     "ja",
+     "jv",
+     "ka",
+     "kg",
+     "ki",
+     "kj",
+     "kk",
+     "kl",
+     "km",
+     "kn",
+     "ko",
+     "kr",
+     "ks",
+     "ku",
+     "kv",
+     "kw",
+     "ky",
+     "la",
+     "lb",
+     "lg",
+     "li",
+     "ln",
+     "lo",
+     "lt",
+     "lu",
+     "lv",
+     "mg",
+     "mh",
+     "mi",
+     "mk",
+     "ml",
+     "mn",
+     "mr",
+     "ms",
+     "mt",
+     "my",
+     "na",
+     "nb",
+     "nd",
+     "ne",
+     "ng",
+     "nl",
+     "nn",
+     "no",
+     "nr",
+     "nv",
+     "ny",
+     "oc",
+     "oj",
+     "om",
+     "or",
+     "os",
+     "pa",
+     "pi",
+     "pl",
+     "ps",
+     "pt",
+     "qu",
+     "rm",
+     "rn",
+     "ro",
+     "ru",
+     "rw",
+     "sa",
+     "sc",
+     "sd",
+     "se",
+     "sg",
+     "si",
+     "sk",
+     "sl",
+     "sm",
+     "sn",
+     "so",
+     "sq",
+     "sr",
+     "ss",
+     "st",
+     "su",
+     "sv",
+     "sw",
+     "ta",
+     "te",
+     "tg",
+     "th",
+     "ti",
+     "tk",
+     "tl",
+     "tn",
+     "to",
+     "tr",
+     "ts",
+     "tt",
+     "tw",
+     "ty",
+     "ug",
+     "uk",
+     "ur",
+     "uz",
+     "ve",
+     "vi",
+     "vo",
+     "wa",
+     "wo",
+     "xh",
+     "yi",
+     "yo",
+     "za",
+     "zh",
+     "zu"
+    ]
+   },
+   "expects": "a language code such as de"
+  },
+  {
+   "name": "business percentage",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "percentage"
+    }
+   },
+   "good": [
+    0,
+    12.5,
+    100
+   ],
+   "bad": [
+    -0.1,
+    100.1,
+    "12.5",
+    "12 %",
+    true,
+    null
+   ],
+   "compiled": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 100
+   },
+   "expects": "a number from 0 to 100"
+  },
+  {
+   "name": "business period",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "period"
+    }
+   },
+   "good": [
+    "P10Y",
+    "P6M",
+    "P30D",
+    "P9999D"
+   ],
+   "bad": [
+    "10 years",
+    "P0Y",
+    "P10",
+    "PT10H",
+    "P1Y6M",
+    "P10W",
+    "p10y",
+    "P10Y\n",
+    "P１0Y"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:P[1-9][0-9]{0,3}[DMY])$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "a period such as P10Y, P6M or P30D"
+  },
+  {
+   "name": "text",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "text"
+    }
+   },
+   "good": [
+    "a",
+    "two\nlines",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "bad": [
+    "",
+    "  ",
+    " ",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    1,
+    null
+   ],
+   "compiled": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 1000,
+    "pattern": "[^\t\n\u000b\f\r    -     　﻿]"
+   },
+   "expects": "text of at most 1000 characters"
+  },
+  {
+   "name": "text, 3 to 5 characters",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "text",
+     "min_length": 3,
+     "max_length": 5
+    }
+   },
+   "good": [
+    "abc",
+    "abcde",
+    "äöü",
+    "😀😀😀"
+   ],
+   "bad": [
+    "ab",
+    "abcdef",
+    "     "
+   ],
+   "compiled": {
+    "type": "string",
+    "minLength": 3,
+    "maxLength": 5,
+    "pattern": "[^\t\n\u000b\f\r    -     　﻿]"
+   },
+   "expects": "text of 3 to 5 characters"
+  },
+  {
+   "name": "whole number",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "integer"
+    }
+   },
+   "good": [
+    0,
+    -5,
+    120,
+    5,
+    9007199254740991
+   ],
+   "bad": [
+    1.5,
+    "5",
+    true,
+    null,
+    9007199254740992
+   ],
+   "compiled": {
+    "type": "integer",
+    "minimum": -9007199254740991,
+    "maximum": 9007199254740991
+   },
+   "expects": "a whole number"
+  },
+  {
+   "name": "whole number, 1 to 10",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "good": [
+    1,
+    10
+   ],
+   "bad": [
+    0,
+    11
+   ],
+   "compiled": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 10
+   },
+   "expects": "a whole number from 1 to 10"
+  },
+  {
+   "name": "decimal number",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "decimal"
+    }
+   },
+   "good": [
+    0,
+    1.5,
+    -2.25,
+    7
+   ],
+   "bad": [
+    "1.5",
+    "1,5",
+    true,
+    null
+   ],
+   "compiled": {
+    "type": "number"
+   },
+   "expects": "a number"
+  },
+  {
+   "name": "decimal number, from 0.5",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "decimal",
+     "minimum": 0.5
+    }
+   },
+   "good": [
+    0.5,
+    3
+   ],
+   "bad": [
+    0.49,
+    -1
+   ],
+   "compiled": {
+    "type": "number",
+    "minimum": 0.5
+   },
+   "expects": "a number from 0.5"
+  },
+  {
+   "name": "yes or no",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "boolean"
+    }
+   },
+   "good": [
+    true,
+    false
+   ],
+   "bad": [
+    "true",
+    "yes",
+    1,
+    0,
+    null
+   ],
+   "compiled": {
+    "type": "boolean"
+   },
+   "expects": "True or False"
+  },
+  {
+   "name": "date",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "date"
+    }
+   },
+   "good": [
+    "2026-12-31",
+    "2024-02-29",
+    "2000-02-29",
+    "2026-02-28"
+   ],
+   "bad": [
+    "2026-02-29",
+    "1900-02-29",
+    "2026-13-01",
+    "2026-04-31",
+    "31.12.2026",
+    "2026-1-1",
+    "2026-12-31T00:00:00Z",
+    "2026-12-31\n",
+    "٢٠٢٦-١٢-٣١",
+    20261231
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29))$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "a date such as 2026-12-31"
+  },
+  {
+   "name": "date, in 2026",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "date",
+     "earliest": "2026-01-01",
+     "latest": "2026-12-31"
+    }
+   },
+   "good": [
+    "2026-01-01",
+    "2026-12-31"
+   ],
+   "bad": [
+    "2025-12-31",
+    "2027-01-01"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29))$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    },
+    "x-earliest": "2026-01-01",
+    "x-latest": "2026-12-31"
+   },
+   "expects": "a date such as 2026-12-31 from 2026-01-01 to 2026-12-31"
+  },
+  {
+   "name": "date and time",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "datetime"
+    }
+   },
+   "good": [
+    "2026-12-31T18:00:00Z",
+    "2026-12-31T18:00+01:00",
+    "2026-12-31T18:00:00.123456-05:30"
+   ],
+   "bad": [
+    "2026-12-31T18:00:00",
+    "2026-12-31 18:00:00Z",
+    "2026-02-30T18:00:00Z",
+    "2026-12-31T24:00:00Z",
+    "2026-12-31T18:00:00+15:00",
+    "2026-12-31T18:00:00Z\n"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\\.[0-9]{1,9})?)?(?:Z|[+-](?:0[0-9]|1[0-4]):[0-5][0-9]))$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "a date and time with its time zone, such as 2026-12-31T18:00:00Z"
+  },
+  {
+   "name": "pattern",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "CC-\\d{4}",
+     "example": "CC-4711"
+    }
+   },
+   "good": [
+    "CC-4711",
+    "CC-0000"
+   ],
+   "bad": [
+    "CC-471",
+    "xCC-4711",
+    "CC-47110",
+    "CC-4711\n",
+    "CC-٤٧١١",
+    "cc-4711",
+    4711
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:CC-[0-9]{4})$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "text such as CC-4711"
+  },
+  {
+   "name": "pattern with either side",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "AB|CD\\w"
+    }
+   },
+   "good": [
+    "AB",
+    "CDx",
+    "CD_"
+   ],
+   "bad": [
+    "ABx",
+    "CD",
+    "xAB",
+    "CDé"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:AB|CD[A-Za-z0-9_])$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "text that matches AB|CD\\w"
+  },
+  {
+   "name": "pattern that is slow without RE2",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "(a+)+"
+    }
+   },
+   "good": [
+    "a",
+    "aaaa"
+   ],
+   "bad": [
+    "b",
+    "aab"
+   ],
+   "compiled": {
+    "type": "string",
+    "maxLength": 1000,
+    "pattern": "^(?:(a+)+)$",
+    "not": {
+     "pattern": "[\n\r  ]"
+    }
+   },
+   "expects": "text that matches (a+)+",
+   "leftToTheApiWithoutRe2": true
+  },
+  {
+   "name": "JSON",
+   "tag": {
+    "value": {
+     "kind": "json",
+     "json_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": [
+       "keep",
+       "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "keep": {
+        "$ref": "#/$defs/period"
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       },
+       "pattern": {
+        "type": "string",
+        "pattern": "^\\d+$"
+       }
+      },
+      "$defs": {
+       "period": {
+        "type": "string",
+        "pattern": "^P\\d+[DMY]$"
+       }
+      }
+     },
+     "example": {
+      "keep": "P10Y",
+      "reason": "Tax law"
+     }
+    }
+   },
+   "good": [
+    {
+     "keep": "P10Y",
+     "reason": "Tax law"
+    },
+    {
+     "keep": "P1D",
+     "reason": "x",
+     "pattern": "12"
+    }
+   ],
+   "bad": [
+    {},
+    {
+     "keep": "10",
+     "reason": "x"
+    },
+    {
+     "keep": "P10Y",
+     "reason": ""
+    },
+    {
+     "keep": "P10Y",
+     "reason": "x",
+     "more": 1
+    },
+    {
+     "keep": "P10Y",
+     "reason": "x",
+     "pattern": "١٢"
+    },
+    "P10Y",
+    [],
+    null,
+    "{}"
+   ],
+   "compiled": {
+    "type": "object",
+    "required": [
+     "keep",
+     "reason"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "keep": {
+      "$ref": "#/$defs/period"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     },
+     "pattern": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+     }
+    },
+    "$defs": {
+     "period": {
+      "type": "string",
+      "pattern": "^P[0-9]+[DMY]$"
+     }
+    }
+   },
+   "expects": "an object that fits its JSON Schema"
+  },
+  {
+   "name": "JSON, any object",
+   "tag": {
+    "value": {
+     "kind": "json",
+     "json_schema": {}
+    }
+   },
+   "good": [
+    {},
+    {
+     "a": [
+      1,
+      {
+       "b": null
+      }
+     ]
+    }
+   ],
+   "bad": [
+    [],
+    "{}",
+    1,
+    null
+   ],
+   "compiled": {
+    "type": "object"
+   },
+   "expects": "an object that fits its JSON Schema"
+  }
+ ],
+ "wrongDefinitions": [
+  {
+   "name": "unknown kind",
+   "tag": {
+    "value": {
+     "kind": "number"
+    }
+   },
+   "path": "value.kind",
+   "says": "one of"
+  },
+  {
+   "name": "no choices",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": []
+    }
+   },
+   "path": "value.options",
+   "says": "at least one"
+  },
+  {
+   "name": "all choices off",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "a",
+       "label": "A",
+       "active": false
+      }
+     ]
+    }
+   },
+   "path": "value.options",
+   "says": "switched on"
+  },
+  {
+   "name": "key twice",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "a",
+       "label": "A"
+      },
+      {
+       "key": "a",
+       "label": "B"
+      }
+     ]
+    }
+   },
+   "path": "value.options[1].key",
+   "says": "twice"
+  },
+  {
+   "name": "name twice",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "a",
+       "label": "A"
+      },
+      {
+       "key": "b",
+       "label": "A"
+      }
+     ]
+    }
+   },
+   "path": "value.options[1].label",
+   "says": "twice"
+  },
+  {
+   "name": "name is another key",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "a",
+       "label": "b"
+      },
+      {
+       "key": "b",
+       "label": "B"
+      }
+     ]
+    }
+   },
+   "path": "value.options[0].label",
+   "says": "another choice"
+  },
+  {
+   "name": "key with capitals",
+   "tag": {
+    "value": {
+     "kind": "choice",
+     "options": [
+      {
+       "key": "Fin",
+       "label": "Fin"
+      }
+     ]
+    }
+   },
+   "path": "value.options[0].key",
+   "says": "lowercase"
+  },
+  {
+   "name": "several of something else",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "email",
+     "multiple": true
+    }
+   },
+   "path": "value.multiple",
+   "says": "Only choices"
+  },
+  {
+   "name": "basic type as business",
+   "tag": {
+    "value": {
+     "kind": "business",
+     "type": "date"
+    }
+   },
+   "path": "value.type",
+   "says": "one of"
+  },
+  {
+   "name": "limits the wrong way round",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 1
+    }
+   },
+   "path": "value.maximum",
+   "says": "smaller"
+  },
+  {
+   "name": "day that does not exist",
+   "tag": {
+    "value": {
+     "kind": "basic",
+     "type": "date",
+     "earliest": "2026-02-30"
+    }
+   },
+   "path": "value.earliest",
+   "says": "date"
+  },
+  {
+   "name": "no pattern",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": " "
+    }
+   },
+   "path": "value.pattern",
+   "says": "Write a pattern"
+  },
+  {
+   "name": "lookahead",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "(?=a)a"
+    }
+   },
+   "path": "value.pattern",
+   "says": "everywhere"
+  },
+  {
+   "name": "flags",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "(?i)abc"
+    }
+   },
+   "path": "value.pattern",
+   "says": "everywhere"
+  },
+  {
+   "name": "back-reference",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "(a)\\1"
+    }
+   },
+   "path": "value.pattern",
+   "says": "everywhere"
+  },
+  {
+   "name": "letters of all scripts",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "\\p{L}+"
+    }
+   },
+   "path": "value.pattern",
+   "says": "letters out"
+  },
+  {
+   "name": "open set",
+   "tag": {
+    "value": {
+     "kind": "pattern",
+     "pattern": "[a-z"
+    }
+   },
+   "path": "value.pattern",
+   "says": "never closed"
+  },
+  {
+   "name": "JSON Schema of a list",
+   "tag": {
+    "value": {
+     "kind": "json",
+     "json_schema": {
+      "type": "array"
+     }
+    }
+   },
+   "path": "value.json_schema",
+   "says": "object"
+  },
+  {
+   "name": "JSON Schema from elsewhere",
+   "tag": {
+    "value": {
+     "kind": "json",
+     "json_schema": {
+      "properties": {
+       "a": {
+        "$ref": "https://example.com/s.json"
+       }
+      }
+     }
+    }
+   },
+   "path": "value.json_schema",
+   "says": "own parts"
+  },
+  {
+   "name": "lookahead inside a JSON Schema",
+   "tag": {
+    "value": {
+     "kind": "json",
+     "json_schema": {
+      "properties": {
+       "a": {
+        "pattern": "(?!x)"
+       }
+      }
+     }
+    }
+   },
+   "path": "value.json_schema",
+   "says": "everywhere"
+  },
+  {
+   "name": "nowhere to set it",
+   "tag": {
+    "applies_to": []
+   },
+   "path": "applies_to",
+   "says": "at least one"
+  },
+  {
+   "name": "unknown place",
+   "tag": {
+    "applies_to": [
+     "table"
+    ]
+   },
+   "path": "applies_to",
+   "says": "one of"
+  },
+  {
+   "name": "unknown assigner",
+   "tag": {
+    "assignable_by": "everyone"
+   },
+   "path": "assignable_by",
+   "says": "one of"
+  }
+ ]
+}

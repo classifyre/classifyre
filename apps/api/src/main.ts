@@ -245,78 +245,78 @@ async function bootstrap() {
   const servesPublicApi = role === 'api' || role === 'all';
   if (servesPublicApi) {
     const config = new DocumentBuilder()
-    .setTitle('Classifyre API')
-    .setDescription(
-      'Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. ' +
-        'Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, Delta Sharing, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. ' +
-        'Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.\n\n' +
-        '**Every path below is namespace-scoped**: the real URL is ' +
-        '`/{namespace}/<path>`, where `{namespace}` is a workspace slug or its ' +
-        'immutable UUID (see `GET /namespaces`). Set it in the server selector ' +
-        'above so "Try it out" targets a real workspace. The only unscoped ' +
-        'routes are `/namespaces`, `/ping` and `/api/health/pressure`.',
-    )
-    // Two servers, because the API is reachable at two different roots and a
-    // relative server URL is resolved against whatever origin is serving this
-    // page:
-    //
-    //  * Behind an ingress or the all-in-one image's proxy the API only exists under
-    //    `/api` (nginx routes `/api/(.*)` to the API service and strips the
-    //    prefix; the web app proxies the same path). This page itself is
-    //    served as `<host>/api/docs`, so `/api/{namespace}` is the default.
-    //  * Talking to the API process directly (`localhost:8000/docs`, in-cluster
-    //    service DNS) there is no `/api` prefix — pick the second entry.
-    //
-    // The `{namespace}` variable exists because `namespaceRewriteUrl` strips
-    // the leading path segment as a tenant; without it every "Try it out" call
-    // 404s with `Unknown namespace '<first path segment>'`.
-    .addServer(
-      '/api/{namespace}',
-      'Through the web gateway (ingress or the all-in-one proxy)',
-      {
+      .setTitle('Classifyre API')
+      .setDescription(
+        'Open-source data governance API: scans data sources for personal data and secrets, masks classified columns, and serves governed reads. ' +
+          'Supports S3-Compatible Storage, Azure Blob Storage, Google Cloud Storage, PostgreSQL, MySQL, MSSQL, Oracle, Hive, Databricks, Snowflake, Dremio, Trino/Starburst, ODBC, Amazon Athena, Google BigQuery, Amazon Redshift, Iceberg REST catalogs, DuckLake, Delta Sharing, MongoDB, PowerBI, Tableau, Confluence, Jira, Service Desk, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio sources. ' +
+          'Built-in detectors for secrets, PII, toxic content, image classification, broken links, and security threats.\n\n' +
+          '**Every path below is namespace-scoped**: the real URL is ' +
+          '`/{namespace}/<path>`, where `{namespace}` is a workspace slug or its ' +
+          'immutable UUID (see `GET /namespaces`). Set it in the server selector ' +
+          'above so "Try it out" targets a real workspace. The only unscoped ' +
+          'routes are `/namespaces`, `/ping` and `/api/health/pressure`.',
+      )
+      // Two servers, because the API is reachable at two different roots and a
+      // relative server URL is resolved against whatever origin is serving this
+      // page:
+      //
+      //  * Behind an ingress or the all-in-one image's proxy the API only exists under
+      //    `/api` (nginx routes `/api/(.*)` to the API service and strips the
+      //    prefix; the web app proxies the same path). This page itself is
+      //    served as `<host>/api/docs`, so `/api/{namespace}` is the default.
+      //  * Talking to the API process directly (`localhost:8000/docs`, in-cluster
+      //    service DNS) there is no `/api` prefix — pick the second entry.
+      //
+      // The `{namespace}` variable exists because `namespaceRewriteUrl` strips
+      // the leading path segment as a tenant; without it every "Try it out" call
+      // 404s with `Unknown namespace '<first path segment>'`.
+      .addServer(
+        '/api/{namespace}',
+        'Through the web gateway (ingress or the all-in-one proxy)',
+        {
+          namespace: {
+            default: 'your-workspace-slug',
+            description: 'Workspace slug or namespace UUID',
+          },
+        },
+      )
+      .addServer('/{namespace}', 'Directly against the API service', {
         namespace: {
           default: 'your-workspace-slug',
           description: 'Workspace slug or namespace UUID',
         },
-      },
-    )
-    .addServer('/{namespace}', 'Directly against the API service', {
-      namespace: {
-        default: 'your-workspace-slug',
-        description: 'Workspace slug or namespace UUID',
-      },
-    })
-    .setVersion('1.0.0')
-    .addTag('Health', 'Health check and API status endpoints')
-    .addTag('Sources', 'Data source management and configuration')
-    .addTag('Assets', 'Ingested asset retrieval and management')
-    .addTag('Detectors', 'Content detection and analysis')
-    .addTag(
-      'Instance Settings',
-      'Global instance-wide behavior and localization settings',
-    )
-    .setContact(
-      'Classifyre Team',
-      'https://github.com/classifyre/classifyre',
-      'support@example.com',
-    )
-    .setLicense('Apache-2.0', 'https://www.apache.org/licenses/LICENSE-2.0')
-    .build();
+      })
+      .setVersion('1.0.0')
+      .addTag('Health', 'Health check and API status endpoints')
+      .addTag('Sources', 'Data source management and configuration')
+      .addTag('Assets', 'Ingested asset retrieval and management')
+      .addTag('Detectors', 'Content detection and analysis')
+      .addTag(
+        'Instance Settings',
+        'Global instance-wide behavior and localization settings',
+      )
+      .setContact(
+        'Classifyre Team',
+        'https://github.com/classifyre/classifyre',
+        'support@example.com',
+      )
+      .setLicense('Apache-2.0', 'https://www.apache.org/licenses/LICENSE-2.0')
+      .build();
 
-  const documentFactory = () =>
-    dropShadowedQueryParams(SwaggerModule.createDocument(app, config));
-  // Mounted at `/docs`, NOT `/api`. The ingress routes `/api/(.*)` to this
-  // service with the `/api` prefix stripped (and the web app's `/api/[...path]`
-  // proxy does the same), so anything served at `/api` on the API process is
-  // unreachable from a browser — the request arrives here as `/`. `/docs`
-  // survives that strip, which makes the one URL `<host>/api/docs` work through
-  // the ingress, through the all-in-one/dev proxy, and `<api>/docs` work when
-  // talking to the process directly.
-  //
-  // `docs`, `docs-json` and `docs-yaml` are all in RESERVED_PREFIXES so
-  // `namespaceRewriteUrl` does not mistake them for a tenant slug. Swagger UI's
-  // own assets are requested relative to the page, so they inherit whatever
-  // prefix the caller used and need no further routing.
+    const documentFactory = () =>
+      dropShadowedQueryParams(SwaggerModule.createDocument(app, config));
+    // Mounted at `/docs`, NOT `/api`. The ingress routes `/api/(.*)` to this
+    // service with the `/api` prefix stripped (and the web app's `/api/[...path]`
+    // proxy does the same), so anything served at `/api` on the API process is
+    // unreachable from a browser — the request arrives here as `/`. `/docs`
+    // survives that strip, which makes the one URL `<host>/api/docs` work through
+    // the ingress, through the all-in-one/dev proxy, and `<api>/docs` work when
+    // talking to the process directly.
+    //
+    // `docs`, `docs-json` and `docs-yaml` are all in RESERVED_PREFIXES so
+    // `namespaceRewriteUrl` does not mistake them for a tenant slug. Swagger UI's
+    // own assets are requested relative to the page, so they inherit whatever
+    // prefix the caller used and need no further routing.
     SwaggerModule.setup('docs', app, documentFactory);
   }
 

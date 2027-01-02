@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Rensa bort tillgångar",
       "title": "Rensa bort tillgångar?",
-      "cannotUndo": "De av källans tillgångar som inte är styrda tas bort permanent, liksom deras träffar. Det går inte att ångra.",
+      "cannotUndo": "De av källans tillgångar som varken är styrda eller taggade av en person tas bort permanent, liksom deras träffar. Det går inte att ångra.",
       "permanentTitle": "Permanent borttagning",
       "permanentBody": "Tillgångarna tas bort permanent, med extraherad text, träffar, korrelationsdata och textstycken. Bevisens fingeravtryck räknas om i bakgrunden.",
       "confirm": "Rensa bort tillgångar",
       "success": "Tillgångarna har rensats bort",
       "failed": "Det gick inte att rensa bort tillgångarna",
-      "successKept": "{{purged}} tillgångar har rensats bort. {{kept}} styrda tillgångar har behållits.",
-      "governedKept": "Styrda tillgångar – de som har en ägare eller vars källa har en – behålls. De tas aldrig bort."
+      "successKept": "{{purged}} tillgångar har rensats bort. {{kept}} styrda eller taggade tillgångar har behållits.",
+      "governedKept": "Två sorters tillgångar behålls och tas aldrig bort: styrda, med en ägare eller från en källa med en ägare, och sådana som en person har taggat."
     },
     "bulkRun": {
       "runAll": "Kör alla",
@@ -6847,6 +6847,11 @@
           "delete": "Utdataport borttagen",
           "draft": "Utkast till utdataport skapat"
         }
+      },
+      "tag": {
+        "set": "Tagg satt",
+        "removed": "Tagg borttagen",
+        "scan_allowed": "Skanningens taggvärde gäller igen"
       }
     },
     "agentAction": "Agent: {{action}}"

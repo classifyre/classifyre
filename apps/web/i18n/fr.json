@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Supprimer les objets",
       "title": "Supprimer les objets ?",
-      "cannotUndo": "Les objets de cette source qui ne sont pas gouvernés seront définitivement supprimés, avec leurs détections. Cette action est irréversible.",
+      "cannotUndo": "Les objets de cette source qui ne sont ni gouvernés ni tagués par une personne seront définitivement supprimés, avec leurs détections. Cette action est irréversible.",
       "permanentTitle": "Suppression définitive",
       "permanentBody": "Ces objets seront définitivement supprimés, avec leur texte extrait, leurs détections, leurs données de corrélation et leurs fragments. Les empreintes des preuves sont recalculées en arrière-plan.",
       "confirm": "Supprimer les objets",
       "success": "Objets supprimés",
       "failed": "Impossible de supprimer les objets",
-      "successKept": "Objets supprimés : {{purged}}. Objets gouvernés conservés : {{kept}}.",
-      "governedKept": "Les objets gouvernés, c’est-à-dire ceux qui ont un propriétaire ou dont la source en a un, sont conservés : ils ne sont jamais supprimés."
+      "successKept": "Objets supprimés : {{purged}}. Objets gouvernés ou tagués conservés : {{kept}}.",
+      "governedKept": "Deux types d’objets sont conservés et jamais supprimés : les objets gouvernés, qui ont un propriétaire ou dont la source en a un, et ceux qu’une personne a tagués."
     },
     "bulkRun": {
       "runAll": "Tout lancer",
@@ -6847,6 +6847,11 @@
           "delete": "Port de sortie retiré",
           "draft": "Brouillon de port de sortie créé"
         }
+      },
+      "tag": {
+        "set": "Tag défini",
+        "removed": "Tag retiré",
+        "scan_allowed": "Valeur de tag du scan de nouveau utilisée"
       }
     },
     "agentAction": "Agent : {{action}}"

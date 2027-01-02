@@ -5,6 +5,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+import { moveLinkTags } from './tags/tag-definition';
 import {
   MEANING_NODE_TYPES,
   TERM_NODE,
@@ -1390,7 +1391,7 @@ export class GraphService {
       );
     }
     // Delete+insert atomically because relationType is part of the unique key.
-    const rows = await this.prisma.$queryRaw<RawEdgeRow[]>`
+    const rename = (db: Prisma.TransactionClient) => db.$queryRaw<RawEdgeRow[]>`
       WITH deleted AS (
         DELETE FROM edges WHERE id = ${id} RETURNING from_type, from_id, to_type, to_id, confidence, origin
       )
@@ -1403,6 +1404,21 @@ export class GraphService {
       RETURNING id, from_type, from_id, to_type, to_id, relation_type,
                 confidence::float AS confidence, origin::text AS origin
     `;
+    // Its tags are known by its relation, so they go along with it.
+    const rows = await this.prisma.$transaction(async (db) => {
+      const renamed = await rename(db);
+      if (existing.fromType === 'asset' && existing.toType === 'asset')
+        await moveLinkTags(
+          db,
+          {
+            fromId: existing.fromId,
+            toId: existing.toId,
+            relation: existing.relationType,
+          },
+          dto.relationType,
+        );
+      return renamed;
+    });
     if (rows.length === 0) throw new Error('Edge rename returned no row');
     return this.rawRowToDetail(rows[0]);
   }

@@ -71,6 +71,13 @@ import {
   TrainingExamplesStatsDto,
 } from './dto/training-example.dto';
 import { trimBothOf } from './utils/trim-ends';
+import {
+  assertTagMayChange,
+  isTag,
+  recheckTagValues,
+  TAG_PIPELINE_TYPE,
+  validateTagSchema,
+} from './tags/tag-definition';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -800,7 +807,7 @@ export class CustomDetectorsService {
    * It is deliberately not selectable in a source's detector list; the runner
    * hydration adds every active one to a CUSTOM source's recipe instead.
    */
-  static readonly TAG_PIPELINE_TYPE = 'TAG';
+  static readonly TAG_PIPELINE_TYPE = TAG_PIPELINE_TYPE;
 
   private static readonly SEVERITY_LEVELS = [
     'critical',
@@ -958,6 +965,7 @@ export class CustomDetectorsService {
           `TAG pipeline schema severity must be one of: ${CustomDetectorsService.SEVERITY_LEVELS.join(', ')}`,
         );
       }
+      validateTagSchema(schema);
       // Returns before the GLINER2 fall-through below: a tag detector has no
       // entities and no classification tasks, and never will.
       return;
@@ -1523,6 +1531,12 @@ export class CustomDetectorsService {
         wholeTable: judgesWholeTable(nextPipelineSchema),
       },
     );
+    await assertTagMayChange(
+      this.prisma,
+      id,
+      existingSchema,
+      nextPipelineSchema,
+    );
 
     const requestedProviderId =
       dto.aiProviderConfigId !== undefined
@@ -1567,6 +1581,10 @@ export class CustomDetectorsService {
         );
       }
       throw error;
+    }
+
+    if (isTag(nextPipelineSchema) && dto.pipelineSchema !== undefined) {
+      await recheckTagValues(this.prisma, id, nextPipelineSchema);
     }
 
     if (nextKey !== existing.key) {

@@ -994,7 +994,7 @@
     },
     "/sources/{id}/assets": {
       "delete": {
-        "description": "Permanently delete assets of the source, along with their findings, extractions, correlation values, signatures and chunks (all cascade via FK). Correlation fingerprints are recomputed in the background. Irreversible. Governed assets (an owner on them or their source) are never purged: they are kept and counted in keptGoverned.\n\nWith no query parameters this deletes EVERY asset of the source. The optional predicate exists for the case a scan can never resolve on its own: when a connector narrows its scope (one source split into two), the assets it used to produce stay behind forever, because retirement requires a run that covered the whole scope and found them gone — and a rotating-sample connector never has one. Pass dryRun=true first to see what a predicate would take with it.",
+        "description": "Permanently delete assets of the source, along with their findings, extractions, correlation values, signatures and chunks (all cascade via FK). Correlation fingerprints are recomputed in the background. Irreversible. Governed assets (an owner on them or their source) and assets a person tagged are never purged: they are kept and counted in keptGoverned.\n\nWith no query parameters this deletes EVERY asset of the source. The optional predicate exists for the case a scan can never resolve on its own: when a connector narrows its scope (one source split into two), the assets it used to produce stay behind forever, because retirement requires a run that covered the whole scope and found them gone — and a rotating-sample connector never has one. Pass dryRun=true first to see what a predicate would take with it.",
         "operationId": "SourcesController_purgeAssets",
         "parameters": [
           {
@@ -21376,6 +21376,280 @@
         "summary": "Poll one cleanup run: rows removed so far, current table, and the final result once done",
         "tags": [
           "maintenance"
+        ]
+      }
+    },
+    "/tags": {
+      "get": {
+        "description": "What each tag may hold, where it can be set, and how often it is set.",
+        "operationId": "TagsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagListItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "All tags",
+        "tags": [
+          "Tags"
+        ]
+      }
+    },
+    "/tags/on": {
+      "get": {
+        "description": "An asset (with its columns), one column, a Data Product or a link. Each tag has the value that counts, and what others say. A person comes before a scan, a scan before a rule.",
+        "operationId": "TagsController_on",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TagPlace"
+            }
+          },
+          {
+            "name": "assetId",
+            "required": false,
+            "in": "query",
+            "description": "asset and column",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "column",
+            "required": false,
+            "in": "query",
+            "description": "column: its name, exactly as the scan recorded it",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dataProductId",
+            "required": false,
+            "in": "query",
+            "description": "data_product",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromId",
+            "required": false,
+            "in": "query",
+            "description": "link: the asset it starts at",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toId",
+            "required": false,
+            "in": "query",
+            "description": "link: the asset it ends at",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "relation",
+            "required": false,
+            "in": "query",
+            "description": "link: its relation, such as FEEDS",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsOnDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The tags on one place",
+        "tags": [
+          "Tags"
+        ]
+      }
+    },
+    "/tags/{id}/assignments": {
+      "put": {
+        "description": "The value a person sets comes before what scans say, and stays after every scan.",
+        "operationId": "TagsController_set",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTagDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagOnDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a tag",
+        "tags": [
+          "Tags"
+        ]
+      },
+      "delete": {
+        "description": "Stays removed, also when a later scan says it again. See allow-scan.",
+        "operationId": "TagsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TagPlace"
+            }
+          },
+          {
+            "name": "assetId",
+            "required": false,
+            "in": "query",
+            "description": "asset and column",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "column",
+            "required": false,
+            "in": "query",
+            "description": "column: its name, exactly as the scan recorded it",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dataProductId",
+            "required": false,
+            "in": "query",
+            "description": "data_product",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromId",
+            "required": false,
+            "in": "query",
+            "description": "link: the asset it starts at",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toId",
+            "required": false,
+            "in": "query",
+            "description": "link: the asset it ends at",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "relation",
+            "required": false,
+            "in": "query",
+            "description": "link: its relation, such as FEEDS",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove a tag",
+        "tags": [
+          "Tags"
+        ]
+      }
+    },
+    "/tags/{id}/assignments/allow-scan": {
+      "post": {
+        "description": "Takes back what a person set or removed here.",
+        "operationId": "TagsController_allowScan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagTargetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Let the value of the scan count again",
+        "tags": [
+          "Tags"
         ]
       }
     }
@@ -55877,6 +56151,419 @@
           "value",
           "valueHash",
           "assets"
+        ]
+      },
+      "TagPlace": {
+        "type": "string",
+        "enum": [
+          "asset",
+          "column",
+          "data_product",
+          "link"
+        ]
+      },
+      "TagUsesDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Places with a value of this tag that counts"
+          },
+          "asset": {
+            "type": "number"
+          },
+          "column": {
+            "type": "number"
+          },
+          "data_product": {
+            "type": "number"
+          },
+          "link": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "asset",
+          "column",
+          "data_product",
+          "link"
+        ]
+      },
+      "TagListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "What notebooks and filters use"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False: nothing new can be set"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "What the tag may hold (TagValueDefinition). Null: any text, as before tags had kinds."
+          },
+          "appliesTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagPlace"
+            }
+          },
+          "assignableBy": {
+            "type": "string",
+            "enum": [
+              "taggers",
+              "stewards"
+            ]
+          },
+          "reportsFinding": {
+            "type": "boolean"
+          },
+          "level": {
+            "type": "string",
+            "nullable": true,
+            "description": "The protection level of the columns it is on"
+          },
+          "uses": {
+            "$ref": "#/components/schemas/TagUsesDto"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "isActive",
+          "appliesTo",
+          "assignableBy",
+          "reportsFinding",
+          "uses"
+        ]
+      },
+      "TagSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "What notebooks and filters use"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False: nothing new can be set"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "What the tag may hold (TagValueDefinition). Null: any text, as before tags had kinds."
+          },
+          "appliesTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagPlace"
+            }
+          },
+          "assignableBy": {
+            "type": "string",
+            "enum": [
+              "taggers",
+              "stewards"
+            ]
+          },
+          "reportsFinding": {
+            "type": "boolean"
+          },
+          "level": {
+            "type": "string",
+            "nullable": true,
+            "description": "The protection level of the columns it is on"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "isActive",
+          "appliesTo",
+          "assignableBy",
+          "reportsFinding"
+        ]
+      },
+      "TagTargetDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagPlace"
+              }
+            ]
+          },
+          "assetId": {
+            "type": "string",
+            "description": "asset and column"
+          },
+          "column": {
+            "type": "string",
+            "description": "column: its name, exactly as the scan recorded it"
+          },
+          "dataProductId": {
+            "type": "string",
+            "description": "data_product"
+          },
+          "fromId": {
+            "type": "string",
+            "description": "link: the asset it starts at"
+          },
+          "toId": {
+            "type": "string",
+            "description": "link: the asset it ends at"
+          },
+          "relation": {
+            "type": "string",
+            "description": "link: its relation, such as FEEDS"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "TagPersonDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "name"
+        ]
+      },
+      "TagSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TagSaidDto": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "enum": [
+              "person",
+              "scan",
+              "rule"
+            ]
+          },
+          "removed": {
+            "type": "boolean",
+            "description": "A person removed the tag here. Then there is no value."
+          },
+          "value": {
+            "description": "true for a label, the key of a choice, a list of keys for several choices, text, a number, true or false, or an object.",
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "The value is there, but it is free text you may not read (finding.content)."
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "False: the tag was changed and no longer allows this value or place. It stays, and cannot be set again."
+          },
+          "by": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagPersonDto"
+              }
+            ]
+          },
+          "source": {
+            "nullable": true,
+            "description": "scan: the source whose notebook says so",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagSourceDto"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "removed",
+          "value",
+          "hidden",
+          "valid",
+          "updatedAt"
+        ]
+      },
+      "TagOnDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "$ref": "#/components/schemas/TagSummaryDto"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TagTargetDto"
+          },
+          "counts": {
+            "description": "The one that counts",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagSaidDto"
+              }
+            ]
+          },
+          "others": {
+            "description": "What others say here, in the order they would count",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagSaidDto"
+            }
+          },
+          "mayChange": {
+            "type": "boolean",
+            "description": "Whether you may set or remove it here"
+          }
+        },
+        "required": [
+          "tag",
+          "target",
+          "counts",
+          "others",
+          "mayChange"
+        ]
+      },
+      "TagsOnDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "For an asset also the tags of its columns",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagOnDto"
+            }
+          },
+          "mayTag": {
+            "type": "boolean",
+            "description": "Whether you may set tags here. Tags only owners and stewards may set need more: see mayChange and mayGovern."
+          },
+          "mayGovern": {
+            "type": "boolean",
+            "description": "Whether you may also set tags for owners and stewards only"
+          }
+        },
+        "required": [
+          "items",
+          "mayTag",
+          "mayGovern"
+        ]
+      },
+      "SetTagDto": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/TagTargetDto"
+          },
+          "value": {
+            "description": "true for a label, the key of a choice, a list of keys for several choices, text, a number, true or false, or an object.",
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          },
+          "seenUpdatedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "updatedAt of the value set by a person as you saw it, or null if there was none. The answer is 409 if somebody changed it since. Left out: no such check."
+          }
+        },
+        "required": [
+          "target",
+          "value"
         ]
       }
     }

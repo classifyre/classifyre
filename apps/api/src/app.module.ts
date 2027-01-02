@@ -97,6 +97,7 @@ import { ExploreViewsService } from './explore/explore-views.service';
 import { EmbeddingModule } from './embedding/embedding.module';
 import { FindingStatsModule } from './stats/finding-stats.module';
 import { GlossaryModule } from './glossary/glossary.module';
+import { TagsModule } from './tags/tags.module';
 import { CaseLeadsController } from './controllers/case-leads.controller';
 import { CaseEventsController } from './controllers/case-events.controller';
 import { CaseLeadsService } from './case-leads.service';
@@ -189,6 +190,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     FindingStatsModule,
     MaintenanceModule,
     GlossaryModule,
+    TagsModule,
   ],
   controllers: [
     HealthController,

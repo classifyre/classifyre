@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Elimina gli asset",
       "title": "Eliminare gli asset?",
-      "cannotUndo": "Gli asset non governati di questa sorgente e i loro rilevamenti verranno eliminati definitivamente. L’operazione non può essere annullata.",
+      "cannotUndo": "Gli asset di questa sorgente che non sono governati né hanno un tag impostato da una persona verranno eliminati definitivamente, insieme ai loro rilevamenti. L’operazione non può essere annullata.",
       "permanentTitle": "Rimozione definitiva",
       "permanentBody": "Questi asset verranno eliminati definitivamente, compresi testo estratto, rilevamenti, dati di correlazione e chunk. Le impronte delle evidenze vengono ricalcolate in background.",
       "confirm": "Elimina gli asset",
       "success": "Asset eliminati",
       "failed": "Impossibile eliminare gli asset",
-      "successKept": "{{purged}} asset eliminati. {{kept}} asset governati sono stati conservati.",
-      "governedKept": "Gli asset governati, cioè quelli che hanno un owner o la cui sorgente ne ha uno, vengono conservati: non sono mai eliminati."
+      "successKept": "{{purged}} asset eliminati. {{kept}} asset governati o con tag sono stati conservati.",
+      "governedKept": "Due tipi di asset vengono conservati e mai eliminati: quelli governati, con un owner o da una sorgente che ne ha uno, e quelli a cui una persona ha dato un tag."
     },
     "bulkRun": {
       "runAll": "Avvia tutte",
@@ -6847,6 +6847,11 @@
           "delete": "Output port rimosso",
           "draft": "Bozza di output port creata"
         }
+      },
+      "tag": {
+        "set": "Tag impostato",
+        "removed": "Tag rimosso",
+        "scan_allowed": "Il valore del tag della scansione vale di nuovo"
       }
     },
     "agentAction": "Agente: {{action}}"

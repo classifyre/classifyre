@@ -21,9 +21,7 @@ def test_get_source_loads_requested_connector_lazily(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(sources_mod, "_discover_sources", spy_discover)
 
-    source = sources_mod.get_source(
-        {"type": "local_folder", "required": {"path": "/tmp"}}
-    )
+    source = sources_mod.get_source({"type": "local_folder", "required": {"path": "/tmp"}})
     assert source.source_type == "local_folder"
     assert not called_discover
     assert "local_folder" in sources_mod._registry

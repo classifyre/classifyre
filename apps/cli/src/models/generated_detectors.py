@@ -1634,7 +1634,124 @@ class ObjectDetectionPipelineSchema(BaseModel):
     )
 
 
+class TagOption(BaseModel):
+    """
+    One choice of a tag.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    key: str = Field(
+        ...,
+        description='What is stored, and what notebooks and filters use. It never changes.',
+    )
+    label: str = Field(
+        ...,
+        description='The name people see. A notebook may write it instead of the key, exactly as it is.',
+    )
+    description: str | None = None
+    active: bool | None = Field(
+        True,
+        description='False: the choice stays where it is set, and cannot be set again.',
+    )
+
+
+class Kind(StrEnum):
+    """
+    label: no value, the tag is set or not. choice: one of options, or several with multiple. business: email, url, phone, country, currency, language, percentage, period. basic: text, integer, decimal, boolean, date, datetime. pattern: text that matches pattern as a whole. json: an object that fits json_schema.
+    """
+
+    label = 'label'
+    choice = 'choice'
+    business = 'business'
+    basic = 'basic'
+    pattern = 'pattern'
+    json = 'json'
+
+
+class Options(RootModel[list[TagOption]]):
+    root: list[TagOption] = Field(None, max_length=500)
+
+
 class Type10(StrEnum):
+    """
+    business and basic: which type.
+    """
+
+    email = 'email'
+    url = 'url'
+    phone = 'phone'
+    country = 'country'
+    currency = 'currency'
+    language = 'language'
+    percentage = 'percentage'
+    period = 'period'
+    text = 'text'
+    integer = 'integer'
+    decimal = 'decimal'
+    boolean = 'boolean'
+    date = 'date'
+    datetime = 'datetime'
+
+
+class TagValueDefinition(BaseModel):
+    """
+    What a tag may hold. Compiled to a JSON Schema by tag-values.ts, the only place that understands it.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    kind: Kind = Field(
+        ...,
+        description='label: no value, the tag is set or not. choice: one of options, or several with multiple. business: email, url, phone, country, currency, language, percentage, period. basic: text, integer, decimal, boolean, date, datetime. pattern: text that matches pattern as a whole. json: an object that fits json_schema.',
+    )
+    multiple: bool | None = Field(None, description='choice: several choices at once.')
+    options: Options | None = None
+    type: Type10 | None = Field(None, description='business and basic: which type.')
+    min_length: int | None = None
+    max_length: int | None = None
+    minimum: float | None = None
+    maximum: float | None = None
+    earliest: str | None = Field(
+        None, description='basic date: the first day allowed, such as 2026-01-01.'
+    )
+    latest: str | None = None
+    pattern: str | None = Field(
+        None,
+        description='pattern: a regular expression the whole value matches. No lookahead, lookbehind, back-references or flags.',
+    )
+    json_schema: dict[str, Any] | None = Field(
+        None,
+        description='json: a JSON Schema (2020-12) for an object. $ref only to its own parts.',
+    )
+    example: Any | None = Field(
+        None, description='pattern and json: a value that shows what is meant.'
+    )
+
+
+class TagRuntimeCheck(BaseModel):
+    """
+    The finished check of a tag's value, injected by the API when a scan starts. Never stored; rejected on create and update.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    json_schema: dict[str, Any] = Field(
+        ..., description='The JSON Schema a value has to fit.'
+    )
+    expects: str = Field(
+        ..., description='What a value has to be, in words, for a warning.'
+    )
+    free_text: bool | None = Field(
+        False,
+        description='A tag without a kind. Its values may be personal data, so no warning prints them.',
+    )
+
+
+class Type11(StrEnum):
     TAG = 'TAG'
 
 
@@ -1648,6 +1765,22 @@ class Severity2(StrEnum):
     medium = 'medium'
     low = 'low'
     info = 'info'
+
+
+class AppliesToEnum(StrEnum):
+    asset = 'asset'
+    column = 'column'
+    data_product = 'data_product'
+    link = 'link'
+
+
+class AssignableBy(StrEnum):
+    """
+    taggers (default): everyone who may tag assets. stewards: only owners and stewards, and people with asset.govern.
+    """
+
+    taggers = 'taggers'
+    stewards = 'stewards'
 
 
 class TagPipelineSchema(BaseModel):
@@ -1675,9 +1808,28 @@ class TagPipelineSchema(BaseModel):
         Severity2.medium,
         description='Severity assigned to every finding this detector produces. There is no confidence to derive it from: a tag is asserted, not inferred.',
     )
+    value: TagValueDefinition | None = Field(
+        None,
+        description='What the tag may hold. Without it the tag holds any text, as tags did before they had kinds.',
+    )
+    applies_to: list[AppliesToEnum] | None = Field(
+        None, description='Where the tag can be set. Without it: on assets.'
+    )
+    assignable_by: AssignableBy | None = Field(
+        None,
+        description='taggers (default): everyone who may tag assets. stewards: only owners and stewards, and people with asset.govern.',
+    )
+    report_finding: bool | None = Field(
+        None,
+        description='Whether a tag set by a notebook also creates a finding. Without it: true, as tags did before this setting.',
+    )
+    runtime_check: TagRuntimeCheck | None = Field(
+        None,
+        description='Injected by the API when a scan starts. Never stored; rejected on create and update.',
+    )
 
 
-class Type11(StrEnum):
+class Type12(StrEnum):
     code = 'code'
     markdown = 'markdown'
 
@@ -1695,7 +1847,7 @@ class DetectorNotebookCell(BaseModel):
         description='Stable cell identifier, unique within the notebook',
         pattern='^[A-Za-z0-9_-]{1,64}$',
     )
-    type: Type11
+    type: Type12
     source: str = Field(..., max_length=100000)
 
 
@@ -1741,7 +1893,7 @@ class DetectorNotebookPackage(BaseModel):
     )
 
 
-class Type12(StrEnum):
+class Type13(StrEnum):
     string = 'string'
     number = 'number'
     boolean = 'boolean'
@@ -1763,7 +1915,7 @@ class DetectorOutputField(BaseModel):
         description='Field name; a key in Finding(fields={...}) and in extracted_data.',
         pattern='^[A-Za-z_][A-Za-z0-9_]{0,63}$',
     )
-    type: Type12 | None = 'string'
+    type: Type13 | None = 'string'
     description: str | None = Field('', max_length=1000)
 
 
@@ -1835,7 +1987,7 @@ class CodeDetectorFileRuntime(BaseModel):
     )
 
 
-class Type13(StrEnum):
+class Type14(StrEnum):
     CODE_DETECTOR = 'CODE_DETECTOR'
 
 

@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Purge assets",
       "title": "Purge assets?",
-      "cannotUndo": "This permanently deletes the assets of this source that are not governed, along with their findings, and cannot be undone.",
+      "cannotUndo": "This permanently deletes the assets of this source that are neither governed nor tagged by a person, along with their findings, and cannot be undone.",
       "permanentTitle": "Permanent removal",
       "permanentBody": "These assets will be permanently deleted — including their extracted text, findings, correlation data and chunks. Evidence fingerprints are recomputed in the background.",
       "confirm": "Purge assets",
       "success": "Assets purged",
       "failed": "Failed to purge assets",
-      "successKept": "{{purged}} assets purged. {{kept}} governed assets were kept.",
-      "governedKept": "Governed assets — those with an owner, or whose source has one — are kept: they are never deleted."
+      "successKept": "{{purged}} assets purged. {{kept}} governed or tagged assets were kept.",
+      "governedKept": "Two kinds of assets are kept and never deleted: governed ones, with an owner or from a source with one, and those a person tagged."
     },
     "bulkRun": {
       "runAll": "Run all",
@@ -6847,6 +6847,11 @@
           "delete": "Output Port removed",
           "draft": "Output Port drafted"
         }
+      },
+      "tag": {
+        "set": "Tag set",
+        "removed": "Tag removed",
+        "scan_allowed": "Tag value of the scan used again"
       }
     },
     "agentAction": "Agent: {{action}}"

@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Purgar activos",
       "title": "¿Purgar los activos?",
-      "cannotUndo": "Se eliminarán de forma permanente los activos no gobernados de esta fuente, junto con sus hallazgos. Esta acción no se puede deshacer.",
+      "cannotUndo": "Se eliminarán de forma permanente los activos de esta fuente que no están gobernados ni etiquetados por una persona, junto con sus hallazgos. Esta acción no se puede deshacer.",
       "permanentTitle": "Eliminación permanente",
       "permanentBody": "Estos activos se eliminarán de forma permanente, con su texto extraído, sus hallazgos, sus datos de correlación y sus fragmentos. Las huellas de la evidencia se recalculan en segundo plano.",
       "confirm": "Purgar activos",
       "success": "Activos purgados",
       "failed": "No se han podido purgar los activos",
-      "successKept": "{{purged}} activos purgados. Se han conservado {{kept}} activos gobernados.",
-      "governedKept": "Los activos gobernados (los que tienen propietario o cuya fuente lo tiene) se conservan: nunca se eliminan."
+      "successKept": "{{purged}} activos purgados. Se han conservado {{kept}} activos gobernados o etiquetados.",
+      "governedKept": "Dos tipos de activos se conservan y nunca se eliminan: los gobernados (con propietario o de una fuente que lo tiene) y los que ha etiquetado una persona."
     },
     "bulkRun": {
       "runAll": "Iniciar todos",
@@ -6847,6 +6847,11 @@
           "delete": "Puerto de salida quitado",
           "draft": "Puerto de salida guardado como borrador"
         }
+      },
+      "tag": {
+        "set": "Etiqueta asignada",
+        "removed": "Etiqueta quitada",
+        "scan_allowed": "Vuelve a valer la etiqueta del escaneo"
       }
     },
     "agentAction": "Agente: {{action}}"

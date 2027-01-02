@@ -152,11 +152,11 @@ One commit per phase on the branch `feat/business-tags`, reviewed as one pull re
 
 ### Phase 1 · Types and store → [01](01-model-and-guard.md)
 
-- [ ] Optional fields in `TagPipelineSchema`; models generated for TypeScript and Python
-- [ ] `packages/schemas/src/tag-values.ts` and the shared file `tag_value_cases.json`
-- [ ] Table, trigger, and the copy of existing tags
-- [ ] `apps/api/src/tags`: service, endpoints, rights, activity
-- [ ] "Purge assets" spares assets a person tagged
+- [x] Optional fields in `TagPipelineSchema`; models generated for TypeScript and Python
+- [x] `packages/schemas/src/tag-values.ts` and the shared file `tag_value_cases.json`
+- [x] Table, trigger, and the copy of existing tags
+- [x] `apps/api/src/tags`: service, endpoints, rights, activity. The endpoints for the tag page come with phase 3, for many at once with phase 4
+- [x] "Purge assets" spares assets a person tagged
 
 **Done when** a value set through the API is still there after a full rescan, "Purge findings" and "Purge assets", and every open old tag was copied (equal counts).
 

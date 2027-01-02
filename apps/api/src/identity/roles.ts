@@ -93,6 +93,8 @@ export const BUILT_IN_ROLES = [
       'glossary.approve',
       'entity.manage',
       'correlation.manage',
+      // Tags are facts about assets, and curators look after assets.
+      'asset.tag',
       'asset.govern',
     ],
   },
