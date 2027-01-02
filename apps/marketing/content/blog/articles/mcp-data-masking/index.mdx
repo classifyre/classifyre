@@ -112,8 +112,9 @@ masks](/blog/articles/data-masking-leak-test/), two leaked like this.
 
 ## The test that proves nothing
 
-Most people test with their own account. In Classifyre, an admin reads masked columns in
-clear, and so does an agent with the admin's token. It looks as if no mask worked.
+Most people test with their own account. In Classifyre, the admin
+of the whole installation reads masked columns in clear, and so does an agent with that
+person's token. It looks as if no mask worked.
 
 So test as somebody who isn't an admin. That goes for every tool where rights belong to
 people.

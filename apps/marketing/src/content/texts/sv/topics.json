@@ -75,7 +75,8 @@
           "0": "De flesta organisationer har redan ett formellt åtkomstkoncept som anger vilka avdelningar som får läsa vilka dataset och i vilket syfte. I praktiken ligger data i dussintals relationsdatabaser, lakehouse med Iceberg och Delta och filservrar, alla med egna inloggningar. Då urartar åtkomsten till manuella ärenden, CSV-exporter som ingen har koll på och delade tjänstkonton för BI.",
           "1": "Classifyre löser det utan att du behöver byta plattform. Grupperna ligger kvar hos din identitetsleverantör, känsliga och verksamhetsspecifika kolumner märks ut på plats, och varje fråga går genom samma radfilter, kolumnmaskering och SQL-läslogg, oavsett om den kommer från Power BI, Excel, SQL eller en publicerad dataprodukt.",
           "2": "Arkitekturen stödjer direkt GDPR:s principer om uppgiftsminimering, ansvarsskyldighet (artikel 5) och inbyggt dataskydd (artikel 25), och de krav på governance som följer av NIS2 och DORA. Ingen programvara gör ensam att en organisation följer reglerna, men teknisk styrning och SQL-läsloggar som går att kontrollera gör att efterlevnaden kan bevisas."
-        }
+        },
+        "linkLabel": "Maskera data innan en AI-agent läser dem"
       },
       "notDo": {
         "title": "Omfattning, gränser och kontroll i produktion",
@@ -236,7 +237,8 @@
           "0": "Många medelstora och större företag i Microsoft-världen valde Purview Data Map och Unified Catalog för att inventera SQL Server on-premise, Azure-databaser, Dynamics 365 och Power BI utan att flytta allt till ett enda lakehouse i molnet. Microsoft spärrade nya konton i Purview Data Governance direkt och avvecklar tjänsten den 12 november 2027. Därmed står de teamen inför ett konkret arkitekturval i god tid före artikel 10 i EU:s AI-förordning (2 december 2027).",
           "1": "Microsofts rekommenderade väg, Microsoft Fabric OneLake med governance inbyggd i Fabric, är lockande om organisationen är redo att samla beräkning, lagring och BI i Fabric som SaaS. Den är mycket svårare att motivera om miljön omfattar SQL Server on-premise, PostgreSQL, äldre affärssystem, buckets i AWS/GCP, Salesforce, HubSpot eller pipelines i dbt/Databricks, eller om strikta europeiska krav på datalagringsplats och öppen källkod gäller vid upphandling.",
           "2": "Classifyre ger hybridteam en väg vidare utan Fabric och utan migrering. Du behåller Entra ID för grupperna, låter SQL Server och Power BI stå där de står, ansluter 41 inbyggda källor plus egna Python-konnektorer (42 källtyper), skannar efter 42 typer av personuppgifter från 10 jurisdiktioner lokalt på CPU och publicerar versionerade dataprodukter enligt Bitol ODPS v1.1 + ODCS v3.2 för Power BI, Excel, SQL och AI-assistenter via MCP med personlig token, med en gemensam granskningslogg på egna servrar."
-        }
+        },
+        "linkLabel": "Flytta från Purview, steg för steg"
       },
       "comparison": {
         "title": "Classifyre jämfört med Microsoft Purview Data Governance och Fabric OneLake",
@@ -472,6 +474,9 @@
           },
           "3": {
             "label": "Classifyre: dokumentation för Entra ID, SQL Server och Power BI"
+          },
+          "4": {
+            "label": "Classifyre: checklista för flytten från Purview"
           }
         }
       },

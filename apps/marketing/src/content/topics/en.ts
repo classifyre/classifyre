@@ -90,6 +90,8 @@ const accessGovernance: TopicCopy = {
       "Classifyre closes that gap without forcing a platform migration. Directory groups remain in your existing identity provider, classification flags sensitive and business-specific columns in place, and every query runs through the same row filters, column masks, and SQL read log — whether consumed in Power BI, Excel, SQL, or as a published Data Product.",
       "This architecture directly supports GDPR principles of data minimisation, accountability (Art. 5), and data protection by design (Art. 25), as well as NIS2 and DORA governance expectations. No software makes an organisation compliant by itself, but technical enforcement and verifiable SQL read logs make compliance provable.",
     ],
+    href: docs.maskForAgents,
+    linkLabel: "Mask data before an AI agent reads it",
   },
   notDo: {
     title: "Scope, boundaries & production enforcement",
@@ -2052,6 +2054,8 @@ const purview: TopicCopy = {
       "Microsoft's recommended destination — Microsoft Fabric OneLake and Fabric-native governance — is compelling if your organisation is ready to consolidate compute, storage, and BI inside Fabric SaaS. It is far harder to justify if your estate spans on-premises SQL Server, PostgreSQL, legacy ERPs, AWS/GCP buckets, Salesforce, HubSpot, or dbt/Databricks pipelines, or if strict European data residency and open-source procurement rules apply.",
       "Classifyre gives hybrid teams a Fabric-free, zero-migration exit ramp. You keep Entra ID for groups, keep SQL Server and Power BI where they are, connect 41 built-in sources plus custom Python connectors (42 source types), scan for 42 PII types across 10 jurisdictions locally on CPU, and publish versioned Bitol ODPS v1.1 + ODCS v3.2 Data Products served to Power BI, Excel, SQL, and personal-token MCP AI assistants under one self-hosted audit log.",
     ],
+    href: docs.moveFromPurview,
+    linkLabel: "Move from Purview, step by step",
   },
   comparison: {
     title: "Classifyre vs Microsoft Purview Data Governance & Fabric OneLake",
@@ -2282,6 +2286,10 @@ const purview: TopicCopy = {
       {
         label: "Classifyre: Entra ID, SQL Server & Power BI docs",
         href: docs.sqlConnections,
+      },
+      {
+        label: "Classifyre: Purview migration checklist",
+        href: docs.purviewChecklist,
       },
     ],
   },

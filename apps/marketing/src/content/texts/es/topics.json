@@ -75,7 +75,8 @@
           "0": "La mayoría de las organizaciones ya tiene por escrito un modelo de acceso que define qué departamentos pueden leer qué datasets y para qué. En la práctica, los datos están repartidos entre decenas de bases de datos relacionales, lakehouses Iceberg y Delta y carpetas compartidas, cada uno con sus credenciales. Así, el acceso acaba en tickets manuales, exportaciones CSV que nadie controla y cuentas de servicio de BI compartidas.",
           "1": "Classifyre cierra esa brecha sin obligarte a migrar de plataforma. Los grupos siguen en tu proveedor de identidad, la clasificación marca las columnas sensibles y propias de tu negocio donde están, y cada consulta pasa por los mismos filtros de filas, las mismas máscaras de columnas y el mismo registro de lecturas SQL, ya sea en Power BI, Excel, SQL o como producto de datos publicado.",
           "2": "Esta arquitectura ayuda directamente a cumplir los principios del RGPD de minimización de datos, responsabilidad proactiva (art. 5) y protección de datos desde el diseño (art. 25), así como las exigencias de gobierno del dato de NIS2 y DORA. Ningún software hace que una organización cumpla la normativa por sí solo, pero la aplicación técnica de las reglas y un registro verificable de lecturas SQL permiten demostrar el cumplimiento."
-        }
+        },
+        "linkLabel": "Enmascarar datos antes de que los lea un agente de IA"
       },
       "notDo": {
         "title": "Alcance, límites y uso en producción",
@@ -236,7 +237,8 @@
           "0": "Muchas empresas medianas y medianas-grandes con tecnología Microsoft adoptaron Purview Data Map y Unified Catalog para inventariar sus SQL Server on-premise, sus bases de datos de Azure, Dynamics 365 y Power BI sin llevarlo todo a un único lakehouse en la nube. Microsoft ya ha bloqueado las cuentas nuevas de gobierno del dato en Purview y retira el servicio el 12 de noviembre de 2027, así que esos equipos tienen que tomar una decisión de arquitectura concreta con bastante antelación al art. 10 del Reglamento de IA de la UE (2 de diciembre de 2027).",
           "1": "El destino que recomienda Microsoft, Microsoft Fabric OneLake y el gobierno del dato nativo de Fabric, resulta atractivo si tu organización está lista para reunir cómputo, almacenamiento y BI en el SaaS de Fabric. Cuesta mucho más justificarlo si tus datos están repartidos entre SQL Server on-premise, PostgreSQL, ERP antiguos, buckets de AWS o GCP, Salesforce, HubSpot y pipelines de dbt o Databricks, o si tienes que cumplir reglas europeas estrictas de residencia de los datos y de contratación de código abierto.",
           "2": "Classifyre ofrece a los equipos híbridos una salida sin Fabric y sin migración. Conservas los grupos en Entra ID, dejas SQL Server y Power BI donde están, conectas 41 fuentes incluidas más conectores propios en Python (42 tipos de fuente), escaneas en local, en CPU, 42 tipos de datos personales de 10 jurisdicciones y publicas productos de datos versionados Bitol ODPS v1.1 + ODCS v3.2 para Power BI, Excel, SQL y asistentes de IA por MCP con token personal. Todo con un único registro de auditoría en tus propios servidores."
-        }
+        },
+        "linkLabel": "Dejar Purview, paso a paso"
       },
       "comparison": {
         "title": "Classifyre frente al gobierno del dato de Microsoft Purview y Fabric OneLake",
@@ -472,6 +474,9 @@
           },
           "3": {
             "label": "Classifyre: documentación de Entra ID, SQL Server y Power BI"
+          },
+          "4": {
+            "label": "Classifyre: lista de comprobación para dejar Purview"
           }
         }
       },

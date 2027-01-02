@@ -75,7 +75,8 @@
           "0": "Fast jede Organisation besitzt ein dokumentiertes Rollen- und Rechtekonzept. In der Praxis liegen die Daten jedoch verteilt über relationale Datenbanken, Iceberg- und Delta-Lakehouses sowie Dateiablagen – jedes System mit eigenen Logins. Zugriff wird per Ticket und CSV-Export gelöst, und im Audit lässt sich kaum belegen, wer welche Daten gelesen hat.",
           "1": "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein veröffentlichtes Datenprodukt durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
           "2": "Das unterstützt die DSGVO-Grundsätze Datenminimierung, Rechenschaftspflicht (Art. 5) und Datenschutz durch Technikgestaltung (Art. 25) sowie NIS2 und DORA. Keine Software ersetzt organisatorische Verantwortung – aber technische Durchsetzung und vollständige Protokolle machen Compliance belegbar."
-        }
+        },
+        "linkLabel": "Daten maskieren, bevor ein KI-Agent sie liest"
       },
       "notDo": {
         "title": "Abgrenzung & Durchsetzung im Produktivbetrieb",
@@ -236,7 +237,8 @@
           "0": "Viele mittelständische und größere Microsoft-Kunden im DACH-Raum nutzten Purview Data Map und Unified Catalog, um On-Premises-SQL-Server, Azure-Datenbanken, Dynamics 365 und Power BI zu inventarisieren, ohne ihre gesamte Datenlandschaft in ein einzelnes Cloud-Lakehouse umzuziehen. Mit der sofortigen Sperre neuer Data-Governance-Konten und dem Support-Ende am 12. November 2027 entsteht unmittelbar vor der EU-AI-Act-Art.-10-Frist (2. Dezember 2027) konkreter Handlungsbedarf.",
           "1": "Microsofts Zielplattform – Microsoft Fabric OneLake – passt gut für reine Microsoft-Cloud-Umgebungen. Für hybride Unternehmensgruppen mit On-Premises-SQL-Server, PostgreSQL, lokalen ERPs (z. B. BMD, Sage, ABAS), Salesforce, HubSpot, dbt/Databricks oder strengen europäischen Datenresidenz- und DSGVO-/EU-Data-Act-Anforderungen bedeutet Fabric jedoch einen tiefen Plattformwechsel.",
           "2": "Classifyre bietet den Fabric-freien Ausstieg ohne Datenmigration: Gruppen bleiben in Entra ID, SQL Server und Power BI laufen weiter, 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen) und 42 PII-Typen aus 10 Rechtsräumen laufen lokal auf der eigenen CPU, und zertifizierte Bitol ODPS v1.1 + ODCS v3.2 Datenprodukte versorgen Power BI, Excel, SQL sowie KI-Assistenten über persönliche MCP-Tokens unter einem revisionssicheren Leseprotokoll."
-        }
+        },
+        "linkLabel": "Umzug von Purview, Schritt für Schritt"
       },
       "comparison": {
         "title": "Classifyre vs. Microsoft Purview Data Governance & Fabric OneLake",
@@ -472,6 +474,9 @@
           },
           "3": {
             "label": "Classifyre: Entra ID, SQL Server & Power BI Doku"
+          },
+          "4": {
+            "label": "Classifyre: Checkliste für den Umzug von Purview"
           }
         }
       },
