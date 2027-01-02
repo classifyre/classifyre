@@ -153,7 +153,7 @@ Do not copy old policies one by one. Write down who reads which tables today, an
 1. Give groups the [roles](/access/roles/) they need, on single sources or tables.
 2. Check the columns: personal and sensitive data that a scan found is masked, secrets are hidden. [Change it](/data-query/#masked-and-hidden-columns) where your rules differ.
 3. Add [row filters](/data-query/#filtered-rows) where teams may only see their own region.
-4. Connect Power BI through a [SQL connection](/sql-connections/). **This is the real difference to a catalog:** the rules apply inside the query, so a report shows each person their own columns and rows. They do not apply to reports that still read the source directly.
+4. Connect Power BI through a [SQL connection](/sql-connections/). **This is the real difference to a catalog:** the rules apply inside the query, with the rights of the person whose connection it is. So two people who each refresh the same file get their own columns and rows. A report you publish for others shows everyone what *your* connection may read: use one with no more rights than the readers should have. Reports that still read the source directly are not covered.
 
 ## 7. Compare, then switch
 
