@@ -221,7 +221,7 @@ class DetectorAsset(AugmentedAsset):
     def set(self, key: str, value: Any) -> None:
         raise TypeError(f"asset.set() is not available to a detector. {_JUDGE_ONLY}")
 
-    def tag(self, key: str, value: str) -> None:
+    def tag(self, key: str, value: Any, *, column: str | None = None) -> None:
         raise TypeError(f"asset.tag() is not available to a detector. {_JUDGE_ONLY}")
 
     def link(self, other_hash: str) -> None:

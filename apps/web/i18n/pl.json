@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Usuń zasoby",
       "title": "Usunąć zasoby?",
-      "cannotUndo": "Zasoby tego źródła, które nie są objęte nadzorem, zostaną trwale usunięte razem z wykryciami. Tej operacji nie można cofnąć.",
+      "cannotUndo": "Zasoby tego źródła, które nie są objęte nadzorem ani otagowane przez człowieka, zostaną trwale usunięte razem z wykryciami. Tej operacji nie można cofnąć.",
       "permanentTitle": "Trwałe usunięcie",
       "permanentBody": "Te zasoby zostaną trwale usunięte razem z wyodrębnionym tekstem, wykryciami, danymi korelacji i fragmentami tekstu. Odciski dowodów zostaną przeliczone w tle.",
       "confirm": "Usuń zasoby",
       "success": "Usunięto zasoby",
       "failed": "Nie udało się usunąć zasobów",
-      "successKept": "Usunięte zasoby: {{purged}}. Zachowane zasoby objęte nadzorem: {{kept}}.",
-      "governedKept": "Zasoby objęte nadzorem, czyli takie, które mają właściciela lub których źródło go ma, zostają. Nigdy nie są usuwane."
+      "successKept": "Usunięte zasoby: {{purged}}. Zachowane zasoby objęte nadzorem lub z tagiem: {{kept}}.",
+      "governedKept": "Dwa rodzaje zasobów zostają i nigdy nie są usuwane: objęte nadzorem, czyli takie, które mają właściciela lub których źródło go ma, oraz te, które otagował człowiek."
     },
     "bulkRun": {
       "runAll": "Uruchom wszystkie",
@@ -2867,7 +2867,32 @@
     },
     "older": "Starsze",
     "newer": "Nowsze",
-    "failedToLoad": "Nie udało się wczytać skanu"
+    "failedToLoad": "Nie udało się wczytać skanu",
+    "tags": {
+      "title": "Niektóre tagi pominięto. Skan trwał dalej bez nich.",
+      "notesTitle": "Tagi, o których zdecydowali ludzie",
+      "hint": "Czy chodziło o „{{hint}}”?",
+      "countAssets": "Zasoby: {{count}}",
+      "countTags": "Tagi: {{count}}",
+      "reason": {
+        "unknown": "Nie ma tagu o kluczu „{{tag}}”.",
+        "off": "Tag „{{tag}}” jest wyłączony.",
+        "value": "Tag „{{tag}}” nie dopuszcza wartości {{got}}.",
+        "value_hidden": "Tag „{{tag}}” nie dopuszcza tej wartości.",
+        "size": "Wartość tagu „{{tag}}” przekracza 64 KB.",
+        "place": "Tag „{{tag}}” nie jest przeznaczony dla tego miejsca: zasobu lub kolumny.",
+        "column": "Tag „{{tag}}” wskazuje kolumnę, która nie istnieje: {{got}}.",
+        "stewards": "Tag „{{tag}}” mogą ustawiać tylko właściciele i data stewardzi.",
+        "several": "Tag „{{tag}}” przyjmuje jedną wartość, a otrzymał kilka. Liczy się pierwsza.",
+        "shape": "Tagi muszą być słownikiem kluczy i wartości.",
+        "missing_asset": "ctx.tag() wskazało zasoby, których nie ma w tym obszarze roboczym.",
+        "own_asset": "ctx.tag() wskazało zasoby własnego źródła. Dla nich służy Asset(tags=...).",
+        "unsaved": "Nie udało się zapisać części tagów z ctx.tag(). Tagi z wcześniejszych skanów pozostały bez zmian.",
+        "more": "Więcej problemów z tagami: {{count}}",
+        "person_set": "Ktoś ustawił inną wartość tagu „{{tag}}”. Liczy się ta wartość.",
+        "person_removed": "Ktoś usunął tag „{{tag}}”. Pozostaje usunięty."
+      }
+    }
   },
   "notifications": {
     "title": "Powiadomienia",
@@ -6847,6 +6872,11 @@
           "delete": "Usunięto port wyjściowy",
           "draft": "Przygotowano wersję roboczą portu wyjściowego"
         }
+      },
+      "tag": {
+        "set": "Ustawiono tag",
+        "removed": "Usunięto tag",
+        "scan_allowed": "Znów obowiązuje wartość tagu ze skanu"
       }
     },
     "agentAction": "Agent: {{action}}"

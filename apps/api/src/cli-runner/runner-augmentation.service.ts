@@ -1,8 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
+import { columnsOf } from '../governance/governance-columns.service';
 import { GraphService } from '../graph.service';
 import { tryNormalizeUrn } from '../graph/urn';
 import { PrismaService } from '../prisma.service';
+import {
+  ScanTagsService,
+  type ScanTag,
+  type ScanTagDefinition,
+} from '../tags/scan-tags.service';
+import { TagProblems, type TagProblem } from '../tags/tag-problems';
 import { generateDetectionIdentity } from '../utils/detection-identity';
 import {
   QUERY_MAX_LIMIT,
@@ -16,10 +23,8 @@ export const AUGMENTATION_MAX_BATCH = QUERY_MAX_LIMIT;
 /** Most severe last, so a higher index is a higher severity. */
 const SEVERITY_ASC = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
-export interface AugmentationTagInput {
+export interface AugmentationTagInput extends ScanTag {
   assetId: string;
-  key: string;
-  value: string;
   severity?: string | null;
 }
 
@@ -41,6 +46,8 @@ export interface AugmentationResult {
   skipped?: number;
   /** Rows that could not be placed, e.g. an asset linked to itself. */
   dropped?: number;
+  /** Why tags were skipped, once per tag and reason. */
+  problems?: TagProblem[];
 }
 
 export interface AugmentationFinishResult {
@@ -49,8 +56,8 @@ export interface AugmentationFinishResult {
 }
 
 /**
- * What a running notebook may WRITE onto assets of other sources: tags
- * (findings of a Tag detector) and links (edges, glossary links among them).
+ * What a running notebook may WRITE onto assets of other sources: tags (and the
+ * findings of tags that report them) and links (edges, glossary links too).
  *
  * Every row carries its author — the notebook's source and run — so the
  * author's next complete run retires exactly what it stopped asserting
@@ -62,129 +69,83 @@ export class RunnerAugmentationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly graph: GraphService,
+    private readonly scanTags: ScanTagsService,
   ) {}
 
+  /**
+   * `ctx.tag()`. What is right is saved, what is not is skipped and named in
+   * `problems`: one wrong key must not cost a scan its other tags. Only a
+   * request that cannot be read is refused.
+   */
   async tags(runnerId: string, body: unknown): Promise<AugmentationResult> {
     const runner = await requireRunningRunner(this.prisma, runnerId, 'written');
-    const list = batch(raw(body).tags, 'tags');
-    if (list.length === 0) return { written: 0 };
+    const said = batch(raw(body).tags, 'tags').map(parseTag);
+    if (said.length === 0) return { written: 0, skipped: 0, problems: [] };
+    const run = { sourceId: runner.sourceId, runnerId: runner.id };
+    const problems = new TagProblems();
 
-    const tags = list.map(parseTag);
-    const keys = [...new Set(tags.map((tag) => tag.key))];
-    const detectors = await this.prisma.customDetector.findMany({
-      where: { key: { in: keys }, isActive: true },
-      select: { id: true, key: true, name: true, pipelineSchema: true },
-    });
-    const byKey = new Map(
-      detectors
-        .filter((d) => schemaOf(d.pipelineSchema).type === 'TAG')
-        .map((d) => [d.key, d]),
-    );
-    const unknown = keys.filter((key) => !byKey.has(key));
-    if (unknown.length > 0) {
-      const valid = await this.prisma.customDetector.findMany({
-        where: {
-          isActive: true,
-          pipelineSchema: { path: ['type'], equals: 'TAG' },
-        },
-        select: { key: true },
-        take: 50,
-      });
-      throw new BadRequestException(
-        `No active Tag detector with key ${unknown.map((k) => JSON.stringify(k)).join(', ')}. ` +
-          `Tag detectors: ${valid.map((d) => d.key).join(', ') || '(none)'}.`,
-      );
-    }
-
-    const assetIds = [...new Set(tags.map((tag) => tag.assetId))];
+    const ids = [...new Set(said.map((tag) => tag.assetId))];
+    const withColumns = said.some((tag) => tag.column);
     const assets = await this.prisma.asset.findMany({
-      where: { id: { in: assetIds } },
-      select: { id: true, sourceId: true },
+      where: { id: { in: ids } },
+      select: { id: true, name: true, sourceId: true, metadata: withColumns },
     });
-    const sourceOf = new Map(assets.map((asset) => [asset.id, asset.sourceId]));
-    const missing = assetIds.filter((id) => !sourceOf.has(id));
-    if (missing.length > 0) {
-      throw new BadRequestException(
-        `No such asset in this namespace: ${missing.slice(0, 5).join(', ')}.`,
-      );
-    }
-    const own = assetIds.filter((id) => sourceOf.get(id) === runner.sourceId);
-    if (own.length > 0) {
-      throw new BadRequestException(
-        `ctx.tag() is for assets of other sources; ${own.slice(0, 5).join(', ')} belong to this source. Put those in Asset(tags=...).`,
-      );
-    }
-
-    // One finding per (asset, tag key, author): a changed value updates it,
-    // so two sources tagging the same key never collapse into one row.
-    const now = new Date();
-    const rows = tags.map((tag) => {
-      const detector = byKey.get(tag.key)!;
-      const schema = schemaOf(detector.pipelineSchema);
-      const label = (schema.label || detector.name || detector.key).trim();
-      const ceiling = severityName(schema.severity) ?? 'MEDIUM';
-      const asked = tag.severity ? severityName(tag.severity) : null;
-      const applied =
-        asked && SEVERITY_ASC.indexOf(asked) <= SEVERITY_ASC.indexOf(ceiling)
-          ? asked
-          : ceiling;
-      const lowered = Boolean(tag.severity) && applied !== asked;
-      const findingType = `tag:${label}`;
-      return {
-        tag,
-        detector,
-        findingType,
-        applied,
-        identity: generateDetectionIdentity({
-          assetId: tag.assetId,
-          detectorType: 'CUSTOM',
-          findingType,
-          matchedContent: tag.value,
-          customDetectorKey: tag.key,
-          identityKey: `asserted:${runner.sourceId}`,
-        }),
-        metadata: {
-          runner: 'TAG',
-          label,
-          tag_key: tag.key,
-          tag_value: tag.value,
-          asserted_by_source_id: runner.sourceId,
-          ...(applied !== ceiling
-            ? { tag_severity: applied.toLowerCase() }
-            : {}),
-          ...(lowered
-            ? { tag_severity_requested: String(tag.severity).toUpperCase() }
-            : {}),
-        },
-      };
+    const byId = new Map(assets.map((asset) => [asset.id, asset]));
+    const missing = ids.filter((id) => !byId.has(id)).length;
+    if (missing) problems.add({ reason: 'missing_asset', count: missing });
+    const tagsOf = new Map<string, AugmentationTagInput[]>();
+    for (const tag of said)
+      tagsOf.set(tag.assetId, [...(tagsOf.get(tag.assetId) ?? []), tag]);
+    const others = assets.filter((asset) => {
+      if (asset.sourceId !== runner.sourceId) return true;
+      problems.add({ reason: 'own_asset', names: [asset.name] });
+      return false;
     });
 
-    await this.prisma.$transaction(
+    const written = await this.prisma.$transaction(
       async (tx) => {
-        for (const row of rows) {
+        const changes = await this.scanTags.check(
+          tx,
+          run,
+          others.map((asset) => ({
+            id: asset.id,
+            name: asset.name,
+            columns: columnsOf(asset.metadata).map((column) => column.name),
+            said: tagsOf.get(asset.id)!,
+            // A notebook may say more about the asset in its next call.
+            complete: false,
+          })),
+          problems,
+          { otherSources: true },
+        );
+        const now = new Date();
+        for (const { tag, said, assetId, value, reports } of changes.accepted) {
+          if (!reports) continue;
+          const { severity } = said as AugmentationTagInput;
+          const row = findingOf(tag, assetId, value, severity, run.sourceId);
           const common = {
-            severity: row.applied as never,
-            matchedContent: row.tag.value,
+            severity: row.severity as never,
+            matchedContent: row.text,
             metadata: row.metadata,
             runnerId: null,
             assertedByRunnerId: runner.id,
             lastDetectedAt: now,
-            customDetectorId: row.detector.id,
-            customDetectorName: row.detector.name,
+            customDetectorId: tag.id,
+            customDetectorName: tag.name,
           };
           await tx.finding.upsert({
             where: { detectionIdentity: row.identity },
             create: {
               ...common,
               detectionIdentity: row.identity,
-              assetId: row.tag.assetId,
-              sourceId: sourceOf.get(row.tag.assetId)!,
+              assetId,
+              sourceId: byId.get(assetId)!.sourceId,
               assertedBySourceId: runner.sourceId,
               detectorType: 'CUSTOM',
               findingType: row.findingType,
               category: 'CLASSIFICATION',
               confidence: 1,
-              customDetectorKey: row.tag.key,
+              customDetectorKey: tag.key,
               detectedAt: now,
               firstDetectedAt: now,
             },
@@ -193,10 +154,16 @@ export class RunnerAugmentationService {
             update: common,
           });
         }
+        await this.scanTags.write(tx, run, changes);
+        return changes.accepted.length;
       },
       { timeout: 55_000, maxWait: 5_000 },
     );
-    return { written: rows.length };
+    return {
+      written,
+      skipped: said.length - written,
+      problems: problems.list(),
+    };
   }
 
   async edges(runnerId: string, body: unknown): Promise<AugmentationResult> {
@@ -267,7 +234,11 @@ export class RunnerAugmentationService {
    */
   async finish(runnerId: string): Promise<AugmentationFinishResult> {
     const runner = await requireRunningRunner(this.prisma, runnerId, 'written');
-    const tags = await this.prisma.$executeRaw`
+    const tags = await this.scanTags.withdraw({
+      sourceId: runner.sourceId,
+      runnerId: runner.id,
+    });
+    await this.prisma.$executeRaw`
       UPDATE findings
          SET status = 'RESOLVED'::"FindingStatus",
              resolved_at = now(),
@@ -305,15 +276,70 @@ function str(value: unknown, name: string, max = 500): string {
 }
 
 function parseTag(item: Record<string, unknown>): AugmentationTagInput {
+  const column = typeof item.column === 'string' ? item.column : null;
   return {
+    // Not checked for its form: an id that is none is an asset we do not have.
     assetId: str(item.assetId, 'tags[].assetId', 64),
     key: str(item.key, 'tags[].key', 200),
-    value: str(item.value, 'tags[].value'),
-    severity:
-      item.severity === undefined || item.severity === null
-        ? null
-        : str(item.severity, 'tags[].severity', 20),
+    value: item.value,
+    column,
+    several: item.several === true,
+    ...(typeof item.text === 'string' ? { text: item.text } : {}),
+    severity: typeof item.severity === 'string' ? item.severity : null,
   };
+}
+
+/**
+ * The finding of a tag that reports one. One per asset, tag and author: a
+ * changed value updates it, and two sources never share a row.
+ */
+function findingOf(
+  tag: ScanTagDefinition,
+  assetId: string,
+  value: unknown,
+  severity: string | null | undefined,
+  sourceId: string,
+) {
+  const label = (tag.definition.label || tag.name || tag.key).trim();
+  const text = tagText(value);
+  const ceiling = severityName(tag.definition.severity) ?? 'MEDIUM';
+  const asked = severity ? severityName(severity) : null;
+  const applied =
+    asked && SEVERITY_ASC.indexOf(asked) <= SEVERITY_ASC.indexOf(ceiling)
+      ? asked
+      : ceiling;
+  const findingType = `tag:${label}`;
+  return {
+    findingType,
+    text,
+    severity: applied,
+    identity: generateDetectionIdentity({
+      assetId,
+      detectorType: 'CUSTOM',
+      findingType,
+      matchedContent: text,
+      customDetectorKey: tag.key,
+      identityKey: `asserted:${sourceId}`,
+    }),
+    metadata: {
+      runner: 'TAG',
+      label,
+      tag_key: tag.key,
+      tag_value: text,
+      asserted_by_source_id: sourceId,
+      ...(applied !== ceiling ? { tag_severity: applied.toLowerCase() } : {}),
+      ...(severity && applied !== asked
+        ? { tag_severity_requested: severity.toUpperCase() }
+        : {}),
+    },
+  };
+}
+
+/** A value as a finding shows it, the same as `tag_text` in the CLI. */
+function tagText(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (Array.isArray(value)) return value.map(tagText).join(', ');
+  return JSON.stringify(value);
 }
 
 function parseEdge(item: Record<string, unknown>): AugmentationEdgeInput {
@@ -339,20 +365,6 @@ function parseEdge(item: Record<string, unknown>): AugmentationEdgeInput {
   if (item.evidence && typeof item.evidence === 'object')
     edge.evidence = item.evidence as Record<string, unknown>;
   return edge;
-}
-
-function schemaOf(value: unknown): {
-  type?: string;
-  label?: string;
-  severity?: string;
-} {
-  const schema = raw(value);
-  return {
-    type:
-      typeof schema.type === 'string' ? schema.type.toUpperCase() : undefined,
-    label: typeof schema.label === 'string' ? schema.label : undefined,
-    severity: typeof schema.severity === 'string' ? schema.severity : undefined,
-  };
 }
 
 function severityName(value: unknown): string | null {

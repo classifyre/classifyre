@@ -54,7 +54,9 @@ def _load_source_by_type(source_type: str) -> type[BaseSource] | None:
         # optional third-party deps are handled lazily inside each connector.
         if exc.name in {module_name, f"{__name__}.{source_type}"}:
             return None
-        logger.debug("Lazy import of %s raised %s; falling back to full discovery", module_name, exc)
+        logger.debug(
+            "Lazy import of %s raised %s; falling back to full discovery", module_name, exc
+        )
     except Exception as exc:
         logger.debug("Lazy import of %s failed: %s", module_name, exc)
     return _registry.get(source_type)

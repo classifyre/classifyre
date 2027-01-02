@@ -22,6 +22,7 @@ import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useFormatDuration } from "@/hooks/use-format-duration";
 import { RunnerAssetsTable } from "@/components/runner-assets-table";
 import { ScanNeighbours } from "./scan-neighbours";
+import { TagProblems } from "./tag-problems";
 import { RunnerLogViewer } from "@/components/runner-log-viewer";
 import { useServerConfig } from "@/components/dashboard-layout";
 import { useRunnerWebSocket } from "@/hooks/use-runner-websocket";
@@ -499,6 +500,8 @@ export function ScanDetail({
                 })()}
               </Card>
             )}
+
+          <TagProblems problems={runner.tagProblems} />
 
           <CohortYieldTable cohortYield={runner.cohortYield} />
 

@@ -16,6 +16,7 @@ from .utils.torch_runtime import configure_torch_runtime
 
 configure_torch_runtime()
 
+from .tags import NOTES, TagProblems, problem_text  # noqa: E402
 from .utils.process_secrets import consume_request_file, protect_process  # noqa: E402
 from .utils.redaction import Redactor, redact_generic, sanitize_for_logging  # noqa: E402
 
@@ -219,6 +220,22 @@ def _asset_to_payload(asset: Any) -> dict[str, Any]:
     if isinstance(asset, dict):
         return cast(dict[str, Any], asset)
     raise TypeError(f"Unsupported asset payload type: {type(asset)}")
+
+
+def _report_tag_problems(source: Any, sink: Any, redactor: Redactor | None) -> None:
+    """Say once per tag and reason what went wrong with tags, in the log and on the run.
+
+    A person who set another value than the notebook is no problem, only worth
+    knowing, so those lines are not warnings.
+    """
+    # Not `or`: an empty list is false, and the sink has to get what is added.
+    problems = getattr(sink, "tag_problems", None)
+    if problems is None:
+        problems = TagProblems()
+    problems.merge(source.tag_problems.items())
+    for problem in problems.items():
+        level = logging.INFO if problem["reason"] in NOTES else logging.WARNING
+        logger.log(level, "%s", _safe_text(problem_text(problem), redactor))
 
 
 async def _flush_buffered_edges(source: Any, sink: Any, redactor: Redactor | None = None) -> None:
@@ -1188,6 +1205,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
                         sink, "set_listing_complete"
                     ):
                         sink.set_listing_complete()
+
+                    _report_tag_problems(source, sink, redactor)
 
                     # Relationships go *before* finish(): finish() finalizes the
                     # run and marks it COMPLETED, and edges that land after that

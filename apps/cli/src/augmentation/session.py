@@ -29,6 +29,7 @@ from ..notebook.child import ChildProcessError, NotebookChildProcess
 from ..notebook.groups import warm_declared_groups
 from ..notebook.packages import install as install_packages
 from ..pipeline.asset_payload_server import AssetPayloadServer
+from ..tags import SaidTag
 from ..utils.hashing import unhash_id
 from ..utils.urn import normalize_urn_or_none
 from .contract import validate_augmentation_notebook
@@ -427,18 +428,11 @@ class AugmentationSession:
                         continue
                     namespaced[name] = value
 
-        tags = patch.get("tags")
-        if isinstance(tags, dict) and tags:
-            clean = {
-                str(key).strip(): str(value).strip()
-                for key, value in tags.items()
-                if str(key).strip() and str(value).strip()
-            }
-            if clean:
-                record = getattr(self._source, "record_augmentation_tags", None)
-                if callable(record):
-                    record(asset_hash, clean)
-                self.stats.tags += len(clean)
+        # Also when there are none: then the notebook said that, and a tag it
+        # set in an earlier scan is taken back.
+        tags = [SaidTag(**said) for said in patch.get("tags") or []]
+        self._source.record_augmentation_tags(asset_hash, tags)
+        self.stats.tags += len(tags)
 
         links = patch.get("links")
         if isinstance(links, list) and links:

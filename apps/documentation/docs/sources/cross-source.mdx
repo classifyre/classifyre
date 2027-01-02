@@ -104,7 +104,7 @@ million assets is one loop.
 
 | Call | Does |
 | --- | --- |
-| `ctx.tag(asset, key, value, severity=None)` | Tags an asset. `key` is the key of an **active Tag detector**; one that does not exist is refused with the list of valid keys. |
+| `ctx.tag(asset, key, value, severity=None, column=None)` | Tags an asset, or one of its columns. `key` is the key of an **active Tag detector**. A tag that does not exist, or a value it does not allow, is skipped with a warning: the scan goes on and every other tag is saved. |
 | `ctx.tags(asset, {key: value})` | Several tags at once. |
 | `ctx.link(a, b, relation="REFERENCES")` | A link between two assets. Each end is an asset from a query, an asset id, or a URN. |
 | `ctx.means(asset, "term-key")` | "This asset means that glossary term." A term that does not exist yet links once it is defined. |
@@ -119,10 +119,12 @@ Every tag and link records the source and run that wrote it, and the product
 shows it. That matters in three ways:
 
 - **Nothing is overwritten.** A tag you write never replaces the asset's own tag
-  with the same key, or another source's. A link that a connector or a person
+  with the same key, or another source's. What a person set comes before all of
+  them, and a tag a person removed stays removed. A link that a connector or a person
   already holds is left as it is, and counted as *skipped* in the run log.
 - **Two sources can say the same thing.** If sources A and B both tag an asset
-  `needs-review`, the asset has two tags, one from each.
+  `needs-review`, both are kept. One counts: what the asset's own source says,
+  otherwise what was said first.
 - **It is yours to take back.** `list_source_augmentations` (MCP) shows what a
   source has written; `retract_source_augmentations` takes all of it back.
   Deleting the source removes what it wrote.
@@ -141,7 +143,8 @@ looks at part of the workspace, say so, and nothing is retired:
 ctx.set_partial_coverage("only findings since yesterday")
 ```
 
-A run that is stopped or fails retires nothing either. And inside
+A run that is stopped or fails retires nothing either, and neither does one
+that could not save all of its tags. And inside
 `augment_sources()` a read does not declare partial coverage by itself, because
 an augmentation owns no cohort — only your own `set_partial_coverage` does.
 

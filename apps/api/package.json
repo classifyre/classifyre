@@ -17,7 +17,7 @@
     "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
     "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json",
     "test:e2e:remote": "TEST_API_URL=${TEST_API_URL:-http://localhost:8000/} NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.remote.json",
-    "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json test/source.e2e-spec.ts test/directory-sign-in.e2e-spec.ts",
+    "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json test/source.e2e-spec.ts test/directory-sign-in.e2e-spec.ts test/tags.e2e-spec.ts",
     "test:integration:run": "bash ./scripts/run-integration-tests.sh",
     "prisma:generate": "bunx prisma generate",
     "prisma:migrate": "bunx prisma migrate dev",

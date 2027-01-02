@@ -6,7 +6,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Any
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class AssetType(StrEnum):
@@ -263,6 +263,24 @@ class ScanCacheState(BaseModel):
     )
 
 
+class AssertedTag(BaseModel):
+    """
+    One tag a notebook set on an asset, or on one of its columns
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    key: str = Field(..., description='Key of the tag', min_length=1)
+    value: Any = Field(
+        ...,
+        description='The value as the notebook wrote it: text, number, yes/no, list or object',
+    )
+    column: str | None = Field(
+        None, description='The column it is set on. Without it: the asset'
+    )
+
+
 class ScanStats(BaseModel):
     """
     Statistics about detector scan for an asset
@@ -353,6 +371,16 @@ class SingleAssetScanResults(BaseModel):
     )
     findings: list[DetectionResult] | None = Field(
         None, description='Detector findings for this asset', title='Findings'
+    )
+    asserted_tags: list[AssertedTag] | None = Field(
+        None,
+        description='Tags the notebook set on this asset and on its columns, after the check in the CLI. The API checks again and stores them. Left out when nothing was said, and by a CLI from before tags had a store.',
+        title='Asserted Tags',
+    )
+    asserted_tags_complete: bool | None = Field(
+        None,
+        description='True when asserted_tags is everything the notebook says about this asset: what it said in an earlier run and not now is withdrawn.',
+        title='Asserted Tags Complete',
     )
     scan_stats: ScanStats | None = Field(
         None,

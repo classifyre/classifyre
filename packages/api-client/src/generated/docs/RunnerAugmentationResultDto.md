@@ -9,6 +9,7 @@ Name | Type
 `written` | number
 `skipped` | number
 `dropped` | number
+`problems` | Array&lt;object&gt;
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "written": null,
   "skipped": null,
   "dropped": null,
+  "problems": null,
 } satisfies RunnerAugmentationResultDto
 
 console.log(example)

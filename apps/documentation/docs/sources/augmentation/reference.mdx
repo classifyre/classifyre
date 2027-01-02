@@ -166,7 +166,7 @@ connector's own credentials.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Tag silently missing from findings | No Tag detector with that key | Create a Tag detector with the same key; the preview names unmatched keys |
+| Tag silently missing from findings | No Tag detector with that key | Create a Tag detector with the same key; the preview and the page of the scan name unmatched keys |
 | Asset ingested unchanged + warning | The notebook raised, timed out, or the patch was malformed | Read the warning; fix the cell; re-run |
 | Warnings stop mid-run + "disabled" in summary | `max_consecutive_failures` tripped | Fix the systematic error (often a bad secret or import); re-run |
 | `payload()` is `None` | Row-shaped source — there are no bytes | Use `rows()` / `raw_pages()` instead |

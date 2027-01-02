@@ -23,6 +23,7 @@ Why the system is built the way it is. One file per decision, in the [MADR](http
 | [0017](0017-email-goes-through-a-mail-server-of-the-customer.md) | Email goes through a mail server of the customer | proposed | 2026-12-27 |
 | [0018](0018-the-metric-compiler-of-apache-ossie-is-copied.md) | Metrics are compiled with a copy of Apache Ossie's compiler, at one fixed commit | proposed | 2026-12-27 |
 | [0019](0019-business-objects-are-terms-of-the-glossary.md) | Business objects are terms of the glossary, not a second vocabulary | proposed | 2026-12-27 |
+| [0020](0020-tags-have-typed-values-and-their-own-store.md) | Tags have typed values and a store of their own | proposed | 2027-01-02 |
 
 Decisions 0002 to 0012 were recorded afterwards, from the code and the PRDs. Their date is when the decision was made or built.
 

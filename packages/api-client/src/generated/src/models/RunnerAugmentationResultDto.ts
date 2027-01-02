@@ -37,6 +37,12 @@ export interface RunnerAugmentationResultDto {
      * @memberof RunnerAugmentationResultDto
      */
     dropped?: number;
+    /**
+     * Tags only: why some were skipped, once per tag and reason. The right ones of the same call are saved.
+     * @type {Array<object>}
+     * @memberof RunnerAugmentationResultDto
+     */
+    problems?: Array<object>;
 }
 
 /**
@@ -60,6 +66,7 @@ export function RunnerAugmentationResultDtoFromJSONTyped(json: any, ignoreDiscri
         'written': json['written'],
         'skipped': json['skipped'] == null ? undefined : json['skipped'],
         'dropped': json['dropped'] == null ? undefined : json['dropped'],
+        'problems': json['problems'] == null ? undefined : json['problems'],
     };
 }
 
@@ -77,6 +84,7 @@ export function RunnerAugmentationResultDtoToJSONTyped(value?: RunnerAugmentatio
         'written': value['written'],
         'skipped': value['skipped'],
         'dropped': value['dropped'],
+        'problems': value['problems'],
     };
 }
 

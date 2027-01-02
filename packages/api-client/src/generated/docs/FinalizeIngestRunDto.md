@@ -21,6 +21,7 @@ Name | Type
 `discoveryComplete` | boolean
 `cohortStats` | object
 `detectorsDegraded` | Array&lt;string&gt;
+`tagProblems` | Array&lt;object&gt;
 
 ## Example
 
@@ -44,6 +45,7 @@ const example = {
   "discoveryComplete": null,
   "cohortStats": null,
   "detectorsDegraded": null,
+  "tagProblems": null,
 } satisfies FinalizeIngestRunDto
 
 console.log(example)

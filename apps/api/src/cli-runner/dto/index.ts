@@ -19,6 +19,12 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
+import {
+  TAG_PROBLEM_REASONS,
+  type TagProblem,
+  type TagProblemReason,
+} from '../../tags/tag-problems';
+
 export const LOG_LEVELS = [
   'TRACE',
   'DEBUG',
@@ -236,6 +242,16 @@ export class RunnerDto {
       'so this never downgrades a run on its own.',
   })
   relationshipsDropped: number;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    type: () => [RunnerTagProblemDto],
+    description:
+      'What went wrong with tags, once per tag and reason. A tag never fails ' +
+      'a run; anything but person_set and person_removed makes it WARNING.',
+  })
+  tagProblems?: RunnerTagProblemDto[] | null;
 
   @ApiProperty({
     required: false,
@@ -949,6 +965,20 @@ export class RunnerDetectorItemDto {
   @ApiProperty() type!: string;
   @ApiProperty() isActive!: boolean;
   @ApiProperty() version!: number;
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    type: Object,
+    description: 'Tags only: what the tag holds. Null: any text.',
+  })
+  value?: Record<string, unknown> | null;
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    type: [String],
+    description: 'Tags only: where it can be set.',
+  })
+  appliesTo?: string[] | null;
 }
 
 export class RunnerDetectorQueryResponseDto {
@@ -960,8 +990,24 @@ export class RunnerDetectorQueryResponseDto {
 export class RunnerAugmentationTagDto {
   @ApiProperty({ description: 'Platform id of the asset (QueriedAsset.id).' })
   assetId!: string;
-  @ApiProperty({ description: 'Key of an active Tag detector.' }) key!: string;
-  @ApiProperty() value!: string;
+  @ApiProperty({ description: 'Key of a tag.' }) key!: string;
+  @ApiProperty({
+    type: Object,
+    description: 'What the tag allows: text, number, yes/no, list or object.',
+  })
+  value!: unknown;
+  @ApiProperty({ required: false, description: 'Set it on this column.' })
+  column?: string;
+  @ApiProperty({
+    required: false,
+    description: '`value` is a list of values written one by one.',
+  })
+  several?: boolean;
+  @ApiProperty({
+    required: false,
+    description: 'The value as text, for a tag that takes any text.',
+  })
+  text?: string;
   @ApiProperty({
     required: false,
     description: 'Lowered to the Tag detector severity when it asks for more.',
@@ -1004,6 +1050,26 @@ export class RunnerAugmentationEdgesDto {
   edges!: RunnerAugmentationEdgeDto[];
 }
 
+export class RunnerTagProblemDto {
+  @ApiProperty({ enum: TAG_PROBLEM_REASONS }) reason!: TagProblemReason;
+  @ApiProperty({ required: false }) tag?: string;
+  @ApiProperty({ description: 'On how many assets.' }) count!: number;
+  @ApiProperty({ required: false, type: [String], maxItems: 3 })
+  names?: string[];
+  @ApiProperty({
+    required: false,
+    type: [String],
+    maxItems: 3,
+    description: 'Values that were not allowed. Never of a tag for any text.',
+  })
+  got?: string[];
+  @ApiProperty({ required: false, description: 'What the tag allows.' })
+  needs?: string;
+  @ApiProperty({ required: false, description: 'The key probably meant.' })
+  hint?: string;
+  @ApiProperty({ description: 'The problem in one sentence.' }) text!: string;
+}
+
 export class RunnerAugmentationResultDto {
   @ApiProperty() written!: number;
   @ApiProperty({
@@ -1017,6 +1083,14 @@ export class RunnerAugmentationResultDto {
       'Rows that could not be placed, e.g. an asset linked to itself.',
   })
   dropped?: number;
+  @ApiProperty({
+    required: false,
+    type: [Object],
+    description:
+      'Tags only: why some were skipped, once per tag and reason. The right ' +
+      'ones of the same call are saved.',
+  })
+  problems?: TagProblem[];
 }
 
 export class RunnerAugmentationFinishDto {

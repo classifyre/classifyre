@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, Mapping
+from collections.abc import AsyncGenerator
 from typing import Protocol, runtime_checkable
 
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
+from ..tags import SaidTag
 
 
 @runtime_checkable
@@ -16,9 +17,7 @@ class ContentProvider(Protocol):
 
     async def fetch_bytes(self, asset_id: str) -> tuple[bytes, str] | None: ...
 
-    def asset_tags(self, asset_hash: str) -> Mapping[str, str]: ...
-
-    def asset_tag_severities(self, asset_hash: str) -> Mapping[str, str]: ...
+    def said_tags(self, asset_hash: str) -> list[SaidTag]: ...
 
     def asserts_complete_tags(self, asset_hash: str) -> bool: ...
 

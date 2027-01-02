@@ -46,6 +46,7 @@ from ...notebook.sdk import (
     iter_assets,
     iter_relationships,
     namespace,
+    said_tags,
 )
 from ...notebook.serialize import (
     cell_id_of,
@@ -446,7 +447,11 @@ def _cell_line(exc: BaseException) -> str:
 
 
 def _asset_to_dict(asset: Asset) -> dict[str, Any]:
+    said, wrong = said_tags(asset.tags, asset.column_tags)
     payload = asdict(asset)
+    for key in ("tags", "column_tags"):
+        payload.pop(key)
+    payload.update(said_tags=said, tag_shapes=wrong)
     for key in ("created_at", "updated_at"):
         value = payload.get(key)
         if value is not None and not isinstance(value, str):

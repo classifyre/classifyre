@@ -20,6 +20,13 @@ import {
     SourceInfoDtoToJSON,
     SourceInfoDtoToJSONTyped,
 } from './SourceInfoDto';
+import type { RunnerTagProblemDto } from './RunnerTagProblemDto';
+import {
+    RunnerTagProblemDtoFromJSON,
+    RunnerTagProblemDtoFromJSONTyped,
+    RunnerTagProblemDtoToJSON,
+    RunnerTagProblemDtoToJSONTyped,
+} from './RunnerTagProblemDto';
 import type { TextCoverageDto } from './TextCoverageDto';
 import {
     TextCoverageDtoFromJSON,
@@ -160,6 +167,12 @@ export interface SearchRunnerItemDto {
      * @memberof SearchRunnerItemDto
      */
     relationshipsDropped: number;
+    /**
+     * What went wrong with tags, once per tag and reason. A tag never fails a run; anything but person_set and person_removed makes it WARNING.
+     * @type {Array<RunnerTagProblemDto>}
+     * @memberof SearchRunnerItemDto
+     */
+    tagProblems?: Array<RunnerTagProblemDto> | null;
     /**
      * Fingerprint of the scope-determining config this run covered. Runs sharing a fingerprint are directly comparable.
      * @type {string}
@@ -336,6 +349,7 @@ export function SearchRunnerItemDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'relationshipsFailed': json['relationshipsFailed'],
         'relationshipsLost': json['relationshipsLost'],
         'relationshipsDropped': json['relationshipsDropped'],
+        'tagProblems': json['tagProblems'] == null ? undefined : ((json['tagProblems'] as Array<any>).map(RunnerTagProblemDtoFromJSON)),
         'scopeFingerprint': json['scopeFingerprint'] == null ? undefined : json['scopeFingerprint'],
         'totalFindings': json['totalFindings'],
         'findingsCreated': json['findingsCreated'],
@@ -384,6 +398,7 @@ export function SearchRunnerItemDtoToJSONTyped(value?: SearchRunnerItemDto | nul
         'relationshipsFailed': value['relationshipsFailed'],
         'relationshipsLost': value['relationshipsLost'],
         'relationshipsDropped': value['relationshipsDropped'],
+        'tagProblems': value['tagProblems'] == null ? undefined : ((value['tagProblems'] as Array<any>).map(RunnerTagProblemDtoToJSON)),
         'scopeFingerprint': value['scopeFingerprint'],
         'totalFindings': value['totalFindings'],
         'findingsCreated': value['findingsCreated'],

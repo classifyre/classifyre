@@ -1,0 +1,1 @@
+Tags have typed values and a place of their own: a value a person sets on an asset, a column, a Data Product or a lineage link stays after every scan and purge, and comes before what a notebook says. Existing tags are copied when the workspace starts.

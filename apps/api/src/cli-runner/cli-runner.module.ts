@@ -18,6 +18,7 @@ import { RunnerAssetQueryService } from './runner-asset-query.service';
 import { RunnerCatalogQueryService } from './runner-catalog-query.service';
 import { RunnerAugmentationService } from './runner-augmentation.service';
 import { GraphService } from '../graph.service';
+import { ScanTagsService } from '../tags/scan-tags.service';
 import { EmbeddingModule } from '../embedding/embedding.module';
 import { CohortWeightsService } from '../cohort/cohort-weights.service';
 import { CohortController } from '../cohort/cohort.controller';
@@ -38,6 +39,7 @@ import { CohortController } from '../cohort/cohort.controller';
     RunnerAssetQueryService,
     RunnerCatalogQueryService,
     RunnerAugmentationService,
+    ScanTagsService,
     GraphService,
     CohortWeightsService,
   ],

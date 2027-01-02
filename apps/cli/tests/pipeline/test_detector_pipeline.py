@@ -17,6 +17,7 @@ from src.models.generated_single_asset_scan_results import (
 )
 from src.pipeline.detector_pipeline import DetectorPipeline
 from src.sources.base import BaseSource
+from src.tags import SaidTag
 
 
 class DummySource(BaseSource):
@@ -715,8 +716,8 @@ class TaggingSource(DummySource):
         super().__init__(recipe, content="")
         self._tags = tags
 
-    def asset_tags(self, asset_hash: str) -> dict[str, str]:
-        return self._tags.get(asset_hash, {})
+    def said_tags(self, asset_hash: str) -> list[SaidTag]:
+        return [SaidTag(key, value) for key, value in self._tags.get(asset_hash, {}).items()]
 
 
 def make_tag_detector(key: str, name: str, label: str, severity: str = "high"):

@@ -1214,7 +1214,8 @@ export class SourcesController {
       'Permanently delete assets of the source, along with their findings, extractions, ' +
       'correlation values, signatures and chunks (all cascade via FK). Correlation fingerprints ' +
       'are recomputed in the background. Irreversible. Governed assets (an owner on them or ' +
-      'their source) are never purged: they are kept and counted in keptGoverned.\n\n' +
+      'their source) and assets a person tagged are never purged: they are kept and counted in ' +
+      'keptGoverned.\n\n' +
       'With no query parameters this deletes EVERY asset of the source. The optional predicate ' +
       'exists for the case a scan can never resolve on its own: when a connector narrows its ' +
       'scope (one source split into two), the assets it used to produce stay behind forever, ' +

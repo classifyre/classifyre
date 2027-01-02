@@ -660,6 +660,7 @@ docs/RunnerQueuePositionDto.md
 docs/RunnerSourceItemDto.md
 docs/RunnerSourceQueryDto.md
 docs/RunnerSourceQueryResponseDto.md
+docs/RunnerTagProblemDto.md
 docs/RunnersApi.md
 docs/RunnersChartsTimelineBucketDto.md
 docs/RunnersChartsTopSourceDto.md
@@ -738,6 +739,7 @@ docs/SemanticsSuggestionsDto.md
 docs/SendTenantWebhookTestDto.md
 docs/SetDataConnectionExposureDto.md
 docs/SetInquiryAutoPullDto.md
+docs/SetTagDto.md
 docs/SetWorkerQueuePausedDto.md
 docs/SetWorkflowStorageDto.md
 docs/SettingsApi.md
@@ -775,6 +777,18 @@ docs/SuggestedHoldsDto.md
 docs/SuggestedKeyDto.md
 docs/SuggestedLinkDto.md
 docs/SuggestedMetricDto.md
+docs/TagListItemDto.md
+docs/TagOnDto.md
+docs/TagPersonDto.md
+docs/TagPlace.md
+docs/TagSaidDto.md
+docs/TagSaidDtoValue.md
+docs/TagSourceDto.md
+docs/TagSummaryDto.md
+docs/TagTargetDto.md
+docs/TagUsesDto.md
+docs/TagsApi.md
+docs/TagsOnDto.md
 docs/TenantAdminDto.md
 docs/TenantDto.md
 docs/TenantEventDto.md
@@ -954,6 +968,7 @@ src/apis/SettingsApi.ts
 src/apis/SitemapApi.ts
 src/apis/SourcesApi.ts
 src/apis/StorageApi.ts
+src/apis/TagsApi.ts
 src/apis/ThreadsApi.ts
 src/apis/WebhooksApi.ts
 src/apis/WorkerQueuesApi.ts
@@ -1585,6 +1600,7 @@ src/models/RunnerQueuePositionDto.ts
 src/models/RunnerSourceItemDto.ts
 src/models/RunnerSourceQueryDto.ts
 src/models/RunnerSourceQueryResponseDto.ts
+src/models/RunnerTagProblemDto.ts
 src/models/RunnersChartsTimelineBucketDto.ts
 src/models/RunnersChartsTopSourceDto.ts
 src/models/RunnersChartsTotalsDto.ts
@@ -1660,6 +1676,7 @@ src/models/SemanticsSuggestionsDto.ts
 src/models/SendTenantWebhookTestDto.ts
 src/models/SetDataConnectionExposureDto.ts
 src/models/SetInquiryAutoPullDto.ts
+src/models/SetTagDto.ts
 src/models/SetWorkerQueuePausedDto.ts
 src/models/SetWorkflowStorageDto.ts
 src/models/SimilarFindingAssetDto.ts
@@ -1693,6 +1710,17 @@ src/models/SuggestedHoldsDto.ts
 src/models/SuggestedKeyDto.ts
 src/models/SuggestedLinkDto.ts
 src/models/SuggestedMetricDto.ts
+src/models/TagListItemDto.ts
+src/models/TagOnDto.ts
+src/models/TagPersonDto.ts
+src/models/TagPlace.ts
+src/models/TagSaidDto.ts
+src/models/TagSaidDtoValue.ts
+src/models/TagSourceDto.ts
+src/models/TagSummaryDto.ts
+src/models/TagTargetDto.ts
+src/models/TagUsesDto.ts
+src/models/TagsOnDto.ts
 src/models/TenantAdminDto.ts
 src/models/TenantDto.ts
 src/models/TenantEventDto.ts

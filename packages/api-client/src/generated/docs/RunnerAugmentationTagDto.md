@@ -8,7 +8,10 @@ Name | Type
 ------------ | -------------
 `assetId` | string
 `key` | string
-`value` | string
+`value` | object
+`column` | string
+`several` | boolean
+`text` | string
 `severity` | string
 
 ## Example
@@ -21,6 +24,9 @@ const example = {
   "assetId": null,
   "key": null,
   "value": null,
+  "column": null,
+  "several": null,
+  "text": null,
   "severity": null,
 } satisfies RunnerAugmentationTagDto
 

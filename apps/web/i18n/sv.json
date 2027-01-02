@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Rensa bort tillgångar",
       "title": "Rensa bort tillgångar?",
-      "cannotUndo": "De av källans tillgångar som inte är styrda tas bort permanent, liksom deras träffar. Det går inte att ångra.",
+      "cannotUndo": "De av källans tillgångar som varken är styrda eller taggade av en person tas bort permanent, liksom deras träffar. Det går inte att ångra.",
       "permanentTitle": "Permanent borttagning",
       "permanentBody": "Tillgångarna tas bort permanent, med extraherad text, träffar, korrelationsdata och textstycken. Bevisens fingeravtryck räknas om i bakgrunden.",
       "confirm": "Rensa bort tillgångar",
       "success": "Tillgångarna har rensats bort",
       "failed": "Det gick inte att rensa bort tillgångarna",
-      "successKept": "{{purged}} tillgångar har rensats bort. {{kept}} styrda tillgångar har behållits.",
-      "governedKept": "Styrda tillgångar – de som har en ägare eller vars källa har en – behålls. De tas aldrig bort."
+      "successKept": "{{purged}} tillgångar har rensats bort. {{kept}} styrda eller taggade tillgångar har behållits.",
+      "governedKept": "Två sorters tillgångar behålls och tas aldrig bort: styrda, med en ägare eller från en källa med en ägare, och sådana som en person har taggat."
     },
     "bulkRun": {
       "runAll": "Kör alla",
@@ -2867,7 +2867,32 @@
     },
     "older": "Äldre",
     "newer": "Nyare",
-    "failedToLoad": "Det gick inte att läsa in skanningen"
+    "failedToLoad": "Det gick inte att läsa in skanningen",
+    "tags": {
+      "title": "Några taggar hoppades över. Skanningen fortsatte utan dem.",
+      "notesTitle": "Taggar som personer har bestämt om",
+      "hint": "Menade du ”{{hint}}”?",
+      "countAssets": "Tillgångar: {{count}}",
+      "countTags": "Taggar: {{count}}",
+      "reason": {
+        "unknown": "Det finns ingen tagg med nyckeln ”{{tag}}”.",
+        "off": "”{{tag}}” är avstängd.",
+        "value": "”{{tag}}” tillåter inte {{got}}.",
+        "value_hidden": "”{{tag}}” tillåter inte det här värdet.",
+        "size": "Värdet för ”{{tag}}” är större än 64 kB.",
+        "place": "”{{tag}}” är inte avsedd för den här platsen, en tillgång eller en kolumn.",
+        "column": "”{{tag}}” anger en kolumn som inte finns: {{got}}.",
+        "stewards": "Bara ägare och data stewards får sätta ”{{tag}}”.",
+        "several": "”{{tag}}” tar ett värde och fick flera. Det första räknas.",
+        "shape": "Taggar måste vara en ordlista med nyckel och värde.",
+        "missing_asset": "ctx.tag() angav tillgångar som inte finns i den här arbetsytan.",
+        "own_asset": "ctx.tag() angav tillgångar i sin egen källa. Använd Asset(tags=...) för dem.",
+        "unsaved": "Några taggar från ctx.tag() kunde inte sparas. Taggar från tidigare skanningar lämnades som de var.",
+        "more": "Fler problem med taggar: {{count}}",
+        "person_set": "En person har satt ett annat värde för ”{{tag}}”. Det är det som räknas.",
+        "person_removed": "En person har tagit bort ”{{tag}}”. Den förblir borttagen."
+      }
+    }
   },
   "notifications": {
     "title": "Aviseringar",
@@ -6847,6 +6872,11 @@
           "delete": "Utdataport borttagen",
           "draft": "Utkast till utdataport skapat"
         }
+      },
+      "tag": {
+        "set": "Tagg satt",
+        "removed": "Tagg borttagen",
+        "scan_allowed": "Skanningens taggvärde gäller igen"
       }
     },
     "agentAction": "Agent: {{action}}"

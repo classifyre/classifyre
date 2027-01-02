@@ -56,6 +56,7 @@ from ..notebook.sdk import (
     MODULE_NAME,
     Context,
     NotebookFile,
+    _SaidTags,
     urn_for,
 )
 from ..utils.urn import normalize_urn_or_none
@@ -141,7 +142,7 @@ class AugmentedAsset:
         # this object ever reaches the parent, so hash/name/content are
         # structurally unreachable from a notebook.
         self._added_metadata: dict[str, Any] = {}
-        self._tags: dict[str, str] = {}
+        self._tags = _SaidTags()
         self._links: list[str] = []
         self._means: list[dict[str, Any]] = []
         self._new_urn: str | None = None
@@ -293,19 +294,14 @@ class AugmentedAsset:
             return
         self._added_metadata[name] = value
 
-    def tag(self, key: str, value: str) -> None:
-        """Assert a fact keyed by a Tag detector's key.
+    def tag(self, key: str, value: Any, *, column: str | None = None) -> None:
+        """Set a tag on this asset, or on one of its columns with ``column=``.
 
-        Each entry becomes a finding with that detector's label and severity.
-        A key with no matching Tag detector is skipped with a scan warning.
+        ``key`` is the key of the tag and ``value`` what it allows: text, a
+        number, yes/no, a list for several choices, or an object. A key or a
+        value the workspace does not know is skipped with a scan warning.
         """
-        name = str(key or "").strip()
-        text = str("" if value is None else value).strip()
-        if not name or not text:
-            self.warnings.append("Ignoring asset.tag() with an empty key or value")
-            return
-        existing = self._tags.get(name)
-        self._tags[name] = f"{existing}, {text}" if existing else text
+        self._tags.add(key, value, None if column is None else str(column))
 
     def link(self, other_hash: str) -> None:
         """Record an untyped "related" link to another asset by its hash."""
@@ -365,7 +361,7 @@ class AugmentedAsset:
         """The staged writes, for the parent to apply additively."""
         return {
             "metadata": dict(self._added_metadata),
-            "tags": dict(self._tags),
+            "tags": self._tags.items(),
             "links": list(self._links),
             "means": list(self._means),
             "urn": self._new_urn,

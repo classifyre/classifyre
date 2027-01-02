@@ -86,6 +86,18 @@ Whatever keeps files (results of a workflow, uploaded files) asks for storage th
 - A place counts once it was tested, writing included. The main button of the form runs the test if nobody did.
 - No S3 source yet: say why one is needed and open "Add an S3 source" in a new tab, so that nothing typed is lost.
 
+## Setting a tag
+
+> **Planned:** [PRD TAG](../../../docs/prd/tags/03-web.md#5-the-tags-card). Not in the app yet.
+
+Wherever something can have tags (asset, column, Data Product, link), they look and work the same: the parts in `components/tags/`.
+
+- **A card on the page, edited in place.** No drawer. A dialog only where many things get a tag at once, and for JSON.
+- One field per kind of value, the same in the card, the form, the filter and the dialog.
+- Only tags that fit the place and the person are offered. The others are listed with the reason.
+- What a person set is never replaced silently. Setting many at once counts those first, and leaves them alone unless asked.
+- Removing can be undone. Removing a tag that masks data asks first, and says what becomes readable.
+
 ## Importing a file
 
 Every import asks and answers the same way: `files/file-import-dialog.tsx` with `lib/file-import.ts`.

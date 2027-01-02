@@ -1588,14 +1588,14 @@
     "purgeAssets": {
       "button": "Assets löschen",
       "title": "Assets endgültig löschen?",
-      "cannotUndo": "Dies löscht die nicht geregelten Assets dieser Quelle samt ihren Befunden endgültig und kann nicht rückgängig gemacht werden.",
+      "cannotUndo": "Dies löscht die Assets dieser Quelle, die weder geregelt noch von einer Person getaggt sind, samt ihren Befunden endgültig und kann nicht rückgängig gemacht werden.",
       "permanentTitle": "Endgültige Entfernung",
       "permanentBody": "Diese Assets werden endgültig gelöscht – einschließlich extrahiertem Text, Befunden, Korrelationsdaten und Chunks. Beweismittel-Fingerprints werden im Hintergrund neu berechnet.",
       "confirm": "Assets löschen",
       "success": "Assets gelöscht",
       "failed": "Assets konnten nicht gelöscht werden",
-      "successKept": "{{purged}} Assets gelöscht. {{kept}} geregelte Assets wurden behalten.",
-      "governedKept": "Geregelte Assets – mit Eigentümer oder aus einer Quelle mit Eigentümer – bleiben erhalten: Sie werden nie gelöscht."
+      "successKept": "{{purged}} Assets gelöscht. {{kept}} geregelte oder getaggte Assets wurden behalten.",
+      "governedKept": "Zwei Arten von Assets bleiben erhalten und werden nie gelöscht: geregelte, also mit Eigentümer oder aus einer Quelle mit Eigentümer, und solche, die eine Person getaggt hat."
     },
     "bulkRun": {
       "runAll": "Alle starten",
@@ -2867,7 +2867,32 @@
     },
     "older": "Älter",
     "newer": "Neuer",
-    "failedToLoad": "Der Scan konnte nicht geladen werden"
+    "failedToLoad": "Der Scan konnte nicht geladen werden",
+    "tags": {
+      "title": "Einige Tags wurden übersprungen. Der Scan lief ohne sie weiter.",
+      "notesTitle": "Tags, über die Menschen entschieden haben",
+      "hint": "Ist „{{hint}}“ gemeint?",
+      "countAssets": "Betroffene Assets: {{count}}",
+      "countTags": "Betroffene Tags: {{count}}",
+      "reason": {
+        "unknown": "Es gibt kein Tag mit dem Schlüssel „{{tag}}“.",
+        "off": "„{{tag}}“ ist ausgeschaltet.",
+        "value": "„{{tag}}“ lässt {{got}} nicht zu.",
+        "value_hidden": "„{{tag}}“ lässt diesen Wert nicht zu.",
+        "size": "Der Wert für „{{tag}}“ ist größer als 64 KB.",
+        "place": "„{{tag}}“ ist für diese Stelle, ein Asset oder eine Spalte, nicht gedacht.",
+        "column": "„{{tag}}“ nennt eine Spalte, die es nicht gibt: {{got}}.",
+        "stewards": "Nur Eigentümer und Data Stewards dürfen „{{tag}}“ setzen.",
+        "several": "„{{tag}}“ nimmt einen Wert an und bekam mehrere. Der erste zählt.",
+        "shape": "Tags müssen ein Dictionary aus Schlüssel und Wert sein.",
+        "missing_asset": "ctx.tag() nannte Assets, die es in diesem Arbeitsbereich nicht gibt.",
+        "own_asset": "ctx.tag() nannte Assets der eigenen Quelle. Für sie ist Asset(tags=...) da.",
+        "unsaved": "Einige Tags aus ctx.tag() konnten nicht gespeichert werden. Tags aus früheren Scans blieben, wie sie waren.",
+        "more": "Weitere Probleme mit Tags: {{count}}",
+        "person_set": "Jemand hat für „{{tag}}“ einen anderen Wert gesetzt. Dieser zählt.",
+        "person_removed": "Jemand hat „{{tag}}“ entfernt. Es bleibt entfernt."
+      }
+    }
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -6847,6 +6872,11 @@
           "delete": "Output-Port entfernt",
           "draft": "Output-Port entworfen"
         }
+      },
+      "tag": {
+        "set": "Tag gesetzt",
+        "removed": "Tag entfernt",
+        "scan_allowed": "Tag-Wert des Scans gilt wieder"
       }
     },
     "agentAction": "Agent: {{action}}"

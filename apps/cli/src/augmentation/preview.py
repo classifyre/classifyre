@@ -9,7 +9,7 @@ from ``extract_raw()``, and runs ``setup()`` / ``augment(asset)`` /
 
 No sink, no run record, no ingestion — read-only. The answer is an
 ``ExecutionResponse`` whose ``assets`` carry per-asset **diffs**: metadata
-added, tags asserted (and whether each key matches a live Tag detector), links
+added, tags set (and whether the workspace allows each one), links
 added, URN change, edges yielded, and warnings.
 """
 
@@ -27,6 +27,8 @@ from ..notebook.protocol import (
     ExecutionStatus,
 )
 from ..notebook.redact import Redactor
+from ..sources.base import BaseSource
+from ..tags import SKIPPED, TagBook, TagProblems, tag_text
 from .contract import validate_augmentation_notebook
 from .session import AugmentationSession, augmentation_config_of
 
@@ -34,44 +36,6 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_PREVIEW_ASSETS = 5
 MAX_PREVIEW_ASSETS = 25
-
-
-def _tag_keys_from_recipe(recipe: dict[str, Any], source: Any) -> set[str]:
-    """Keys a live Tag detector would resolve, from this run's recipe.
-
-    The API hydrates runtime TAG detectors into ``recipe.detectors`` before
-    dispatch (see cli-runner), so the dispatched recipe is authoritative. A
-    detector entry names its tag key via ``custom_detector_key`` (top level or
-    under ``config``); a bare ``TAG`` pipeline entry carries ``key``.
-    """
-    keys: set[str] = set()
-    detectors = recipe.get("detectors")
-    if not isinstance(detectors, list):
-        return keys
-    for entry in detectors:
-        if not isinstance(entry, dict):
-            continue
-        if str(entry.get("type") or "").strip().upper() not in {"TAG", "CUSTOM"}:
-            continue
-        for holder in (entry, entry.get("config")):
-            if not isinstance(holder, dict):
-                continue
-            for field in ("custom_detector_key", "key"):
-                value = holder.get(field)
-                if isinstance(value, str) and value.strip():
-                    keys.add(value.strip())
-    if not keys:
-        # Fall back to the detectors the pipeline would actually build: exact,
-        # at the cost of constructing them.
-        try:
-            from ..pipeline.detector_pipeline import DetectorPipeline
-
-            pipeline = DetectorPipeline.from_recipe(recipe, source, "preview")
-            runners = DetectorPipeline._tag_runners(pipeline.detectors)
-            keys.update(runners)
-        except Exception as exc:
-            logger.debug("Could not resolve live Tag detector keys: %s", exc)
-    return keys
 
 
 async def preview_augment(
@@ -148,7 +112,7 @@ async def preview_augment(
     source.attach_augmentation(session)
 
     samples: list[dict[str, Any]] = []
-    tag_keys = _tag_keys_from_recipe(recipe, source)
+    book = TagBook.from_recipe(recipe)
     try:
         await session.startup()
         if not session.enabled:
@@ -168,7 +132,7 @@ async def preview_augment(
             for asset in batch:
                 if seen >= count:
                     break
-                samples.append(await _preview_one(session, source, asset, tag_keys, redactor))
+                samples.append(await _preview_one(session, source, asset, book, redactor))
                 seen += 1
             if seen >= count:
                 break
@@ -211,28 +175,32 @@ async def _preview_one(
     session: AugmentationSession,
     source: Any,
     asset: Any,
-    tag_keys: set[str],
+    book: TagBook,
     redactor: Redactor,
 ) -> dict[str, Any]:
     asset_hash = str(getattr(asset, "hash", "") or "")
     before_links = list(getattr(asset, "links", None) or [])
     before_urn = getattr(asset, "urn", None)
-    try:
-        before_tags = dict(source.asset_tags(asset_hash))
-    except Exception:
-        before_tags = {}
     warnings_before = len(session.warnings)
     edges_before = session.stats.edges
 
     await session.augment(asset)
 
-    try:
-        after_tags = dict(source.asset_tags(asset_hash))
-    except Exception:
-        after_tags = {}
-    captured_tags = {key: value for key, value in after_tags.items() if key not in before_tags}
-
     after = getattr(asset, "metadata", None) or {}
+    name = str(getattr(asset, "name", "") or "")
+    # The same check, in the same words, as the scan will use.
+    problems = TagProblems()
+    columns = after.get("columns") if isinstance(after, dict) else None
+    tags: dict[str, dict[str, Any]] = {}
+    for said in BaseSource.said_tags(source, asset_hash):
+        value = book.check(said, name=name, columns=columns, problems=problems)
+        kept = value is not SKIPPED
+        label = said.key if said.column is None else f"{said.key} ({said.column})"
+        tags[label] = {
+            "value": tag_text(value if kept else said.value),
+            "matchesTagDetector": kept,
+        }
+
     added_metadata = after.get("augmentation") if isinstance(after, dict) else {}
     if not isinstance(added_metadata, dict):
         added_metadata = {}
@@ -246,17 +214,14 @@ async def _preview_one(
     redacted: dict[str, Any] = redactor.redact_deep(
         {
             "hash": str(getattr(asset, "hash", "") or ""),
-            "name": str(getattr(asset, "name", "") or ""),
+            "name": name,
             "kind": str(getattr(asset, "asset_kind", "") or ""),
             "metadataAdded": dict(added_metadata),
-            "tags": {
-                key: {"value": value, "matchesTagDetector": key in tag_keys}
-                for key, value in captured_tags.items()
-            },
+            "tags": tags,
             "linksAdded": [link for link in after_links if link not in before_links],
             "urn": {"before": before_urn, "after": getattr(asset, "urn", None)},
             "edges": len(drained),
-            "warnings": session.warnings[warnings_before:],
+            "warnings": [*session.warnings[warnings_before:], *problems.texts()],
             "augmentedEdges": session.stats.edges - edges_before,
         }
     )

@@ -82,6 +82,7 @@ import { InquiryActivityService } from './inquiry-activity.service';
 import { CASE_PULL } from './cases/case-pull.port';
 import { CASE_CLEANUP } from './cases/case-cleanup.port';
 import { CaseCleanupService } from './cases/case-cleanup.service';
+import { ScanTagsService } from './tags/scan-tags.service';
 import { CaseEscalationService } from './cases/case-escalation.service';
 import { CaseFindingFiltersService } from './cases/case-finding-filters.service';
 import { CaseCleanupController } from './controllers/case-cleanup.controller';
@@ -97,6 +98,7 @@ import { ExploreViewsService } from './explore/explore-views.service';
 import { EmbeddingModule } from './embedding/embedding.module';
 import { FindingStatsModule } from './stats/finding-stats.module';
 import { GlossaryModule } from './glossary/glossary.module';
+import { TagsModule } from './tags/tags.module';
 import { CaseLeadsController } from './controllers/case-leads.controller';
 import { CaseEventsController } from './controllers/case-events.controller';
 import { CaseLeadsService } from './case-leads.service';
@@ -189,6 +191,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     FindingStatsModule,
     MaintenanceModule,
     GlossaryModule,
+    TagsModule,
   ],
   controllers: [
     HealthController,
@@ -242,6 +245,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     SourceService,
     SourceFilesService,
     AssetService,
+    ScanTagsService,
     ExploreOverviewService,
     ExploreOverlayService,
     FindingsService,

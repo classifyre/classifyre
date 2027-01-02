@@ -109,6 +109,12 @@ export interface FinalizeIngestRunDto {
      * @memberof FinalizeIngestRunDto
      */
     detectorsDegraded?: Array<string>;
+    /**
+     * What went wrong with tags, once per tag and reason: reason, tag, count, and up to three names and values. A tag never fails a scan; what people decided themselves is a note and does not make it a warning either.
+     * @type {Array<object>}
+     * @memberof FinalizeIngestRunDto
+     */
+    tagProblems?: Array<object>;
 }
 
 /**
@@ -145,6 +151,7 @@ export function FinalizeIngestRunDtoFromJSONTyped(json: any, ignoreDiscriminator
         'discoveryComplete': json['discoveryComplete'] == null ? undefined : json['discoveryComplete'],
         'cohortStats': json['cohortStats'] == null ? undefined : json['cohortStats'],
         'detectorsDegraded': json['detectorsDegraded'] == null ? undefined : json['detectorsDegraded'],
+        'tagProblems': json['tagProblems'] == null ? undefined : json['tagProblems'],
     };
 }
 
@@ -174,6 +181,7 @@ export function FinalizeIngestRunDtoToJSONTyped(value?: FinalizeIngestRunDto | n
         'discoveryComplete': value['discoveryComplete'],
         'cohortStats': value['cohortStats'],
         'detectorsDegraded': value['detectorsDegraded'],
+        'tagProblems': value['tagProblems'],
     };
 }
 

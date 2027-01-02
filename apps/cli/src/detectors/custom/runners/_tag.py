@@ -16,12 +16,15 @@ notebook attached to the asset.
 
 from __future__ import annotations
 
+from typing import Any
+
 from ....models.generated_detectors import (
     PipelineResult,
     Severity,
     TagPipelineSchema,
 )
 from ....models.generated_single_asset_scan_results import DetectionResult
+from ....tags import tag_text
 from ._base import BaseRunner
 
 #: Matches the schema default. A tag has no confidence to derive a severity
@@ -84,7 +87,7 @@ class TagRunner(BaseRunner):
             return self.severity, True
         return asked, False
 
-    def tag_finding(self, value: str, severity: str | Severity | None = None) -> DetectionResult:
+    def tag_finding(self, value: Any, severity: str | Severity | None = None) -> DetectionResult:
         """One finding for one value the notebook asserted under this key.
 
         ``severity`` is what the connector *asked for*, not an already-bounded
@@ -92,7 +95,7 @@ class TagRunner(BaseRunner):
         so a capped tag can be explained from the finding itself rather than
         from a log line nobody kept.
         """
-        text = str(value).strip()
+        text = tag_text(value)
         applied, lowered = self.bound_severity(severity)
         return self._make_result(
             finding_type=f"tag:{self.label}",

@@ -114,7 +114,8 @@ export async function governedAssetWhere(
 /**
  * The assets a purge keeps (GOV §4, DQ §5.8, §5.10): the governed ones, and
  * any that carry a protection someone set — a row filter, a column hidden,
- * masked or classified, or an open steward or custodian role. Their rows
+ * masked or classified, or an open steward or custodian role — and any a person
+ * tagged, or a link of which (docs/prd/tags/01-model-and-guard.md §9). Their rows
  * cascade with the asset, and a re-scan brings the asset back with the same
  * id but without them: grant holders would then see every row and every
  * column, past ALL_ROWS_REQUIRED and UNMASK_REQUIRED.
@@ -128,6 +129,9 @@ export async function protectedAssetWhere(
   ]);
   const clauses: Prisma.AssetWhereInput[] = [
     { rowPolicy: { isNot: null } },
+    { tagAssignments: { some: { origin: 'PERSON' } } },
+    { tagAssignmentsFrom: { some: { origin: 'PERSON' } } },
+    { tagAssignmentsTo: { some: { origin: 'PERSON' } } },
     {
       columnAnnotations: {
         some: {

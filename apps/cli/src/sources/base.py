@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
 from ..outputs.rest import IngestEdge
+from ..tags import SaidTag, TagProblems
 
 if TYPE_CHECKING:
     from ..utils.file_parser import ParsedBytes
@@ -122,10 +123,14 @@ class BaseSource(ABC):
         # attach_augmentation). None means provably inert: no child process,
         # no tags, no per-asset work.
         self._augmentation_session: Any = None
-        # Tags the augmentation notebook asserted, by asset hash. Read by the
-        # pipeline's tag pass from worker threads, so guarded by a lock.
-        self._augmentation_tags: dict[str, dict[str, str]] = {}
+        # Tags the augmentation notebook asserted, by asset hash; an empty list
+        # for an asset it looked at and did not tag. Read by the pipeline's tag
+        # pass from worker threads, so guarded by a lock.
+        self._augmentation_tags: dict[str, list[SaidTag]] = {}
         self._augmentation_tags_lock = threading.Lock()
+        # What went wrong with tags in this run. Reported at its end, once per
+        # tag and reason; a tag never fails a scan.
+        self.tag_problems = TagProblems()
         # Bytes augmentation already fetched, by asset hash, so the pipeline
         # does not re-download them. Bounded by the augmentation memo policy;
         # dropped by forget_augmentation_bytes() at the end of each asset.
@@ -565,7 +570,7 @@ class BaseSource(ABC):
         """Give this source the run's augmentation session.
 
         Set by ``main.py`` before phase 2, when the recipe enables it. Absent
-        means provably inert: ``asset_tags()`` returns nothing and no per-asset
+        means provably inert: ``said_tags()`` returns nothing and no per-asset
         work happens — so a source, a test or a local run that never attaches
         one is unaffected.
         """
@@ -576,14 +581,12 @@ class BaseSource(ABC):
         """The run's augmentation session, or None when augmentation is off."""
         return self._augmentation_session
 
-    def record_augmentation_tags(self, asset_hash: str, tags: Mapping[str, str]) -> None:
-        """Remember tags the augmentation notebook asserted about one asset."""
-        if not asset_hash or not tags:
+    def record_augmentation_tags(self, asset_hash: str, tags: list[SaidTag]) -> None:
+        """Remember what the augmentation notebook said about one asset, also when nothing."""
+        if not asset_hash:
             return
         with self._augmentation_tags_lock:
-            merged = dict(self._augmentation_tags.get(asset_hash, {}))
-            merged.update(tags)
-            self._augmentation_tags[asset_hash] = merged
+            self._augmentation_tags[asset_hash] = list(tags)
 
     def remember_augmentation_bytes(self, asset_hash: str, raw: bytes, mime: str) -> None:
         """Keep bytes augmentation already fetched, for the pipeline to reuse."""
@@ -716,8 +719,8 @@ class BaseSource(ABC):
         """
         return None
 
-    def asset_tags(self, asset_hash: str) -> Mapping[str, str]:
-        """Facts asserted about an asset, keyed by Tag detector key.
+    def said_tags(self, asset_hash: str) -> list[SaidTag]:
+        """Tags notebooks set on an asset and its columns, as they wrote them.
 
         Two producers: the CUSTOM connector notebook (held by that subclass)
         and the augmentation notebook (held here, for every source type). With
@@ -725,26 +728,18 @@ class BaseSource(ABC):
         entirely.
         """
         with self._augmentation_tags_lock:
-            return dict(self._augmentation_tags.get(asset_hash, {}))
-
-    def asset_tag_severities(self, asset_hash: str) -> Mapping[str, str]:
-        """Per-tag severity overrides, for the keys a connector set one on.
-
-        Only the CUSTOM notebook can express one today (``Tag(value,
-        severity=)``); every other source leaves the Tag detector's own
-        severity in force, which is what an empty mapping means here.
-        """
-        return {}
+            return list(self._augmentation_tags.get(asset_hash, []))
 
     def asserts_complete_tags(self, asset_hash: str) -> bool:
-        """Whether ``asset_tags`` is the *whole* truth about this asset.
+        """Whether ``said_tags`` is the *whole* truth about this asset.
 
-        When it is, a Tag detector whose key is absent has positively found
-        nothing, and a finding it produced earlier must resolve. Only a
-        connector that re-derives every tag on every run can promise that; an
-        augmentation notebook may tag a subset, so the default is False.
+        When it is, a tag whose key is absent was withdrawn: the value an
+        earlier run stored is removed and its finding resolves. True once the
+        augmentation notebook ran on the asset without an error; where it
+        failed, its silence says nothing.
         """
-        return False
+        with self._augmentation_tags_lock:
+            return asset_hash in self._augmentation_tags
 
     def enrich_finding_location(
         self,

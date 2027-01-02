@@ -28,7 +28,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import AsyncGenerator, Generator, Mapping
+from collections.abc import AsyncGenerator, Generator
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -51,6 +51,7 @@ from ...notebook.groups import warm_declared_groups
 from ...notebook.packages import install as install_packages
 from ...notebook.query import ScanCall
 from ...outputs.rest import internal_key_headers
+from ...tags import SaidTag, free_text
 from ...utils.hashing import hash_id, unhash_id
 from ...utils.redaction import Redactor, redact_generic
 from ...utils.sampling_frontier import iso_time_rank
@@ -81,6 +82,8 @@ STARTUP_TIMEOUT_SECONDS = 120
 
 #: Read timeout for one ctx.query_assets() call; the API bounds the query at 15 s.
 ASSET_QUERY_TIMEOUT_SECONDS = 60
+#: Waits between tries to save the tags of ctx.tag().
+TAG_RETRY_SECONDS = (1, 3, 9)
 
 
 class CustomSourceError(RuntimeError):
@@ -147,10 +150,9 @@ class CustomSource(BaseSource):
         self._id_by_hash: dict[str, str] = {}
         self._url_by_hash: dict[str, str] = {}
         self._mime_by_hash: dict[str, str] = {}
-        self._tags_by_hash: dict[str, dict[str, str]] = {}
-        #: Per-tag severity the notebook asked for, keyed like _tags_by_hash.
-        #: Only the keys a Tag(..., severity=) named appear here.
-        self._tag_severities_by_hash: dict[str, dict[str, str]] = {}
+        self._tags_by_hash: dict[str, list[SaidTag]] = {}
+        #: A batch of ctx.tag() could not be saved, so nothing may be retired.
+        self._tags_unsaved = False
         # Explicit timestamps from the notebook (None when omitted, so AssetSampler
         # does not treat datetime.now(UTC) as a real timestamp).
         self._explicit_rank_by_hash: dict[str, int | None] = {}
@@ -442,6 +444,41 @@ class CustomSource(BaseSource):
         "augment_finish": "augmentations/finish",
     }
 
+    def _post_for_run(self, route: str, args: dict[str, Any]) -> requests.Response:
+        return requests.post(
+            f"{api_base_url()}/runners/{self.runner_id}/{route}",
+            json=args,
+            headers={**internal_key_headers(), "Connection": "close"},
+            timeout=(10, ASSET_QUERY_TIMEOUT_SECONDS),
+        )
+
+    def _relay_tags(self, route: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Save tags on other sources' assets. Whatever happens, the scan goes on.
+
+        What the API skipped is counted in ``tag_problems``. If it cannot be
+        reached after three more tries, the batch is counted as unsaved and the
+        run retires nothing. Later batches are then tried once.
+        """
+        for wait in (*(() if self._tags_unsaved else TAG_RETRY_SECONDS), None):
+            try:
+                response = self._post_for_run(route, args)
+                response.raise_for_status()
+                result: dict[str, Any] = response.json()
+            except (requests.RequestException, ValueError) as exc:
+                logger.warning("Saving tags failed: %s", self._safe(str(exc)))
+                refused = getattr(exc, "response", None)
+                if refused is not None and refused.status_code < 500 and refused.status_code != 429:
+                    break
+                if wait is not None:
+                    time.sleep(wait)
+                continue
+            self.tag_problems.merge(result.get("problems") or [])
+            return result
+        lost = len(args.get("tags") or [])
+        self._tags_unsaved = True
+        self.tag_problems.add("unsaved", count=lost)
+        return {"written": 0, "skipped": lost}
+
     def _relay(self, op: str, args: dict[str, Any]) -> Any:
         """A notebook's read or write, performed with this process's credentials.
 
@@ -457,12 +494,12 @@ class CustomSource(BaseSource):
             raise CustomSourceError(f"{op} is not available while a query reads this notebook")
         if not self.runner_id:
             raise CustomSourceError(f"{op} needs a scan run")
-        response = requests.post(
-            f"{api_base_url()}/runners/{self.runner_id}/{route}",
-            json=args,
-            headers={**internal_key_headers(), "Connection": "close"},
-            timeout=(10, ASSET_QUERY_TIMEOUT_SECONDS),
-        )
+        if op == "augment_tags":
+            return self._relay_tags(route, args)
+        if op == "augment_finish" and self._tags_unsaved:
+            # Silence about a tag may only mean that it was not delivered.
+            return {}
+        response = self._post_for_run(route, args)
         if response.status_code >= 400:
             try:
                 detail = response.json().get("message")
@@ -812,36 +849,12 @@ class CustomSource(BaseSource):
             data.get("updated_at") or data.get("created_at")
         )
 
-        # Facts the notebook asserted, keyed by Tag detector key. Held here
-        # rather than on the result because they are not part of the asset the
-        # API stores: the pipeline turns them into findings.
-        tags = data.get("tags")
-        tags = (
-            {str(key): str(value) for key, value in tags.items() if str(key) and str(value)}
-            if isinstance(tags, dict)
-            else {}
-        )
-        if tags:
-            self._tags_by_hash[asset_hash] = tags
-        else:
-            self._tags_by_hash.pop(asset_hash, None)
-
-        # Severities a Tag(value, severity=) asked for. Kept only for keys that
-        # actually carry a value, so a severity can never resurrect a dropped tag.
-        raw_severities = data.get("tag_severities")
-        severities = (
-            {
-                str(key): str(value).upper()
-                for key, value in raw_severities.items()
-                if str(key) in tags and str(value)
-            }
-            if isinstance(raw_severities, dict)
-            else {}
-        )
-        if severities:
-            self._tag_severities_by_hash[asset_hash] = severities
-        else:
-            self._tag_severities_by_hash.pop(asset_hash, None)
+        # Tags the notebook set. Held here rather than on the result: the
+        # pipeline checks them first.
+        said = [SaidTag(**tag) for tag in data.get("said_tags") or []]
+        self._tags_by_hash[asset_hash] = said
+        for shape in data.get("tag_shapes") or []:
+            self.tag_problems.add("shape", name=name, got=[str(shape)])
 
         # The notebook links assets by *its* ids; the graph needs hashes.
         links = [self.generate_hash_id(str(link)) for link in data.get("links") or []]
@@ -863,7 +876,7 @@ class CustomSource(BaseSource):
             # asset that can change while its content does not, and leaving them
             # out would let the scan cache skip the asset and never surface the
             # new tag.
-            "tags": dict(sorted(tags.items())),
+            "tags": dict(sorted((tag.key, _checksum_text(tag)) for tag in said if not tag.column)),
         }
 
         # A tag whose severity moved from MEDIUM to HIGH while its value stayed
@@ -871,8 +884,19 @@ class CustomSource(BaseSource):
         # only when present, so an asset with no per-tag severity keeps the
         # exact basis it had before this key existed and the corpus is not
         # re-checksummed for a feature it does not use.
+        severities = {tag.key: tag.severity for tag in said if tag.severity and not tag.column}
         if severities:
             checksum_basis["tag_severities"] = dict(sorted(severities.items()))
+
+        # Columns, and values that are not plain text, for the same reason: text
+        # alone cannot tell "True" from True, and only one of them fits a label.
+        typed = [
+            [tag.column, tag.key, tag.value]
+            for tag in said
+            if tag.column is not None or (not isinstance(tag.value, str) and not tag.several)
+        ]
+        if typed:
+            checksum_basis["typed_tags"] = sorted(typed, key=str)
 
         # For a fetched file the text hashed above is what the parser
         # *extracted*, so two different documents that extract to the same text
@@ -1054,29 +1078,22 @@ class CustomSource(BaseSource):
             return None
         return raw, self._mime_by_hash.get(asset_id, "application/octet-stream")
 
-    def asset_tags(self, asset_hash: str) -> Mapping[str, str]:
-        """Tag-detector keys and values asserted about this asset.
+    def said_tags(self, asset_hash: str) -> list[SaidTag]:
+        """What both notebooks said: a CUSTOM source can have a connector and an augmentation.
 
-        Merges the connector notebook's tags with the augmentation notebook's:
-        a CUSTOM source can use both, and either alone must keep working.
+        Where they name the same tag, the connector's value counts.
         """
-        merged = dict(super().asset_tags(asset_hash))
-        merged.update(self._tags_by_hash.get(asset_hash, {}))
-        return merged
-
-    def asset_tag_severities(self, asset_hash: str) -> Mapping[str, str]:
-        """Severities the notebook asked for, for the keys that named one.
-
-        Not merged with the augmentation notebook's tags: only the connector
-        notebook can write a Tag(...) today, and inventing a severity for an
-        augmentation tag would be a guess.
-        """
-        return dict(self._tag_severities_by_hash.get(asset_hash, {}))
+        said = {(tag.column, tag.key): tag for tag in super().said_tags(asset_hash)}
+        said.update({(tag.column, tag.key): tag for tag in self._tags_by_hash.get(asset_hash, [])})
+        return list(said.values())
 
     def asserts_complete_tags(self, asset_hash: str) -> bool:
         # The notebook yields each asset with its full tag set, every run: a key
         # it stopped writing is a fact it withdrew (GENESIS field report P4).
-        return asset_hash in self._id_by_hash
+        # With an augmentation beside it, only once that one answered as well.
+        return asset_hash in self._id_by_hash and (
+            self._augmentation_session is None or super().asserts_complete_tags(asset_hash)
+        )
 
     def extracts_content(self, asset_hash: str) -> bool:
         return asset_hash not in self._reference_hashes
@@ -1169,6 +1186,11 @@ class CustomSource(BaseSource):
             if directory:
                 shutil.rmtree(directory, ignore_errors=True)
                 setattr(self, attribute, None)
+
+
+def _checksum_text(tag: SaidTag) -> str:
+    """Exactly what a plain text tag always was in the checksum."""
+    return free_text(tag.value if tag.several else [tag.value])
 
 
 def _cohort_weights_from_env() -> dict[str, Any] | None:

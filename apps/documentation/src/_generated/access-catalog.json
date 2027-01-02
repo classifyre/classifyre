@@ -377,6 +377,7 @@
         "glossary.approve",
         "entity.manage",
         "correlation.manage",
+        "asset.tag",
         "asset.govern"
       ]
     },

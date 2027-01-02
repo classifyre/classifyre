@@ -2277,6 +2277,153 @@
       "required": ["model"],
       "additionalProperties": false
     },
+    "TagOption": {
+      "title": "TagOption",
+      "type": "object",
+      "description": "One choice of a tag.",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "What is stored, and what notebooks and filters use. It never changes."
+        },
+        "label": {
+          "type": "string",
+          "description": "The name people see. A notebook may write it instead of the key, exactly as it is."
+        },
+        "description": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }],
+          "default": null
+        },
+        "active": {
+          "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+          "default": true,
+          "description": "False: the choice stays where it is set, and cannot be set again."
+        }
+      },
+      "required": ["key", "label"],
+      "additionalProperties": false
+    },
+    "TagValueDefinition": {
+      "title": "TagValueDefinition",
+      "type": "object",
+      "description": "What a tag may hold. Compiled to a JSON Schema by tag-values.ts, the only place that understands it.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["label", "choice", "business", "basic", "pattern", "json"],
+          "description": "label: no value, the tag is set or not. choice: one of options, or several with multiple. business: email, url, phone, country, currency, language, percentage, period. basic: text, integer, decimal, boolean, date, datetime. pattern: text that matches pattern as a whole. json: an object that fits json_schema."
+        },
+        "multiple": {
+          "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+          "default": null,
+          "description": "choice: several choices at once."
+        },
+        "options": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/definitions/TagOption" },
+              "maxItems": 500
+            },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "url",
+                "phone",
+                "country",
+                "currency",
+                "language",
+                "percentage",
+                "period",
+                "text",
+                "integer",
+                "decimal",
+                "boolean",
+                "date",
+                "datetime"
+              ]
+            },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "business and basic: which type."
+        },
+        "min_length": {
+          "anyOf": [{ "type": "integer" }, { "type": "null" }],
+          "default": null
+        },
+        "max_length": {
+          "anyOf": [{ "type": "integer" }, { "type": "null" }],
+          "default": null
+        },
+        "minimum": {
+          "anyOf": [{ "type": "number" }, { "type": "null" }],
+          "default": null
+        },
+        "maximum": {
+          "anyOf": [{ "type": "number" }, { "type": "null" }],
+          "default": null
+        },
+        "earliest": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }],
+          "default": null,
+          "description": "basic date: the first day allowed, such as 2026-01-01."
+        },
+        "latest": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }],
+          "default": null
+        },
+        "pattern": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }],
+          "default": null,
+          "description": "pattern: a regular expression the whole value matches. No lookahead, lookbehind, back-references or flags."
+        },
+        "json_schema": {
+          "anyOf": [
+            { "type": "object", "additionalProperties": true },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "json: a JSON Schema (2020-12) for an object. $ref only to its own parts."
+        },
+        "example": {
+          "default": null,
+          "description": "pattern and json: a value that shows what is meant."
+        }
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "TagRuntimeCheck": {
+      "title": "TagRuntimeCheck",
+      "type": "object",
+      "description": "The finished check of a tag's value, injected by the API when a scan starts. Never stored; rejected on create and update.",
+      "properties": {
+        "json_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The JSON Schema a value has to fit."
+        },
+        "expects": {
+          "type": "string",
+          "description": "What a value has to be, in words, for a warning."
+        },
+        "free_text": {
+          "type": "boolean",
+          "default": false,
+          "description": "A tag without a kind. Its values may be personal data, so no warning prints them."
+        }
+      },
+      "required": ["json_schema", "expects"],
+      "additionalProperties": false
+    },
     "TagPipelineSchema": {
       "title": "TagPipelineSchema",
       "type": "object",
@@ -2312,6 +2459,49 @@
           "enum": ["critical", "high", "medium", "low", "info"],
           "default": "medium",
           "description": "Severity assigned to every finding this detector produces. There is no confidence to derive it from: a tag is asserted, not inferred."
+        },
+        "value": {
+          "anyOf": [
+            { "$ref": "#/definitions/TagValueDefinition" },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "What the tag may hold. Without it the tag holds any text, as tags did before they had kinds."
+        },
+        "applies_to": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["asset", "column", "data_product", "link"]
+              }
+            },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "Where the tag can be set. Without it: on assets."
+        },
+        "assignable_by": {
+          "anyOf": [
+            { "type": "string", "enum": ["taggers", "stewards"] },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "taggers (default): everyone who may tag assets. stewards: only owners and stewards, and people with asset.govern."
+        },
+        "report_finding": {
+          "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+          "default": null,
+          "description": "Whether a tag set by a notebook also creates a finding. Without it: true, as tags did before this setting."
+        },
+        "runtime_check": {
+          "anyOf": [
+            { "$ref": "#/definitions/TagRuntimeCheck" },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "Injected by the API when a scan starts. Never stored; rejected on create and update."
         }
       },
       "additionalProperties": false

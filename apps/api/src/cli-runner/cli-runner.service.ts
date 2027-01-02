@@ -142,6 +142,7 @@ import {
   resolveUploadedFileBytes,
   SourceFileStorageService,
 } from '../source-file-storage.service';
+import { isTagNote, type StoredTagProblem } from '../tags/tag-problems';
 import { storageOf, withStorageDetectors } from '../storage/storage-detectors';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
@@ -1713,10 +1714,13 @@ export class CliRunnerService {
       typeof augmentation === 'object' &&
       augmentation !== null &&
       (augmentation as Record<string, unknown>)['enabled'] === true;
-    const runtimeTagDetectors =
+    const [runtimeTagDetectors, switchedOffTags] =
       isCustomSource || isAugmentationEnabled
-        ? await this.customDetectorsService.buildRuntimeTagDetectors()
-        : [];
+        ? await Promise.all([
+            this.customDetectorsService.buildRuntimeTagDetectors(),
+            this.customDetectorsService.switchedOffTags(),
+          ])
+        : [[], []];
 
     // Merge all three sets, deduplicating by key (key-based wins over id-based).
     const seenKeys = new Set<string>();
@@ -1739,6 +1743,7 @@ export class CliRunnerService {
       detectors: [
         ...builtInDetectors,
         ...allRuntimeCustomDetectors.map((entry) => entry.detector),
+        ...switchedOffTags,
       ],
     };
 
@@ -4253,12 +4258,18 @@ export class CliRunnerService {
         const relationshipsLost = runner.relationshipsLost ?? 0;
         const hasLineageFailures =
           relationshipsFailed > 0 || relationshipsLost > 0;
+        // A tag the notebook got wrong was skipped and the scan went on. A
+        // value a person decided about is no problem, so it does not count.
+        const tagProblems = (
+          (runner.tagProblems ?? []) as unknown as StoredTagProblem[]
+        ).filter((problem) => !isTagNote(problem));
         const status =
           hasAssetErrors ||
           hasDetectorFailures ||
           hasDegradedDetectors ||
           hasExtractionFailures ||
-          hasLineageFailures
+          hasLineageFailures ||
+          tagProblems.length > 0
             ? RunnerStatus.WARNING
             : RunnerStatus.COMPLETED;
 
@@ -4299,6 +4310,13 @@ export class CliRunnerService {
           messageParts.push(
             `lineage incomplete: ${lineageParts.join(' and ')} ` +
               `(${runner.relationshipsEmitted ?? 0} edge(s) emitted)`,
+          );
+        }
+        if (tagProblems.length > 0) {
+          messageParts.push(
+            tagProblems.length === 1
+              ? 'one problem with a tag'
+              : `${tagProblems.length} problems with tags`,
           );
         }
         const message =
@@ -6316,6 +6334,7 @@ export class CliRunnerService {
         !Array.isArray(item.cohortYield)
           ? (item.cohortYield as Record<string, unknown>)
           : null,
+      tagProblems: item.tagProblems as unknown as StoredTagProblem[] | null,
     }));
 
     return {

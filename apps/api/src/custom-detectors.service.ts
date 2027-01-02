@@ -71,6 +71,14 @@ import {
   TrainingExamplesStatsDto,
 } from './dto/training-example.dto';
 import { trimBothOf } from './utils/trim-ends';
+import {
+  assertTagMayChange,
+  isTag,
+  recheckTagValues,
+  runtimeTagSchema,
+  TAG_PIPELINE_TYPE,
+  validateTagSchema,
+} from './tags/tag-definition';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -800,7 +808,7 @@ export class CustomDetectorsService {
    * It is deliberately not selectable in a source's detector list; the runner
    * hydration adds every active one to a CUSTOM source's recipe instead.
    */
-  static readonly TAG_PIPELINE_TYPE = 'TAG';
+  static readonly TAG_PIPELINE_TYPE = TAG_PIPELINE_TYPE;
 
   private static readonly SEVERITY_LEVELS = [
     'critical',
@@ -958,6 +966,7 @@ export class CustomDetectorsService {
           `TAG pipeline schema severity must be one of: ${CustomDetectorsService.SEVERITY_LEVELS.join(', ')}`,
         );
       }
+      validateTagSchema(schema);
       // Returns before the GLINER2 fall-through below: a tag detector has no
       // entities and no classification tasks, and never will.
       return;
@@ -1523,6 +1532,12 @@ export class CustomDetectorsService {
         wholeTable: judgesWholeTable(nextPipelineSchema),
       },
     );
+    await assertTagMayChange(
+      this.prisma,
+      id,
+      existingSchema,
+      nextPipelineSchema,
+    );
 
     const requestedProviderId =
       dto.aiProviderConfigId !== undefined
@@ -1567,6 +1582,10 @@ export class CustomDetectorsService {
         );
       }
       throw error;
+    }
+
+    if (isTag(nextPipelineSchema) && dto.pipelineSchema !== undefined) {
+      await recheckTagValues(this.prisma, id, nextPipelineSchema);
     }
 
     if (nextKey !== existing.key) {
@@ -2154,6 +2173,32 @@ export class CustomDetectorsService {
     );
   }
 
+  /**
+   * Switched-off tags as disabled recipe entries. They never run: the CLI reads
+   * their keys to tell "is switched off" from "does not exist".
+   */
+  async switchedOffTags(): Promise<Record<string, unknown>[]> {
+    const rows = await this.prisma.customDetector.findMany({
+      where: { isActive: false },
+      select: { key: true, name: true, pipelineSchema: true },
+      orderBy: { key: 'asc' },
+    });
+    return rows
+      .filter((row) => CustomDetectorsService.isTagDetector(row))
+      .map(({ key, name }) => ({
+        type: 'CUSTOM',
+        enabled: false,
+        config: {
+          custom_detector_key: key,
+          name,
+          pipeline_schema: {
+            type: CustomDetectorsService.TAG_PIPELINE_TYPE,
+            label: key,
+          },
+        },
+      }));
+  }
+
   /** Whether a detector row is a TAG placeholder rather than a real engine. */
   static isTagDetector(row: { pipelineSchema?: unknown } | null): boolean {
     if (!row) return false;
@@ -2216,7 +2261,9 @@ export class CustomDetectorsService {
           description: row.description,
           languages: ['de', 'en'],
           max_findings: 100,
-          pipeline_schema: pipelineSchema,
+          pipeline_schema: isTag(pipelineSchema)
+            ? runtimeTagSchema(pipelineSchema)
+            : pipelineSchema,
         },
       },
     };
