@@ -99,12 +99,7 @@ export type JsonSchema = Record<string, unknown>;
 
 /** The value of a tag as it is stored. */
 export type TagValue =
-  | true
-  | string
-  | number
-  | boolean
-  | string[]
-  | Record<string, unknown>;
+  true | string | number | boolean | string[] | Record<string, unknown>;
 
 // ── Defaults: what a tag from before typed values means ─────────────────────
 
@@ -171,51 +166,74 @@ const wholeLine = (pattern: string, maxLength = TAG_TEXT_MAX): JsonSchema => ({
   not: { pattern: LINE_BREAK },
 });
 
-const BUSINESS: Record<TagBusinessType, () => JsonSchema> = {
-  // Repeats with an end, so that Python may run it without RE2.
-  email: () =>
-    wholeLine(
-      `[^${WS}@<>(),;:"]+@[^${WS}@<>(),;:".]+(?:\\.[^${WS}@<>(),;:".]{1,63}){1,12}`,
-      254,
-    ),
-  // No `@` before the path: an address with a password in it is not for a tag.
-  url: () => wholeLine(`https?://[^${WS}/?#@]+(?:[/?#][^${WS}]*)?`),
-  phone: () => wholeLine("\\+[1-9][0-9]{6,14}"),
-  country: () => ({ enum: [...COUNTRY_CODES] }),
-  currency: () => ({ enum: [...CURRENCY_CODES] }),
-  language: () => ({ enum: [...LANGUAGE_CODES] }),
-  percentage: () => ({ type: "number", minimum: 0, maximum: 100 }),
-  period: () => wholeLine("P[1-9][0-9]{0,3}[DMY]"),
-};
+/** What a business value has to be, or null for a type nobody knows. */
+function businessValue(type: unknown): JsonSchema | null {
+  switch (type) {
+    // Repeats with an end, so that Python may run it without RE2.
+    case "email":
+      return wholeLine(
+        `[^${WS}@<>(),;:"]+@[^${WS}@<>(),;:".]+(?:\\.[^${WS}@<>(),;:".]{1,63}){1,12}`,
+        254,
+      );
+    // No `@` before the path: an address with a password in it is not for a tag.
+    case "url":
+      return wholeLine(`https?://[^${WS}/?#@]+(?:[/?#][^${WS}]*)?`);
+    case "phone":
+      return wholeLine("\\+[1-9][0-9]{6,14}");
+    case "country":
+      return { enum: [...COUNTRY_CODES] };
+    case "currency":
+      return { enum: [...CURRENCY_CODES] };
+    case "language":
+      return { enum: [...LANGUAGE_CODES] };
+    case "percentage":
+      return { type: "number", minimum: 0, maximum: 100 };
+    case "period":
+      return wholeLine("P[1-9][0-9]{0,3}[DMY]");
+    default:
+      return null;
+  }
+}
 
 const given = <T>(value: T | null | undefined): value is T =>
   value !== null && value !== undefined;
 
-const BASIC: Record<TagBasicType, (value: TagValueDefinition) => JsonSchema> = {
-  text: (value) => ({
-    type: "string",
-    minLength: value.min_length ?? 1,
-    maxLength: value.max_length ?? TAG_TEXT_MAX,
-    pattern: NOT_BLANK,
-  }),
-  integer: (value) => ({
-    type: "integer",
-    minimum: value.minimum ?? -SAFE_INTEGER,
-    maximum: value.maximum ?? SAFE_INTEGER,
-  }),
-  decimal: (value) => ({
-    type: "number",
-    ...(given(value.minimum) ? { minimum: value.minimum } : {}),
-    ...(given(value.maximum) ? { maximum: value.maximum } : {}),
-  }),
-  boolean: () => ({ type: "boolean" }),
-  date: (value) => ({
-    ...wholeLine(DAY),
-    ...(value.earliest ? { [EARLIEST]: value.earliest } : {}),
-    ...(value.latest ? { [LATEST]: value.latest } : {}),
-  }),
-  datetime: () => wholeLine(`${DAY}T${TIME}`),
-};
+/** What a basic value has to be, or null for a type nobody knows. */
+function basicValue(value: TagValueDefinition): JsonSchema | null {
+  switch (value.type) {
+    case "text":
+      return {
+        type: "string",
+        minLength: value.min_length ?? 1,
+        maxLength: value.max_length ?? TAG_TEXT_MAX,
+        pattern: NOT_BLANK,
+      };
+    case "integer":
+      return {
+        type: "integer",
+        minimum: value.minimum ?? -SAFE_INTEGER,
+        maximum: value.maximum ?? SAFE_INTEGER,
+      };
+    case "decimal":
+      return {
+        type: "number",
+        ...(given(value.minimum) ? { minimum: value.minimum } : {}),
+        ...(given(value.maximum) ? { maximum: value.maximum } : {}),
+      };
+    case "boolean":
+      return { type: "boolean" };
+    case "date":
+      return {
+        ...wholeLine(DAY),
+        ...(value.earliest ? { [EARLIEST]: value.earliest } : {}),
+        ...(value.latest ? { [LATEST]: value.latest } : {}),
+      };
+    case "datetime":
+      return wholeLine(`${DAY}T${TIME}`);
+    default:
+      return null;
+  }
+}
 
 /**
  * Two keywords of our own, as JSON Schema cannot compare dates: the text is not
@@ -231,6 +249,15 @@ export interface CompileOptions {
    */
   forNotebook?: boolean;
 }
+
+const known = (
+  schema: JsonSchema | null,
+  value: TagValueDefinition,
+): JsonSchema => {
+  if (!schema)
+    throw new TagDefinitionError(`There is no type "${String(value.type)}".`);
+  return schema;
+};
 
 /** The JSON Schema a value of this tag has to fit. */
 export function compileTagValue(
@@ -265,9 +292,9 @@ export function compileTagValue(
       return options.forNotebook ? { anyOf: [several, one] } : several;
     }
     case "business":
-      return BUSINESS[value.type as TagBusinessType]();
+      return known(businessValue(value.type), value);
     case "basic":
-      return BASIC[value.type as TagBasicType](value);
+      return known(basicValue(value), value);
     case "pattern":
       return wholeLine(portable(value.pattern ?? ""));
     case "json":
@@ -380,7 +407,8 @@ const SETS: Record<string, string> = { d: "0-9", w: "A-Za-z0-9_", s: SPACE };
 
 /**
  * `pattern` in the part of the syntax that JavaScript and RE2 read the same
- * way, with `\d`, `\w` and `\s` written out. Refuses the rest.
+ * way, with `\d`, `\w` and `\s` written out. Refuses the rest. Whether an
+ * engine can read the result is for the caller, who runs it under a time limit.
  */
 export function portable(pattern: string): string {
   const refuse = (part: string, hint = ""): never => {
@@ -437,18 +465,17 @@ export function portable(pattern: string): string {
   }
   if (inSet)
     throw new TagDefinitionError("The pattern has a [ that is never closed.");
-  try {
-    new RegExp(out);
-  } catch (error) {
-    throw new TagDefinitionError(
-      `The pattern cannot be read: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
   return out;
 }
 
 /** Values of these are data, not schemas. */
-const DATA_KEYWORDS = new Set(["const", "default", "enum", "example", "examples"]);
+const DATA_KEYWORDS = new Set([
+  "const",
+  "default",
+  "enum",
+  "example",
+  "examples",
+]);
 const MAX_DEPTH = 40;
 
 /** Somebody's JSON Schema: its patterns portable, nothing loaded from outside. */
@@ -576,7 +603,7 @@ export function tagDefinitionProblems(tag: TagDefinition): TagProblem[] {
     if (!schema || typeof schema !== "object" || Array.isArray(schema))
       add("value.json_schema", "Write a JSON Schema.");
     else if (given(schema.type) && schema.type !== "object")
-      add("value.json_schema", "The value is an object: use \"type\": \"object\".");
+      add("value.json_schema", 'The value is an object: use "type": "object".');
     else if (!fitsTagSize(schema))
       add("value.json_schema", "The JSON Schema is over 64 KB.");
   }
@@ -599,7 +626,8 @@ function optionProblems(
   add: (path: string, message: string) => void,
 ): void {
   const options = Array.isArray(value.options) ? value.options : [];
-  if (options.length === 0) return add("value.options", "Add at least one choice.");
+  if (options.length === 0)
+    return add("value.options", "Add at least one choice.");
   if (options.length > TAG_OPTIONS_MAX)
     return add(
       "value.options",
@@ -616,7 +644,8 @@ function optionProblems(
         `${path}.key`,
         "A key has lowercase letters, digits, dots, dashes and underscores, and starts with a letter or digit.",
       );
-    else if (keys.has(key)) add(`${path}.key`, `The key ${key} is there twice.`);
+    else if (keys.has(key))
+      add(`${path}.key`, `The key ${key} is there twice.`);
     else keys.set(key, index);
     if (!label || label.length > 200)
       add(`${path}.label`, "A choice needs a name of at most 200 characters.");
@@ -641,7 +670,10 @@ function basicProblems(
   add: (path: string, message: string) => void,
 ): void {
   if (!(TAG_BASIC_TYPES as readonly unknown[]).includes(value.type))
-    return add("value.type", `The type is one of ${TAG_BASIC_TYPES.join(", ")}.`);
+    return add(
+      "value.type",
+      `The type is one of ${TAG_BASIC_TYPES.join(", ")}.`,
+    );
   const whole = (field: "min_length" | "max_length") => {
     const n = value[field];
     if (given(n) && !(Number.isInteger(n) && n >= 1 && n <= TAG_TEXT_MAX))

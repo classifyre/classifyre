@@ -99,6 +99,20 @@ describe('what a tag may hold', () => {
     },
   );
 
+  it.each(['(CC', 'CC)', '*CC', 'CC{3,1}', '[9-0]'])(
+    'refuses a pattern no engine can read: %s',
+    (pattern) => {
+      const problems = [{ path: 'value.pattern' }];
+      expect(
+        tagProblems({ value: { kind: 'pattern', pattern } }),
+      ).toMatchObject(problems);
+      const json_schema = { properties: { code: { pattern } } };
+      expect(
+        tagProblems({ value: { kind: 'json', json_schema } }),
+      ).toMatchObject([{ path: 'value.json_schema' }]);
+    },
+  );
+
   it('refuses an example the tag does not allow', () => {
     expect(
       tagProblems({

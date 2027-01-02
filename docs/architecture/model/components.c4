@@ -31,8 +31,8 @@ model {
       metadata { code 'apps/api/src/assets, apps/api/src/explore, apps/api/src/search, apps/api/src/export, apps/api/src/finding-content, apps/api/src/findings-bulk, apps/api/src/stats, apps/api/src/graph, apps/api/src/cohort' }
     }
     governance = component 'Governance and Data Products' {
-      description 'Owners, stewards, column classes, quality rules, contracts and Data Products with their metrics. Reads and writes ODPS, ODCS and Ossie files, and serves models over the read-only Ossie API (beta).'
-      metadata { code 'apps/api/src/governance, apps/api/src/data-products, apps/api/src/standards' }
+      description 'Owners, stewards, column classes, tags, quality rules, contracts and Data Products with their metrics. Reads and writes ODPS, ODCS and Ossie files, and serves models over the read-only Ossie API (beta).'
+      metadata { code 'apps/api/src/governance, apps/api/src/tags, apps/api/src/data-products, apps/api/src/standards' }
     }
     dataQuery = component 'Data query' {
       #sensitive
