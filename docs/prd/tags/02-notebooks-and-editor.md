@@ -71,7 +71,8 @@ One function makes the text in the CLI, one in the API. A shared list of example
 
 | The scan … | Tags |
 | --- | --- |
-| completes | what its source no longer says is removed |
+| looked at an asset completely | what its source no longer says **about this asset** is removed, also if the scan stops later |
+| completes | what its notebook no longer says about assets of other sources is removed |
 | was stopped, failed, or covered only a part | what it said is saved, nothing is removed |
 | could not save tags | nothing is removed |
 | ran with sampling | assets that were not looked at keep their tags |
@@ -107,7 +108,8 @@ The assistant that writes notebooks gets the same list in its context, with keys
 
 ## 6. Tests
 
-- One test per row of the guard table, in `tests/test_notebook_asset_tags.py` and `tests/test_augmentation_tags_end_to_end.py`.
+- One test per row of the guard table, in `tests/test_notebook_tags.py`, which runs real notebooks. `tests/test_tag_problems.py` runs the shared sentences.
+- `apps/api/test/tags-in-scans.e2e-spec.ts`: the same calls against PostgreSQL, with what a person set and removed.
 - `tests/test_tag_values.py` runs the shared cases.
 - A test that the checksum of an asset with plain text tags is what it was before.
 - `python-completions` tests: keys, values, no offer inside other calls, the mark under an unknown key.

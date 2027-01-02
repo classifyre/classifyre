@@ -75,6 +75,7 @@ import {
   assertTagMayChange,
   isTag,
   recheckTagValues,
+  runtimeTagSchema,
   TAG_PIPELINE_TYPE,
   validateTagSchema,
 } from './tags/tag-definition';
@@ -2172,6 +2173,32 @@ export class CustomDetectorsService {
     );
   }
 
+  /**
+   * Switched-off tags as disabled recipe entries. They never run: the CLI reads
+   * their keys to tell "is switched off" from "does not exist".
+   */
+  async switchedOffTags(): Promise<Record<string, unknown>[]> {
+    const rows = await this.prisma.customDetector.findMany({
+      where: { isActive: false },
+      select: { key: true, name: true, pipelineSchema: true },
+      orderBy: { key: 'asc' },
+    });
+    return rows
+      .filter((row) => CustomDetectorsService.isTagDetector(row))
+      .map(({ key, name }) => ({
+        type: 'CUSTOM',
+        enabled: false,
+        config: {
+          custom_detector_key: key,
+          name,
+          pipeline_schema: {
+            type: CustomDetectorsService.TAG_PIPELINE_TYPE,
+            label: key,
+          },
+        },
+      }));
+  }
+
   /** Whether a detector row is a TAG placeholder rather than a real engine. */
   static isTagDetector(row: { pipelineSchema?: unknown } | null): boolean {
     if (!row) return false;
@@ -2234,7 +2261,9 @@ export class CustomDetectorsService {
           description: row.description,
           languages: ['de', 'en'],
           max_findings: 100,
-          pipeline_schema: pipelineSchema,
+          pipeline_schema: isTag(pipelineSchema)
+            ? runtimeTagSchema(pipelineSchema)
+            : pipelineSchema,
         },
       },
     };

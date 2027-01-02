@@ -26,17 +26,35 @@ export interface RunnerAugmentationTagDto {
      */
     assetId: string;
     /**
-     * Key of an active Tag detector.
+     * Key of a tag.
      * @type {string}
      * @memberof RunnerAugmentationTagDto
      */
     key: string;
     /**
-     * 
+     * What the tag allows: text, number, yes/no, list or object.
+     * @type {object}
+     * @memberof RunnerAugmentationTagDto
+     */
+    value: object;
+    /**
+     * Set it on this column.
      * @type {string}
      * @memberof RunnerAugmentationTagDto
      */
-    value: string;
+    column?: string;
+    /**
+     * `value` is a list of values written one by one.
+     * @type {boolean}
+     * @memberof RunnerAugmentationTagDto
+     */
+    several?: boolean;
+    /**
+     * The value as text, for a tag that takes any text.
+     * @type {string}
+     * @memberof RunnerAugmentationTagDto
+     */
+    text?: string;
     /**
      * Lowered to the Tag detector severity when it asks for more.
      * @type {string}
@@ -68,6 +86,9 @@ export function RunnerAugmentationTagDtoFromJSONTyped(json: any, ignoreDiscrimin
         'assetId': json['assetId'],
         'key': json['key'],
         'value': json['value'],
+        'column': json['column'] == null ? undefined : json['column'],
+        'several': json['several'] == null ? undefined : json['several'],
+        'text': json['text'] == null ? undefined : json['text'],
         'severity': json['severity'] == null ? undefined : json['severity'],
     };
 }
@@ -86,6 +107,9 @@ export function RunnerAugmentationTagDtoToJSONTyped(value?: RunnerAugmentationTa
         'assetId': value['assetId'],
         'key': value['key'],
         'value': value['value'],
+        'column': value['column'],
+        'several': value['several'],
+        'text': value['text'],
         'severity': value['severity'],
     };
 }

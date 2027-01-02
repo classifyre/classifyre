@@ -14,11 +14,15 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
+import { ScanTagsService, type ScanTag } from './tags/scan-tags.service';
+import { storedTagProblems, TagProblems } from './tags/tag-problems';
 import {
   governanceAssetSql,
   governanceAssetWhere,
 } from './governance/governance-filter';
 import { clsPerson } from './governance/cls-person';
+import { columnsOf } from './governance/governance-columns.service';
+import { redactDeepStrings } from './cli-runner/runner-error-safety';
 import {
   Asset,
   Prisma,
@@ -277,6 +281,8 @@ export class AssetService {
     @Optional() private readonly customDetectors?: CustomDetectorsService,
     // Sources that declare entities with the records they ingest (G5 R12).
     @Optional() private readonly entities?: EntitiesService,
+    // Tags notebooks set. Optional for the same reason as its neighbours.
+    @Optional() private readonly scanTags?: ScanTagsService,
   ) {}
 
   private async assertSourceAndRunner(sourceId: string, runnerId: string) {
@@ -526,6 +532,19 @@ export class AssetService {
       lost: relationshipsLost ?? 0,
       errors,
     };
+  }
+
+  /** What went wrong with tags in this run, in words, for the scan page. */
+  async recordTagProblems(runnerId: string, sent: unknown): Promise<void> {
+    // Names and values come from a notebook, so they are scrubbed like errors.
+    const problems = redactDeepStrings(
+      storedTagProblems(sent),
+    ) as Prisma.InputJsonValue[];
+    if (!problems.length) return;
+    await this.prisma.runner.update({
+      where: { id: runnerId },
+      data: { tagProblems: problems },
+    });
   }
 
   /**
@@ -2312,6 +2331,7 @@ export class AssetService {
     let totalUpdated = 0;
     let totalUnchanged = 0;
     let totalFindings = 0;
+    const tagProblems = new TagProblems();
 
     const preservePermissions = shouldPreserveSourcePermissions(
       source.type,
@@ -2332,6 +2352,7 @@ export class AssetService {
         scopeFingerprint,
         preservePermissions,
       );
+      result.tagProblems.list().forEach((found) => tagProblems.add(found));
 
       totalCreated += result.created;
       totalUpdated += result.updated;
@@ -2365,6 +2386,7 @@ export class AssetService {
         unchanged: totalUnchanged,
         deleted: 0,
         findings: totalFindings,
+        tagProblems: tagProblems.list(),
       };
     }
 
@@ -2396,6 +2418,7 @@ export class AssetService {
       unchanged: totalUnchanged,
       deleted: 0,
       findings: totalFindings,
+      tagProblems: tagProblems.list(),
     };
   }
 
@@ -3196,7 +3219,9 @@ export class AssetService {
     updated: number;
     unchanged: number;
     findings: number;
+    tagProblems: TagProblems;
   }> {
+    const tagProblems = new TagProblems();
     const embeddingContents = batch.flatMap((asset) =>
       (Array.isArray(asset.findings) ? asset.findings : []).flatMap(
         (finding: Record<string, unknown>) => {
@@ -3513,8 +3538,27 @@ export class AssetService {
             updated: assetsToUpdate.length,
             unchanged: assetsUnchanged.length,
             findings: 0,
+            tagProblems,
           };
         }
+
+        const tagRun = { sourceId, runnerId };
+        const tags = await this.scanTags?.check(
+          tx,
+          tagRun,
+          batch.flatMap((asset) => {
+            const known = existingAssetsMap.get(String(asset.hash));
+            if (!known || !Array.isArray(asset.asserted_tags)) return [];
+            return {
+              id: known.id,
+              name: String(asset.name ?? known.name),
+              columns: columnsOf(asset.metadata).map((column) => column.name),
+              said: asset.asserted_tags as ScanTag[],
+              complete: asset.asserted_tags_complete === true,
+            };
+          }),
+          tagProblems,
+        );
 
         // Collect individual detections with identity
         const incomingDetections: Map<string, any> = new Map();
@@ -3531,6 +3575,10 @@ export class AssetService {
             const assetId = mappedAsset.id;
 
             for (const finding of asset.findings) {
+              // A tag that was removed by a person or refused finds nothing.
+              if (tags?.dropsFinding(assetId, finding.custom_detector_key)) {
+                continue;
+              }
               const identity = generateDetectionIdentity({
                 assetId,
                 detectorType: finding.detector_type,
@@ -3960,11 +4008,15 @@ export class AssetService {
           }
         }
 
+        // Last, because it locks the tags it changes until the commit.
+        if (tags) await this.scanTags!.write(tx, tagRun, tags);
+
         return {
           created: assetsToCreate.length,
           updated: assetsToUpdate.length,
           unchanged: assetsUnchanged.length,
           findings: newFindings,
+          tagProblems,
           staleStatsDays,
           ingestedUrns: [...ingestedUrns],
         };

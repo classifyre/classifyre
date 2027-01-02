@@ -626,6 +626,7 @@ export * from './RunnerQueuePositionDto';
 export * from './RunnerSourceItemDto';
 export * from './RunnerSourceQueryDto';
 export * from './RunnerSourceQueryResponseDto';
+export * from './RunnerTagProblemDto';
 export * from './RunnersChartsTimelineBucketDto';
 export * from './RunnersChartsTopSourceDto';
 export * from './RunnersChartsTotalsDto';

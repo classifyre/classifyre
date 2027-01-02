@@ -2867,7 +2867,32 @@
     },
     "older": "Older",
     "newer": "Newer",
-    "failedToLoad": "Could not load the scan"
+    "failedToLoad": "Could not load the scan",
+    "tags": {
+      "title": "Some tags were skipped. The scan went on without them.",
+      "notesTitle": "Tags that people decided about",
+      "hint": "Did you mean “{{hint}}”?",
+      "countAssets": "Assets: {{count}}",
+      "countTags": "Tags: {{count}}",
+      "reason": {
+        "unknown": "There is no tag with the key “{{tag}}”.",
+        "off": "“{{tag}}” is switched off.",
+        "value": "“{{tag}}” does not allow {{got}}.",
+        "value_hidden": "“{{tag}}” does not allow this value.",
+        "size": "The value for “{{tag}}” is over 64 KB.",
+        "place": "“{{tag}}” is not meant for this place, an asset or a column.",
+        "column": "“{{tag}}” names a column that does not exist: {{got}}.",
+        "stewards": "Only owners and stewards may set “{{tag}}”.",
+        "several": "“{{tag}}” takes one value and got several. The first one counts.",
+        "shape": "Tags must be a dictionary of key and value.",
+        "missing_asset": "ctx.tag() named assets that are not in this workspace.",
+        "own_asset": "ctx.tag() named assets of its own source. Use Asset(tags=...) for them.",
+        "unsaved": "Some tags from ctx.tag() could not be saved. Tags from earlier scans were left as they are.",
+        "more": "More problems with tags: {{count}}",
+        "person_set": "A person set another value for “{{tag}}”. Theirs counts.",
+        "person_removed": "A person removed “{{tag}}”. It stays removed."
+      }
+    }
   },
   "notifications": {
     "title": "Notifications",

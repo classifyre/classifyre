@@ -162,12 +162,13 @@ One commit per phase on the branch `feat/business-tags`, reviewed as one pull re
 
 ### Phase 2 · Scans and guard → [01 §6](01-model-and-guard.md#6-the-guard), [02](02-notebooks-and-editor.md)
 
-- [ ] The CLI checks values with the schema the API sends
-- [ ] Lists and objects as values; tags on columns
-- [ ] `asserted_tags` in the scan result; the API writes SCAN rows
-- [ ] `ctx.tag()` keeps what is right and skips what is not
-- [ ] The preview shows the same warnings
-- [ ] First tests for `runner-augmentation.service.ts`, which has none
+- [x] The CLI checks values with the schema the API sends
+- [x] Lists and objects as values; tags on columns
+- [x] `asserted_tags` in the scan result; the API writes SCAN rows
+- [x] `ctx.tag()` keeps what is right and skips what is not
+- [x] The preview shows the same warnings
+- [x] First tests for `runner-augmentation.service.ts`, which had none
+- [x] The page of a scan shows what was skipped, in every language
 
 **Done when** a notebook with every problem of the guard table completes, with one warning per problem.
 

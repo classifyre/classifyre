@@ -22,12 +22,14 @@ into the machine that runs the scan.
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 import types
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import IO, Any
 
@@ -90,20 +92,15 @@ class Tag:
     scan warning rather than silently applied or dropped.
     """
 
-    value: str
+    value: Any
     severity: str | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "value", str(self.value).strip())
-        raw = self.severity
-        if raw is None:
-            return
-        normalized = str(raw).strip().upper()
-        if normalized not in TAG_SEVERITIES:
-            raise ValueError(
-                f"Tag severity must be one of {', '.join(TAG_SEVERITIES)}, got {raw!r}"
-            )
-        object.__setattr__(self, "severity", normalized)
+        object.__setattr__(self, "value", _tag_value(self.value))
+        # A name that is no severity is kept: the scan reports it and uses the
+        # detector's own. A tag never stops a notebook.
+        if self.severity is not None:
+            object.__setattr__(self, "severity", str(self.severity).strip().upper())
 
 
 #: What kind of named thing an entity is. Decides which finding labels its name
@@ -247,21 +244,18 @@ class Asset:
     #: other source's lineage point here, and what lets your ``Ref.urn(...)``
     #: point there. Build one with ``urn_for(...)`` so the spelling matches.
     urn: str | None = None
-    #: Facts this connector already knows, keyed by the *key of a Tag detector*:
-    #: ``tags={"cardholder_data": "primary-account-numbers"}``. Each entry becomes
-    #: a finding on this asset with that detector's label and severity. Use it
-    #: when the source system already has the answer and running a classifier
-    #: over the content could only re-derive it less reliably. A key with no
-    #: matching Tag detector is reported as a scan warning and skipped.
+    #: Tags of this asset, by the key of the tag: ``tags={"department":
+    #: "finance", "keep_for": "P10Y", "reviewed": True}``. The value is what the
+    #: tag allows: text, a number, yes/no, a list for several choices, or an
+    #: object. Use it when the source system already has the answer. A key or a
+    #: value the workspace does not know is skipped with a scan warning; it
+    #: never stops the scan.
     #:
     #: A value may also be a :class:`Tag`, which carries a severity for that one
     #: assertion: ``tags={"insolvencies_yoy": Tag("+34%", severity="HIGH")}``.
-    tags: dict[str, str] = field(default_factory=dict)
-    #: Per-tag severity overrides, keyed exactly like ``tags``. Filled in from
-    #: any :class:`Tag` values above rather than written directly, so ``tags``
-    #: keeps its plain ``{key: value}`` shape for everything that already reads
-    #: it. Bounded by each detector's own severity when the finding is built.
-    tag_severities: dict[str, str] = field(default_factory=dict)
+    tags: dict[str, Any] = field(default_factory=dict)
+    #: Tags of single columns: ``column_tags={"email": {"customer_data": True}}``.
+    column_tags: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: ``False`` records the asset without extracting or scanning its content:
     #: ``Asset(id=..., metadata={...}, extract=False, reference_reason="...")``.
     #: Use it for an artefact whose existence and metadata matter but whose
@@ -309,7 +303,10 @@ class Asset:
                 f"{type(self.content_bytes).__name__}); encode text first"
             )
         self.links = [str(link) for link in self.links if str(link).strip()]
-        self.tags, self.tag_severities = _normalize_tags(self.tags)
+        # Checked for its shape when the asset is sent (said_tags), so that a
+        # tag added after this line counts as well.
+        if self.tags is None:
+            self.tags = {}
         if self.cohort is not None:
             if not isinstance(self.cohort, CohortItem):
                 raise TypeError("Asset.cohort must be an item from ctx.cohort()")
@@ -347,69 +344,112 @@ class Asset:
             )
 
 
-def _normalize_tags(value: Any) -> tuple[dict[str, str], dict[str, str]]:
-    """Accept the two shapes an author reasonably writes, reject the rest.
-
-    A dict is the ordinary case. A sequence of pairs is accepted because it is
-    what someone reaches for to assert two values under one key, and silently
-    keeping only the last one would be worse than supporting it.
-
-    Returns the values and, separately, the severities any :class:`Tag` entries
-    asked for. Splitting them keeps ``Asset.tags`` a plain ``{key: value}`` map
-    for the adapter, the checksum and every reader that predates severities.
-    """
-    if not value:
-        return {}, {}
+def _tag_value(value: Any) -> Any:
+    """A value as it travels: what JSON knows, as it is. Everything else is text."""
+    if isinstance(value, bool | int):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else str(value)
+    if isinstance(value, Decimal):
+        return _tag_value(int(value) if value == value.to_integral_value() else float(value))
+    if isinstance(value, date | datetime):
+        return value.isoformat()
     if isinstance(value, Mapping):
-        items: Iterable[Any] = value.items()
-    elif isinstance(value, str | bytes):
-        raise TypeError(
-            "Asset.tags must be a dict of {detector key: value}, e.g. "
-            'tags={"cardholder_data": "primary-account-numbers"} -- got a string'
-        )
-    else:
-        try:
-            items = list(value)
-        except TypeError:
-            raise TypeError(
-                f"Asset.tags must be a dict of {{detector key: value}} (got {type(value).__name__})"
-            ) from None
+        return {str(key): None if v is None else _tag_value(v) for key, v in value.items()}
+    if isinstance(value, set | frozenset):
+        return sorted((_tag_value(item) for item in value), key=str)
+    if isinstance(value, list | tuple):
+        return [None if item is None else _tag_value(item) for item in value]
+    return str("" if value is None else value).strip()
 
-    tags: dict[str, str] = {}
-    severities: dict[str, str] = {}
+
+class _SaidTags:
+    """Tags in the order a notebook wrote them, several values under one key together."""
+
+    def __init__(self) -> None:
+        self._said: dict[tuple[str | None, str], tuple[list[Any], str | None]] = {}
+
+    def add(self, key: Any, value: Any, column: str | None = None, severity: Any = None) -> None:
+        name = str("" if key is None else key).strip()
+        if isinstance(value, Tag):
+            value, severity = value.value, severity or value.severity
+        value = _tag_value(value)
+        if not name or value == "":
+            # No value is how a notebook says "nothing known here".
+            return
+        values, asked = self._said.setdefault((column, name), ([], None))
+        if not any(value == known and type(value) is type(known) for known in values):
+            values.append(value)
+        if severity is not None:
+            # Values under one key share one finding, so they share the most
+            # severe of what was asked: less would understate a fact.
+            self._said[(column, name)] = (values, _more_severe(asked, str(severity)))
+
+    def items(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "key": key,
+                "value": values if len(values) > 1 else values[0],
+                **({"several": True} if len(values) > 1 else {}),
+                **({"column": column} if column is not None else {}),
+                **({"severity": severity} if severity else {}),
+            }
+            for (column, key), (values, severity) in self._said.items()
+        ]
+
+
+def _more_severe(a: str | None, b: str) -> str:
+    b = b.strip().upper()
+    if a is None or b not in TAG_SEVERITIES:
+        return a or b
+    if a not in TAG_SEVERITIES:
+        return b
+    return min(a, b, key=TAG_SEVERITIES.index)
+
+
+def said_tags(tags: Any, column_tags: Any = None) -> tuple[list[dict[str, Any]], list[str]]:
+    """``Asset.tags`` and ``Asset.column_tags`` for the scan, and what had no usable shape.
+
+    A dict is the ordinary case. Pairs are accepted too, because that is what
+    someone reaches for to give two values under one key.
+    """
+    said = _SaidTags()
+    wrong: list[str] = []
+    _read_tags(tags, None, said, wrong)
+    if isinstance(column_tags, Mapping):
+        for column, of_column in column_tags.items():
+            _read_tags(of_column, str(column), said, wrong)
+    elif column_tags:
+        wrong.append(_shape(column_tags))
+    return said.items(), wrong
+
+
+def _read_tags(value: Any, column: str | None, said: _SaidTags, wrong: list[str]) -> None:
+    if value is None:
+        return
+    if isinstance(value, Mapping):
+        items: list[Any] = list(value.items())
+    elif isinstance(value, list | tuple):
+        items = list(value)
+    else:
+        wrong.append(_shape(value))
+        return
     for item in items:
-        if isinstance(item, Mapping):
-            pair: Any = (item.get("key"), item.get("value"))
+        if isinstance(item, Mapping) and "key" in item:
+            said.add(item.get("key"), item.get("value"), column)
+        elif isinstance(item, list | tuple) and len(item) == 2:
+            said.add(item[0], item[1], column)
         else:
-            pair = item
-        try:
-            key, tag_value = pair
-        except (TypeError, ValueError):
-            raise TypeError(
-                f"Asset.tags entries must be (detector key, value) pairs; got {item!r}"
-            ) from None
-        key = str(key or "").strip()
-        severity: str | None = None
-        if isinstance(tag_value, Tag):
-            severity = tag_value.severity
-            tag_value = tag_value.value
-        tag_value = str("" if tag_value is None else tag_value).strip()
-        if not key or not tag_value:
-            continue
-        # Several values under one key are joined rather than dropped: two
-        # assertions about the same asset are both true, and keeping the last
-        # one silently would lose the other.
-        existing = tags.get(key)
-        tags[key] = f"{existing}, {tag_value}" if existing else tag_value
-        if severity is None:
-            continue
-        # Joined values share one finding, so they share one severity: the most
-        # severe of the two, because lowering it would understate a fact the
-        # connector asserted.
-        current = severities.get(key)
-        if current is None or TAG_SEVERITIES.index(severity) < TAG_SEVERITIES.index(current):
-            severities[key] = severity
-    return tags, severities
+            wrong.append("a list whose entries are not pairs")
+            return
+
+
+def _shape(value: Any) -> str:
+    if isinstance(value, str | bytes):
+        return "text"
+    if isinstance(value, bool):
+        return "yes or no"
+    return "a number" if isinstance(value, int | float) else f"a {type(value).__name__}"
 
 
 def urn_for(platform: str, authority: str, *path: str) -> str:
@@ -549,6 +589,12 @@ class QueriedDetector:
     type: str
     is_active: bool
     version: int
+    #: Tags only: what the tag holds, such as ``{"kind": "choice", "options":
+    #: [{"key": "finance", "label": "Finance"}]}``. None: any text.
+    value: dict[str, Any] | None = None
+    #: Tags only: where it can be set (``asset``, ``column``, ``data_product``,
+    #: ``link``).
+    applies_to: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -637,7 +683,8 @@ class Context:
         self._relay = relay
         # Which entry point is running; reads default their cohort by it.
         self._phase = "extract"
-        self._tags: dict[tuple[str, str], dict[str, Any]] = {}
+        self._tags: dict[str, _SaidTags] = {}
+        self._tags_waiting = 0
         self._edges: list[dict[str, Any]] = []
         self._augmentation_stats = {"tags": 0, "edges": 0, "skipped": 0}
         # Band weights the platform measured for each named cohort, when the
@@ -1361,6 +1408,8 @@ class Context:
                     type=str(item.get("type") or ""),
                     is_active=bool(item.get("isActive")),
                     version=int(item.get("version") or 0),
+                    value=item.get("value"),
+                    applies_to=tuple(item.get("appliesTo") or ()),
                 )
                 for item in response.get("items") or []
             ],
@@ -1386,30 +1435,30 @@ class Context:
     # -- writing onto other sources' assets ----------------------------------
 
     def tag(
-        self, asset: QueriedAsset | str, key: str, value: Any, severity: str | None = None
+        self,
+        asset: QueriedAsset | str,
+        key: str,
+        value: Any,
+        severity: str | None = None,
+        *,
+        column: str | None = None,
     ) -> None:
-        """Tag an asset of another source.
+        """Tag an asset of another source, or one of its columns with ``column=``.
 
-        ``key`` is an active Tag detector's key (``ctx.query_detectors(type="TAG")``)
-        and ``value`` what to assert, or a ``Tag(value, severity)``. The tag is
-        recorded as asserted by *this* source, so it never overwrites the asset's
-        own tags or another source's, and is retired when a later complete run
-        of this source stops asserting it. Several values under one key are
-        joined with ", ", as in ``Asset(tags=...)``. Buffered; sent in batches
-        and at the end of ``augment_sources()``.
+        ``key`` is the key of a tag (``ctx.query_detectors(type="TAG")``) and
+        ``value`` what that tag allows, as in ``Asset(tags=...)``, or a
+        ``Tag(value, severity)``. The tag is recorded as said by *this* source,
+        so it never overwrites the asset's own tags, a person's or another
+        source's, and is taken back when a later complete run of this source
+        stops saying it. Buffered; sent in batches and at the end of
+        ``augment_sources()``. What cannot be set is skipped with a scan
+        warning; the right ones are saved.
         """
-        if isinstance(value, Tag):
-            value, severity = value.value, value.severity if severity is None else severity
-        asset_id = _asset_id("tag", asset)
-        text = str(value).strip()
-        if not str(key).strip() or not text:
-            raise AugmentationError("ctx.tag() needs a tag key and a non-empty value")
-        slot = self._tags.setdefault((asset_id, str(key).strip()), {"values": [], "severity": None})
-        if text not in slot["values"]:
-            slot["values"].append(text)
-        if severity is not None:
-            slot["severity"] = str(severity)
-        if len(self._tags) >= AUGMENTATION_FLUSH_SIZE:
+        asset_id = asset.id if isinstance(asset, QueriedAsset) else str(asset)
+        said = self._tags.setdefault(asset_id[:64], _SaidTags())
+        said.add(key, value, None if column is None else str(column), severity)
+        self._tags_waiting += 1
+        if self._tags_waiting >= AUGMENTATION_FLUSH_SIZE:
             self.flush_augmentations()
 
     def tags(self, asset: QueriedAsset | str, tags: Mapping[str, Any]) -> None:
@@ -1482,15 +1531,11 @@ class Context:
             )
         if self._tags:
             batch = [
-                {
-                    "assetId": asset_id,
-                    "key": key,
-                    "value": ", ".join(slot["values"]),
-                    **({"severity": slot["severity"]} if slot["severity"] else {}),
-                }
-                for (asset_id, key), slot in self._tags.items()
+                {"assetId": asset_id, **item, **_as_text(item)}
+                for asset_id, said in self._tags.items()
+                for item in said.items()
             ]
-            self._tags = {}
+            self._tags, self._tags_waiting = {}, 0
             for start in range(0, len(batch), AUGMENTATION_FLUSH_SIZE):
                 self._send(
                     "augment_tags", {"tags": batch[start : start + AUGMENTATION_FLUSH_SIZE]}, "tags"
@@ -1607,13 +1652,12 @@ def _each(fetch: Callable[[str | None], Any]) -> Iterator[Any]:
             return
 
 
-def _asset_id(caller: str, asset: QueriedAsset | str) -> str:
-    asset_id = asset.id if isinstance(asset, QueriedAsset) else str(asset)
-    if not _ASSET_ID.match(asset_id):
-        raise AugmentationError(
-            f"ctx.{caller}() needs an asset from ctx.query_assets() (or its id), got {asset_id!r}"
-        )
-    return asset_id
+def _as_text(item: Mapping[str, Any]) -> dict[str, str]:
+    """What a tag for any text stores, as Python writes it: only this side knows."""
+    values = item["value"] if item.get("several") else [item["value"]]
+    if len(values) == 1 and isinstance(values[0], str):
+        return {}
+    return {"text": ", ".join(str(value) for value in values)}
 
 
 def _endpoint(side: str, value: QueriedAsset | str) -> dict[str, str]:

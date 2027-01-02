@@ -16,9 +16,7 @@ from ..detectors.base import BaseDetector
 from ..detectors.custom.runners._custom_detector import CustomDetectorRunner
 from ..detectors.custom.runners._tag import TagRunner
 from ..models.generated_single_asset_scan_results import (
-    AssetType as OutputAssetType,
-)
-from ..models.generated_single_asset_scan_results import (
+    AssertedTag,
     DetectionResult,
     DetectorOutcome,
     DetectorType,
@@ -27,7 +25,11 @@ from ..models.generated_single_asset_scan_results import (
     Status,
     TextExtractionStatus,
 )
+from ..models.generated_single_asset_scan_results import (
+    AssetType as OutputAssetType,
+)
 from ..sources.base import BaseSource
+from ..tags import SKIPPED, TagBook, TagProblems
 from ..utils.file_parser import TextExtractionCoverageError, resolve_mime_type
 from ..utils.redaction import Redactor, redact_generic, short_id_for_log
 from .content_provider import ContentProvider
@@ -178,6 +180,7 @@ class DetectorPipeline:
 
             self.content_provider = ParsedContentProvider(source)
         self.init_warnings: list[str] = []
+        self._tag_book: TagBook | None = None
         # One per pipeline, and a pipeline lives for one run: a detector
         # disabled here is disabled for this run and nothing longer.
         self._breaker = DetectorBreaker()
@@ -1161,43 +1164,43 @@ class DetectorPipeline:
         detectors: list[BaseDetector],
         outcome_sink: dict[tuple[DetectorType, str | None], DetectorOutcome] | None,
     ) -> tuple[list[DetectionResult], list[str], list[DetectorType]]:
-        """Turn the source's asserted tags into findings.
+        """Check the tags notebooks set on this asset, and hand them to the API.
 
-        A tag is the one finding that does not come from reading anything. The
-        connector already knew the answer; the Tag detector named by the key
-        supplies the label and the severity ceiling, and the value the
-        connector supplied becomes the matched content. A ``Tag(value,
-        severity=)`` may lower the severity of its own finding within that
-        ceiling (field report P9).
+        A tag comes from no content: the notebook already knew the answer. What
+        its tag allows becomes ``asset.asserted_tags``; what it does not is
+        counted in the run's ``tag_problems`` and never stops the scan. A tag
+        that reports findings creates one too, whose severity a ``Tag(value,
+        severity=)`` may lower (field report P9).
         """
-        tags = self.content_provider.asset_tags(str(asset.hash))
-        severities = self._asset_tag_severities(str(asset.hash))
-        complete = self._asserts_complete_tags(str(asset.hash))
-        if not tags and not complete:
+        asset_hash = str(asset.hash)
+        said = self.content_provider.said_tags(asset_hash)
+        probe = getattr(self.content_provider, "asserts_complete_tags", None)
+        complete = bool(probe(asset_hash)) if callable(probe) else False
+        if not said and not complete:
             return [], [], []
 
+        book = self.tag_book
+        # In a partial pass only some detectors run again, but everything that
+        # was said is checked: the API compares it with what it has stored.
         runners = self._tag_runners(detectors)
+        problems = TagProblems()
+        columns = (asset.metadata or {}).get("columns")
+        asserted: list[AssertedTag] = []
         findings: list[DetectionResult] = []
         warnings: list[str] = []
         types_run: list[DetectorType] = []
 
-        for key, value in tags.items():
-            entry = runners.get(key)
-            if entry is None:
-                # Almost always a typo in the notebook or a detector that was
-                # deleted. Silence would look like the tag simply not working,
-                # so name the key and what was available instead.
-                available = ", ".join(sorted(runners)) or "none configured"
-                msg = (
-                    f"Tag '{key}' on asset '{asset.name}' matches no Tag detector "
-                    f"and was skipped (available: {available})"
-                )
-                logger.warning(msg)
-                warnings.append(msg)
+        for tag in said:
+            value = book.check(tag, name=asset.name, columns=columns, problems=problems)
+            if value is SKIPPED:
                 continue
-            detector, runner = entry
-            requested = severities.get(key)
-            applied, lowered = runner.bound_severity(requested)
+            asserted.append(AssertedTag(key=tag.key, value=value, column=tag.column))
+            if tag.column is not None or tag.key not in runners:
+                continue
+            if not book.reports_finding(tag.key):
+                continue
+            detector, runner = runners[tag.key]
+            applied, lowered = runner.bound_severity(tag.severity)
             if lowered:
                 # The detector's severity is the ceiling. Saying so is the
                 # point: a connector that thinks it raised a finding to
@@ -1206,15 +1209,15 @@ class DetectorPipeline:
                 # collected, because scan warnings live on the asset and the
                 # runner log is where an operator actually looks.
                 msg = (
-                    f"Tag '{key}' on asset '{asset.name}' asked for severity "
-                    f"{requested!r}, which its detector does not allow; "
+                    f"Tag '{tag.key}' on asset '{asset.name}' asked for severity "
+                    f"{tag.severity!r}, which its detector does not allow; "
                     f"recorded as {str(applied).upper()}"
                 )
                 logger.warning(msg)
                 warnings.append(msg)
             # The raw request, not `applied`: tag_finding bounds it again and
             # records what was refused on the finding itself.
-            finding = runner.tag_finding(value, requested)
+            finding = runner.tag_finding(value, tag.severity)
             self.content_provider.enrich_finding_location(finding, asset, "")
             findings.append(finding)
             self._record_outcome(outcome_sink, detector, None)
@@ -1226,12 +1229,16 @@ class DetectorPipeline:
             # API resolve what it found in an earlier run. Without it a fact
             # the connector withdrew stayed an open finding for as long as the
             # asset lived (GENESIS field report P4).
+            found = {finding.custom_detector_key for finding in findings}
             for key, (detector, _runner) in runners.items():
-                if key not in tags:
+                if key not in found:
                     self._record_outcome(outcome_sink, detector, None)
                     types_run = self._merge_detector_types(types_run, [DetectorType.CUSTOM])
 
-        return findings, warnings, types_run
+        asset.asserted_tags = asserted
+        asset.asserted_tags_complete = complete
+        self.source.tag_problems.merge(problems.items())
+        return findings, [*problems.texts(), *warnings], types_run
 
     async def _apply_custom_detectors(
         self,
@@ -1340,20 +1347,17 @@ class DetectorPipeline:
             except Exception as exc:  # pragma: no cover - best effort
                 logger.debug("Closing code detector failed: %s", exc)
 
-    def _asset_tag_severities(self, asset_hash: str) -> dict[str, str]:
-        """Per-tag severities this source asked for, or nothing.
-
-        Probed rather than called outright: a provider written before Tag
-        severities existed still satisfies the pipeline's contract.
-        """
-        probe = getattr(self.content_provider, "asset_tag_severities", None)
-        if not callable(probe):
-            return {}
-        return dict(probe(asset_hash) or {})
-
-    def _asserts_complete_tags(self, asset_hash: str) -> bool:
-        probe = getattr(self.content_provider, "asserts_complete_tags", None)
-        return bool(probe(asset_hash)) if callable(probe) else False
+    @property
+    def tag_book(self) -> TagBook:
+        """The workspace's tags, from the recipe or else from this run's detectors."""
+        if self._tag_book is None:
+            self._tag_book = TagBook(
+                {
+                    key: runner.schema.model_dump(mode="json")
+                    for key, (_detector, runner) in self._tag_runners(self.detectors).items()
+                }
+            )
+        return self._tag_book
 
     @staticmethod
     def _tag_runners(detectors: list[BaseDetector]) -> dict[str, tuple[BaseDetector, Any]]:
@@ -1560,4 +1564,5 @@ class DetectorPipeline:
         for detector, info in detector_infos:
             pipeline._register_detector_info(detector, info)
         pipeline.init_warnings = init_warnings
+        pipeline._tag_book = TagBook.from_recipe(recipe)
         return pipeline

@@ -29,6 +29,7 @@ Name | Type
 `relationshipsFailed` | number
 `relationshipsLost` | number
 `relationshipsDropped` | number
+`tagProblems` | [Array&lt;RunnerTagProblemDto&gt;](RunnerTagProblemDto.md)
 `scopeFingerprint` | string
 `totalFindings` | number
 `findingsCreated` | number
@@ -73,6 +74,7 @@ const example = {
   "relationshipsFailed": null,
   "relationshipsLost": null,
   "relationshipsDropped": null,
+  "tagProblems": null,
   "scopeFingerprint": null,
   "totalFindings": null,
   "findingsCreated": null,

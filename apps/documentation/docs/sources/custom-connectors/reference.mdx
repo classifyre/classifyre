@@ -288,7 +288,8 @@ What `extract()` yields. One thing worth scanning.
 | `kind` | `str` | `record` _(default)_, `document`, `page`, `file`, `table`. |
 | `metadata` | `dict` | Anything useful about the item. Free-form for Custom sources. |
 | `links` | `list[str]` | Other assets' **ids**. See [Relating assets](#relating-assets). |
-| `tags` | `dict[str, str]` | Facts you already know, keyed by Tag detector key. See [Tagging](#tagging-what-you-already-know). |
+| `tags` | `dict[str, Any]` | Facts you already know, keyed by Tag detector key. A value is text, a number, `True`, a list or a dictionary, as the tag allows. See [Tagging](#tagging-what-you-already-know). |
+| `column_tags` | `dict[str, dict[str, Any]]` | The same for columns: `{"email": {"customer_data": True}}`. |
 | `urn` | `str` | What the *platform* calls this object. Only for things another source also sees. |
 | `content_type` | `str` | Usually leave unset — inferred from the payload. |
 | `content_bytes` | `bytes` | For file connectors — see [Files and images](#files-and-images). |
@@ -678,9 +679,10 @@ def extract():
 give it the key you write here.
 
 <Callout type="warning">
-  A tag whose key matches no Tag detector is reported as a **scan warning** and
-  skipped. If a tag does not appear, check the scan log for the key: it is almost
-  always a typo or a detector that was deleted.
+  A wrong tag never stops a scan. A key that does not exist, or a value the tag
+  does not allow, is skipped, and the scan ends as a **warning**. Its page names
+  each problem once, with how many assets it touched and the key you probably
+  meant.
 </Callout>
 
 ### When to tag and when to detect
@@ -945,7 +947,8 @@ each, and may declare at most **50 packages**.
 | _"Could not install the notebook's packages"_ | A name or version in the packages table does not resolve. The installer's own message names which. |
 | _"No variable named …"_ | The key is not in the variables table, or is spelled differently. Keys are case-sensitive. |
 | Preview shows no assets | `extract()` returned without yielding. Check filters, and that it is a generator (`yield`, not `return`). |
-| _"Tag '…' matches no Tag detector"_ | The key in `tags` has no Tag detector. The warning lists the keys that do exist. |
+| _"Tag "…" does not exist"_ | The key in `tags` has no Tag detector. The warning names the key you probably meant. |
+| _"Tag "…" needs …, got …"_ | The value is not one the tag allows. |
 | _"uses unknown kind …"_ | A typo in `kind`. The asset was recorded as `record`; the warning names the valid kinds. |
 | `••••` where you expected a value | Working as intended — that is a secret being redacted from output. |
 | _"… is read live …: add WHERE …"_ in a query | Your own `scan()` refused (`ScanRefusedError`): the table needs the condition it names. |

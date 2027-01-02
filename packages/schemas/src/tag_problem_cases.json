@@ -1,0 +1,89 @@
+{
+  "description": "How a scan words each problem with a tag, and which key it suggests. Run by apps/api/src/tags/tag-problems.spec.ts and apps/cli/tests/test_tag_problems.py, so that both say the same.",
+  "texts": [
+    {
+      "problem": { "reason": "unknown", "tag": "departmnt", "hint": "department", "count": 412, "names": ["orders", "invoices", "customers"] },
+      "text": "Tag \"departmnt\" does not exist, skipped on 412 assets (orders, invoices, customers …). Did you mean \"department\"?"
+    },
+    {
+      "problem": { "reason": "unknown", "tag": "owner", "count": 1, "names": ["orders"] },
+      "text": "Tag \"owner\" does not exist, skipped on 1 asset (orders)."
+    },
+    {
+      "problem": { "reason": "off", "tag": "department", "count": 2, "names": ["orders", "returns"] },
+      "text": "Tag \"department\" is switched off, skipped on 2 assets (orders, returns)."
+    },
+    {
+      "problem": { "reason": "value", "tag": "department", "needs": "one of its choices (finance, hr, sales)", "got": ["\"Finanz\""], "count": 4, "names": ["orders", "invoices", "customers"] },
+      "text": "Tag \"department\" needs one of its choices (finance, hr, sales), got \"Finanz\", skipped on 4 assets (orders, invoices, customers …)."
+    },
+    {
+      "problem": { "reason": "value", "tag": "keep_for", "needs": "a period such as P10Y, P6M or P30D", "got": ["\"ten years\"", "10", "a list"], "count": 9, "names": ["contracts"] },
+      "text": "Tag \"keep_for\" needs a period such as P10Y, P6M or P30D, got \"ten years\", 10, a list, skipped on 9 assets (contracts …)."
+    },
+    {
+      "problem": { "reason": "value", "tag": "note", "needs": "text", "count": 1, "names": ["contracts"] },
+      "text": "Tag \"note\" needs text, skipped on 1 asset (contracts)."
+    },
+    {
+      "problem": { "reason": "size", "tag": "retention_rule", "count": 1, "names": ["customers"] },
+      "text": "Tag \"retention_rule\": the value is over 64 KB, skipped on 1 asset (customers)."
+    },
+    {
+      "problem": { "reason": "place", "tag": "customer_data", "needs": "columns", "count": 3, "names": ["orders", "invoices", "customers"] },
+      "text": "Tag \"customer_data\" can only be set on columns, skipped on 3 assets (orders, invoices, customers)."
+    },
+    {
+      "problem": { "reason": "column", "tag": "customer_data", "got": ["\"e_mail\""], "count": 1, "names": ["customers"] },
+      "text": "Tag \"customer_data\" names a column that does not exist (\"e_mail\"), skipped on 1 asset (customers)."
+    },
+    {
+      "problem": { "reason": "stewards", "tag": "legal_hold", "count": 2, "names": ["orders", "returns"] },
+      "text": "Tag \"legal_hold\" is set by owners and stewards only, skipped on 2 assets (orders, returns)."
+    },
+    {
+      "problem": { "reason": "several", "tag": "keep_for", "count": 1, "names": ["orders"] },
+      "text": "Tag \"keep_for\" takes one value and got several on 1 asset (orders). The first one counts."
+    },
+    {
+      "problem": { "reason": "shape", "got": ["text"], "count": 1, "names": ["orders"] },
+      "text": "Tags must be a dictionary of key and value, got text, skipped on 1 asset (orders)."
+    },
+    {
+      "problem": { "reason": "person_set", "tag": "department", "count": 2, "names": ["orders", "returns"] },
+      "text": "Tag \"department\": a person set another value on 2 assets (orders, returns). Theirs counts."
+    },
+    {
+      "problem": { "reason": "person_removed", "tag": "department", "count": 1, "names": ["orders"] },
+      "text": "Tag \"department\" was removed by a person on 1 asset (orders). It stays removed."
+    },
+    {
+      "problem": { "reason": "missing_asset", "count": 3 },
+      "text": "ctx.tag(): 3 assets do not exist in this workspace, skipped."
+    },
+    {
+      "problem": { "reason": "missing_asset", "count": 1 },
+      "text": "ctx.tag(): 1 asset does not exist in this workspace, skipped."
+    },
+    {
+      "problem": { "reason": "own_asset", "count": 2, "names": ["orders", "returns"] },
+      "text": "ctx.tag(): 2 assets belong to this source, skipped (orders, returns). Use Asset(tags=...) for them."
+    },
+    {
+      "problem": { "reason": "unsaved", "count": 120 },
+      "text": "ctx.tag(): 120 tags could not be saved. Tags from earlier scans were left as they are."
+    },
+    {
+      "problem": { "reason": "more", "count": 950 },
+      "text": "And 950 more problems with tags."
+    }
+  ],
+  "hints": [
+    { "key": "departmnt", "keys": ["department", "keep_for"], "hint": "department" },
+    { "key": "Department", "keys": ["department", "keep_for"], "hint": "department" },
+    { "key": "keep-for", "keys": ["department", "keep_for"], "hint": "keep_for" },
+    { "key": "owner", "keys": ["department", "keep_for"], "hint": null },
+    { "key": "qa", "keys": ["pi", "hr"], "hint": null },
+    { "key": "regins", "keys": ["region", "regions"], "hint": "regions" }
+  ]
+}

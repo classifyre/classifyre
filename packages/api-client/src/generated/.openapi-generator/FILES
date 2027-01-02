@@ -660,6 +660,7 @@ docs/RunnerQueuePositionDto.md
 docs/RunnerSourceItemDto.md
 docs/RunnerSourceQueryDto.md
 docs/RunnerSourceQueryResponseDto.md
+docs/RunnerTagProblemDto.md
 docs/RunnersApi.md
 docs/RunnersChartsTimelineBucketDto.md
 docs/RunnersChartsTopSourceDto.md
@@ -1599,6 +1600,7 @@ src/models/RunnerQueuePositionDto.ts
 src/models/RunnerSourceItemDto.ts
 src/models/RunnerSourceQueryDto.ts
 src/models/RunnerSourceQueryResponseDto.ts
+src/models/RunnerTagProblemDto.ts
 src/models/RunnersChartsTimelineBucketDto.ts
 src/models/RunnersChartsTopSourceDto.ts
 src/models/RunnersChartsTotalsDto.ts

@@ -1859,6 +1859,9 @@ model Runner {
   // small numbers — the other half may be ingested later — so this alone never
   // downgrades a run.
   relationshipsDropped Int                  @default(0) @map("relationships_dropped")
+  // What went wrong with tags: [{ reason, tag, count, text }]. A tag never
+  // fails a scan; real problems end it as WARNING.
+  tagProblems          Json?                @map("tag_problems") @db.JsonB
   // Fingerprint of the scope-determining config this run covered.
   scopeFingerprint     String?              @map("scope_fingerprint") @db.VarChar(64)
   // Fingerprint of the DETECTION-determining config (detectors, custom

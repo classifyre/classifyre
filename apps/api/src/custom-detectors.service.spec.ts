@@ -1149,7 +1149,38 @@ describe('CustomDetectorsService', () => {
 
       expect(entries).toHaveLength(1);
       expect(entries[0].key).toBe('cardholder_data');
-      expect(entries[0].detector.config.pipeline_schema).toEqual(tagSchema);
+      // The finished check goes with it: without one the CLI checks nothing.
+      expect(entries[0].detector.config.pipeline_schema).toEqual({
+        ...tagSchema,
+        runtime_check: {
+          json_schema: expect.objectContaining({ type: 'string' }),
+          expects: expect.any(String),
+          free_text: true,
+        },
+      });
+    });
+
+    it('lists switched-off tags as disabled entries, with nothing but the key', async () => {
+      const { service, prisma } = createService();
+      prisma.customDetector.findMany.mockResolvedValue([
+        tagRow({ isActive: false }),
+        { key: 'invoice_id', name: 'x', pipelineSchema: { type: 'REGEX' } },
+      ]);
+
+      expect(await service.switchedOffTags()).toEqual([
+        {
+          type: 'CUSTOM',
+          enabled: false,
+          config: {
+            custom_detector_key: 'cardholder_data',
+            name: expect.any(String),
+            pipeline_schema: { type: 'TAG', label: 'cardholder_data' },
+          },
+        },
+      ]);
+      expect(prisma.customDetector.findMany.mock.calls[0][0].where).toEqual({
+        isActive: false,
+      });
     });
 
     it('drops a tag detector from a source selection', async () => {

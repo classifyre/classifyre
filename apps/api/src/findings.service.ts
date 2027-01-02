@@ -84,6 +84,7 @@ import {
 import { FindingBulkOperationService } from './findings-bulk/finding-bulk-operation.service';
 // A value import: an @Optional() injection resolves from emitted metadata.
 import { CaseCleanupService } from './cases/case-cleanup.service';
+import { TagFindingsService } from './tags/tag-findings.service';
 import { withSourcesShown } from './workflows/stored-results';
 
 /**
@@ -126,16 +127,23 @@ export class FindingsService {
     @Optional() private readonly bulkOperations?: FindingBulkOperationService,
     @Optional() private readonly caseCleanup?: CaseCleanupService,
     @Optional() private readonly findingContent?: FindingContentService,
+    @Optional() private readonly tagFindings?: TagFindingsService,
   ) {}
 
   /**
-   * Cases whose clean-up rules take out resolved findings react to a status
-   * change right away rather than on the next scan. Never fails the update
-   * that caused it. `null`: too many findings to name — check every such case.
+   * What follows a status change a person made, right away rather than on the
+   * next scan: a tag whose finding was ruled out is removed, and cases whose
+   * clean-up rules take out resolved findings react. Never fails the update
+   * that caused it. `null`: too many findings to name — check all.
    */
-  private async cleanUpCasesAfterStatusChange(
-    findingIds: string[] | null,
-  ): Promise<void> {
+  private async followStatusChange(findingIds: string[] | null): Promise<void> {
+    try {
+      await this.tagFindings?.afterStatusChange(findingIds);
+    } catch (error) {
+      new Logger(FindingsService.name).warn(
+        `Keeping tags and findings together failed: ${String(error)}`,
+      );
+    }
     if (!this.caseCleanup) return;
     try {
       await this.caseCleanup.afterStatusChange(findingIds);
@@ -1349,7 +1357,7 @@ export class FindingsService {
         [updatedFinding.detectedAt],
         'finding status changed',
       );
-      await this.cleanUpCasesAfterStatusChange([id]);
+      await this.followStatusChange([id]);
     }
 
     return updatedFinding;
@@ -1367,9 +1375,7 @@ export class FindingsService {
       !result.async &&
       result.updatedCount > 0
     ) {
-      await this.cleanUpCasesAfterStatusChange(
-        result.ids.length > 0 ? result.ids : null,
-      );
+      await this.followStatusChange(result.ids.length > 0 ? result.ids : null);
     }
     return result;
   }
@@ -1858,7 +1864,7 @@ export class FindingsService {
     if ((!target.status && !target.severity) || operation.changed === 0) return;
     await this.correlationJobs?.scheduleFull('bulk finding status changed');
     await this.statsJobs?.scheduleFull('bulk finding status changed');
-    if (target.status) await this.cleanUpCasesAfterStatusChange(null);
+    if (target.status) await this.followStatusChange(null);
   }
 
   /**

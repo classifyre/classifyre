@@ -11,6 +11,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry  # type: ignore[import-untyped]
 
 from ..pipeline.text_artifact import TextArtifact
+from ..tags import TagProblems
 from ..utils.process_secrets import internal_key
 from .base import OutputRuntimeContext, OutputType, RelationshipReport
 
@@ -212,6 +213,8 @@ class FinalizeIngestRunRequest(BaseModel):
     # advancing; the first later run that completes with none of them degraded
     # restarts the sweep and retries the skipped work.
     detectors_degraded: list[str] | None = Field(None, serialization_alias="detectorsDegraded")
+    # What went wrong with tags, once per tag and reason (src/tags/problems.py).
+    tag_problems: list[dict[str, Any]] | None = Field(None, serialization_alias="tagProblems")
 
 
 class UpdateRunnerStatusRequest(BaseModel):
@@ -267,6 +270,9 @@ class RestOutputSink:
         self._cohort_stats: dict[str, Any] | None = None
         self._known_column_checksums: dict[str, str] = {}
         self.relationship_report = RelationshipReport()
+        # What the API found wrong with tags it was sent, until main.py adds
+        # what this process found (finish() reports both).
+        self.tag_problems = TagProblems()
 
     @property
     def known_column_checksums(self) -> dict[str, str]:
@@ -352,11 +358,16 @@ class RestOutputSink:
                 finalize_run=False,
                 skip_findings=skip_findings,
             )
-            await self._request_json_async(
+            # A JSON tag may hold null on purpose, which the clean-up drops.
+            for cleaned, asset in zip(cleaned_chunk, chunk, strict=True):
+                if asset.get("asserted_tags"):
+                    cleaned["asserted_tags"] = asset["asserted_tags"]
+            result = await self._request_json_async(
                 "POST",
                 f"/sources/{source_id}/assets/bulk",
                 payload.model_dump(mode="json", by_alias=True),
             )
+            self.tag_problems.merge((result or {}).get("tagProblems") or [])
 
     async def emit_text_chunks(self, asset_hash: str, artifact: TextArtifact) -> None:
         """Send extracted text provenance; the API embeds it asynchronously.
@@ -430,6 +441,7 @@ class RestOutputSink:
             discovery_complete=True if self._listing_complete else None,
             cohort_stats=self._cohort_stats,
             detectors_degraded=self._detectors_degraded or None,
+            tag_problems=self.tag_problems.items() or None,
         )
         await self._request_json_async(
             "POST",

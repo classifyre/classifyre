@@ -36,6 +36,7 @@ import type { Capability } from '../identity/capabilities';
 import { PrismaService } from '../prisma.service';
 import { tagChecker } from './tag-check';
 import { isTag } from './tag-definition';
+import { TagFindingsService } from './tag-findings.service';
 import {
   targetColumns,
   targetKey,
@@ -69,9 +70,9 @@ type Row = Prisma.TagAssignmentGetPayload<{ include: typeof WITH_SOURCE }>;
 const PERSON = 'PERSON';
 
 /**
- * The values of tags (docs/prd/tags/01-model-and-guard.md): the only code that
- * writes `tag_assignments`. Which of several rows counts is decided by the
- * trigger of that table, never here.
+ * The values of tags (docs/prd/tags/01-model-and-guard.md): reading them, and
+ * what people set. What scans say is written by ScanTagsService. Which of
+ * several rows counts is decided by the trigger of the table, never here.
  */
 @Injectable()
 export class TagAssignmentsService {
@@ -84,6 +85,7 @@ export class TagAssignmentsService {
     private readonly actors: ActorContextService,
     private readonly directory: ActorDirectoryService,
     private readonly audit: AuditTrailService,
+    private readonly findings: TagFindingsService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
   ) {}
 
@@ -236,6 +238,8 @@ export class TagAssignmentsService {
         valid: true,
       });
     else await this.prisma.tagAssignment.delete({ where: { id: before!.id } });
+    if (target.type === 'asset')
+      await this.findings.removed(tagId, target.assetId);
     this.record('tag.removed', tag, place, counts.value, null);
   }
 
@@ -252,6 +256,8 @@ export class TagAssignmentsService {
         'No scan says anything here. Remove the tag instead.',
       );
     await this.prisma.tagAssignment.delete({ where: { id: before.id } });
+    if (target.type === 'asset')
+      await this.findings.allowed(tagId, target.assetId);
     const now = await this.rows(tagId, target);
     this.record(
       'tag.scan_allowed',

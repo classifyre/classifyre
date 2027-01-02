@@ -82,6 +82,7 @@ import { InquiryActivityService } from './inquiry-activity.service';
 import { CASE_PULL } from './cases/case-pull.port';
 import { CASE_CLEANUP } from './cases/case-cleanup.port';
 import { CaseCleanupService } from './cases/case-cleanup.service';
+import { ScanTagsService } from './tags/scan-tags.service';
 import { CaseEscalationService } from './cases/case-escalation.service';
 import { CaseFindingFiltersService } from './cases/case-finding-filters.service';
 import { CaseCleanupController } from './controllers/case-cleanup.controller';
@@ -244,6 +245,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     SourceService,
     SourceFilesService,
     AssetService,
+    ScanTagsService,
     ExploreOverviewService,
     ExploreOverlayService,
     FindingsService,

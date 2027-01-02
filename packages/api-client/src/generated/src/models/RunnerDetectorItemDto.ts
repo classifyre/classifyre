@@ -61,6 +61,18 @@ export interface RunnerDetectorItemDto {
      * @memberof RunnerDetectorItemDto
      */
     version: number;
+    /**
+     * Tags only: what the tag holds. Null: any text.
+     * @type {object}
+     * @memberof RunnerDetectorItemDto
+     */
+    value?: object | null;
+    /**
+     * Tags only: where it can be set.
+     * @type {Array<string>}
+     * @memberof RunnerDetectorItemDto
+     */
+    appliesTo?: Array<string> | null;
 }
 
 /**
@@ -94,6 +106,8 @@ export function RunnerDetectorItemDtoFromJSONTyped(json: any, ignoreDiscriminato
         'type': json['type'],
         'isActive': json['isActive'],
         'version': json['version'],
+        'value': json['value'] == null ? undefined : json['value'],
+        'appliesTo': json['appliesTo'] == null ? undefined : json['appliesTo'],
     };
 }
 
@@ -115,6 +129,8 @@ export function RunnerDetectorItemDtoToJSONTyped(value?: RunnerDetectorItemDto |
         'type': value['type'],
         'isActive': value['isActive'],
         'version': value['version'],
+        'value': value['value'],
+        'appliesTo': value['appliesTo'],
     };
 }
 

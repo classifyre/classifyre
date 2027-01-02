@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncGenerator, Mapping
+from collections.abc import AsyncGenerator
 
 from ..models.generated_single_asset_scan_results import DetectionResult, SingleAssetScanResults
 from ..sources.base import BaseSource
+from ..tags import SaidTag
 from ..utils.redaction import Redactor, short_id_for_log
 
 logger = logging.getLogger(__name__)
@@ -88,11 +89,8 @@ class ParsedContentProvider:
                 return memoized
         return await self._source.fetch_content_bytes(asset_id)
 
-    def asset_tags(self, asset_hash: str) -> Mapping[str, str]:
-        return self._source.asset_tags(asset_hash)
-
-    def asset_tag_severities(self, asset_hash: str) -> Mapping[str, str]:
-        return self._source.asset_tag_severities(asset_hash)
+    def said_tags(self, asset_hash: str) -> list[SaidTag]:
+        return self._source.said_tags(asset_hash)
 
     def asserts_complete_tags(self, asset_hash: str) -> bool:
         return self._source.asserts_complete_tags(asset_hash)

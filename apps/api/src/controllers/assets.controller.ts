@@ -569,6 +569,7 @@ export class SourceAssetsController {
       discoveryComplete,
       cohortStats,
       detectorsDegraded,
+      tagProblems,
     } = finalizeDto;
     if (!runnerId) {
       throw new BadRequestException('runnerId is required');
@@ -689,6 +690,7 @@ export class SourceAssetsController {
       relationshipsDropped,
       relationshipErrors,
     });
+    await this.assetService.recordTagProblems(runnerId, tagProblems);
 
     // Once every finding of the run is in, so each band's hits are complete.
     // Best-effort like the savings above: a scheduling signal must never fail

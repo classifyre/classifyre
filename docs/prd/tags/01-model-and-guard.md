@@ -179,12 +179,13 @@ A tag problem never fails a scan. Each problem is reported **once per tag and re
 | --- | --- | --- |
 | No tag has this key | skipped | `Tag "departmnt" does not exist, skipped on 412 assets (orders, invoices, customers …). Did you mean "department"?` |
 | The tag is switched off | skipped | `Tag "department" is switched off, skipped on 412 assets (…).` |
-| Value is not allowed | skipped | `Tag "department": "Finanz" is not one of its choices (finance, hr, sales), skipped on 4 assets (…).` |
-| Wrong type | skipped | `Tag "keep_for" needs a period such as P10Y, got "ten years", skipped on 1 asset (contracts).` |
+| Value is not allowed | skipped | `Tag "department" needs one of its choices (finance, hr, sales), got "Finanz", skipped on 4 assets (…).` |
+| Wrong type | skipped | `Tag "keep_for" needs a period such as P10Y, P6M or P30D, got "ten years", skipped on 1 asset (contracts).` |
+| Several values for a tag with one | the first one counts | `Tag "keep_for" takes one value and got several on 1 asset (orders). The first one counts.` |
 | Value too long or too large | skipped | `Tag "retention_rule": the value is over 64 KB, skipped on 1 asset (…).` |
 | Not for this place | skipped | `Tag "customer_data" can only be set on columns, skipped on 3 assets (…).` |
-| The column does not exist | skipped | `Tag "customer_data": no column "e_mail" in customers, skipped.` |
-| `tags=` has the wrong shape | skipped | `Asset "orders": tags must be a dictionary of key and value, got text. Its tags were skipped.` |
+| The column does not exist | skipped | `Tag "customer_data" names a column that does not exist ("e_mail"), skipped on 1 asset (customers).` |
+| `tags=` has the wrong shape | skipped | `Tags must be a dictionary of key and value, got text, skipped on 1 asset (orders).` |
 | Only stewards may set it | skipped | `Tag "legal_hold" is set by owners and stewards only, skipped on 2 assets (…).` |
 | A person set another value | both kept | `Tag "department": a person set another value on 2 assets (orders, returns). Theirs counts.` |
 | A person removed it | both kept | `Tag "department" was removed by a person on 1 asset (orders). It stays removed.` |
@@ -192,7 +193,8 @@ A tag problem never fails a scan. Each problem is reported **once per tag and re
 | The API cannot be reached (`ctx.tag()`) | tried again, then skipped | `ctx.tag(): 120 tags could not be saved. Tags from earlier scans were left as they are.` |
 
 - "Did you mean" and the list of choices appear only where they are short: one suggestion, at most ten choices.
-- A scan with such warnings ends as *warning*, not as *error*.
+- A scan with such warnings ends as *warning*, not as *error*. The two lines about a decision of a person are **notes**: they are on the page of the scan, and the scan stays *completed*. They would come back with every scan, and a colour that is always there is soon ignored.
+- All sentences, in the words of the code: [`tag_problem_cases.json`](../../../packages/schemas/src/tag_problem_cases.json), run by the tests of the API and the CLI. The app shows each problem in the language of the reader.
 - **Nothing is retired after a failed write.** If tags could not be saved, the run counts as partial, so the tags of earlier runs stay.
 - Values of free-text tags are never printed in a warning. They may be personal data.
 - An `asset` that `ctx.tag()` is not meant for (one of its own source) is a warning too, no longer a stop.
@@ -201,12 +203,12 @@ A tag problem never fails a scan. Each problem is reported **once per tag and re
 
 ### How a scan writes
 
-1. The CLI checks what the notebook said, and adds `asserted_tags` to each asset in the scan result: key, value, column. This is an optional field, so an older CLI still works with a newer API; the API then reads the `tag:` findings as before.
-2. The API checks again, writes SCAN rows for this source and returns its warnings to the scan.
+1. The CLI checks what the notebook said, and adds `asserted_tags` to each asset in the scan result: key, value, column. This is an optional field. Findings of an older CLI are not read for tags: the first scan after the update looks at every asset with tags again, because what decides about that (step 3) has changed.
+2. The API checks again, writes SCAN rows for this source as the last step of saving an asset, and returns its problems to the scan. At its end, the scan stores them with itself (`runners.tag_problems`).
 3. Unchanged assets are skipped by the scan cache. The definition of a tag therefore belongs to what decides whether an asset was already looked at: a new choice has to reach assets that were skipped for it, without a full rescan.
-4. When the scan covered an asset completely, SCAN rows **of this source** on it that were not said again are deleted. PERSON rows are never touched.
+4. When everything the source has to say about an asset was heard, SCAN rows **of this source** on it that were not said again are deleted. PERSON rows are never touched.
 
-`POST /runners/:id/augmentations/tags` answers `{ written, skipped, warnings[] }`. It answers 400 only when the request itself is unreadable.
+`POST /runners/:id/augmentations/tags` answers `{ written, skipped, problems[] }`. It answers 400 only when the request itself is unreadable.
 
 ## 7. Rights
 

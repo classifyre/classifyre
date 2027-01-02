@@ -25219,6 +25219,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "tagProblems": {
+            "description": "What went wrong with tags, once per tag and reason: reason, tag, count, and up to three names and values. A tag never fails a scan; what people decided themselves is a note and does not make it a warning either.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [
@@ -40385,6 +40392,70 @@
           "triggerType"
         ]
       },
+      "RunnerTagProblemDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "off",
+              "value",
+              "size",
+              "place",
+              "column",
+              "stewards",
+              "several",
+              "shape",
+              "person_set",
+              "person_removed",
+              "missing_asset",
+              "own_asset",
+              "unsaved",
+              "more"
+            ]
+          },
+          "tag": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number",
+            "description": "On how many assets."
+          },
+          "names": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "got": {
+            "maxItems": 3,
+            "description": "Values that were not allowed. Never of a tag for any text.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "needs": {
+            "type": "string",
+            "description": "What the tag allows."
+          },
+          "hint": {
+            "type": "string",
+            "description": "The key probably meant."
+          },
+          "text": {
+            "type": "string",
+            "description": "The problem in one sentence."
+          }
+        },
+        "required": [
+          "reason",
+          "count",
+          "text"
+        ]
+      },
       "TextCoverageDto": {
         "type": "object",
         "properties": {
@@ -40564,6 +40635,14 @@
             "type": "number",
             "default": 0,
             "description": "Edges accepted with an endpoint that could not be resolved. Routinely the other half of a cross-source edge that has not been ingested yet, so this never downgrades a run on its own."
+          },
+          "tagProblems": {
+            "nullable": true,
+            "description": "What went wrong with tags, once per tag and reason. A tag never fails a run; anything but person_set and person_removed makes it WARNING.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunnerTagProblemDto"
+            }
           },
           "scopeFingerprint": {
             "type": "string",
@@ -41641,6 +41720,19 @@
           },
           "version": {
             "type": "number"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true,
+            "description": "Tags only: what the tag holds. Null: any text."
+          },
+          "appliesTo": {
+            "nullable": true,
+            "description": "Tags only: where it can be set.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -41681,10 +41773,23 @@
           },
           "key": {
             "type": "string",
-            "description": "Key of an active Tag detector."
+            "description": "Key of a tag."
           },
           "value": {
-            "type": "string"
+            "type": "object",
+            "description": "What the tag allows: text, number, yes/no, list or object."
+          },
+          "column": {
+            "type": "string",
+            "description": "Set it on this column."
+          },
+          "several": {
+            "type": "boolean",
+            "description": "`value` is a list of values written one by one."
+          },
+          "text": {
+            "type": "string",
+            "description": "The value as text, for a tag that takes any text."
           },
           "severity": {
             "type": "string",
@@ -41724,6 +41829,13 @@
           "dropped": {
             "type": "number",
             "description": "Rows that could not be placed, e.g. an asset linked to itself."
+          },
+          "problems": {
+            "description": "Tags only: why some were skipped, once per tag and reason. The right ones of the same call are saved.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [
@@ -42205,6 +42317,14 @@
             "type": "number",
             "default": 0,
             "description": "Edges accepted with an endpoint that could not be resolved. Routinely the other half of a cross-source edge that has not been ingested yet, so this never downgrades a run on its own."
+          },
+          "tagProblems": {
+            "nullable": true,
+            "description": "What went wrong with tags, once per tag and reason. A tag never fails a run; anything but person_set and person_removed makes it WARNING.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunnerTagProblemDto"
+            }
           },
           "scopeFingerprint": {
             "type": "string",

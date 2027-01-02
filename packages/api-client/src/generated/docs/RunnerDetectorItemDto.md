@@ -13,6 +13,8 @@ Name | Type
 `type` | string
 `isActive` | boolean
 `version` | number
+`value` | object
+`appliesTo` | Array&lt;string&gt;
 
 ## Example
 
@@ -28,6 +30,8 @@ const example = {
   "type": null,
   "isActive": null,
   "version": null,
+  "value": null,
+  "appliesTo": null,
 } satisfies RunnerDetectorItemDto
 
 console.log(example)

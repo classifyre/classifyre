@@ -53,6 +53,9 @@ export interface RunnerDetectorItem {
   type: string;
   isActive: boolean;
   version: number;
+  /** Tags only: what it holds (null: any text) and where it can be set. */
+  value?: Record<string, unknown> | null;
+  appliesTo?: string[] | null;
 }
 
 export interface Page<T> {
@@ -216,14 +219,20 @@ export class RunnerCatalogQueryService {
     if (input.includeInactive !== true)
       conditions.push(Prisma.sql`d.is_active`);
 
-    // The pipeline schema is read for its type only; it never leaves the query.
+    // Of the pipeline schema only the type leaves the query, and of a tag what
+    // it holds and where it can be set.
     const rows = await boundedRead(
       this.prisma,
       (tx) =>
         tx.$queryRaw<RunnerDetectorItem[]>`
         SELECT d.id, d.key, d.name, d.description,
                upper(coalesce(d.pipeline_schema->>'type', 'GLINER2')) AS type,
-               d.is_active AS "isActive", d.version
+               d.is_active AS "isActive", d.version,
+               CASE WHEN d.pipeline_schema->>'type' = 'TAG'
+                    THEN NULLIF(d.pipeline_schema->'value', 'null'::jsonb) END AS value,
+               CASE WHEN d.pipeline_schema->>'type' = 'TAG'
+                    THEN coalesce(NULLIF(d.pipeline_schema->'applies_to', 'null'::jsonb), '["asset"]'::jsonb)
+               END AS "appliesTo"
         FROM custom_detectors d
         WHERE ${Prisma.join(conditions, ' AND ')}
         ORDER BY d.id

@@ -2867,7 +2867,32 @@
     },
     "older": "Más antiguos",
     "newer": "Más recientes",
-    "failedToLoad": "No se ha podido cargar el escaneo"
+    "failedToLoad": "No se ha podido cargar el escaneo",
+    "tags": {
+      "title": "Se omitieron algunas etiquetas. El escaneo continuó sin ellas.",
+      "notesTitle": "Etiquetas sobre las que decidieron personas",
+      "hint": "¿Quería decir «{{hint}}»?",
+      "countAssets": "Activos: {{count}}",
+      "countTags": "Etiquetas: {{count}}",
+      "reason": {
+        "unknown": "No hay ninguna etiqueta con la clave «{{tag}}».",
+        "off": "«{{tag}}» está desactivada.",
+        "value": "«{{tag}}» no permite {{got}}.",
+        "value_hidden": "«{{tag}}» no permite este valor.",
+        "size": "El valor de «{{tag}}» supera los 64 KB.",
+        "place": "«{{tag}}» no es para este lugar, un activo o una columna.",
+        "column": "«{{tag}}» nombra una columna que no existe: {{got}}.",
+        "stewards": "Solo los propietarios y los data stewards pueden asignar «{{tag}}».",
+        "several": "«{{tag}}» admite un valor y recibió varios. Cuenta el primero.",
+        "shape": "Las etiquetas deben ser un diccionario de clave y valor.",
+        "missing_asset": "ctx.tag() nombró activos que no están en este espacio de trabajo.",
+        "own_asset": "ctx.tag() nombró activos de su propia fuente. Use Asset(tags=...) para ellos.",
+        "unsaved": "No se pudieron guardar algunas etiquetas de ctx.tag(). Las etiquetas de escaneos anteriores quedaron como estaban.",
+        "more": "Más problemas con etiquetas: {{count}}",
+        "person_set": "Una persona asignó otro valor a «{{tag}}». Ese es el que cuenta.",
+        "person_removed": "Una persona quitó «{{tag}}». Sigue quitada."
+      }
+    }
   },
   "notifications": {
     "title": "Notificaciones",

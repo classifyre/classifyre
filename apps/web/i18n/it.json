@@ -2867,7 +2867,32 @@
     },
     "older": "Più vecchie",
     "newer": "Più recenti",
-    "failedToLoad": "Impossibile caricare la scansione"
+    "failedToLoad": "Impossibile caricare la scansione",
+    "tags": {
+      "title": "Alcuni tag sono stati ignorati. La scansione è proseguita senza.",
+      "notesTitle": "Tag su cui hanno deciso delle persone",
+      "hint": "Si intendeva «{{hint}}»?",
+      "countAssets": "Asset: {{count}}",
+      "countTags": "Tag: {{count}}",
+      "reason": {
+        "unknown": "Non esiste un tag con la chiave «{{tag}}».",
+        "off": "«{{tag}}» è disattivato.",
+        "value": "«{{tag}}» non ammette {{got}}.",
+        "value_hidden": "«{{tag}}» non ammette questo valore.",
+        "size": "Il valore di «{{tag}}» supera i 64 KB.",
+        "place": "«{{tag}}» non è pensato per questo punto, un asset o una colonna.",
+        "column": "«{{tag}}» indica una colonna che non esiste: {{got}}.",
+        "stewards": "Solo gli owner e i data steward possono assegnare «{{tag}}».",
+        "several": "«{{tag}}» accetta un valore e ne ha ricevuti diversi. Conta il primo.",
+        "shape": "I tag devono essere un dizionario di chiavi e valori.",
+        "missing_asset": "ctx.tag() ha indicato asset che non sono in questo workspace.",
+        "own_asset": "ctx.tag() ha indicato asset della propria sorgente. Per questi si usa Asset(tags=...).",
+        "unsaved": "Alcuni tag di ctx.tag() non sono stati salvati. I tag delle scansioni precedenti sono rimasti com’erano.",
+        "more": "Altri problemi con i tag: {{count}}",
+        "person_set": "Una persona ha assegnato un altro valore a «{{tag}}». Conta il suo.",
+        "person_removed": "Una persona ha rimosso «{{tag}}». Resta rimosso."
+      }
+    }
   },
   "notifications": {
     "title": "Notifiche",

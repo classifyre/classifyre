@@ -167,7 +167,7 @@ model {
     }
     pipeline = component 'Scan pipeline' {
       description 'Samples, reads text out of files, and runs detectors over it in a pool of processes.'
-      metadata { code 'apps/cli/src/pipeline, apps/cli/src/file_evaluation' }
+      metadata { code 'apps/cli/src/pipeline, apps/cli/src/tags, apps/cli/src/file_evaluation' }
     }
     detectors = component 'Detectors' {
       description 'Personal data, secrets, threats, content, broken links, and custom detectors.'

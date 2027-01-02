@@ -178,4 +178,15 @@ export class FinalizeIngestRunDto {
   @IsArray()
   @IsString({ each: true })
   detectorsDegraded?: string[];
+
+  @ApiPropertyOptional({
+    type: [Object],
+    description:
+      'What went wrong with tags, once per tag and reason: reason, tag, count, ' +
+      'and up to three names and values. A tag never fails a scan; what people ' +
+      'decided themselves is a note and does not make it a warning either.',
+  })
+  @IsOptional()
+  @IsArray()
+  tagProblems?: Record<string, unknown>[];
 }

@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from src.detectors.custom.tag_values import TagCheck, fits_size
+from src.tags.values import TagCheck, fits_size
 
 _FILE = Path(__file__).parents[3] / "packages/schemas/src/tag_value_cases.json"
 _CASES: list[dict[str, Any]] = json.loads(_FILE.read_text(encoding="utf-8"))["cases"]

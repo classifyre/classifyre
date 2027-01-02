@@ -104,6 +104,7 @@ describe('CliRunnerService', () => {
       buildRuntimeCustomDetectors: jest.fn().mockResolvedValue([]),
       buildRuntimeCustomDetectorsByKeys: jest.fn().mockResolvedValue([]),
       buildRuntimeTagDetectors: jest.fn().mockResolvedValue([]),
+      switchedOffTags: jest.fn().mockResolvedValue([]),
       ...(options?.customDetectorsService ?? {}),
     };
     const runnerLogStorage = {
@@ -1821,6 +1822,45 @@ describe('CliRunnerService', () => {
     });
   });
 
+  describe('problems with tags in run status', () => {
+    const finish = async (tagProblems: Record<string, unknown>[] | null) => {
+      const { service, prisma } = createService();
+      prisma.runner.findUnique.mockResolvedValue({
+        id: 'runner-1',
+        sourceId: 'source-1',
+        startedAt: new Date('2027-01-02T10:00:00.000Z'),
+        source: { id: 'source-1', name: 'Source', type: 'CUSTOM' },
+        tagProblems,
+      });
+      prisma.asset.count.mockResolvedValue(0);
+      prisma.finding.count.mockResolvedValue(0);
+      prisma.runnerAsset.count.mockResolvedValue(0);
+      prisma.runner.update.mockResolvedValue({});
+      prisma.source.update.mockResolvedValue({});
+      await service.updateRunnerStatus('runner-1', RunnerStatus.COMPLETED);
+      return prisma.runner.update.mock.calls.at(-1)?.[0].data;
+    };
+
+    it('ends as WARNING, never as an error, when tags were skipped', async () => {
+      const data = await finish([
+        { reason: 'unknown', tag: 'departmnt', count: 412, text: '…' },
+        { reason: 'person_set', tag: 'department', count: 2, text: '…' },
+      ]);
+      expect(data.status).toBe('WARNING');
+      expect(data.errorMessage).toBe('one problem with a tag');
+    });
+
+    it('stays COMPLETED when a person only decided otherwise', async () => {
+      // As it should be, on every scan from now on: amber would teach people
+      // to ignore the colour.
+      const data = await finish([
+        { reason: 'person_set', tag: 'department', count: 2, text: '…' },
+        { reason: 'person_removed', tag: 'department', count: 1, text: '…' },
+      ]);
+      expect(data.status).toBe('COMPLETED');
+    });
+  });
+
   it('updates source runnerStatus when stopping a running runner', async () => {
     const bossSend = jest.fn().mockResolvedValue(undefined);
     const { service, prisma, runnerLogStorage } = createService({
@@ -2335,10 +2375,12 @@ describe('CliRunnerService', () => {
     async function hydrate(
       recipe: Record<string, any>,
       entries: unknown[] = [tagEntry],
+      off: unknown[] = [],
     ) {
       const { service, customDetectorsService } = createService({
         customDetectorsService: {
           buildRuntimeTagDetectors: jest.fn().mockResolvedValue(entries),
+          switchedOffTags: jest.fn().mockResolvedValue(off),
         },
       });
       const merged = await (service as any).hydrateCustomDetectorsForRun(
@@ -2357,6 +2399,16 @@ describe('CliRunnerService', () => {
       expect(merged.detectors[0].config.custom_detector_key).toBe(
         'cardholder_data',
       );
+    });
+
+    it('names switched-off tags too, so that a scan can say why one was skipped', async () => {
+      const off = { type: 'CUSTOM', enabled: false, config: {} };
+      const { merged } = await hydrate(
+        { type: 'CUSTOM', detectors: [] },
+        undefined,
+        [off],
+      );
+      expect(merged.detectors).toEqual([tagEntry.detector, off]);
     });
 
     it('leaves a non-CUSTOM source alone', async () => {
@@ -2427,6 +2479,7 @@ describe('CliRunnerService', () => {
         kubernetesCliJobService: { isEnabled: () => true },
         customDetectorsService: {
           buildRuntimeTagDetectors: jest.fn().mockResolvedValue([tagEntry]),
+          switchedOffTags: jest.fn().mockResolvedValue([]),
         },
       });
       jest.spyOn(service as any, 'notebookInputFiles').mockResolvedValue([]);

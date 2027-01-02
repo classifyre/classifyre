@@ -1,6 +1,9 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import {
+  compileTagValue,
+  expectedTagValue,
+  isFreeTextTag,
   storedTagValue,
   tagPlaces,
   type TagDefinition,
@@ -37,6 +40,21 @@ export function validateTagSchema(schema: Record<string, unknown>): void {
       message: problems[0].message,
       problems,
     });
+}
+
+/** The definition as a scan gets it: with the finished check of its values. */
+export function runtimeTagSchema(
+  schema: Record<string, unknown>,
+): Record<string, unknown> {
+  const tag = schema as TagDefinition;
+  return {
+    ...schema,
+    runtime_check: {
+      json_schema: compileTagValue(tag, { forNotebook: true }),
+      expects: expectedTagValue(tag),
+      free_text: isFreeTextTag(tag),
+    },
+  };
 }
 
 type Db = Pick<PrismaClient, 'tagAssignment' | '$queryRaw' | '$executeRaw'>;

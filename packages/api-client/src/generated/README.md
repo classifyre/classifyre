@@ -1264,6 +1264,7 @@ All URIs are relative to *http://localhost*
 - [RunnerSourceItemDto](docs/RunnerSourceItemDto.md)
 - [RunnerSourceQueryDto](docs/RunnerSourceQueryDto.md)
 - [RunnerSourceQueryResponseDto](docs/RunnerSourceQueryResponseDto.md)
+- [RunnerTagProblemDto](docs/RunnerTagProblemDto.md)
 - [RunnersChartsTimelineBucketDto](docs/RunnersChartsTimelineBucketDto.md)
 - [RunnersChartsTopSourceDto](docs/RunnersChartsTopSourceDto.md)
 - [RunnersChartsTotalsDto](docs/RunnersChartsTotalsDto.md)

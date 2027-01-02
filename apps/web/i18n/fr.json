@@ -2867,7 +2867,32 @@
     },
     "older": "Plus anciens",
     "newer": "Plus récents",
-    "failedToLoad": "Impossible de charger le scan"
+    "failedToLoad": "Impossible de charger le scan",
+    "tags": {
+      "title": "Certains tags ont été ignorés. Le scan a continué sans eux.",
+      "notesTitle": "Tags sur lesquels des personnes ont tranché",
+      "hint": "Vouliez-vous dire « {{hint}} » ?",
+      "countAssets": "Objets : {{count}}",
+      "countTags": "Tags : {{count}}",
+      "reason": {
+        "unknown": "Aucun tag n’a la clé « {{tag}} ».",
+        "off": "« {{tag}} » est désactivé.",
+        "value": "« {{tag}} » n’autorise pas {{got}}.",
+        "value_hidden": "« {{tag}} » n’autorise pas cette valeur.",
+        "size": "La valeur de « {{tag}} » dépasse 64 Ko.",
+        "place": "« {{tag}} » n’est pas prévu pour cet endroit, un objet ou une colonne.",
+        "column": "« {{tag}} » désigne une colonne qui n’existe pas : {{got}}.",
+        "stewards": "Seuls les propriétaires et les data stewards peuvent définir « {{tag}} ».",
+        "several": "« {{tag}} » accepte une valeur et en a reçu plusieurs. La première compte.",
+        "shape": "Les tags doivent être un dictionnaire de clés et de valeurs.",
+        "missing_asset": "ctx.tag() a désigné des actifs absents de cet espace de travail.",
+        "own_asset": "ctx.tag() a désigné des actifs de sa propre source. Utilisez Asset(tags=...) pour eux.",
+        "unsaved": "Certains tags de ctx.tag() n’ont pas pu être enregistrés. Les tags des scans précédents sont restés tels quels.",
+        "more": "Autres problèmes de tags : {{count}}",
+        "person_set": "Une personne a défini une autre valeur pour « {{tag}} ». C’est la sienne qui compte.",
+        "person_removed": "Une personne a retiré « {{tag}} ». Il reste retiré."
+      }
+    }
   },
   "notifications": {
     "title": "Notifications",

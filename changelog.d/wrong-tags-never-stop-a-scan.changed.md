@@ -1,0 +1,1 @@
+A wrong tag in a notebook no longer stops a scan or loses the other tags. It is skipped, and the page of the scan says which tag, why, on how many assets, and which key was probably meant. Tags can now also be set on columns, and their values can be lists, numbers and objects.
