@@ -85,7 +85,8 @@ workspace**, exactly as in the app:
 - **Data** reads table rows as you: `query_data` goes through your Data reader
   grants on single sources and tables, masked columns, row filters and limits,
   and every table it reads is recorded in **Activity** as yours, via the token
-  (see [AI agents](/data-query#ai-agents-mcp)).
+  (see [AI agents](/data-query#ai-agents-mcp), and
+  [Mask data for AI agents](/data-query/mask-for-ai-agents/) to set it up).
 - Owner and steward rights on governed assets, and deciding [Data Product consent](/data-products/governance-and-trust/) and access requests, apply as they do in the app.
 - A paused workspace can be read, not changed.
 - Workspace admins can switch MCP off for their workspace
@@ -187,8 +188,7 @@ Config file:
 [Docs](https://docs.anthropic.com/en/docs/claude-code/mcp)
 
 ```bash
-claude mcp add --transport http classifyre-mcp \
-  --url https://<your-host>/mcp/ \
+claude mcp add --transport http classifyre-mcp https://<your-host>/mcp/ \
   --header "Authorization: Bearer cfmcp_<id>.<secret>"
 ```
 
@@ -214,26 +214,18 @@ claude mcp add --transport http classifyre-mcp \
 
 [Docs](https://github.com/openai/codex)
 
-`~/.codex/config.json` (or project `codex.json`):
+`~/.codex/config.toml`:
 
-```json
-{
-  "mcpServers": {
-    "classifyre-mcp": {
-      "type": "http",
-      "url": "https://<your-host>/mcp/",
-      "headers": {
-        "Authorization": "Bearer cfmcp_<id>.<secret>"
-      }
-    }
-  }
-}
+```toml
+[mcp_servers.classifyre]
+url = "https://<your-host>/mcp/"
+bearer_token_env_var = "CLASSIFYRE_TOKEN"
 ```
 
-Run:
+The token comes from your environment:
 
 ```bash
-codex --mcp-server classifyre-mcp
+export CLASSIFYRE_TOKEN="cfmcp_<id>.<secret>"
 ```
 
 ### Gemini CLI

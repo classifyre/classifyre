@@ -389,7 +389,7 @@ An AI client connected to Classifyre's [MCP connection](/settings/mcp-server) wi
 - **`list_queryable_tables`** lists the tables you may query, named for SQL, with their columns as you see them — masked ones say how, hidden ones are counted, and a filtered table says which rows you read.
 - **`query_data`** runs one `SELECT` and returns up to 500 rows (100 by default). It waits for the result, usually 10–30 seconds.
 
-It is the Query data page's own path: your grants, masks, row filters, limits and per-table audit apply, and the reads show in **Activity** as yours, *via* the token. The agent never reads more than you could. Only a token of a signed-in person reads rows; agents running on their own (Autopilot) do not.
+It is the Query data page's own path: your grants, masks, row filters, limits and per-table audit apply, and the reads show in **Activity** as yours, *via* the token. The agent never reads more than you could. [Mask data for AI agents](/data-query/mask-for-ai-agents/) goes through it with a test table. Only a token of a signed-in person reads rows; agents running on their own (Autopilot) do not.
 
 ## Publishing as a Data Product
 

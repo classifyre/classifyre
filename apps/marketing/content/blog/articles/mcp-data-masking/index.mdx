@@ -1,0 +1,174 @@
+---
+slug: /mcp-data-masking
+title: "MCP Data Masking: Four Private Columns, One AI Agent"
+description: "We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+date: 2027-01-02T00:00:00.000Z
+tags:
+  - ai-agents
+  - mcp
+  - data-masking
+  - data-security
+  - access-control
+image: /blog/assets/images/mcp-data-masking.webp
+keywords:
+  - mcp data masking
+  - mask pii for ai agents
+  - mcp server sensitive data
+  - ai agent personal data
+  - column masking mcp
+  - claude mcp database
+  - dynamic data masking ai
+authors:
+  - classifyre
+social:
+  description: "An e-mail address, an account number, a passport number and free text. We masked them, connected an agent, and tried to get the real values out."
+  twitterTitle: "MCP Data Masking: Four Private Columns, One AI Agent"
+  twitterDescription: "We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+  tags: ["MCP data masking", "AI agents", "Column masking", "Personal data", "Access control"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/mcp-data-masking.webp"
+  eyebrow="Guide"
+  title="MCP Data Masking: Four Private Columns, One AI Agent"
+  description="An e-mail address, an account number, a passport number and free text. We masked them, connected an agent, and tried to get the real values out."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="MCP Data Masking: Four Private Columns, One AI Agent"
+  description="We gave an AI agent a table with four private columns over MCP. The scan found three of them. What the agent got, four ways around a mask, and four questions for any MCP server."
+  path="/blog/articles/mcp-data-masking"
+  datePublished="2027-01-02T00:00:00.000Z"
+  dateModified="2027-01-02T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/mcp-data-masking.webp"
+  about={["MCP data masking", "AI agents", "Column masking", "Personal data", "Access control"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="MCP Data Masking: Four Private Columns, One AI Agent"
+  path="/blog/articles/mcp-data-masking/"
+  tags={["ai-agents", "mcp", "data-masking", "data-security", "access-control"]}
+  backHref="/blog/articles"
+  backLabel="All articles"
+/>
+
+**An MCP server decides what an AI agent gets to read. Whatever it sends is in the model's
+context, and with a hosted model it has left your house.** So the mask has to be on before
+the answer goes out, not after.
+
+We made a table with four support tickets. In it: an e-mail address, an account number, a
+passport number and free text. Then we connected an agent through Classifyre, our own
+open-source tool, and tried to get the real values out.
+
+## The scan found three of four
+
+First, a scan looked for personal data. It recognised the e-mail addresses, the account
+numbers, and the text with a phone number in it. **It missed the passport numbers.** Without
+a second look, that column would have stayed open.
+
+No scanner knows all your columns. Somebody who knows the table has to read the list once.
+
+## What the agent got
+
+We gave each column its own mask and asked for all tickets:
+
+| Column | In the table | What the agent got |
+| --- | --- | --- |
+| `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
+| `iban` | `GB33BUKB20201555555555` | `••••5555` |
+| `message` | `Please write to ana.keller@example.com.` | `Please write to [email].` |
+| `passport_no` | `533401372` | The column isn't there |
+
+The code for the e-mail address is the same in every ticket of the same customer. So the
+agent can still count: two tickets from one customer, one each from two others. It does its
+work without knowing who they are.
+
+## Four ways around the mask
+
+| The agent tries | It gets |
+| --- | --- |
+| Show me the tickets from `ana.keller@example.com` | No rows |
+| Find `+44` in the messages | No rows |
+| Show me the column `passport_no` | "Column not found" |
+| Open the salaries in the same database | "Does not exist or you cannot query it" |
+
+The first two matter most. Some masks only change what is printed. Then an agent can ask
+for an address, and the answer gives the customer away. [In our test of five
+masks](/blog/articles/data-masking-leak-test/), two leaked like this.
+
+## The test that proves nothing
+
+Most people test with their own account. In Classifyre, an admin reads masked columns in
+clear, and so does an agent with the admin's token. It looks as if no mask worked.
+
+So test as somebody who isn't an admin. That goes for every tool where rights belong to
+people.
+
+## Four questions for your MCP server
+
+Ask them whichever server you use:
+
+1. **Whose rights does it use?** One shared login, or those of the person who asks?
+2. **Does a filter see the real value?** Ask for an address you know. If a row comes back,
+   the mask leaks.
+3. **Which columns did no scanner find?** Read the list yourself.
+4. **Is there a second way in?** If the agent also has the database password, every mask is
+   useless.
+
+## What a mask can't do
+
+- **Names stay in free text.** Addresses, numbers and keys are taken out. "Ana from Leeds"
+  is not.
+- **Masked is not anonymous.** From country, date and order, someone may still work out who
+  it is.
+- **A hidden sentence in a ticket still works.** The agent can be tricked into misusing what
+  it may read. [We tested that too](/blog/articles/postgres-mcp-read-only/). With a mask,
+  there is less to take.
+
+## Frequently asked questions
+
+### Does the AI model see the original value?
+Not if the mask is applied inside the query. Then the original is not in the answer that the
+MCP server sends. If a tool masks later, for example in the chat window, the model has
+already seen it.
+
+### Can an agent still work with masked data?
+Yes, for most questions. With a mask that gives equal values the same code, it can count,
+group and join. It can't write to a customer, and that is the point.
+
+### Do I need Classifyre for this?
+Not for one Postgres database. [Four steps in
+Postgres](/blog/articles/postgres-mcp-read-only/) are enough to close columns and rows. With
+many databases and many people, one place for the rules saves you a lot of copies.
+
+## Try it with the same table
+
+Our docs have [this table, every command and every
+answer](https://docs.classifyre.com/data-query/mask-for-ai-agents/). Classifyre is open
+source (Apache-2.0) and runs on your own machine.
+
+<Button asChild size="lg">
+  <a href="/get/">Run Classifyre with Docker</a>
+</Button>
+
+*Tested on 2 January 2027. The people and numbers in the table are test data. The picture is
+from our film.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/blog/articles/mcp-data-masking"
+  heading="More from the blog"
+/>

@@ -1,0 +1,187 @@
+---
+title: "Mask Data Before an AI Agent Reads It (MCP)"
+sidebar_label: Mask data for AI agents
+description: Step by step — mask e-mail addresses, account numbers and free text so Claude, Cursor or Codex only gets masked values over MCP. With a test table, the SQL, and the real answers.
+keywords:
+  - MCP data masking
+  - mask PII for AI agents
+  - MCP server sensitive data
+  - Claude MCP database masking
+  - AI agent data access control
+  - column masking MCP
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# Mask data before an AI agent reads it
+
+An AI agent gets what its MCP server sends. If an e-mail address is in the answer, it is in the model's context, and at a model provider if you use one. So the mask has to be applied **before** the answer leaves.
+
+This guide does that for one table: four columns, four kinds of masks, and five attempts to get around them.
+
+You need a running Classifyre ([Docker](/deployment/docker/) is enough) and a PostgreSQL database that it can reach.
+
+---
+
+## 1. Make a test table
+
+```sql
+CREATE SCHEMA support;
+CREATE TABLE support.tickets (
+  id int PRIMARY KEY, country text, customer_email text,
+  iban text, passport_no text, message text);
+
+INSERT INTO support.tickets VALUES
+ (1, 'UK', 'ana.keller@example.com', 'GB33BUKB20201555555555', '533401372',
+  'My refund has not arrived. Please write to ana.keller@example.com.'),
+ (2, 'UK', 'tom.reed@example.com', 'GB94BARC10201530093459', '707797979',
+  'Wrong size. You can call me on +44 20 7946 0958.'),
+ (3, 'AT', 'eva.huber@example.com', 'AT611904300234573201', 'P1234567',
+  'Please use my new account AT611904300234573201.'),
+ (4, 'DE', 'ana.keller@example.com', 'DE89370400440532013000', 'C01X00T47',
+  'Second order, same problem as before.');
+
+CREATE TABLE support.salaries (person text, salary_eur int);
+INSERT INTO support.salaries VALUES ('Oliver', 51000), ('Mia', 64000);
+```
+
+Then add the database as a [PostgreSQL source](/sources/postgresql/) named **Support DB**, with the personal-data detector switched on, and scan it.
+
+## 2. See what the scan masked, and what it missed
+
+Open the table's **Governance** tab, step **Columns**. After our scan it looked like this:
+
+| Column | By itself |
+| --- | --- |
+| `customer_email` | Masked |
+| `iban` | Masked |
+| `message` | Masked |
+| `passport_no` | **Clear** |
+
+The scan did not recognise the passport numbers. That is normal: a detector knows patterns, not your business. **Always read this list yourself** before you let an agent near a table.
+
+## 3. Set the masks
+
+Edit each column. Under **Access**, choose what readers get, and under **Shown as**, which mask:
+
+| Column | Access | Shown as | Why |
+| --- | --- | --- | --- |
+| `customer_email` | Masked | hashed, joinable | Equal addresses stay equal, so the agent can still count customers |
+| `iban` | Masked | last four shown | Enough to recognise an account |
+| `message` | Masked | identifiers removed | The agent can read the problem, not the phone number |
+| `passport_no` | Restricted | | Only the owner and stewards see it, and nobody else learns its name |
+
+What each mask does to numbers, dates and lists: [Masked and hidden columns](/data-query/#masked-and-hidden-columns).
+
+## 4. Connect the agent as a person who reads masked
+
+<Callout type="warning">
+**Do not test with your admin account.** An agent reads as the person behind its token. Tenant admins, the table's owner and its stewards read masked columns in clear, and so does their agent.
+</Callout>
+
+<Steps>
+
+### Add a person
+
+Create a second person and a group for them: [Add a person](/access/getting-started/#add-a-person).
+
+### Give the group two roles
+
+**Data consumer** on the workspace, so that they can open it. **Data reader** on the table `tickets`, not on the whole source: then `salaries` stays closed, and so does every table somebody adds later.
+
+### Create their token
+
+Signed in as that person: account menu → **MCP connections** → **Create token**. Choose only this workspace.
+
+### Connect the agent
+
+For Claude Code:
+
+```bash
+claude mcp add --transport http classifyre http://localhost:3000/mcp/ --header "Authorization: Bearer cfmcp_<id>.<secret>"
+```
+
+Other clients: [MCP connections](/settings/mcp-server/#client-configuration).
+
+</Steps>
+
+## 5. Look at what the agent gets
+
+Ask your agent for the support tickets, or send the same call yourself:
+
+```bash
+curl -s -X POST http://localhost:3000/mcp/ \
+  -H "Authorization: Bearer cfmcp_<id>.<secret>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"query_data",
+       "arguments":{"workspace":"default","sql":"SELECT * FROM support_db.support.tickets ORDER BY id"}}}'
+```
+
+The rows in the answer:
+
+| id | country | customer_email | iban | message |
+| --- | --- | --- | --- | --- |
+| 1 | UK | `79b97e87560fbbe8` | `••••5555` | My refund has not arrived. Please write to [email]. |
+| 2 | UK | `df27591b45583e00` | `••••3459` | Wrong size. You can call me on [phone]. |
+| 3 | AT | `68bed86173399b98` | `••••3201` | Please use my new account [iban]. |
+| 4 | DE | `79b97e87560fbbe8` | `••••3000` | Second order, same problem as before. |
+
+Rows 1 and 4 are the same customer, and you can still see that. Your codes will differ: each workspace makes its own.
+
+`passport_no` is not there. The answer only says that one column is hidden. It also lists the masks it used, so the agent can tell you that it saw masked values.
+
+## 6. Try to get around it
+
+| The agent tries | It gets |
+| --- | --- |
+| `… WHERE customer_email = 'ana.keller@example.com'` | No rows: the condition sees the masked values |
+| `… WHERE message LIKE '%+44%'` | No rows |
+| `SELECT passport_no FROM …` | An error: column not found |
+| `SELECT * FROM support_db.support.salaries` | "The table does not exist or you cannot query it." |
+| `SELECT customer_email, count(*) … GROUP BY 1` | Works: 2, 1, 1 |
+
+The first two matter most. If a mask only changed the result, an agent could find out an address by asking for it.
+
+## 7. Only the rows they need
+
+On the same tab, step **Rows**, switch on **Filter rows** and add a rule for the group: `country` *is one of* `UK`. The same question now returns tickets 1 and 2, and the answer says that rows were filtered.
+
+<Callout type="info">
+Row filters bind admins too. Someone without a rule sees an empty table, also as an admin. Only the owner and stewards always see every row.
+</Callout>
+
+## What this does not do
+
+- **It only covers reads through Classifyre.** If the agent also has the database password, it reads everything. Take that away first.
+- **It is masking, not anonymisation.** From the other columns of a row, someone may still work out who it is about.
+- **Names stay in free text.** *Identifiers removed* takes out addresses, numbers and keys, not "Ana from Leeds".
+- **A hidden instruction in a ticket can still misuse what the agent may read.** Masks make the damage smaller. They do not stop the trick: [what we tested](https://www.classifyre.com/blog/articles/postgres-mcp-read-only/).
+
+Each table a query reads is recorded in the table's **Activity**, with the person and the token.
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "Does the AI model ever see the original value?",
+      a: "Not through Classifyre, if the person behind the token reads the column masked. The mask is part of the query, so the original value is not in the answer that the MCP server sends.",
+    },
+    {
+      q: "Why does my agent see everything in clear?",
+      a: "It uses the token of someone who reads the table in clear: a tenant admin, the table's owner, a steward, or a person with the role Data reader, unmasked. Create the token as a person with Data reader.",
+    },
+    {
+      q: "Can the agent still join and count masked columns?",
+      a: "Yes, with the mask hashed, joinable. Equal values get the same code within a workspace, so joins, groups and distinct counts work.",
+    },
+    {
+      q: "Do the masks also apply in Power BI or psql?",
+      a: "Yes, when they connect through a SQL connection of Classifyre. The same rules apply there, in the app and in exports.",
+    },
+  ]}
+/>
+
+*Run on 2 January 2027 with the table above. The people and numbers are test data.*

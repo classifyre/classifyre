@@ -104,7 +104,8 @@ git add \
   packages/schemas/package.json \
   packages/schemas/pyproject.toml \
   packages/schemas/uv.lock \
-  helm/classifyre/Chart.yaml
+  helm/classifyre/Chart.yaml \
+  server.json
 
 git commit -m "chore(release): ${TAG}"
 git tag "${TAG}"

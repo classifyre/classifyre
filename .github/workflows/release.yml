@@ -357,7 +357,8 @@ jobs:
             packages/schemas/package.json \
             packages/schemas/pyproject.toml \
             packages/schemas/uv.lock \
-            helm/classifyre/Chart.yaml
+            helm/classifyre/Chart.yaml \
+            server.json
 
           git commit -m "chore(release): v${VERSION}"
 
@@ -677,6 +678,17 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+
+  mcp-registry:
+    name: List the release in the MCP Registry
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.released_tag != '' }}
+    uses: ./.github/workflows/mcp-registry.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
 
   deploy:
     name: Deploy the release

@@ -63,6 +63,12 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Move from Purview",
+      link: { type: "doc", id: "move-from-purview/index" },
+      items: ["move-from-purview/checklist"],
+    },
+    {
+      type: "category",
       label: "Sources",
       link: { type: "doc", id: "sources/index" },
       items: [
@@ -189,9 +195,10 @@ const sidebars: SidebarsConfig = {
       label: "Workflows",
     },
     {
-      type: "doc",
-      id: "data-query/index",
+      type: "category",
       label: "SQL & Masking",
+      link: { type: "doc", id: "data-query/index" },
+      items: ["data-query/mask-for-ai-agents"],
     },
     {
       type: "doc",

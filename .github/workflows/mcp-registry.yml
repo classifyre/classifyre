@@ -1,0 +1,84 @@
+name: MCP Registry
+
+# Lists a release in the official MCP Registry (registry.modelcontextprotocol.io),
+# where AI clients and other directories look for MCP servers. The entry is
+# server.json of the release tag. The registry checks that the image carries the
+# same name as a label, so the image has to be on Docker Hub first.
+#
+# The release calls it. Run it by hand to list a release again, for example
+# after the registry was down: a version can be listed only once, and a second
+# try for the same version fails without changing anything.
+#
+# No secret: GitHub's own token proves that this repository is ours.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version to list (1.4.0)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.70
+
+jobs:
+  publish:
+    name: Publish server.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # proves to the registry who we are
+
+    steps:
+      - name: Checkout the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ inputs.version }}
+          persist-credentials: false
+
+      - name: Check the entry is for this release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          jq -e --arg v "${VERSION}" \
+            '.version == $v and all(.packages[].identifier; endswith(":" + $v))' server.json >/dev/null \
+            || { echo "::error::server.json of v${VERSION} names another version"; exit 1; }
+
+      - name: Set up Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}"
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL --retry 3 -o "${archive}" "${base}/${archive}"
+          curl -fsSL --retry 3 -o "${archive}.sigstore.json" "${base}/${archive}.sigstore.json"
+          cosign verify-blob \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "${archive}"
+          tar xzf "${archive}" mcp-publisher
+
+      - name: Publish
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/mcp-publisher" login github-oidc
+          "${RUNNER_TEMP}/mcp-publisher" publish
