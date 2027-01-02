@@ -358,6 +358,10 @@ EXPOSE 3000 5433
 HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=5 \
   CMD curl -fsS "http://127.0.0.1:${PORT_HTTP}/api/health/ready" >/dev/null || exit 1
 
+# The MCP Registry reads this to check that the image belongs to the entry in
+# server.json: the same name there and here.
+LABEL io.modelcontextprotocol.server.name="io.github.classifyre/classifyre"
+
 VOLUME ["/var/lib/postgresql/data", "/cache/uv", "/var/lib/classifyre"]
 
 ENTRYPOINT ["/entrypoint.sh"]

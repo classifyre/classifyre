@@ -1,0 +1,178 @@
+---
+slug: /mcp-data-masking
+title: "Maskera data i MCP: fyra privata kolumner, en AI-agent"
+description: "Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+date: 2027-01-02T00:00:00.000Z
+tags:
+  - ai-agenter
+  - mcp
+  - datamaskering
+  - datasakerhet
+  - atkomstkontroll
+image: /blog/assets/images/mcp-data-masking.webp
+keywords:
+  - datamaskering mcp
+  - personuppgifter ai agent
+  - mcp server känsliga data
+  - ai agent dataskydd
+  - maskera kolumner mcp
+  - claude mcp databas
+  - dynamisk datamaskering ai
+authors:
+  - classifyre
+social:
+  description: "En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem och försökte sedan få ut de riktiga värdena via MCP, som en AI-agent skulle göra."
+  twitterTitle: "Maskera data i MCP: fyra privata kolumner, en AI-agent"
+  twitterDescription: "Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+  tags: ["Maskera data i MCP", "AI-agenter", "Kolumnmaskering", "Personuppgifter", "Åtkomstkontroll"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/mcp-data-masking.webp"
+  eyebrow="Guide"
+  title="Maskera data i MCP: fyra privata kolumner, en AI-agent"
+  description="En e-postadress, ett kontonummer, ett passnummer och fri text. Vi maskerade dem och försökte sedan få ut de riktiga värdena via MCP, som en AI-agent skulle göra."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Maskera data i MCP: fyra privata kolumner, en AI-agent"
+  description="Fyra privata kolumner, lästa via MCP så som en AI-agent läser dem. Skanningen hittade tre. Vad som kommer tillbaka, fyra omvägar runt en mask och fyra frågor till varje MCP-server."
+  path="/sv/blog/articles/mcp-data-masking"
+  datePublished="2027-01-02T00:00:00.000Z"
+  dateModified="2027-01-02T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/mcp-data-masking.webp"
+  about={["Maskera data i MCP", "AI-agenter", "Kolumnmaskering", "Personuppgifter", "Åtkomstkontroll"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Maskera data i MCP: fyra privata kolumner, en AI-agent"
+  path="/sv/blog/articles/mcp-data-masking/"
+  tags={["ai-agenter", "mcp", "datamaskering", "datasakerhet", "atkomstkontroll"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+**En MCP-server avgör vad en AI-agent får läsa. Det den skickar hamnar i modellens kontext, och
+med en modell som körs hos någon annan har det redan lämnat huset.** Masken måste alltså sitta
+på innan svaret går ut, inte efteråt.
+
+Vi gjorde en tabell med fyra supportärenden. I den fanns en e-postadress, ett kontonummer, ett
+passnummer och fri text. Vi maskerade den i Classifyre, vårt eget verktyg med öppen källkod.
+Sedan skickade vi de anrop som en AI-agent skickar, med en vanlig persons token, och försökte få
+ut de riktiga värdena.
+
+## Skanningen hittade tre av fyra
+
+Först letade en skanning efter personuppgifter. Den kände igen e-postadresserna, kontonumren och
+texten med ett telefonnummer i. **Den missade passnumren.** Utan en andra titt hade den kolumnen
+förblivit öppen.
+
+Ingen skanner känner till alla dina kolumner. Någon som känner tabellen måste läsa listan en
+gång.
+
+## Vad agenten får
+
+Vi gav varje kolumn sin egen mask och bad om alla ärenden:
+
+| Kolumn | I tabellen | Vad agenten får |
+| --- | --- | --- |
+| `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
+| `iban` | `GB33BUKB20201555555555` | `••••5555` |
+| `message` | `Please write to ana.keller@example.com.` | `Please write to [email].` |
+| `passport_no` | `533401372` | Kolumnen finns inte där |
+
+Koden för e-postadressen är densamma i varje ärende från samma person. Agenten kan alltså
+fortfarande räkna: två ärenden från en person, ett vardera från två andra. Den gör sitt jobb
+utan att veta vilka de är.
+
+## Fyra omvägar runt masken
+
+| Agenten försöker | Den får |
+| --- | --- |
+| Visa ärendena från `ana.keller@example.com` | Inga rader |
+| Sök efter `+44` i meddelandena | Inga rader |
+| Visa kolumnen `passport_no` | ”Kolumnen hittades inte” |
+| Öppna lönerna i samma databas | ”Finns inte, eller så får du inte fråga den” |
+
+De två första är viktigast. En del masker ändrar bara det som visas. Då kan en agent fråga efter
+en adress, och svaret avslöjar personen. [I vårt test av fem
+masker](/sv/blog/articles/data-masking-leak-test/) läckte två på det sättet.
+
+## Testet som inte bevisar något
+
+De flesta testar med sitt eget konto. I Classifyre läser en admin maskerade kolumner i klartext,
+och det gör även en agent med adminens token. Det ser ut som om ingen mask fungerade.
+
+Testa därför som någon som inte är admin. Det gäller alla verktyg där rättigheter hör till
+personer.
+
+## Fyra frågor till din MCP-server
+
+Ställ dem oavsett vilken server du använder:
+
+1. **Vems rättigheter använder den?** En delad inloggning, eller de som tillhör personen som
+   frågar?
+2. **Ser ett filter det riktiga värdet?** Fråga efter en adress du känner till. Om en rad kommer
+   tillbaka läcker masken.
+3. **Vilka kolumner hittade ingen skanner?** Läs listan själv.
+4. **Finns det en väg till in?** Om agenten också har databasens lösenord är varje mask
+   värdelös.
+
+## Vad en mask inte kan göra
+
+- **Namn står kvar i fri text.** Adresser, nummer och nycklar tas bort. ”Ana från Leeds” gör det
+  inte.
+- **Maskerat är inte anonymt.** Utifrån land, datum och beställning går det ibland ändå att lista
+  ut vem det gäller.
+- **En gömd mening i ett ärende fungerar fortfarande.** Agenten kan luras att missbruka det den
+  får läsa. [Det testade vi också](/sv/blog/articles/postgres-mcp-read-only/). Med en mask finns
+  det mindre att ta.
+
+## Vanliga frågor
+
+### Ser AI-modellen det ursprungliga värdet?
+Inte om masken läggs på inne i frågan. Då finns originalet inte i svaret som MCP-servern
+skickar. Om ett verktyg maskerar senare, till exempel i chattfönstret, har modellen redan sett
+det.
+
+### Kan en agent fortfarande arbeta med maskerade data?
+Ja, för de flesta frågor. Med en mask som ger lika värden samma kod kan den räkna, gruppera och
+koppla ihop tabeller. Den kan inte skriva till en kund, och det är hela poängen.
+
+### Behöver jag Classifyre för det här?
+Inte för en enda Postgres-databas. [Fyra steg i
+Postgres](/sv/blog/articles/postgres-mcp-read-only/) räcker för att stänga kolumner och rader. Med
+många databaser och många personer sparar en plats för reglerna dig många kopior.
+
+## Prova med samma tabell
+
+I vår dokumentation finns [tabellen, varje kommando och varje
+svar](https://docs.classifyre.com/data-query/mask-for-ai-agents/) (på engelska). Classifyre har
+öppen källkod (Apache-2.0) och körs på din egen dator.
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Kör Classifyre med Docker</a>
+</Button>
+
+*Testat den 2 januari 2027 med direkta anrop till MCP-servern, utan språkmodell. Personerna och
+numren i tabellen är testdata. Bilden kommer från vår film.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/mcp-data-masking"
+  heading="Mer från bloggen"
+/>

@@ -91,9 +91,11 @@ describe("analytics events", () => {
   });
 
   test("are not kept for a visitor who decides later", () => {
-    setSystemTime(new Date("2027-01-02T10:00:00Z"));
+    // Later than the events of the test before, whatever today is.
+    const clicked = Date.now() + 60_000;
+    setSystemTime(new Date(clicked));
     emitAnalyticsEvent("install_command_copied");
-    setSystemTime(new Date("2027-01-02T10:00:10Z"));
+    setSystemTime(new Date(clicked + 10_000));
     expect(listen("after-consent").names).toEqual([]);
   });
 });

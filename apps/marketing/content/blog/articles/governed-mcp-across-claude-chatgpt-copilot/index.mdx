@@ -141,8 +141,7 @@ Classifyre ships native chat webhooks for **Slack**, **Microsoft Teams**, **Tele
 3. **Tomasz Nowak** opened **Claude Code** — connected to Classifyre with his personal token:
 
 ```bash
-claude mcp add --transport http classifyre-mcp \
-  --url https://classifyre.alpenwerk.example/mcp/ \
+claude mcp add --transport http classifyre-mcp https://classifyre.alpenwerk.example/mcp/ \
   --header "Authorization: Bearer cfmcp_<id>.<secret>"
 ```
 

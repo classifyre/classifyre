@@ -142,8 +142,7 @@ Classifyre fournit des webhooks de messagerie natifs pour **Slack**, **Microsoft
 3. **Tomasz Nowak** a ouvert **Claude Code**, connecté à Classifyre avec son token personnel :
 
 ```bash
-claude mcp add --transport http classifyre-mcp \
-  --url https://classifyre.alpenwerk.example/mcp/ \
+claude mcp add --transport http classifyre-mcp https://classifyre.alpenwerk.example/mcp/ \
   --header "Authorization: Bearer cfmcp_<id>.<secret>"
 ```
 

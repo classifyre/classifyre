@@ -1,0 +1,63 @@
+---
+title: "Purview Migration Checklist: Data Governance, by November 2027"
+sidebar_label: Checklist
+description: A one-page checklist for leaving Purview Unified Catalog and Data Map before 12 November 2027. What to export, decide, test and switch off, for any new tool.
+keywords:
+  - Purview migration checklist
+  - Purview retirement checklist
+  - Unified Catalog November 2027
+  - data catalog migration checklist
+---
+
+# Purview migration checklist
+
+One page to print. Steps 1 to 4 and 6 are the same for every new tool. Step 5 is for Classifyre, with the details in [Move from Purview](/move-from-purview/).
+
+## 1. Find out if it concerns you
+
+- [ ] We use Unified Catalog, Data Map or the classic glossary. *(Only labels, DLP or eDiscovery? Then you are done: those stay.)*
+- [ ] We know who owns the move, and who decides about the budget.
+- [ ] The date 12 November 2027 is in the calendar, and a date three months before it.
+
+## 2. Save a copy
+
+- [ ] Self-serve analytics is on and writes into our own OneLake or ADLS Gen2.
+- [ ] We opened the files and found our data products, terms and owners in them.
+- [ ] We listed the assets that belong to no data product. They are not in the export.
+- [ ] We fetched those assets and the lineage of our ten most important tables through the API.
+- [ ] The classic glossary is exported as CSV, if we use it.
+- [ ] The copy is somewhere that does not close with Purview.
+
+## 3. Decide what to keep
+
+- [ ] The twenty reports people open every week, each with who needs it and where its data comes from.
+- [ ] The glossary terms somebody used this year.
+- [ ] The quality rules somebody reacted to.
+- [ ] An owner for every table we keep, who still works here and knows about it.
+- [ ] A list of what we leave behind on purpose.
+
+## 4. Write it down in open files
+
+- [ ] One ODPS file per data product, one ODCS file per important table, in Git.
+- [ ] Every file passes the official schema check.
+- [ ] We imported our hardest product into the new tool, exported it again and compared every field.
+
+## 5. Move one team
+
+- [ ] People and groups are there.
+- [ ] The team's sources are connected and scanned.
+- [ ] A steward read the list of columns, and corrected what the scan missed.
+- [ ] Glossary, contracts and data products are imported, and the list of skipped parts is read.
+- [ ] Access is set by group. Someone who is not an admin checked what they see.
+- [ ] One Power BI report reads through the new tool. Two people refresh it, each with their own connection, and get different columns or rows.
+
+## 6. Move the rest and switch off
+
+- [ ] The other teams moved, with the first team as helpers.
+- [ ] Old and new ran side by side, and we compared ten tables.
+- [ ] Links in wikis, tickets and reports point to the new place.
+- [ ] Scripts that call the Purview API are replaced or stopped.
+- [ ] The exported copy is kept as long as our audit rules ask for.
+- [ ] Purview's governance features are switched off before 12 November 2027.
+
+*Checked against Microsoft's pages on 2 January 2027.*

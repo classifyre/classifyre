@@ -1,0 +1,182 @@
+---
+slug: /mcp-data-masking
+title: "MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
+description: "Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+date: 2027-01-02T00:00:00.000Z
+tags:
+  - ki-agenten
+  - mcp
+  - datenmaskierung
+  - datensicherheit
+  - zugriffskontrolle
+image: /blog/assets/images/mcp-data-masking.webp
+keywords:
+  - mcp datenmaskierung
+  - personenbezogene daten ki agent
+  - mcp server sensible daten
+  - ki agent datenschutz
+  - spalten maskieren mcp
+  - claude mcp datenbank
+  - dynamic data masking ki
+authors:
+  - classifyre
+social:
+  description: "Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert und dann über MCP versucht, an die echten Werte zu kommen, so wie es ein KI-Agent täte."
+  twitterTitle: "MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
+  twitterDescription: "Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+  tags: ["Datenmaskierung für MCP", "KI-Agenten", "Spaltenmaskierung", "Personenbezogene Daten", "Zugriffskontrolle"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/mcp-data-masking.webp"
+  eyebrow="Leitfaden"
+  title="MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
+  description="Eine E-Mail-Adresse, eine Kontonummer, eine Passnummer und freier Text. Wir haben sie maskiert und dann über MCP versucht, an die echten Werte zu kommen, so wie es ein KI-Agent täte."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
+  description="Vier private Spalten, über MCP gelesen wie von einem KI-Agenten. Der Scan fand drei. Was zurückkommt, vier Umwege um eine Maske und vier Fragen an jeden MCP-Server."
+  path="/de/blog/articles/mcp-data-masking"
+  datePublished="2027-01-02T00:00:00.000Z"
+  dateModified="2027-01-02T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/mcp-data-masking.webp"
+  about={["Datenmaskierung für MCP", "KI-Agenten", "Spaltenmaskierung", "Personenbezogene Daten", "Zugriffskontrolle"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/de",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="MCP und Datenmaskierung: Vier private Spalten, ein KI-Agent"
+  path="/de/blog/articles/mcp-data-masking/"
+  tags={["ki-agenten", "mcp", "datenmaskierung", "datensicherheit", "zugriffskontrolle"]}
+  backHref="/de/blog/articles"
+  backLabel="Alle Artikel"
+  locale="de"
+/>
+
+**Ein MCP-Server entscheidet, was ein KI-Agent zu lesen bekommt. Was er sendet, steht im
+Kontext des Modells, und bei einem gehosteten Modell hat es Ihr Haus verlassen.** Die Maske
+muss also sitzen, bevor die Antwort hinausgeht, nicht danach.
+
+Wir haben eine Tabelle mit vier Support-Tickets angelegt. Darin: eine E-Mail-Adresse, eine
+Kontonummer, eine Passnummer und freier Text. Maskiert haben wir sie in Classifyre, unserem
+eigenen Open-Source-Werkzeug. Dann haben wir die Aufrufe gesendet, die ein KI-Agent sendet, mit
+dem Token einer gewöhnlichen Person, und versucht, an die echten Werte zu kommen.
+
+## Der Scan fand drei von vier
+
+Zuerst suchte ein Scan nach personenbezogenen Daten. Er erkannte die E-Mail-Adressen, die
+Kontonummern und den Text mit einer Telefonnummer darin. **Die Passnummern übersah er.** Ohne
+einen zweiten Blick wäre diese Spalte offen geblieben.
+
+Kein Scanner kennt alle Ihre Spalten. Jemand, der die Tabelle kennt, muss die Liste einmal
+lesen.
+
+## Was beim Agenten ankommt
+
+Wir haben jeder Spalte ihre eigene Maske gegeben und nach allen Tickets gefragt:
+
+| Spalte | In der Tabelle | Was der Agent bekommt |
+| --- | --- | --- |
+| `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
+| `iban` | `GB33BUKB20201555555555` | `••••5555` |
+| `message` | `Please write to ana.keller@example.com.` | `Please write to [email].` |
+| `passport_no` | `533401372` | Die Spalte ist nicht da |
+
+Der Code für die E-Mail-Adresse ist in jedem Ticket derselben Person gleich. Der Agent kann
+also weiter zählen: zwei Tickets von einer Person, je eines von zwei anderen. Er erledigt
+seine Arbeit, ohne zu wissen, wer sie sind.
+
+## Vier Umwege um die Maske
+
+| Der Agent versucht | Er bekommt |
+| --- | --- |
+| Zeig mir die Tickets von `ana.keller@example.com` | Keine Zeilen |
+| Suche `+44` in den Nachrichten | Keine Zeilen |
+| Zeig mir die Spalte `passport_no` | „Spalte nicht gefunden“ |
+| Öffne die Gehälter in derselben Datenbank | „Gibt es nicht, oder Sie dürfen sie nicht abfragen“ |
+
+Die ersten beiden sind die wichtigsten. Manche Masken ändern nur, was angezeigt wird. Dann
+kann ein Agent nach einer Adresse fragen, und die Antwort verrät die Person. [In unserem Test
+von fünf Masken](/de/blog/articles/data-masking-leak-test/) waren zwei auf diese Weise
+undicht.
+
+## Der Test, der nichts beweist
+
+Die meisten testen mit dem eigenen Konto. In Classifyre liest ein Admin maskierte Spalten im
+Klartext, und ein Agent mit dem Token des Admins auch. Es sieht aus, als hätte keine Maske
+gewirkt.
+
+Testen Sie also als jemand, der kein Admin ist. Das gilt für jedes Werkzeug, in dem Rechte
+an Personen hängen.
+
+## Vier Fragen an Ihren MCP-Server
+
+Stellen Sie sie, egal welchen Server Sie nutzen:
+
+1. **Wessen Rechte nutzt er?** Einen gemeinsamen Login oder die der Person, die fragt?
+2. **Sieht ein Filter den echten Wert?** Fragen Sie nach einer Adresse, die Sie kennen. Kommt
+   eine Zeile zurück, ist die Maske undicht.
+3. **Welche Spalten hat kein Scanner gefunden?** Lesen Sie die Liste selbst.
+4. **Gibt es einen zweiten Weg hinein?** Hat der Agent auch das Passwort der Datenbank, ist
+   jede Maske nutzlos.
+
+## Was eine Maske nicht kann
+
+- **Namen bleiben im freien Text stehen.** Adressen, Nummern und Schlüssel werden entfernt.
+  „Ana aus Leeds“ nicht.
+- **Maskiert ist nicht anonym.** Aus Land, Datum und Bestellung lässt sich manchmal trotzdem
+  erkennen, um wen es geht.
+- **Ein versteckter Satz im Ticket wirkt weiterhin.** Der Agent lässt sich dazu bringen, zu
+  missbrauchen, was er lesen darf. [Auch das haben wir
+  getestet](/de/blog/articles/postgres-mcp-read-only/). Mit einer Maske gibt es weniger zu
+  holen.
+
+## Häufige Fragen
+
+### Sieht das KI-Modell den ursprünglichen Wert?
+Nicht, wenn die Maske in der Abfrage sitzt. Dann steht das Original nicht in der Antwort, die
+der MCP-Server sendet. Maskiert ein Werkzeug erst später, zum Beispiel im Chatfenster, hat
+das Modell den Wert schon gesehen.
+
+### Kann ein Agent mit maskierten Daten noch arbeiten?
+Ja, bei den meisten Fragen. Mit einer Maske, die gleichen Werten denselben Code gibt, kann er
+zählen, gruppieren und verknüpfen. Einer Kundin schreiben kann er nicht, und genau darum geht
+es.
+
+### Brauche ich dafür Classifyre?
+Nicht für eine einzelne Postgres-Datenbank. [Vier Schritte in
+Postgres](/de/blog/articles/postgres-mcp-read-only/) reichen, um Spalten und Zeilen zu
+schließen. Bei vielen Datenbanken und vielen Menschen erspart Ihnen ein Ort für die Regeln
+viele Kopien.
+
+## Probieren Sie es mit derselben Tabelle
+
+In unserer Dokumentation stehen [diese Tabelle, jeder Befehl und jede
+Antwort](https://docs.classifyre.com/data-query/mask-for-ai-agents/) (auf Englisch). Classifyre
+ist Open Source (Apache-2.0) und läuft auf Ihrem eigenen Rechner.
+
+<Button asChild size="lg">
+  <a href="/de/get/">Classifyre mit Docker starten</a>
+</Button>
+
+*Getestet am 2. Januar 2027 mit direkten Aufrufen des MCP-Servers, ohne Sprachmodell. Die
+Personen und Nummern in der Tabelle sind Testdaten. Das Bild stammt aus unserem Film.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/de/blog/articles/mcp-data-masking"
+  heading="Mehr aus dem Blog"
+/>

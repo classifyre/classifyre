@@ -1,0 +1,180 @@
+---
+slug: /mcp-data-masking
+title: "Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
+description: "Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+date: 2027-01-02T00:00:00.000Z
+tags:
+  - agentes-de-ia
+  - mcp
+  - enmascaramiento-de-datos
+  - seguridad-de-datos
+  - control-de-acceso
+image: /blog/assets/images/mcp-data-masking.webp
+keywords:
+  - enmascarar datos mcp
+  - datos personales agentes ia
+  - servidor mcp datos sensibles
+  - privacidad agentes de ia
+  - enmascarar columnas mcp
+  - claude mcp base de datos
+  - enmascaramiento dinámico de datos ia
+authors:
+  - classifyre
+social:
+  description: "Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos e intentamos sacar los valores reales por MCP, como lo haría un agente de IA."
+  twitterTitle: "Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
+  twitterDescription: "Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+  tags: ["Enmascarar datos en MCP", "Agentes de IA", "Enmascaramiento de columnas", "Datos personales", "Control de acceso"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/mcp-data-masking.webp"
+  eyebrow="Guía"
+  title="Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
+  description="Una dirección de correo, un número de cuenta, un número de pasaporte y texto libre. Los enmascaramos e intentamos sacar los valores reales por MCP, como lo haría un agente de IA."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
+  description="Cuatro columnas privadas, leídas por MCP como las lee un agente de IA. El escaneo encontró tres. Qué vuelve, cuatro rodeos y cuatro preguntas para cualquier servidor MCP."
+  path="/es/blog/articles/mcp-data-masking"
+  datePublished="2027-01-02T00:00:00.000Z"
+  dateModified="2027-01-02T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  image="/blog/assets/images/mcp-data-masking.webp"
+  about={["Enmascarar datos en MCP", "Agentes de IA", "Enmascaramiento de columnas", "Datos personales", "Control de acceso"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Enmascarar datos en MCP: cuatro columnas privadas, un agente de IA"
+  path="/es/blog/articles/mcp-data-masking/"
+  tags={["agentes-de-ia", "mcp", "enmascaramiento-de-datos", "seguridad-de-datos", "control-de-acceso"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+**Un servidor MCP decide qué llega a leer un agente de IA. Lo que envía queda en el contexto
+del modelo y, si el modelo está alojado fuera, ya ha salido de tu casa.** Así que la máscara
+tiene que estar puesta antes de que salga la respuesta, no después.
+
+Creamos una tabla con cuatro tickets de soporte. Dentro había una dirección de correo, un
+número de cuenta, un número de pasaporte y texto libre. La enmascaramos en Classifyre, nuestra
+propia herramienta de código abierto. Después enviamos las llamadas que envía un agente de IA,
+con el token de una persona cualquiera, e intentamos sacar los valores reales.
+
+## El escaneo encontró tres de cuatro
+
+Primero, un escaneo buscó datos personales. Reconoció las direcciones de correo, los números
+de cuenta y el texto que llevaba un teléfono. **Se le escaparon los números de pasaporte.** Sin
+una segunda mirada, esa columna se habría quedado abierta.
+
+Ningún escáner conoce todas tus columnas. Alguien que conozca la tabla tiene que leer la lista
+una vez.
+
+## Qué recibe el agente
+
+Dimos a cada columna su propia máscara y pedimos todos los tickets:
+
+| Columna | En la tabla | Lo que recibe el agente |
+| --- | --- | --- |
+| `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
+| `iban` | `GB33BUKB20201555555555` | `••••5555` |
+| `message` | `Please write to ana.keller@example.com.` | `Please write to [email].` |
+| `passport_no` | `533401372` | La columna no está |
+
+El código de la dirección de correo es el mismo en todos los tickets de la misma persona. Así
+el agente aún puede contar: dos tickets de una persona y uno de cada una de las otras dos.
+Hace su trabajo sin saber quiénes son.
+
+## Cuatro rodeos para saltarse la máscara
+
+| El agente intenta | Recibe |
+| --- | --- |
+| Enséñame los tickets de `ana.keller@example.com` | Ninguna fila |
+| Busca `+44` en los mensajes | Ninguna fila |
+| Enséñame la columna `passport_no` | «Columna no encontrada» |
+| Abre los salarios de la misma base de datos | «No existe o no puedes consultarla» |
+
+Los dos primeros son los más importantes. Algunas máscaras solo cambian lo que se muestra.
+Entonces un agente puede preguntar por una dirección, y la respuesta delata a la persona. [En
+nuestra prueba de cinco máscaras](/es/blog/articles/data-masking-leak-test/), dos tenían esta
+fuga.
+
+## La prueba que no demuestra nada
+
+Casi todo el mundo prueba con su propia cuenta. En Classifyre, un administrador lee las
+columnas enmascaradas en claro, y un agente con su token también. Parece que ninguna máscara
+ha funcionado.
+
+Así que prueba como alguien que no sea administrador. Vale para cualquier herramienta en la
+que los permisos van ligados a personas.
+
+## Cuatro preguntas para tu servidor MCP
+
+Hazlas, uses el servidor que uses:
+
+1. **¿Con los permisos de quién lee?** ¿Con un inicio de sesión compartido o con los de la
+   persona que pregunta?
+2. **¿Un filtro ve el valor real?** Pregunta por una dirección que conozcas. Si vuelve una
+   fila, la máscara tiene una fuga.
+3. **¿Qué columnas no encontró ningún escáner?** Lee la lista tú mismo.
+4. **¿Hay otra entrada?** Si el agente también tiene la contraseña de la base de datos, ninguna
+   máscara sirve.
+
+## Lo que una máscara no puede hacer
+
+- **Los nombres se quedan en el texto libre.** Se quitan direcciones, números y claves. «Ana de
+  Leeds», no.
+- **Enmascarado no es anónimo.** Con el país, la fecha y el pedido, a veces se puede averiguar
+  de quién se trata.
+- **Una frase escondida en un ticket sigue funcionando.** Se puede engañar al agente para que
+  haga mal uso de lo que puede leer. [También lo
+  probamos](/es/blog/articles/postgres-mcp-read-only/). Con una máscara hay menos que llevarse.
+
+## Preguntas frecuentes
+
+### ¿El modelo de IA ve el valor original?
+No, si la máscara se aplica dentro de la consulta. Entonces el original no está en la respuesta
+que envía el servidor MCP. Si una herramienta enmascara más tarde, por ejemplo en la ventana
+del chat, el modelo ya lo ha visto.
+
+### ¿Puede un agente trabajar con datos enmascarados?
+Sí, en la mayoría de las preguntas. Con una máscara que da el mismo código a valores iguales,
+puede contar, agrupar y combinar. No puede escribir a un cliente, y de eso se trata.
+
+### ¿Necesito Classifyre para esto?
+No para una sola base de datos Postgres. [Cuatro pasos en
+Postgres](/es/blog/articles/postgres-mcp-read-only/) bastan para cerrar columnas y filas. Con
+muchas bases de datos y muchas personas, un solo lugar para las reglas te ahorra muchas copias.
+
+## Pruébalo con la misma tabla
+
+En nuestra documentación están [esta tabla, cada comando y cada
+respuesta](https://docs.classifyre.com/data-query/mask-for-ai-agents/) (en inglés). Classifyre es
+de código abierto (Apache-2.0) y funciona en tu propio equipo.
+
+<Button asChild size="lg">
+  <a href="/es/get/">Arrancar Classifyre con Docker</a>
+</Button>
+
+*Probado el 2 de enero de 2027 con llamadas directas al servidor MCP, sin modelo de lenguaje. Las
+personas y los números de la tabla son datos de prueba. La imagen es de nuestra película.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/mcp-data-masking"
+  heading="Más del blog"
+/>

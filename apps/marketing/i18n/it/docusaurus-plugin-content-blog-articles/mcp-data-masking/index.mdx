@@ -1,0 +1,179 @@
+---
+slug: /mcp-data-masking
+title: "Mascherare i dati in MCP: quattro colonne private, un agente IA"
+description: "Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
+date: 2027-01-02T00:00:00.000Z
+tags:
+  - agenti-ia
+  - mcp
+  - mascheramento-dei-dati
+  - sicurezza-dei-dati
+  - controllo-degli-accessi
+image: /blog/assets/images/mcp-data-masking.webp
+keywords:
+  - mascheramento dati mcp
+  - dati personali agenti ia
+  - server mcp dati sensibili
+  - privacy agenti ia
+  - mascherare colonne mcp
+  - claude mcp database
+  - dynamic data masking ia
+authors:
+  - classifyre
+social:
+  description: "Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati e abbiamo provato a ottenere i valori veri via MCP, come farebbe un agente IA."
+  twitterTitle: "Mascherare i dati in MCP: quattro colonne private, un agente IA"
+  twitterDescription: "Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
+  tags: ["Mascherare i dati in MCP", "Agenti IA", "Mascheramento delle colonne", "Dati personali", "Controllo degli accessi"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/mcp-data-masking.webp"
+  eyebrow="Guida"
+  title="Mascherare i dati in MCP: quattro colonne private, un agente IA"
+  description="Un indirizzo e-mail, un numero di conto, un numero di passaporto e testo libero. Li abbiamo mascherati e abbiamo provato a ottenere i valori veri via MCP, come farebbe un agente IA."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Mascherare i dati in MCP: quattro colonne private, un agente IA"
+  description="Quattro colonne private, lette via MCP come le legge un agente IA. La scansione ne ha trovate tre. Che cosa torna, quattro modi per aggirare e quattro domande per ogni server MCP."
+  path="/it/blog/articles/mcp-data-masking"
+  datePublished="2027-01-02T00:00:00.000Z"
+  dateModified="2027-01-02T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/mcp-data-masking.webp"
+  about={["Mascherare i dati in MCP", "Agenti IA", "Mascheramento delle colonne", "Dati personali", "Controllo degli accessi"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Mascherare i dati in MCP: quattro colonne private, un agente IA"
+  path="/it/blog/articles/mcp-data-masking/"
+  tags={["agenti-ia", "mcp", "mascheramento-dei-dati", "sicurezza-dei-dati", "controllo-degli-accessi"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+  locale="it"
+/>
+
+**Un server MCP decide che cosa può leggere un agente IA. Quello che invia entra nel contesto
+del modello e, se il modello è ospitato altrove, è già uscito di casa tua.** Perciò la maschera
+deve esserci prima che parta la risposta, non dopo.
+
+Abbiamo creato una tabella con quattro ticket di assistenza. Dentro: un indirizzo e-mail, un
+numero di conto, un numero di passaporto e testo libero. L’abbiamo mascherata in Classifyre, il
+nostro strumento open source. Poi abbiamo inviato le chiamate che invia un agente IA, con il
+token di una persona qualunque, e abbiamo provato a ottenere i valori veri.
+
+## La scansione ne ha trovate tre su quattro
+
+Per prima cosa una scansione ha cercato dati personali. Ha riconosciuto gli indirizzi e-mail, i
+numeri di conto e il testo con dentro un numero di telefono. **Le sono sfuggiti i numeri di
+passaporto.** Senza un secondo sguardo, quella colonna sarebbe rimasta aperta.
+
+Nessuno scanner conosce tutte le tue colonne. Chi conosce la tabella deve leggere l’elenco
+almeno una volta.
+
+## Che cosa riceve l’agente
+
+Abbiamo dato a ogni colonna la sua maschera e chiesto tutti i ticket:
+
+| Colonna | Nella tabella | Che cosa riceve l’agente |
+| --- | --- | --- |
+| `customer_email` | `ana.keller@example.com` | `79b97e87560fbbe8` |
+| `iban` | `GB33BUKB20201555555555` | `••••5555` |
+| `message` | `Please write to ana.keller@example.com.` | `Please write to [email].` |
+| `passport_no` | `533401372` | La colonna non c’è |
+
+Il codice dell’indirizzo e-mail è lo stesso in ogni ticket della stessa persona. Così l’agente
+può ancora contare: due ticket da una persona, uno ciascuno da altre due. Fa il suo lavoro
+senza sapere chi sono.
+
+## Quattro modi per aggirare la maschera
+
+| L’agente prova | Riceve |
+| --- | --- |
+| Mostrami i ticket di `ana.keller@example.com` | Nessuna riga |
+| Cerca `+44` nei messaggi | Nessuna riga |
+| Mostrami la colonna `passport_no` | «Colonna non trovata» |
+| Apri gli stipendi nello stesso database | «Non esiste o non puoi interrogarla» |
+
+I primi due contano di più. Alcune maschere cambiano solo ciò che viene mostrato. Allora un
+agente può chiedere di un indirizzo, e la risposta tradisce la persona. [Nel nostro test di
+cinque maschere](/it/blog/articles/data-masking-leak-test/), due perdevano dati in questo modo.
+
+## Il test che non dimostra nulla
+
+Quasi tutti provano con il proprio account. In Classifyre un admin legge in chiaro le colonne
+mascherate, e lo stesso fa un agente con il token dell’admin. Sembra che nessuna maschera abbia
+funzionato.
+
+Quindi prova come qualcuno che non è admin. Vale per ogni strumento in cui i diritti sono legati
+alle persone.
+
+## Quattro domande per il tuo server MCP
+
+Falle, qualunque server tu usi:
+
+1. **Di chi sono i diritti che usa?** Un login condiviso o quelli della persona che chiede?
+2. **Un filtro vede il valore vero?** Chiedi di un indirizzo che conosci. Se torna una riga, la
+   maschera perde.
+3. **Quali colonne non ha trovato nessuno scanner?** Leggi tu l’elenco.
+4. **C’è un secondo ingresso?** Se l’agente ha anche la password del database, ogni maschera è
+   inutile.
+
+## Che cosa una maschera non può fare
+
+- **I nomi restano nel testo libero.** Indirizzi, numeri e chiavi vengono tolti. «Ana di Leeds»
+  no.
+- **Mascherato non vuol dire anonimo.** Da paese, data e ordine a volte si capisce comunque di
+  chi si tratta.
+- **Una frase nascosta in un ticket funziona ancora.** L’agente può essere indotto ad abusare di
+  ciò che può leggere. [Abbiamo provato anche
+  questo](/it/blog/articles/postgres-mcp-read-only/). Con una maschera c’è meno da prendere.
+
+## Domande frequenti
+
+### Il modello di IA vede il valore originale?
+No, se la maschera è applicata dentro la query. Allora l’originale non è nella risposta che il
+server MCP invia. Se uno strumento maschera più tardi, per esempio nella finestra della chat, il
+modello lo ha già visto.
+
+### Un agente può ancora lavorare con dati mascherati?
+Sì, per la maggior parte delle domande. Con una maschera che dà lo stesso codice a valori
+uguali, può contare, raggruppare e unire tabelle. Non può scrivere a un cliente, ed è proprio
+questo il punto.
+
+### Mi serve Classifyre per questo?
+Non per un solo database Postgres. [Quattro passi in
+Postgres](/it/blog/articles/postgres-mcp-read-only/) bastano per chiudere colonne e righe. Con
+molti database e molte persone, un solo posto per le regole ti risparmia tante copie.
+
+## Provalo con la stessa tabella
+
+Nella nostra documentazione trovi [questa tabella, ogni comando e ogni
+risposta](https://docs.classifyre.com/data-query/mask-for-ai-agents/) (in inglese). Classifyre è
+open source (Apache-2.0) e gira sul tuo computer.
+
+<Button asChild size="lg">
+  <a href="/it/get/">Avvia Classifyre con Docker</a>
+</Button>
+
+*Provato il 2 gennaio 2027 con chiamate dirette al server MCP, senza modello linguistico. Le persone
+e i numeri nella tabella sono dati di prova. L’immagine è tratta dal nostro film.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/mcp-data-masking"
+  heading="Altri articoli dal blog"
+/>

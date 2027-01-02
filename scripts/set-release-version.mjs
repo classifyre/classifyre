@@ -86,4 +86,20 @@ for (const relativePath of pyprojectTomlPaths) {
   await fs.writeFile(tomlPath, updated, "utf8");
 }
 
+// server.json is our entry in the MCP Registry. It names a published image, so
+// it keeps the last release while develop is on a SNAPSHOT.
+if (!prerelease) {
+  const serverJsonPath = path.join(repoRoot, "server.json");
+  const serverJson = JSON.parse(await fs.readFile(serverJsonPath, "utf8"));
+  const dockerfile = await fs.readFile(path.join(repoRoot, "docker/Dockerfile"), "utf8");
+  if (!dockerfile.includes(`LABEL io.modelcontextprotocol.server.name="${serverJson.name}"`)) {
+    throw new Error(`docker/Dockerfile has no label with the name in server.json (${serverJson.name})`);
+  }
+  serverJson.version = version;
+  for (const entry of serverJson.packages) {
+    entry.identifier = entry.identifier.replace(/:[^:/]+$/, `:${version}`);
+  }
+  await fs.writeFile(serverJsonPath, `${JSON.stringify(serverJson, null, 2)}\n`, "utf8");
+}
+
 console.log(`Updated release version to ${version}${pythonVersion !== version ? ` (Python: ${pythonVersion})` : ""}`);

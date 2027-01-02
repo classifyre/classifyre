@@ -1,0 +1,73 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.classifyre/classifyre",
+  "title": "Classifyre",
+  "description": "Query company data with your own permissions: masked columns, row filters and a log of table reads.",
+  "version": "1.3.8",
+  "websiteUrl": "https://docs.classifyre.com/settings/mcp-server/",
+  "repository": {
+    "url": "https://github.com/classifyre/classifyre",
+    "source": "github",
+    "id": "1461678709"
+  },
+  "icons": [
+    {
+      "src": "https://docs.classifyre.com/web-app-manifest-192x192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "docker.io/classifyre/all-in-one:1.3.8",
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "-p",
+          "value": "3000:3000",
+          "description": "The app and its MCP endpoint"
+        },
+        {
+          "type": "named",
+          "name": "--shm-size",
+          "value": "1g",
+          "description": "Shared memory for the bundled PostgreSQL"
+        },
+        {
+          "type": "named",
+          "name": "-v",
+          "value": "classifyre-pgdata:/var/lib/postgresql/data",
+          "description": "Keeps the database"
+        },
+        {
+          "type": "named",
+          "name": "-v",
+          "value": "classifyre-data:/var/lib/classifyre",
+          "description": "Keeps files and settings"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://localhost:3000/mcp/",
+        "headers": [
+          {
+            "name": "Authorization",
+            "description": "Your personal token. Sign in at http://localhost:3000, then open MCP connections in the account menu and choose Create token.",
+            "value": "Bearer {token}",
+            "isRequired": true,
+            "isSecret": true,
+            "variables": {
+              "token": {
+                "description": "The MCP token, starting with cfmcp_",
+                "isRequired": true,
+                "isSecret": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

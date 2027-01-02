@@ -1,0 +1,189 @@
+---
+title: "Move from Microsoft Purview Data Governance to Classifyre"
+sidebar_label: Move from Purview
+description: What to export from Purview Unified Catalog and Data Map before 12 November 2027, and where each part goes in Classifyre — glossary, owners, data products, quality rules, classifications and lineage.
+keywords:
+  - Microsoft Purview migration
+  - Purview Unified Catalog retirement
+  - Purview data governance alternative
+  - export Purview glossary
+  - Purview Data Map export
+  - migrate data catalog
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# Move from Microsoft Purview
+
+Microsoft is [retiring the data governance half of Purview](https://learn.microsoft.com/en-us/purview/unified-catalog-self-serve-analytics): Unified Catalog and the classic governance features. They stay in maintenance until **12 November 2027**, and new governance accounts can no longer be created. Sensitivity labels, DLP and eDiscovery are not affected.
+
+This page is for teams that want to move to Classifyre. If you have not chosen yet, start with [Leaving Purview's catalog](https://www.classifyre.com/blog/articles/leaving-purview-catalog/): it compares the ways out, including Microsoft's own.
+
+To work through it with your team, take the [checklist](/move-from-purview/checklist/).
+
+---
+
+## Where each part goes
+
+| In Purview | In Classifyre | How |
+| --- | --- | --- |
+| Scanned tables and columns | [Sources](/sources/) and assets | Scan again. Do not import |
+| Classifications | Findings and column classifications | The scan finds them again, a steward confirms |
+| Glossary terms | [Glossary](/how-it-works/glossary/) | CSV import, [step 3](#3-bring-the-glossary) |
+| Descriptions, critical data elements, quality rules | **Governance** tab of each table | [ODCS contract](/data-products/odps-and-contracts/#import-an-odcs-contract), [step 4](#4-bring-what-people-wrote-about-tables) |
+| Owners and stewards | Owner and Steward of a source or table | The same contract, or by hand |
+| Data products | [Data Products](/data-products/) | [ODPS file](/data-products/odps-and-contracts/#import-odps-files-and-run-dry-run-validation), [step 5](#5-bring-the-data-products) |
+| Governance domains | Workspaces, or domains of Data Products | By hand |
+| Access policies | Roles for groups, masks and row filters | Set up new, [step 6](#6-set-up-access) |
+| Lineage | [Lineage](/sources/lineage/) | Comes from the scans |
+| Sensitivity labels | Stay in Microsoft Purview | Nothing to do |
+
+**What has no place in Classifyre:** objectives and key results, the history of data quality scores, and old access requests. Keep the exported files if you need them for an audit.
+
+## 1. Export from Purview first
+
+Do this now, even if the move is months away.
+
+1. In the Purview portal, open **Settings → Unified Catalog → Solution integrations** and switch on [self-serve analytics](https://learn.microsoft.com/en-us/purview/unified-catalog-self-serve-analytics). Purview then writes its metadata as Delta tables into your own OneLake or ADLS Gen2 storage.
+2. Check what is missing. Microsoft only publishes assets that belong to a data product. There is no table for lineage.
+3. Get the rest through the Data Map API: [search](https://learn.microsoft.com/en-us/rest/api/purview/datamapdataplane/discovery/query) for the assets, [lineage](https://learn.microsoft.com/en-us/rest/api/purview/datamapdataplane/lineage/get) for one asset at a time.
+4. Do you still use the classic business glossary? There, select the terms and choose [**Export terms**](https://learn.microsoft.com/en-us/purview/legacy/how-to-import-export-glossary) to get a CSV file.
+
+## 2. Scan your sources
+
+Connect the databases, lakehouses and files that Purview scanned, and [scan them](/sources/how-it-works/). You get the current tables and columns, and the personal data found in them today, not the state of the last Purview scan.
+
+Start with the sources behind the twenty reports that people really open.
+
+## 3. Bring the glossary
+
+Classifyre can read the export itself, so you need no script.
+
+<Steps>
+
+### Scan the export
+
+Add the folder as a source: [Azure Blob Storage](/sources/azure-blob-storage/) for ADLS Gen2 and OneLake. Each Delta table becomes a table you can query.
+
+### Look at the columns
+
+Microsoft documents the tables and their keys, but not the names of all columns. So look first, on the **Data** tab of the glossary table:
+
+```sql
+SELECT * FROM <your glossary term table> LIMIT 5
+```
+
+### Turn it into a glossary file
+
+Put your two column names in place of `<name>` and `<description>`:
+
+```sql
+SELECT
+  'purview-' || GlossaryTermId       AS key,
+  <name>                             AS term,
+  'Purview'                          AS scheme,
+  'DRAFT'                            AS status,
+  <description>                      AS definition,
+  'purview-' || ParentGlossaryTermId AS broader
+FROM <your glossary term table>
+```
+
+Choose **Export → CSV** beside the result.
+
+### Import it
+
+In **Entities & glossary**, open **Import / export**, choose the file and check it first. The check writes nothing and says which terms are new, skipped or refused. Then import.
+
+</Steps>
+
+The terms arrive as **drafts** in a scheme called *Purview*, with parents and children kept. A term counts only after someone approves it. Use that: a move is the best moment to leave behind the terms nobody uses.
+
+Files can have up to 20,000 terms and 20 MB. Other columns you can fill: `aliases`, `codes`, `related`, `steward` and `notes`; separate several values with `|`.
+
+## 4. Bring what people wrote about tables
+
+Descriptions, critical data elements and quality rules were written by hand. No scan brings them back. Put them in one [Open Data Contract Standard](https://bitol.io) file per table, and keep those files in Git:
+
+```yaml
+apiVersion: v3.2.0
+kind: DataContract
+id: support-tickets
+name: Support tickets
+version: 1.0.0
+status: active
+description:
+  purpose: One row per ticket.
+  limitations: Chats are not included.
+team:
+  members:
+    - username: mia.berger@example.com
+      role: owner
+schema:
+  - name: tickets
+    properties:
+      - name: id
+        logicalType: integer
+        primaryKey: true
+      - name: country
+        logicalType: string
+        required: true
+        quality:
+          - type: library
+            metric: invalidValues
+            arguments:
+              validValues: ['UK', 'AT', 'DE']
+            mustBe: 0
+```
+
+Apply it on the table's **Governance** tab with **Apply a contract**, or for many tables with `PUT /<workspace>/assets/:id/contract`.
+
+This file made four quality rules in our test. The answer also lists what was **skipped**, and why. Read that list: ours said *"No such person or group in this tenant"* for the owner. So add your people first, or connect your [company directory](/access/operations/#connecting-a-company-directory).
+
+## 5. Bring the data products
+
+Write each product you keep as an Open Data Product Standard file. On **Data Products**, choose **Import ODPS file**, then **Validate (dry run)**. A port without SQL is added as a draft, so you can bring the description today and the query later.
+
+An import never gives anybody access and never weakens a mask.
+
+## 6. Set up access
+
+Do not copy old policies one by one. Write down who reads which tables today, and set that up with groups:
+
+1. Give groups the [roles](/access/roles/) they need, on single sources or tables.
+2. Check the columns: personal and sensitive data that a scan found is masked, secrets are hidden. [Change it](/data-query/#masked-and-hidden-columns) where your rules differ.
+3. Add [row filters](/data-query/#filtered-rows) where teams may only see their own region.
+4. Connect Power BI through a [SQL connection](/sql-connections/). **This is the real difference to a catalog:** the rules apply inside the query, with the rights of the person whose connection it is. So two people who each refresh the same file get their own columns and rows. A report you publish for others shows everyone what *your* connection may read: use one with no more rights than the readers should have. Reports that still read the source directly are not covered.
+
+## 7. Compare, then switch
+
+Run both for a few weeks. Pick ten tables and compare owner, description, terms and classifications side by side. Then export a contract from Classifyre and compare it with the file in Git.
+
+<Callout type="warning">
+No tool keeps every field. When we imported one data product into Classifyre and exported it again, 17 of 25 facts came back the same, 5 were changed and 3 were gone. [Here is which ones](https://www.classifyre.com/blog/articles/leaving-purview-catalog/#the-round-trip-test-almost-nobody-does). That is why the files in Git stay your original.
+</Callout>
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "Is there a one-click import from Purview?",
+      a: "No. Tables and classifications come from a new scan, the glossary from a CSV file, and descriptions, rules and data products from open ODCS and ODPS files.",
+    },
+    {
+      q: "Is all of Microsoft Purview being retired?",
+      a: "No. Only the data governance half closes, with Unified Catalog and the classic governance features, on 12 November 2027. Data security and compliance, such as sensitivity labels, DLP and eDiscovery, stay.",
+    },
+    {
+      q: "Does Classifyre need our data in a new place?",
+      a: "No. It connects to your databases, lakehouses and files where they are. You run it yourself, with Docker or on Kubernetes.",
+    },
+    {
+      q: "How long does it take?",
+      a: "That depends mostly on how much your teams wrote by hand, not on the number of tables. Start with one team and the reports they open every week, and measure that.",
+    },
+  ]}
+/>
+
+*Steps 3 to 5 were run on 2 January 2027 with a small Delta table made like Purview's export, in S3-compatible storage. We had no live Purview tenant for it. Microsoft's pages were read the same day. Microsoft, Purview, OneLake and Power BI are trademarks of Microsoft, which is not affiliated with Classifyre.*
